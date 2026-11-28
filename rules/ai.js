@@ -220,6 +220,25 @@ function aiMslThreat(n){ const N = S.nations[n], ws = warsOf(n); if (!ws.length)
 const aiMslSites = n => { const c = S.nations[n].capital; return ownedBy(n).filter(p => p === c || S.bld[p].silo > 0); };
 // the Mobile SAMs of n standing or training at p
 const aiSamsAt = (n, p) => stationaryAt(p).filter(b => b.owner === n).reduce((c, b) => c + (b.u.sam || 0), 0) + S.queue[p].filter(it => it.t === 'sam').length;
+// MISSILES PLAN 2 (E): a site (aiMslSites) still short of its `want` Mobile SAMs (set apart there, `kept`: p -> count, training there or on their way
+// there) gets idle SAMs from n's other provinces, the nearest first: split off and sent, and set apart like the site's own (AIT.gar). A site that
+// cannot train them itself (its Army Base below the SAM's level: a new silo city) and is still short has one trained at its nearest city that can,
+// unless SAMs enough for it are training already away from what the sites need (they are sent on once they stand idle). idleBy: aiTurn0's idle stacks
+const aiSamQ = p => S.queue[p].filter(it => it.t === 'sam').length;
+function aiSamFeed(n, idleBy, want, kept){ const sites = aiMslSites(n), isSite = new Set(sites), land = a => !a.air && !a.fly && !shipsOnly(a) && count(a) > 0;
+  const way = p => armiesOf(n).reduce((c, a) => c + (land(a) && a.at !== p && (a.path.length ? a.path[a.path.length - 1] === p : a.to === p) ? (a.u.sam || 0) : 0), 0);
+  const have = new Map(sites.map(p => [p, (kept.get(p) || 0) + aiSamQ(p) + way(p)]));
+  let spare = 0; for (const p of ownedBy(n)) spare += isSite.has(p) ? Math.max(0, Math.min(aiSamQ(p), have.get(p) - want)) : aiSamQ(p);   // (training beyond what the sites need)
+  for (const p of sites){ let got = have.get(p); if (got >= want) continue;
+    const src = [...idleBy.entries()].filter(([q, L]) => q !== p && L.length).sort((x, y) => hexDist(G.P[x[0]].cc, G.P[p].cc) - hexDist(G.P[y[0]].cc, G.P[p].cc) || x[0] - y[0]);
+    for (const [q, list] of src){ if (got >= want) break;
+      for (const ca of list.filter(x => land(x) && x.u.sam > 0).sort((x, y) => y.u.sam - x.u.sam || x.id - y.id)){ if (got >= want) break; if (!pathFor(ca, q, p).length) continue; const g = Math.min(ca.u.sam, want - got);
+        let b = ca; if (count(ca) > g){ [b] = splitPlan(ca, [aiTakePlan(ca, 'sam', g)]); if (!b) continue; b.path = []; b.dest = null; } else list.splice(list.indexOf(ca), 1);
+        orderMove(b, p); got += b.u.sam; if (AIT) AIT.gar.add(b); } }
+    if (got >= want || bldOk(p, 'sam')) continue;   // (one that can train them does: aiTurn0's recruiting)
+    if (spare >= want - got){ spare -= want - got; continue; }
+    const fd = ownedBy(n).filter(q => q !== p && G.P[q].city && bldOk(q, 'sam') && S.queue[q].length < 4).sort((x, y) => hexDist(G.P[x].cc, G.P[p].cc) - hexDist(G.P[y].cc, G.P[p].cc) || x - y)[0];
+    if (fd != null && canAfford(n, 'sam') && recruit(n, fd, 'sam') !== false) spare = 0; } }
 // where n builds a Missile Silo (MISSILES PLAN 2 E): at war, its city nearest its main enemy (the strongest it is at war with) that can take one;
 // at peace, its capital
 function aiSiloSite(n){ const N = S.nations[n], ws = warsOf(n); if (!ws.length) return N.capital; const e = ws.slice().sort((a, b) => natPower(b) - natPower(a) || a - b)[0], ec = S.nations[e].capital;
@@ -847,10 +866,11 @@ function aiTurn0(n, N){
     if (S.bld[p].silo && S.queue[p].length < 2) aiWmdBuild(n, p, N);
     else if (!S.bld[p].silo && S.queue[p].length < 2 && warsOf(n).length && N.cash > aiMslCash(n, 'cm') && has(n, MISSILES.cm.tech) && mslHost(p) && rng() < 0.1 && mstock(p).cm < MSL_CITY) buildMissile(n, p, 'cm');   // cruise missiles without a silo too (AI-1: owner point 12), at war only
     if (p === N.capital && S.queue[p].length < 3 && (threatNear(p, n) || enemiesAt(p, n)) && canAfford(n, 'inf')) recruit(n, p, 'inf');   // capital under threat: infantry first, savings or not
-    // MISSILES PLAN 2 (E): enemy missiles can reach it, or were fired at it: Mobile SAMs at its capital and its silo cities, 2 to 4 each (before the garrison's top-up)
-    if (mThr && (p === N.capital || S.bld[p].silo > 0) && S.queue[p].length < 4 && aiSamsAt(n, p) < AI_SAM_WANT[mThr] && canAfford(n, 'sam')) recruit(n, p, 'sam');
     else if (p === N.capital && S.queue[p].length < 2 && warsOf(n).length && canAfford(n, 'inf') && N.cash > 60){ const keep = Math.max(4, Math.min(12, Math.round(units*0.07)));   // at war: keep the garrison topped up
       if (stationaryAt(p).filter(b => b.owner === n && !b.air).reduce((s0, b) => s0 + count(b), 0) + S.queue[p].length < keep) recruit(n, p, 'inf'); }
+    // MISSILES PLAN 2 (E): enemy missiles can reach it, or were fired at it: Mobile SAMs at its capital and its silo cities, 2 to 4 each (a silo city
+    // that cannot train them gets them from its other cities: aiSamFeed). After the capital's two infantry lines, which stay one if / else as before
+    if (mThr && (p === N.capital || S.bld[p].silo > 0) && S.queue[p].length < 4 && aiSamsAt(n, p) < AI_SAM_WANT[mThr] && canAfford(n, 'sam')) recruit(n, p, 'sam');
     const U1 = N.uSave && N.uSave.until > S.hour && (N.uSave.p == null || N.uSave.p === p) ? N.uSave : null;   // (.p: the one city this saving is for)
     if (S.queue[p].length < 2 && (canGrow || N.cash > 600 || (U1 && bldOk(p, U1.t) && canAfford(n, U1.t)))){   // a counter saved for is bought even outside growth
       const U = U1;
@@ -873,10 +893,11 @@ function aiTurn0(n, N){
   aiGarrison(n, idleBy);   // (burning cities and cities with rebels keep their garrison: habit 1)
   // MISSILES PLAN 2 (E): the Mobile SAMs it keeps against enemy missiles stay at its capital and its silo cities, up to AI_SAM_WANT each (set apart
   // from the idle lists like the capital's garrison, so neither the offensive nor the idle moves take them)
-  { const thr = aiMslThreat(n); if (thr) for (const p of aiMslSites(n)){ const list = idleBy.get(p); if (!list) continue; const want = AI_SAM_WANT[thr]; let got = 0;
+  { const thr = aiMslThreat(n), kept = new Map(); if (thr) for (const p of aiMslSites(n)){ const list = idleBy.get(p); if (!list) continue; const want = AI_SAM_WANT[thr]; let got = 0;
       for (const ca of list.filter(x => !x.air && x.u.sam > 0).sort((x, y) => y.u.sam - x.u.sam || x.id - y.id)){ if (got >= want) break; const g = Math.min(ca.u.sam, want - got);
         if (count(ca) > g){ const [b] = splitPlan(ca, [aiTakePlan(ca, 'sam', g)]); if (b){ got += b.u.sam; if (AIT) AIT.gar.add(b); } }
-        else { got += ca.u.sam; list.splice(list.indexOf(ca), 1); if (AIT) AIT.gar.add(ca); } } } }
+        else { got += ca.u.sam; list.splice(list.indexOf(ca), 1); if (AIT) AIT.gar.add(ca); } } kept.set(p, got); }
+    if (thr) aiSamFeed(n, idleBy, AI_SAM_WANT[thr], kept); }
   const idleAll = () => [...idleBy.values()].flat().filter(a => count(a) && !a.path.length && a.to === null);
   // at war the capital's infantry garrison (4-10 by army size) is set apart first: neither the offensive planner nor the idle moves below take it
   if (warsOf(n).length){ const list = idleBy.get(N.capital); if (list){ const keep = Math.min(STACK_LIM.land, Math.max(4, Math.min(12, Math.round(units*0.07)))); let got = 0;

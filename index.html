@@ -1199,7 +1199,9 @@ header .tbi .badge{top:-7px; right:-7px}
 #mslcf .mcf-hp{margin:0 0 8px; padding:5px 8px; border-radius:3px; background:rgba(255,255,255,.07); font-weight:700; color:#f1ede4} #mslcf .mcf-hp .lo{color:#ff9c8c} #mslcf .mcf-hp .mid{color:#ffd27a} #mslcf .mcf-hp .hi{color:#a8e3a0} #mslcf .mcf-hp small{font-weight:500; color:#9fb0b5}
 #tip.dugtip .mtt{font-weight:800; color:#fff}
 #mslcf .mcf-go{background:linear-gradient(180deg, #b8382d, #8e241c); border-color:#e8786c; color:#fff}
-@media (max-width:820px){ #mslcf, #mslcf.lf{top:auto; bottom:10px; left:8px; right:8px; width:auto; max-height:52%} #mslcf h3{font-size:19px} }
+@media (max-width:820px){ #mslcf, #mslcf.lf{top:auto; bottom:48px; left:8px; right:8px; width:auto; max-height:52%} #mslcf h3{font-size:19px} }   /* (bottom 48px: above the map buttons' row, #zfit) */
+@media (min-width:761px) and (max-width:820px){ #mapwrap:has(#tut:not([hidden])) #mslcf{left:calc(64px + min(360px, 100% - 70px))} }   /* the tutorial card sits bottom left here: the launch card beside it */
+#hint.mcfh{visibility:hidden}   /* the aim hint under the launch card (a phone, or the tutorial card open): the card says the same (mslCfSync) */
 .status.haz, .cs-haz, .ab-haz{display:flex; align-items:flex-start; gap:7px} .hzi{flex:none; margin-top:1px}
 .status.haz.gas{border-left-color:#b9dc3a; background:rgba(150,190,30,.12)} .status.haz.rad{border-left-color:#f2c418; background:rgba(242,196,24,.12)}
 .status.haz.gas .hzi{color:#b9dc3a}
@@ -11063,7 +11065,7 @@ function drawUDrag(){ if (!udrag) return; const a = armyById(udrag.id); if (!a) 
   const sp = b ? stackPenaltyIf(b, a) : null;   // merging would go over the stack limit: the penalty under the label
   if (sp && sp.over){ const t2 = stackText(sp), w2 = ctx.measureText(t2).width + 14; roundRect(ctx, udrag.x - w2/2, udrag.y + 38, w2, 18, 4); ctx.fillStyle = '#5a1d17'; ctx.fill(); ctx.fillStyle = '#ffd9cf'; ctx.fillText(t2, udrag.x, udrag.y + 47); }
   ctx.restore(); }
-cv.addEventListener('pointerleave', () => { hoverProv = -1; hoverPath = null; mouse = null; tipHide(); redraw(); });   // (a frame clears the hover outline and route preview)
+cv.addEventListener('pointerleave', e => { hoverProv = -1; hoverPath = null; mouse = null; if (e.pointerType === 'mouse' || !TIPTAP) tipHide(); redraw(); });   // (a frame clears the hover outline and route preview; a finger lifting fires it too, and a tip a tap opened stays: TIPTAP)
 cv.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = localXY(e);
   if (GLOBE){ if (e.deltaY > 0 && zoomGoal() <= minScale()*1.001){ if (GLOBE.pushOut(e.deltaY)){ ZTW = null; tipHide(); return; } } else GLOBE.resetPush(); }   // past the minimum: the globe
   zoomTo(Math.exp(-e.deltaY*0.0015), x, y); tipHide(); }, {passive:false});
@@ -11107,7 +11109,7 @@ function tap(x, y, shift = false, long = false){
   /*@DEV*/if (devTap(x, y)) return;/*@ENDDEV*/
   if (tip.classList.contains('dugtip')) tipHide();
   { const dh = dugHitAt(x, y); if (dh && !cmdMode && !aimMsl && dropFor === null && rallyFor === null && (sel.army === null || dh.own)){ closeChooser(); dugTip(x, y, true); return; } }   // a tap (or a long press) on the dug-in shield explains it; the rest of the badge still opens the army bar
-  { const mt = !cmdMode && !aimMsl && dropFor === null && rallyFor === null && sel.army === null ? FXM.mslTapAt(x, y) : null; if (mt){ closeChooser(); mslTip(x, y, mt); return; } }   // a missile in flight (its own tap list, fx.js drawMissiles; MISSILES PLAN 2 C.4)
+  { const mt = mslTapOn() ? FXM.mslTapAt(x, y) : null; if (mt){ closeChooser(); mslTip(x, y, mt); return; } }   // a missile in flight (its own tap list, fx.js drawMissiles; MISSILES PLAN 2 C.4)
   if (rallyFor !== null){ closeChooser(); rallyTap(x, y); return; }   // setting a rally point: a tap picks the spot (a second tap on it, or Set, confirms)
   closeChooser(); lastClickW = screenToWorld(x, y); const TL = tapList();   // (the counters, the stacked ones beside them and the pictures)
   if (!cmdMode && !wpMode && !aimMsl && dropFor === null){ const dw = downWing && Math.hypot(x - downWing.x, y - downWing.y) < 16 ? armyById(downWing.id) : null, hw = flyingWingAt(x, y);   // your aircraft in the air (under the finger now, or as it touched down): selected as any force of yours (a second tap releases it)
@@ -11416,21 +11418,27 @@ function ncMark(m){ const { x, y, s } = m; ctx.save(); ctx.globalAlpha = Math.mi
   const k = (s - 3.5)/24; ctx.translate(x + 1.75, y + 1.75); ctx.scale(k, k); ctx.fillStyle = '#ece6d4'; ctx.fill(NC_GLYPH);
   ctx.beginPath(); ctx.arc(12, 4.6, 2.6, 0, Math.PI*2); ctx.lineWidth = 2.2; ctx.strokeStyle = '#ece6d4'; ctx.stroke(); ctx.restore(); }
 const ncHitAt = (x, y) => NCHIT.find(q => x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3]) || null;
-function tipHide(){ tip.hidden = true; tip.classList.remove('dugtip'); }
+function tipHide(){ tip.hidden = true; tip.classList.remove('dugtip'); TIPTAP = null; }
+// a tip a tap (or click) opened, a missile's or the dug-in shield's: {x, y} where. The hover tip (tipShow) leaves it while the mouse stays near that
+// spot (the map's 4 tips a second redraw it, and a click's own pointer moves would replace it at once); its timer or the next tap closes it
+var TIPTAP = null;   // (var: tipHide may run before this line)
+const mslTapOn = () => !cmdMode && !aimMsl && dropFor === null && rallyFor === null && sel.army === null;   // (a missile's tap and hover: tap, tipShow)
 // the dug-in shield's tooltip (the owner's words, DIG_TIP), at (x, y) on the map; a tap shows it for a few seconds
 let DUGTIP = 0;
 // a missile in flight tapped: what it is, its HP, where from and where to, when it lands (the dug-in tip's box; it closes on the next tap or after 4 s)
-function mslTip(x, y, m){ const M = MISSILES[m.k], mx = MSL_CAR[mslCar(m.k)].hp, hp = m.hp ?? mx, hrs = Math.max(1, Math.ceil((1 - m.t)/Math.max(1e-6, m.dt)));
+function mslTip(x, y, m, tapped = true){ const M = MISSILES[m.k], mx = MSL_CAR[mslCar(m.k)].hp, hp = m.hp ?? mx, hrs = Math.max(1, Math.ceil((1 - m.t)/Math.max(1e-6, m.dt) - 1e-6));
   tip.innerHTML = `<span class="mtt">${m.owner === PLAYER ? 'Your ' : nationName(m.owner) + ' '}${M.name}</span> · HP ${hp}/${mx}<br>${placeOf(m.from)} to ${placeOf(m.to)} · lands in ${hrs} h`; tip.classList.add('dugtip'); tip.hidden = false;
   const tw = Math.min(230, tip.offsetWidth || 230), th = tip.offsetHeight; let tx = x + 14, ty = y + 14; if (tx + tw > cw - 6) tx = x - tw - 14; if (ty + th > ch - 6) ty = y - th - 14; tip.style.left = Math.max(6, tx) + 'px'; tip.style.top = Math.max(6, ty) + 'px';
-  clearTimeout(DUGTIP); DUGTIP = setTimeout(() => { if (tip.classList.contains('dugtip')) tipHide(); }, 4000); }
+  clearTimeout(DUGTIP); DUGTIP = tapped ? setTimeout(() => { if (tip.classList.contains('dugtip')) tipHide(); }, 4000) : 0; TIPTAP = tapped ? {x, y} : null; }
 function dugTip(x, y, tapped){ tip.innerHTML = `<span class="dtt">${DIG_HEAD}</span> ${DIG_TIP.slice(DIG_HEAD.length + 1)}`; tip.classList.add('dugtip'); tip.hidden = false;
   const tw = Math.min(230, tip.offsetWidth || 230), th = tip.offsetHeight; let tx = x + 14, ty = y + 14; if (tx + tw > cw - 6) tx = x - tw - 14; if (ty + th > ch - 6) ty = y - th - 14; tip.style.left = Math.max(6, tx) + 'px'; tip.style.top = Math.max(6, ty) + 'px';
-  clearTimeout(DUGTIP); DUGTIP = tapped ? setTimeout(() => { if (tip.classList.contains('dugtip')) tipHide(); }, 4000) : 0; }
+  clearTimeout(DUGTIP); DUGTIP = tapped ? setTimeout(() => { if (tip.classList.contains('dugtip')) tipHide(); }, 4000) : 0; TIPTAP = tapped ? {x, y} : null; }
 // a province and its city often share a name: show it once (case- and accent-insensitive compare)
 const sameName = (a, b) => { const n = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase(); return n(a) === n(b); };
-function tipShow(x, y){ tip.classList.remove('dugtip');
+function tipShow(x, y){ if (TIPTAP && !tip.hidden && Math.hypot(x - TIPTAP.x, y - TIPTAP.y) < 12) return;   // (a tapped tip stays while the mouse rests by it)
+  tip.classList.remove('dugtip'); TIPTAP = null;
   if (dugHitAt(x, y)){ dugTip(x, y, false); return; }   // the dug-in shield on a badge: what it means
+  { const mt = mslTapOn() ? FXM.mslTapAt(x, y) : null; if (mt){ mslTip(x, y, mt, false); return; } }   // a missile in flight under the mouse: the tip a tap shows (MISSILES PLAN 2 C.4)
   { const q = ncHitAt(x, y); if (q){ const P = G.P[q[4]]; tip.innerHTML = `<b>${P.cityName || P.name}</b><div class="small muted">${provFlagHTML(q[4], 12)} ${placeOwner(q[4])}</div><div class="small nct" style="margin-top:2px">${NC_ICON} ${NC_TIP}</div>`;   // a naval city's anchor
       tip.hidden = false; const tw = 230, th = tip.offsetHeight; let tx = x + 14, ty = y + 14; if (tx + tw > cw - 6) tx = x - tw - 14; if (ty + th > ch - 6) ty = y - th - 14; tip.style.left = Math.max(6, tx) + 'px'; tip.style.top = Math.max(6, ty) + 'px'; return; } }
   const hf = !cityAt(x, y) && hitAt(x, y), fa = hf ? hf.ids.map(armyById).filter(Boolean) : [];
@@ -13215,9 +13223,10 @@ function mslAimHint(){ const am = aimMsl, M0 = mslOf(PLAYER, am.k), T = am.to !=
   return `Tap a target for the ${M0.name} (range ${rng})${mslQuick(am.k) ? '' : ': you confirm before it flies'}. Esc to cancel.`; }
 const aimHintSync = () => { const h = $('hint'); if (h && aimMsl) setHTML(h, mslAimHint()); };
 function mslFire(){ const am = aimMsl; if (!am || am.to == null) return; aimMsl = null; if (launchMissile(PLAYER, am.from, am.to, am.k)) sel.prov = am.from; renderSide(true); redraw(); }
-function mslCfSync(){ const el = $('mslcf'); if (!el) return; const h = aimMsl && aimMsl.to != null && S && !S.over ? mslCfHTML() : ''; if (!h){ if (!el.hidden){ el.hidden = true; el.innerHTML = ''; } return; }
+function mslCfSync(){ const el = $('mslcf'), hn = $('hint'); if (!el) return; const h = aimMsl && aimMsl.to != null && S && !S.over ? mslCfHTML() : ''; if (hn) hn.classList.remove('mcfh'); if (!h){ if (!el.hidden){ el.hidden = true; el.innerHTML = ''; } return; }
   if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; } el.hidden = false; el.classList.toggle('sh', !mslW(aimMsl.k));
-  const [sx] = toScreen(G.P[aimMsl.to].x, G.P[aimMsl.to].y); el.classList.toggle('lf', sx > cw*0.5); }
+  const [sx] = toScreen(G.P[aimMsl.to].x, G.P[aimMsl.to].y); el.classList.toggle('lf', sx > cw*0.5);
+  if (hn){ const a = hn.getBoundingClientRect(), b = el.getBoundingClientRect(); if (a.width && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom) hn.classList.add('mcfh'); } }   // (the hint would sit under the card: hidden while it does)
 // what the card says (every missile, MISSILES PLAN 2 C.4): the strike, when it lands, its HP and chance to get through (only the air defence the
 // player can see), and for a chemical or nuclear one what else it hits, the opinion it costs, the wait and the stock left; Launch and Cancel stay
 // in view at the bottom. A cruise or ballistic missile gets the short card: target, lands in, HP and chance, stock left

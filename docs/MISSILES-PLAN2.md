@@ -11,6 +11,13 @@
 - Not done: the reach table (B.2) was not measured again; the stack-damage table (MISSILES.md 7.3) was not extended to the two new kinds (the Nuclear Cruise Missile's 30% / 25% is checked on its own); the 60-day games do not count SAMs at capitals on days 20 and 40.
 - No two numbers in the plan disagreed with the table; every number of B and C is the table's.
 
+**Fixes after the independent check (2026-11-28)**
+- A real tap on a missile in flight now keeps its tip: on a phone the finger lifting no longer hides it, and on a desktop the hover tip no longer replaces it at once (the mouse resting on a missile shows the same tip). It closes after 4 s, on the next tap, or when the map is dragged.
+- The computer's capital infantry is as on master again: the threat infantry and the garrison top-up are one if / else; the SAM line stands on its own after them.
+- A silo city that cannot train Mobile SAMs (Army Base below level III) now gets them: idle SAMs from its other provinces, the nearest first, or one trained at its nearest city that can and sent on (`aiSamFeed`, rules/ai.js).
+- Phone: the launch card sits above the map buttons (#zfit no longer covers its corner), and the aim hint is hidden while it would sit under the card (the card says the same). At 761-820 px with the tutorial card open, the launch card sits beside it.
+- A 6 h or 7 h flight (and 10, 13, 14 h ...) landed one hour late through rounding (1/6 added six times is 0.9999999999999999): flights now land on the hour the card says, with the defence firing the hour before.
+
 ---
 
 (The plan as written follows.)

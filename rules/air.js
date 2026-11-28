@@ -473,11 +473,13 @@ const missileBefore = n => (S.inflight || []).filter(m => m.owner === n).map(m =
 function missileRetime(w0){ for (const [m, v] of w0){ const v1 = mslOf(m.owner, m.k).speed; if (v > 0 && v1 > 0 && v1 !== v) m.dt *= v1/v; } }
 // the hour of the missiles: each flies on; the defence fires at those that land within the coming hour (and at any that lands now unfired at),
 // then those that arrived land (a v74 save's missile, with no HP saved, starts with full HP and keeps its saved speed; range is checked at launch only)
+// (MSL_EPS: m.t adds up 1/hours each hour, and in floating point 1/6 added six times is 0.9999999999999999: without it a 6 h flight landed on hour 7)
+const MSL_EPS = 1e-9, mslArrived = t => t >= 1 - MSL_EPS;
 function missileTick(){
   if (!S.inflight || !S.inflight.length) return;
-  const fire = []; for (const m of S.inflight){ m.t += m.dt; if (!m.def && (m.t >= 1 || m.t + m.dt >= 1) && !wmdGone(m)) fire.push(m); }
+  const fire = []; for (const m of S.inflight){ m.t += m.dt; if (!m.def && (mslArrived(m.t) || mslArrived(m.t + m.dt)) && !wmdGone(m)) fire.push(m); }
   if (fire.length) mslDefend(fire);
-  for (let i = S.inflight.length - 1; i >= 0; i--){ const m = S.inflight[i]; if (m.t < 1) continue; S.inflight.splice(i, 1); missileImpact(m); }
+  for (let i = S.inflight.length - 1; i >= 0; i--){ const m = S.inflight[i]; if (!mslArrived(m.t)) continue; S.inflight.splice(i, 1); missileImpact(m); }
 }
 function missileImpact(m){
   const P = G.P[m.to], M = MISSILES[m.k];   // the blast events go to every client: each shows them for its own seat's missile, its own land, or what its seat can see

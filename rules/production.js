@@ -121,7 +121,7 @@ function spawn(n, p, t){
 }
 /* ---------------- Strategic missiles ----------------
    Where missiles are built and stored (owner point 12, docs/MISSILES.md 5 and 8): a Missile Silo builds and stores every kind its level allows
-   (MISSILES[k].silo: ballistic and chemical from level I, tactical nuclear from level II); Cruise Missiles need no silo: any city of yours with an
+   (MISSILES[k].silo: the ballistic, the chemical and the Nuclear Cruise Missile from level I, the Nuclear Ballistic Missile from level II); Cruise Missiles need no silo: any city of yours with an
    Army Base, Airbase or Naval Yard (any level) builds them too, at most MSL_CITY stored plus queued in a city without a silo. Chemical and nuclear
    missiles have stock limits per silo and per nation, stored plus queued (MISSILES perSilo / perNation / grp). A stock is kept per province
    (S.mstock[p] = {cm, bm, ccm, chem, ncm, nuc}; an old save's missing kinds read 0 when first read). A chemical or nuclear stock belongs to the nation that built it (wo): when

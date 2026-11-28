@@ -568,6 +568,29 @@ const ICBM = () => X("MISSILES.icbm_t = {...MISSILES.nuc, car:'icbm', name:'test
   ok(S.queue[c4].length === 1 && S.queue[c4][0].t === 'ncm', 'E: at war in a Silo I it builds a Nuclear Cruise Missile');
   S.bld[c4].silo = 2; f('aiWmdBuild')(DE, c4, S.nations[DE]); ok(S.queue[c4].length === 1, '...one nuclear missile in all, of either kind');
   S.queue[c4] = []; f('aiWmdBuild')(DE, c4, S.nations[DE]); ok(S.queue[c4][0] && S.queue[c4][0].t === 'nuc', '...in a Silo II, a Nuclear Ballistic Missile'); }
+{ // fixes after the independent check (2026-11-28): flight hours, SAMs for a silo city that cannot train them, the capital's infantry as on master
+  fresh(); grant(PL, 'msl1'); api.declareWar(PL, DE); const w = city(PL, 'Warsaw').id, q = deLand(); X('mslDefend = () => {}'); const late = [], dl = [];
+  for (let H = 2; H <= 48; H++){ S.inflight = []; const m = {id:S.nid++, owner:PL, k:'cm', from:w, to:q, t:0, dt:1/H}; S.inflight.push(m); let land = 0, fired = 0;
+    X('mslDefend = L => { for (const m of L) m.def = 1; }'); for (let h = 1; h <= 99 && !land; h++){ api.tick(); if (m.def && !fired) fired = h; if (!S.inflight.includes(m)) land = h; } if (land !== H) late.push(`${H} h: hour ${land}`); if (fired !== H - 1) dl.push(`${H} h: defence on hour ${fired}`); }
+  X('mslDefend = globalThis.__md0');
+  ok(!late.length, 'a flight of 2 to 48 hours lands on that hour (1/6 added six times is under 1: MSL_EPS): ' + late.join(', '));
+  ok(!dl.length, '...and its defence fires the hour before: ' + dl.join(', '));
+  // a silo city whose Army Base cannot train Mobile SAMs: idle SAMs elsewhere are sent there; with none, one is trained at the nearest city that can
+  fresh([PL]); rich(DE); grant(PL, 'msl1', 'msl2'); api.declareWar(PL, DE); const pw = city(PL, 'Warsaw').id; S.bld[pw].silo = 1; f('mstock')(pw).bm = 2;
+  const cap = S.nations[DE].capital, pz = (city(DE, 'Poznań') || G.P.filter(P => P.city && S.owner[P.id] === DE && P.id !== cap).sort((a, b) => f('hexDist')(a.cc, G.P[pw].cc) - f('hexDist')(b.cc, G.P[pw].cc))[0]).id;
+  S.bld[pz].silo = 1; S.bld[pz].fac = 1; S.bld[cap].fac = 3; const thr = f('aiMslThreat')(DE), want = f('AI_SAM_WANT')[thr];
+  ok(thr >= 1 && !f('bldOk')(pz, 'sam') && f('aiMslSites')(DE).includes(pz), `threatened (${thr}), ${G.P[pz].cityName} a silo city that cannot train SAMs (Army Base I)`);
+  const way = p => S.armies.reduce((c, a) => c + (a.owner === DE && a.at !== p && (a.path.length ? a.path[a.path.length - 1] === p : a.to === p) ? (a.u.sam || 0) : 0), 0);
+  for (const a of S.armies) if (a.owner === DE) a.u.sam = 0; f('removeEmpty')(); f('addArmy')(DE, cap, {sam:want + 3}); S.queue[cap] = [];
+  for (let i = 0; i < 6; i++){ rich(DE); hours(4); if (way(pz) + f('aiSamsAt')(DE, pz) >= want) break; }
+  ok(way(pz) + f('aiSamsAt')(DE, pz) >= want && f('aiSamsAt')(DE, cap) >= want, `idle SAMs at ${G.P[cap].cityName} beyond its own ${want}: ${want} sent to ${G.P[pz].cityName} (${way(pz)} on the way, ${f('aiSamsAt')(DE, pz)} there; ${f('aiSamsAt')(DE, cap)} stay)`);
+  hours(72); ok(f('aiSamsAt')(DE, pz) >= want, `...they arrive and stay there: ${f('aiSamsAt')(DE, pz)}`);
+  for (const a of S.armies) if (a.owner === DE) a.u.sam = 0; f('removeEmpty')(); for (const p of f('ownedBy')(DE)) S.queue[p] = S.queue[p].filter(it => it.t !== 'sam');
+  const h0 = S.hour; let most = 0; for (let i = 0; i < 90; i++){ rich(DE); hours(4); const tot = S.armies.reduce((c, a) => c + (a.owner === DE ? a.u.sam || 0 : 0), 0) + f('ownedBy')(DE).reduce((c, p) => c + f('aiSamQ')(p), 0); most = Math.max(most, tot); if (f('aiSamsAt')(DE, pz) >= want) break; }   // (one SAM at a time: the capital's queue is shared with its other units, 48 h each)
+  ok(f('aiSamsAt')(DE, pz) >= want && most <= 2*want + 2, `no SAMs anywhere: trained at the nearest city that can and sent on: ${G.P[pz].cityName} has ${f('aiSamsAt')(DE, pz)} after ${Math.round((S.hour - h0)/24)} days; at most ${most} SAMs in all (no more than the two sites want, ${2*want}, and a spare or two)`);
+  // the capital's infantry (as on master ee7e438): under threat it queues the threat infantry, and the garrison top-up is that line's else
+  const src = fs.readFileSync(path.join(ROOT, 'rules/ai.js'), 'utf8'), i1 = src.indexOf("capital under threat: infantry first"), i2 = src.indexOf("at war: keep the garrison topped up");
+  ok(i1 > 0 && i2 > i1 && /^\s*else if \(p === N\.capital && S\.queue\[p\]\.length < 2 && warsOf\(n\)\.length/.test(src.slice(src.lastIndexOf('\n', i1) + 1).split('\n')[1]), 'the garrison top-up is the else of the capital\'s threat infantry line (not of the SAM line)'); }
 console.log('PLAN 2 measured:', JSON.stringify(PLAN2));
 
 // ---- 10. an old save (master 0fb9d76: a silo built with Cruise Missiles only, stocks {cm, bm})

@@ -72,6 +72,15 @@ async function run(b, phone){ const ctx = await b.newContext(phone ? {viewport:{
     const cf = await p.evaluate(() => { const e = document.getElementById('mslcf'), b = e && e.querySelector('[data-act="msl-fire"]'), r = b && b.getBoundingClientRect(); return {on:!!e && !e.hidden, sh:e.classList.contains('sh'), t:e ? e.innerText : '', btn:r ? [r.top, r.bottom, innerHeight] : null, hint:document.getElementById('hint').innerText}; });
     ok(cf.on && cf.sh && /Strike on/i.test(cf.t) && /HP 12 · gets through about \d+%/.test(cf.t) && /you can see 2 SAMs there/.test(cf.t) && cf.btn && cf.btn[1] <= cf.btn[2], tag + ': plan 2: a cruise missile gets the short card (HP 12 and its chance, the SAMs seen), Launch in view: ' + cf.t.replace(/\s+/g, ' ').slice(0, 160));
     ok(/Cruise Missile · [\d,]+ of 2,880 km · lands in \d h · HP 12 · gets through about \d+%/.test(cf.hint), tag + ': plan 2: the aim hint: ' + cf.hint);
+    // (the card's place, plan 2 fixes 4 and 5) the map buttons (#zfit) and the aim hint, where it shows, never under the card, with the tutorial card
+    // open too (a phone: the card at the bottom, the hint goes low with the tutorial card open)
+    { const act = a => p.evaluate(a => { const b = document.createElement('button'); b.dataset.act = a; document.body.appendChild(b); b.click(); b.remove(); }, a);
+      const ov = (a, b) => !!a && !!b && Math.min(a[2], b[2]) > Math.max(a[0], b[0]) + 0.5 && Math.min(a[3], b[3]) > Math.max(a[1], b[1]) + 0.5;
+      for (const tut of [false, true]){ if (tut){ await act('tut-start'); await p.waitForTimeout(700); await p.evaluate(tg => window.__im.msl.pick(tg), tg); } await p.waitForTimeout(600);
+        const L = await p.evaluate(() => { const r = q => { const e = document.querySelector(q), b = e && e.getBoundingClientRect(), cs = e && getComputedStyle(e); return b && b.width && !e.hidden && cs.display !== 'none' && cs.visibility !== 'hidden' ? [b.left, b.top, b.right, b.bottom] : null; };
+          return {cf:r('#mslcf'), hint:r('#hint'), zfit:r('#zfit'), ctl:r('.mapctl'), tut:r('#tut')}; });
+        ok(L.cf && !ov(L.hint, L.cf) && !ov(L.zfit, L.cf) && !ov(L.ctl, L.cf) && !ov(L.tut, L.cf), `${tag}: plan 2: tutorial card ${tut ? 'open' : 'closed'}: the aim hint, the map buttons and the tutorial card clear of the launch card: ${JSON.stringify(Object.fromEntries(Object.entries(L).map(([k, v]) => [k, v && v.map(Math.round)])))}`);
+        if (tut) await act('tut-end'); } await p.waitForTimeout(300); }
     await p.click('#mslcf [data-act="msl-fire"]'); await p.waitForTimeout(200);
     ok(await p.evaluate(() => window.__im.S.inflight.filter(m => m.k === 'cm').length === 1), tag + ': plan 2: Launch fires the cruise missile');
     // Quick fire on: a cruise missile flies on the tap, a chemical one still asks
@@ -94,8 +103,14 @@ async function run(b, phone){ const ctx = await b.newContext(phone ? {viewport:{
       const m = im.S.inflight.find(q => q.k === "bm"), q = im.msl.pos(m); v.x = R.width/2 - q.x*s0; v.y = R.height*0.5 - q.y*s0; im.redraw && im.redraw(); }, {w:s.w, tg}); await p.waitForTimeout(700);
     const tp = await p.evaluate(id => { const T = window.__im.msl.taps().find(t => t.m.id === id); return T ? {x:T.x, y:T.y} : null; }, hm.id);
     ok(!!tp, tag + ': plan 2: the missile is in its tap list (drawn on screen)');
-    if (tp){ await p.evaluate(({x, y}) => window.__im.msl.tapAt(x, y), tp); await p.waitForTimeout(200); const tt = await p.evaluate(() => { const e = document.getElementById('tip'); return e && !e.hidden ? e.innerText : ''; });
-      ok(/Ballistic Missile/.test(tt) && /HP 4\/16/.test(tt) && /lands in 1 h/.test(tt), tag + ': plan 2: a tap on the missile: ' + tt.replace(/\s+/g, ' ')); }
+    // (a real tap: a touch on the phone, a mouse click on the desktop; the tip must still be there 1.2 s later: a finger lifting fires pointerleave,
+    // and the desktop's hover tip is redrawn 4 times a second)
+    if (tp){ const R0 = await p.evaluate(() => { const r = document.getElementById('map').getBoundingClientRect(); return [r.left, r.top]; });
+      if (phone) await p.touchscreen.tap(tp.x + R0[0], tp.y + R0[1]); else await p.mouse.click(tp.x + R0[0], tp.y + R0[1]);
+      const tipNow = () => p.evaluate(() => { const e = document.getElementById('tip'); return e && !e.hidden ? e.innerText : ''; });
+      await p.waitForTimeout(200); const tt = await tipNow(); await p.waitForTimeout(1000); const t2 = await tipNow();
+      ok(/Ballistic Missile/.test(tt) && /HP 4\/16/.test(tt) && /lands in 1 h/.test(tt), tag + ': plan 2: a tap on the missile: ' + tt.replace(/\s+/g, ' '));
+      ok(t2 === tt, tag + ': plan 2: the tapped tip stays: ' + t2.replace(/\s+/g, ' ')); }
     if (SHOTS) await p.screenshot({path:path.join(SHOTS, `${tag}-hp.png`)});
     await p.evaluate(() => { window.__im.S.inflight.length = 0; }); }
   if (s.neu){ // fire both at Germany and let them land
