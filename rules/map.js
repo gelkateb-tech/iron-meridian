@@ -136,13 +136,14 @@ function onMap(v, fn){ const g = mapOf(v), g0 = G; if (!g || g === g0) return fn
    these ways and moves its forces along them. netOf(G): the network of map G (made once, on first use): the road graph, way(a, b) (the node
    ids from a's centre to b's), node(i) (its world point), lane(u, v) (a lane's world points, u's centre to v's). Pure: no randomness.
    Ways are stored as the choices made at each fork of the graph (a base-36 digit: which neighbour, in key order), walked from a's centre to b's;
-   a way of both maps walks the graph of both (the shared lines only), a map's own way that map's whole graph. */
+   a way of both maps walks the graph of both (the shared lines only), a map's own way that map's whole graph. Format 2 (tools/roadfix.js: the
+   road joins made clean): the graph is net.roads and the map's own roads alone; format 1: the Natural Earth roads of LINES.roads too (with ins). */
 const NETQ = (x, y) => [Math.round((x - OX)/(HS*SQ3)*20), Math.round((y - OY)/(HS*1.5)*20)], NETK = (X, Y) => X*8192 + Y;
-function netOf(g = G, L0 = LINES){ if (g.net !== undefined && g.netL === L0) return g.net; g.netL = L0; g.net = null; const N0 = L0 && L0.net; if (!N0 || N0.v !== 1) return null;
+function netOf(g = G, L0 = LINES){ if (g.net !== undefined && g.netL === L0) return g.net; g.netL = L0; g.net = null; const N0 = L0 && L0.net; if (!N0 || (N0.v !== 1 && N0.v !== 2)) return null;
   const MD = (N0.maps && N0.maps[g.map || 0]) || {roads:[], links:[], ports:[]};
   const X = [], Y = [], id = new Map(), node = (x, y) => { const k = NETK(x, y); let i = id.get(k); if (i === undefined){ i = X.length; id.set(k, i); X.push(x); Y.push(y); } return i; };
   const lines = [];   // [{cls, n:[node ids], own}]
-  { const ins = N0.ins || [], byRoad = new Map(); let r = 0; for (let i = 0; i + 3 < ins.length; i += 4){ r += ins[i]; let a = byRoad.get(r); if (!a) byRoad.set(r, a = []); a.push([ins[i + 1], ins[i + 2], ins[i + 3]]); }
+  if (N0.v === 1){ const ins = N0.ins || [], byRoad = new Map(); let r = 0; for (let i = 0; i + 3 < ins.length; i += 4){ r += ins[i]; let a = byRoad.get(r); if (!a) byRoad.set(r, a = []); a.push([ins[i + 1], ins[i + 2], ins[i + 3]]); }
     (L0.roads || []).forEach((R, ri) => { const pts = []; let x = 0, y = 0; for (let i = 1; i + 1 < R.length; i += 2){ if (L0.delta && i > 1){ x += R[i]; y += R[i + 1]; } else { x = R[i]; y = R[i + 1]; } pts.push([x, y]); }
       const add = byRoad.get(ri), n = []; let j = 0; for (let k = 0; k < pts.length; k++){ n.push(node(pts[k][0], pts[k][1])); while (add && j < add.length && add[j][0] === k){ n.push(node(pts[k][0] + add[j][1], pts[k][1] + add[j][2])); j++; } }
       lines.push({cls:R[0], n, own:false}); }); }
