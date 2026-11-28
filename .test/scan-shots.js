@@ -20,7 +20,7 @@ const SEED = 12345, seedJs = sd => { let a = sd >>> 0; Math.random = () => { a =
 const frame = p => p.evaluate(() => new Promise(r => { window.__im.redraw(0); requestAnimationFrame(() => requestAnimationFrame(r)); }));
 async function open(b, phone, on, video){
   const opt = phone ? { ...devices['iPhone 14 Pro'] } : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 };
-  if (video) opt.recordVideo = { dir: OUT, size: phone ? { width: 393, height: 852 } : { width: 1440, height: 900 } };
+  if (video) opt.recordVideo = { dir: OUT, size: { ...opt.viewport } };   // (the page's own size: a phone's viewport is shorter than its screen)
   const ctx = await b.newContext(opt); await ctx.addInitScript(seedJs, SEED); const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
   const sc = await scene.open(p, PAGE + '?start=nations' + (on ? '' : '&scan=0'));
   await p.evaluate(() => { const k = document.querySelector('[data-act="tip-skip"]'); if (k) k.click(); document.querySelectorAll('.toast').forEach(t => t.remove()); });
