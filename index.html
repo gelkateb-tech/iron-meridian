@@ -9557,7 +9557,7 @@ function cityLotDraw(g, I, LT, S, X0, Y0, W, H, pk, pkc, C, WY, hk){ const Ek = 
   const RX = Math.max(0, Math.floor((U[0] + Ek)*pk - X0)), RY = Math.max(0, Math.floor((U[1] + Ek)*pk - Y0)), RW = Math.min(W, Math.ceil((U[2] + Ek)*pk - X0)) - RX, RH = Math.min(H, Math.ceil((U[3] + Ek)*pk - Y0)) - RY; if (RW <= 0 || RH <= 0) return;
   const gs = C3LS.getContext('2d'); gs.setTransform(1, 0, 0, 1, 0, 0); gs.globalAlpha = 1; gs.globalCompositeOperation = 'source-over'; gs.clearRect(RX, RY, RW, RH); gs.setTransform(pk, 0, 0, pk, Ek*pk - X0, Ek*pk - Y0);
   gs.lineCap = gs.lineJoin = 'round';
-  const kF = Math.max(0, Math.min(1, (pkc - 1.8)/1.2)), dry = !!I.dry, dust = I.dry ? 'rgb(176,158,122)' : C.grass, M = I.M, A = I.aM;
+  const dry = !!I.dry, dust = I.dry ? 'rgb(176,158,122)' : C.grass, M = I.M, A = I.aM;
   const dn = (x, y) => { if (!A) return 1; const u = Math.max(0, Math.min(M - 1, Math.round((x/Ek + 1)*M/2 - 0.5))), v = Math.max(0, Math.min(M - 1, Math.round((y/Ek + 1)*M/2 - 0.5))); return A[v*M + u]/255; };   // (the town's footprint there: a lot out in the country has its fence and trees, not a lawn)
   // (its edge soft over about half a km: no hard edge, no rim; drawn small, 1.6 px a km, and laid on smoothed, which costs a fraction of a blur filter's time)
   const soft = (A, col, a) => { if (a <= 0.004) return; const b = c3Box(A), mg = 0.8, kq = 1.6, w = Math.ceil((b[2] - b[0] + 2*mg)*kq), h = Math.ceil((b[3] - b[1] + 2*mg)*kq); if (C3SFT.width < w || C3SFT.height < h){ C3SFT.width = Math.max(C3SFT.width, w); C3SFT.height = Math.max(C3SFT.height, h); }
@@ -9569,8 +9569,7 @@ function cityLotDraw(g, I, LT, S, X0, Y0, W, H, pk, pkc, C, WY, hk){ const Ek = 
     for (let i = 0; i < 28; i++){ const a = i/28*6.283; let f = 1; for (let j = 0; j < 3; j++) f += am[j]*Math.sin((j + 2)*a + ph[j]); o.push(cx + Math.cos(a)*rx*f, cy + Math.sin(a)*ry*f); } return o; };
   let kd = 1;
   for (const l of vis){ const [a, b, c, d] = l.q, cx = (a + c)/2, cy = (b + d)/2; kd = sstep(0.15, 0.55, Math.max(dn(cx, cy), dn((a + cx)/2, (b + cy)/2), dn((c + cx)/2, (b + cy)/2), dn((a + cx)/2, (d + cy)/2), dn((c + cx)/2, (d + cy)/2))); const sd = I.p*13 + l.k.charCodeAt(0)*7 + l.k.charCodeAt(1), h = k => c3H(sd, k, 3);
-    if (l.st === 'fc'){ gs.globalAlpha = 0.36; gs.fillStyle = 'rgb(124,120,110)'; gs.fillRect(a + 0.3, b + 0.3, c - a - 0.6, d - b - 0.6); gs.globalAlpha = 0.14; gs.strokeStyle = C.kerb; gs.lineWidth = 0.9; gs.strokeRect(a + 1.4, b + 1.4, c - a - 2.8, d - b - 2.8);   // the square round the point: paving, a darker band of setts inside its edge
-      if (kF > 0){ gs.globalAlpha = 0.35*kF; gs.strokeStyle = C.kerb; gs.lineWidth = Math.max(px(0.8), 0.15); gs.strokeRect(a + 0.3, b + 0.3, c - a - 0.6, d - b - 0.6); } continue; }   // (close in its kerb)
+    if (l.st === 'fc'){ soft(blob(l.q, 0.92, sd), 'rgb(124,120,110)', 0.3); continue; }   // the square round the point: soft paving, no kerb or band of setts drawn round it (owner's defaults: no frame; round 3: no visible lot outline; a grey box with its kerb rectangle round each town's point at the closest zoom, cities merge check)
     if (l.st === 'ring') continue;   // the HQ's square inside its ring road: the town's own ground, its trees (cityLotTrees) and the forecourt before the HQ; no fill of its own, no tile (the ring's line the overlay draws: cityHqRings)
     if (l.st === 'sq'){ const [ga, gb, gc, gd] = l.g, mx = (ga + gc)/2, my = (gb + gd)/2;   // the HQ's own lot, on the square: a promenade from the point to its front
       gs.globalAlpha = 0.3; gs.strokeStyle = 'rgb(124,120,110)'; gs.lineWidth = 2.2; gs.lineCap = 'butt'; gs.beginPath(); gs.moveTo(0, 0); gs.lineTo(mx, my); gs.stroke(); gs.lineCap = 'round'; continue; }
