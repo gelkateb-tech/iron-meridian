@@ -1,8 +1,9 @@
 // Patrolling aircraft: tappable at every zoom, and a calm patrol (FIGHTER-ASF, owner playtest 2026-11-27, items 2c and 2d). Browser test, after
 // bash tools/mkpage.sh:   node .test/air-tap.js [phone|desk|both] [outdir]      (default both; exit 1 on a failure or a page error)
 // Russia's Air Superiority Fighter (the one every capital starts with) is sent on patrol over a province about two hexes from Moscow; then:
-// 1. the drawn patrol (index.html PATROL TRACK): it stays within 13 world px (about 113 km) of the patrol point and leaves it (a loop, not a
-//    point: at least 5 px out), flies about the rules' speed at 1x (2 to 5 world px a real second), never over PTRK_CAP (8) at the 8x button,
+// 1. the drawn patrol (index.html PATROL TRACK; since PATROL LOOP, 2026-11-28, a small slow orbit): it stays within 3.3 world px (about 29 km)
+//    of the patrol point and leaves it (a loop, not a point: at least 1.5 px out), flies its orbit's slow pace at 1x (0.6 to 1.2 world px a real
+//    second; it was the rules' speed, 2 to 5) and at most 1.6 at the 8x button (it was capped at PTRK_CAP, 8),
 //    stands still while paused, turns smoothly (no turn tighter than 1.7 world px) with the nose on its path
 // 2. taps (2d): at hexPx 6, 16, 40, 90 and 200 a real tap aimed where the plane was drawn, pressed 150 ms later and lifted 100 ms after that
 //    (by touch on a 440 px phone, by mouse on a 1440 px desktop) selects the wing at least 5 times in 6, and the side panel is the wing's own
@@ -50,13 +51,13 @@ async function run(phone){
     return { frames: q.length, fps: +(q.length/Math.max(1e-3, fr)).toFixed(1), spd: +(d/Math.max(1e-3, secs)).toFixed(2), rmax: +rmax.toFixed(1), curv: +curv.toFixed(3), nose: +nose.toFixed(3) }; };
   await center(40); await p.waitForTimeout(1500); await settle();
   const s1 = stats(await sample(10000)); console.log(tag, '1x', JSON.stringify(s1));
-  ok(s1.frames > 30 && s1.rmax <= 13 && s1.rmax >= 5, `${tag}: on station it loops within 13 world px (113 km) of the patrol point`, s1);
-  ok(s1.spd >= 2 && s1.spd <= 5, `${tag}: at 1x it flies about the rules' speed (2-5 world px a second; was 39)`, s1.spd);
+  ok(s1.frames > 30 && s1.rmax <= 3.3 && s1.rmax >= 1.5, `${tag}: on station it loops within 3.3 world px (29 km) of the patrol point (PATROL LOOP; was 13)`, s1);
+  ok(s1.spd >= 0.6 && s1.spd <= 1.2, `${tag}: at 1x it flies its slow orbit (0.6-1.2 world px a second; was the rules' speed, 2-5)`, s1.spd);
   ok(s1.curv < 0.6 && s1.nose < 0.2, `${tag}: it turns smoothly (no turn tighter than 1.7 world px, 15 km) with its nose on its path`, s1);
   await p.evaluate(() => { window.__im.S.speed = 0; }); await p.waitForTimeout(200); const s0 = stats(await sample(2000));
   ok(s0.spd < 0.05, `${tag}: paused, it stands still`, s0.spd);
   await p.evaluate(() => { window.__im.S.speed = 4; }); await p.waitForTimeout(300); const s4 = stats(await sample(3000)); console.log(tag, '8x', JSON.stringify(s4));
-  ok(s4.spd <= 8.5 && s4.rmax <= 13 && s4.curv < 0.6, `${tag}: at 8x it is capped (at most 8 world px a second), stays inside the area and turns as smoothly`, s4);
+  ok(s4.spd <= 1.7 && s4.rmax <= 3.3 && s4.curv < 0.6, `${tag}: at 8x it is still slow (at most 1.6 world px a second), stays on its small orbit and turns as smoothly`, s4);
   // 2. taps at every zoom
   // (after a selection is released the phone's sheet closes and the camera may still glide: the test waits for a still view, as a player would)
   const still = () => p.evaluate(() => new Promise(res => { const k = () => { const v = window.__im.view, r = document.getElementById('map').getBoundingClientRect(); return [v.x, v.y, v.s, r.left, r.top, r.width, r.height].map(z => Math.round(z*10)).join(); };
@@ -93,7 +94,7 @@ async function run(phone){
     for (let k = 0; k < N; k++){ await still(); await p.evaluate(() => new Promise(res => { window.__im.redraw(); requestAnimationFrame(() => requestAnimationFrame(res)); }));   // (the city points of this very view)
       const q = await p.evaluate(([id, cap]) => { const im = window.__im, v = im.VW.get(id), r = document.getElementById('map').getBoundingClientRect(), c = im.cityPt(cap); if (!c) return null; const [x, y] = im.toScreen(v.x, v.y);
         return { X: c[0] + r.left, Y: c[1] + r.top, dp: Math.hypot(x - c[0], y - c[1]), on: document.elementFromPoint(c[0] + r.left, c[1] + r.top) === document.getElementById('map') }; }, [info.id, info.cap]);
-      if (!q || !q.on || q.dp < 8){ await p.waitForTimeout(700); continue; } n++; await press([q.X, q.Y]);
+      if (!q || !q.on || q.dp < 2){ await p.waitForTimeout(700); continue; } /* (PATROL LOOP: over Moscow its small orbit keeps it 2.7 to 3.9 px off the point at hexPx 16; was 8, the plane away from the point) */ n++; await press([q.X, q.Y]);
       const r = await p.evaluate(([id, cap]) => { const im = window.__im; return { prov: im.sel.prov, wing: im.sel.army === id, army: im.sel.army, foe: im.sel.foe, cmd: im.cmdMode, wp: im.wpMode, toast: [...document.querySelectorAll('.toast')].map(t => t.textContent.slice(0, 60)).join(' | ') }; }, [info.id, info.cap]); if (r.prov === info.cap && !r.wing) city++; else if (process.env.V){ console.log('  city miss', JSON.stringify([q, r]), JSON.stringify(await p.evaluate(() => { const im = window.__im, S = im.S; return { speed: S.speed, over: !!S.over, modal: !document.getElementById('modal').hidden, hour: S.hour, pt: im.lastPT, tip: document.getElementById('tip') && document.getElementById('tip').className, ov: [...document.querySelectorAll('body > *')].filter(e => getComputedStyle(e).position === 'fixed' && e.offsetWidth > 200 && e.offsetHeight > 200 && getComputedStyle(e).display !== 'none' && !e.hidden).map(e => e.id || e.className).slice(0, 6) }; })));
         if (!k) await p.screenshot({ path: path.join(OUT, `air-tap-${tag}-citymiss-z${hp}.png`) }); }
       await clear(); await p.waitForTimeout(150); }
@@ -102,7 +103,7 @@ async function run(phone){
   // a page opened on a game with the wing already on patrol (a save loaded): it shows on its track at once, no dash from its base
   await p.evaluate(() => { window.__im.S.speed = 1; window.__im.VW.clear(); }); await p.waitForTimeout(400);
   const fresh = await p.evaluate(([id, tx, ty]) => { const v = window.__im.VW.get(id); return v && { stage: v.stage, r: +Math.hypot(v.x - tx, v.y - ty).toFixed(1) }; }, [info.id, info.tx, info.ty]);
-  ok(fresh && fresh.stage === 'over' && fresh.r <= 13, `${tag}: drawn afresh (a save loaded) it is on its track at once`, fresh);
+  ok(fresh && fresh.stage === 'over' && fresh.r <= 3.3, `${tag}: drawn afresh (a save loaded) it is on its track at once`, fresh);
   // 3. the command bar and Return
   await p.evaluate(() => { window.__im.S.speed = 0; }); await clear(); await center(40); await p.waitForTimeout(600);
   const bar = await p.evaluate(id => { const im = window.__im; im.selectArmy(id); const el = document.getElementById('cmdbar'); return [...el.querySelectorAll('button')].map(x => x.textContent.replace(/[A-Z]$/, '').replace(/^\W+/, '').trim() + (x.disabled ? '-' : '+')); }, info.id);
@@ -129,7 +130,7 @@ async function run(phone){
   const overCap = await p.evaluate(([id, cap]) => { const im = window.__im, a = im.S.armies.find(x => x.id === id); a.fly = null; a.air.cd = 0; im.VW.delete(id); const o = im.orderAir(a, cap); for (let i = 0; i < 12 && a.fly && a.fly.ph !== 'patrol'; i++) im.tick(); return o && a.fly && a.fly.ph; }, [info.id, info.cap]);
   ok(overCap === 'patrol', `${tag}: the ASF patrols over Moscow, its own airbase`, overCap);
   info.tx = info.bx; info.ty = info.by; await p.waitForTimeout(1500);
-  { const c16 = await cityTaps(16, 5); ok(c16.n >= 3 && c16.city === c16.n, `${tag}: hexPx 16, the plane patrolling over Moscow: a tap on Moscow's point (off the plane) opens Moscow (${c16.city}/${c16.n})`, c16); }
+  { const c16 = await cityTaps(16, 5); ok(c16.n >= 3 && c16.city === c16.n, `${tag}: hexPx 16, the plane patrolling over Moscow: a tap on Moscow's point (the plane circling a few px off it) opens Moscow (${c16.city}/${c16.n})`, c16); }
   { await p.evaluate(() => { window.__im.S.speed = 1; }); await clear(); await center(40); await p.waitForTimeout(900); await settle(); let n = 0; for (let k = 0; k < 6; k++){ const r = await tapOnce(); if (r.sel) n++; await clear(); await p.waitForTimeout(120); }
     ok(n >= 4, `${tag}: hexPx 40, over Moscow: a tap on the plane still selects it (${n}/6)`); }
   const endBack = await p.evaluate(id => { const im = window.__im, a = im.S.armies.find(x => x.id === id); a.fly.hrs = 1; im.tick(); return a.fly && a.fly.ph; }, info.id);

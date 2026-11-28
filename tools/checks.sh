@@ -20,6 +20,7 @@ run rebels2 node .test/rebels2.js
 run d10 node .test/d10.js
 run dealings node .test/dealings.js
 run anchor node .test/anchor-check.js 1440 900 1
+run patrol-loop node .test/patrol-loop.js   # (PATROL LOOP: the patrols' small, slow orbit, easy to tap; the sight ranges the same)
 # nat-oldsave loads a save of the old build (master 8d9051c) into this one: that build is made once in .test/base8d9 (not kept in git)
 if [ ! -f "$ROOT/.test/base8d9/.test/page.html" ]; then echo "making .test/base8d9 (the old build nat-oldsave needs)"
   rm -rf -- "$ROOT/.test/base8d9"; mkdir -p "$ROOT/.test/base8d9" && git -C "$ROOT" archive 8d9051c | tar -x -C "$ROOT/.test/base8d9" && bash "$ROOT/.test/base8d9/tools/mkpage.sh" > "$L/base8d9.log" 2>&1; fi
