@@ -3593,9 +3593,9 @@ function worldLines(G){ const P = G.P, LK = G.LK;
     lines.roadsMain = tiledPath(RD[2].filter(e => e[2] || e[1] >= CW*5).map(e => e[0]), 96, 16, true);
     lines.tracksWay = tiledPath(RD[1].filter(e => e[2]).map(e => e[0]), 96, 16);
     lines.roadsCity = ND ? tiledPath(RD[2].filter(e => e[1] >= CW*5).map(e => e[0]), 96, 16, true) : lines.roadsMain;   // (the towns' streets and night lamps follow the longer roads only, as before MAP-3)   // the tracks between provinces: shown before the local tracks
-    if (ND){ const thin = q => q.map(e => dpLine(e[0], CW*0.16));   // (mid zoom: the same lines with fewer points, a cell is only a few px there)
+    if (ND){ const thin = q => q.map(e => dpLine(e[0], CW*0.05));   // (mid zoom: the same lines with fewer points, a cell is only a few px there; within 0.05 cell of the curve the forces follow)
       lines.lo = {hw:tiledPath(thin(RD[3]), 96, 32), rd:tiledPath(thin(RD[2].filter(e => e[2] || e[1] >= CW*5)), 96, 32), tw:tiledPath(thin(RD[1].filter(e => e[2])), 96, 32)};
-      const thin2 = q => q.map(e => dpLine(e[0], CW*0.3));   // (play zoom, under 40 px a hex: a cell is about 15 px, coarser still)
+      const thin2 = q => q.map(e => dpLine(e[0], CW*0.08));   // (under 40 px a hex: a cell is under 23 px, coarser still, within 2 px of it)
       lines.lo2 = {hw:tiledPath(thin2(RD[3]), 192, 64), rd:tiledPath(thin2(RD[2].filter(e => e[2] || e[1] >= CW*5)), 192, 64)};
       lines.overFog = true; lines.hubs = G.P.filter(P => !P.sea && P.lk.size && ND.net.cOf(P.id) !== undefined).map(P => P.id); }   // (the roads go over the fog; the centre points where roads meet)
     lines.railsT = tiledPath(RL.map(e => e[0]), 96, 16); lines.railsMain = tiledPath(RL.filter(e => e[1] >= CW*6).map(e => e[0]), 96, 16);
@@ -3604,7 +3604,8 @@ function worldLines(G){ const P = G.P, LK = G.LK;
 }
 /* ---------------- The movement network, drawn (MAP-3; the data: rules/map.js netOf) ----------------
    ROADS: the road graph cut into chains (from fork to fork: a chain also ends at every province centre and where the road's class changes), each
-   chain made natural once (corners rounded, resampled, bent along the same field as every line, the bend fading to nothing at a province centre,
+   chain made natural once (corners rounded, resampled, a slight wobble of the same field as every line, fading to nothing at a province centre;
+   the gentle curves along the ground are in lines.js itself, tools/roadcurve.js,
    so a province's roads meet exactly on its centre point). A road's class on the map: the best of its line and of the links whose way runs on it
    (a link raised to a road in MAP-3 draws its whole way as a road). A link's way (wayPts) is its chains end to end, so a force on the road is
    drawn exactly on the drawn road, from centre to centre. LANES: each lane rounded (no bend: open water), lanePts. */
@@ -3632,7 +3633,7 @@ function netDraw(g = G){ if (NETD && NETD.G === g && NETD.L === LINES) return NE
     for (const q of [p, ...P.nbs]){ const Q = g.P[q]; if (Q.sea) continue; const dd = Math.hypot(Q.x - x, Q.y - y); if (dd < d) d = dd; } const t = Math.min(1, d/R0); return t*t*(3 - 2*t); };
   const smooth = (pts, bend) => { let q = pts; for (let it = 0; it < 2 && q.length > 2; it++){ const r = [q[0]]; for (let i = 0; i < q.length - 1; i++){ const p0 = q[i], p1 = q[i + 1]; r.push([p0[0]*0.75 + p1[0]*0.25, p0[1]*0.75 + p1[1]*0.25], [p0[0]*0.25 + p1[0]*0.75, p0[1]*0.25 + p1[1]*0.75]); } r.push(q[q.length - 1]); q = r; }
     const step = CW*0.4, out = [q[0]]; for (let i = 1; i < q.length; i++){ const a = q[i - 1], b = q[i], m = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1])/step)); for (let k = 1; k <= m; k++){ const t = k/m; out.push([a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t]); } }
-    if (!bend) return out; return out.map(p => { const f = fade(p[0], p[1]); if (f <= 0) return p; const d = meander(p[0], p[1], CW*2.2, CW*0.22, 20); return [p[0] + d[0]*f, p[1] + d[1]*f]; }); };
+    if (!bend) return out; return out.map(p => { const f = fade(p[0], p[1]); if (f <= 0) return p; const d = meander(p[0], p[1], CW*1.6, CW*0.05, 20); return [p[0] + d[0]*f, p[1] + d[1]*f]; }); };
   const chains = [], ofEdge = new Map(), seen = new Set(), byCls = [[], [], [], []];
   const take = (i, j) => { const nd = [i, j]; seen.add(ek(i, j)); let prev = i, cur = j; while (!brk(cur) && cur !== i){ const nx = A[cur][0] === prev ? A[cur][1] : A[cur][0]; seen.add(ek(cur, nx)); nd.push(nx); prev = cur; cur = nx; }
     const raw = nd.map(v => net.nodeW(v)); let len = 0; for (let k = 1; k < raw.length; k++) len += Math.hypot(raw[k][0] - raw[k - 1][0], raw[k][1] - raw[k - 1][1]);
@@ -7710,6 +7711,9 @@ const BGLYPH = {
   rec(g){ g.fill(new Path2D('M1.4 12.4L10.4 5.2L19.4 12.4H18V21.6H2.8V12.4Z M8.2 15.4H12.6V21.6H8.2Z M20.4 1.4H21.8V21.6H20.4Z M21.8 1.4L24 2.9L21.8 4.4Z'), 'evenodd'); },   // a barracks with its door and a pennant (not a helmet: it must not read as a unit counter)
 };
 // a town's name at night: a wide soft dark halo under its outline, so it keeps its contrast over the warm glow of the lit core
+// a name's soft halo, wider than its outline (ROADS job): the roads meet at a province's centre, right under its name, so a road never shows
+// between the letters; the map under the name is only dimmed a little (the roads are drawn under the names, on the map layer)
+function labHalo(L, lx, ly){ if (view.s*HS0 < 26) return; const a = ctx.globalAlpha; ctx.globalAlpha = a*0.34; ctx.lineJoin = 'round'; ctx.lineWidth = 7; ctx.strokeStyle = 'rgb(10,14,10)'; ctx.strokeText(L.t, lx, ly); ctx.globalAlpha = a; }
 function labNight(L, lx, ly){ if (!(L.city || L.cap) || !cityLightsOn() || view.s*HS0 < 12) return; const nf = Math.max(0, Math.min(1, (-sunSinEl(L.p) + 0.01)/0.13)); if (nf <= 0) return;
   ctx.globalAlpha = L.a*0.4*nf; ctx.lineWidth = 7; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(12,8,4,.9)'; ctx.strokeText(L.t, lx, ly); ctx.lineWidth = 5; ctx.strokeText(L.t, lx, ly); }
 /* ---------------- Buildings on the map: the angled building pictures at their city ----------------
@@ -9644,37 +9648,43 @@ function drawLinksLayer(c, LN, px, hexPx, wx0, wy0, wx1, wy1, vis, lite){ if (!L
   const T = (q) => tiledIn(q, wx0, wy0, wx1, wy1), ramp = (h0, h1) => Math.max(0, Math.min(1, (hexPx - h0)/(h1 - h0)));
   const RM = LN.roadsMain || LN.roadsT[2], LM2 = LN.railsMain || LN.railsT, rs = q => { if (q) c.stroke(q); }, TR = q => LN.overFog ? null : T(q);   // (with the movement network the roads are drawn over the fog instead: drawWaysOver)
   // while the view moves (pan or zoom re-renders), one stroke per class; the casing, tracks and ballast come back once it settles
-  if (lite){ if (hexPx >= 40){ c.strokeStyle = `rgba(206,192,156,${0.1 + 0.13*ramp(40, 120)})`; c.lineWidth = 0.8*px; rs(TR(hexPx >= 100 ? LN.roadsT[2] : RM)); c.stroke(D.rd); }
-    if (hexPx >= 22){ c.strokeStyle = `rgba(222,204,160,${0.08 + 0.26*ramp(22, 70)})`; c.lineWidth = (0.6 + 0.8*ramp(22, 70))*px; rs(TR(LN.roadsT[3])); c.stroke(D.hw); }
+  if (lite){ if (hexPx >= 40){ c.strokeStyle = `rgba(${ROADC.rd},${0.1 + 0.13*ramp(40, 120)})`; c.lineWidth = 0.8*px; rs(TR(hexPx >= 100 ? LN.roadsT[2] : RM)); c.stroke(D.rd); }
+    if (hexPx >= 22){ c.strokeStyle = `rgba(${ROADC.hw},${0.08 + 0.26*ramp(22, 70)})`; c.lineWidth = (0.6 + 0.8*ramp(22, 70))*px; rs(TR(LN.roadsT[3])); c.stroke(D.hw); }
     if (hexPx >= 40){ c.strokeStyle = `rgba(30,26,22,${0.16 + 0.2*ramp(40, 120)})`; c.lineWidth = (0.6 + 0.5*ramp(40, 120))*px; c.stroke(T(hexPx >= 90 ? LN.railsT : LM2)); c.stroke(D.rail); }
     if (hexPx >= 8){ c.strokeStyle = 'rgba(120,206,236,.9)'; c.lineWidth = 1.2*px; c.stroke(D.hsr); }
     return; }
-  if (hexPx >= 140){ const z = ramp(140, 180); c.strokeStyle = `rgba(206,190,150,${0.05 + 0.12*z})`; c.lineWidth = (0.5 + 0.2*z)*px; rs(TR(LN.roadsT[1])); c.stroke(D.tr); }
-  else if (hexPx >= 70 && LN.tracksWay){ c.strokeStyle = `rgba(222,206,166,${0.24 + 0.12*ramp(70, 140)})`; c.lineWidth = 0.65*px; rs(TR(LN.tracksWay)); }   // (the tracks between provinces come in before the local ones)
+  if (hexPx >= 140){ const z = ramp(140, 180); c.strokeStyle = `rgba(${ROADC.tr},${0.05 + 0.12*z})`; c.lineWidth = (0.5 + 0.2*z)*px; rs(TR(LN.roadsT[1])); c.stroke(D.tr); }
+  else if (hexPx >= 70 && LN.tracksWay){ c.strokeStyle = `rgba(${ROADC.tr},${0.24 + 0.12*ramp(70, 140)})`; c.lineWidth = 0.65*px; rs(TR(LN.tracksWay)); }   // (the tracks between provinces come in before the local ones)
   // roads: those between provinces (every province has one, MAP-3) and the longer local ones from mid zoom, every local road closer in
   if (hexPx >= 40){ const z = ramp(40, 130), RD = TR(hexPx >= 100 ? LN.roadsT[2] : RM);
     c.strokeStyle = `rgba(20,16,10,${0.2 + 0.1*ramp(130, 170)})`; c.lineWidth = (2 + 0.4*z)*px; rs(RD); c.stroke(D.rd);   // (a dark casing: the road reads over any tint, and under the fog's wash)
-    c.strokeStyle = `rgba(232,216,176,${0.45 + 0.2*z})`; c.lineWidth = (0.85 + 0.3*z)*px; rs(RD); c.stroke(D.rd); }
+    c.strokeStyle = `rgba(${ROADC.rd},${0.45 + 0.2*z})`; c.lineWidth = (0.85 + 0.3*z)*px; rs(RD); c.stroke(D.rd); }
   if (hexPx >= 22){ const z = ramp(22, 70), HW = TR(LN.roadsT[3]);
     if (hexPx >= 110){ c.strokeStyle = `rgba(22,15,6,${0.32*ramp(110, 150)})`; c.lineWidth = 3*px; rs(HW); c.stroke(D.hw); }
-    c.strokeStyle = `rgba(222,204,160,${0.08 + 0.24*z + 0.12*ramp(90, 150)})`; c.lineWidth = (0.6 + 0.7*z + 0.3*ramp(90, 150))*px; rs(HW); c.stroke(D.hw); }
+    c.strokeStyle = `rgba(${ROADC.hw},${0.08 + 0.24*z + 0.12*ramp(90, 150)})`; c.lineWidth = (0.6 + 0.7*z + 0.3*ramp(90, 150))*px; rs(HW); c.stroke(D.hw); }
   if (hexPx >= 40){ const z = ramp(40, 120), zc = ramp(120, 160), RL = T(hexPx >= 90 ? LN.railsT : LM2);
     if (hexPx >= 120){ c.strokeStyle = `rgba(30,26,22,${0.26*zc})`; c.lineWidth = 3.2*px; c.stroke(RL); c.stroke(D.rail); }   // ballast bed, close in only
     c.strokeStyle = `rgba(46,40,34,${0.16 + 0.18*z + 0.2*zc})`; c.lineWidth = (0.6 + 0.5*z + 0.5*zc)*px; c.stroke(RL); c.stroke(D.rail);
     if (hexPx >= 120){ c.strokeStyle = `rgba(170,160,138,${0.4*zc})`; c.lineWidth = 0.45*px; c.stroke(RL); c.stroke(D.rail); } }
   if (hexPx >= 8){ const z = ramp(8, 24); c.strokeStyle = 'rgba(16,14,12,.9)'; c.lineWidth = (1.4 + 0.8*z)*px; c.stroke(D.hsr); c.strokeStyle = 'rgba(120,206,236,.9)'; c.lineWidth = (0.6 + 0.4*z)*px; c.stroke(D.hsr); } }
+// the roads' colours (r,g,b): highway ochre, road and track sand, the casing (ROADS job: softer than the old cream, which read like a border's core)
+const ROADC = {hw:'226,198,134', rd:'206,194,162', tr:'198,188,160', cs:'14,12,8'};
 // the roads between provinces (on a link's way) and the longer local roads, stroked again over the fog of the layer: quieter than in sight
 function drawWaysOver(c, LN, px, hexPx, wx0, wy0, wx1, wy1, lite){ const ramp = (h0, h1) => Math.max(0, Math.min(1, (hexPx - h0)/(h1 - h0))), a = ramp(22, 30), z = ramp(30, 140);
   if (a <= 0) return;
   // (a quick render while the map moves strokes the buckets in view one by one, with no merged path made for it: nothing to collect afterwards)
   const T = q => lite ? {q} : tiledIn(q, wx0, wy0, wx1, wy1), SK = p => { if (!p.q) return c.stroke(p); for (const t of p.q.tiles) if (t.x1 >= wx0 && t.x0 <= wx1 && t.y1 >= wy0 && t.y0 <= wy1) c.stroke(t.p); }; c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
-  // the roads of the map, light lines with a thin dark casing, readable over any tint, the fog and the night: tracks (thin, no casing), roads,
-  // highways (a little wider and brighter). Between provinces (on a link's way) from normal play zoom; every local road and track closer in
+  // the roads of the map, soft sand lines with a faint dark casing (ROADS job: quieter than the borders, whose light core is near white; a
+  // muted sand for roads, a warmer ochre for highways), readable over any tint, the fog and the night. By class: highways a little wider and
+  // stronger (from the continent view in), roads thinner and fainter (fading out as you zoom out, gone by hexPx 26), tracks thinnest and
+  // faintest, only close in (those between provinces from hexPx 70, every local one from 140). The strongest of them, a highway at the closest
+  // zoom (core 1.9, casing 3.8 css px), stays well under a thicker road style still to come (the logistics building's depot roads)
   const lo = hexPx < 40 && LN.lo2 ? {...LN.lo, ...LN.lo2} : hexPx < 70 && LN.lo, TR = hexPx >= 140 ? LN.roadsT[1] : lo ? lo.tw : LN.tracksWay, RD = hexPx >= 100 ? LN.roadsT[2] : lo ? lo.rd : LN.roadsMain, HW = lo ? lo.hw : LN.roadsT[3];
   const moving = lite; lite = lite || hexPx < 34;   // (no casing while the lines are still thin: they read on their own; a quick render while the map moves: roads and highways only, the full one follows)
-  if (TR && hexPx >= 45 && !moving){ const t = T(TR); if (!lite){ c.strokeStyle = `rgba(18,14,8,${0.22*a})`; c.lineWidth = (1.5 + 0.4*z)*px; SK(t); } c.strokeStyle = `rgba(226,212,174,${(0.42 + 0.18*z)*ramp(45, 60)})`; c.lineWidth = (0.6 + 0.3*z)*px; SK(t); }
-  if (RD){ const r = T(RD); if (!lite){ c.strokeStyle = `rgba(18,14,8,${(0.42 + 0.1*z)*a})`; c.lineWidth = (2.3 + 1.1*z)*px; SK(r); } c.strokeStyle = `rgba(238,226,192,${(0.66 + 0.2*z)*a})`; c.lineWidth = (1.0 + 0.7*z)*px; SK(r); }
-  if (HW){ const h = T(HW); if (!lite){ c.strokeStyle = `rgba(16,11,4,${(0.5 + 0.1*z)*a})`; c.lineWidth = (2.9 + 1.5*z)*px; SK(h); } c.strokeStyle = `rgba(250,226,160,${(0.78 + 0.18*z)*a})`; c.lineWidth = (1.3 + 1.0*z)*px; SK(h); }
+  const fr = ramp(26, 50), ft = ramp(70, 110), zc = ramp(140, 240), K = ROADC;
+  if (TR && hexPx >= 70 && !moving){ const t = T(TR); if (hexPx >= 140){ c.strokeStyle = `rgba(${K.cs},${0.12*zc})`; c.lineWidth = (1.3 + 0.3*zc)*px; SK(t); } c.strokeStyle = `rgba(${K.tr},${(0.3 + 0.12*zc)*ft})`; c.lineWidth = (0.5 + 0.25*zc)*px; SK(t); }
+  if (RD && fr > 0){ const r = T(RD); if (!lite){ c.strokeStyle = `rgba(${K.cs},${(0.16 + 0.1*z)*fr})`; c.lineWidth = (1.9 + 0.9*z)*px; SK(r); } c.strokeStyle = `rgba(${K.rd},${(0.5 + 0.18*z)*fr})`; c.lineWidth = (0.75 + 0.5*z)*px; SK(r); }
+  if (HW){ const h = T(HW); if (!lite){ c.strokeStyle = `rgba(${K.cs},${(0.26 + 0.12*z)*a})`; c.lineWidth = (2.5 + 1.3*z)*px; SK(h); } c.strokeStyle = `rgba(${K.hw},${(0.7 + 0.16*z)*a})`; c.lineWidth = (1.25 + 0.65*z)*px; SK(h); }
   // the centre point of every province where its roads meet (where a province is captured), close in: a small light ring with a dark dot
   if (hexPx >= 50 && LN.hubs && !moving){ const k = ramp(50, 75), r0 = (1.6 + 1.2*ramp(75, 200))*px, P2 = new Path2D(); let n = 0;
     for (const p of LN.hubs){ const P = G.P[p]; if (P.city || P.x < wx0 || P.x > wx1 || P.y < wy0 || P.y > wy1) continue; P2.moveTo(P.x + r0, P.y); P2.arc(P.x, P.y, r0, 0, Math.PI*2); n++; }
@@ -9686,7 +9696,7 @@ function drawRoadsNight(hexPx, nn){ const LN = loadWorld.lines; if (!LN || !LN.o
   const pick = (k, T) => { if (!T || !T.tiles) return null; let key = ''; for (let i = 0; i < T.tiles.length; i++){ const t = T.tiles[i]; if (t.x1 >= x0 && t.x0 <= x1 && t.y1 >= y0 && t.y0 <= y1) key += i + ','; }
     let E = RNIGHT[k]; if (!E || E.T !== T || E.key !== key){ const P = new Path2D(); for (const i of key.split(',')) if (i) P.addPath(T.tiles[+i].p); E = RNIGHT[k] = {T, key, P}; } return E.P; };
   const RD = pick('r', hexPx >= 100 ? LN.roadsT[2] : LN.roadsMain), HW = pick('h', LN.roadsT[3]); ctx.save(); ctx.setTransform(dpr*view.s, 0, 0, dpr*view.s, dpr*view.x, dpr*view.y); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  const a = Math.min(1, (hexPx - 26)/6)*nn; if (RD){ ctx.strokeStyle = `rgba(230,218,186,${0.32*a})`; ctx.lineWidth = 0.9*px; ctx.stroke(RD); } if (HW){ ctx.strokeStyle = `rgba(250,226,160,${0.4*a})`; ctx.lineWidth = 1.2*px; ctx.stroke(HW); } ctx.restore(); }
+  const a = Math.min(1, (hexPx - 26)/6)*nn, fr = Math.max(0, Math.min(1, (hexPx - 26)/24)); if (RD && fr > 0){ ctx.strokeStyle = `rgba(${ROADC.rd},${0.26*a*fr})`; ctx.lineWidth = 0.8*px; ctx.stroke(RD); } if (HW){ ctx.strokeStyle = `rgba(${ROADC.hw},${0.36*a})`; ctx.lineWidth = 1.1*px; ctx.stroke(HW); } ctx.restore(); }
 // live link overlay: damaged links red-dashed with a repair badge, works in progress pulsing with their progress
 function drawLinkFx(now, vis){ if (!S.links) return; const hexPx = view.s*HS0; if (hexPx < 4) return; const px = 1/view.s;
   const x0 = -view.x/view.s - 30, y0 = -view.y/view.s - 30, x1 = (cw - view.x)/view.s + 30, y1 = (ch - view.y)/view.s + 30;
@@ -10732,7 +10742,7 @@ function draw(now){ draw.now = now;
       { const hid = wfxCover(lx, ly + f/2, w); if (hid > 0) L.a *= 1 - Math.min(1, hid*1.15); }   // (a name under a live blast or cloud fades with it; its place is kept)
       /*@TEST*/if (labDbg) labDbg.push({t:L.t, b:b.slice(0, 4).map(Math.round), late:late ? 1 : 0, a:+L.a.toFixed(3)});/*@ENDTEST*/
       if (late) lateLabs.push([L, lx, ly, ctx.font]);
-      else if (L.a > 0.01){ labNight(L, lx, ly); ctx.globalAlpha = L.a*(L.city ? 1 : 0.8); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(3,6,8,.8)'; ctx.strokeText(L.t, lx, ly); ctx.fillStyle = L.city ? '#ece6d4' : '#cfc9b8'; ctx.fillText(L.t, lx, ly); }
+      else if (L.a > 0.01){ labNight(L, lx, ly); ctx.globalAlpha = L.a*(L.city ? 1 : 0.8); labHalo(L, lx, ly); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(3,6,8,.8)'; ctx.strokeText(L.t, lx, ly); ctx.fillStyle = L.city ? '#ece6d4' : '#cfc9b8'; ctx.fillText(L.t, lx, ly); }
       if ((L.city || L.cap) && L.a > 0.01 && hexPx >= 8 && navalCity(L.p)){ const m = ncPlace(L, lx, ly, f, w, b, boxes); if (m){ if (late) ncLate.push(m); else ncMark(m); } } }
     ctx.globalAlpha = 1; ctx.textBaseline = 'middle'; }
   if (!pnDone) placePN(false);   // (once the province names are up, the other powers' names come last)
@@ -10808,7 +10818,7 @@ function draw(now){ draw.now = now;
   } } finally { counter.defer = null; FXM.VOLA = 1; }
   // capital and big-city names boxed in by stacks, drawn over them so they stay readable
   for (const m of ncLate) ncMark(m);
-  if (lateLabs.length){ ctx.textBaseline = 'top'; for (const [L, lx, ly, font] of lateLabs){ if (L.a <= 0.01) continue; ctx.font = font; labNight(L, lx, ly); ctx.globalAlpha = L.a*(L.city || L.cap ? 1 : 0.85); ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(3,6,8,.92)'; ctx.strokeText(L.t, lx, ly); ctx.fillStyle = L.city || L.cap ? '#f4eedc' : '#d6d0bf'; ctx.fillText(L.t, lx, ly); } ctx.globalAlpha = 1; ctx.textBaseline = 'middle'; }
+  if (lateLabs.length){ ctx.textBaseline = 'top'; for (const [L, lx, ly, font] of lateLabs){ if (L.a <= 0.01) continue; ctx.font = font; labNight(L, lx, ly); ctx.globalAlpha = L.a*(L.city || L.cap ? 1 : 0.85); labHalo(L, lx, ly); ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(3,6,8,.92)'; ctx.strokeText(L.t, lx, ly); ctx.fillStyle = L.city || L.cap ? '#f4eedc' : '#d6d0bf'; ctx.fillText(L.t, lx, ly); } ctx.globalAlpha = 1; ctx.textBaseline = 'middle'; }
   /*@TEST*/if (window.__dbgBoxes) window.__dbgBoxes = {b:boxes0.map(q => [...q.slice(0, 4), q.unit ? 1 : 0]), core:boxes0.filter(q => q.core).map(q => q.core.map(Math.round)), h:hits.map(h => [h.x, h.y, h.w, h.h]), tag:tagDbg, tagcc:tagDbg && tagDbg.cc, hqg:tagDbg && tagDbg.g, hqd:tagDbg && [tagDbg.th, tagDbg.d, tagDbg.e], tb:null, tba:null,
     pn:pnDbg, lab:labDbg, mk:cityPts.map(m => [m.x, m.y, m.r, m.p].map(Math.round)), cap:S.nations[PLAYER].capital, kl, bbar:[]};/*@ENDTEST*/
   // the selected force: a ring pulses out from its counter (a stronger one right after selecting it)

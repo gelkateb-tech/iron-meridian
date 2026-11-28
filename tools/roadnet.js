@@ -265,3 +265,4 @@ module.exports = function roadnet({WD, R, maps, neRoads, terrc, lakes, proj, log
     log(`  lanes: ${nS} between sea zones, ${nT} through straits (${laneStat.chan} along a real channel, ${laneStat.wide} by a neighbouring zone's water, ${laneStat.land} over land: no water joins them on the map); port ways ${laneOut.ports.length} + ${laneMap.map(o => o.ports.length).join('/')} per map`); }
   return {sharedOut, mapOut, laneOut, laneMap, T, levels:maps.map(M => M.lv)};
 };
+module.exports.readPNG = readPNG;   // (tools/roadcurve.js reads the land mask too)

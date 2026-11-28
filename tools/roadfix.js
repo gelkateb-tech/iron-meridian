@@ -27,7 +27,7 @@ function lakeAt(R){ const w = {}; new Function('window', require('fs').readFileS
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const [a, b] of pts){ x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); } return {pts, x0, y0, x1, y1}; });
   return (x, y) => { let inside = false; for (const r of rings){ if (x < r.x0 || x > r.x1 || y < r.y0 || y > r.y1) continue; const P = r.pts; for (let i = 0, j = P.length - 1; i < P.length; j = i++){ const [xa, ya] = P[i], [xb, yb] = P[j]; if ((ya > y) !== (yb > y) && x < xa + (y - ya)/(yb - ya)*(xb - xa)) inside = !inside; } } return inside; }; }
 const TH = {ZIP:0.15, SHORT:0.12, GAP:0.5, LINK:1.0, TAIL:1.0, TAIL_END:0.5, MERGE:0.45, MERGE_D:0.5, MERGE_C:0.4, PUSH:0.5, DETOUR:0.35, HOOK_A:100, HOOK_L:0.6, FORK_A:20, END_R:0.6};   // cells
-function roadfix(L, R, log = () => {}){
+function roadfix(L, R, log = () => {}, opt = {}){
   const N0 = L.net; if (!N0 || (N0.v !== 1 && N0.v !== 2)) throw new Error('roadfix: lines.js has no network');
   const vs = [0, R.MAP_NEW].filter((v, i) => i === 0 || (v && R.mapOf(v))), Gs = vs.map(v => R.mapOf(v)), NM = vs.length;
   for (const G of Gs){ G.net = undefined; } const nets = Gs.map(G => R.netOf(G, L));
@@ -190,11 +190,14 @@ function roadfix(L, R, log = () => {}){
           reway(ws, L0 => { const o = [L0[0]]; for (let i = 1; i < L0.length; i++){ const p = L0[i - 1], q = L0[i]; if ((p === f && q === b) || (p === b && q === f)) o.push(a); o.push(q); } return o; }); void efa; n++; stat.fork++; again = true; } } }
     return n; }
   let rounds = 0; for (; rounds < 12; rounds++){ const r = [crossings(), zip(), ends(), mergeClose(), hooks()], c = r.reduce((x, y) => x + y, 0); if (process.env.ROADFIX_DEBUG) log('    round ' + rounds + ': ' + r.join(' ')); if (!c) break; }
-  { const bad = ways.filter(w => !wayOk(w)); if (bad.length) throw new Error(`roadfix: ${bad.length} ways off the graph after the clean-up`); }
-  const thru = ws => ws.filter(w => w.n.some((v, k) => k > 0 && k < w.n.length - 1 && isCentre(v))).length;
-  if (thru(ways) > thru0) throw new Error(`roadfix: ${thru(ways)} ways pass through a third province's centre (${thru0} before)`);
-  for (const w of ways){ const c0 = (mi, p) => { const net = nets[mi], q = net.cOf(p); return nodeQ(net.X[q], net.Y[q]); }, mi = w.m < 0 ? 0 : w.m;
-    if (w.n[0] !== c0(mi, Math.min(w.a, w.b)) || w.n[w.n.length - 1] !== c0(mi, Math.max(w.a, w.b))) throw new Error(`roadfix: way ${w.a}-${w.b} lost its centres`); }
+  const verify = what => { { const bad = ways.filter(w => !wayOk(w)); if (bad.length) throw new Error(`roadfix: ${bad.length} ways off the graph after the ${what}`); }
+    const thru = ws => ws.filter(w => w.n.some((v, k) => k > 0 && k < w.n.length - 1 && isCentre(v))).length;
+    if (thru(ways) > thru0) throw new Error(`roadfix: ${thru(ways)} ways pass through a third province's centre (${thru0} before)`);
+    for (const w of ways){ const c0 = (mi, p) => { const net = nets[mi], q = net.cOf(p); return nodeQ(net.X[q], net.Y[q]); }, mi = w.m < 0 ? 0 : w.m;
+      if (w.n[0] !== c0(mi, Math.min(w.a, w.b)) || w.n[w.n.length - 1] !== c0(mi, Math.max(w.a, w.b))) throw new Error(`roadfix: way ${w.a}-${w.b} lost its centres`); } };
+  verify('clean-up');
+  // (then, with opt.curve (tools/roadcurve.js): the roads between their forks bent gently along the ground; the graph's forks, ends and centres stay)
+  if (opt.curve){ opt.curve({L, R, Gs, vs, NM, NX, NY, alive, adj, nb, E, ek, getE, addE, delE, nodeQ, byKey, K, ways, WI, reway, isCentre, centre, pres, mx, my, ky, CW, RH, lake}, log); verify('curving'); }
   // ---- the lines out: the shared lines (edges with s) and each map's own (edges with o[m]), as polylines through the nodes of two roads
   const linesOf = cf => { const es = [...E.values()].filter(e => cf(e) > 0), A = new Map(), add = (a, b) => { let s = A.get(a); if (!s) A.set(a, s = []); s.push(b); };
     for (const e of es){ add(e.a, e.b); add(e.b, e.a); } const cl = (a, b) => cf(getE(a, b)), used = new Set(), out = [];
@@ -205,7 +208,7 @@ function roadfix(L, R, log = () => {}){
     for (const v of keys) for (const w of A.get(v)) if (!used.has(ek(v, w))) take(v, w);
     const enc = out.map(([c, pts]) => { const o = [c, NX[pts[0]], NY[pts[0]]]; for (let i = 1; i < pts.length; i++) o.push(NX[pts[i]] - NX[pts[i - 1]], NY[pts[i]] - NY[pts[i - 1]]); return o; });
     enc.sort((x, y) => x[1] - y[1] || x[2] - y[2] || x.length - y.length || x[0] - y[0]); let px = 0, py = 0; for (const r of enc){ const x = r[1], y = r[2]; r[1] -= px; r[2] -= py; px = x; py = y; } return enc; };
-  const net = {...N0, v:2, ins:[], roads:linesOf(e => e.s), links:[], maps:{}};
+  const net = {...N0, v:2, ins:[], roads:linesOf(e => e.s), links:[], maps:{}}; if (opt.curve) net.cv = 1; else delete net.cv;   // (cv: the roads are curved, tools/roadcurve.js)
   vs.forEach((v, mi) => { net.maps[v] = {...N0.maps[v], roads:linesOf(e => e.o[mi]), links:[]}; });
   const out = {...L, net};
   // ---- the ways as fork choices on the new graph (as tools/build-lines.js), checked by walking each one back
@@ -222,5 +225,6 @@ function roadfix(L, R, log = () => {}){
   return out; }
 module.exports = roadfix; module.exports.TH = TH; module.exports.lakeAt = lakeAt;
 if (require.main === module){ const fs = require('fs'), path = require('path'), Ld = require('./road-load.js')(), file = path.join(__dirname, '..', 'lines.js');
+  if (Ld.LINES.net && Ld.LINES.net.cv){ console.log('lines.js: the roads are already clean and curved (tools/roadcurve.js): nothing to do'); process.exit(0); }
   const out = roadfix(Ld.LINES, Ld.R, console.log);
   fs.writeFileSync(file, '// Generated by tools/build-lines.js from Natural Earth rivers, roads and railroads (public domain).\nwindow.LINES = ' + JSON.stringify(out) + ';\n'); console.log('wrote ' + file); }
