@@ -3565,7 +3565,7 @@ HOURS_PER_SEC.push(16/15, 50/15, 100/15);
 // Battery saver: on by default on phones and tablets (a coarse pointer or a small screen), off on desktops; saved settings without it get the default
 const SAVER_DEF = (() => { try { return matchMedia('(pointer: coarse)').matches || Math.max(screen.width, screen.height) <= 1024; } catch (e) { return false; } })();
 const FX_DEF = (() => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600 ? 'low' : 'high'; } catch (e) { return 'high'; } })();   // Effects: Low on a phone, High elsewhere
-const SET = {vol:0.35, toasts:'all', fx:FX_DEF, shake:true, fxSnd:true, paper:true, cb:false, ui:100, motion:'full', music:true, cityLights:true, models:true, shipRoutes:false, mapMode:'political', ovlRel:false, ovlSup:false, saver:SAVER_DEF, tipsOff:false, tipSeen:{}};
+const SET = {vol:0.35, toasts:'all', fx:FX_DEF, shake:true, fxSnd:true, paper:true, cb:false, ui:100, motion:'full', music:true, cityLights:true, models:true, shipRoutes:false, mapMode:'political', ovlRel:false, ovlSup:false, saver:SAVER_DEF, scanFx:true, tipsOff:false, tipSeen:{}};
 try { Object.assign(SET, JSON.parse(localStorage.getItem('iron-meridian-settings') || '{}')); } catch (e) {}
 if (!SET.tipSeen || typeof SET.tipSeen !== 'object') SET.tipSeen = {};
 if (!SET.fxPick){ let had = false; try { had = 'fx' in (JSON.parse(localStorage.getItem('iron-meridian-settings') || '{}') || {}); } catch (e) {} if (had) SET.fxPick = true; else SET.fx = FX_DEF; }   // (a stored Effects setting is the player's choice; none stored: the device's default)
@@ -10294,6 +10294,95 @@ function cpNear(r){ const C = cityPts; let B = C._b; if (!B){ B = []; Object.def
 const MTW = new Map();
 const mtw = (t, f = ctx.font) => { const k = f + '\u0001' + ctx.letterSpacing + '\u0001' + t; let w = MTW.get(k); if (w === undefined){ if (MTW.size > 6000) MTW.clear(); w = ctx.measureText(t).width; MTW.set(k, w); } return w; };
 try { document.fonts.addEventListener('loadingdone', () => MTW.clear()); } catch (e) {}
+/* SCAN LOOK (docs/SCAN-LOOK.md; owner 2026-11-28). Units that scan get a quiet animation on the map, centred on the point the rules measure
+   their sight from (rules/vision.js visibleSet), with its radius the rules' own range at this zoom: radar units a radar sweep (a thin line
+   turning clockwise, a soft fading trail 60 degrees behind it, a faint range ring), ships, submarines and the Maritime Patrol Aircraft a sonar
+   ping (soft rings spreading out to the range, then a rest). Display only: it reads the range functions visibleSet calls (uavOf, visAewKm,
+   visMpaKm, armyVisKm, VIS_KM) and the drawn spots of your own and your allies' forces; it never calls visibleSet, armyVisible or armyShown,
+   writes nothing to the rules or the save, and no contact lights, flashes or redraws when the line passes it (.test/scan-look.js checks that
+   the fog sets and the drawn counters are the same with it on and off). The look is keyed by unit type plus mission (SCAN_T), so a type the
+   game does not have yet (the Recon Vehicle, rcn, until its branch is merged) is simply never found.
+   Who: your own scanners, and your allies' in a softer tint (their sensors feed your view); an ally's is drawn only when the map drew that
+   force (its counter this frame, its wing last frame). Enemy scanners get none.
+   Budget: the trail is a sprite baked once per size and colour (no per-frame gradients, no shadows or filters); per sweep a frame: one
+   drawImage, one arc, one line; per ping at most four arcs and the ring. At most 16 sweeps and 12 pings animate on screen (8 and 6 on a phone),
+   the selected first, then your own, then the nearest the middle; past that, the faint ring only. With more than 4 animated, the trails and
+   pings are fainter (x sqrt(4/n)) and the lines a little (x (4/n)^0.25); a trail is fainter the bigger its ring (x sqrt(120 px / radius), at
+   least x0.35), so a wedge passing over the whole view at close zoom stays a soft shade. It asks for at most 30 fps on its own (20 on a phone, 10 with the Battery saver), stands still while the game is paused (the
+   ambient clock FXQ.gt), and shows the ring only with reduced motion, Effects Off or the Scan animation setting off. ?scan=0: none of it (for
+   comparison shots and the tests). */
+const SCAN = {off:/[?&]scan=0\b/.test(location.search), spr:new Map(), drawn:[], air:new Set(), tq:null};
+const SCAN_PH = (() => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; } catch (e) { return false; } })();
+// the look by unit type: k 'r' radar sweep, 's' sonar ping; per: ms a turn or between pings; n: rings a ping; a: its strength
+const SCAN_T = {awacs:{k:'r', per:10000}, drone:{k:'r', per:8000}, asf:{k:'r', per:8000}, jet:{k:'r', per:8000}, int:{k:'r', per:8000}, sam:{k:'r', per:4000}, rcn:{k:'r', per:4000},
+  mpa:{k:'s', per:5000, n:2, a:1}, ship:{k:'s', per:4000, n:2, a:1}, sub:{k:'s', per:6000, n:1, a:0.7}};
+const SCAN_COL = {r:'125,228,255', s:'130,230,236', ra:'135,190,255', sa:'125,192,242', l:'215,250,255', la:'200,225,255'};   // (l: the sweep line, whiter than the ring and trail, so it never reads as a river)   // own radar, own sonar, allied radar, allied sonar
+// alpha levels: [not selected, selected]
+const SCAN_A = {ring:[0.4, 0.7], line:[0.85, 1], trail:[0.4, 0.55], ping:[0.55, 0.85]};
+const scanAnimOn = () => SET.scanFx !== false && SET.fx !== 'off' && !afxReduced();
+// the trail sprite: the 60-degree wedge behind the line (the line along +x, the wedge above it, y up to -sin 60), alpha falling from the line to
+// nothing across the wedge and a little towards the centre; baked once per size bucket (device px of the radius) and colour
+function scanSpr(rDev, col){ const b = rDev <= 128 ? 128 : rDev <= 256 || SCAN_PH ? 256 : 512, key = b + '|' + col; let c = SCAN.spr.get(key); if (c) return c;
+  const h = Math.ceil(b*0.8661) + 1; c = document.createElement('canvas'); c.width = b; c.height = h; const g = c.getContext('2d'), im = g.createImageData(b, h), D = im.data, [cr, cg, cb] = col.split(',').map(Number), W = Math.PI/3;
+  for (let y = 0; y < h; y++) for (let x = 0; x < b; x++){ const dx = x + 0.5, dy = y + 0.5 - h, d = Math.hypot(dx, dy)/b, th = Math.atan2(dy, dx); if (d > 1 || th > 0 || th < -W) continue;
+    const u = 1 + th/W, a = (0.6*Math.pow(u, 6) + 0.4*Math.pow(u, 1.5))*(0.25 + 0.75*d)*Math.min(1, (1 - d)*b/1.5), o = (y*b + x)*4; D[o] = cr; D[o + 1] = cg; D[o + 2] = cb; D[o + 3] = Math.round(255*a); }
+  g.putImageData(im, 0, 0); c.hk = h/b; SCAN.spr.set(key, c); return c; }
+// the scanners to draw this frame: {id, t (SCAN_T key), x, y (world), km, inner (km, the Phased-Array AWACS's identify ring), own, sel}
+function scanList(clusters){ const out = [], al = new Set(alliesOf(PLAYER)), isSel = id => id === sel.army || sel.group.includes(id);
+  // aircraft on station: centred on the mission's point (flightPos on station), the drawn plane flies its track round it
+  for (const a of S.armies){ const f = a.fly; if (!a.air || !f || !count(a)) continue; const own = a.owner === PLAYER; if (!own && !(al.has(a.owner) && SCAN.air.has(a.id))) continue;
+    let t = null, km = 0, inner = 0;
+    if (f.ph === 'over'){
+      if (f.kind === 'recon' && a.u.drone){ t = 'drone'; km = uavOf(a.owner).vis; }   // Recon UAV watching: its level's view on station
+      else if (f.kind === 'hunt'){ t = 'mpa'; km = visMpaKm(a.owner); }   // Maritime Patrol Aircraft on a sea hunt
+      else if (f.kind === 'orbit'){ t = 'awacs'; km = visAewKm(a.owner); if (a.u.awacs && has(a.owner, 'awacs_g2')) inner = km/2; } }   // AWACS orbit (location only; Phased-Array: identifies within half)
+    else if (f.ph === 'patrol' && (a.u.asf > 0 || a.u.jet > 0 || a.u.int > 0)){ t = a.u.asf > 0 ? 'asf' : a.u.int > 0 ? 'int' : 'jet'; km = VIS_KM.patrol; for (const u of AIR_T) if (a.u[u] > 0) km = Math.max(km, UNITS[u].vis); }   // fighters on patrol
+    if (t && km > 0){ const T = G.P[f.tgt]; out.push({id:a.id, t, x:T.x, y:T.y, km, inner, own, sel:isSel(a.id)}); } }
+  // forces on the ground and fleets: the ones the map draws this frame, at their drawn spot; one sweep and one ping a counter at most
+  for (const c of clusters){ if (c.dead || c.air) continue; const sl = c.list.some(q => isSel(q.id)); let R = null, P = null;
+    for (const a of c.list){ if (a.air || a.fly || !(a.owner === PLAYER || al.has(a.owner))) continue;
+      const rad = a.u.sam > 0 || a.u.rcn > 0, son = G.P[a.at].sea && shipsN(a) > 0; if (!rad && !son) continue;   // (sonar: the rules' own test, warships standing or sailing in a sea zone; none in port)
+      const km = armyVisKm(a); if (!(km > 0)) continue; const [x, y] = DOTW.get(a.id) || dispPos(a), own = a.owner === PLAYER;   // (round its position dot, where the map draws it)
+      if (rad && (!R || km > R.km)) R = {id:a.id, t:a.u.rcn > 0 ? 'rcn' : 'sam', x, y, km, inner:0, own, sel:sl};
+      if (son && (!P || km > P.km)) P = {id:a.id, t:a.u.sub > 0 && shipsN(a) === a.u.sub ? 'sub' : 'ship', x, y, km, inner:0, own, sel:sl}; }
+    if (R) out.push(R); if (P) out.push(P); }
+  return out; }
+// the sea zones a selected fleet's sonar covers (as rules/vision.js visibleSet: its zone and the next ones; Towed Sonar on a frigate, two out)
+function scanSonarZones(a){ const z = new Set([a.at]), far = a.u.frig && has(a.owner, 'frig_sonar');
+  for (const q of G.P[a.at].nbs) if (G.P[q].sea){ z.add(q); if (far) for (const w of G.P[q].nbs) if (G.P[w].sea) z.add(w); } return z; }
+function drawScan(now, clusters, hexPx){ SCAN.drawn = []; if (SCAN.off || !S || !G || hexPx < 8) return;
+  const L = scanList(clusters); if (!L.length) return;
+  const pk = KM_W*view.s, minR = plateDims(2, 1, false, false).w/2 + 6, anim = scanAnimOn(), t = SCAN.tq ?? FXQ.gt, WP = WRAP_W*view.s, cand = [];
+  for (const s of L){ const r = s.km*pk; if (r < (s.sel ? 12 : minR)) continue;   // (too small: it would sit under the counter; a selected one shows from 12 px)
+    const sx0 = s.x*view.s + view.x, sy = s.y*view.s + view.y;
+    for (const k of wrapKs(s.km*KM_W + 4)){ const sx = sx0 + k*WP; if (sx + r < 0 || sx - r > cw || sy + r < 0 || sy - r > ch) continue;   // (each copy across the seam; off screen: skipped)
+      cand.push({...s, sx, sy, r, d:Math.hypot(sx - cw/2, sy - ch/2), L:SCAN_T[s.t]}); } }
+  if (!cand.length) return;
+  cand.sort((a, b) => (b.sel - a.sel) || (b.own - a.own) || a.d - b.d);
+  const capR = SCAN_PH ? 8 : 16, capS = SCAN_PH ? 6 : 12; let nR = 0, nS = 0;
+  for (const c of cand){ c.anim = anim && (c.L.k === 'r' ? nR++ < capR : nS++ < capS); }
+  const nA = cand.reduce((n, c) => n + (c.anim ? 1 : 0), 0), fo = nA > 4 ? Math.sqrt(4/nA) : 1, TAU = Math.PI*2;
+  ctx.save(); ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'source-over';
+  for (let i = cand.length - 1; i >= 0; i--){ const c = cand[i], j = c.sel ? 1 : 0, ow = c.own ? 1 : 0.7, f = ow, fm = ow*fo, fl = ow*Math.sqrt(fo), col = SCAN_COL[c.L.k + (c.own ? '' : 'a')], lc = SCAN_COL[c.own ? 'l' : 'la'], seed = (c.id*0.6180339) % 1;
+    const dr = {id:c.id, t:c.t, look:c.L.k, x:Math.round(c.sx*10)/10, y:Math.round(c.sy*10)/10, r:Math.round(c.r*10)/10, km:c.km, sel:!!c.sel, own:!!c.own, anim:!!c.anim}; SCAN.drawn.push(dr);
+    // the range ring (always there while it shows)
+    ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(c.sx, c.sy, c.r, 0, TAU); ctx.lineWidth = 3; ctx.strokeStyle = `rgba(4,14,18,${(SCAN_A.ring[j]*0.35*f).toFixed(3)})`; ctx.stroke();   // (a dark edge under it: it reads on pale ground too)
+    ctx.lineWidth = 1.2; ctx.strokeStyle = `rgba(${col},${(SCAN_A.ring[j]*f).toFixed(3)})`; ctx.stroke();
+    if (c.inner && c.sel){ const ri = c.inner*pk; ctx.setLineDash([3, 5]); ctx.strokeStyle = `rgba(${col},${(SCAN_A.ring[1]*0.8*f).toFixed(3)})`; ctx.beginPath(); ctx.arc(c.sx, c.sy, ri, 0, TAU); ctx.stroke(); ctx.setLineDash([]); dr.inner = Math.round(ri*10)/10; }
+    if (!c.anim) continue;
+    if (c.L.k === 'r'){ const ang = ((t/c.L.per + seed) % 1)*TAU, big = Math.max(0.35, Math.min(1, Math.sqrt(120/c.r))), S0 = scanSpr(c.r*dpr, col); dr.ang = +ang.toFixed(3);
+      ctx.save(); ctx.translate(c.sx, c.sy); ctx.rotate(ang); ctx.globalAlpha = SCAN_A.trail[j]*fm*big; ctx.drawImage(S0, 0, -c.r*S0.hk, c.r, c.r*S0.hk); ctx.restore();   // the trail
+      const ca = Math.cos(ang), sa = Math.sin(ang), r0 = Math.min(c.r*0.25, minR*0.45); ctx.globalAlpha = 1; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(c.sx + ca*r0, c.sy + sa*r0); ctx.lineTo(c.sx + ca*c.r, c.sy + sa*c.r); ctx.lineWidth = 3.4; ctx.strokeStyle = `rgba(4,14,18,${(SCAN_A.line[j]*0.3*fl).toFixed(3)})`; ctx.stroke();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = `rgba(${lc},${(SCAN_A.line[j]*fl).toFixed(3)})`; ctx.stroke();   // the line (on a dark edge)
+      ctx.strokeStyle = `rgba(${lc},${(SCAN_A.line[j]*0.6*fl).toFixed(3)})`; ctx.beginPath(); ctx.moveTo(c.sx + ca*c.r*0.82, c.sy + sa*c.r*0.82); ctx.lineTo(c.sx + ca*c.r, c.sy + sa*c.r); ctx.stroke(); }   // (its tip a little brighter)
+    else { const per = c.L.per, ph = ((t + seed*per) % per + per) % per, r0 = Math.min(c.r*0.3, minR*0.8), A0 = SCAN_A.ping[j]*fm*c.L.a; dr.ph = Math.round(ph);
+      for (let q = 0; q < c.L.n; q++){ const tt = ph - q*400; if (tt < 0 || tt > 2500) continue; const p = tt/2500, e = 1 - Math.pow(1 - p, 3), rr = r0 + (c.r - r0)*e, al = A0*Math.pow(1 - p, 1.3)*(q ? 0.7 : 1);
+        if (al < 0.004) continue; ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(c.sx, c.sy, rr, 0, TAU);
+        ctx.lineWidth = 5; ctx.strokeStyle = `rgba(${col},${(al*0.3).toFixed(3)})`; ctx.stroke();   // a wide faint halo
+        ctx.lineWidth = 1.1; ctx.strokeStyle = `rgba(${col},${al.toFixed(3)})`; ctx.stroke(); } } }   // under a thin core
+  ctx.restore(); ctx.globalAlpha = 1;
+  if (nA && S.speed > 0 && !S.over) animIn(saverOn() ? 100 : SCAN_PH ? 50 : 33); }   // (its own frames, capped; frames the map draws anyway carry it at no cost)
 function draw(now){ draw.now = now;
   ovOut(); ovClear(); clampView(); if (!camFly && !ZTW && !drag && !pinch && !udrag && !miniDrag) wrapNorm();   // (the camera at rest: back into the canonical turn)
   { const fdt = now - (FXG.t || now); FXG.t = now; if (fdt > 0 && fdt < 250) FXG.ema = 0.9*FXG.ema + 0.1*fdt; FXG.k = Math.max(0.3, Math.min(1, 1 - (FXG.ema - 20)/25)); FXG.area = FXG.pa = 0;
@@ -10401,6 +10490,8 @@ function draw(now){ draw.now = now;
   drawSeaLanes();
   if (sel.target !== null){ ctx.save(); landOnly(sel.target); const o = S.owner[sel.target]; if (!G.P[sel.target].sea && o !== PLAYER && (o < 0 || atWar(PLAYER, o))){ ctx.fillStyle = 'rgba(224,87,79,0.2)'; ctx.fill(provOutline(sel.target), 'evenodd'); }
     ctx.strokeStyle = '#f3ead2'; ctx.lineWidth = 2.2*px; ctx.setLineDash([5*px, 4*px]); ctx.stroke(provOutline(sel.target)); ctx.setLineDash([]); ctx.restore(); }
+  // SCAN LOOK: a selected fleet of yours at sea: a faint dashed outline of the sea zones its sonar covers (rules/vision.js: its zone and the next ones)
+  if (!SCAN.off && sel.army !== null){ const a = armyById(sel.army); if (a && a.owner === PLAYER && !a.air && !a.fly && G.P[a.at].sea && shipsN(a) > 0){ ctx.save(); ctx.strokeStyle = 'rgba(160,230,240,.2)'; ctx.lineWidth = 1.2*px; ctx.setLineDash([4*px, 5*px]); for (const q of scanSonarZones(a)){ const O = provOutline(q); if (O) ctx.stroke(O); } ctx.setLineDash([]); ctx.restore(); } }
   if (sel.prov !== null){ const calm = afxReduced(); if (SELFX.p !== sel.prov){ SELFX.p = sel.prov; SELFX.pt = now; }
     // a soft highlight pulse: a bright flash on selection settling into a slow breathing glow (one fill and two strokes)
     const k = calm ? 1 : Math.min(1, (now - SELFX.pt)/650), br = calm ? 0.5 : 0.5 + 0.5*Math.sin((now - SELFX.pt)/380); if (!calm){ if (k < 1) animFast(); else animAmb(); }
@@ -10515,6 +10606,7 @@ function draw(now){ draw.now = now;
   for (const c of clusters){ if (!c.pv) continue; const b = clBox(c); if (b[2] < -60 || b[3] < -60 || b[0] > cw + 60 || b[1] > ch + 60) continue; boxes0.push(b); }
   // (a battle is marked by the crossed-swords badge on each fighting counter and nothing else: no health or balance bars on the map; the army bar shows the numbers)
   for (const r of hudRects()){ const b = r.slice(); b.unit = true; b.hud = true; b.at = -2; boxes0.push(b); }
+  try { drawScan(now, clusters, hexPx); } catch (e) { if (!drawScan.err){ drawScan.err = 1; console.warn('scan look', e); } }   // SCAN LOOK: radar sweeps and sonar pings, over the ground and the fog, under the paths, models, counters and names
   // paths (under the troop models, the names and the counters)
   const sa = sel.army !== null ? armyById(sel.army) : null; /*@TEST*/PATHDBG.sel = null; PATHDBG.dots = null; PATHDBG.eta = null;/*@ENDTEST*/
   const antOn = (S.speed && !S.over) || !!sa; if (antOn || RD.antT == null) RD.antT = now; const antT = RD.antT;   // (paused with nothing selected: the dashes rest)
@@ -10828,6 +10920,7 @@ function draw(now){ draw.now = now;
   drawIntelLegend(vis, unkA.length);
   // aircraft in flight: formation of jets with contrails
   const dtV = Math.min(0.1, (now - (draw.lastT || now))/1000), airLbl = []; draw.lastT = now;
+  SCAN.air.clear();   // (the wings drawn this frame: an ally's scan look shows only on a wing the map draws)
   for (const a of S.armies){ if (!a.air || !count(a)) continue; const v = wingVis(a, now, dtV); if (!v) continue; animFast();
     const pU = a.owner !== PLAYER && loWing(a) ? (c0 => c0 >= 0 ? G.prov[c0] : -1)(worldToCell(v.x, v.y)) : -1, lo = a.owner !== PLAYER && loHidden(a, PLAYER, pU), spot = pU >= 0 && !!a.fly && !lo;   // a foreign Stealth Bomber wing no SAM or jammer of yours is close to (spot: one is)
     if ((!armyVisible(a, vis) && !visAt(vis, v.x, v.y) && !spot) || (a.owner !== PLAYER && a.u.drone && uavLv(a.owner) >= 3 && !uavSpotted(v)) || lo){   // stealthy UAVs (III+) only show near your air defence or under your AWACS; stealth bombers only near your SAMs and jammers
@@ -10836,6 +10929,7 @@ function draw(now){ draw.now = now;
       continue; }
     if (!knowA(a, vis)){ /*@TEST*/(window.__airSeen || (window.__airSeen = {}))[a.id] = 'unk';/*@ENDTEST*/ const [x, y] = toScreen(v.x, v.y); if (x > -40 && y > -40 && x < cw + 40 && y < ch + 40){ const r = unkPlate(x, y, k*0.8, now); hits.push({...r, ids:[a.id], cx:x, cy:y, px:x, py:y, spread:false, unk:true}); } continue; }   // a wing spotted, not identified: a '?' plate where it flies
     /*@TEST*/(window.__airSeen || (window.__airSeen = {}))[a.id] = 'drawn';/*@ENDTEST*/
+    SCAN.air.add(a.id);
     const [x, y] = toScreen(v.x, v.y), T = G.P[v.tgt], B = G.P[a.air.base], ang = v.hd ?? 0, phB = v.stage === 'back', alt = v.alt ?? 1, bank = v.bank || 0, ca0 = Math.cos(ang), sa0 = Math.sin(ang);
     const col = mapCol(a.owner), kind = artT(wingT(a), a.owner), nPl = 1, sc = Math.max(0.9, Math.min(k, 2.2*zx(hexPx)))*1.1, bob = kind === 'heli' && fxLv() ? Math.sin(now/260 + a.id)*1.6*sc : 0;   // one flat aircraft icon per wing (the pill gives the count); a helicopter bobs slightly
     const Lf = (22 + 8*smooth01((hexPx - 20)/100))*(/bomb|stealth|awacs|mpa/.test(kind) ? 1.2 : /drone|swarm/.test(kind) ? 0.9 : 1)*(0.9 + 0.1*alt);
@@ -12197,6 +12291,7 @@ function settingsHTML(){
     ${OVLS.map(([k, nm]) => row(nm + ' overlay', `<div class="seg2"><button class="sg ${ovlOn(k) ? 'on' : ''}" aria-pressed="${ovlOn(k)}" data-act="ovl" data-k="${k}" data-v="true" title="${k === 'rel' ? 'Your land, allies, enemies and everyone else by relation' : 'Your land in supply green, cut off red'}">On</button><button class="sg ${ovlOn(k) ? '' : 'on'}" aria-pressed="${!ovlOn(k)}" data-act="ovl" data-k="${k}" data-v="false">Off</button></div>`, 'Over the Political map' + (polMode() ? '' : ': On switches to it'))).join('')}
     ${row('Shipping routes', `<div class="seg2">${opt('shipRoutes', true, 'On', 'Show the trade routes and the cargo ships sailing on them')}${opt('shipRoutes', false, 'Off', 'No trade routes or cargo ships on the map')}</div>`, 'Trade routes and the cargo ships on them')}
     ${row('Troop models', `<div class="seg2">${opt('models', true, 'On')}${opt('models', false, 'Off', 'Close in, only the counters show (no unit models on the map)')}</div>`)}
+    ${row('Scan animation', `<div class="seg2">${opt('scanFx', true, 'On', 'Radar sweeps and sonar pings round your scanning units')}${opt('scanFx', false, 'Off', 'Only their faint range rings')}</div>`, 'Radar sweeps and sonar pings (only an animation: what you see stays the same)')}
     ${row('City lights at night', `<div class="seg2">${opt('cityLights', true, 'On')}${opt('cityLights', false, 'Off', 'Night still darkens the map, without the glow of cities and towns')}</div>`)}
     </div>
     <div class="eyebrow">Save slots</div><div class="slots">${[1, 2, 3].map(i => { const m = slotMeta(i); return `<div class="slot"><span><b>Slot ${i}</b> <span class="small muted">${m ? `${m.name} · ${m.date} · ${m.scn}` : 'Empty'}</span></span><button class="btn" data-act="slot-save" data-v="${i}" ${S && S.started && !S.over ? '' : 'disabled'}>Save</button><button class="btn" data-act="slot-load" data-v="${i}" ${m ? '' : 'disabled'}>Load</button></div>`; }).join('')}</div>
@@ -13436,7 +13531,7 @@ document.addEventListener('click', e => {
     case 'rename': { renaming = +b.dataset.id; renderSide(true); const el = document.querySelector('input.rn'); if (el){ el.focus(); el.select(); } break; }
     case 'stats-open': openModal(statsHTML(), 'stats'); break;
     case 'settings-open': openModal(settingsHTML(), 'settings'); break;
-    case 'set': { const k = b.dataset.k, v = b.dataset.v === 'true' ? true : b.dataset.v === 'false' ? false : b.dataset.v; SET[k] = v; if (k === 'fx') SET.fxPick = true; saveSet(); if (k === 'cityLights' || k === 'fx' || k === 'saver') layerKey = ''; if (k === 'shipRoutes') redraw(400); openModal(settingsHTML(), 'settings'); break; }
+    case 'set': { const k = b.dataset.k, v = b.dataset.v === 'true' ? true : b.dataset.v === 'false' ? false : b.dataset.v; SET[k] = v; if (k === 'fx') SET.fxPick = true; saveSet(); if (k === 'cityLights' || k === 'fx' || k === 'saver') layerKey = ''; if (k === 'shipRoutes') redraw(400); if (k === 'scanFx') redraw(); openModal(settingsHTML(), 'settings'); break; }
     case 'diff': S.diff = b.dataset.k; openModal(settingsHTML(), 'settings'); break;
     case 'paper-open': showPaper(true); break;
     case 'report': { const R = (S.reports || []).find(r => r.id === +b.dataset.id); if (R) openModal(reportHTML(R), 'report'); break; }
@@ -14313,6 +14408,7 @@ if (location.protocol === 'file:' && window.__im) Object.defineProperty(window._
 if (location.protocol === 'file:' && window.__im) Object.defineProperty(window.__im, 'seamix', {get: () => SEA_MIX, set: v => { if (!['none', 'patch', 'region', 'depth'].includes(v) || v === SEA_MIX) return; SEA_MIX = v;   // MAP-SEA-MIX: where the original colour is mixed in, for the sheets
   for (const k in MAPS) MAPS[k].seaTex = undefined; if (G) G.seaTex = undefined; for (const k of ['far', 'nt', 'nk']) SEAFX[k] = null;
   if (GEO){ GEO.seaTex = bakeSeaDepth(); } layerKey = ''; geoDirty = true; redraw(); }});
+if (location.protocol === 'file:' && window.__im) window.__im.scan = {get drawn(){ return SCAN.drawn; }, get off(){ return SCAN.off; }, set off(v){ SCAN.off = !!v; redraw(); }, get tq(){ return SCAN.tq; }, set tq(v){ SCAN.tq = v; redraw(); }, list:() => scanList([]), zones:id => [...scanSonarZones(armyById(id))], T:SCAN_T, A:SCAN_A, ph:SCAN_PH};   // SCAN LOOK (.test/scan-look.js): what it drew last frame, the switch, a fixed clock for the sweep and ping phases
 if (location.protocol === 'file:' && window.__im) window.__im.nightR = p => ({r:cityNightR(p), cap:CNR.d[p], glow:cityGlowR(p)});   // a town's reach at night (world units: its lights, their cap, its glow) (.test/night-lights.js)
 if (location.protocol === 'file:' && window.__im) window.__im.lightsOnly = () => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d', {willReadFrequently:true}); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
   const c0 = ctx; ctx = g; try { wrapEach(() => drawCityLights(view.s*HS0)); } finally { ctx = c0; } return {w:c.width, h:c.height, d:g.getImageData(0, 0, c.width, c.height).data}; };   // the city lights of the view as they are now, alone on black (the light they add, nothing drawn over it)
