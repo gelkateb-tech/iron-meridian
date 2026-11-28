@@ -1,7 +1,9 @@
 // SCAN LOOK checks (docs/SCAN-LOOK.md): radar sweeps and sonar pings on the units that scan, display only.
 //   node .test/scan-look.js             the checks (bash tools/mkpage.sh first; exits 1 on a failed check or a page error)
-//   node .test/scan-look.js --perf      pan and zoom frame rate with the look off (?scan=0) and on, desktop and phone emulation (iPhone 14 Pro,
-//                                       CPU x4), alternating runs (off, on, on, off, ...); prints the numbers (not part of the standard checks)
+//   node .test/scan-look.js --perf      pan and zoom frame rate with the look off (?scan=0) and on, desktop and phone emulation (393x852 at 3x,
+//                                       touch, CPU x4), alternating runs (off, on, on, off, ...), the scene plus 14 more fighter patrols (more
+//                                       sweeps than the caps), the clock at 1x; also the look's own cost a frame (drawScan, test build timer);
+//                                       prints the numbers (not part of the standard checks); --phone or --desk: one device only
 // The scene (.test/scan-scene.js): France at war with Germany, every scanning unit on its mission, enemy forces inside the ranges.
 // Checks:
 //  1. the scanners drawn are exactly the listed ones (AWACS orbit, Recon UAV watching, MPA hunt, ASF / Strike Fighter / Interceptor patrols,
@@ -109,23 +111,26 @@ async function checksRun(){
 // --perf: pan and zoom frame rate, look off vs on, alternating runs; phone emulation with CPU x4
 async function perfRun(){
   const b = await chromium.launch(); const res = [];
-  for (const phone of [false, true]){
-    for (const q of ['&scan=0', '', '', '&scan=0', '&scan=0', '']){
+  for (const phone of process.argv.includes('--phone') ? [true] : process.argv.includes('--desk') ? [false] : [false, true]){
+    for (const q of ['&scan=0', '', '', '&scan=0', '&scan=0', '', '', '&scan=0']){
       const X = await newPage(b, phone, q), cdp = await X.ctx.newCDPSession(X.p), h = phone ? 34 : 44;
+      await X.p.evaluate(() => { const im = window.__im, S = im.S, G = im.G, cap = S.nations[0].capital, C = G.P[cap];   // 14 more fighter patrols over France: more sweeps on screen than the caps (16 desktop, 8 phone)
+        const near = G.P.filter(P => !P.sea && S.owner[P.id] === 0 && Math.hypot(P.x - C.x, P.y - C.y) < 70).slice(0, 14);
+        for (const P of near){ const a = im.addArmy(0, cap, { asf: 1 }); a.air = { base: cap, cd: 0 }; a.fly = { tgt: P.id, kind: 'patrol', ph: 'patrol', t: 0, hrs: 9999 }; } visCache = null; });
       await scene.cam(X.p, X.sc.centre[0], X.sc.centre[1], h); await X.p.evaluate(() => { window.__im.S.speed = 1; });   // (the clock runs: patrols fly, the look turns)
       await X.p.waitForTimeout(1500); if (phone) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
       const r = await X.p.evaluate(({ cx, cy, h }) => new Promise(res => { const im = window.__im, T = [], t0 = performance.now(), s0 = h/12; let ph = 'pan', tz = 0;
-        const f = t => { T.push([t, ph]); const u = (t - t0)/1000;
+        const f = t => { T.push([t, ph, window.__im.scan.ms]); const u = (t - t0)/1000;
           if (u < 4){ im.v3c.centerOn(cx + Math.sin(u*1.6)*60, cy + Math.cos(u*1.1)*30, s0); }   // pan: 4 s of a steady drag-like move
           else if (u < 8){ ph = 'zoom'; const z = Math.pow(2, Math.sin((u - 4)*1.2)*1.2); im.v3c.centerOn(cx, cy, s0*z); }   // zoom: 4 s in and out (x0.43 to x2.3)
           else { im.v3c.centerOn(cx, cy, s0); const iv = k => { const a = T.filter(q => q[1] === k).map(q => q[0]), d = []; for (let i = 1; i < a.length; i++) d.push(a[i] - a[i - 1]); d.sort((x, y) => x - y); return { fps: +(1000*(a.length - 1)/(a[a.length - 1] - a[0])).toFixed(1), p95: +d[Math.floor(d.length*0.95)].toFixed(1) }; };
-            return res({ pan: iv('pan'), zoom: iv('zoom'), drawn: window.__im.scan.drawn.length, anim: window.__im.scan.drawn.filter(q => q.anim).length }); }
+            const ms = T.map(q => q[2]).sort((x, y) => x - y); return res({ pan: iv('pan'), zoom: iv('zoom'), scanMs: { mean: +(ms.reduce((a, b) => a + b, 0)/ms.length).toFixed(3), p95: +ms[Math.floor(ms.length*0.95)].toFixed(3) }, drawn: window.__im.scan.drawn.length, anim: window.__im.scan.drawn.filter(q => q.anim).length }); }
           requestAnimationFrame(f); }; requestAnimationFrame(f); }), { cx: X.sc.centre[0], cy: X.sc.centre[1], h });
       res.push({ dev: phone ? 'phone x4' : 'desktop', look: q ? 'off' : 'on', ...r }); console.log(JSON.stringify(res[res.length - 1]));
       await X.ctx.close(); } }
-  const sum = {}; for (const r of res){ const k = r.dev + ' ' + r.look; (sum[k] = sum[k] || { pan: [], zoom: [], p95pan: [], p95zoom: [] }); sum[k].pan.push(r.pan.fps); sum[k].zoom.push(r.zoom.fps); sum[k].p95pan.push(r.pan.p95); sum[k].p95zoom.push(r.zoom.p95); }
-  const avg = a => +(a.reduce((s, v) => s + v, 0)/a.length).toFixed(1);
-  for (const [k, v] of Object.entries(sum)) console.log(k.padEnd(16), 'pan fps', v.pan.join(' / '), '(mean', avg(v.pan) + ')', ' zoom fps', v.zoom.join(' / '), '(mean', avg(v.zoom) + ')', ' p95 ms pan', avg(v.p95pan), 'zoom', avg(v.p95zoom));
+  const sum = {}; for (const r of res){ const k = r.dev + ' ' + r.look; (sum[k] = sum[k] || { pan: [], zoom: [], p95pan: [], p95zoom: [], ms: [] }); sum[k].ms.push(r.scanMs.mean); sum[k].pan.push(r.pan.fps); sum[k].zoom.push(r.zoom.fps); sum[k].p95pan.push(r.pan.p95); sum[k].p95zoom.push(r.zoom.p95); }
+  const avg = a => +(a.reduce((s, v) => s + v, 0)/a.length).toFixed(2);
+  for (const [k, v] of Object.entries(sum)) console.log(k.padEnd(16), 'pan fps', v.pan.join(' / '), '(mean', avg(v.pan) + ')', ' zoom fps', v.zoom.join(' / '), '(mean', avg(v.zoom) + ')', ' p95 ms pan', avg(v.p95pan), 'zoom', avg(v.p95zoom), ' scan look ms/frame', v.ms.join(' / '));
   console.log('load average', require('os').loadavg().map(x => x.toFixed(2)).join(' '));
   await b.close(); }
 (PERF ? perfRun() : checksRun()).catch(e => { console.error(e); process.exit(1); });

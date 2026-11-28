@@ -10309,7 +10309,8 @@ try { document.fonts.addEventListener('loadingdone', () => MTW.clear()); } catch
    the selected first, then your own, then the nearest the middle; past that, the faint ring only. With more than 4 animated, the trails and
    pings are fainter (x sqrt(4/n)) and the lines a little (x (4/n)^0.25); a trail is fainter the bigger its ring (x sqrt(120 px / radius), at
    least x0.35), so a wedge passing over the whole view at close zoom stays a soft shade. It asks for at most 30 fps on its own (20 on a phone, 10 with the Battery saver), stands still while the game is paused (the
-   ambient clock FXQ.gt), and shows the ring only with reduced motion, Effects Off or the Scan animation setting off. ?scan=0: none of it (for
+   ambient clock FXQ.gt), draws no trails, ping halos or dark edges while the view moves (a pan, a zoom, a pinch, and 250 ms after: the rings,
+   lines and ping rings stay; .test/scan-look.js --perf), and shows the ring only with reduced motion, Effects Off or the Scan animation setting off. ?scan=0: none of it (for
    comparison shots and the tests). */
 const SCAN = {off:/[?&]scan=0\b/.test(location.search), spr:new Map(), drawn:[], air:new Set(), tq:null};
 const SCAN_PH = (() => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; } catch (e) { return false; } })();
@@ -10352,7 +10353,7 @@ function scanSonarZones(a){ const z = new Set([a.at]), far = a.u.frig && has(a.o
   for (const q of G.P[a.at].nbs) if (G.P[q].sea){ z.add(q); if (far) for (const w of G.P[q].nbs) if (G.P[w].sea) z.add(w); } return z; }
 function drawScan(now, clusters, hexPx){ SCAN.drawn = []; if (SCAN.off || !S || !G || hexPx < 8) return;
   const L = scanList(clusters); if (!L.length) return;
-  const pk = KM_W*view.s, minR = plateDims(2, 1, false, false).w/2 + 6, anim = scanAnimOn(), t = SCAN.tq ?? FXQ.gt, WP = WRAP_W*view.s, cand = [];
+  const pk = KM_W*view.s, minR = plateDims(2, 1, false, false).w/2 + 6, anim = scanAnimOn(), lite = SCAN.lite || performance.now() - RD.mv < 250, t = SCAN.tq ?? FXQ.gt, WP = WRAP_W*view.s, cand = [];
   for (const s of L){ const r = s.km*pk; if (r < (s.sel ? 12 : minR)) continue;   // (too small: it would sit under the counter; a selected one shows from 12 px)
     const sx0 = s.x*view.s + view.x, sy = s.y*view.s + view.y;
     for (const k of wrapKs(s.km*KM_W + 4)){ const sx = sx0 + k*WP; if (sx + r < 0 || sx - r > cw || sy + r < 0 || sy - r > ch) continue;   // (each copy across the seam; off screen: skipped)
@@ -10366,20 +10367,20 @@ function drawScan(now, clusters, hexPx){ SCAN.drawn = []; if (SCAN.off || !S || 
   for (let i = cand.length - 1; i >= 0; i--){ const c = cand[i], j = c.sel ? 1 : 0, ow = c.own ? 1 : 0.7, f = ow, fm = ow*fo, fl = ow*Math.sqrt(fo), col = SCAN_COL[c.L.k + (c.own ? '' : 'a')], lc = SCAN_COL[c.own ? 'l' : 'la'], seed = (c.id*0.6180339) % 1;
     const dr = {id:c.id, t:c.t, look:c.L.k, x:Math.round(c.sx*10)/10, y:Math.round(c.sy*10)/10, r:Math.round(c.r*10)/10, km:c.km, sel:!!c.sel, own:!!c.own, anim:!!c.anim}; SCAN.drawn.push(dr);
     // the range ring (always there while it shows)
-    ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(c.sx, c.sy, c.r, 0, TAU); ctx.lineWidth = 3; ctx.strokeStyle = `rgba(4,14,18,${(SCAN_A.ring[j]*0.35*f).toFixed(3)})`; ctx.stroke();   // (a dark edge under it: it reads on pale ground too)
+    ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(c.sx, c.sy, c.r, 0, TAU); if (!lite){ ctx.lineWidth = 3; ctx.strokeStyle = `rgba(4,14,18,${(SCAN_A.ring[j]*0.35*f).toFixed(3)})`; ctx.stroke(); }   // (a dark edge under it: it reads on pale ground too)
     ctx.lineWidth = 1.2; ctx.strokeStyle = `rgba(${col},${(SCAN_A.ring[j]*f).toFixed(3)})`; ctx.stroke();
     if (c.inner && c.sel){ const ri = c.inner*pk; ctx.setLineDash([3, 5]); ctx.strokeStyle = `rgba(${col},${(SCAN_A.ring[1]*0.8*f).toFixed(3)})`; ctx.beginPath(); ctx.arc(c.sx, c.sy, ri, 0, TAU); ctx.stroke(); ctx.setLineDash([]); dr.inner = Math.round(ri*10)/10; }
     if (!c.anim) continue;
-    if (c.L.k === 'r'){ const ang = ((t/c.L.per + seed) % 1)*TAU, big = Math.max(0.35, Math.min(1, Math.sqrt(120/c.r))), S0 = scanSpr(c.r*dpr, col); dr.ang = +ang.toFixed(3);
-      ctx.save(); ctx.translate(c.sx, c.sy); ctx.rotate(ang); ctx.globalAlpha = SCAN_A.trail[j]*fm*big; ctx.drawImage(S0, 0, -c.r*S0.hk, c.r, c.r*S0.hk); ctx.restore();   // the trail
+    if (c.L.k === 'r'){ const ang = ((t/c.L.per + seed) % 1)*TAU, big = Math.max(0.35, Math.min(1, Math.sqrt(120/c.r))), S0 = lite ? null : scanSpr(c.r*dpr, col); dr.ang = +ang.toFixed(3);
+      if (!lite){ ctx.save(); ctx.translate(c.sx, c.sy); ctx.rotate(ang); ctx.globalAlpha = SCAN_A.trail[j]*fm*big; ctx.drawImage(S0, 0, -c.r*S0.hk, c.r, c.r*S0.hk); ctx.restore(); }   // the trail (resting while the view moves)
       const ca = Math.cos(ang), sa = Math.sin(ang), r0 = Math.min(c.r*0.25, minR*0.45); ctx.globalAlpha = 1; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(c.sx + ca*r0, c.sy + sa*r0); ctx.lineTo(c.sx + ca*c.r, c.sy + sa*c.r); ctx.lineWidth = 3.4; ctx.strokeStyle = `rgba(4,14,18,${(SCAN_A.line[j]*0.3*fl).toFixed(3)})`; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(c.sx + ca*r0, c.sy + sa*r0); ctx.lineTo(c.sx + ca*c.r, c.sy + sa*c.r); if (!lite){ ctx.lineWidth = 3.4; ctx.strokeStyle = `rgba(4,14,18,${(SCAN_A.line[j]*0.3*fl).toFixed(3)})`; ctx.stroke(); }
       ctx.lineWidth = 1.5; ctx.strokeStyle = `rgba(${lc},${(SCAN_A.line[j]*fl).toFixed(3)})`; ctx.stroke();   // the line (on a dark edge)
       ctx.strokeStyle = `rgba(${lc},${(SCAN_A.line[j]*0.6*fl).toFixed(3)})`; ctx.beginPath(); ctx.moveTo(c.sx + ca*c.r*0.82, c.sy + sa*c.r*0.82); ctx.lineTo(c.sx + ca*c.r, c.sy + sa*c.r); ctx.stroke(); }   // (its tip a little brighter)
     else { const per = c.L.per, ph = ((t + seed*per) % per + per) % per, r0 = Math.min(c.r*0.3, minR*0.8), A0 = SCAN_A.ping[j]*fm*c.L.a; dr.ph = Math.round(ph);
       for (let q = 0; q < c.L.n; q++){ const tt = ph - q*400; if (tt < 0 || tt > 2500) continue; const p = tt/2500, e = 1 - Math.pow(1 - p, 3), rr = r0 + (c.r - r0)*e, al = A0*Math.pow(1 - p, 1.3)*(q ? 0.7 : 1);
         if (al < 0.004) continue; ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(c.sx, c.sy, rr, 0, TAU);
-        ctx.lineWidth = 5; ctx.strokeStyle = `rgba(${col},${(al*0.3).toFixed(3)})`; ctx.stroke();   // a wide faint halo
+        if (!lite){ ctx.lineWidth = 5; ctx.strokeStyle = `rgba(${col},${(al*0.3).toFixed(3)})`; ctx.stroke(); }   // a wide faint halo (resting while the view moves)
         ctx.lineWidth = 1.1; ctx.strokeStyle = `rgba(${col},${al.toFixed(3)})`; ctx.stroke(); } } }   // under a thin core
   ctx.restore(); ctx.globalAlpha = 1;
   if (nA && S.speed > 0 && !S.over) animIn(saverOn() ? 100 : SCAN_PH ? 50 : 33); }   // (its own frames, capped; frames the map draws anyway carry it at no cost)
@@ -10491,7 +10492,7 @@ function draw(now){ draw.now = now;
   if (sel.target !== null){ ctx.save(); landOnly(sel.target); const o = S.owner[sel.target]; if (!G.P[sel.target].sea && o !== PLAYER && (o < 0 || atWar(PLAYER, o))){ ctx.fillStyle = 'rgba(224,87,79,0.2)'; ctx.fill(provOutline(sel.target), 'evenodd'); }
     ctx.strokeStyle = '#f3ead2'; ctx.lineWidth = 2.2*px; ctx.setLineDash([5*px, 4*px]); ctx.stroke(provOutline(sel.target)); ctx.setLineDash([]); ctx.restore(); }
   // SCAN LOOK: a selected fleet of yours at sea: a faint dashed outline of the sea zones its sonar covers (rules/vision.js: its zone and the next ones)
-  if (!SCAN.off && sel.army !== null){ const a = armyById(sel.army); if (a && a.owner === PLAYER && !a.air && !a.fly && G.P[a.at].sea && shipsN(a) > 0){ ctx.save(); ctx.strokeStyle = 'rgba(160,230,240,.2)'; ctx.lineWidth = 1.2*px; ctx.setLineDash([4*px, 5*px]); for (const q of scanSonarZones(a)){ const O = provOutline(q); if (O) ctx.stroke(O); } ctx.setLineDash([]); ctx.restore(); } }
+  if (!SCAN.off && sel.army !== null){ const a = armyById(sel.army); if (a && a.owner === PLAYER && !a.air && !a.fly && G.P[a.at].sea && shipsN(a) > 0){ ctx.save(); ctx.strokeStyle = 'rgba(160,230,240,.34)'; ctx.lineWidth = 1.4*px; ctx.setLineDash([4*px, 5*px]); for (const q of scanSonarZones(a)){ const O = provOutline(q); if (O) ctx.stroke(O); } ctx.setLineDash([]); ctx.restore(); } }
   if (sel.prov !== null){ const calm = afxReduced(); if (SELFX.p !== sel.prov){ SELFX.p = sel.prov; SELFX.pt = now; }
     // a soft highlight pulse: a bright flash on selection settling into a slow breathing glow (one fill and two strokes)
     const k = calm ? 1 : Math.min(1, (now - SELFX.pt)/650), br = calm ? 0.5 : 0.5 + 0.5*Math.sin((now - SELFX.pt)/380); if (!calm){ if (k < 1) animFast(); else animAmb(); }
@@ -10606,7 +10607,8 @@ function draw(now){ draw.now = now;
   for (const c of clusters){ if (!c.pv) continue; const b = clBox(c); if (b[2] < -60 || b[3] < -60 || b[0] > cw + 60 || b[1] > ch + 60) continue; boxes0.push(b); }
   // (a battle is marked by the crossed-swords badge on each fighting counter and nothing else: no health or balance bars on the map; the army bar shows the numbers)
   for (const r of hudRects()){ const b = r.slice(); b.unit = true; b.hud = true; b.at = -2; boxes0.push(b); }
-  try { drawScan(now, clusters, hexPx); } catch (e) { if (!drawScan.err){ drawScan.err = 1; console.warn('scan look', e); } }   // SCAN LOOK: radar sweeps and sonar pings, over the ground and the fog, under the paths, models, counters and names
+  /*@TEST*/const scT0 = performance.now();/*@ENDTEST*/ try { drawScan(now, clusters, hexPx); } catch (e) { if (!drawScan.err){ drawScan.err = 1; console.warn('scan look', e); } }   // SCAN LOOK: radar sweeps and sonar pings, over the ground and the fog, under the paths, models, counters and names
+  /*@TEST*/SCAN.ms = performance.now() - scT0;/*@ENDTEST*/   // (its cost this frame: .test/scan-look.js --perf)
   // paths (under the troop models, the names and the counters)
   const sa = sel.army !== null ? armyById(sel.army) : null; /*@TEST*/PATHDBG.sel = null; PATHDBG.dots = null; PATHDBG.eta = null;/*@ENDTEST*/
   const antOn = (S.speed && !S.over) || !!sa; if (antOn || RD.antT == null) RD.antT = now; const antT = RD.antT;   // (paused with nothing selected: the dashes rest)
@@ -14408,7 +14410,7 @@ if (location.protocol === 'file:' && window.__im) Object.defineProperty(window._
 if (location.protocol === 'file:' && window.__im) Object.defineProperty(window.__im, 'seamix', {get: () => SEA_MIX, set: v => { if (!['none', 'patch', 'region', 'depth'].includes(v) || v === SEA_MIX) return; SEA_MIX = v;   // MAP-SEA-MIX: where the original colour is mixed in, for the sheets
   for (const k in MAPS) MAPS[k].seaTex = undefined; if (G) G.seaTex = undefined; for (const k of ['far', 'nt', 'nk']) SEAFX[k] = null;
   if (GEO){ GEO.seaTex = bakeSeaDepth(); } layerKey = ''; geoDirty = true; redraw(); }});
-if (location.protocol === 'file:' && window.__im) window.__im.scan = {get drawn(){ return SCAN.drawn; }, get off(){ return SCAN.off; }, set off(v){ SCAN.off = !!v; redraw(); }, get tq(){ return SCAN.tq; }, set tq(v){ SCAN.tq = v; redraw(); }, list:() => scanList([]), zones:id => [...scanSonarZones(armyById(id))], T:SCAN_T, A:SCAN_A, ph:SCAN_PH};   // SCAN LOOK (.test/scan-look.js): what it drew last frame, the switch, a fixed clock for the sweep and ping phases
+if (location.protocol === 'file:' && window.__im) window.__im.scan = {get drawn(){ return SCAN.drawn; }, get off(){ return SCAN.off; }, set off(v){ SCAN.off = !!v; redraw(); }, get tq(){ return SCAN.tq; }, set tq(v){ SCAN.tq = v; redraw(); }, get ms(){ return SCAN.ms || 0; }, get lite(){ return !!SCAN.lite; }, set lite(v){ SCAN.lite = !!v; redraw(); }, list:() => scanList([]), zones:id => [...scanSonarZones(armyById(id))], T:SCAN_T, A:SCAN_A, ph:SCAN_PH};   // SCAN LOOK (.test/scan-look.js): what it drew last frame, the switch, a fixed clock for the sweep and ping phases
 if (location.protocol === 'file:' && window.__im) window.__im.nightR = p => ({r:cityNightR(p), cap:CNR.d[p], glow:cityGlowR(p)});   // a town's reach at night (world units: its lights, their cap, its glow) (.test/night-lights.js)
 if (location.protocol === 'file:' && window.__im) window.__im.lightsOnly = () => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d', {willReadFrequently:true}); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
   const c0 = ctx; ctx = g; try { wrapEach(() => drawCityLights(view.s*HS0)); } finally { ctx = c0; } return {w:c.width, h:c.height, d:g.getImageData(0, 0, c.width, c.height).data}; };   // the city lights of the view as they are now, alone on black (the light they add, nothing drawn over it)

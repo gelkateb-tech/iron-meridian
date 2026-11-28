@@ -9,7 +9,8 @@
 //   <dev>-play-sel-fleet.png          the fleet selected (its ping stronger, the sea zones its sonar covers outlined)
 //   <dev>-close-<k>-<off|on|sel>.png  closest zoom (hexPx 240) on the SAM, the fleet, the ASF patrol, the AWACS, and the Recon Vehicle where
 //                                     the build has it
-// clip: <dev>-clip.webm, the game running at 1x: 4 s at play zoom, then 4 s at closest zoom on the SAM and the ASF patrol (cut to MP4 by the caller)
+// clip: <dev>-clip.webm, the game running at 1x: 3.2 s at play zoom, then 2.4 s at closest zoom on the SAM and 2.4 s on the ASF patrol;
+//   <dev>-clip-marks.json gives each part's start and length in the video (seconds), for cutting it to an MP4 with ffmpeg
 const { chromium, devices } = require('playwright'); const path = require('path'), fs = require('fs');
 const scene = require('./scan-scene.js');
 const OUT = path.resolve(process.argv[2] || '.shots'), MODE = process.argv[3] || 'both', CLIP = process.argv.includes('clip');
@@ -43,12 +44,15 @@ async function shots(b, phone){
     await ctx.close(); }
   fs.writeFileSync(path.join(OUT, `${dev}-drawn.txt`), log.join('\n') + '\n'); }
 async function clip(b, phone){
-  const dev = phone ? 'phone' : 'desk', H = phone ? 34 : 44, { ctx, p, sc } = await open(b, phone, true, true);
-  const C = phone ? await p.evaluate(() => window.__im.wx.at(3.6, 48.4)) : sc.centre;
-  await scene.cam(p, C[0], C[1], H); await p.evaluate(() => { window.__im.S.speed = 1; }); const t0 = Date.now(); await p.waitForTimeout(4500);
-  await scene.cam(p, sc.pts.sam[0], sc.pts.sam[1], 240); await p.waitForTimeout(3500);
-  await scene.cam(p, sc.pts.asf[0], sc.pts.asf[1], 240); await p.waitForTimeout(3500);
-  const v = p.video(); await ctx.close(); const f = await v.path(); fs.renameSync(f, path.join(OUT, `${dev}-clip.webm`)); console.log(dev, 'clip', ((Date.now() - t0)/1000).toFixed(1), 's'); }
+  const dev = phone ? 'phone' : 'desk', H = phone ? 34 : 44, tc = Date.now(), { ctx, p, sc } = await open(b, phone, true, true), marks = [];
+  const C = phone ? await p.evaluate(() => window.__im.wx.at(3.6, 48.4)) : sc.centre, at = k => p.evaluate(({ x, y, h }) => { window.__im.v3c.centerOn(x, y, h/12); window.__im.redraw(0); }, k);
+  const sam = await p.evaluate(({ id, d }) => window.__im.uc.dot(id) || d, { id: sc.ids.sam, d: sc.pts.sam }), A = sc.pts.asf;
+  for (const q of [[sam, 240], [A, 240], [C, H]]) await scene.cam(p, q[0][0], q[0][1], q[1]);   // (the views visited once first: their detail is ready when the clip cuts to them)
+  await p.evaluate(() => { window.__im.S.speed = 1; });
+  const seg = async (q, h, ms) => { await at({ x: q[0], y: q[1], h }); await p.waitForTimeout(500); marks.push([(Date.now() - tc)/1000, ms/1000]); await p.waitForTimeout(ms); };
+  await seg(C, H, 3200); await seg(sam, 240, 2400); await seg(A, 240, 2400);
+  const v = p.video(); await ctx.close(); const f = await v.path(); fs.renameSync(f, path.join(OUT, `${dev}-clip.webm`));
+  fs.writeFileSync(path.join(OUT, `${dev}-clip-marks.json`), JSON.stringify(marks)); console.log(dev, 'clip marks', JSON.stringify(marks)); }
 (async () => { const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   for (const phone of MODE === 'both' ? [false, true] : [MODE === 'phone']){ await shots(b, phone); if (CLIP) await clip(b, phone); console.log(phone ? 'phone' : 'desk', 'done'); }
   await b.close(); })().catch(e => { console.error(e); process.exit(1); });

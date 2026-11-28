@@ -1,6 +1,87 @@
-# Scan look proposal (2026-11-28; proposal only, waiting for the owner)
+# Scan look (2026-11-28): proposal, then a test build waiting for the owner's OK
 
-**SCAN LOOK: proposal only. Nothing is built yet, and no image generation is used: everything below is drawn in code.**
+**SCAN LOOK: test build on branch scan-look. On by default on this branch; open the game with `?scan=0` to see it off. Everything is drawn in code; no image generation is used.**
+
+## Test build (what is built, and what changed from the proposal)
+
+Built as proposed (sections 1 to 3 below, with the defaults of section 4), with these changes made after looking at the screenshots:
+
+- **Stronger alpha.** The proposal's levels were close to invisible on the bright day map. Now (not selected / selected): ring 0.40 / 0.70, sweep line 0.85 / 1.0, trail at the line 0.40 / 0.55, sonar ring at its start 0.55 / 0.85. A thin dark edge sits under the ring and the line, so they read on pale ground too.
+- **Colours.** The ring and trail are a clearer cyan, rgb(125, 228, 255) (sonar rgb(130, 230, 236)). The sweep line is whiter, rgb(215, 250, 255), so it never reads as a river. Allies' stay a little bluer at 70%.
+- **Trail.** Its brightness is gathered near the line (a bright edge falling off fast, then a long faint tail), and it is fainter the bigger its ring: x sqrt(120 px / radius), at least x0.35. At closest zoom a fighter patrol's or the AWACS's wedge passes over the view as a soft shade.
+- **Many scanners.** The x sqrt(4/n) for more than 4 animated applies to the trails and pings. The lines dim only a little (x (4/n)^0.25), and the rings not at all, so every range stays readable.
+- **Centre of a ground force or fleet.** Its position dot as the map draws it (the province layout spot), not the province point. The ring goes round the counter's dot.
+- **While the view moves** (a pan, a zoom, a pinch, and 250 ms after), the trails and the pings' wide halos rest. The rings, the lines and the pings' thin rings stay. This keeps panning and zooming light (measured below).
+- **The trail sprite** is baked once per size (128 / 256 / 512 px; 256 at most on a phone) and colour, pixel by pixel. No conic gradient is needed.
+- **Settings:** "Scan animation" (On / Off) in Settings, Map. Off leaves the faint range rings. Effects Off and reduced motion do the same.
+
+The code is the SCAN LOOK block in index.html (SCAN, SCAN_T, scanList, drawScan). It runs once a frame in screen space, over the ground, the fog and the night, and under the paths, buildings, troop models, counters and names. A selected fleet's sonar sea zones are outlined in the world-space pass, next to the selection outline.
+
+### Every unit it goes on (as built)
+
+| Unit (id) | Look | When | Ring (km) |
+|---|---|---|---|
+| AWACS (awacs) | radar sweep, one turn in 10 s | on its Orbit (phase over) | visAewKm: 500, x1.15 / x1.3 with High-Power Radar. With Phased-Array AWACS, a dashed inner ring at half range while selected |
+| Recon UAV (drone) | radar sweep, 8 s | on station (recon, phase over) | uavOf(owner).vis: 250-500, Wide-Area Sensors x1.15 / x1.3 |
+| Maritime Patrol Aircraft (mpa) | sonar ping, every 5 s | on a sea hunt (phase over) | visMpaKm: 400, Sonobuoy Field x1.2 / x1.4 |
+| Air Superiority Fighter (asf) | radar sweep, 8 s | on patrol (phase patrol) | 200 (VIS_KM.patrol) |
+| Strike Fighter (jet) | radar sweep, 8 s | on its Patrol (phase patrol) | 200 |
+| Interceptor (int) | radar sweep, 8 s | on patrol | 200 |
+| Mobile SAM (sam) | radar sweep, 4 s | always, in any force that has one | the force's sight, armyVisKm: 50 |
+| Recon Vehicle (rcn, branch recon-vehicle) | radar sweep, 4 s | always, in any force that has one | armyVisKm: 70, 80 with Mast-Mounted Sensors |
+| Frigate, Cruiser, Aircraft Carrier, Attack Submarine (frig, crui, carr, sub) | sonar ping, every 4 s | a force with warships standing or sailing in a sea zone (the rules' sonar test); none in port | armyVisKm: 50 |
+| A force of submarines only | fainter, slower ping (one ring, every 6 s) | at sea | 50 |
+
+Not drawn: enemy scanners, the UAV on its way out or back, Strike and Swarm Drones, Special Forces, the Mobile Jammer, satellites, any other aircraft in flight, other forces, cities and airbases. Corvette, Destroyer and Ballistic Missile Submarine do not exist yet; they will ping once they do, through the same sonar test.
+
+### Tests (.test/scan-look.js, in tools/checks.sh)
+
+The scene (.test/scan-scene.js): France at war with Germany. Every scanner above is on its mission over or near France: an AWACS orbit, a Recon UAV, an MPA hunt, ASF / Strike Fighter / Interceptor patrols, a SAM, a fleet with a submarine, and a lone submarine. Also a plain force, a frigate in port, German forces inside the ranges, a German SAM and a German AWACS. Checks, all passing:
+
+1. **Who is drawn.** Exactly those scanners, each with its look, its rules range and its radius at this zoom (within 0.2 px), on its centre. Nothing is drawn for the plain force, the fleet in port, the enemy forces or the enemy AWACS.
+2. **No blips.** With the look off and on, at 20 sweep angles / ping phases, these are identical:
+   - visibleSet (in sight, UAV, located, sonar, whole, recon reveals)
+   - armyShown, armyKnown and armyLocated of every force
+   - every drawn counter, wing and '?' plate (ids and boxes)
+
+   The same holds between a page opened with ?scan=0 and one without, on the same seeded game.
+3. **Selection and switches.**
+   - Selected scanners are stronger. A selected fleet's sonar zones are its own zone and the next ones.
+   - The Phased-Array AWACS's inner ring shows while it is selected.
+   - ?scan=0 draws nothing.
+   - The Settings switch Off leaves the rings, with no animation.
+4. **Clock.** The sweep turns while the game runs and stands still while paused.
+5. **Budget.** With 20 more patrols, 16 sweeps animate, the selected one among them. The rest keep their ring.
+
+`node .test/scan-look.js --perf` measures pan and zoom frame rate, off and on (numbers below). `node .test/scan-shots.js <dir> [desk|phone|both] [clip]` takes the screenshots and clips.
+
+### Frame rate (node .test/scan-look.js --perf)
+
+**Setup.**
+- The scene plus 14 more fighter patrols over France, so there are more sweeps on screen than the caps: 20 scanners drawn. 17 animate on desktop (16 sweeps and 1 ping) and 9 on a phone (8 sweeps and 1 ping).
+- The clock runs at 1x.
+- Each run is 4 s of panning, then 4 s of zooming in and out (x0.43 to x2.3 of play zoom), timed with requestAnimationFrame.
+- Runs alternate off (?scan=0) and on: off, on, on, off, off, on, on, off. These are the same seeded game and scene.
+- Desktop is 1440x900. The phone is 393x852 at 3x, touch, CPU throttled x4.
+
+**Caveat.** This machine has no GPU. It was also running other jobs (load average 5-11), so single runs vary a lot. The phone's absolute frame rate (2-11 fps) is software drawing at 3x on a throttled CPU, not a real phone. Compare the off and on runs, not the absolute numbers.
+
+| | look off: pan fps (runs; mean) | look on: pan fps (runs; mean) | zoom fps off / on (mean) | the look's own time a frame |
+|---|---|---|---|---|
+| Desktop | 39.3, 41.1, 36.1, 26.4; 35.7 | 35.9, 34.5, 32.1, 37.2; 34.9 | 24.5 / 24.0 | 0.21-0.27 ms (17 animated) |
+| Phone emulation, CPU x4 | 8.7, 6.5, 5.0, 11.2; 7.9 | 6.9, 6.1, 4.6, 8.7; 6.6 | 2.7 / 2.5 | 0.85-1.13 ms (9 animated) |
+
+**Results.**
+- **Desktop:** pan and zoom are within the noise, 0.8 fps and 0.5 fps lower on average, inside the 2 fps target. The look costs about 0.25 ms a frame with 17 animated, inside the 0.5 ms target.
+- **Phone emulation:** 1.3 fps lower on panning and 0.2 fps on zooming, on average. That is inside the 2 fps target in absolute terms, but about 15% of this machine's very low phone frame rate. The look costs about 1 ms a frame at CPU x4, inside the 1.5 ms target. The rest of the difference is drawing the rings and lines at 3x without a GPU.
+
+**Earlier rounds.** The first build drew the trails and halos while the view moved. Desktop zoom then fell from 28.9 to 22.3 fps (3 runs each). The trails, ping halos and dark edges now rest while the view moves, which brought zoom back to 24.5 / 24.0.
+
+A real phone draws with its GPU, so the absolute cost there should be much lower. It still needs checking on the owner's phone.
+
+---
+
+## The proposal (as sent)
 
 Units that scan get a quiet animation on the map, centred on the point their sight is measured from:
 
