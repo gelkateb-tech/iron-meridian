@@ -3126,6 +3126,198 @@ kbd{background:rgba(0,0,0,.28); border-color:rgba(143,163,170,.45); border-radiu
 .sheet.ghost, .sheet.ghost.l{animation:skFall .18s ease-in forwards}
 .csheet{animation:skRise .2s var(--ease) both} .csheet.out{animation:skFall .17s ease-in both}
 .morepop{animation:skRise .18s var(--ease)}
+/* ===================== ONE SKIN, round 2: moments and command =====================
+   The big moments (war declared, victory, defeat) get a picture band in the start screen's war room; Settings, the briefing and the other
+   small sheets get the dark header; the Paused note and the hint strip become plates (and the test build's chip a quiet outline); the Command tab and the More menu get
+   hierarchy. CSS and markup only: no timers, nothing that redraws the map. The only motion is one slow push-in of a moment picture (once,
+   6 s) and a few breaths of the pause button's glow, with the Battery saver off only (class .br, set beside the paused hint); both are off
+   with Reduced motion (html.reduced, prefers-reduced-motion). A moment picture is a CSS background of an element that exists only while
+   its screen is open, so it is fetched then and never at start-up; without it the band is a dark gradient. */
+/* ---- the moment screens: .mo (the picture band with the flag and the title), .mo-body (the rest) ---- */
+.sheet:has(> .mo){padding:0; gap:0; width:min(680px, 100%)}
+.sheet:has(> .mo-end){width:min(780px, 100%)}
+.mo{position:relative; flex:none; display:flex; align-items:flex-end; min-height:226px; padding:26px 28px 16px; overflow:hidden; isolation:isolate; background:linear-gradient(180deg, #10181c, #1b2930 70%, #2d4048)}
+.mo-end{min-height:268px}
+.mo-pic{position:absolute; inset:0; z-index:-2; background:center 44% / cover no-repeat; transform-origin:56% 42%; animation:moPush 6s cubic-bezier(.22,.5,.3,1) both}
+.mo-war .mo-pic{background-image:url(assets/art/moment-war.webp)}
+.mo-win .mo-pic{background-image:url(assets/art/moment-victory.webp)}
+.mo-lose .mo-pic{background-image:url(assets/art/moment-defeat.webp)}
+@keyframes moPush{from{transform:scale(1)} to{transform:scale(1.045)}}
+@media (prefers-reduced-motion: reduce){ .mo-pic{animation:none} }
+.mo::before{content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(180deg, rgba(8,13,16,.38) 0, rgba(8,13,16,0) 26%, rgba(22,33,39,.2) 50%, rgba(38,55,62,.82) 84%, #2f434b 100%), linear-gradient(90deg, rgba(6,10,12,.62), rgba(6,10,12,.18) 46%, rgba(6,10,12,0) 70%)}
+.mo-war::before{background:linear-gradient(180deg, rgba(8,13,16,.38) 0, rgba(8,13,16,0) 26%, rgba(30,26,30,.22) 50%, rgba(40,52,59,.84) 84%, #2f434b 100%), linear-gradient(90deg, rgba(20,6,6,.66), rgba(20,6,6,.2) 46%, rgba(6,10,12,0) 70%)}
+.mo::after{content:""; position:absolute; left:0; right:0; top:0; height:2px; background:linear-gradient(90deg, rgba(79,208,222,0), var(--sk-cyan) 22%, rgba(79,208,222,.35) 60%, rgba(79,208,222,0))}
+.mo-war::after{background:linear-gradient(90deg, rgba(255,90,80,0), #ff5a50 22%, rgba(255,90,80,.4) 60%, rgba(255,90,80,0))}
+.mo-win::after{background:linear-gradient(90deg, rgba(232,185,35,0), #f2cf5c 22%, rgba(232,185,35,.4) 60%, rgba(232,185,35,0))}
+.mo-lose::after{background:linear-gradient(90deg, rgba(160,176,184,0), #a9b8be 22%, rgba(160,176,184,.35) 60%, rgba(160,176,184,0))}
+.mo-hd{display:flex; align-items:flex-end; gap:18px; min-width:0; width:100%}
+.mo-hd .flg{margin:0 0 5px; border-radius:3px; box-shadow:0 0 0 1px rgba(255,255,255,.4), 0 0 0 2px rgba(0,0,0,.55), 0 10px 26px rgba(0,0,0,.7)}
+.mo-tt{min-width:0; flex:1}
+.mo .eyebrow.mo-lb{display:inline-flex; align-items:center; gap:8px; margin:0 0 8px; padding:0; font-size:11px; font-weight:700; letter-spacing:.24em; color:#9fdbe4!important; text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.mo-war .eyebrow.mo-lb{padding:4px 9px 3px; border-radius:2px; color:#fff!important; background:linear-gradient(180deg, #e5504a, #b3241f); box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 0 0 1px rgba(0,0,0,.5), 0 0 18px rgba(229,80,74,.55); text-shadow:0 1px 1px rgba(0,0,0,.45)}
+.mo-win .eyebrow.mo-lb{color:#f6e3a1!important} .mo-lose .eyebrow.mo-lb{color:#b9c6cb!important}
+.sheet .mo h1{margin:0; font-size:54px; line-height:.9; letter-spacing:.05em; color:#fff; text-wrap:balance; overflow-wrap:break-word; text-shadow:0 2px 0 rgba(0,0,0,.6), 0 0 26px rgba(0,0,0,.75)}
+.sheet .mo-end h1{font-size:96px; letter-spacing:.07em; line-height:.84}
+.sheet .mo-win h1{background:linear-gradient(180deg, #ffffff 28%, #fbe9b0 66%, #e2b33c); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; text-shadow:none; filter:drop-shadow(0 2px 0 rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(232,185,35,.35))}
+.sheet .mo-lose h1{background:linear-gradient(180deg, #f1f5f6 30%, #b4c1c6 70%, #7f9198); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; text-shadow:none; filter:drop-shadow(0 2px 0 rgba(0,0,0,.65))}
+.mo-tt::after{content:""; display:block; height:2px; margin-top:12px; background:linear-gradient(90deg, #ff5a50, rgba(255,90,80,.4) 40%, rgba(255,90,80,0) 86%)}
+.mo-win .mo-tt::after{background:linear-gradient(90deg, #f2cf5c, rgba(232,185,35,.4) 40%, rgba(232,185,35,0) 86%)}
+.mo-lose .mo-tt::after{background:linear-gradient(90deg, #a9b8be, rgba(160,176,184,.35) 40%, rgba(160,176,184,0) 86%)}
+.mo-nat{margin-top:9px; font:600 13px/1 var(--body); letter-spacing:.18em; text-transform:uppercase; color:#dfe8ea; text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.mo-end .mo-tt{display:flex; flex-direction:column} .mo-end .mo-tt::after{order:2; margin-top:10px} .mo-end .mo-nat{order:3}
+.mo-body{display:flex; flex-direction:column; gap:14px; padding:6px 28px 24px; min-width:0}
+.mo-body > p{margin:0; max-width:none} .mo-lead{font-size:15px; line-height:1.45; color:#eef3f4}
+.mo-body > .eyebrow{margin-bottom:-6px; color:#9fc7cf}
+ul.mo-rows{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; border-radius:var(--sk-r); background:rgba(14,22,26,.38); box-shadow:inset 0 0 0 1px rgba(143,163,170,.24), inset 0 1px 0 rgba(0,0,0,.3)}
+ul.mo-rows li{display:flex; align-items:center; gap:12px; margin:0; padding:9px 12px 9px 14px; min-height:50px; box-shadow:inset 3px 0 0 rgba(143,163,170,.5)}
+ul.mo-rows li::marker{content:""} ul.mo-rows li + li{border-top:1px solid rgba(143,163,170,.18)}
+ul.mo-rows li.risk{box-shadow:inset 3px 0 0 #e5504a; background:linear-gradient(90deg, rgba(229,80,74,.16), rgba(229,80,74,0) 60%)}
+.mo-pn{display:flex; flex-direction:column; gap:3px; min-width:0; flex:1} .mo-pn > b{font:700 15.5px/1.15 var(--body); color:#fff}
+.mo-foe{font-size:12px; line-height:1.25; color:#9fb1b7} .mo-foe b{color:#ffd2cc; font-variant-numeric:tabular-nums}
+.mo-risk{flex:none; padding:3px 7px 2px; border-radius:2px; font:800 10px/1.2 var(--body); letter-spacing:.12em; text-transform:uppercase; color:#ffd2cc; background:rgba(229,80,74,.22); box-shadow:inset 0 0 0 1px rgba(240,168,161,.6)}
+.mo-n{flex:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-width:62px; padding:5px 8px 4px; border-radius:var(--sk-r); background:var(--sk-well); box-shadow:inset 0 0 0 1px rgba(143,163,170,.34), inset 0 2px 4px rgba(0,0,0,.35)}
+.mo-n small{font:600 8.5px/1 var(--body); letter-spacing:.12em; text-transform:uppercase; color:#9fb1b7; white-space:nowrap} .mo-n b{font:800 19px/1 var(--display); letter-spacing:.03em; color:#fff; font-variant-numeric:tabular-nums}
+.mo-body > p.mo-note{padding:10px 13px; border-radius:var(--sk-r); background:rgba(255,255,255,.04); box-shadow:inset 0 0 0 1px rgba(143,163,170,.2); font-size:12.5px; line-height:1.5; color:#b9c8cd}
+.mo-btns{display:flex; flex-wrap:wrap; gap:10px; margin:2px 0 0} .mo-btns .btn{min-height:44px; padding:0 18px; font-size:14.5px; font-weight:700}
+.mo-btns .btn.primary{flex:1 1 200px} .mo-body:has(> .achs) .mo-btns .btn{flex:1 1 auto}
+/* the end screens: the numbers as tiles with big figures, the achievements tidy (earned: bright, a gold star; the rest dim) */
+.mo-body .statgrid{grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; border-top:0}
+.mo-body .statgrid div{gap:5px; padding:11px 12px 10px; border:0; border-radius:var(--sk-r); background:linear-gradient(180deg, rgba(14,22,26,.5), rgba(14,22,26,.3)); box-shadow:inset 0 0 0 1px rgba(143,163,170,.24), inset 0 2px 5px rgba(0,0,0,.3)}
+.mo-body .statgrid b{font:800 32px/1 var(--display); letter-spacing:.03em; color:#fff; font-variant-numeric:tabular-nums; text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.mo-body .statgrid span{font:600 10px/1.25 var(--body); letter-spacing:.09em; text-transform:uppercase; color:#9fb1b7}
+.mo-win ~ .mo-body .statgrid div{box-shadow:inset 0 0 0 1px rgba(143,163,170,.24), inset 0 2px 5px rgba(0,0,0,.3), inset 0 -2px 0 rgba(232,185,35,.5)}
+.mo-body > .eyebrow[style]{margin-top:4px!important; padding-top:14px; border-top:1px solid rgba(143,163,170,.22)}
+.mo-body .achs{grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:6px 8px; margin:0}
+.mo-body .ach{gap:3px; padding:8px 10px 8px 12px; border-top:0; border-radius:var(--sk-r); background:rgba(14,22,26,.26); box-shadow:inset 0 0 0 1px rgba(143,163,170,.14); opacity:.5}
+.mo-body .ach b{display:block; font:700 12.5px/1.2 var(--body); color:#dfe8ea} .mo-body .ach .small{font-size:11px; line-height:1.3}
+.mo-body .ach.on{opacity:1; background:linear-gradient(90deg, rgba(232,185,35,.14), rgba(232,185,35,.02) 70%); box-shadow:inset 0 0 0 1px rgba(232,185,35,.4), inset 3px 0 0 var(--sk-gold)}
+.mo-body .ach.on b{color:#fff} .mo-body .ach.on b::first-letter{color:var(--sk-gold)}
+@media (max-width:820px){
+  .mo{min-height:150px; padding:18px 16px 12px} .mo-end{min-height:176px}
+  .mo-pic{background-position:center 44%}
+  .mo-hd{gap:12px} .mo-hd .flg{zoom:.72}
+  .sheet .mo h1{font-size:38px} .mo-end{container-type:inline-size} .sheet .mo-end h1{font-size:44px; font-size:min(60px, 16cqw)}
+  .mo .eyebrow.mo-lb{font-size:9.5px; letter-spacing:.16em; margin-bottom:6px} .mo-nat{font-size:11.5px}
+  .mo-body{padding:4px 16px 0; gap:12px} .mo-lead{font-size:14px}
+  .mo-body .statgrid{grid-template-columns:repeat(2, minmax(0, 1fr))} .mo-body .statgrid b{font-size:27px}
+  .mo-body .achs{grid-template-columns:1fr}
+  /* the buttons: full width, and always in reach (they stay at the foot of the popup while the rest scrolls) */
+  .mo-btns{position:sticky; bottom:0; z-index:2; display:grid; grid-template-columns:1fr; gap:8px; margin:0 -16px; padding:10px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background:linear-gradient(180deg, rgba(42,59,66,0), #2a3b42 14px); order:9}
+  .mo-btns .btn{width:100%; min-height:46px}
+  .mo-btns{grid-template-columns:1fr 1fr} .mo-btns .btn.primary{grid-column:1 / -1} .mo-btns .btn{padding:0 6px; font-size:13.5px}
+  .mo-body:has(> .achs) .mo-btns{grid-template-columns:1fr 1fr 1fr} .mo-body:has(> .achs) .mo-btns .btn:not(.primary){font-size:12.5px; letter-spacing:0}
+  .mo-body > .achs{margin-bottom:6px}
+}
+/* ---- the dark header for the sheets that had no title band: a small cyan label, the title, a thin cyan line (Settings and the other
+   sheets that open on a label and a title; the briefing's slim band). Full width whatever the sheet's padding: the fill is a spread shadow,
+   cut off above and below, and the sheet clips it at its sides. ---- */
+#modal.ingame .sheet > .eyebrow:first-child, #modal.ingame .sheet > .eyebrow:first-child + h1, .hband{background:#1f2e35; box-shadow:0 0 0 100vmax #1f2e35}
+#modal.ingame .sheet > .eyebrow:first-child{clip-path:inset(-60px -100vmax -15px); color:#9fc7cf!important; margin-top:-6px}
+#modal.ingame .sheet > .eyebrow:first-child + h1{clip-path:inset(-5px -100vmax -15px); margin-top:-8px; margin-bottom:16px; color:#fff; position:relative}
+#modal.ingame .sheet > .eyebrow:first-child + h1::after{content:""; position:absolute; left:-40px; right:-40px; bottom:-15px; height:2px; background:linear-gradient(90deg, var(--sk-cyan), rgba(79,208,222,.32) 34%, rgba(79,208,222,0) 72%)}
+.hband{position:relative; display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:-8px 0 6px; clip-path:inset(-60px -100vmax -11px)}
+.hband::after{content:""; position:absolute; left:-40px; right:-40px; bottom:-11px; height:2px; background:linear-gradient(90deg, var(--sk-cyan), rgba(79,208,222,.32) 34%, rgba(79,208,222,0) 72%)}
+.hband .eyebrow{color:#9fc7cf!important; font-weight:700} .hb-n{font:700 11px/1 var(--body); letter-spacing:.16em; text-transform:uppercase; color:#dfe8ea}
+#modal.menu .hband{background:rgba(12,19,23,.55); box-shadow:0 0 0 100vmax rgba(12,19,23,.55)}
+/* ---- the strip at the edge of the map: a slim instruction plate; Paused is a game state (a plate under the top bar) ---- */
+#hint{padding:7px 14px 7px 16px; font-size:12.5px; line-height:1.35; letter-spacing:.01em; color:#eaf1f3; background:linear-gradient(180deg, rgba(43,60,67,.95), rgba(31,45,52,.95)); border-radius:var(--sk-r);
+  box-shadow:inset 3px 0 0 var(--sk-cyan), inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 1px rgba(143,163,170,.4), 0 0 0 2px rgba(0,0,0,.4), 0 8px 20px rgba(0,0,0,.45)}
+#hint:has(> .pz){padding:0; background:linear-gradient(180deg, rgba(31,45,52,.94), rgba(22,33,39,.94)); box-shadow:inset 0 1px 0 rgba(255,255,255,.12), inset 0 -2px 0 rgba(79,208,222,.75), 0 0 0 1px rgba(143,163,170,.42), 0 0 0 2px rgba(0,0,0,.45), 0 8px 22px rgba(0,0,0,.5)}
+#hint .pz{display:flex; align-items:center; gap:10px; height:34px; padding:0 14px 1px 12px; white-space:nowrap}
+#hint .pz svg{flex:none; width:12px; height:12px; color:var(--sk-cyan); filter:drop-shadow(0 0 5px rgba(79,208,222,.7))}
+#hint .pz b{font:800 17px/1 var(--display); letter-spacing:.3em; text-transform:uppercase; color:#fff; margin-right:-.1em}
+#hint .pz small{padding-left:11px; border-left:1px solid rgba(143,163,170,.4); font:500 12px/1 var(--body); letter-spacing:.02em; color:#9fb1b7}
+@media (min-width:821px){ #hint:has(> .pz){top:10px; bottom:auto} body:has(#ftip:not([hidden]):not(.bot)) #hint:has(> .pz){top:auto; bottom:10px} #mapwrap:has(#tut:not([hidden])) #hint:has(> .pz){left:50%; transform:translateX(-50%)} }
+@media (max-width:820px){ #hint{padding:5px 10px 5px 12px; font-size:11.5px} #hint:has(> .pz){padding:0} #hint .pz{height:28px; gap:8px; padding:0 11px 1px 10px} #hint .pz b{font-size:14px; letter-spacing:.26em} #hint .pz small{font-size:11px; padding-left:9px} }
+/* the pause button while paused: a soft cyan glow inside the button; it breathes a few times with the Battery saver off (.br), then rests */
+#speed.seg #sp0{position:relative}
+#speed.seg #sp0[aria-pressed="true"]::after{content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.7), rgba(190,246,251,.28) 55%, rgba(143,240,248,0) 80%); opacity:.5}
+#speed.seg #sp0.br[aria-pressed="true"]::after{animation:pzBreathe 3.2s ease-in-out 6 both}
+@keyframes pzBreathe{0%, 100%{opacity:.5} 50%{opacity:.05}}
+@media (prefers-reduced-motion: reduce){ #speed.seg #sp0.br[aria-pressed="true"]::after{animation:none} }
+html.reduced #speed.seg #sp0::after{animation:none!important}   /* (the Reduced motion rule above reaches elements only) */
+/*@DEV*/
+/* the DEV chip (test build only): a small quiet outline chip */
+.devb{height:18px; padding:0 6px; border:1px solid rgba(232,200,96,.38); border-radius:9px; background:transparent; color:rgba(232,200,96,.62); font:700 9px/1 var(--body); letter-spacing:.16em; box-shadow:none}
+.devb:hover{background:rgba(232,200,96,.1); color:#e8c860; border-color:rgba(232,200,96,.7)} .devb[aria-expanded="true"]{background:rgba(232,200,96,.9); color:#1c1306; border-color:#e8c860}
+@media (max-width: 820px){ .devb{height:16px; padding:0 5px; font-size:8.5px; letter-spacing:.1em} }
+/*@ENDDEV*/
+/* ---- the Command tab's home view: who you are, what to do next, your forces ---- */
+.cmd-home{display:flex; flex-direction:column; gap:12px; min-width:0}
+.cmd-nat{display:flex; align-items:center; gap:13px; min-width:0}
+.cmd-nat .flg{margin:0; border-radius:3px; box-shadow:0 0 0 1px rgba(255,255,255,.3), 0 0 0 2px rgba(0,0,0,.5), 0 4px 12px rgba(0,0,0,.5)}
+.cn-t{display:flex; flex-direction:column; gap:5px; min-width:0} .cn-t .eyebrow{color:var(--sk-cyan); font-weight:700}
+.cn-t h2{font-size:32px; line-height:.92; letter-spacing:.045em; text-transform:uppercase; overflow-wrap:anywhere}
+.sub.cmd-cap{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:-2px 0 0; padding:7px 8px 7px 11px; border-radius:var(--sk-r); background:rgba(14,22,26,.32); box-shadow:inset 0 0 0 1px rgba(143,163,170,.2); font-size:12.5px; color:#9fb1b7}
+.sub.cmd-cap b{color:#fff; font-weight:600} .sub.cmd-cap .btn{flex:none; padding:4px 11px; font-size:12px; min-height:28px}
+.cmd-card{display:flex; flex-direction:column; gap:9px; padding:11px 12px 12px; border:0; border-radius:var(--sk-r); background:linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.025)); box-shadow:inset 0 1px 0 rgba(255,255,255,.1), inset 0 0 0 1px rgba(143,163,170,.24), inset 3px 0 0 var(--cc, #7f959c), 0 2px 5px rgba(0,0,0,.18); font-size:12.5px}
+.cmd-steps{--cc:var(--sk-cyan)} .cmd-res{--cc:var(--sk-green)} .cmd-int{--cc:#9d8fe6}
+.cc-h{display:flex; align-items:center; gap:9px; min-height:22px}
+.cc-t{font:800 14px/1 var(--display); letter-spacing:.16em; text-transform:uppercase; color:#fff}
+.cc-s{margin-left:auto; font:600 11px/1.2 var(--body); color:#9fb1b7; text-align:right; font-variant-numeric:tabular-nums} .cc-s.warn{color:#f0c35a} .cc-s.ok{color:var(--ok-t)}
+.cc-p{margin:0; font-size:12.5px; line-height:1.45; color:#c5d2d6} .cc-p b{color:#fff}
+.cmd-card > .row{margin:0; gap:8px} .cmd-card > .row .btn{min-height:32px; padding:5px 13px; font-size:12.5px} .cmd-res > .row .btn{flex:1 1 auto; min-height:36px; font-size:13.5px; font-weight:700}
+.cc-n{position:relative; margin-left:auto; display:inline-flex; align-items:center; justify-content:center; min-width:62px; height:20px; padding:0 8px; border-radius:10px; overflow:hidden; background:var(--sk-well); box-shadow:inset 0 0 0 1px rgba(143,163,170,.35)}
+.cc-n i{position:absolute; left:0; top:0; bottom:0; background:linear-gradient(180deg, #3b9dad, #277b8a)} .cc-n b{position:relative; font:700 10.5px/1 var(--body); letter-spacing:.05em; color:#fff; font-variant-numeric:tabular-nums}
+.cmd-steps .cc-h .btn{flex:none; padding:2px 9px; min-height:22px; font-size:11px; color:#c5d2d6}
+.cmd-steps .steps{gap:0}
+.cmd-steps .steps > div{display:flex; gap:10px; align-items:flex-start; padding:8px 0 7px; border-top:1px solid rgba(143,163,170,.16)}
+.cmd-steps .steps > div:first-child{border-top:0; padding-top:2px} .cmd-steps .steps > div:last-child{padding-bottom:0}
+.cmd-steps .steps i{flex:none; display:flex; align-items:center; justify-content:center; width:18px; height:18px; margin-top:0; border-radius:50%; box-shadow:inset 0 0 0 1.5px #8fa3aa; font:800 11px/1 var(--body); color:transparent; background:rgba(0,0,0,.2)}
+.cmd-steps .steps span{display:flex; flex-direction:column; gap:3px; min-width:0} .cmd-steps .steps b{font:700 13px/1.25 var(--body); color:#fff}
+.cmd-steps .steps small{font-size:11.5px; line-height:1.4; color:#a9bcc2} .cmd-steps .steps small kbd{margin-left:6px}
+.cmd-steps .steps .done{color:inherit; text-decoration:none} .cmd-steps .steps .done b{color:#8fa3aa; font-weight:600} .cmd-steps .steps .done small{display:none}
+.cmd-steps .steps .done i{background:linear-gradient(180deg, #72c247, #3f8623); box-shadow:inset 0 0 0 1px #9bdb70; color:#fff}
+@media (pointer:coarse){ .cmd-steps .steps small kbd{display:none} }
+.cc-run{display:flex; flex-direction:column; gap:8px} .cc-run .qi{font-size:12.5px; color:#fff} .cc-run .bar{height:5px; background:var(--sk-well); box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.status.intel.cmd-card{background:linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.025)); border-left:0; padding:11px 12px 12px}
+.pips{display:inline-flex; gap:4px} .pips i{width:9px; height:9px; border-radius:50%; background:rgba(0,0,0,.3); box-shadow:inset 0 0 0 1.5px #7f959c}
+.pips i.on{background:#9d8fe6; box-shadow:inset 0 0 0 1px #cfc6ff, 0 0 6px rgba(157,143,230,.6)} .pips i.idle{background:#f0c35a; box-shadow:inset 0 0 0 1px #ffe6a6, 0 0 6px rgba(240,195,90,.55)}
+.cmd-home > .nudge{border-radius:var(--sk-r); padding:9px 11px; line-height:1.45} .cmd-home > .nudge .btn{margin-top:6px; display:flex; min-height:30px; padding:4px 12px; font-size:12px}
+.cmd-home > .eyebrow{display:flex; align-items:center; margin:4px 0 -4px; padding-top:12px; border-top:1px solid rgba(143,163,170,.22); color:#c5d2d6; font-weight:700}
+/* your forces: the unit on a small plate, the name, the place, a status chip in colour with the unit count */
+.cmd-home .armylist{gap:4px}
+.cmd-home .armylist button{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:46px; padding:5px 7px 5px 6px; border:0; border-radius:var(--sk-r); background:rgba(14,22,26,.24); box-shadow:inset 0 0 0 1px rgba(143,163,170,.16); cursor:pointer; transition:background .12s, box-shadow .12s}
+.cmd-home .armylist button:first-child{border-top:0}
+.cmd-home .armylist button:hover{background:rgba(79,208,222,.1); box-shadow:inset 0 0 0 1px rgba(79,208,222,.5)}
+.cmd-home .armylist button:active{background:rgba(79,208,222,.18); box-shadow:inset 0 0 0 1px var(--sk-cyan), inset 0 2px 5px rgba(0,0,0,.35)}
+.cmd-home .armylist button:focus-visible{outline:2px solid #8ff0f8; outline-offset:1px}
+.cmd-home .armylist .al{display:flex; align-items:center; gap:9px; min-width:0}
+.cmd-home .armylist .al > .ut{--us:34px; margin:0; border-radius:3px; background-color:#1f2d34; box-shadow:inset 0 0 0 1px rgba(143,163,170,.4), 0 1px 3px rgba(0,0,0,.4)}
+.cmd-home .armylist .an{gap:3px} .cmd-home .armylist .an b{font:700 13px/1.15 var(--body); color:#fff} .cmd-home .armylist .an .muted{font:500 11.5px/1.1 var(--body); color:#9fb1b7}
+.fc{flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:4px; min-width:0}
+.fc b{padding:3px 7px 2px; border-radius:2px; font:800 9.5px/1.2 var(--body); letter-spacing:.1em; text-transform:uppercase; white-space:nowrap; color:#d5e0e3; background:rgba(127,149,156,.2); box-shadow:inset 0 0 0 1px rgba(143,163,170,.45)}
+.fc small{font:600 10.5px/1 var(--body); color:#9fb1b7; white-space:nowrap; font-variant-numeric:tabular-nums}
+.fc.move b{color:#bdf3f9; background:rgba(79,208,222,.18); box-shadow:inset 0 0 0 1px rgba(79,208,222,.65)}
+.fc.battle b{color:#fff; background:linear-gradient(180deg, #e5504a, #b3241f); box-shadow:inset 0 0 0 1px #f0a8a1, 0 0 8px rgba(229,80,74,.45)}
+.fc.cap b{color:#ffe6a6; background:rgba(232,185,35,.18); box-shadow:inset 0 0 0 1px rgba(232,185,35,.65)}
+.fc.dug b{color:#d9efc9; background:rgba(95,191,74,.16); box-shadow:inset 0 0 0 1px rgba(95,191,74,.55)}
+.cmd-home .armylist button:has(.fc.battle){box-shadow:inset 0 0 0 1px rgba(229,80,74,.45), inset 3px 0 0 #e5504a; background:linear-gradient(90deg, rgba(229,80,74,.14), rgba(14,22,26,.24) 60%)}
+/* province and city information on this panel: labels muted, values bright, thin separators (colours and spacing only) */
+#ctx .kv dt{color:#9fb1b7; padding:6px 0} #ctx .kv dd{color:#fff; font-weight:600; padding:6px 0} #ctx .kv dt, #ctx .kv dd{border-bottom-color:rgba(143,163,170,.16)}
+/* ---- the More menu: an icon on a small plate, the label, the current state as a chip, the key as a keycap; a divider between the
+   screens (Production, Armies, Intelligence) and the settings ---- */
+#dock .morepop{min-width:252px; padding:5px}
+#dock .morepop .dk{height:46px; gap:11px; padding:0 9px 0 6px; border-radius:var(--sk-r)}
+#dock .morepop .dk + .dk, #dock .morepop .mi-div + .dk{margin-top:1px; box-shadow:none}
+#dock .morepop .dk:hover{background:rgba(79,208,222,.1); box-shadow:inset 0 0 0 1px rgba(79,208,222,.4)} #dock .morepop .dk:active{background:rgba(79,208,222,.18)}
+#dock .morepop .dk .ni{box-sizing:content-box; width:20px; height:20px; padding:6px; border-radius:var(--sk-r); background:linear-gradient(180deg, #1f2d34, #26363d); box-shadow:inset 0 0 0 1px rgba(143,163,170,.38), inset 0 2px 3px rgba(0,0,0,.35); color:#dff6f9}
+#dock .morepop .dk:hover .ni{box-shadow:inset 0 0 0 1px var(--sk-cyan), inset 0 2px 3px rgba(0,0,0,.35); color:#fff}
+#dock .morepop .dk.on .ni{background:var(--sk-acc); box-shadow:inset 0 0 0 1px var(--sk-acc-b)}
+#dock .morepop .dl{gap:8px; min-width:0} #dock .morepop .dl .ln{font:600 14px/1 var(--body); color:#fff; white-space:nowrap}
+#dock .morepop .dl kbd{margin-left:auto; min-width:20px; height:20px; padding:0 5px; display:inline-flex; align-items:center; justify-content:center; border:1px solid rgba(143,163,170,.5); border-bottom-width:2px; border-radius:3px; background:rgba(0,0,0,.28); font:700 10.5px/1 var(--body); color:#c5d2d6}
+.mi-div{display:block; height:1px; margin:5px 4px; background:linear-gradient(90deg, rgba(143,163,170,0), rgba(143,163,170,.5) 12%, rgba(143,163,170,.5) 88%, rgba(143,163,170,0))}
+/* Map and Sound: the short name with the state beside it (the full label stays in the page for readers and tests) */
+#dock .morepop #mapsbtn .ln, #dock .morepop #mutebtn .ln{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+#dock .morepop #mapsbtn .sn, #dock .morepop #mutebtn .sn{display:block; font:600 14px/1 var(--body); letter-spacing:0; text-transform:none; color:#fff; opacity:1; text-shadow:none}
+.mi-st{margin-left:auto; padding:4px 8px 3px; border-radius:10px; font:700 10px/1 var(--body); font-style:normal; letter-spacing:.1em; text-transform:uppercase; white-space:nowrap; color:#bdf3f9; background:rgba(79,208,222,.16); box-shadow:inset 0 0 0 1px rgba(79,208,222,.55)}
+.mi-st + kbd{margin-left:0!important}
+#mapsbtn .mi-st::before{content:"Political"} #mapsbtn[aria-label*="Map style: Terrain"] .mi-st::before{content:"Terrain"}
+#mutebtn .mi-st::before{content:"On"} #mutebtn[aria-pressed="false"] .mi-st::before{content:"Off"}
+#mutebtn[aria-pressed="false"] .mi-st{color:#c5d2d6; background:rgba(0,0,0,.25); box-shadow:inset 0 0 0 1px rgba(143,163,170,.45)}
+#dock .morepop .dot{margin-left:6px}
+@media (max-width:820px), (pointer:coarse){ #dock .morepop .dl kbd{display:none} #dock .morepop .dk{height:50px} #dock .morepop .dl .ln, #dock .morepop #mapsbtn .sn, #dock .morepop #mutebtn .sn{font-size:15px} }
 /* ===================== end of ONE SKIN ===================== */
 /* flag chips, in the unit badges' style: the real flag 4:3, a fabric sheen (a diagonal sweep, a vertical fall-off, faint folds), a thin dark edge, a soft
    shadow, and a 2 px bar of the side's colour joined under it (yours green, allies blue, at war red; none for the others); the tap area is 44 px or more */
@@ -3216,9 +3408,10 @@ span.fchip{cursor:default} span.fchip::before{display:none}
       <button class="dk mi" role="menuitem" id="prodbtn" data-act="prod-open" data-kind="prod" aria-label="Production"><svg class="ni" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 20.5V11.2l4.6 2.9v-2.9l4.6 2.9v-2.9l4.6 2.9V5h3.6v15.5z" fill="currentColor" fill-opacity=".16"/><path d="M1.8 20.5h20.4"/><path d="M6 17.4h1.8M10.6 17.4h1.8M15.2 17.4h1.8"/><path d="M17.6 3.2c.6-.9 1.7-1.3 2.7-.9"/></svg><span class="dl"><b class="ln">Production</b><b class="sn">Production</b><kbd>P</kbd></span><span class="dot" id="proddot" hidden></span></button>
       <button class="dk mi" role="menuitem" id="armbtn" data-act="armies-open" data-kind="armies" aria-label="Army"><svg class="ni" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 15.4h17.6l-1.5 3.6H4.7z" fill="currentColor" fill-opacity=".16"/><path d="M4.8 15.4l1.6-3.2h10.2l2 3.2"/><path d="M8.6 12.2l.8-2.6h5.2l1 2.6"/><path d="M14.4 10.6l7.2-1.4"/><circle cx="7.4" cy="17.2" r=".7" fill="currentColor"/><circle cx="12" cy="17.2" r=".7" fill="currentColor"/><circle cx="16.6" cy="17.2" r=".7" fill="currentColor"/></svg><span class="dl"><b class="ln">Armies</b><b class="sn">Armies</b><kbd>A</kbd></span></button>
       <button class="dk mi" role="menuitem" id="intelbtn" data-act="intel" data-kind="intel" aria-label="Intelligence"><svg class="ni" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 12s3.4-5.6 9.4-5.6 9.4 5.6 9.4 5.6-3.4 5.6-9.4 5.6S2.6 12 2.6 12z"/><circle cx="12" cy="12" r="2.6" fill="currentColor" fill-opacity=".25"/><circle cx="12" cy="12" r=".9" fill="currentColor"/><path d="M12 1.8v2.6M12 19.6v2.6M1.6 4.6V2.2h2.4M22.4 4.6V2.2H20M1.6 19.4v2.4h2.4M22.4 19.4v2.4H20"/></svg><span class="dl"><b class="ln">Intelligence</b><b class="sn">Intel</b></span><span class="dot" id="inteldot" hidden></span></button>
+      <i class="mi-div" role="separator"></i>
       <button class="dk mi" role="menuitem" id="setbtn" data-act="settings-open" data-kind="settings" aria-label="Settings"><svg class="ni" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.90 10.31 L21.20 10.61 L21.20 13.39 L18.90 13.69 L18.07 15.68 L19.48 17.52 L17.52 19.48 L15.68 18.07 L13.69 18.90 L13.39 21.20 L10.61 21.20 L10.31 18.90 L8.32 18.07 L6.48 19.48 L4.52 17.52 L5.93 15.68 L5.10 13.69 L2.80 13.39 L2.80 10.61 L5.10 10.31 L5.93 8.32 L4.52 6.48 L6.48 4.52 L8.32 5.93 L10.31 5.10 L10.61 2.80 L13.39 2.80 L13.69 5.10 L15.68 5.93 L17.52 4.52 L19.48 6.48 L18.07 8.32Z"/><circle cx="12" cy="12" r="3.1"/></svg><span class="dl"><b class="ln">Settings</b><b class="sn">Setup</b><kbd>O</kbd></span></button>
-      <button class="dk mi" role="menuitem" id="mapsbtn" data-act="mapstyle" aria-label="Map style: Political (switch to Terrain)"><svg class="ni" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2l5.6-2.4 6.8 2.6 5.6-2.4v14l-5.6 2.4-6.8-2.6L3 20.2z" fill="currentColor" fill-opacity=".16"/><path d="M8.6 3.8v14M15.4 6.4v14"/></svg><span class="dl"><b class="ln">Map: Political</b><b class="sn">Map</b><kbd>V</kbd></span></button>
-      <button class="dk mi" role="menuitem" id="mutebtn" data-act="mute" aria-label="Sound and music" aria-pressed="false"><svg class="ni" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.2h3.6L12.5 5v14l-4.9-4.2H4z" fill="currentColor" fill-opacity=".16"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.7 6.4a8 8 0 0 1 0 11.2"/></svg><span class="dl"><b class="ln">Sound on</b><b class="sn">Sound</b><kbd>M</kbd></span></button>
+      <button class="dk mi" role="menuitem" id="mapsbtn" data-act="mapstyle" aria-label="Map style: Political (switch to Terrain)"><svg class="ni" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.2l5.6-2.4 6.8 2.6 5.6-2.4v14l-5.6 2.4-6.8-2.6L3 20.2z" fill="currentColor" fill-opacity=".16"/><path d="M8.6 3.8v14M15.4 6.4v14"/></svg><span class="dl"><b class="ln">Map: Political</b><b class="sn">Map</b><i class="mi-st" aria-hidden="true"></i><kbd>V</kbd></span></button>
+      <button class="dk mi" role="menuitem" id="mutebtn" data-act="mute" aria-label="Sound and music" aria-pressed="false"><svg class="ni" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.2h3.6L12.5 5v14l-4.9-4.2H4z" fill="currentColor" fill-opacity=".16"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.7 6.4a8 8 0 0 1 0 11.2"/></svg><span class="dl"><b class="ln">Sound on</b><b class="sn">Sound</b><i class="mi-st" aria-hidden="true"></i><kbd>M</kbd></span></button>
       <button class="dk mi" role="menuitem" id="helpbtn" data-act="help" data-kind="help" aria-label="How to play"><svg class="ni" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M9.5 9.4a2.6 2.6 0 1 1 3.7 2.4c-.8.4-1.2 1-1.2 1.8v.5"/><circle cx="12" cy="17.1" r=".55" fill="currentColor"/></svg><span class="dl"><b class="ln">How to play</b><b class="sn">Help</b></span></button>
     </div>
   </nav>
@@ -13580,26 +13773,34 @@ function renderSide(force){
   { const mb = $('mutebtn'); mb.setAttribute('aria-pressed', String(!muted)); mb.classList.toggle('off', muted); const ln = mb.querySelector('.ln'); if (ln) ln.textContent = muted ? 'Sound off' : 'Sound on'; }
   let hint = '';
   const a = sel.army !== null ? armyById(sel.army) : null;
+  const fineP = (renderSide.mq || (renderSide.mq = matchMedia('(pointer: fine)'))).matches;   // a mouse: the hints may name keys; a touch screen: 'tap', and no key names
+  const touchTxt = t => fineP ? t : t.replace(/\b(P|p)ress (Move|Attack) \([A-Z]\)/g, (m, c, w) => (c === 'P' ? 'Tap ' : 'tap ') + w).replace(/ or press Esc to deselect/g, ' to deselect').replace(/ Esc cancels\./, '').replace(/\bPress the /g, 'Tap the ').replace(/\bpress (the mission button|Bombard|Send)\b/g, 'tap $1');
+  const paused = S.speed === 0 && !S.over && $('modal').hidden;
   if (aimMsl) hint = mslAimHint();
   else if (rallyFor !== null) hint = rallyPick ? `Rally point for ${G.P[rallyFor].cityName}: ${rallyName(rallyPick.p)}. Tap it again or press <button class="hb" data-act="rally-set">Set</button> <button class="hb" data-act="rally-cancel">Cancel</button>` : `Tap the map to set the rally point for ${G.P[rallyFor].cityName} · <button class="hb" data-act="rally-cancel">Cancel</button>`;
-  else if (a && a.air) hint = sel.target !== null ? `Tap ${G.P[sel.target].cityName || G.P[sel.target].name} again or press the mission button to launch.` : 'Press the mission button, then tap a province inside the blue ring. Tap empty map or press Esc to deselect.';
+  else if (a && a.air) hint = touchTxt(sel.target !== null ? `Tap ${G.P[sel.target].cityName || G.P[sel.target].name} again or press the mission button to launch.` : 'Press the mission button, then tap a province inside the blue ring. Tap empty map or press Esc to deselect.');
   else if (a && wpMode) hint = `Waypoints: tap to add stops (${stopsOf(a).length}). Undo${matchMedia('(pointer: fine)').matches ? ' or Backspace' : ''} removes the last.`;
-  else if (a) hint = sel.target !== null ? (rangedOf(a).length && bombardInfo(a, sel.target, sel.chase != null ? armyById(sel.chase) : null).ok ? `In range: tap ${G.P[sel.target].name} again or press Bombard to fire from where it stands. Tap the force or press Esc to deselect.` : targetPath && targetPath.length ? `Tap ${G.P[sel.target].name} again or press Send to march. Tap the force or press Esc to deselect.` : `${embarkWhy(a, sel.target) || 'No route there.'} Tap the force or press Esc to deselect.`) : rangedOf(a).length ? 'Press Move (M), then tap the map; press Attack (K), then tap an enemy in the ring to bombard it. Tap empty map or press Esc to deselect.' : 'Press Move (M), then tap where it should go. Tap empty map or press Esc to deselect.';
-  else if (S.speed === 0 && !S.over && $('modal').hidden) hint = 'Paused. Press 1× to start the clock.';
-  setHTML($('hint'), cmdMode ? (cmdMode === 'attack' ? 'Attack: tap an enemy force or province. Esc cancels.' : cmdMode === 'patrol' ? 'Patrol: tap the province to guard. Esc cancels.' : 'Move: tap a destination. Esc cancels.') : hint); renderCmdBar(); csSync(); mslCfSync();
+  else if (a) hint = touchTxt(sel.target !== null ? (rangedOf(a).length && bombardInfo(a, sel.target, sel.chase != null ? armyById(sel.chase) : null).ok ? `In range: tap ${G.P[sel.target].name} again or press Bombard to fire from where it stands. Tap the force or press Esc to deselect.` : targetPath && targetPath.length ? `Tap ${G.P[sel.target].name} again or press Send to march. Tap the force or press Esc to deselect.` : `${embarkWhy(a, sel.target) || 'No route there.'} Tap the force or press Esc to deselect.`) : rangedOf(a).length ? 'Press Move (M), then tap the map; press Attack (K), then tap an enemy in the ring to bombard it. Tap empty map or press Esc to deselect.' : 'Press Move (M), then tap where it should go. Tap empty map or press Esc to deselect.');
+  else if (paused) hint = `<span class="pz"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><rect x="2.2" y="1.6" width="2.6" height="8.8" rx=".6" fill="currentColor"/><rect x="7.2" y="1.6" width="2.6" height="8.8" rx=".6" fill="currentColor"/></svg><b>Paused</b><small>${fineP ? 'press' : 'tap'} 1× to resume</small></span>`;
+  { const sp0 = $('sp0'), br = S.speed === 0 && !S.over && !saverOn(); if (sp0.classList.contains('br') !== br) sp0.classList.toggle('br', br); }   // the pause button's glow breathes a few times, with the Battery saver off only (CSS; still with Reduced motion)
+  setHTML($('hint'), cmdMode ? touchTxt(cmdMode === 'attack' ? 'Attack: tap an enemy force or province. Esc cancels.' : cmdMode === 'patrol' ? 'Patrol: tap the province to guard. Esc cancels.' : 'Move: tap a destination. Esc cancels.') : hint); renderCmdBar(); csSync(); mslCfSync();
 }
 // nation n has an Army Base (built, or going up) in one of its cities: the first step of First steps and the tutorial
 const hasBase = n => ownedBy(n).some(p => S.bld[p].fac >= 1 || (S.cons[p] && S.cons[p].k === 'fac'));
 function checklist(){
-  const row = (done, txt) => `<div class="${done ? 'done' : ''}"><i>${done ? '✓' : '○'}</i><span>${txt}</span></div>`;
+  // a checklist card: a progress count, round tick boxes, each step a bold action and a short line under it; done steps dim with a tick
+  const row = (done, act, more = '') => `<div class="${done ? 'done' : ''}"><i aria-hidden="true">${done ? '✓' : ''}</i><span><b>${act}</b>${more ? `<small>${more}</small>` : ''}</span></div>`;
+  const card = (title, rows) => { const n = rows.length, d = rows.filter(r => r[0]).length;
+    return `<div class="cmd-card cmd-steps"><div class="cc-h"><span class="cc-t">${title}</span><span class="cc-n" title="${d} of ${n} done"><i style="width:${Math.round(d/n*100)}%"></i><b>${d} of ${n}</b></span><button class="btn" data-act="hidesteps">Hide</button></div><div class="steps">${rows.map(r => row(...r)).join('')}</div></div>`; };
   const T = S.tut || (S.tut = {});
   if (T.hide) return '';
   if (T.recruit && T.capture && T.research){
     const grown = S.owner.filter(o => o === PLAYER).length - (S.nations[PLAYER].prov0 || 0), mines = G.P.some(P => S.owner[P.id] === PLAYER && S.bld[P.id].arms), wars = !!T.survived;
     if (grown >= 5 && mines && wars) return '';
-    return `<div class="eyebrow" style="display:flex;justify-content:space-between">Next objectives <button class="btn" data-act="hidesteps" style="padding:0 6px;font-size:11px">Hide</button></div><div class="steps">${row(grown >= 5, `Grow by 5 provinces (${Math.max(0, grown)}/5)`)}${row(mines, 'Build an Arms Industry: +25% of a city\u2019s main resource per level')}${row(wars, 'Survive a war: end one with a truce or peace')}</div>`;
+    return card('Next objectives', [[grown >= 5, 'Grow by 5 provinces', `${Math.max(0, grown)} of 5 taken so far`], [mines, 'Build an Arms Industry', '+25% of a city\u2019s main resource per level'], [wars, 'Survive a war', 'End one with a truce or peace']]);
   }
-  return `<div class="eyebrow" style="display:flex;justify-content:space-between">First steps <button class="btn" data-act="hidesteps" style="padding:0 6px;font-size:11px">Hide</button></div><div class="steps">${row(hasBase(PLAYER), 'Build an Army Base in your capital (tap it, then Build): infantry trains only where one stands')}${row(T.recruit, 'Recruit a unit there: Mobilize unit, then a unit card')}${row(T.capture, 'Merge forces into one stack (up to 10 ground units fight at full strength), then capture a weak independent neighbour: march to its centre point, where its roads meet (look for a Favourable odds chip)')}${row(T.research, 'Start a research project (R)')}</div>`;
+  return card('First steps', [[hasBase(PLAYER), 'Build an Army Base', 'Tap your capital, then Build. Infantry trains only where one stands.'], [T.recruit, 'Recruit a unit', 'There: Mobilize unit, then a unit card.'],
+    [T.capture, 'Capture a weak neighbour', 'Merge forces into one stack (up to 10 ground units fight at full strength). March to an independent neighbour\u2019s centre point, where its roads meet. Look for a Favourable odds chip.'], [T.research, 'Start a research project', 'Open Research<kbd>R</kbd>']]);
 }
 function prodHTML(){
   const N = S.nations[PLAYER], cities = G.P.filter(P => S.owner[P.id] === PLAYER && P.city).sort((a, b) => (b.id === N.capital) - (a.id === N.capital) || a.cityName.localeCompare(b.cityName));
@@ -13702,10 +13903,12 @@ function haveIntelOn(n){ const vis = visibleSet(PLAYER); return S.armies.some(a 
 function researchLine(){
   const N = S.nations[PLAYER], done = rDone(PLAYER), run = R_SLOTS.map(k => N[k]).filter(Boolean), fr = rFreeN(N);
   if (run.length){ const row = R => { const f = 1 - R.h/(R.h0 || R.h); return `<div class="qi"><span>Researching ${rSlotName(R)}</span><span class="muted">${rDur(R.h)}</span></div><div class="bar" style="margin-top:5px"><i style="width:${Math.round(f*100)}%"></i></div>`; };
-    return `<div class="status move">${run.map(row).join('<div style="height:6px"></div>')}${fr ? `<div class="small muted" style="margin-top:4px">A research slot is free: start a second project.</div>` : ''}</div>
-      <div class="row"><button class="btn${fr ? ' primary' : ''}" data-act="research-open">Research tree · ${done}/${R_STEPS}</button></div>`; }
-  return `<div class="status"><b>No research running.</b> Pick two projects to unlock and improve your units: both slots run at once.</div>
-    <div class="row"><button class="btn primary" data-act="research-open">Open research tree · ${done}/${R_STEPS}</button></div>`;
+    return `<div class="cmd-card cmd-res"><div class="cc-h"><span class="cc-t">Research</span><span class="cc-s ${fr ? 'warn' : 'ok'}">${run.length} of ${run.length + fr} slots running</span></div>
+      <div class="cc-run">${run.map(row).join('')}</div>${fr ? `<div class="cc-p">A research slot is free: start a second project.</div>` : ''}
+      <div class="row"><button class="btn${fr ? ' primary' : ''}" data-act="research-open">Research tree · ${done}/${R_STEPS}</button></div></div>`; }
+  return `<div class="cmd-card cmd-res"><div class="cc-h"><span class="cc-t">Research</span><span class="cc-s warn">Idle</span></div>
+    <div class="cc-p"><b>No research running.</b> Pick two projects to unlock and improve your units: both slots run at once.</div>
+    <div class="row"><button class="btn primary" data-act="research-open">Open research tree · ${done}/${R_STEPS}</button></div></div>`;
 }
 // ---------- research screen (CoN layout): a RESEARCH title band, SLOT #1 and SLOT #2 (two projects running at once), then a list of branch
 // banners; a banner opens that branch's tree: rows by research step down the left, diamond nodes in columns, connector lines to what each needs, and a detail
@@ -14134,14 +14337,18 @@ function ctxHTML(){
   if (sel.prov !== null) return provHTML(sel.prov);
   const N = S.nations[PLAYER], mine = S.armies.filter(a => a.owner === PLAYER);
   const RQ = S.req && S.req.until > S.hour ? `<div class="status move" style="border-left-color:var(--accent)"><b>Coalition request</b>: ${S.nations[S.req.from].name} asks you to attack <b>${G.P[S.req.p].cityName || G.P[S.req.p].name}</b> within ${S.req.until - S.hour} h. Reward $150M. <button class="btn" data-act="goto" data-id="${S.req.p}" style="padding:2px 7px;font-size:12px">Show</button></div>` : '';
-  return `<div class="eyebrow">Command</div><h2>${N.name}</h2>${RQ}
-    <div class="sub">${flagHTML(PLAYER, 13)} Your nation · Capital: ${G.P[N.capital].cityName || G.P[N.capital].name} <button class="btn" data-act="home" style="padding:2px 7px;font-size:12px;margin-left:4px">Show me</button></div>
+  // the home view: who you are, what to do next (the checklist, research, intelligence), then your forces as rows with a coloured status chip
+  const nAg = agentsOf(PLAYER).length, nIdle = idleAgents(PLAYER).length, canAg = N.cash >= 60 && nAg < 5;
+  const chipOf = a => { const st = statusText(a); return `<span class="fc ${st.cls || 'hold'}"><b>${st.short}</b><small>${pluN(count(a), 'unit')}</small></span>`; };
+  return `<div class="cmd-home"><div class="cmd-nat">${flagHTML(PLAYER, 42, 'big')}<div class="cn-t"><div class="eyebrow">Command</div><h2>${N.name}</h2></div></div>
+    <div class="sub cmd-cap"><span>Your nation · Capital: <b>${G.P[N.capital].cityName || G.P[N.capital].name}</b></span><button class="btn" data-act="home">Show me</button></div>${RQ}
     ${checklist()}
     ${researchLine()}
-    <div class="status intel" style="border-left-color:#8a7ad8">Intelligence: ${agentsOf(PLAYER).length}/5 agents (${idleAgents(PLAYER).length} idle) <button class="btn${S.nations[PLAYER].cash >= 60 && agentsOf(PLAYER).length < 5 ? ' can' : ''}" data-act="train-agent" ${S.nations[PLAYER].cash >= 60 && agentsOf(PLAYER).length < 5 ? '' : 'disabled'} style="padding:2px 7px;font-size:12px;margin-left:4px">Train agent · $60M</button> <button class="btn" data-act="intel" style="padding:2px 7px;font-size:12px">Open</button></div>
+    <div class="status intel cmd-card cmd-int"><div class="cc-h"><span class="cc-t">Intelligence</span><span class="pips" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<i class="${i < nAg - nIdle ? 'on' : i < nAg ? 'idle' : ''}"></i>`).join('')}</span><span class="cc-s${nIdle ? ' warn' : ''}">${nAg}/5 agents (${nIdle} idle)</span></div>
+      <div class="row"><button class="btn${canAg ? ' can' : ''}" data-act="train-agent" ${canAg ? '' : 'disabled'}>Train agent · $60M</button><button class="btn" data-act="intel">Open</button></div></div>
     ${N.cash > 300 && S.queue.every((q, p) => S.owner[p] !== PLAYER || !q.length) ? `<div class="nudge">You have $${fmt(N.cash)}M and nothing in training. Money only wins wars once it is spent. <button class="btn" data-act="prov" data-id="${N.capital}" style="padding:2px 7px;font-size:12px">Recruit in ${G.P[N.capital].cityName}</button></div>` : ''}
     <div class="eyebrow">Your forces · ${mine.length} ${itip('Tap a province to inspect it or recruit in your cities. Tap one of your counters to command that force. Forces cross water by boarding ships at a naval city (the anchor: a coastal city of yours) and come ashore at a naval city; Marines land on any coast.')}</div>
-    <div class="armylist">${mine.slice(0, 40).map(a => `<button data-act="army" data-id="${a.id}"><span class="al">${leadT(a) ? unitPic(leadT(a), 'sm') : ''}<span class="an"><b>${armyName(a)}</b><span class="muted">${(P => P.city ? P.cityName : P.name)(G.P[a.to !== null ? a.to : a.at])}</span></span></span><span class="muted">${pluN(count(a), 'unit')} · ${statusText(a).short}</span></button>`).join('') || '<span class="muted small">You have no forces in the field.</span>'}</div>`;
+    <div class="armylist">${mine.slice(0, 40).map(a => `<button data-act="army" data-id="${a.id}"><span class="al">${leadT(a) ? unitPic(leadT(a), 'sm') : ''}<span class="an"><b>${armyName(a)}</b><span class="muted">${(P => P.city ? P.cityName : P.name)(G.P[a.to !== null ? a.to : a.at])}</span></span></span>${chipOf(a)}</button>`).join('') || '<span class="muted small">You have no forces in the field.</span>'}</div></div>`;
 }
 function chartSVG(idx, title){
   const H0 = S.hist || []; if (H0.length < 2) return `<div class="small muted">Charts appear after day 2.</div>`;
@@ -15362,7 +15569,7 @@ function showPicker(){
 }
 function showBriefing(first, hasSave){
   const sv = hasSave ? loadSaved() : null, me = sv ? sv.nations[0] : S.nations[PLAYER];
-  openModal(`${LOGO}
+  openModal(`<div class="hband"><span class="eyebrow">${first ? 'Mission briefing' : 'Campaign'}</span><span class="hb-n">${me.name}</span></div>${LOGO}
     <p class="bline">${flagHTML(me.name, 28, 'big')}<span>You command <b style="color:${me.color}">${me.name}</b>. Win the war.</span></p>
     <ul class="btips">${briefTips(!sv).map(([k, t]) => `<li>${tipIco(k)}<span>${t}</span></li>`).join('')}</ul>
     <div class="bbtns">${first
@@ -15400,21 +15607,23 @@ function warWarning(a){
   const vis0 = visibleSet(PLAYER), intel = haveIntelOn(a);   // only identified enemy forces are counted; no intel, no strength figures
   const threat = front.map(P => ({P, foe:(ns => S.armies.filter(x => x.owner === a && !x.air && ns.has(x.at) && knowA(x, vis0)).reduce((s1, x) => s1 + power(x), 0))(near(P)),
     mine:S.armies.filter(x => x.owner === PLAYER && x.at === P.id && x.to === null).reduce((s1, x) => s1 + power(x), 0)})).sort((x, y) => (y.foe - y.mine) - (x.foe - x.mine));
-  const list = threat.slice(0, 5).map(t => `<li><b>${t.P.cityName || t.P.name}</b>: ${intel || t.foe > 0 ? `enemy strength within 3 provinces ${Math.round(t.foe)}` : 'enemy strength unknown without intel'}, yours here ${Math.round(t.mine)}${t.foe > t.mine*1.2 ? ' <span style="color:var(--danger-t)">· at risk</span>' : ''}</li>`).join('');
-  openModal(`<div class="eyebrow" style="color:var(--danger-t)">War declared</div><h1>${E.name} attacks</h1>
-    <p>${E.name} declared war on you. Fighting starts now. ${intel ? `Their military is ${natPower(a) > natPower(PLAYER)*1.4 ? 'stronger than' : natPower(a) < natPower(PLAYER)*0.7 ? 'weaker than' : 'similar to'} yours.` : 'Strength unknown without intel (recon drones, AWACS, or units that have seen them).'}</p>
-    ${front.length ? `<div class="eyebrow">Threatened border provinces</div><ul>${list}</ul>` : `<p>You share no land border, so expect them by sea or through allies.</p>`}
-    <p class="small muted">Move forces onto the threatened provinces (defenders get +25% on home soil and a Bunker helps), recruit in nearby cities, or try diplomacy: peace for tribute, or allies against ${E.name}.</p>
-    <div class="row">${threat[0] ? `<button class="btn primary" data-act="goto" data-id="${threat[0].P.id}">Go to ${threat[0].P.cityName || threat[0].P.name}</button>` : ''}<button class="btn" data-act="diplo-open">Diplomacy</button><button class="btn" data-act="resume">Back to the map</button></div>`, 'war');
+  // (the moment screens: a picture band on top, .mo, then the body, .mo-body; the picture is a CSS background of .mo-pic, so it is fetched only when the screen opens)
+  const list = threat.slice(0, 5).map(t => { const risk = t.foe > t.mine*1.2;
+    return `<li class="${risk ? 'risk' : ''}"><span class="mo-pn"><b>${t.P.cityName || t.P.name}</b><span class="mo-foe">${intel || t.foe > 0 ? `enemy strength within 3 provinces <b>${Math.round(t.foe)}</b>` : 'enemy strength unknown without intel'}</span></span>${risk ? '<span class="mo-risk">At risk</span>' : ''}<span class="mo-n" title="Your strength in this province"><small>Yours here</small><b>${Math.round(t.mine)}</b></span></li>`; }).join('');
+  openModal(`<div class="mo mo-war"><i class="mo-pic" aria-hidden="true"></i><div class="mo-hd">${flagHTML(a, 60, 'big')}<div class="mo-tt"><div class="eyebrow mo-lb">War declared</div><h1>${E.name} attacks</h1></div></div></div>
+    <div class="mo-body"><p class="mo-lead">${E.name} declared war on you. Fighting starts now. ${intel ? `Their military is ${natPower(a) > natPower(PLAYER)*1.4 ? 'stronger than' : natPower(a) < natPower(PLAYER)*0.7 ? 'weaker than' : 'similar to'} yours.` : 'Strength unknown without intel (recon drones, AWACS, or units that have seen them).'}</p>
+    ${front.length ? `<div class="eyebrow">Threatened border provinces</div><ul class="mo-rows">${list}</ul>` : `<p>You share no land border, so expect them by sea or through allies.</p>`}
+    <p class="small muted mo-note">Move forces onto the threatened provinces (defenders get +25% on home soil and a Bunker helps), recruit in nearby cities, or try diplomacy: peace for tribute, or allies against ${E.name}.</p>
+    <div class="row mo-btns">${threat[0] ? `<button class="btn primary" data-act="goto" data-id="${threat[0].P.id}">Go to ${threat[0].P.cityName || threat[0].P.name}</button>` : ''}<button class="btn" data-act="diplo-open">Diplomacy</button><button class="btn" data-act="resume">Back to the map</button></div></div>`, 'war');
 }
 function showEnd(){
   const win = S.over === 'win', mine = S.owner.filter(o => o === PLAYER).length;
-  openModal(`<div class="endhead">${flagHTML(PLAYER, 66, 'big')}<div><div class="eyebrow">Iron Meridian: World War III · ${localClock(S.hour)}</div><h1>${win ? 'Victory' : 'Defeat'}</h1><div class="small muted" style="margin-top:6px">${S.nations[PLAYER].name}</div></div></div>
-    <p>${S.overReason === 'time' ? `Day ${DAY_LIMIT} has ended. ${win ? `${S.nations[PLAYER].name} grew the most (+${growth(PLAYER)} score).` : `${S.nations[PLAYER].name} grew ${growth(PLAYER) >= 0 ? '+' : ''}${growth(PLAYER)}, behind the leader.`}` : ''}
+  openModal(`<div class="mo mo-end ${win ? 'mo-win' : 'mo-lose'}"><i class="mo-pic" aria-hidden="true"></i><div class="mo-hd endhead">${flagHTML(PLAYER, 72, 'big')}<div class="mo-tt"><div class="eyebrow mo-lb">Iron Meridian: World War III · ${localClock(S.hour)}</div><h1>${win ? 'Victory' : 'Defeat'}</h1><div class="mo-nat">${S.nations[PLAYER].name}</div></div></div></div>
+    <div class="mo-body"><p class="mo-lead">${S.overReason === 'time' ? `Day ${DAY_LIMIT} has ended. ${win ? `${S.nations[PLAYER].name} grew the most (+${growth(PLAYER)} score).` : `${S.nations[PLAYER].name} grew ${growth(PLAYER) >= 0 ? '+' : ''}${growth(PLAYER)}, behind the leader.`}` : ''}
     ${S.overReason === 'coalition' ? `Your coalition${blocOfView(PLAYER) ? `, the ${blocOfView(PLAYER).name},` : ''} dominates the world together.` : S.overReason && S.overReason !== 'time' ? `${S.overReason} has achieved world dominance.` : ''}
     ${!S.overReason ? (win ? `${S.nations[PLAYER].name} controls ${mine} of ${G.landCount} land provinces and ${capsHeld(PLAYER)} capitals. The world is yours.` : `${S.nations[PLAYER].name} has lost its last city.`) : ''}${!win && S.nations[PLAYER].cash > 200 ? (N0 => { const short = [['mp', 20, 'manpower'], ['metal', 15, 'materials'], ['iron', 15, 'iron'], ['oil', 10, 'oil'], ['elec', 10, 'electronics'], ['rare', 10, 'rare materials']].find(([k, lim]) => N0[k] < lim); return short ? ` You had $${fmt(N0.cash)}M but ran out of ${short[2]}: ${short[0] === 'mp' ? 'build Recruiting Offices early and capture populous provinces' : `build an Arms Industry in ${/^[aeio]/.test(MAIN_NAME[short[0]]) ? 'an' : 'a'} ${MAIN_NAME[short[0]]} city early, capture such a city, or buy it on the Market`}.` : ` You had $${fmt(N0.cash)}M unspent: next time, turn money into troops and research early.`; })(S.nations[PLAYER]) : ''}</p>
     ${(() => { const st0 = S.stats || {}; return `<div class="statgrid">${[['Days', dayOf(S.hour)], ['Provinces taken', st0.taken || 0], ['Enemy units destroyed', st0.unitsKilled || 0], ['Units lost', st0.unitsLost || 0], ['Peak army', st0.peakArmy || 0], ['Technologies', Object.keys(S.nations[PLAYER].tech).length], ['Rare materials into research', fmt(st0.rareRes || 0)], ['Best rank', st0.bestRank ? '#' + st0.bestRank : '—']].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>${st0.bigBattle ? `<p class="small muted">Biggest battle: ${st0.bigBattle} units at ${st0.bigBattleAt} on day ${st0.bigBattleDay}.</p>` : ''}${chartSVG(0, 'Score over the campaign')}`; })()}
-    <div class="row"><button class="btn primary" data-act="newgame">New campaign</button><button class="btn" data-act="stats-open">Full statistics</button><button class="btn" data-act="replay-open">Watch replay</button><button class="btn" data-act="resume">View the map</button></div>${achHTML()}`, 'end');
+    <div class="row mo-btns"><button class="btn primary" data-act="newgame">New campaign</button><button class="btn" data-act="stats-open">Full statistics</button><button class="btn" data-act="replay-open">Watch replay</button><button class="btn" data-act="resume">View the map</button></div>${achHTML()}</div>`, 'end');
   if (win) unlock('victory'); if (Math.floor(S.hour/24) >= SURVIVOR_DAY - 1 && S.nations[PLAYER].alive) unlock('survivor');
   sfx(win ? 'win' : 'lose');
 }
