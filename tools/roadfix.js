@@ -5,13 +5,17 @@
 //   - every crossing of two roads is a junction (a node both roads pass through),
 //   - a road end that stops within GAP of another road is snapped onto it (a junction there), and a dead end within LINK of a road or a
 //     province centre is joined to it by a short straight piece over land; one that still leads nowhere is removed back to its fork,
-//   - a tail running less than TAIL past a fork (an overshoot) is removed, as is any dead-end stub (ends at a coast, a big lake's shore or a
-//     border crossing stay),
+//   - a tail running less than TAIL past a fork (an overshoot) is removed, as is any dead-end stub (ends at a coast or a big lake's shore
+//     stay); a road that stops at a border is a crossing only once it is joined to a road across the border (within LINK_B, over land): with
+//     none there it is a dead end like any other,
 //   - junctions within MERGE of each other are merged into one (into the province centre when one of them is a centre: centres never move),
 //     and a piece of road shorter than SHORT is closed up; a point within ZIP of a road it is not on is put on that road (two roads running
 //     along each other become one),
 //   - a sharp turn (over HOOK_A degrees) with a short leg (under HOOK_L) is cut straight, and two roads leaving a fork within FORK_A degrees
-//     of each other share the first stretch (the shorter one's end becomes the fork) instead of running back along each other;
+//     of each other share the first stretch (the shorter one's end becomes the fork) instead of running back along each other,
+//   - two roads between the same two junctions running close together (a thin eye: the shorter under DBL_L, within DBL_H all along), or a
+//     road beside a two-piece road through a third junction (a long thin triangle: under TRI_L, within TRI_0 + TRI_K x its length, at most
+//     TRI_H) become one: the one road goes and the ways on it are carried onto the other;
 // and every link's way (its node list from one province centre to the other) is carried through each step, then encoded again as the choices
 // at the forks of the new graph. The rules' data (road pairs, levels, the split's pairs, province centres, the lanes) is not touched: only the
 // drawn roads and the ways along them (net.roads, net.maps[v].roads, the links' choices). The result is net format 2: every road line is in net
@@ -26,7 +30,8 @@ function lakeAt(R){ const w = {}; new Function('window', require('fs').readFileS
   const rings = (w.LAKES || []).map(ring => { let x = 0, y = 0; const pts = []; for (let i = 0; i < ring.length; i += 2){ x += ring[i]; y += ring[i + 1]; pts.push([R.OX + CW*x/10, R.OY + RH*y/10]); }
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const [a, b] of pts){ x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); } return {pts, x0, y0, x1, y1}; });
   return (x, y) => { let inside = false; for (const r of rings){ if (x < r.x0 || x > r.x1 || y < r.y0 || y > r.y1) continue; const P = r.pts; for (let i = 0, j = P.length - 1; i < P.length; j = i++){ const [xa, ya] = P[i], [xb, yb] = P[j]; if ((ya > y) !== (yb > y) && x < xa + (y - ya)/(yb - ya)*(xb - xa)) inside = !inside; } } return inside; }; }
-const TH = {ZIP:0.15, SHORT:0.12, GAP:0.5, LINK:1.0, TAIL:1.0, TAIL_END:0.5, MERGE:0.45, MERGE_D:0.5, MERGE_C:0.4, PUSH:0.5, DETOUR:0.35, HOOK_A:100, HOOK_L:0.6, FORK_A:20, END_R:0.6};   // cells
+const TH = {ZIP:0.15, SHORT:0.12, GAP:0.5, LINK:1.0, TAIL:1.0, TAIL_END:0.5, MERGE:0.45, MERGE_D:0.5, MERGE_C:0.4, PUSH:0.5, DETOUR:0.35, HOOK_A:100, HOOK_L:0.6, FORK_A:20, END_R:0.6,
+  LINK_B:2.5, CROSS_R:1.2, DBL_L:2.5, DBL_H:0.8, TRI_L:4, TRI_H:0.55, TRI_0:0.15, TRI_K:0.25};   // cells
 function roadfix(L, R, log = () => {}, opt = {}){
   const N0 = L.net; if (!N0 || (N0.v !== 1 && N0.v !== 2)) throw new Error('roadfix: lines.js has no network');
   const vs = [0, R.MAP_NEW].filter((v, i) => i === 0 || (v && R.mapOf(v))), Gs = vs.map(v => R.mapOf(v)), NM = vs.length;
@@ -101,12 +106,15 @@ function roadfix(L, R, log = () => {}, opt = {}){
   // land along a straight piece, on every map where the road is (sampled every 0.1 cell)
   const landAt = (mi, x, y) => { const c = R.worldToCell(R.OX + CW*x, R.OY + RH*y/ky); if (c < 0) return false; const p = Gs[mi].prov[c]; return p >= 0 && !Gs[mi].P[p].sea; };
   const landLine = (ms, x0, y0, x1, y1) => { const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)/0.1)); for (let k = 0; k <= n; k++){ const t = k/n; for (const m of ms) if (!landAt(m, x0 + (x1 - x0)*t, y0 + (y1 - y0)*t)) return false; } return true; };
-  // an end that may stay: at a coast (sea or lake within END_R) or a border crossing (another country's land within END_R, or the map's edge)
+  // an end that may stay: at a coast (sea or lake within END_R: 'coast'), at the map's edge ('edge'), or at a border ('border': another
+  // country's land within END_R). A border end is a crossing only once it is joined to a road across the border (ends(): LINK_B)
   const lake = lakeAt(R);
-  const endOk = (i, mi) => { const G = Gs[mi], [x, y] = wxy(i), c0 = R.worldToCell(x, y), p0 = c0 >= 0 ? G.prov[c0] : -1, r = CW*TH.END_R; if (x < CW || x > (R.W - 1)*CW) return true;
-    for (let k = 0; k <= 24; k++){ const a = k*Math.PI/6, f = k === 0 ? 0 : k <= 12 ? 1 : 0.5, c = R.worldToCell(x + Math.cos(a)*r*f, y + Math.sin(a)*r*f); if (c < 0) return true; const p = G.prov[c];
-      if (p < 0 || G.P[p].sea || lake(x + Math.cos(a)*r*f, y + Math.sin(a)*r*f)) return true; if (p0 >= 0 && G.P[p].country !== G.P[p0].country) return true; } return false; };
-  const stat = {zip:0, cross:0, snap:0, link:0, tail:0, stub:0, stubLen:0, merge:0, hook:0, fork:0};
+  const endOk = (i, mi) => { const G = Gs[mi], [x, y] = wxy(i), c0 = R.worldToCell(x, y), p0 = c0 >= 0 ? G.prov[c0] : -1, r = CW*TH.END_R; if (x < CW || x > (R.W - 1)*CW) return 'edge';
+    let border = false; for (let k = 0; k <= 24; k++){ const a = k*Math.PI/6, f = k === 0 ? 0 : k <= 12 ? 1 : 0.5, c = R.worldToCell(x + Math.cos(a)*r*f, y + Math.sin(a)*r*f); if (c < 0){ border = true; continue; } const p = G.prov[c];
+      if (p < 0 || G.P[p].sea || lake(x + Math.cos(a)*r*f, y + Math.sin(a)*r*f)) return 'coast'; if (p0 >= 0 && G.P[p].country !== G.P[p0].country) border = true; } return border ? 'border' : false; };
+  const crossedAt = new Set();   // (an end joined across a border once is not joined again: two ends facing each other could undo each other's join)
+  const countryAt = (mi, x, y) => { const c = R.worldToCell(R.OX + CW*x, R.OY + RH*y/ky); if (c < 0) return -1; const p = Gs[mi].prov[c]; return p >= 0 && !Gs[mi].P[p].sea ? Gs[mi].P[p].country : -1; };
+  const stat = {zip:0, cross:0, snap:0, link:0, linkB:0, tail:0, stub:0, stubLen:0, merge:0, hook:0, fork:0, dbl:0, tri:0};
   // (1) every crossing a junction
   function crossings(){ buildGrid(); const ins = new Map(); let n = 0;   // edge -> [[t, node]]
     const X = (e, f) => { const ax = mx(e.a), ay = my(e.a), rx = mx(e.b) - ax, ry = my(e.b) - ay, cx = mx(f.a), cy = my(f.a), sx = mx(f.b) - cx, sy = my(f.b) - cy, den = rx*sy - ry*sx; if (Math.abs(den) < 1e-12) return null;
@@ -129,9 +137,17 @@ function roadfix(L, R, log = () => {}, opt = {}){
       const e0 = getE(i, ch[1]), ms = []; for (let m = 0; m < NM; m++) if (pres(e0, m)) ms.push(m);
       const drop = () => { for (let k = 1; k < ch.length; k++){ const e = getE(ch[k - 1], ch[k]); if (!e) continue; if (e.s > 0){ for (let m = 0; m < NM; m++) if (m !== mi) e.o[m] = Math.max(e.o[m], e.s); e.s = 0; } e.o[mi] = 0; if (!pres(e, 0) && (NM < 2 || !pres(e, 1))) delE(ch[k - 1], ch[k]); } n++; };
       if (forked && len < (ok ? TH.TAIL_END : TH.TAIL)){ drop(); stat.tail++; continue; }
-      if (ok) continue;
-      // a road near: the nearest point on an edge present on every map this end's road is on (not the end's own road)
+      if (ok === 'coast' || ok === 'edge') continue;
       const own = new Set(ch.slice(1).map((v, k) => ek(ch[k], v))); let best = null;
+      // a road stopping at a border: a crossing, joined by a straight piece over land to the nearest road across the border (another
+      // country's, on every map this road is on) within LINK_B; with no road across it is a dead end like any other
+      if (ok === 'border'){ const k0 = countryAt(mi, mx(i), my(i));
+        for (const e of edgesNear(mx(i), my(i), TH.LINK_B)){ if (own.has(ek(e.a, e.b)) || e.a === i || e.b === i) continue; if (!ms.every(m => e.s > 0 || e.o[m] > 0)) continue; if (ms.length > 1 && !(e.s > 0)) continue;
+          const p = proj(mx(i), my(i), e), k1 = countryAt(mi, p.x, p.y); if (p.d < TH.LINK_B && k1 >= 0 && k1 !== k0 && (!best || p.d < best.p.d)) best = {e, p}; }
+        if (best && landLine(ms, mx(i), my(i), best.p.x, best.p.y)){ const t = nodeOn(best.e.a, best.e.b, ...toQ(best.p.x, best.p.y), 0.2);
+          if (t !== i && alive[t] && !ch.includes(t) && !crossedAt.has(K(NX[i], NY[i]))){ crossedAt.add(K(NX[i], NY[i])); addE(i, t, {s:e0.s, o:e0.o.slice()}); stat.linkB++; n++; continue; } }
+        best = null; }
+      // a road near: the nearest point on an edge present on every map this end's road is on (not the end's own road)
       for (const e of edgesNear(mx(i), my(i), TH.LINK)){ if (own.has(ek(e.a, e.b)) || e.a === i || e.b === i) continue; if (!ms.every(m => e.s > 0 || e.o[m] > 0)) continue; if (ms.length > 1 && !(e.s > 0)) continue;
         const p = proj(mx(i), my(i), e); if (p.d < TH.LINK && (!best || p.d < best.p.d)) best = {e, p}; }
       for (const c of centre[mi]) if (Math.hypot(mx(c) - mx(i), my(c) - my(i)) < TH.LINK && (!best || Math.hypot(mx(c) - mx(i), my(c) - my(i)) < best.p.d)) best = {c, p:{d:Math.hypot(mx(c) - mx(i), my(c) - my(i)), x:mx(c), y:my(c)}};
@@ -189,7 +205,53 @@ function roadfix(L, R, log = () => {}, opt = {}){
           const efb = getE(f, b), efa = getE(f, a), ws = WI.get(ek(f, b)) || new Set(); delE(f, b); addE(f, a, {s:efb.s, o:efb.o.slice()}); addE(a, b, {s:efb.s, o:efb.o.slice()});
           reway(ws, L0 => { const o = [L0[0]]; for (let i = 1; i < L0.length; i++){ const p = L0[i - 1], q = L0[i]; if ((p === f && q === b) || (p === b && q === f)) o.push(a); o.push(q); } return o; }); void efa; n++; stat.fork++; again = true; } } }
     return n; }
-  let rounds = 0; for (; rounds < 12; rounds++){ const r = [crossings(), zip(), ends(), mergeClose(), hooks()], c = r.reduce((x, y) => x + y, 0); if (process.env.ROADFIX_DEBUG) log('    round ' + rounds + ': ' + r.join(' ')); if (!c) break; }
+  // (5) double roads: two roads between the same two junctions running close together (a thin eye: the shorter under DBL_L cells, the two
+  // within DBL_H of each other all along), or a road and a two-piece road beside it through a third junction (a thin triangle: under TRI_L
+  // cells, within TRI_H) become one: the one road is removed and the ways on it carried onto the other (its class raised to the removed
+  // one's). Only where the kept road is on every map the removed one is on, and no way is sent through a third province's centre
+  function doubles(){ let n = 0; const stop = v => !adj[v] || adj[v].size !== 2 || isCentre(v);
+    const segs = [], seen = new Set();
+    for (let v = 0; v < NX.length; v++){ if (!alive[v] || !adj[v] || !adj[v].size || !stop(v)) continue; for (const j0 of [...adj[v]].sort((a, b) => a - b)){ if (seen.has(ek(v, j0))) continue;
+        const nd = [v, j0]; seen.add(ek(v, j0)); let prev = v, cur = j0; while (!stop(cur) && cur !== v){ const [p, q] = [...adj[cur]], nx = p === prev ? q : p; seen.add(ek(cur, nx)); nd.push(nx); prev = cur; cur = nx; }
+        if (nd[0] !== nd[nd.length - 1]) segs.push(nd); } }
+    const segLen = nd => { let l = 0; for (let k = 1; k < nd.length; k++) l += dist(nd[k - 1], nd[k]); return l; };
+    const dense = nd => { const o = []; for (let k = 1; k < nd.length; k++){ const ax = mx(nd[k - 1]), ay = my(nd[k - 1]), bx = mx(nd[k]), by = my(nd[k]), m = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay)/0.05)); for (let t = k === 1 ? 0 : 1; t <= m; t++) o.push([ax + (bx - ax)*t/m, ay + (by - ay)*t/m]); } return o; };
+    const sdist = (q, P) => { let b = Infinity; for (let k = 1; k < P.length; k++){ const [ax, ay] = P[k - 1], dx = P[k][0] - ax, dy = P[k][1] - ay, l2 = dx*dx + dy*dy || 1e-12, t = Math.max(0, Math.min(1, ((q[0] - ax)*dx + (q[1] - ay)*dy)/l2)); b = Math.min(b, Math.hypot(ax + dx*t - q[0], ay + dy*t - q[1])); } return b; };
+    const haus = (A0, B0) => { const A = dense(A0), B = dense(B0); let h = 0; for (const q of A) h = Math.max(h, sdist(q, B)); for (const q of B) h = Math.max(h, sdist(q, A)); return h; };
+    const edgesOf = nd => nd.slice(1).map((v, k) => getE(nd[k], v));
+    // can segment D (node list a..b) go, its ways carried onto path P (node list a..b)?
+    const canGo = (D, P) => { const eD = edgesOf(D), eP = edgesOf(P); if (eD.some(e => !e) || eP.some(e => !e)) return false;
+      for (let m = 0; m < NM; m++) if (eD.some(e => pres(e, m)) && !eP.every(e => pres(e, m))) return false;
+      const ws = new Set(); for (let k = 1; k < D.length; k++) for (const w of WI.get(ek(D[k - 1], D[k])) || []) ws.add(w);
+      for (const w of ws) if (!eP.every(e => w.m < 0 ? e.s > 0 : pres(e, w.m))) return false;
+      for (let k = 1; k < P.length - 1; k++) if (isCentre(P[k]) && !centreFree(P[k], ws)) return false;
+      return ws; };
+    const gone = new Set(), dead = nd => nd.some(v => !alive[v]) || nd.slice(1).some((v, k) => !getE(nd[k], v) || gone.has(ek(nd[k], v)));
+    const remove = (D, P, ws) => { const at = {s:0, o:new Array(NM).fill(0)}; for (const e of edgesOf(D)){ at.s = Math.max(at.s, e.s); for (let m = 0; m < NM; m++) at.o[m] = Math.max(at.o[m], e.o[m]); }
+      for (const e of edgesOf(P)){ for (let m = 0; m < NM; m++){ if (at.o[m] > 0) e.o[m] = Math.max(e.o[m], at.o[m]); } if (at.s > 0){ if (e.s > 0) e.s = Math.max(e.s, at.s); else for (let m = 0; m < NM; m++) if (e.o[m] > 0) e.o[m] = Math.max(e.o[m], at.s); } }
+      for (let k = 1; k < D.length; k++){ gone.add(ek(D[k - 1], D[k])); delE(D[k - 1], D[k]); } for (let k = 1; k < D.length - 1; k++){ alive[D[k]] = false; byKey.delete(K(NX[D[k]], NY[D[k]])); }
+      const fw = D.join(','), bw = D.slice().reverse().join(','), L = D.length;
+      reway(ws, L0 => { const o = []; for (let i = 0; i < L0.length;){ if (i + L <= L0.length){ const s0 = L0.slice(i, i + L).join(','); if (s0 === fw){ o.push(...P.slice(0, -1)); i += L - 1; continue; } if (s0 === bw){ o.push(...P.slice(1).reverse()); i += L - 1; continue; } } o.push(L0[i]); i++; } return o; }); };
+    // the eyes: segments with the same two ends
+    const byEnds = new Map(), byEnd = new Map(); segs.forEach(nd => { const a = nd[0], b = nd[nd.length - 1], k = ek(a, b); let L = byEnds.get(k); if (!L) byEnds.set(k, L = []); L.push(nd);
+      for (const v of [a, b]){ let M = byEnd.get(v); if (!M) byEnd.set(v, M = []); M.push(nd); } });
+    const nWays = nd => { const ws = new Set(); for (let k = 1; k < nd.length; k++) for (const w of WI.get(ek(nd[k - 1], nd[k])) || []) ws.add(w); return ws.size; };
+    const cls = nd => Math.max(...edgesOf(nd).map(e => Math.max(e.s, ...e.o)));
+    for (const L of byEnds.values()){ if (L.length < 2) continue; for (let x = 0; x < L.length; x++) for (let y = x + 1; y < L.length; y++){ let A = L[x], B = L[y]; if (dead(A) || dead(B)) continue;
+        const la = segLen(A), lb = segLen(B); if (Math.min(la, lb) >= TH.DBL_L || haus(A, B) >= TH.DBL_H) continue;
+        // keep the road with the most ways on it, then the better class, then the shorter
+        const score = nd => nWays(nd)*100 + cls(nd)*10 - segLen(nd); if (score(A) > score(B)){ const t = A; A = B; B = t; }   // (A goes, B stays)
+        const Bo = B[0] === A[0] ? B : B.slice().reverse(); let ws = canGo(A, Bo);
+        if (ws){ remove(A, Bo, ws); n++; stat.dbl++; continue; }
+        const Ao = A[0] === B[0] ? A : A.slice().reverse(); ws = canGo(B, Ao); if (ws){ remove(B, Ao, ws); n++; stat.dbl++; } } }
+    // the thin triangles: segment D (a-b) and segments a-c, c-b
+    for (const D of segs){ if (dead(D)) continue; const a = D[0], b = D[D.length - 1], lD = segLen(D); if (lD >= TH.TRI_L) continue;
+      let done = false; for (const S1 of byEnd.get(a) || []){ if (done) break; if (S1 === D || dead(S1)) continue; const P1 = S1[0] === a ? S1 : S1.slice().reverse(), c = P1[P1.length - 1]; if (c === b || c === a) continue;
+        for (const S2 of byEnd.get(c) || []){ if (S2 === S1 || S2 === D || dead(S2) || dead(D) || dead(S1)) continue; const P2 = S2[0] === c ? S2 : S2.slice().reverse(); if (P2[P2.length - 1] !== b) continue;
+          const P = P1.concat(P2.slice(1)); if (new Set(P).size !== P.length || segLen(P) > lD*1.35 + 0.2) continue; if (haus(D, P) >= Math.min(TH.TRI_H, TH.TRI_0 + TH.TRI_K*lD)) continue;
+          const ws = canGo(D, P); if (!ws) continue; remove(D, P, ws); n++; stat.tri++; done = true; break; } } }
+    return n; }
+  let rounds = 0; for (; rounds < 12; rounds++){ const r = [crossings(), zip(), ends(), mergeClose(), hooks(), doubles()], c = r.reduce((x, y) => x + y, 0); if (process.env.ROADFIX_DEBUG) log('    round ' + rounds + ': ' + r.join(' ')); if (!c) break; }
   const verify = what => { { const bad = ways.filter(w => !wayOk(w)); if (bad.length) throw new Error(`roadfix: ${bad.length} ways off the graph after the ${what}`); }
     const thru = ws => ws.filter(w => w.n.some((v, k) => k > 0 && k < w.n.length - 1 && isCentre(v))).length;
     if (thru(ways) > thru0) throw new Error(`roadfix: ${thru(ways)} ways pass through a third province's centre (${thru0} before)`);
@@ -221,7 +283,7 @@ function roadfix(L, R, log = () => {}, opt = {}){
   vs.forEach((v, mi) => { const G = Gs[mi]; G.net = undefined; const g = R.netOf(G, out); let bad = 0;
     for (const w of ways){ if (w.m >= 0 && w.m !== mi) continue; const f = g.way(Math.min(w.a, w.b), Math.max(w.a, w.b)); if (!f || f.length !== w.n.length || f.some((x, k) => g.X[x] !== NX[w.n[k]] || g.Y[x] !== NY[w.n[k]])) bad++; }
     if (bad) throw new Error(`roadfix: map ${v}: ${bad} ways do not walk back`); G.net = undefined; });
-  log(`  roadfix: ${rounds} rounds; crossings made junctions ${stat.cross}, nodes put on a road beside them ${stat.zip}, ends snapped ${stat.snap}, ends joined ${stat.link}, tails cut ${stat.tail}, dead-end stubs removed ${stat.stub} (${stat.stubLen.toFixed(0)} cells), junctions merged ${stat.merge}, kinks cut ${stat.hook}, forks along each other ${stat.fork}`);
+  log(`  roadfix: ${rounds} rounds; crossings made junctions ${stat.cross}, nodes put on a road beside them ${stat.zip}, ends snapped ${stat.snap}, ends joined ${stat.link}, ends at a border joined across ${stat.linkB}, tails cut ${stat.tail}, dead-end stubs removed ${stat.stub} (${stat.stubLen.toFixed(0)} cells), junctions merged ${stat.merge}, kinks cut ${stat.hook}, forks along each other ${stat.fork}, double roads made one ${stat.dbl} (thin triangles ${stat.tri})`);
   return out; }
 module.exports = roadfix; module.exports.TH = TH; module.exports.lakeAt = lakeAt;
 if (require.main === module){ const fs = require('fs'), path = require('path'), Ld = require('./road-load.js')(), file = path.join(__dirname, '..', 'lines.js');

@@ -12,7 +12,7 @@
 // bend grows from nothing over the first E0 cells: every fork and province centre keeps its roads' directions, and the junctions their shape).
 // Natural Earth's roads (their real line, simplified) bend about half as much as the generated ones.
 // A curve is kept only where it changes nothing else: on each map it passes through exactly the same provinces (no province gains or loses a
-// road), stays on land where the road was on land, comes no nearer another province's centre than CENTRE_R (or than it was), crosses no other
+// road), stays on land where the road was on land, runs no further over water (on the province grid) than it did, comes no nearer another province's centre than CENTRE_R (or than it was), crosses no other
 // road and comes no closer than CLOSE to one it was not that close to; else it is tried at two thirds, one third, then left straight.
 // Only the drawn roads move: the forks, ends and province centres stay where they are, the ways (the links' node lists) are carried through
 // the new points, and the rules' data (pairs, levels, centres, neighbours, lanes) is not touched (tools/road-rules-eq.js). Run by
@@ -20,8 +20,8 @@
 //   node tools/roadcurve.js        lines.js cleaned (roadfix) and curved; does nothing when lines.js net is already curved (net.cv)
 'use strict';
 const fs = require('fs'), path = require('path');
-const CV = {STEP:0.3, ITER:90, ETA:0.3, SMOOTH:1, TETHER:0.1, SLOPE:0.035, RIV_R:0.9, RIV_D:0.26, RIV_K:0.35, COAST_R:1.0, COAST_D:0.32, COAST_K:0.3, WATER_K:1.2,
-  TIGHT:26, FORK_L:0.62, HOOK_A:95, BOW_LAM:5, BOW_AMP:0.32, DMAX:0.55, NE_K:0.6, E0:1.0, MIN_LEN:0.6, DP:0.025, CENTRE_R:0.4, CLOSE:0.07, LEVELS:[1, 2/3, 1/3, 0]};   // cells
+const CV = {STEP:0.3, ITER:90, ETA:0.3, SMOOTH:0.4, TETHER:0.25, SLOPE:0.07, RIV_R:0.9, RIV_D:0.26, RIV_K:0.35, COAST_R:1.0, COAST_D:0.32, COAST_K:0.3, WATER_K:1.2,
+  TIGHT:26, FORK_L:0.62, HOOK_A:95, BOW_LAM:3.2, BOW_AMP:0.8, DMAX:1.1, NE_K:0.85, E0:0.6, MIN_LEN:0.6, DP:0.025, CENTRE_R:0.4, CLOSE:0.07, LEVELS:[1, 2/3, 1/3, 0]};   // cells
 function roadcurve(g, log = () => {}){
   const {L:LN, R, Gs, NM, NX, NY, alive, adj, nb, E, ek, getE, addE, delE, nodeQ, byKey, K, WI, reway, isCentre, centre, pres, mx, my, ky, CW, lake} = g;
   const ROOT = path.join(__dirname, '..'), {OX, OY, W, H} = R, html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -115,10 +115,11 @@ function roadcurve(g, log = () => {}){
     for (let i = 1; i < Q.length - 1; i++){ const v = Q[i], l = out[out.length - 1]; if ((v[0] === l[0] && v[1] === l[1]) || (v[0] === b[0] && v[1] === b[1])) continue; out.push(v); } out.push(b);
     if (out.length === 2 && C.n.length > 2) return null; return out.map(([X, Y]) => [X/20, Y/20*ky]); };
   const sample = (Pt, f) => { for (let i = 1; i < Pt.length; i++){ const [ax, ay] = Pt[i - 1], [bx, by] = Pt[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay)/0.08)); for (let k = i === 1 ? 0 : 1; k <= n; k++) f(ax + (bx - ax)*k/n, ay + (by - ay)*k/n); } };
-  const provSet = (Pt, mi) => { const s = new Set(), G = Gs[mi]; sample(Pt, (x, y) => { const [wx, wy] = m2w(x, y), c = R.worldToCell(wx, wy), p = c >= 0 ? G.prov[c] : -1; s.add(p >= 0 && !G.P[p].sea && !lake(wx, wy) ? p : -1); }); return s; };
+  // (the provinces a road passes, -1 for water; s.wet: how far of it runs over water, on the province grid: a curve may not add to it)
+  const provSet = (Pt, mi) => { const s = new Set(), G = Gs[mi]; s.wet = 0; sample(Pt, (x, y) => { const [wx, wy] = m2w(x, y), c = R.worldToCell(wx, wy), p = c >= 0 ? G.prov[c] : -1, ok = p >= 0 && !G.P[p].sea && !lake(wx, wy); s.add(ok ? p : -1); if (!ok) s.wet++; }); return s; };
   const cenMin = (Pt, C) => { let d = Infinity; const ends = new Set([C.n[0], C.n[C.n.length - 1]]); for (let i = 1; i < Pt.length; i++){ const s = [Pt[i - 1][0], Pt[i - 1][1], Pt[i][0], Pt[i][1]], mx0 = (s[0] + s[2])/2, my0 = (s[1] + s[3])/2, rr = Math.hypot(s[2] - s[0], s[3] - s[1])/2 + CV.CENTRE_R;
       for (const c of CG.near(mx0, my0, rr)){ if (ends.has(c[4]) || !C.ms.includes(c[5])) continue; d = Math.min(d, segP(c[0], c[1], s)[2]); } } return d; };
-  const eqSet = (a, b) => a.size === b.size && [...a].every(x => b.has(x));
+  const eqSet = (a, b) => a.size === b.size && [...a].every(x => b.has(x)) && a.wet*0.08 <= b.wet*0.08 + 0.1;   // (a: the curve's, b: the old line's)
   for (const C of chains){ if (!C.cur){ C.lv = 3; continue; } C.prov0 = C.ms.map(mi => provSet(C.P, mi)); C.cen0 = cenMin(C.P, C);
     C.lv = 3; for (let l = 0; l < 3; l++){ const Pt = at(C, CV.LEVELS[l]); if (!Pt) continue;
       if (!C.ms.every((mi, k) => eqSet(provSet(Pt, mi), C.prov0[k]))){ if (!l) stat.prov++; continue; }
@@ -149,8 +150,10 @@ function roadcurve(g, log = () => {}){
       for (let i = 1; i + 1 < Pt.length; i++){ const l = Math.min(Math.hypot(Pt[i][0] - Pt[i - 1][0], Pt[i][1] - Pt[i - 1][1]), Math.hypot(Pt[i + 1][0] - Pt[i][0], Pt[i + 1][1] - Pt[i][1]));
         if (180 - ang(Pt[i], Pt[i - 1], Pt[i + 1]) > CV.HOOK_A && l < CV.FORK_L){ bad.add(ci); stat.kink++; return; } }
       for (const v of [C.n[0], C.n[C.n.length - 1]]) for (const cj of ends.get(v)){ if (cj === ci) continue; const D = chains[cj]; if (!C.ms.some(m => D.ms.includes(m))) continue;
-        const [o, a] = leg(C, v), [, b] = leg(D, v); if (ang(o, a, b) >= CV.TIGHT - 5 || Math.min(Math.hypot(a[0] - o[0], a[1] - o[1]), Math.hypot(b[0] - o[0], b[1] - o[1])) >= CV.FORK_L) continue;
-        const [o0, a0] = leg(C, v, true), [, b0] = leg(D, v, true); if (ang(o0, a0, b0) < CV.TIGHT - 5 && Math.min(Math.hypot(a0[0] - o0[0], a0[1] - o0[1]), Math.hypot(b0[0] - o0[0], b0[1] - o0[1])) < CV.FORK_L) continue;
+        // (where only two roads meet, a road going on into the next piece of itself: no turn sharper than HOOK_A there either)
+        const lim = adj[v].size === 2 ? 180 - CV.HOOK_A : CV.TIGHT - 5;
+        const [o, a] = leg(C, v), [, b] = leg(D, v); if (ang(o, a, b) >= lim || Math.min(Math.hypot(a[0] - o[0], a[1] - o[1]), Math.hypot(b[0] - o[0], b[1] - o[1])) >= CV.FORK_L) continue;
+        const [o0, a0] = leg(C, v, true), [, b0] = leg(D, v, true); if (ang(o0, a0, b0) < lim && Math.min(Math.hypot(a0[0] - o0[0], a0[1] - o0[1]), Math.hypot(b0[0] - o0[0], b0[1] - o0[1])) < CV.FORK_L) continue;
         bad.add(ci); if (D.lv < 3) bad.add(cj); stat.fork++; return; } });
     if (!bad.size) break; for (const ci of bad){ const C = chains[ci]; C.pts = null; let l = C.lv + 1;
       for (; l < 3; l++){ const Pt = at(C, CV.LEVELS[l]); if (Pt && C.ms.every((mi, k) => eqSet(provSet(Pt, mi), C.prov0[k])) && cenMin(Pt, C) >= Math.min(CV.CENTRE_R, C.cen0 - 0.02)) break; } C.lv = l; } }
@@ -169,7 +172,12 @@ let bowF = null; function bow(x, y, CW){ if (!bowF){ const html = fs.readFileSyn
     bowF = new Function(['vnoise', 'meander'].map(n => fnSource(html, n)).join('\n') + '\nreturn meander;')(); }
   return bowF(x, y, CW*CV.BOW_LAM, CW*CV.BOW_AMP, 40); }
 module.exports = roadcurve; module.exports.CV = CV;
-if (require.main === module){ const Ld = require('./road-load.js')(), file = path.join(__dirname, '..', 'lines.js');
-  if (Ld.LINES.net && Ld.LINES.net.cv){ console.log('lines.js: the roads are already curved (net.cv): nothing to do'); process.exit(0); }
+if (require.main === module){ const file = path.join(__dirname, '..', 'lines.js'), fi = process.argv.indexOf('--from');
+  // --from <git ref>: start again from that commit's lines.js (the network as tools/build-lines.js made it, before roadfix: net v1), e.g. after
+  // a change to roadfix or roadcurve; the rest of lines.js is taken from there as it is
+  let lines = null; if (fi > 0){ const w = {}; new Function('window', require('child_process').execFileSync('git', ['show', process.argv[fi + 1] + ':lines.js'], {cwd:path.join(__dirname, '..'), encoding:'utf8', maxBuffer:1 << 28}))(w); lines = w.LINES;
+    if (!lines.net || lines.net.cv) throw new Error('--from: that lines.js is already curved; give a commit before the roads were cleaned (net v1)'); }
+  const Ld = require('./road-load.js')({lines});
+  if (Ld.LINES.net && Ld.LINES.net.cv){ console.log('lines.js: the roads are already curved (net.cv): nothing to do (--from <ref> starts again from an older lines.js)'); process.exit(0); }
   const out = require('./roadfix.js')(Ld.LINES, Ld.R, console.log, {curve:roadcurve});
   fs.writeFileSync(file, '// Generated by tools/build-lines.js from Natural Earth rivers, roads and railroads (public domain).\nwindow.LINES = ' + JSON.stringify(out) + ';\n'); console.log('wrote ' + file); }

@@ -1,5 +1,5 @@
 // The road screenshots (ROADS job): the same 12 views before and after a change to the roads.
-//   node tools/road-shots.js <tag> [view ...]      (bash tools/mkpage.sh first; tag: before, after, after1, ...)
+//   node tools/road-shots.js <tag> [view ...] [--night]     (bash tools/mkpage.sh first; tag: before, after, after1, ...; --night: at local midnight)
 // Views: france (between Dijon and Lyon: Haute-Marne, Cote-d'Or, Drome and Savoie in view), germany, usa; each at "play" zoom (province names
 // shown) and "close" (the closest zoom); each on desktop (1440 x 900) and phone (iPhone 14 Pro). The cameras are written once to
 // .shots-roads/views.json and read back from there on every later run, so before and after are exactly the same view. PNGs:
@@ -8,7 +8,7 @@
 const { chromium, devices } = require('playwright'), path = require('path'), fs = require('fs');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, '.shots-roads'), VJ = path.join(OUT, 'views.json');
 const pickNation = require(path.join(ROOT, '.test/pick-nation.js'));
-const TAG = process.argv[2] || 'before', ONLY = process.argv.slice(3);
+const NIGHT = process.argv.includes('--night'), AV = process.argv.filter(a => a !== '--night'), TAG = AV[2] || 'before', ONLY = AV.slice(3);   // (--night: local midnight instead of noon, '-night' added to the names)
 fs.mkdirSync(OUT, {recursive:true});
 // the cameras: a lat/lon centre and view.s (hexPx = 12*s; play zoom 60 px a hex, the closest ZMAX 20 = 240 px a hex)
 const DEF = {
@@ -32,10 +32,10 @@ const V = fs.existsSync(VJ) ? JSON.parse(fs.readFileSync(VJ, 'utf8')) : (fs.writ
       const w = q && q.width < r.width*0.6 && q.left > r.left + r.width*0.4 ? q.left - r.left : r.width; return { w, h: r.height }; });
     const settle = async () => { for (let i = 0, ok = 0; i < 200 && ok < 3; i++){ await p.waitForTimeout(150); ok = await p.evaluate(() => { window.__im.redraw(); return !window.__im.mapBusy(); }) ? ok + 1 : 0; } await p.waitForTimeout(400); };
     for (const vn of ['france', 'germany', 'usa']) for (const [zn, s] of Object.entries(V.zooms)){
-      const name = `${vn}-${zn}-${dk}-${TAG}`; if (ONLY.length && !ONLY.some(o => name.startsWith(o))) continue;
+      const name = `${vn}-${zn}-${dk}${NIGHT ? '-night' : ''}-${TAG}`; if (ONLY.length && !ONLY.some(o => name.startsWith(o))) continue;
       const c = V.views[zn === 'close' && V.views[vn + '-close'] ? vn + '-close' : vn];
-      await p.evaluate(([lat, lon, s, mw, mh]) => { const S = window.__im.S; S.hour = 227*24 + Math.round(((12 - lon/15) + 48) % 24);
-        const x = OX + ((lon - WORLD.lon0)/360*W - 0.5)*HS*SQ3, y = OY + (YMAX - miller(lat))/(YMAX - YMIN)*(H - 1)*HS*1.5, v = window.__im.view; v.s = s; v.x = mw/2 - x*s; v.y = mh/2 - y*s; window.__im.redraw(); }, [c.lat, c.lon, s, MAP.w, MAP.h]);
+      await p.evaluate(([lat, lon, s, mw, mh, lh]) => { const S = window.__im.S; S.hour = 227*24 + Math.round(((lh - lon/15) + 48) % 24);
+        const x = OX + ((lon - WORLD.lon0)/360*W - 0.5)*HS*SQ3, y = OY + (YMAX - miller(lat))/(YMAX - YMIN)*(H - 1)*HS*1.5, v = window.__im.view; v.s = s; v.x = mw/2 - x*s; v.y = mh/2 - y*s; window.__im.redraw(); }, [c.lat, c.lon, s, MAP.w, MAP.h, NIGHT ? 0 : 12]);
       await settle(); await p.screenshot({ path: path.join(OUT, name + '.png') }); console.log(name); }
     await ctx.close(); }
   await b.close(); if (errors.length){ console.log('page errors:', errors.slice(0, 5)); process.exit(1); } })().catch(e => { console.error(e); process.exit(1); });

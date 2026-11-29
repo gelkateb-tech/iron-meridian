@@ -9683,8 +9683,9 @@ function drawWaysOver(c, LN, px, hexPx, wx0, wy0, wx1, wy1, lite){ const ramp = 
   const moving = lite; lite = lite || hexPx < 34;   // (no casing while the lines are still thin: they read on their own; a quick render while the map moves: roads and highways only, the full one follows)
   const fr = ramp(26, 50), ft = ramp(70, 110), zc = ramp(140, 240), K = ROADC;
   if (TR && hexPx >= 70 && !moving){ const t = T(TR); if (hexPx >= 140){ c.strokeStyle = `rgba(${K.cs},${0.12*zc})`; c.lineWidth = (1.3 + 0.3*zc)*px; SK(t); } c.strokeStyle = `rgba(${K.tr},${(0.3 + 0.12*zc)*ft})`; c.lineWidth = (0.5 + 0.25*zc)*px; SK(t); }
-  if (RD && fr > 0){ const r = T(RD); if (!lite){ c.strokeStyle = `rgba(${K.cs},${(0.16 + 0.1*z)*fr})`; c.lineWidth = (1.9 + 0.9*z)*px; SK(r); } c.strokeStyle = `rgba(${K.rd},${(0.5 + 0.18*z)*fr})`; c.lineWidth = (0.75 + 0.5*z)*px; SK(r); }
-  if (HW){ const h = T(HW); if (!lite){ c.strokeStyle = `rgba(${K.cs},${(0.26 + 0.12*z)*a})`; c.lineWidth = (2.5 + 1.3*z)*px; SK(h); } c.strokeStyle = `rgba(${K.hw},${(0.7 + 0.16*z)*a})`; c.lineWidth = (1.25 + 0.65*z)*px; SK(h); }
+  // (the casing a little stronger at play zoom, so a road still reads over a town's light texture)
+  if (RD && fr > 0){ const r = T(RD); if (!lite){ c.strokeStyle = `rgba(${K.cs},${(0.24 + 0.06*z)*fr})`; c.lineWidth = (1.9 + 0.9*z)*px; SK(r); } c.strokeStyle = `rgba(${K.rd},${(0.56 + 0.14*z)*fr})`; c.lineWidth = (0.75 + 0.5*z)*px; SK(r); }
+  if (HW){ const h = T(HW); if (!lite){ c.strokeStyle = `rgba(${K.cs},${(0.34 + 0.08*z)*a})`; c.lineWidth = (2.5 + 1.3*z)*px; SK(h); } c.strokeStyle = `rgba(${K.hw},${(0.76 + 0.12*z)*a})`; c.lineWidth = (1.25 + 0.65*z)*px; SK(h); }
   // the centre point of every province where its roads meet (where a province is captured), close in: a small light ring with a dark dot
   if (hexPx >= 50 && LN.hubs && !moving){ const k = ramp(50, 75), r0 = (1.6 + 1.2*ramp(75, 200))*px, P2 = new Path2D(); let n = 0;
     for (const p of LN.hubs){ const P = G.P[p]; if (P.city || P.x < wx0 || P.x > wx1 || P.y < wy0 || P.y > wy1) continue; P2.moveTo(P.x + r0, P.y); P2.arc(P.x, P.y, r0, 0, Math.PI*2); n++; }
