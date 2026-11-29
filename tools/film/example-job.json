@@ -1,0 +1,16 @@
+{
+ "out": "/tmp/film-test/film-test.mp4",
+ "before": "../../../iron-meridian-fpb",
+ "after": "../../../iron-meridian-fpb",
+ "title": ["Film tool test", "Both sides are the same build (fe5994e): the two halves must match", "Game at 1x, every frame rendered in order, nothing sped up"],
+ "defaults": {"nation": "France", "secs": 6},
+ "shots": [
+  {"name": "desk-play-day", "device": "desktop", "zoom": "play", "time": "day", "cap": "Desktop, play zoom, day: tap a force at 1 s, drag the map at 2.5 s", "stills": [0.5, 4.5],
+   "actions": [{"t": 1, "tap": {"army": 0}}, {"t": 2.5, "drag": [[700, 600], [500, 520]], "over": 1.2}]},
+  {"name": "desk-close-night", "device": "desktop", "at": {"prov": "Paris"}, "zoom": "closest", "time": "night", "cap": "Desktop, closest zoom over Paris, night (the game clock was run forward to night)", "stills": [3]},
+  {"name": "phone-play-day", "device": "phone", "zoom": "play", "time": "day", "cap": "Phone (iPhone 14 Pro), play zoom, day: Research opens at 1.5 s, closes at 4 s", "stills": [3],
+   "actions": [{"t": 1.5, "open": "research"}, {"t": 4, "key": "Escape"}]},
+  {"name": "phone-close-night", "device": "phone", "at": {"prov": "Paris"}, "zoom": "closest", "time": "night", "cap": "Phone, closest zoom over Paris, night: a finger drag at 2 s", "stills": [1],
+   "actions": [{"t": 2, "drag": [[250, 400], [120, 300]], "over": 1}]}
+ ]
+}
