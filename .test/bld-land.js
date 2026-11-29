@@ -4,7 +4,8 @@
 // picture's footprint (its solid cells, bn-foot) at its drawn size at hexPx 26, 60, 140 and 240, each cell's centre tested against the drawn coast
 // and lakes (bnWater: the rings the map draws from hexPx BV_B1 on). A picture fails with one cell on the water; a Naval Yard is checked on its land
 // half (sheds, cranes, docks) and must have its pier half on the water (the sea, a big lake, or its river's harbour basin) within BN_YMAX world px
-// of its city. Kolkata's yard on the Hooghly at the city.
+// of its city. Kolkata's yard on the Hooghly at the city. The halves are the yard's as drawn (bn.dock, NAVAL YARDS 2026-11-29: the pictures'
+// piers run down to the left; bn.foot's halves, which the lots are worked out from, assume the mirror of that).
 // node .test/bld-land.js [out.json]   (needs bash tools/mkpage.sh; PAGE=other.html to test another page; exit 1 on a failure)
 const path = require('path'), fs = require('fs'), pickNation = require('./pick-nation.js'), { chromium } = require('playwright');
 const OUT = process.argv[2] || null;
@@ -29,13 +30,13 @@ async function run(b){ const ctx = await b.newContext({ viewport: { width: 1440,
     for (const P of G.P){ if (P.sea) continue; const it = bn.items(P.id); if (!it.length) continue; const L = bn.layout(P.id); out.cities++;
       it.forEach((e, i) => { const wx = P.x + L.pos[i][0], wy = P.y + L.pos[i][1], mir = !!L.mir[i]; out.pictures++; let w = 0;
         if (!L.shr[i]){ out.hidden.push(`${P.cityName || P.name} ${e.k}`); return; }   // (no dry room for it: not drawn)
-        for (const nm of e.site && e.k !== 'yard' ? bn.stages : [e.nm]){ const F = bn.foot(nm), pts = e.k === 'yard' ? F.land : F.all;
+        for (const nm of e.site && e.k !== 'yard' ? bn.stages : [e.nm]){ const F = e.k === 'yard' && bn.dock ? bn.dock(nm) : bn.foot(nm), pts = e.k === 'yard' ? F.land : F.all;
           for (const h of H){ const s = bn.wsize(P.id, i, h); if (!(s > 0)) continue; w = Math.max(w, bn.wet(nm, pts, wx, wy, s, mir)); } }
         if ((P.city || bn.hqAt(P.id) >= 0) && i){ const k = 12/bn.NAMEH, hw = ((P.cityName || P.name || '').length*6.2 + 6)/2*k, nb = [-hw, 21*k, hw, 37*k], sz = bn.wsize(P.id, i, bn.NAMEH);   // (the city's name at hexPx NAMEH: no picture over it)
           for (const nm of e.site && e.k !== 'yard' ? bn.stages : [e.nm]){ const q = bn.box(nm, mir), bb = [L.pos[i][0] + q[0]*sz, L.pos[i][1] + q[1]*sz, L.pos[i][0] + q[2]*sz, L.pos[i][1] + q[3]*sz];
             const ov = Math.max(0, Math.min(bb[2], nb[2]) - Math.max(bb[0], nb[0]))*Math.max(0, Math.min(bb[3], nb[3]) - Math.max(bb[1], nb[1])); if (ov > 0.15*(nb[2] - nb[0])*(nb[3] - nb[1])){ out.name.push(`${P.cityName || P.name} ${e.k}`); break; } } }
         if (w > 0) out.wet.push({city:P.cityName || P.name, p:P.id, k:e.k, site:e.site ? 1 : 0, cells:+(w*100).toFixed(1)});
-        if (e.k === 'yard'){ const sh = L.shore || {}, F = bn.foot(e.nm), s = bn.wsize(P.id, i, 140), pw = bn.wet(e.nm, F.pier, wx, wy, s, mir, true), pwr = bn.pierWater(P.id);
+        if (e.k === 'yard'){ const sh = L.shore || {}, F = bn.dock ? bn.dock(e.nm) : bn.foot(e.nm), s = bn.wsize(P.id, i, 140), pw = bn.wet(e.nm, F.pier, wx, wy, s, mir, true), pwr = bn.pierWater(P.id);
           out.yards.push({city:P.cityName || P.name, p:P.id, kind:sh.riv ? 'river' : sh.far ? 'cluster' : 'coast', d:+Math.hypot(L.pos[i][0], L.pos[i][1]).toFixed(2), pier:+pw.toFixed(3), water:pwr ? +pwr.water.toFixed(3) : 0, real:pwr ? +(pwr.sea + pwr.river).toFixed(3) : 0, touch:(() => { for (const r of [0, 1.5, 3, 4.5]) for (let k = 0; k < 16; k++) if (bn.water(wx + Math.cos(k*Math.PI/8)*r, wy + Math.sin(k*Math.PI/8)*r)) return 1; return 0; })(), basin:sh.bas ? 1 : 0, mir:mir ? 1 : 0}); } }); }
     // the rings' water against the 1:50m mask the layouts used before (how far apart they are, round the cities)
     let dis = 0, n = 0; for (const P of G.P){ if (P.sea || !P.city) continue; for (let k = 0; k < 40; k++){ const a = k*2.4, r = 1 + (k % 8); const x = P.x + Math.cos(a)*r, y = P.y + Math.sin(a)*r; n++; if (bn.water(x, y) !== bn.isWet(x, y)) dis++; } }

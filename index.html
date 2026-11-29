@@ -7724,8 +7724,9 @@ function labNight(L, lx, ly){ if (!(L.city || L.cap) || !cityLightsOn() || view.
    picture stands on land: its footprint (BNFOOT, the solid cells of the picture) is kept off the water the map draws (bnWater) at every zoom
    (bnLayout: the nearest dry spot, smaller on a small island, none at all where no room is dry). The Naval Yard stands on the water at its city (bnShore: the
    shore of the sea, an estuary or a big lake by the city; else a port on a big river that reaches the sea on that river's bank at the city, its piers in a harbour basin on the river; else its province's shore
-   further out; its sheds stand dry and its piers reach over the water), mirrored when that puts its piers (to the lower right in the pictures) on
-   the water; the others make room for it. Every spot is a world point (the city's point plus an offset worked out once from its
+   further out; its sheds stand dry and its piers reach over the water); its lot is worked out from that spot, and on its lot the picture is
+   drawn the way round whose docks face the nearest water (bnYardFit: the pictures' piers run down to the left, mirrored down to the right;
+   NAVAL YARDS, 2026-11-29); the others make room for it. Every spot is a world point (the city's point plus an offset worked out once from its
    buildings: bnLayout), drawn through toScreen every frame, so nothing slides as the map zooms or pans, across the wrap seam too. Sizes follow the
    map like the troop models between a floor (the mid zoom picture can be seen) and a cap, and never reach a neighbouring city. Construction, shown
    for every nation (bnSite, bnCrane): a new building shows three construction pictures in turn (the site with its crane, the scaffolding, the
@@ -7790,7 +7791,7 @@ const bnHas = (p, caps) => { if (caps.has(p)) return true; const B = bldSeen(p, 
 function bnNear(p, cheap){ if (BNL_G !== G) bnReset(); let d = BNND.get(p); if (d != null) return d; if (cheap && BN_NEW-- <= 0) return null; const P = G.P[p]; d = 1e9;
   for (const Q of G.P){ if (Q === P || Q.sea || !Q.city) continue; const dx = Q.x - P.x, dy = Q.y - P.y; if (Math.abs(dx) < d*2 && Math.abs(dy) < d*2) d = Math.min(d, Math.hypot(dx, dy)/2); }
   BNND.set(p, d); return d; }
-function bnReset(){ BNL.clear(); BNSH.clear(); BNSC.clear(); BNND.clear(); BNSTG.clear(); BNFR.clear(); BNFR_PX = 0; BNL_G = G; }
+function bnReset(){ BNL.clear(); BNSH.clear(); BNSC.clear(); BNYF.clear(); BNND.clear(); BNSTG.clear(); BNFR.clear(); BNFR_PX = 0; BNL_G = G; }
 // a picture's footprint (bnFoot): its solid cells' centres [u, v] (fractions of the picture): all of them, and for the Naval Yard the land half
 // (the sheds, cranes and docks: behind the line through its anchor across the piers' direction, to the lower right in the pictures) and the pier
 // half. A picture without a mask (one drawn in code, or not cut yet): an ellipse in its box
@@ -7800,6 +7801,15 @@ function bnFoot(nm){ let F = BNFT.get(nm); if (F) return F; const h = BNFOOT[nm]
     if (h ? parseInt(h[i >> 2], 16) & (8 >> (i & 3)) : (u - 0.5)**2/0.25 + (v - 0.55)**2/0.2 <= 1) all.push([u, v]); }
   for (const q of all) ((q[0] - M.ax)*M.w*0.866 + (q[1] - M.ay)*M.h*0.5 <= 0 ? land : pier).push(q);
   F = {all, land, pier}; BNFT.set(nm, F); return F; }
+// the Naval Yard pictures as drawn (owner 2026-11-29, "NAVAL YARDS: turn or mirror the picture so its docks face the nearest water"): the art
+// (bn-yard-1..5, the v2 pictures) has its piers running down to the LEFT from the quay (150 deg on the screen, y down; the quay's normal 120 deg),
+// its sheds, cranes and tower behind it, so its docks face BN_YDOCK (135 deg; mirrored 45 deg): the mirror of what bnFoot's halves (which the
+// building lots are worked out from, kept as they are so no lot moves) assume. bnDock: its cells split by the line through its anchor across
+// BN_YDOCK: land (quay, cranes, tower, sheds behind it) and pier (the piers, their ships and what stands out among them)
+const BN_YDOCK = [-Math.SQRT1_2, Math.SQRT1_2], BNDK = new Map();
+function bnDock(nm){ let F = BNDK.get(nm); if (F) return F; const M = BNMETA[nm] || {w:1, h:0.8, ax:0.5, ay:0.6}, all = bnFoot(nm).all, land = [], pier = [];
+  for (const q of all) ((q[0] - M.ax)*M.w*BN_YDOCK[0] + (q[1] - M.ay)*M.h*BN_YDOCK[1] <= 0 ? land : pier).push(q);
+  F = {all, land, pier}; BNDK.set(nm, F); return F; }
 // the share of the cells pts of picture nm that lie on the water, the picture standing at world (x, y) with its long side s world px (mir: mirrored);
 // past the share stop it returns 1 at once
 function bnWet(nm, pts, x, y, s, mir, stop = 1, wet = bnWater){ const M = BNMETA[nm] || {w:1, h:0.8, ax:0.5, ay:0.6}, Lm = Math.max(M.w, M.h), w = s*M.w/Lm, h = s*M.h/Lm, lim = stop*pts.length; let n = 0;
@@ -7848,7 +7858,7 @@ function bnwRow(T, r){ let c = T.rows.get(r); if (c) return c; const y = r*BNW_K
   c = Float64Array.from(o).sort(); if (T.rows.size > BNW_ROWS) T.rows.clear(); T.rows.set(r, c); return c; }
 const bnwIn = (T, x, y) => { const c = bnwRow(T, Math.round(y/BNW_K)); let lo = 0, hi = c.length; while (lo < hi){ const m = (lo + hi) >> 1; if (c[m] < x) lo = m + 1; else hi = m; } return (lo & 1) === 1; };
 function bnWater(x, y){ const R = bnwRings(); if (!R.length) return isWet(x, y);
-  if (!BNW || BNW.R !== R || BNW.n !== R.length){ BNW = Object.assign(bnwBands(R, false), {R, n:R.length}); BNL.clear(); BNSH.clear(); BNSC.clear(); }   // (a new ring set: the layouts are worked out again)
+  if (!BNW || BNW.R !== R || BNW.n !== R.length){ BNW = Object.assign(bnwBands(R, false), {R, n:R.length}); BNL.clear(); BNSH.clear(); BNSC.clear(); BNYF.clear(); }   // (a new ring set: the layouts are worked out again)
   if (!bnwIn(BNW, x, y)) return true;
   if (!BNWL || BNWL.g !== G){ lakePath(); BNWL = Object.assign(bnwBands(G.lakeRing || [], true), {g:G}); }
   return bnwIn(BNWL, x, y); }
@@ -7949,11 +7959,11 @@ function bnRivers(){ if (BNRIV && BNRIV.g === G) return BNRIV; const M = new Map
     for (const [x, y] of [pts[0], pts[pts.length - 1]]){ const a = M.get(Math.floor(x/C) + ':' + Math.floor(y/C)) || []; if (a.some(g => g[5] !== ri && sea[g[5]] && Math.min(Math.hypot(x - g[0], y - g[1]), Math.hypot(x - g[2], y - g[3])) < 1.2)){ sea[ri] = true; break; } } });
   return BNRIV; }
 // a river port's harbour basin: a dock basin cut into the bank under the yard's piers, square to the pictures' iso axes (the piers run down to the
-// right, the quays up to the right) round the middle 84% of the pier half's solid cells, in the river's water colour with its dark bank, drawn under
+// left, the quay down to the right: e2 and e1 below) round the middle 84% of its docks' solid cells (bnDock: the docks as drawn, NAVAL YARDS), in the river's water colour with its dark bank, drawn under
 // the yard (and its construction site); toned for the night like the pictures (T: bnTone)
 const BNBAS = new Map(), BNBG = new Map();
 // the basin's corners in the picture (px of its BNMETA size): {a0, a1, b0, b1 (along e1 and e2 from the anchor), pt(a, b), in(u, v) (fractions)}
-function bnBasinGeo(nm){ let o = BNBG.get(nm); if (o) return o; const F = bnFoot(nm), M = BNMETA[nm] || {w:256, h:180, ax:0.5, ay:0.6};
+function bnBasinGeo(nm){ let o = BNBG.get(nm); if (o) return o; const F = bnDock(nm), M = BNMETA[nm] || {w:256, h:180, ax:0.5, ay:0.6};
   const e1 = [0.866, 0.5], e2 = [0.866, -0.5], det = e1[0]*e2[1] - e1[1]*e2[0], A = [], B = [], ab = (u, v) => { const dx = (u - M.ax)*M.w, dy = (v - M.ay)*M.h; return [(dx*e2[1] - dy*e2[0])/det, (e1[0]*dy - e1[1]*dx)/det]; };   // (an offset from the anchor as a*e1 + b*e2)
   for (const [u, v] of F.pier){ const [a, b] = ab(u, v); A.push(a); B.push(b); }
   const q = (L, f) => { const r = L.slice().sort((x, y) => x - y); return r.length ? r[Math.min(r.length - 1, Math.floor(f*r.length))] : 0; }, m = M.w/16*0.5;
@@ -8236,6 +8246,46 @@ function* cityLotsGen(p, P){ const {r, E} = cityR(p), nd = bnNear(p), cw = nd*2.
 const bnNameBox = p => { const P = G.P[p]; if (!P.city && bnHqAt(p) < 0) return null; const k = HS0/BN_NAMEH, hw = ((P.cityName || P.name || '').length*6.2 + 6)/2*k; return [-hw, 21*k, hw, 37*k]; };
 const BN_NAMEH = 100, BN_DIRS = [180, 0, 150, 30, 120, 60, 90, 205, -25, 235, -55, -90].map(d => d*Math.PI/180);
 const bnGz = h => bnL(h)/(BN_K0*Math.min(h, BN_HMAX)), BN_GROW0 = bnGz(BN_IN0), BN_GROW1 = bnGz(BN_ALL0);   // (how much bigger than laid out a picture is drawn at hexPx h)
+// a Naval Yard's picture on its own waterfront lot, facing its water (owner 2026-11-29, NAVAL YARDS): the lot (cityLots, worked out from bnFoot's
+// halves) stays exactly where it is, and so does every other lot, the square round the point and the town's blocks; on it the picture is drawn
+// the way round (plain: its docks to the lower left, BN_YDOCK; mirrored: to the lower right) whose docks face the water nearest the lot's middle,
+// slid (half a picture at most) and sized (BN_YFS) so its land part (bnDock) stands dry, its docks reach out over the water, no cell of it over
+// another lot, the square or the town's name (av) nor on land over the HQ's ring (avL), and as little of it as can be on land off its own lot (the
+// town's blocks); its docks under BN_YFW over the water (a coast facing up the map, a shore too far from its lot): a dock basin painted under
+// them (bnBasinDraw), its anchor by the water. The pictures are not turned (an upright picture on its side or upside down reads wrong: its buildings, ships and shadows) nor
+// flipped top to bottom, so a coast facing up the map gets the nearer of the two ways round. b: {x, y, f (the lot's anchor and size), q (the lot;
+// null: none, a yard off the lots), riv (a river port: its river line is its water)}; s0 its full size (world px); null: no water near, or no
+// spot with its land part dry (the placement from the lot stays). Worked out once per town, picture and lot (BNYF)
+const BNYF = new Map(), BN_YFS = [1, 0.85, 0.72], BN_YFW = 0.3;   // (BN_YFW: under this share of its docks over the water, a dock basin under them)
+function bnYardFit(p, e, b, s0, av, avL, nb){ const key = p + '|' + e.nm + '|' + [b.x, b.y, b.f, s0].map(v => v.toFixed(3)).join(',') + (b.q ? '|q' : '') + (b.riv ? '|r' : ''); if (BNYF.has(key)) return BNYF.get(key);
+  const P = G.P[p], M = BNMETA[e.nm]; if (!M){ BNYF.set(key, null); return null; } const D = bnDock(e.nm), Lm = Math.max(M.w, M.h), riv = !!b.riv;
+  const wetD = (x, y) => bnSea(x, y) || (riv && bnRivDist(x, y, BN_RIVW) < BN_RIVW);
+  // (the water's direction from the lot's middle: each water point within 1.5 pictures, weighted 1/r^2)
+  const ox = b.q ? (b.q[0] + b.q[2])/2 : b.x, oy = b.q ? (b.q[1] + b.q[3])/2 : b.y, Rw = Math.max(6, 1.5*s0*b.f); let sx = 0, sy = 0;
+  for (let r = 1; r <= Rw; r += 1) for (let k = 0; k < 24; k++){ const a = k*Math.PI/12, c = Math.cos(a), si = Math.sin(a); if (wetD(P.x + ox + c*r, P.y + oy + si*r)){ sx += c/(r*r); sy += si/(r*r); } }
+  const wl = Math.hypot(sx, sy); if (!wl){ BNYF.set(key, null); return null; } const W = [sx/wl, sy/wl]; let B = null;
+  let nmOK = false; const test = (mir, k, x, y) => { const s = s0*k, w = s*M.w/Lm, h = s*M.h/Lm, fe = Math.acos(Math.max(-1, Math.min(1, (mir ? -BN_YDOCK[0] : BN_YDOCK[0])*W[0] + BN_YDOCK[1]*W[1])))*180/Math.PI;
+    if (bnWet(e.nm, D.land, P.x + x, P.y + y, s, mir, 0) || bnWet(e.nm, D.land, P.x + x, P.y + y, s*0.72, mir, 0)) return;   // (its land part dry, zoomed right in too)
+    let spill = 0, dw = 0, nn = 0;
+    for (const pts of [D.pier, D.land]) for (const [u, v] of pts){ const gx = x + (mir ? M.ax - u : u - M.ax)*w, gy = y + (v - M.ay)*h; for (const q of av) if (gx > q[0] && gx < q[2] && gy > q[1] && gy < q[3]) return;
+      if (nb && gx > nb[0] && gx < nb[2] && gy > nb[1] && gy < nb[3]){ if (!nmOK) return; nn++; }
+      if (pts === D.land || !wetD(P.x + gx, P.y + gy)){ for (const q of avL) if (gx > q[0] && gx < q[2] && gy > q[1] && gy < q[3]) return;   // (the land part stands dry: bnWet above)
+        if (b.q && !(gx > b.q[0] - 0.3 && gx < b.q[2] + 0.3 && gy > b.q[1] - 0.3 && gy < b.q[3] + 0.3)) spill++; }
+      else dw++; }
+    dw /= Math.max(1, D.pier.length); spill /= Math.max(1, D.all.length);
+    if (dw < BN_YFW){ let t = false; for (const r of [0, 1.5, 3, 4.5]) for (let j = 0; j < 16 && !t; j++) t = bnWater(P.x + x + Math.cos(j*Math.PI/8)*r, P.y + y + Math.sin(j*Math.PI/8)*r) || (riv && bnRivDist(P.x + x, P.y + y, 4.5) < 4.5); if (!t) return; }   // (a dock basin under its piers: its anchor by the water, so the basin reaches it)
+    const sc = fe/45 + 1.5*(1 - Math.min(dw, 0.6)/0.6) + (dw < BN_YFW ? 1.2 : 0) + (dw < 0.15 ? 1 : 0) + 3*spill + 12*Math.max(0, spill - 0.12) + 2.5*(1 - k) + 0.3*Math.hypot(x - b.x, y - b.y)/s0 + 3*nn/D.all.length;
+    if (!B || sc < B.sc) B = {x, y, k, mir, sc, fe:Math.round(fe), dw:+dw.toFixed(3), spill:+spill.toFixed(3)}; };
+  const R = 0.5*s0*b.f;
+  // (the spots in the order of the least they could score, its facing, size and distance: the rest once none of them can beat the best in hand)
+  const C = []; for (const mir of [false, true]){ const fe = Math.acos(Math.max(-1, Math.min(1, (mir ? -BN_YDOCK[0] : BN_YDOCK[0])*W[0] + BN_YDOCK[1]*W[1])))*180/Math.PI;
+    for (const k of BN_YFS) for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) C.push([fe/45 + 2.5*(1 - k*b.f) + 0.3*Math.hypot(i, j)*R/3/s0, mir, k*b.f, b.x + i*R/3, b.y + j*R/3]); }
+  C.sort((u, v) => u[0] - v[0]);
+  for (const pass of [0, 1]){ if (B) break; nmOK = !!pass;   // (over the town's name only where no spot off it is dry: as before, bnShore)
+    for (const c of C){ if (B && c[0] >= B.sc) break; test(c[1], c[2], c[3], c[4]); } }
+  for (const st of [R/6, R/12, R/24]){ if (!B) break; const B0 = B; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (i || j) test(B0.mir, B0.k, B0.x + i*st, B0.y + j*st); }   // (then closer round the best)
+  if (B) Object.assign(B, {W, bas:riv || B.dw < BN_YFW});
+  BNYF.set(key, B); if (BNYF.size > 4000) BNYF.clear(); return B; }
 function bnLayout(p, its, cheap){ if (BNL_G !== G) bnReset(); const sig = its.map(e => e.nm + (e.site ? 's' : '')).join(','); let L = BNL.get(p); if (L && L.sig === sig && !(L.prov && (!cheap || CLOTS.get(p) !== undefined))) return L;
   if (cheap && (BN_NEW-- <= 0 || performance.now() > BN_TL)) return null;
   const P = G.P[p], n = its.length, pos = [], mirs = its.map(() => false), shr = its.map(() => 1), grow = its.map(() => 1), placed = [], yi = its.findIndex(e => e.k === 'yard'); let sh = null;
@@ -8255,6 +8305,9 @@ function bnLayout(p, its, cheap){ if (BNL_G !== G) bnReset(); const sig = its.ma
   if (LT){ for (const l of LT.list) placed.push(l.q.slice()); placed.push(LT.fc.slice());
     for (let i = 0; i < n; i++){ const e = its[i], l = LT.k[e.k]; if (!l) continue; mirs[i] = l.m;
       if (e.k === 'yard'){ let k = 0, bw = Infinity; sh = l.sh || null;
+        { const nb = bnNameBox(p), av = LT.list.filter(o => o !== l).map(o => o.q).concat([LT.fc]), avL = LT.k.hq && LT.k.hq.rg ? [cityRingBox(LT.k.hq.rg)] : [];   // (facing its water on its own lot: bnYardFit)
+          const Y = bnYardFit(p, e, {x:l.x, y:l.y, f:l.f, q:l.q, riv:!!(sh && sh.riv)}, sz(e), av, avL, nb);
+          if (Y){ pos[i] = [Y.x, Y.y]; shr[i] = Y.k; mirs[i] = Y.mir; lot[i] = l; sh = Object.assign({}, sh || {}, {bas:Y.bas, sea:Y.W, fit:Y}); continue; } }
         for (const k1 of [l.f, 0.8, 0.65, 0.5].filter(v => v <= l.f + 1e-9)){ const w = Math.max(wet(e, l.x, l.y, l.m, sz(e)*k1, 1), wet(e, l.x, l.y, l.m, sz(e)*k1*0.72, 1)); if (w < bw - 0.01){ bw = w; k = k1; } if (w <= BN_WETTOL) break; }
         if (bw > BN_WETTOL){ mirs[i] = false; continue; }   // (its own picture's sheds not dry on the lot's spot: its own spot on the shore, as before the lots: below)
         pos[i] = [l.x, l.y]; shr[i] = k || 0.5; lot[i] = l; if (sh && !sh.bas && bnWet(e.nm, bnFoot(e.nm).pier, P.x + l.x, P.y + l.y, sz(e)*shr[i], l.m, 1, bnSea) < 0.15) sh = Object.assign({}, sh, {bas:true}); continue; }   // (a smaller yard on its lot, its piers all but off the water: a dock basin under them)
@@ -8268,7 +8321,9 @@ function bnLayout(p, its, cheap){ if (BNL_G !== G) bnReset(); const sig = its.ma
     for (const k of at0 ? [0.8, 0.5, 0.4, 0.3] : [0.4, 0.3]){ const at = find(e, o, mirs[i], sz(e)*k, at0, sz(e)*4); if (at) return [at, k]; }   // (a town on the water's edge of a small island: a little further out, on the nearest land with room, smaller)
     return [[o[0], o[1]], 0]; };   // (no dry room for it at all, a tiny island: not drawn (shr 0); a picture never stands on the water)
   if (yi >= 0 && !pos[yi]){ const e = its[yi]; sh = bnShore(p, e); mirs[yi] = !!sh.mir;
-    if (!sh.far){ let k = 1, bw = Infinity; for (const k1 of [1, 0.8, 0.65, 0.5].filter(v => v <= (sh.k || 1))){ const w = Math.max(wet(e, sh.dx, sh.dy, mirs[yi], sz(e)*k1, 1), wet(e, sh.dx, sh.dy, mirs[yi], sz(e)*k1*0.72, 1)); if (w < bw - 0.01){ bw = w; k = k1; } if (w <= BN_WETTOL) break; }   // (the yard stays on its shore: smaller where its land half would reach the water)
+    const Y = sh.far ? null : (nb => bnYardFit(p, e, {x:sh.dx, y:sh.dy, f:Math.min(1, sh.k || 1), q:null, riv:!!sh.riv}, sz(e), placed, [], nb))(bnNameBox(p));   // (off the lots: on its shore spot, facing its water too)
+    if (Y){ pos[yi] = [Y.x, Y.y]; shr[yi] = Y.k; mirs[yi] = Y.mir; sh = Object.assign({}, sh, {bas:Y.bas, sea:Y.W, fit:Y}); placed.push(bx(e, Y.x, Y.y, Y.mir, sz(e)*Y.k)); }
+    else if (!sh.far){ let k = 1, bw = Infinity; for (const k1 of [1, 0.8, 0.65, 0.5].filter(v => v <= (sh.k || 1))){ const w = Math.max(wet(e, sh.dx, sh.dy, mirs[yi], sz(e)*k1, 1), wet(e, sh.dx, sh.dy, mirs[yi], sz(e)*k1*0.72, 1)); if (w < bw - 0.01){ bw = w; k = k1; } if (w <= BN_WETTOL) break; }   // (the yard stays on its shore: smaller where its land half would reach the water)
       pos[yi] = [sh.dx, sh.dy]; shr[yi] = k; placed.push(bx(e, sh.dx, sh.dy, mirs[yi], sz(e)*k)); } }
   const cityish = P.city || its.some(e => e.k === 'hq'); let o0 = null;
   { const nb = bnNameBox(p); if (nb) placed.push(nb); }   // (the city's name below its point: no picture over it)
@@ -8276,7 +8331,7 @@ function bnLayout(p, its, cheap){ if (BNL_G !== G) bnReset(); const sig = its.ma
     if (!o0){ const o = [0, cityish ? 0 : -BN_WPX*0.5*tk]; r = put(i, o, true); o0 = r[0]; }   // (a province without a town: above its name, which stands on its point)
     else r = put(i, o0, false);
     pos[i] = r[0]; shr[i] = r[1]; if (r[1]) placed.push(bx(e, r[0][0], r[0][1], mirs[i], sz(e)*r[1])); }
-  for (let i = 0; i < n; i++){ if (shr[i] < 1) continue; const e = its[i];
+  for (let i = 0; i < n; i++){ if (shr[i] < 1 || (i === yi && sh && sh.fit)) continue; const e = its[i];   // (a yard facing its water stays as fitted: bnYardFit)
     for (let g = i ? BN_GROW1 : BN_GROW0; g > 1.001; g = Math.max(1, g/1.12)) if (dry(e, pos[i][0], pos[i][1], mirs[i], sz(e)*g)){ grow[i] = g; break; } }
   L = {sig, tk, pos, mir:mirs, shr, grow, shore:sh, ext:Math.max(0, ...pos.map(q => Math.hypot(q[0], q[1]))), lot, prov}; BNL.set(p, L); if (BNL.size > 3000) BNL.clear(); return L; }
 // a picture's drawn long side (css px) at the current zoom: bnL's size for it, no bigger than its layout lets it grow on land, nor than cap
@@ -8341,7 +8396,7 @@ function bnPuff(x, y, hw, f, a, seed){ const D = bnDustC(), k = 1 - f; ctx.save(
 // a new building's site: q the drawn item, e its building; returns {pf, b (its box), c (the picture), M} or null while the pictures load
 function bnSite(q, e, T, q0, now, ga){ const pf = bnProg(e), st = pf < 1/3 ? 0 : pf < 2/3 ? 1 : 2, still = saverOn(), r = bnStageAt(q.p + ':' + e.k, st, now), f = still ? 1 : Math.min(1, (now - r.t)/BN_XF);
   let x = q.x, y = q.y, L = q.L;
-  if (e.k === 'yard'){ const F = bnFoot(e.nm), Mn = BNMETA[e.nm], Lm = Math.max(Mn.w, Mn.h); let u = 0, v = 0; for (const c of F.land){ u += c[0]; v += c[1]; } const n = Math.max(1, F.land.length);   // (a Naval Yard's site on its land half)
+  if (e.k === 'yard'){ const F = bnDock(e.nm), Mn = BNMETA[e.nm], Lm = Math.max(Mn.w, Mn.h); let u = 0, v = 0; for (const c of F.land){ u += c[0]; v += c[1]; } const n = Math.max(1, F.land.length);   // (a Naval Yard's site on its land half)
     x += (q.mir ? Mn.ax - u/n : u/n - Mn.ax)*q.L*Mn.w/Lm; y += (v/n - Mn.ay)*q.L*Mn.h/Lm; L *= 0.62; }
   const one = (nm, al) => { const M = BNMETA[nm], c = M && bnPic(nm, L*dpr*q0, T); if (!c) return null; const Lm = Math.max(M.w, M.h), w = L*M.w/Lm, h = L*M.h/Lm, X = x - M.ax*w, Y = y - M.ay*h;
     if (al > 0.003){ ctx.globalAlpha = ga*q.a*al; ctx.drawImage(c, X, Y, w, h); } return {b:[X, Y + M.top*h, X + w, Y + h], c, M, w}; };
@@ -15370,7 +15425,7 @@ if (location.protocol === 'file:' && window.__im) Object.defineProperty(window._
 if (location.protocol === 'file:' && window.__im) window.__im.nightR = p => ({r:cityNightR(p), cap:CNR.d[p], glow:cityGlowR(p)});   // a town's reach at night (world units: its lights, their cap, its glow) (.test/night-lights.js)
 if (location.protocol === 'file:' && window.__im) window.__im.lightsOnly = () => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d', {willReadFrequently:true}); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
   const c0 = ctx; ctx = g; try { wrapEach(() => drawCityLights(view.s*HS0)); } finally { ctx = c0; } return {w:c.width, h:c.height, d:g.getImageData(0, 0, c.width, c.height).data}; };   // the city lights of the view as they are now, alone on black (the light they add, nothing drawn over it)
-if (location.protocol === 'file:' && window.__im) Object.assign(window.__im.bn, {front:() => ({n:BNFR.size, px:BNFR_PX, made:[...BNFR.entries()].filter(e => e[1]).map(e => e[0])}), wsize:(p, i, h) => { const its = bnItems(p), Lo = bnLayout(p, its), nd = bnNear(p), s = h/HS0, e = its[i]; return e ? Math.min(bnL(h)*bnF(e.k, e.lv)*Lo.shr[i]*Lo.tk, Lo.grow[i]*Lo.shr[i]*BN_WPX*bnF(e.k, e.lv)*Lo.tk*s, nd*2*s*1.1)/s : 0; }, foot:nm => bnFoot(nm), wet:(nm, pts, x, y, s, m, sea) => bnWet(nm, pts, x, y, s, m, 1, sea ? bnSea : bnWater), water:(x, y) => bnWater(x, y), isWet:(x, y) => isWet(x, y), box:(nm, mir) => bnBox(nm, mir), NAMEH:BN_NAMEH, lake:(x, y) => bnSmallLake(x, y), K0:BN_K0, WPX:BN_WPX, reset:() => bnReset(), riv:(p, e) => { const P = G.P[p], d = bnRivDist(P.x, P.y, 20), R = bnRivers(); return {d, rivers:R.sea.length, toSea:R.sea.filter(Boolean).length}; }, rivDist:(x, y, l) => bnRivDist(x, y, l), stages:BN_STG, pierWater:p => { const its = bnItems(p), i = its.findIndex(e => e.k === 'yard'); if (i < 0) return null; const e = its[i], Lo = bnLayout(p, its), P = G.P[p], M = BNMETA[e.nm], F = bnFoot(e.nm), s = window.__im.bn.wsize(p, i, 100), Lm = Math.max(M.w, M.h), w = s*M.w/Lm, h = s*M.h/Lm, mir = !!Lo.mir[i], x = P.x + Lo.pos[i][0], y = P.y + Lo.pos[i][1], riv = !!(Lo.shore && Lo.shore.riv), Q = Lo.shore && Lo.shore.bas ? bnBasinGeo(e.nm) : null;
+if (location.protocol === 'file:' && window.__im) Object.assign(window.__im.bn, {front:() => ({n:BNFR.size, px:BNFR_PX, made:[...BNFR.entries()].filter(e => e[1]).map(e => e[0])}), wsize:(p, i, h) => { const its = bnItems(p), Lo = bnLayout(p, its), nd = bnNear(p), s = h/HS0, e = its[i]; return e ? Math.min(bnL(h)*bnF(e.k, e.lv)*Lo.shr[i]*Lo.tk, Lo.grow[i]*Lo.shr[i]*BN_WPX*bnF(e.k, e.lv)*Lo.tk*s, nd*2*s*1.1)/s : 0; }, foot:nm => bnFoot(nm), dock:nm => bnDock(nm), wet:(nm, pts, x, y, s, m, sea) => bnWet(nm, pts, x, y, s, m, 1, sea ? bnSea : bnWater), water:(x, y) => bnWater(x, y), isWet:(x, y) => isWet(x, y), box:(nm, mir) => bnBox(nm, mir), NAMEH:BN_NAMEH, lake:(x, y) => bnSmallLake(x, y), K0:BN_K0, WPX:BN_WPX, reset:() => bnReset(), riv:(p, e) => { const P = G.P[p], d = bnRivDist(P.x, P.y, 20), R = bnRivers(); return {d, rivers:R.sea.length, toSea:R.sea.filter(Boolean).length}; }, rivDist:(x, y, l) => bnRivDist(x, y, l), stages:BN_STG, pierWater:p => { const its = bnItems(p), i = its.findIndex(e => e.k === 'yard'); if (i < 0) return null; const e = its[i], Lo = bnLayout(p, its), P = G.P[p], M = BNMETA[e.nm], F = bnDock(e.nm), s = window.__im.bn.wsize(p, i, 100), Lm = Math.max(M.w, M.h), w = s*M.w/Lm, h = s*M.h/Lm, mir = !!Lo.mir[i], x = P.x + Lo.pos[i][0], y = P.y + Lo.pos[i][1], riv = !!(Lo.shore && Lo.shore.riv), Q = Lo.shore && Lo.shore.bas ? bnBasinGeo(e.nm) : null;
     let sea = 0, rv = 0, bs = 0; for (const [u, v] of F.pier){ const X = x + (mir ? M.ax - u : u - M.ax)*w, Y = y + (v - M.ay)*h; if (bnSea(X, Y)) sea++; else if (riv && bnRivDist(X, Y, 0.4) < 0.4) rv++; else if (Q && Q.in(u, v)) bs++; } const n = Math.max(1, F.pier.length); return {sea:sea/n, river:rv/n, basin:bs/n, water:(sea + rv + bs)/n}; }});   // building layout checks (.test/bldangled.js): a picture's drawn long side in world px at hexPx h, the footprints
 if (location.protocol === 'file:' && window.__im) window.__im.cityDbg.lotCheck = p => { const I = cityInfo(p); if (!I) return null; const P = cityPlan(I); if (!P) return null; { const it = cityLotPrep(I, P); while (!it.next().done); } const om = cityLotMask(I), K = KM_W, o = {inLot:[], unreached:[], outside:[], open:P.LT.filter(l => l.bit & om && !(l.bit & BN_LOTNB)).map(l => l.k)};   // (the building lots in the plan, close in: what is drawn inside an open lot, and the lots no street comes within 1.2 km of; .test checks)
   const LA = P.LT.filter(l => l.bit & om).map(l => ({l, pg:cityLotPoly([l.q[0] + 0.3, l.q[1] + 0.3, l.q[2] - 0.3, l.q[3] - 0.3], Math.max(0, l.c - 0.3))}));
