@@ -14,6 +14,7 @@ Built as proposed (sections 1 to 3 below, with the defaults of section 4), with 
 - **While the view moves** (a pan, a zoom, a pinch, and 250 ms after), the trails and the pings' wide halos rest. The rings, the lines and the pings' thin rings stay. This keeps panning and zooming light (measured below).
 - **The trail sprite** is baked once per size (128 / 256 / 512 px; 256 at most on a phone) and colour, pixel by pixel. No conic gradient is needed.
 - **Settings:** "Scan animation" (On / Off) in Settings, Map. Off leaves the faint range rings. Effects Off and reduced motion do the same.
+- **Small rings (review round 1).** The 50 km rings of the Mobile SAM, fleets and the lone submarine are smaller than the counter's plate at phone play zoom (16 px at hexPx 34, against a cut-off of 18 px; on desktop at hexPx 44 they are 21 px and get the full look; the Recon Vehicle's 70-80 km ring is 23-26 px on the phone and gets the full look there too). The first build drew nothing under that cut-off, so on a phone at play zoom only the aircraft showed. Now they get a **compact look** instead of nothing, on the ring at the rules radius (never under 13 px, 15 on a phone): radar, a short bright tick across the ring turning round the force's dot with a 60-degree fading arc behind it; sonar, small rings spreading from the dot out to the ring. The faint range ring is drawn with it. The top of the ring is under the counter plate, the bottom shows. Selected is stronger, as for the full look. It counts towards the same caps (8 sweeps and 6 pings on a phone) and draws at most 4 short arcs and a line, or 2 rings. It shows only while the animation is on (Effects Off, reduced motion or Scan animation Off: nothing for these small rings, as before). From the zoom where the ring clears the counter (hexPx 38 and closer, so already at desktop play zoom 44, but not at phone play zoom 34) the full sweep and ping take over.
 
 The code is the SCAN LOOK block in index.html (SCAN, SCAN_T, scanList, drawScan). It runs once a frame in screen space, over the ground, the fog and the night, and under the paths, buildings, troop models, counters and names. A selected fleet's sonar sea zones are outlined in the world-space pass, next to the selection outline.
 
@@ -27,9 +28,9 @@ The code is the SCAN LOOK block in index.html (SCAN, SCAN_T, scanList, drawScan)
 | Air Superiority Fighter (asf) | radar sweep, 8 s | on patrol (phase patrol) | 200 (VIS_KM.patrol) |
 | Strike Fighter (jet) | radar sweep, 8 s | on its Patrol (phase patrol) | 200 |
 | Interceptor (int) | radar sweep, 8 s | on patrol | 200 |
-| Mobile SAM (sam) | radar sweep, 4 s | always, in any force that has one | the force's sight, armyVisKm: 50 |
-| Recon Vehicle (rcn, branch recon-vehicle) | radar sweep, 4 s | always, in any force that has one | armyVisKm: 70, 80 with Mast-Mounted Sensors |
-| Frigate, Cruiser, Aircraft Carrier, Attack Submarine (frig, crui, carr, sub) | sonar ping, every 4 s | a force with warships standing or sailing in a sea zone (the rules' sonar test); none in port | armyVisKm: 50 |
+| Mobile SAM (sam) | radar sweep, 4 s (compact look while its ring is smaller than the counter, e.g. phone play zoom) | always, in any force that has one | the force's sight, armyVisKm: 50 |
+| Recon Vehicle (rcn, branch recon-vehicle) | radar sweep, 4 s (compact only when zoomed out past phone play zoom) | always, in any force that has one | armyVisKm: 70, 80 with Mast-Mounted Sensors |
+| Frigate, Cruiser, Aircraft Carrier, Attack Submarine (frig, crui, carr, sub) | sonar ping, every 4 s (compact while the ring is smaller than the counter, e.g. phone play zoom) | a force with warships standing or sailing in a sea zone (the rules' sonar test); none in port | armyVisKm: 50 |
 | A force of submarines only | fainter, slower ping (one ring, every 6 s) | at sea | 50 |
 
 Not drawn: enemy scanners, the UAV on its way out or back, Strike and Swarm Drones, Special Forces, the Mobile Jammer, satellites, any other aircraft in flight, other forces, cities and airbases. Corvette, Destroyer and Ballistic Missile Submarine do not exist yet; they will ping once they do, through the same sonar test.
@@ -38,8 +39,8 @@ Not drawn: enemy scanners, the UAV on its way out or back, Strike and Swarm Dron
 
 The scene (.test/scan-scene.js): France at war with Germany. Every scanner above is on its mission over or near France: an AWACS orbit, a Recon UAV, an MPA hunt, ASF / Strike Fighter / Interceptor patrols, a SAM, a fleet with a submarine, and a lone submarine. Also a plain force, a frigate in port, German forces inside the ranges, a German SAM and a German AWACS. Checks, all passing:
 
-1. **Who is drawn.** Exactly those scanners, each with its look, its rules range and its radius at this zoom (within 0.2 px), on its centre. Nothing is drawn for the plain force, the fleet in port, the enemy forces or the enemy AWACS.
-2. **No blips.** With the look off and on, at 20 sweep angles / ping phases, these are identical:
+1. **Who is drawn.** Exactly those scanners, each with its look, its rules range and its radius at this zoom (within 0.2 px), on its centre. Nothing is drawn for the plain force, the fleet in port, the enemy forces or the enemy AWACS. At hexPx 34 (phone play zoom) the SAM, the fleet and the lone submarine get the compact look, animated, at their rules radius.
+2. **No blips.** With the look off and on, at 20 sweep angles / ping phases (and 8 more at hexPx 34 with the compact look), these are identical:
    - visibleSet (in sight, UAV, located, sonar, whole, recon reveals)
    - armyShown, armyKnown and armyLocated of every force
    - every drawn counter, wing and '?' plate (ids and boxes)
@@ -191,8 +192,7 @@ The colours stay the same by day and by night.
 **Zoom**
 
 - **Play zoom:** every scanner listed above shows where its ring is big enough (rules below). At desktop play zoom (hexPx 44) that means AWACS, UAV, MPA and fighter patrols. The 50-70 km rings of SAMs, ships and the Recon Vehicle are 21-34 px across the counter, so they show only from a little closer, unless selected (Q7).
-- **Too small:** nothing is drawn while the ring's radius is under the counter's half-width plus 6 px (about 22 px on desktop, 24 on a phone). Below that the ring would sit under the counter plate.
-  - Exception: a selected unit still shows its ring and a short sweep once the radius is 12 px or more.
+- **Too small:** while the ring's radius is under the counter's half-width plus 6 px (18 px on desktop), the full look would sit under the counter plate. *Proposal:* nothing drawn, except a selected unit from 12 px. *As built after review round 1:* the compact look (see the test build section) for every such scanner, selected or not, at hexPx 20 and closer.
   - Out at the world view, everything is off.
 - **Closest zoom:** AWACS, UAV and MPA rings are bigger than the screen (924-1501 px).
   - The trail fades as the ring grows past the screen's diagonal: its alpha is multiplied by diagonal / radius, never below 0.4. A big wedge passing over the whole screen stays a soft shade, not a flash.
@@ -264,7 +264,7 @@ Screenshots and a short clip (5-8 s, at most 1600 px wide) at play zoom and clos
 4. **Q4. SAM radar radius:** draw the SAM's 50 km sight, the circle the fog clears? Or, instead, an approximate circle for its radar's real reach (its own province and the provinces next to it, about 200-300 km)? The second is not exact, because the rule counts provinces, not km. [50 km sight.]
 5. **Q5. Ships' sonar:** ping to the fleet's 50 km sight? Or also, while the fleet is selected, faintly outline the sea zones its sonar actually covers (its zone and the next ones, two zones out with Towed Sonar)? [50 km ping. The sea-zone outline only when selected.]
 6. **Q6. Phased-Array AWACS:** show the inner "identifies" ring at half range always, or only when selected? [Only when selected.]
-7. **Q7. Small rings at play zoom:** SAMs, ships and the Recon Vehicle (21-34 px at desktop play zoom) show only once the ring clears the counter, unless selected. OK? [Yes.]
+7. **Q7. Small rings at play zoom:** SAMs and ships (16 px at phone play zoom) are smaller than the counter. *Changed after review:* they now get a compact sweep or ping on their small ring instead of nothing, so ships and SAMs show on a phone at play zoom too. OK, or drop it and show them only when zoomed in? [Compact look.]
 8. **Q8. Submarines:** a fainter, slower ping (every 6 s, one ring), as a submarine mostly listens? [Yes.]
 9. **Q9. Paused game:** the sweep and the pings stand still while paused, as the patrolling aircraft do? [Yes.]
 10. **Q10. A setting:** a "Scan animation" switch in Settings (on by default; off leaves only the faint range rings)? [Yes.]

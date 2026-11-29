@@ -10305,7 +10305,8 @@ try { document.fonts.addEventListener('loadingdone', () => MTW.clear()); } catch
    Who: your own scanners, and your allies' in a softer tint (their sensors feed your view); an ally's is drawn only when the map drew that
    force (its counter this frame, its wing last frame). Enemy scanners get none.
    Budget: the trail is a sprite baked once per size and colour (no per-frame gradients, no shadows or filters); per sweep a frame: one
-   drawImage, one arc, one line; per ping at most four arcs and the ring. At most 16 sweeps and 12 pings animate on screen (8 and 6 on a phone),
+   drawImage, one arc, one line; per ping at most four arcs and the ring. A ring smaller than the counter's plate (the 50 km SAM and fleets at
+   play zoom, on a phone above all) gets a compact look on it instead (a tick turning round it with a short fading arc, or small rings out to it). At most 16 sweeps and 12 pings animate on screen (8 and 6 on a phone),
    the selected first, then your own, then the nearest the middle; past that, the faint ring only. With more than 4 animated, the trails and
    pings are fainter (x sqrt(4/n)) and the lines a little (x (4/n)^0.25); a trail is fainter the bigger its ring (x sqrt(120 px / radius), at
    least x0.35), so a wedge passing over the whole view at close zoom stays a soft shade. It asks for at most 30 fps on its own (20 on a phone, 10 with the Battery saver), stands still while the game is paused (the
@@ -10354,10 +10355,10 @@ function scanSonarZones(a){ const z = new Set([a.at]), far = a.u.frig && has(a.o
 function drawScan(now, clusters, hexPx){ SCAN.drawn = []; if (SCAN.off || !S || !G || hexPx < 8) return;
   const L = scanList(clusters); if (!L.length) return;
   const pk = KM_W*view.s, minR = plateDims(2, 1, false, false).w/2 + 6, anim = scanAnimOn(), lite = SCAN.lite || performance.now() - RD.mv < 250, t = SCAN.tq ?? FXQ.gt, WP = WRAP_W*view.s, cand = [];
-  for (const s of L){ const r = s.km*pk; if (r < (s.sel ? 12 : minR)) continue;   // (too small: it would sit under the counter; a selected one shows from 12 px)
-    const sx0 = s.x*view.s + view.x, sy = s.y*view.s + view.y;
-    for (const k of wrapKs(s.km*KM_W + 4)){ const sx = sx0 + k*WP; if (sx + r < 0 || sx - r > cw || sy + r < 0 || sy - r > ch) continue;   // (each copy across the seam; off screen: skipped)
-      cand.push({...s, sx, sy, r, d:Math.hypot(sx - cw/2, sy - ch/2), L:SCAN_T[s.t]}); } }
+  for (const s of L){ const r = s.km*pk, cm = r < minR; if (cm && (!anim || hexPx < 20)) continue;   // (smaller than the counter: the compact look below, animated only; none out at the world view)
+    const sx0 = s.x*view.s + view.x, sy = s.y*view.s + view.y, mr = cm ? Math.max(r, 16) + 8 : r;
+    for (const k of wrapKs(Math.max(s.km*KM_W, mr/view.s) + 4)){ const sx = sx0 + k*WP; if (sx + mr < 0 || sx - mr > cw || sy + mr < 0 || sy - mr > ch) continue;   // (each copy across the seam; off screen: skipped)
+      cand.push({...s, sx, sy, r, cm, d:Math.hypot(sx - cw/2, sy - ch/2), L:SCAN_T[s.t]}); } }
   if (!cand.length) return;
   cand.sort((a, b) => (b.sel - a.sel) || (b.own - a.own) || a.d - b.d);
   const capR = SCAN_PH ? 8 : 16, capS = SCAN_PH ? 6 : 12; let nR = 0, nS = 0;
@@ -10365,7 +10366,27 @@ function drawScan(now, clusters, hexPx){ SCAN.drawn = []; if (SCAN.off || !S || 
   const nA = cand.reduce((n, c) => n + (c.anim ? 1 : 0), 0), fo = nA > 4 ? Math.sqrt(4/nA) : 1, TAU = Math.PI*2;
   ctx.save(); ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'source-over';
   for (let i = cand.length - 1; i >= 0; i--){ const c = cand[i], j = c.sel ? 1 : 0, ow = c.own ? 1 : 0.7, f = ow, fm = ow*fo, fl = ow*Math.sqrt(fo), col = SCAN_COL[c.L.k + (c.own ? '' : 'a')], lc = SCAN_COL[c.own ? 'l' : 'la'], seed = (c.id*0.6180339) % 1;
+    if (c.cm && !c.anim) continue;   // (a compact marker past the caps: nothing)
     const dr = {id:c.id, t:c.t, look:c.L.k, x:Math.round(c.sx*10)/10, y:Math.round(c.sy*10)/10, r:Math.round(c.r*10)/10, km:c.km, sel:!!c.sel, own:!!c.own, anim:!!c.anim}; SCAN.drawn.push(dr);
+    // COMPACT: a ring smaller than the counter's plate (the 50 km SAM, fleet and submarine at a phone's play zoom, or further out;
+    // the ring goes round the force's position dot under the plate, so its top half is hidden): a small, bolder look on the ring itself instead
+    // of the full one (its wedge and line would vanish under the plate), at the rules radius (never under 13 px, 15 on a phone; the faint ring
+    // only where that is the true radius): radar, a short tick across the ring turning round the dot with a 60-degree fading arc behind it;
+    // sonar, small rings spreading from the dot out to the ring
+    if (c.cm){ const sc = SCAN_PH ? 1.15 : 1, R0 = Math.max(c.r, 13*sc); dr.cm = 1; dr.mr = Math.round(R0*10)/10;
+      if (R0 === c.r){ ctx.globalAlpha = 1; ctx.lineWidth = 1.1; ctx.strokeStyle = `rgba(${col},${(SCAN_A.ring[j]*0.8*f).toFixed(3)})`; ctx.beginPath(); ctx.arc(c.sx, c.sy, R0, 0, TAU); ctx.stroke(); }
+      if (c.L.k === 'r'){ const ang = ((t/c.L.per + seed) % 1)*TAU, W = Math.PI/3, A = SCAN_A.line[j]*fl; dr.ang = +ang.toFixed(3);
+        ctx.globalAlpha = 1; ctx.lineWidth = 2.6*sc;
+        for (let q = 0; q < (lite ? 1 : 4); q++){ ctx.strokeStyle = `rgba(${col},${(A*0.7*(1 - q/4)*(1 - q/4)).toFixed(3)})`; ctx.beginPath(); ctx.arc(c.sx, c.sy, R0, ang - (q + 1)*W/4, ang - q*W/4); ctx.stroke(); }   // the trail arc (behind the tick)
+        const ca = Math.cos(ang), sa = Math.sin(ang), a0 = R0 - 6*sc, a1 = R0 + 5*sc; ctx.beginPath(); ctx.moveTo(c.sx + ca*a0, c.sy + sa*a0); ctx.lineTo(c.sx + ca*a1, c.sy + sa*a1);
+        if (!lite){ ctx.lineWidth = 4*sc; ctx.strokeStyle = `rgba(4,14,18,${(A*0.45).toFixed(3)})`; ctx.stroke(); }
+        ctx.lineWidth = 1.9*sc; ctx.strokeStyle = `rgba(${lc},${A.toFixed(3)})`; ctx.stroke(); }   // the tick (on a dark edge)
+      else { const per = c.L.per, ph = ((t + seed*per) % per + per) % per, A0 = Math.min(1, SCAN_A.ping[j]*fm*c.L.a*1.2), D = 1800, r0 = R0*0.35; dr.ph = Math.round(ph);
+        for (let q = 0; q < c.L.n; q++){ const tt = ph - q*380; if (tt < 0 || tt > D) continue; const p = tt/D, e = 1 - Math.pow(1 - p, 2.5), rr = r0 + (R0 + 1 - r0)*e, al = A0*Math.pow(1 - p, 1.1)*(q ? 0.7 : 1);
+          if (al < 0.004) continue; ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(c.sx, c.sy, rr, 0, TAU);
+          if (!lite){ ctx.lineWidth = 4.2*sc; ctx.strokeStyle = `rgba(${col},${(al*0.32).toFixed(3)})`; ctx.stroke(); }
+          ctx.lineWidth = 1.5*sc; ctx.strokeStyle = `rgba(${col},${al.toFixed(3)})`; ctx.stroke(); } }
+      continue; }
     // the range ring (always there while it shows)
     ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(c.sx, c.sy, c.r, 0, TAU); if (!lite){ ctx.lineWidth = 3; ctx.strokeStyle = `rgba(4,14,18,${(SCAN_A.ring[j]*0.35*f).toFixed(3)})`; ctx.stroke(); }   // (a dark edge under it: it reads on pale ground too)
     ctx.lineWidth = 1.2; ctx.strokeStyle = `rgba(${col},${(SCAN_A.ring[j]*f).toFixed(3)})`; ctx.stroke();

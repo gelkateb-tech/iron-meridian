@@ -16,6 +16,8 @@
 //  3. selected: stronger (sel), the selected fleet's sonar sea zones are its zone and the next ones; the Phased-Array AWACS's inner ring only
 //     when selected; ?scan=0 draws nothing; the Settings switch (Scan animation Off) and Effects Off leave the rings only (no animation)
 //  4. the clock: the sweep turns while the game runs and stands still while paused
+//  1c/2c. compact: at hexPx 34 (phone play zoom) the 50 km SAM / fleet / submarine rings are smaller than the counter: they get the compact
+//     look (animated, at the rules radius, at least 13 px), and the map shows the same with it on and off
 //  5. the budget: with 20 more fighter patrols in view at most 16 sweeps animate (the selected one among them), the rest keep the ring only
 const { chromium } = require('playwright'); const path = require('path');
 const scene = require('./scan-scene.js');
@@ -62,6 +64,16 @@ async function checksRun(){
     if (!same(base, s) && !bad) bad = { tq, ...diff(base, s) }; }
   ck(`2 NO BLIPS: fog sets, every force's status and the drawn counters are identical with the look off and on (${n} sweep angles / ping phases)`, !bad, bad);
   ck('2 (the sweeps did turn between those frames)', angs.size >= 12*7, angs.size);
+  // 1c / 2c. compact: at hexPx 34 (a phone's play zoom) the 50 km rings of the SAM, the fleet and the lone submarine are smaller than the
+  // counter's plate; each still gets its look, compact, at its rules radius (never under 13 px), animated; and no blips there either
+  await scene.cam(p, sc.centre[0], sc.centre[1], 34); await p.evaluate(() => { window.__im.scan.tq = 1200; }); await frame(p);
+  const cmp = await p.evaluate(ids => { const d = window.__im.scan.drawn, vs = window.__im.hexPx()/12, by = id => window.__im.S.armies.find(a => a.id === id);
+    return ['sam', 'fleet', 'sub'].map(k => ({ k, q: d.find(x => x.id === ids[k]), r: armyVisKm(by(ids[k]))*KM_W*vs })); }, sc.ids);
+  ck('1 compact at hexPx 34 (phone play zoom): the SAM (radar), the fleet and the lone submarine (sonar) still get their look, compact, animated, at the rules radius', cmp.every(c => c.q && c.q.cm && c.q.anim && c.q.own && Math.abs(c.q.r - c.r) < 0.2 && Math.abs(c.q.mr - Math.max(c.r, 13)) < 0.2 && c.q.look === (c.k === 'sam' ? 'r' : 's')), cmp);
+  await p.evaluate(() => { window.__im.scan.off = true; }); await frame(p); await frame(p); const baseC = await shown(p); await p.evaluate(() => { window.__im.scan.off = false; });
+  let badC = null; for (const tq of [0, 700, 1400, 2100, 2800, 3500, 4200, 5600]){ await p.evaluate(tq => { window.__im.scan.tq = tq; }, tq); await frame(p); const s = await shown(p); if (!same(baseC, s) && !badC) badC = { tq, ...diff(baseC, s) }; }
+  ck('2 NO BLIPS with the compact look (hexPx 34, 8 phases): fog sets, force statuses and drawn counters identical with the look off and on', !badC, badC);
+  await scene.cam(p, sc.centre[0], sc.centre[1], 44); await p.evaluate(() => { window.__im.scan.tq = 1200; }); await frame(p);
   // 3. selected
   await p.evaluate(id => window.__im.selectArmy(id), sc.ids.awacs); await p.evaluate(() => { window.__im.scan.tq = 1200; }); await frame(p);
   let d3 = await p.evaluate(id => window.__im.scan.drawn.find(q => q.id === id), sc.ids.awacs);
