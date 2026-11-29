@@ -2966,6 +2966,13 @@ body.devpick #map, body.devpick canvas{cursor:crosshair!important}
 .mk-body.v-book > .mk-empty{padding-left:0}
 .mk-my{display:grid; grid-template-columns:28px minmax(0, 1fr) auto; align-items:center; gap:8px; min-height:52px; padding:4px 14px; border-bottom:1px solid rgba(0,0,0,.35); background:rgba(98,179,74,.07)}
 .mk-myt{display:flex; flex-direction:column; gap:2px; min-width:0} .mk-myt b{font-size:13.5px} .mk-myt b.sell{color:#f0c94a} .mk-myt b.buy{color:#7ee06a} .mk-myt small{font-size:11.5px; color:#9fb1b7} .mk-myt small b{font-size:11.5px; color:#fff}
+/* ---- FEEL, round 2: work started while the Build or Mobilize panel covers the map: one thin amber line of light runs once along the panel's top
+   edge (the class fp-line on #modal, placed from the panel's box; nothing in the panel moves or changes size) ---- */
+#modal.fp-line::after{content:""; position:fixed; left:var(--fpl-x, 0); top:var(--fpl-y, 0); width:var(--fpl-w, 0); height:3px; z-index:6; pointer-events:none; border-radius:2px;
+  background:linear-gradient(90deg, rgba(246,190,96,0), rgba(246,190,96,.92) 34%, #fff3d6 50%, rgba(246,190,96,.92) 66%, rgba(246,190,96,0)) no-repeat; background-size:55% 100%;
+  filter:drop-shadow(0 0 8px rgba(246,190,96,.95)); animation:fp-line 1.1s cubic-bezier(.35,.1,.3,1) both}
+@keyframes fp-line{0%{background-position:-65% 0; opacity:0} 12%{opacity:1} 82%{opacity:1} 100%{background-position:165% 0; opacity:0}}
+@media (prefers-reduced-motion: reduce){ #modal.fp-line::after{display:none} }
 /* ===================== ONE SKIN (final polish, round 1) =====================
    Every screen wears the in-game dark teal slate: one panel material (fine grain, a crisp light top edge, a soft inner shadow, a deep drop shadow),
    one dark header with a thin cyan line and the same red close box, buttons in four roles (primary green, secondary slate, accent teal, danger red;
@@ -5436,9 +5443,14 @@ const SFX = {
   launch: () => { sn(1.4, {g:0.6, f:260, fTo:820, lo:true, a:0.05}); sv(62, 1.25, {g:0.12, to:118, a:0.06}); sv(60, 1.2, {type:'sawtooth', g:0.07, to:96, lp:260, a:0.05}); sn(1.0, {g:0.08, f:1300, q:0.6, at:0.2, a:0.25}); },
   boom: () => { sn(1.7, {g:2.2, f:150, lo:true}); sv(47, 1.5, {g:0.55, to:24}); sn(0.5, {g:0.8, f:460, lo:true, at:0.04}); sn(0.45, {g:0.4, f:1000, lo:true, at:0.01}); },
   win: () => { sv(98, 0.4, {g:0.18, to:50}); sn(0.14, {g:0.3, f:320, lo:true}); [196, 261.6, 329.6, 392].forEach((f, i) => sbrass(f, i === 3 ? 1.3 : 0.5, 0.065, 0.05 + i*0.14, 0.05)); },
+  // battles (round 2): first contact, a dry crack and a low thud; a battle won, two short rising brass notes; a force lost, one low falling note; war declared, two drum hits
+  contact: () => { sn(0.045, {g:1.2, f:2400, q:0.7}); sn(0.1, {g:0.34, f:1100, q:0.8, at:0.006}); sv(84, 0.24, {g:0.2, to:40}); sn(0.2, {g:0.45, f:230, lo:true, at:0.012}); },
+  won: () => { sn(0.012, {g:0.3, f:2200, q:1.2}); sbrass(220, 0.2, 0.06, 0, 0.025); sbrass(293.7, 0.36, 0.065, 0.14, 0.03); },
+  fallen: () => { sv(146.8, 0.75, {type:'sawtooth', g:0.05, to:90, lp:800, lpTo:280, a:0.03}); sv(73.4, 0.8, {g:0.07, to:45, a:0.03}); sn(0.3, {g:0.1, f:260, lo:true, a:0.02}); },
+  wardrum: () => { for (const at of [0, 0.46]){ sv(72, 0.5, {g:at ? 0.15 : 0.19, to:36, at}); sn(0.24, {g:at ? 0.26 : 0.32, f:210, lo:true, at}); sn(0.018, {g:0.3, f:900, q:1, at}); } },
 };
 // the least time between two plays of one sound (ms): 400 unless listed here (the interface ticks follow the finger)
-const SFX_GAP = {click:40, tap:40, tab:40, confirm:60, deny:140, build:120, train:120}, SFX_UI = {click:1, tap:1, tab:1, confirm:1, deny:1};
+const SFX_GAP = {click:40, tap:40, tab:40, confirm:60, deny:140, build:120, train:120, won:500, fallen:500, wardrum:1500}, SFX_UI = {click:1, tap:1, tab:1, confirm:1, deny:1};
 let lastSfx = {};
 /* ---- soundscape: positional battle audio, ambience beds, generative score ---- */
 let NBUF = null;
@@ -5506,15 +5518,15 @@ window.addEventListener('click', () => { FPF.inClick = true; FPF.held = false; t
 window.addEventListener('click', () => { if (!FPF.inClick) return; FPF.inClick = false; FPF.tick = false; const w0 = FPF.w0, held = FPF.held; FPF.w0 = null; FPF.held = false; let n = 0, w1 = null; try { w1 = w0 && fpWorkSig(); } catch (e) {}
   if (w1) for (const [p, [c, q]] of w1){ const o = w0.get(p) || ['', 0]; if (c && c !== o[0]) fpWork(p, 'build', c.split(':')[0], n++); else if (q > o[1]) fpWork(p, 'train', '', n++); }
   if (!n && held) sfxPlay('build'); });   // (a road or a railway begun: no city's list changed)
-function fpWork(p, kind, k, i){ sfxPlay(kind); fpAdd({k:'work', p, dur:760}); if (kind === 'build') fpSnap(); if (i || afxReduced()) return;
+function fpWork(p, kind, k, i){ sfxPlay(kind); fpAdd({k:'work', p, dur:1600}); if (kind === 'build') fpSnap(); if (i || afxReduced()) return; fpPanelLine();
   // in the panel: the picture of what was just started glows once (the page's own brief glow, cs-flash)
   const els = document.querySelectorAll(kind === 'build' ? `#csheet .cs-bpic, #sheet .bld[data-bk="${k}"]` : '#csheet .cs-mi:not(.cs-bpic)');
   for (const el of els){ el.classList.remove('cs-flash'); void el.offsetWidth; el.classList.add('cs-flash'); } }
 // a building finished (the rules tell it in words only; a finished unit sends its own effect): the same ring and sound. Read once an hour
 function fpSnap(){ const cur = new Map(); if (S && S.cons && S.owner) for (let p = 0; p < S.owner.length; p++) if (S.owner[p] === PLAYER && S.cons[p] && S.cons[p].k !== 'annex') cur.set(p, S.cons[p].k + ':' + S.cons[p].lvl); FPF.cons = cur; return cur; }
-function fpHour(){ try { fpHour0(); } catch (e) { FPF.cons = null; } }   // (never in the way of the game's hour)
+function fpHour(){ try { fpHour0(); } catch (e) { FPF.cons = null; } try { fpEnded(performance.now()); } catch (e) {} }   // (never in the way of the game's hour)
 function fpHour0(){ if (!booted || !S || !S.cons) return; const prev = FPF.cons, cur = fpSnap();
-  if (prev) for (const [p, key] of prev) if (!cur.has(p) && S.owner[p] === PLAYER){ const [k, lv] = key.split(':'); if (S.bld[p] && S.bld[p][k] === +lv){ fxAdd('ready', p, {}); sfxPlay('ready'); } }
+  if (prev) for (const [p, key] of prev) if (!cur.has(p) && S.owner[p] === PLAYER){ const [k, lv] = key.split(':'); if (S.bld[p] && S.bld[p][k] === +lv){ fxAdd('ready', p, {}); fpAdd({k:'done', p, dur:1500}); sfxPlay('ready'); } }
 }
 // --- the map: a tap's ring, an order's ping
 function fpTap(x, y, long){ if (long) return; try { FPF.tapT = performance.now(); FPF.tapW = screenToWorld(x, y); FPF.tapMode = cmdMode; fpAdd({k:'tap', wx:FPF.tapW[0], wy:FPF.tapW[1], dur:320}); sfxPlay('tap'); } catch (e) {} }   // (whatever happens here, the tap itself goes on)
@@ -5534,8 +5546,8 @@ const fpKz = () => Math.max(1, Math.min(1.5, view.s*HS0/26));   // (the marks gr
 const fpOut = (k, n = 3) => 1 - Math.pow(1 - Math.max(0, Math.min(1, k)), n);
 function fpDraw(now){ if (!FPM.length) return; const g = ctx;
   for (let i = FPM.length - 1; i >= 0; i--){ const m = FPM[i], age = Math.max(0, now - m.t0); if (age > m.dur){ FPM.splice(i, 1); continue; }
-    let x, y; if (m.k === 'work'){ const P = G.P[m.p]; if (!P){ FPM.splice(i, 1); continue; } [x, y] = toScreen(P.x, P.y); } else [x, y] = toScreen(m.wx, m.wy);
-    if (x < -60 || y < -60 || x > cw + 60 || y > ch + 60) continue;
+    let x, y; if (m.k === 'work' || m.k === 'done'){ const P = G.P[m.p]; if (!P){ FPM.splice(i, 1); continue; } [x, y] = toScreen(P.x, P.y); } else if (m.k === 'con' && m.e && !m.e.out) [x, y] = fpEmberAt(m.e); else [x, y] = toScreen(m.wx, m.wy);
+    if (m.k !== 'con' && m.k !== 'war' && (x < -60 || y < -60 || x > cw + 60 || y > ch + 60)) continue;
     const k = Math.max(0, age/m.dur); g.save(); try { g.lineCap = 'round'; g.lineJoin = 'round';
     if (m.k === 'tap'){ const r = 4 + 15*fpOut(k), a = Math.pow(1 - k, 1.4);
       fpLine(g, () => g.arc(x, y, r, 0, Math.PI*2), '#dff7ff', 1.5, a*0.95);
@@ -5547,11 +5559,14 @@ function fpDraw(now){ if (!FPM.length) return; const g = ctx;
       if (!m.bare && age > 240){ const kd = fpOut((age - 240)/220, 2), dy = 7*(1 - kd);
         fpLine(g, () => { for (const oy of [15, 21.5]){ g.moveTo(x - 6.5, y + oy + 5.5 + dy); g.lineTo(x, y + oy + dy); g.lineTo(x + 6.5, y + oy + 5.5 + dy); } }, col, 2.1, a*kd); } }
     else if (m.k === 'work'){ const z = fpKz(), a = Math.min(1, age/60)*Math.pow(1 - k, 1.1), kt = fpOut((age - 90)/230, 2), ty = y + 17*z, u = 1.15*z;
-      // work started: two thin rings from the city's point, and a tick that draws itself under it
-      fpLine(g, () => g.arc(x, y, (9 + 19*fpOut(k))*z, 0, Math.PI*2), '#f6d391', 2 - 0.8*k, a);
-      if (age > 110){ const k2 = (age - 110)/(m.dur - 110); fpLine(g, () => g.arc(x, y, (7 + 12*fpOut(k2))*z, 0, Math.PI*2), '#e2a23d', 1.3, 0.75*Math.pow(1 - k2, 1.2)); }
+      // work started: two amber rings from the city's point that stand for a moment, a few sparks, and a tick that draws itself under it
+      if (age < 900){ const rg = 36*z; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.85*Math.min(1, age/70)*(1 - age/900); g.drawImage(fpSpr().am, x - rg, y - rg, rg*2, rg*2); g.globalCompositeOperation = 'source-over'; }
+      fpLine(g, () => g.arc(x, y, (10 + 34*fpOut(k, 4))*z, 0, Math.PI*2), '#f6d391', 3.8 - 1.4*k, a);
+      if (age > 110){ const k2 = (age - 110)/(m.dur - 110); fpLine(g, () => g.arc(x, y, (8 + 22*fpOut(k2, 4))*z, 0, Math.PI*2), '#e2a23d', 2.6, 0.85*Math.pow(1 - k2, 1.2)); }
+      if (age < 800){ const ks = age/800, d0 = (10 + 42*fpOut(ks, 2))*z, a1 = Math.pow(1 - ks, 1.3); fpLine(g, () => { for (let q = 0; q < 6; q++){ const an = q*1.047 + (m.p % 7)*0.3 + 0.4*Math.sin(q*2.3), c = Math.cos(an), s0 = Math.sin(an), d1 = d0*(0.8 + 0.2*((q*5) % 3)); g.moveTo(x + c*d1, y + s0*d1 - 3*z*ks); g.lineTo(x + c*(d1 + 8*z), y + s0*(d1 + 8*z) - 3*z*ks); } }, '#ffe9b8', 2.4, a1); }
       if (kt > 0){ const at = Math.min(1, (m.dur - age)/200), k1 = Math.min(1, kt*2.5), k2 = Math.max(0, (kt - 0.4)/0.6);
         fpLine(g, () => { g.moveTo(x - 6*u, ty); g.lineTo(x - 6*u + 4*u*k1, ty + 4*u*k1); if (k2 > 0) g.lineTo(x - 2*u + 9*u*k2, ty + 4*u - 9*u*k2); }, '#ffe9b8', 2.3, at); } }
+    else fpBattleMark(g, m, age, k, x, y);   // (first contact, a battle won or lost, war declared, a building finished: round 2)
     } catch (e) { m.dur = 0; } finally { g.restore(); } }
   if (FPM.length) animFast(); }
 // a unit, a missile, a road or a building is ready (drawFX): a bright ring from the city, a second one behind it, a brief glint on the spot
@@ -5579,7 +5594,119 @@ function fpCapDraw(f, age, x, y, P){ const g = ctx, dur = fpCapDur(f), k = age/d
   g.save(); try { const sz = Math.round((own ? (big ? 17 : 15) : 13)*(own ? Math.min(1.3, fpKz()) : 1)), rise = fpOut(age/260), a = calm ? 1 - k : Math.min(1, age/90, (dur - age)/340), ty = y - 30 - (own ? 16 : 12)*rise - (calm ? k*14 : 0);
   g.globalAlpha = Math.max(0, a); g.font = `${own ? 800 : 700} ${sz}px ${BODY}`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = own ? 4 : 3; g.strokeStyle = 'rgba(3,6,8,.88)';
   g.strokeText(f.text, x, ty); g.fillStyle = own ? '#bdebb4' : lost ? '#f2a29c' : '#e4e1d6'; g.fillText(f.text, x, ty); } catch (e) {} finally { g.restore(); } }
-/*@TEST*/if (location.protocol === 'file:') window.__fp = {FP:FPF, FPM, SFX, tone, noise, play:n => sfxPlay(n), heard:[],   // (tests: the marks alive, and a sound rendered to numbers without a loudspeaker)
+/* ---------------- Battles you can see and feel (the polish job, round 2) ----------------
+   From far out to play zoom every battle the player fights or sees has an ember where it is fought: a red-orange glow on the ground, small
+   flashes that pop at irregular moments like distant gunfire, a thin smoke wisp (fpEmbers, drawn under the counters and the fight labels;
+   from 70 px a hex it fades out and by 100 px the close-up weapon effects have the stage alone). A battle of the player's that begins flares
+   once with a crack (off the screen: a red chevron at the edge of the map points at it); won or lost, a ring closes on the spot with two brass
+   notes or one falling note; a declaration of war on the player pulses the edges of the map red with two drum hits.
+   Drawing and sound only: it reads the rules' state (S.battles, the forces) and never changes it, never rolls the dice. The ember is ambient
+   motion (animAmb, the storms' rate: 10 frames a second with the Battery saver) on the ambient clock FXQ.gt, which stands still while the game
+   is paused: a paused map draws a still glow and asks for no frame. Effects Off: nothing; Low: two flashes and no smoke; Reduced motion: a
+   still glow, no flares, no pulses (the sounds stay). The one-shot marks are FPM's (fpAdd): they end by themselves. */
+const FPB = new Map(), FPBL = [], FPW = {S:null, h0:0, spr:null};
+// another game, or a save loaded: nothing kept, and the battles already running in it do not flare as new (they are met again in its first step)
+function fpGame(){ if (FPW.S === S) return; FPW.S = S; FPB.clear(); FPW.h0 = S && (S.hour || S.q) ? S.hour*4 + (S.q || 0) : -9; }   // (a new game has none)
+function fpSpr(){ if (FPW.spr) return FPW.spr;   // the glows, baked once: 64 px discs (a list of stops from the middle out) and the two edge fades of the war pulse
+  const disc = st => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); for (let i = 0; i < st.length; i += 2) gr.addColorStop(st[i], st[i + 1]); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c; };
+  const lin = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, w > 1 ? w : 0, w > 1 ? 0 : h);
+    gr.addColorStop(0, 'rgba(240,50,34,.9)'); gr.addColorStop(0.35, 'rgba(220,44,32,.38)'); gr.addColorStop(1, 'rgba(200,36,28,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); return c; };
+  return (FPW.spr = {em:disc([0, 'rgba(255,150,64,1)', 0.38, 'rgba(252,98,34,.72)', 0.7, 'rgba(232,54,18,.26)', 1, 'rgba(214,40,14,0)']), fl:disc([0, 'rgba(255,254,244,1)', 0.24, 'rgba(255,244,206,1)', 0.52, 'rgba(255,186,84,.55)', 1, 'rgba(255,120,30,0)']),
+    sm:disc([0, 'rgba(26,23,21,.9)', 0.42, 'rgba(34,30,28,.62)', 0.75, 'rgba(46,42,39,.22)', 1, 'rgba(52,48,45,0)']), dk:disc([0, 'rgba(22,8,5,.72)', 0.62, 'rgba(22,8,5,.42)', 1, 'rgba(22,8,5,0)']),
+    gn:disc([0, 'rgba(226,255,214,.9)', 0.45, 'rgba(150,232,128,.3)', 1, 'rgba(120,220,100,0)']), am:disc([0, 'rgba(255,236,190,.95)', 0.45, 'rgba(246,190,96,.38)', 1, 'rgba(226,162,61,0)']), ev:lin(1, 64), eh:lin(64, 1)}); }
+// a number in 0..1 from two whole numbers (the flicker's dice: its own, never the rules')
+function fpHash(a, b){ let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x7f4a7c15, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; return (h >>> 0)/4294967296; }
+// each battle step (the fxBattle handler; show: the player fights here or sees the place): the ember is lit, kept, kicked or put out
+function fpBattle(p, owners, sides, show){ try { if (!booted || !S) return; fpGame();
+  let e = FPB.get(p); if (!show){ if (e && !e.out) e.out = performance.now(); return; }
+  const mine = owners.includes(PLAYER), now = performance.now(); let ax = 0, ay = 0, n = 0;
+  for (const o of owners) for (const a of sides.get(o)){ if (!count(a)) continue; const q = armyPos(a); ax += q[0]; ay += q[1]; n++; }
+  if (!n){ ax = G.P[p].x; ay = G.P[p].y; n = 1; }
+  if (!e || e.out){ e = {p, seed:(p*7919 + 131) | 0, mine, ax:ax/n, ay:ay/n, keys:[], my:[], out:0, kick:-1e9, born:now, down:false, d2:0, x:0, y:0}; FPB.set(p, e);
+    if (mine && S.hour*4 + (S.q || 0) - FPW.h0 > 1) fpContact(e); }
+  e.ax = ax/n; e.ay = ay/n; e.mine = e.mine || mine; e.keys.length = 0; for (const o of owners) e.keys.push(p + ':' + o);
+  if (mine){ let lost = 0; e.my.length = 0; for (const a of sides.get(PLAYER)){ lost += Math.max(0, (a._h || 0) - effHP(a)); e.my.push(a.id); } if (lost > 0.05) e.kick = now; }
+  } catch (err) {} }
+// a force was destroyed in a battle (the fxWreck handler): remembered until the battle ends
+function fpWreck(p, owners, a){ try { const e = FPB.get(p); if (e && a && a.owner === PLAYER) e.down = true; } catch (err) {} }
+// where the ember stands: between the counters of the sides as they were last drawn (CLPOS), else where the forces stand
+function fpEmberAt(e){ let x = 0, y = 0, n = 0; for (const k of e.keys){ const c = CLPOS.get(k); if (c){ x += c[0]; y += c[1]; n++; } }
+  const s = toScreen(e.ax, e.ay); if (n){ const q = toScreen(x/n, y/n); if (Math.abs(q[0] - s[0]) < 70 && Math.abs(q[1] - s[1]) < 70) return q; } return s; }
+// first contact: a white-hot flash and a red ring that snaps outward, a crack and a thud; off the screen, a chevron at the map's edge
+function fpContact(e){ sfxPlay('contact'); let n = 0; for (const m of FPM) if (m.k === 'con') n++; if (n >= 3) return; let ir = 40; try { const r = $('rail'), c = $('map'); if (r && c){ const a = r.getBoundingClientRect(), b = c.getBoundingClientRect(); if (a.width > 0 && a.left > b.left + b.width/2) ir = Math.max(34, b.right - a.left + 22); } } catch (err) {}
+  fpAdd({k:'con', wx:e.ax, wy:e.ay, e, ir, dur:1500}); }   // (ir: the chevron keeps clear of the map's buttons on the right)
+// the battle is over (it left the rules' list): won, lost, or the ember simply goes out. Seen at the next frame and at the hour
+function fpEnded(now){ fpGame(); if (!FPB.size) return;
+  for (const e of FPB.values()){ if (e.out){ if (now - e.out > 700) FPB.delete(e.p); continue; } if (S.battles.includes(e.p)) continue; e.out = now; if (!e.mine) continue;
+    let own = false, foe = false, left = false; for (const a of S.armies){ if (count(a) && e.my.includes(a.id)) left = true; if (a.at !== e.p || a.to !== null || a.air || a.fly || !count(a)) continue; if (a.owner === PLAYER) own = true; else if (atWar(PLAYER, a.owner)) foe = true; }
+    const res = own && !foe ? 'won' : !own && (e.down || (e.my.length && !left)) ? 'fallen' : '';   // (fallen: every force of the player's that fought here is gone; a force that fell back is neither)
+    if (!res) continue; const c = CLPOS.get(e.p + ':' + PLAYER), s0 = toScreen(e.ax, e.ay), s1 = c && toScreen(c[0], c[1]), w = s1 && Math.abs(s1[0] - s0[0]) < 70 && Math.abs(s1[1] - s0[1]) < 70 ? c : [e.ax, e.ay];
+    setTimeout(fpResult, res === 'won' ? 450 : 300, res, w[0], w[1], e.p, now); } }
+// (a moment later: a capture or a loss of the province that comes with it has the stage, its own flourish and fanfare; then this one stays away)
+function fpResult(res, wx, wy, p, t0){ try { const cap = FX.some(f => f.type === 'cap' && (res === 'won' ? f.good : f.lost) && f.t0 > t0 - 600); if (cap) return; sfxPlay(res); fpAdd({k:res, wx, wy, dur:res === 'won' ? 1700 : 1800}); } catch (err) {} }
+// war is declared on the player (the war handler): the map's edges pulse red twice, two drum hits. Never in the popup's way
+function fpWar(me){ try { if (me !== PLAYER || !booted || !S || S.over) return; sfxPlay('wardrum'); fpAdd({k:'war', wx:0, wy:0, dur:1400}); } catch (err) {} }
+// the embers, under the counters. hp: px a hex
+function fpEmbers(now){ try { if (!booted || !S) return; fpEnded(now); if (FPB.size && SET.fx !== 'off' && booted) fpEmbers0(now); } catch (err) {} }
+function fpEmbers0(now){ const hp = view.s*HS0, aZ = 1 - smooth01((hp - 70)/30); if (aZ <= 0.01) return;
+  const L = FPBL; L.length = 0; for (const e of FPB.values()){ const q = fpEmberAt(e); e.x = q[0]; e.y = q[1]; if (e.x < -70 || e.y < -80 || e.x > cw + 70 || e.y > ch + 70) continue; e.d2 = (e.x - cw/2)*(e.x - cw/2) + (e.y - ch/2)*(e.y - ch/2); L.push(e); }
+  if (!L.length) return; if (L.length > 24){ L.sort(fpByD2); L.length = 24; }
+  const Sp = fpSpr(), g = ctx, calm = afxReduced(), run = S.speed > 0 && !S.over, low = SET.fx === 'low', gt = FXQ.gt, kd = smooth01((hp - 9)/9), z = 0.72 + 0.28*Math.min(1, Math.max(0, (hp - 14)/30)), nF = low ? 2 : 4;
+  let live = run; g.save(); for (const e of L){ if (e.out || now - e.born < 250 || now - e.kick < 420) live = true; const x = e.x, y = e.y, sd = e.seed, fo = e.out ? Math.max(0, 1 - (now - e.out)/600) : Math.min(1, (now - e.born)/250), A = aZ*fo; if (A <= 0.01) continue;
+    const nf = Math.max(0, Math.min(1, (-sunSinEl(e.p) + 0.01)/0.13)), kk = calm ? 0 : Math.max(0, 1 - (now - e.kick)/420), pul = calm || !run ? 0.5 : 0.5 + 0.5*Math.sin(gt/760 + sd), R = (14 + 34*kd)*z*(1 + 0.18*kk);
+    // the ground: a dark scorch under a red-orange glow that breathes (it reads on snow by day and on the dark side alike)
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = A*(0.62 - 0.3*nf)*kd; g.drawImage(Sp.dk, x - R*1.06, y - R*0.84, R*2.12, R*1.68);
+    g.globalAlpha = A*kd*(0.4 + 0.16*pul + 0.3*kk); g.drawImage(Sp.em, x - R, y - R*0.78, R*2, R*1.56);
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = A*Math.min(1, 0.5 + 0.3*pul + 0.4*kk + 0.12*nf); g.drawImage(Sp.em, x - R, y - R*0.78, R*2, R*1.56);
+    if (kd < 0.98){ const r0 = 5.6 + 1.6*pul; g.globalAlpha = A*(1 - kd)*0.95; g.drawImage(Sp.fl, x - r0, y - r0, r0*2, r0*2); }   // (far out: an ember dot)
+    if (calm) continue;
+    if (run && kd > 0.3){ let u = gt/2300 + (sd & 31)/32; u -= Math.floor(u); const rr = R*(0.55 + 0.95*u); g.globalCompositeOperation = 'source-over'; g.globalAlpha = A*kd*0.85*Math.min(1, u*6)*Math.pow(1 - u, 1.4); g.strokeStyle = '#ff9a86'; g.lineWidth = 2.6 - 1.4*u; g.beginPath(); g.ellipse(x, y, rr, rr*0.78, 0, 0, 6.2832); g.stroke(); }   // (a slow ring spreads from the fight: a front reads as a line of them)
+    // the smoke: a thin wisp that rises and leans with the wind
+    if (!low && kd > 0.5){ const bx = x + ((sd & 1) ? 1 : -1)*(25 + (sd >> 3 & 3)*2)*z, H = 42*z + 8; g.globalCompositeOperation = 'source-over';
+      for (let j = 0; j < 5; j++){ let u = gt/6000 + j/5 + (sd & 63)/64; u -= Math.floor(u); const r = (4 + 9*u)*z, sx = bx + (5 + 16*u)*u*z + Math.sin(u*5 + j + sd)*1.6, sy = y + 4*z - H*u;
+        g.globalAlpha = A*kd*Math.min(1, u*6)*Math.pow(1 - u, 0.8)*(0.95 - 0.3*nf); g.drawImage(Sp.sm, sx - r, sy - r, r*2, r*2); } }
+    // the gunfire: each spot pops in its own irregular time slots; by night it lights the ground round it
+    if (run || kk > 0){ g.globalCompositeOperation = 'lighter';
+      if (run) for (let i = 0; i < nF; i++){ const T = 430 + 140*i + (sd >> (i + 2) & 7)*22, tt = gt + i*977 + (sd & 1023), n = Math.floor(tt/T), h = fpHash(sd + i*31, n); if (h > 0.72) continue;
+        const a0 = tt - n*T - h*T*0.9, env = a0 < 0 ? 0 : a0 < 34 ? a0/34 : Math.max(0, 1 - (a0 - 34)/170); if (env <= 0.02) continue;
+        const ang = (i + 0.5)*1.571 + (sd % 157)/100 + (h - 0.3)*0.9, rad = (0.6 + 0.34*fpHash(sd + i, n + 7))*R*(0.6 + 0.4*kd), fx0 = x + Math.cos(ang)*rad, fy0 = y + Math.sin(ang)*rad*0.74, r = (4 + 7.5*kd + 4.5*h)*z*(0.55 + 0.45*env);
+        if (nf > 0.05){ g.globalAlpha = A*env*0.4*nf; g.drawImage(Sp.em, fx0 - r*3.6, fy0 - r*2.9, r*7.2, r*5.8); }
+        g.globalAlpha = A*env; g.drawImage(Sp.fl, fx0 - r, fy0 - r, r*2, r*2); g.drawImage(Sp.fl, fx0 - r*0.5, fy0 - r*0.5, r, r); }
+      if (kk > 0){ const r = (8 + 16*kd)*z*(0.5 + 0.5*kk); g.globalAlpha = A*kk*(0.4 + 0.3*nf); g.drawImage(Sp.em, x - r*2.6, y - r*2, r*5.2, r*4); g.globalAlpha = A*kk; g.drawImage(Sp.fl, x - r, y - r*0.85, r*2, r*1.7); } } }   // (the step's kick: the player's side lost strength)
+  g.restore(); if (live && !calm) animAmb(); }   // (paused: a still glow that asks for no frame)
+function fpByD2(a, b){ return a.d2 - b.d2; }
+// the one-shot marks of a battle and of a war (fpDraw). x, y: the mark's place on the screen
+function fpBattleMark(g, m, age, k, x, y){ const Sp = fpSpr(), z = fpKz();
+  if (m.k === 'war'){ const u = age < 620 ? age/620 : (age - 620)/780, a = Math.pow(Math.sin(Math.PI*Math.min(1, u)), 1.4)*(age < 620 ? 1 : 0.72), d = Math.max(64, Math.min(cw, ch)*0.24);
+    g.globalAlpha = a; g.drawImage(Sp.ev, 0, 0, cw, d); g.drawImage(Sp.eh, 0, 0, d, ch);
+    g.save(); g.translate(cw, ch); g.rotate(Math.PI); g.drawImage(Sp.ev, 0, 0, cw, d); g.drawImage(Sp.eh, 0, 0, d, ch); g.restore(); return; }
+  const col = tones().war, on = x > 14 && y > 14 && x < cw - 14 && y < ch - 14;
+  if (m.k === 'con'){
+    if (on){ if (age > 1000) return; const kf = age/320, kr = fpOut(age/520), r = (10 + 50*kr)*z, a = Math.min(1, age/50)*Math.min(1, (1000 - age)/450), lc = SET.cb ? '#ffe2bd' : '#ffd0c6';
+      if (kf < 1){ const rf = (16 + 38*fpOut(kf, 2))*z; g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.pow(1 - kf, 1.2); g.drawImage(Sp.fl, x - rf, y - rf, rf*2, rf*2); g.globalAlpha = 0.7*(1 - kf); g.drawImage(Sp.em, x - rf*1.9, y - rf*1.9, rf*3.8, rf*3.8); g.globalCompositeOperation = 'source-over'; }
+      fpLine(g, () => { g.arc(x, y, r, 0, Math.PI*2); for (let q = 0; q < 4; q++){ const c = Math.cos(q*Math.PI/2 + Math.PI/4), s0 = Math.sin(q*Math.PI/2 + Math.PI/4); g.moveTo(x + c*(r + 4), y + s0*(r + 4)); g.lineTo(x + c*(r + 13), y + s0*(r + 13)); } }, lc, 4 - 1.5*kr, a);
+      if (age > 130){ const k2 = fpOut((age - 130)/520), r2 = (8 + 34*k2)*z; fpLine(g, () => g.arc(x, y, r2, 0, Math.PI*2), col, 2.4, a*0.9); } }
+    else {   // off the screen: a chevron at the edge of the map, pointing at it, pulsing twice
+      const cx = cw/2, cy = ch/2, dx = x - cx, dy = y - cy, mx = cw/2 - (dx > 0 ? m.ir || 40 : 40), my = ch/2 - 40, f = Math.min(mx/Math.max(1, Math.abs(dx)), my/Math.max(1, Math.abs(dy))), ex = cx + dx*f, ey = cy + dy*f, ang = Math.atan2(dy, dx);
+      const u = (age % 750)/750, a = Math.pow(Math.sin(Math.PI*u), 0.8), push = 5*fpOut(u, 2); g.translate(ex, ey); g.rotate(ang); g.translate(push, 0);
+      g.globalAlpha = 0.6*a; g.drawImage(Sp.dk, -62, -50, 100, 100); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.85*a; g.drawImage(Sp.em, -62, -50, 100, 100); g.globalCompositeOperation = 'source-over';
+      fpLine(g, () => { for (const o of [-18, 0]){ g.moveTo(o - 12, -19); g.lineTo(o + 7, 0); g.lineTo(o - 12, 19); } }, SET.cb ? '#ffc98f' : '#ff8f80', 5.5, a); } }
+  else if (m.k === 'won' || m.k === 'fallen'){ if (!on) return; const w = m.k === 'won', T = tones(), a = Math.min(1, age/60)*Math.min(1, (m.dur - age)/500), kc = fpOut(age/(w ? 480 : 800), w ? 3 : 2), r = (w ? 66 - 44*kc : 56 - 46*kc)*z;
+    // won: two green-white rings close on the spot and a glow stands; lost: a red ring collapses. A word over it, as the capture's name
+    { const rg = (w ? 40 : 34)*z, ag = Math.min(1, age/200)*Math.min(1, (m.dur - age)/700); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (w ? 0.8 : 0.6)*ag; g.drawImage(w ? Sp.gn : Sp.em, x - rg, y - rg, rg*2, rg*2); g.globalCompositeOperation = 'source-over'; }
+    fpLine(g, () => g.arc(x, y, r, 0, Math.PI*2), w ? '#eaffdf' : '#ffc9c2', w ? 3.6 : 3.8 - 2*kc, a);
+    if (age > 140){ const k2 = fpOut((age - 140)/(w ? 480 : 800), w ? 3 : 2); fpLine(g, () => g.arc(x, y, (w ? 84 - 54*k2 : 70 - 54*k2)*z, 0, Math.PI*2), w ? T.ownHi : col, 2.2, 0.8*a); }
+    const rise = fpOut(age/260), ty = y - 34*z - 12*rise, txt = w ? 'BATTLE WON' : 'FORCE LOST'; g.globalAlpha = Math.max(0, Math.min(1, age/90, (m.dur - age)/340)); g.font = `800 ${Math.round(13*Math.min(1.25, z))}px ${BODY}`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(3,6,8,.9)';
+    g.strokeText(txt, x, ty); g.fillStyle = w ? '#c9f5bf' : '#ffaaa2'; g.fillText(txt, x, ty); }
+  else if (m.k === 'done'){ const P = G.P[m.p], a = Math.min(1, age/90)*(age < 450 ? 1 : Math.pow(1 - (age - 450)/(m.dur - 450), 1.4)), rg = 46*z, k1 = Math.min(1, age/1000);
+    // a building is finished: the glow holds over the city, a wider ring goes out beyond the finished-work ring
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9*a; g.drawImage(Sp.am, x - rg, y - rg, rg*2, rg*2); g.globalCompositeOperation = 'source-over';
+    fpLine(g, () => g.arc(x, y, (14 + 52*fpOut(k1))*z, 0, Math.PI*2), '#fff0cc', 3.6 - 1.8*k1, Math.pow(1 - k1, 1.3)*0.95); } }
+// work started while the Build or Mobilize panel covers the map: one thin amber line of light runs along the panel's top edge
+function fpPanelLine(){ try { const M = $('modal'), sh = $('sheet'); if (!M || M.hidden || !sh || afxReduced() || SET.fx === 'off') return; const r = sh.getBoundingClientRect(); if (r.width < 40) return;
+  M.style.setProperty('--fpl-x', r.left + 'px'); M.style.setProperty('--fpl-y', r.top + 'px'); M.style.setProperty('--fpl-w', r.width + 'px'); M.classList.remove('fp-line'); void M.offsetWidth; M.classList.add('fp-line');
+  clearTimeout(fpPanelLine.t); fpPanelLine.t = setTimeout(() => M.classList.remove('fp-line'), 1100); } catch (err) {} }
+/*@TEST*/if (location.protocol === 'file:') window.__fp = {FP:FPF, FPM, FPB, FPW, SFX, tone, noise, play:n => sfxPlay(n), heard:[],   // (tests: the marks alive, and a sound rendered to numbers without a loudspeaker)
   render: async (name, fn) => { const sr = 44100, oc = new OfflineAudioContext(1, sr*3, sr), A0 = AC, m0 = master, mu = muted; AC = oc; master = oc.createGain(); master.connect(oc.destination); muted = false; SBUS = null;
     try { (fn || SFX[name])(); } finally { AC = A0; master = m0; muted = mu; SBUS = null; } const b = await oc.startRendering(); return Array.from(b.getChannelData(0), v => Math.round(v*1e4)/1e4); }};/*@ENDTEST*/
 const FX = [];
@@ -12244,6 +12371,7 @@ function draw(now){ draw.now = now;
   const VOLT = {para:'inf', spec:'inf', mar:'inf', jam:'inf', mlrs:'art'}, volType = c => {   // each volley one of the stack's ground or naval types, weighted by count times hp (display only)
     let tot = 0; const w = []; for (const a of c.list) for (const t in a.u){ const n = a.u[t], U = UNITS[t]; if (!n || !U || U.cls === 'air') continue; const v = n*U.hp; w.push([VOLT[t] || t, v]); tot += v; }
     let r0 = Math.random()*tot; for (const [t, v] of w) if ((r0 -= v) <= 0) return t; return c.mt; };
+  fpEmbers(now);   // (the battles' embers, under the dots, the counters and the fight labels: Battles you can see and feel)
   { const nb = [...LPL.values(), ...pnB]; nb.lab = LPL; heartMarks(clusters, unkA, hexPx, vis, nb); }   // units in cities: each city's centre point, ringed in the colours of the sides standing on it (under the dots)
   posDots(clusters);   // every force's position dot, under the counters (over the pictures and the routes)
   /*@TEST*/PGHOST.length = 0;/*@ENDTEST*/
@@ -15900,7 +16028,7 @@ IM.on('ordered', a => { fpOrdered(a); try { if (GO.S !== S){ GO.clear(); GO.S = 
   if (booted && a.owner === PLAYER && !a.air && a.path.length){ const d = a.path[a.path.length - 1], vis = visibleSet(PLAYER), foe = S.armies.find(b => b.at === d && count(b) && !b.air && atWar(PLAYER, b.owner) && armyVisible(b, vis));
     if (foe) orderMark({aid:a.id, bid:foe.id}); } });
 // a nation attacked or declared war on the player (rules/diplomacy.js surpriseWar, declareWar): the war warning popup
-IM.on('war', (me, a) => { if (me === PLAYER && booted && !S.over) setTimeout(() => warWarning(a), 0); });
+IM.on('war', (me, a) => { fpWar(me); if (me === PLAYER && booted && !S.over) setTimeout(() => warWarning(a), 0); });
 // a nation wrote to the player (rules/diplomacy.js say): a toast unless its window is open
 IM.on('chat', (me, n, from, text) => { if (me === PLAYER && booted && DV.hush !== n && !(modalKind === 'diplo' && DV.view === 'chat' && DV.n === n)) toast(`${S.nations[from].name}: “${text}”`, 'info', null); });
 // a convoy was sunk (rules/trade.js tradeDay): blast and smoke at the raid zone if the player can see it
@@ -15966,13 +16094,13 @@ function battleBlasts(p, owners, sides, lostBy){ const B = S.bt && S.bt[p], P = 
     sz.forEach(z => jobs.push([z, at])); });
   for (let i = jobs.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i + 1)); [jobs[i], jobs[j]] = [jobs[j], jobs[i]]; }   // (both sides' blasts mixed through the hour)
   jobs.slice(0, cap).forEach(([z, at], i, J) => fxLater(i*span/J.length + Math.random()*span*0.25/J.length, () => FXW.blast(z, ...fxOff(at[0] + (Math.random() - 0.5)*5, at[1] + (Math.random() - 0.5)*3, 2), {sea:P.sea}))); }
-IM.on('fxBattle', (p, owners, sides, list) => { const showFx = owners.includes(PLAYER) || visibleSet(PLAYER).has(p), lostBy = [];
+IM.on('fxBattle', (p, owners, sides, list) => { const showFx = owners.includes(PLAYER) || visibleSet(PLAYER).has(p), lostBy = []; fpBattle(p, owners, sides, showFx);
   if (showFx) owners.forEach((o, i) => { lostBy[i] = sides.get(o).reduce((s0, a) => s0 + Math.max(0, (a._h || 0) - effHP(a)), 0); });   // (the round's losses: each side's own fight label shows them, fightPills; the floating "−N" by the counters is gone)
   if (showFx && booted){ battleBlasts(p, owners, sides, lostBy); for (const a of list) if ((a._h || 0) - effHP(a) > 0.2) unitHit(a.id, blastSize(mainT(a))); }   // (fx.js: a hit force flashes red and shakes)   // the hour's hits: a blast for each kind of unit lost, sized by its class (the only blasts of the hour: no drawn discs or sprite pops beside them)
   if (showFx && booted){ const P = G.P[p], nB = list.reduce((s0, a) => s0 + (a._n0 ?? count(a)), 0);   // visual only (Math.random, never rng)
     if (!P.sea && nB >= 6 && Math.random() < Math.min(0.7, nB/30)) afxCrater(P.x + (Math.random() - 0.5)*14, P.y + (Math.random() - 0.5)*8, 2 + Math.min(2.5, nB/12), {a:0.7, life:60});
     /* (warships' fire at the coast is drawn by fxRanged, from where they stand) */ } });
-IM.on('fxWreck', (p, owners, a) => { if (!(owners.includes(PLAYER) || visibleSet(PLAYER).has(p)) || !booted) return; const P = G.P[p], c = a && CLPOS.get(p + ':' + a.owner);   // the wreck burns on where the force stood; its bigger blast (fx.js destroyed)
+IM.on('fxWreck', (p, owners, a) => { fpWreck(p, owners, a); if (!(owners.includes(PLAYER) || visibleSet(PLAYER).has(p)) || !booted) return; const P = G.P[p], c = a && CLPOS.get(p + ':' + a.owner);   // the wreck burns on where the force stood; its bigger blast (fx.js destroyed)
   destroyed(...fxOff(c ? c[0] : P.x + (Math.random() - 0.5)*10, c ? c[1] : P.y + (Math.random() - 0.5)*6, 6), P.sea); });
 // the hour is over: mark the forces that set off next hour, so their counters keep rolling
 IM.on('hour', goScan);
