@@ -5265,7 +5265,7 @@ function musicTick(now){ if (SET.music === false || !AC) return; if (!MUS){ MUS 
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.012, t0 + 2.5); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(f); f.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.1); }
   if (war) for (let i = 0; i < 8; i++){ const o = AC.createOscillator(), g = AC.createGain(), tt = t0 + i*0.9; o.type = 'sine'; o.frequency.value = r/2; g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.05, tt + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.5); o.connect(g); g.connect(master); o.start(tt); o.stop(tt + 0.6); }
   MUS.step++; MUS.next = t0 + dur - 1.5; }
-function sfxPlay(name){ if (name === 'order') fpOrderHeard(); const now = performance.now();
+function sfxPlay(name){ if (name === 'order') try { fpOrderHeard(); } catch (e) {} const now = performance.now();
   if (name === 'click' && !FP.own && FP.inClick && FP.tick && now - FP.pressT < 6000) return;   // (the press already ticked as the finger went down: the page's own click is left for the keyboard)
   if (name === 'ready' && FP.inClick){ FP.held = true; return; }   // (work the player has just started gets its own sound: fpClickEnd)
   if (muted || (!booted && !SFX_UI[name])) return; if (lastSfx[name] && now - lastSfx[name] < (SFX_GAP[name] || 400)) return; lastSfx[name] = now; /*@TEST*/if (window.__fp) window.__fp.heard.push(name);/*@ENDTEST*/ try { SFX[name] && SFX[name](); } catch (e) {} }
@@ -5292,8 +5292,8 @@ document.addEventListener('touchstart', () => {}, {passive:true});   // (a phone
 // --- work started: what the player's cities are building and training is read before and after every click; what is new was started by that click
 function fpWorkSig(){ const m = new Map(); if (!booted || !S || !S.owner || !S.cons || !S.queue) return null;
   for (let p = 0; p < S.owner.length; p++) if (S.owner[p] === PLAYER){ const c = S.cons[p], q = S.queue[p]; if (c || (q && q.length)) m.set(p, [c ? c.k + ':' + c.lvl : '', q ? q.length : 0]); } return m; }
-window.addEventListener('click', () => { FP.inClick = true; FP.held = false; FP.w0 = fpWorkSig(); clearTimeout(FP.ct); FP.ct = setTimeout(() => { FP.inClick = false; FP.tick = false; FP.w0 = null; }, 0); }, {capture:true});
-window.addEventListener('click', () => { if (!FP.inClick) return; FP.inClick = false; FP.tick = false; const w0 = FP.w0, held = FP.held, w1 = w0 && fpWorkSig(); FP.w0 = null; FP.held = false; let n = 0;
+window.addEventListener('click', () => { FP.inClick = true; FP.held = false; try { FP.w0 = fpWorkSig(); } catch (e) { FP.w0 = null; } clearTimeout(FP.ct); FP.ct = setTimeout(() => { FP.inClick = false; FP.tick = false; FP.w0 = null; }, 0); }, {capture:true});
+window.addEventListener('click', () => { if (!FP.inClick) return; FP.inClick = false; FP.tick = false; const w0 = FP.w0, held = FP.held; FP.w0 = null; FP.held = false; let n = 0, w1 = null; try { w1 = w0 && fpWorkSig(); } catch (e) {}
   if (w1) for (const [p, [c, q]] of w1){ const o = w0.get(p) || ['', 0]; if (c && c !== o[0]) fpWork(p, 'build', c.split(':')[0], n++); else if (q > o[1]) fpWork(p, 'train', '', n++); }
   if (!n && held) sfxPlay('build'); });   // (a road or a railway begun: no city's list changed)
 function fpWork(p, kind, k, i){ sfxPlay(kind); fpAdd({k:'work', p, dur:760}); if (kind === 'build') fpSnap(); if (i || afxReduced()) return;
@@ -5302,12 +5302,13 @@ function fpWork(p, kind, k, i){ sfxPlay(kind); fpAdd({k:'work', p, dur:760}); if
   for (const el of els){ el.classList.remove('cs-flash'); void el.offsetWidth; el.classList.add('cs-flash'); } }
 // a building finished (the rules tell it in words only; a finished unit sends its own effect): the same ring and sound. Read once an hour
 function fpSnap(){ const cur = new Map(); if (S && S.cons && S.owner) for (let p = 0; p < S.owner.length; p++) if (S.owner[p] === PLAYER && S.cons[p] && S.cons[p].k !== 'annex') cur.set(p, S.cons[p].k + ':' + S.cons[p].lvl); FP.cons = cur; return cur; }
-function fpHour(){ if (!booted || !S || !S.cons) return; const prev = FP.cons, cur = fpSnap();
+function fpHour(){ try { fpHour0(); } catch (e) { FP.cons = null; } }   // (never in the way of the game's hour)
+function fpHour0(){ if (!booted || !S || !S.cons) return; const prev = FP.cons, cur = fpSnap();
   if (prev) for (const [p, key] of prev) if (!cur.has(p) && S.owner[p] === PLAYER){ const [k, lv] = key.split(':'); if (S.bld[p] && S.bld[p][k] === +lv){ fxAdd('ready', p, {}); sfxPlay('ready'); } }
 }
 // --- the map: a tap's ring, an order's ping
-function fpTap(x, y, long){ if (long) return; FP.tapT = performance.now(); FP.tapW = screenToWorld(x, y); FP.tapMode = cmdMode; fpAdd({k:'tap', wx:FP.tapW[0], wy:FP.tapW[1], dur:320}); FP.own = true; try { sfxPlay('tap'); } finally { FP.own = false; } }
-function fpOrdered(a){ if (booted && a.owner === PLAYER && window.event) FP.ord = {t:performance.now(), a}; }   // (an order the player gives, never one the hourly step gives for them)
+function fpTap(x, y, long){ if (long) return; try { FP.tapT = performance.now(); FP.tapW = screenToWorld(x, y); FP.tapMode = cmdMode; fpAdd({k:'tap', wx:FP.tapW[0], wy:FP.tapW[1], dur:320}); sfxPlay('tap'); } catch (e) {} }   // (whatever happens here, the tap itself goes on)
+function fpOrdered(a){ try { if (booted && a.owner === PLAYER && window.event) FP.ord = {t:performance.now(), a}; } catch (e) {} }   // (an order the player gives, never one the hourly step gives for them)
 // the order sound is the page's 'order received': the ping goes where the finger or the mouse gave it, or else on the destination
 function fpOrderHeard(){ const now = performance.now(), ev = window.event, ord = FP.ord && now - FP.ord.t < 300 ? FP.ord : null; FP.ord = null; if (!fpOn()) return; let w = null, atk = false, bare = false;
   if (now - FP.tapT < 300){ FP.tapT = -1e9; w = FP.tapW; atk = FP.tapMode === 'attack'; const m = FPM[FPM.length - 1]; if (m && m.k === 'tap') FPM.pop(); }
@@ -5325,7 +5326,7 @@ function fpDraw(now){ if (!FPM.length) return; const g = ctx;
   for (let i = FPM.length - 1; i >= 0; i--){ const m = FPM[i], age = Math.max(0, now - m.t0); if (age > m.dur){ FPM.splice(i, 1); continue; }
     let x, y; if (m.k === 'work'){ const P = G.P[m.p]; if (!P){ FPM.splice(i, 1); continue; } [x, y] = toScreen(P.x, P.y); } else [x, y] = toScreen(m.wx, m.wy);
     if (x < -60 || y < -60 || x > cw + 60 || y > ch + 60) continue;
-    const k = Math.max(0, age/m.dur); g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+    const k = Math.max(0, age/m.dur); g.save(); try { g.lineCap = 'round'; g.lineJoin = 'round';
     if (m.k === 'tap'){ const r = 4 + 15*fpOut(k), a = Math.pow(1 - k, 1.4);
       fpLine(g, () => g.arc(x, y, r, 0, Math.PI*2), '#dff7ff', 1.5, a*0.95);
       if (k < 0.45){ g.globalAlpha = (1 - k/0.45)*0.9; g.fillStyle = '#f2fcff'; g.beginPath(); g.arc(x, y, 1.8, 0, Math.PI*2); g.fill(); } }
@@ -5341,33 +5342,33 @@ function fpDraw(now){ if (!FPM.length) return; const g = ctx;
       if (age > 110){ const k2 = (age - 110)/(m.dur - 110); fpLine(g, () => g.arc(x, y, (7 + 12*fpOut(k2))*z, 0, Math.PI*2), '#e2a23d', 1.3, 0.75*Math.pow(1 - k2, 1.2)); }
       if (kt > 0){ const at = Math.min(1, (m.dur - age)/200), k1 = Math.min(1, kt*2.5), k2 = Math.max(0, (kt - 0.4)/0.6);
         fpLine(g, () => { g.moveTo(x - 6*u, ty); g.lineTo(x - 6*u + 4*u*k1, ty + 4*u*k1); if (k2 > 0) g.lineTo(x - 2*u + 9*u*k2, ty + 4*u - 9*u*k2); }, '#ffe9b8', 2.3, at); } }
-    g.restore(); }
+    } catch (e) { m.dur = 0; } finally { g.restore(); } }
   if (FPM.length) animFast(); }
 // a unit, a missile, a road or a building is ready (drawFX): a bright ring from the city, a second one behind it, a brief glint on the spot
-function fpReadyDraw(f, age, x, y){ if (afxReduced()) return; const g = ctx, k = age/900, z = fpKz(); g.save();
+function fpReadyDraw(f, age, x, y){ if (afxReduced()) return; const g = ctx, k = age/900, z = fpKz(); g.save(); try {
   if (age < 280){ const a = 1 - age/280, R = 18*z, gr = g.createRadialGradient(x, y, 0, x, y, R); gr.addColorStop(0, `rgba(255,240,205,${(0.6*a).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,240,205,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, Math.PI*2); g.fill(); }
   fpLine(g, () => g.arc(x, y, (8 + 26*fpOut(k))*z, 0, Math.PI*2), '#ffe6b3', 2.6 - 1.3*k, Math.pow(1 - k, 1.3));
   if (age > 140){ const k2 = (age - 140)/760; fpLine(g, () => g.arc(x, y, (6 + 17*fpOut(k2))*z, 0, Math.PI*2), '#e2a23d', 1.4, 0.75*Math.pow(1 - k2, 1.3)); }
-  g.restore(); }
+  } catch (e) {} finally { g.restore(); } }
 // a province changed hands (drawFX): its shape flashes once in the new owner's map tone and settles, its outline glints, a ring spreads from its
 // point, its name stands over it for a moment. The player's own capture is the full one (larger for a city, a second ring for a capital); a
 // capture the player only sees is quiet (no ring, small text); a province lost is sober: one slow red flash, no ring
 const fpCapDur = f => (f.good ? 1500 : f.lost ? 1500 : 1250) + (f.good && G.P[f.p] && G.P[f.p].city ? 150 : 0);
 function fpCapDraw(f, age, x, y, P){ const g = ctx, dur = fpCapDur(f), k = age/dur, calm = afxReduced(), big = !!P.city, own = !!f.good, lost = !!f.lost, col = lost ? tones().war : f.color;
   if (!calm){ const O = provOutline(f.p), kf = Math.min(1, age/(dur*(lost ? 0.85 : 0.55))), fa = (own ? 0.5 : lost ? 0.38 : 0.3)*Math.min(1, age/50)*Math.pow(1 - kf, 2), ko = Math.pow(1 - k, 1.5);
-    g.save(); g.setTransform(dpr*view.s, 0, 0, dpr*view.s, dpr*(x - P.x*view.s), dpr*view.y);   // (the province's copy by its point's)
+    g.save(); try { g.setTransform(dpr*view.s, 0, 0, dpr*view.s, dpr*(x - P.x*view.s), dpr*view.y);   // (the province's copy by its point's)
     if (!P.sea && GEO.coastV && (P.nbs.some(q => G.P[q].sea) || (GEO.coastOf && GEO.coastOf[f.p] && GEO.coastOf[f.p].length))) g.clip(GEO.coastV, 'evenodd');   // (kept to the land, as the selection's)
     if (fa > 0.004){ g.fillStyle = rgba(col, fa); g.fill(O, 'evenodd'); }
     g.lineJoin = 'round'; if (own){ g.globalAlpha = 0.3*ko; g.strokeStyle = col; g.lineWidth = (3 + 9*fpOut(k))/view.s; g.stroke(O); }   // (a soft glow that widens off the border)
-    g.globalAlpha = (own ? 0.95 : 0.6)*ko; g.strokeStyle = own ? '#ffffff' : lost ? '#ffc9c2' : '#f1efe6'; g.lineWidth = (own ? 2.2 : 1.6)/view.s; g.stroke(O); g.restore();
-    if (own && SET.fx !== 'off'){ g.save(); const R = (big ? 64 : 46)*fpKz(), k1 = age/(dur*0.62);
+    g.globalAlpha = (own ? 0.95 : 0.6)*ko; g.strokeStyle = own ? '#ffffff' : lost ? '#ffc9c2' : '#f1efe6'; g.lineWidth = (own ? 2.2 : 1.6)/view.s; g.stroke(O); } catch (e) {} finally { g.restore(); }
+    if (own && SET.fx !== 'off'){ g.save(); try { const R = (big ? 64 : 46)*fpKz(), k1 = age/(dur*0.62);
       if (k1 < 1) fpLine(g, () => g.arc(x, y, 10 + (R - 10)*fpOut(k1), 0, Math.PI*2), '#eaffdf', 2 - k1, Math.pow(1 - k1, 1.3)*0.9);
       const k2 = (age - 170)/(dur*0.62); if ((f.capl === undefined ? (f.capl = S.nations.some(N => N.alive !== false && N.capital === f.p) || !!P.capital) : f.capl) && k2 > 0 && k2 < 1) fpLine(g, () => g.arc(x, y, 10 + (R - 18)*fpOut(k2), 0, Math.PI*2), '#ffe2a8', 1.4, Math.pow(1 - k2, 1.3)*0.8);
-      g.restore(); } }
+      } catch (e) {} finally { g.restore(); } } }
   // the name: it rises into place, stands, and fades at the end
-  g.save(); const sz = Math.round((own ? (big ? 17 : 15) : 13)*(own ? Math.min(1.3, fpKz()) : 1)), rise = fpOut(age/260), a = calm ? 1 - k : Math.min(1, age/90, (dur - age)/340), ty = y - 30 - (own ? 16 : 12)*rise - (calm ? k*14 : 0);
+  g.save(); try { const sz = Math.round((own ? (big ? 17 : 15) : 13)*(own ? Math.min(1.3, fpKz()) : 1)), rise = fpOut(age/260), a = calm ? 1 - k : Math.min(1, age/90, (dur - age)/340), ty = y - 30 - (own ? 16 : 12)*rise - (calm ? k*14 : 0);
   g.globalAlpha = Math.max(0, a); g.font = `${own ? 800 : 700} ${sz}px ${BODY}`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = own ? 4 : 3; g.strokeStyle = 'rgba(3,6,8,.88)';
-  g.strokeText(f.text, x, ty); g.fillStyle = own ? '#bdebb4' : lost ? '#f2a29c' : '#e4e1d6'; g.fillText(f.text, x, ty); g.restore(); }
+  g.strokeText(f.text, x, ty); g.fillStyle = own ? '#bdebb4' : lost ? '#f2a29c' : '#e4e1d6'; g.fillText(f.text, x, ty); } catch (e) {} finally { g.restore(); } }
 /*@TEST*/if (location.protocol === 'file:') window.__fp = {FP, FPM, SFX, tone, noise, play:n => sfxPlay(n), heard:[],   // (tests: the marks alive, and a sound rendered to numbers without a loudspeaker)
   render: async (name, fn) => { const sr = 44100, oc = new OfflineAudioContext(1, sr*3, sr), A0 = AC, m0 = master, mu = muted; AC = oc; master = oc.createGain(); master.connect(oc.destination); muted = false; SBUS = null;
     try { (fn || SFX[name])(); } finally { AC = A0; master = m0; muted = mu; SBUS = null; } const b = await oc.startRendering(); return Array.from(b.getChannelData(0), v => Math.round(v*1e4)/1e4); }};/*@ENDTEST*/
@@ -15653,7 +15654,7 @@ IM.on('fxWreck', (p, owners, a) => { if (!(owners.includes(PLAYER) || visibleSet
   destroyed(...fxOff(c ? c[0] : P.x + (Math.random() - 0.5)*10, c ? c[1] : P.y + (Math.random() - 0.5)*6, 6), P.sea); });
 // the hour is over: mark the forces that set off next hour, so their counters keep rolling
 IM.on('hour', goScan);
-IM.on('hour', fpHour); for (const t of ['reset', 'newGame', 'restored']) IM.on(t, () => { FP.cons = null; FPM.length = 0; setTimeout(fpSnap, 0); });   // (a finished building's ring; nothing kept from the last game)
+IM.on('hour', fpHour); for (const t of ['reset', 'newGame', 'restored']) IM.on(t, () => { FP.cons = null; FPM.length = 0; setTimeout(() => { try { fpSnap(); } catch (e) {} }, 0); });   // (a finished building's ring; nothing kept from the last game)
 // the morning paper was printed: show the front page on a big day; the day's achievements; the midnight autosave
 IM.on('paper', (me, paper) => { if (me === PLAYER && SET.paper && paper.big >= 8 && booted && $('modal').hidden && S.started) setTimeout(() => { if ($('modal').hidden) showPaper(false); }, 50); });
 IM.on('statsDay', () => achDaily());
