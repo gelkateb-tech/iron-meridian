@@ -2960,6 +2960,175 @@ body.devpick #map, body.devpick canvas{cursor:crosshair!important}
 .mk-body.v-book > .mk-empty{padding-left:0}
 .mk-my{display:grid; grid-template-columns:28px minmax(0, 1fr) auto; align-items:center; gap:8px; min-height:52px; padding:4px 14px; border-bottom:1px solid rgba(0,0,0,.35); background:rgba(98,179,74,.07)}
 .mk-myt{display:flex; flex-direction:column; gap:2px; min-width:0} .mk-myt b{font-size:13.5px} .mk-myt b.sell{color:#f0c94a} .mk-myt b.buy{color:#7ee06a} .mk-myt small{font-size:11.5px; color:#9fb1b7} .mk-myt small b{font-size:11.5px; color:#fff}
+/* ===================== ONE SKIN (final polish, round 1) =====================
+   Every screen wears the in-game dark teal slate: one panel material (fine grain, a crisp light top edge, a soft inner shadow, a deep drop shadow),
+   one dark header with a thin cyan line and the same red close box, buttons in four roles (primary green, secondary slate, accent teal, danger red;
+   gold stays for selling on the market), one tab look (cyan underline) and one short open/close ease. Colours only: nothing moves or changes size,
+   except the close boxes (all 36 px now). The map, the unit badge, the research banners and the building pictures are not touched.
+   Tokens first: the old grey names follow the skin, so older rules that still read them come out in the same material. */
+:root{
+  --sk-panel:#2b3c43; --sk-raise:#34494f; --sk-well:#1f2d34; --sk-edge:rgba(143,163,170,.42); --sk-hi:rgba(255,255,255,.14);
+  --sk-fg:#f4f8f9; --sk-muted:#c5d2d6; --sk-cyan:#4fd0de; --sk-green:#5fbf4a; --sk-red:#d42a2a; --sk-gold:#e8b923; --sk-r:3px;
+  --sk-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E");
+  --sk-mat:var(--sk-grain), linear-gradient(180deg, #33474f 0, #2d4048 140px, #2a3b42);
+  --sk-frame:inset 0 1px 0 var(--sk-hi), inset 0 0 0 1px var(--sk-edge), inset 0 -34px 40px -36px rgba(0,0,0,.5), 0 0 0 1px rgba(0,0,0,.55);
+  --sk-drop:0 22px 60px rgba(0,0,0,.6);
+  --sk-head:linear-gradient(90deg, var(--sk-cyan), rgba(79,208,222,.32) 34%, rgba(79,208,222,0) 72%) left bottom / 100% 2px no-repeat,
+    linear-gradient(112deg, transparent 63%, rgba(255,255,255,.035) 63.3%, rgba(255,255,255,.035) 67%, transparent 67.3%), var(--sk-grain), linear-gradient(180deg, #25363e, #1b2930);
+  --sk-headsh:inset 0 1px 0 rgba(255,255,255,.1), 0 1px 0 rgba(0,0,0,.6), 0 4px 10px rgba(0,0,0,.3);
+  --sk-acc:linear-gradient(180deg, #3b9dad, #277b8a 55%, #1f6977); --sk-acc-h:linear-gradient(180deg, #46adbd, #2e8a9a 55%, #247685); --sk-acc-b:#8fdfe9;
+  --sk-on:linear-gradient(180deg, #74e4ef, #2ea4b3);
+  --tex:none; --tex-a:linear-gradient(180deg, #33474f, #2b3c43); --pnl:var(--sk-grain), var(--pnl-g);
+  --chrome:var(--cn-bar); --inp:#1f2d34;
+}
+@media (max-width:820px), (pointer:coarse){ :root{--sk-grain:none} }   /* phones and tablets: no grain layer (too fine to see there, and one layer less to paint over the map) */
+/* ---- the panel material: sheets, cards, menus, toasts, tips, the note at the foot of the map ---- */
+.sheet{background:var(--sk-mat); box-shadow:var(--sk-frame), var(--sk-drop); scrollbar-color:#566d74 transparent}
+.card{background:var(--sk-grain), linear-gradient(180deg, #3b5159, #354a52 60%, #32464e); box-shadow:inset 0 1px 0 rgba(255,255,255,.1), 0 0 0 1px rgba(143,163,170,.3), 0 3px 8px rgba(0,0,0,.25)}
+.toast, #uitip, #hint, .morepop, .morebox{background:var(--sk-mat); border:0; border-radius:var(--sk-r); box-shadow:var(--sk-frame), 0 10px 26px rgba(0,0,0,.5)}
+.toast[data-act]:hover{background:linear-gradient(rgba(255,255,255,.06), rgba(255,255,255,.06)), var(--sk-mat)}
+#hint{color:var(--sk-fg)} #hint .hb{background:var(--sk-well); border-color:var(--sk-edge)} #hint .hb:hover{border-color:var(--sk-cyan); background:#2a3c44}
+#dock .morepop .dk{background:transparent} #dock .morepop .dk:hover{background:rgba(79,208,222,.1)} #dock .morepop .dk + .dk{box-shadow:0 -1px 0 rgba(0,0,0,.35), 0 -2px 0 rgba(255,255,255,.04)}
+#modal{background:radial-gradient(ellipse at 50% 42%, rgba(6,11,14,.42), rgba(4,8,10,.7))}
+/* ---- one header: dark, the title in the display face, a thin cyan line, the red close box at the right ---- */
+.sheet > .rhead:first-child, .sheet > .hhead:first-child, .rs-head, .rk-ban, .rk-ch, .cs-ban,
+.sheet.dpl > .rhead.dp-band.dk:first-child, .sheet.dpl > .rhead.dp-band.lt:first-child, .sheet > .rhead.mk-ban:first-child{background:var(--sk-head); box-shadow:var(--sk-headsh)}
+.rk-ban::before, .rk-ban::after{display:none}
+.sheet > .rhead:first-child h1, .sheet > .hhead:first-child h1, .sheet.rsch .rs-ttl h1, .sheet.rsch .rk-ban h1, .sheet.dpl > .rhead.dp-band.lt h1, .sheet.dpl > .rhead.dp-band.dk h1, .rk-ch h2, .cs-nm{color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.sheet > .rhead:first-child .eyebrow, .sheet > .hhead:first-child .eyebrow{color:#9fc7cf!important; text-shadow:none; font-weight:600}
+.sheet > .rhead:first-child .eyebrow .idle{color:var(--danger-t); text-shadow:none}
+.sheet > .rhead:first-child .eyebrow .itip{background:#4a636b; color:#fff}
+.rs-cnt, .dp-hn{color:var(--sk-muted)} .rs-kept{color:var(--sk-muted)} .rs-kept b{color:#fff}
+.rs-cnt.rs-rec{background:rgba(95,191,74,.16); color:var(--ok-t); box-shadow:inset 0 0 0 1px rgba(95,191,74,.45)}
+.rk-ch{color:var(--sk-fg)} .rk-ch > svg{color:var(--sk-cyan)}
+.rk-ub{background:linear-gradient(180deg, #3a5058, #33474f); color:var(--sk-fg); box-shadow:inset 0 1px 0 rgba(255,255,255,.08), inset 0 -1px 0 rgba(0,0,0,.4)}
+.rs-emb{background:linear-gradient(180deg, #5d7780, #3d545c)}
+.cs-star{color:var(--sk-gold); text-shadow:0 1px 0 rgba(0,0,0,.5)} .cs-st{color:var(--sk-muted)} .cs-st .cs-on{color:#a9bcc2}
+/* the close box (one size, one red) and the round info button */
+.rs-x, .cs-x, .rk-x, .rk-ch .rk-x, .sheet > .rhead > .mx, .sheet > .hhead > .mx{border:1px solid #f0a8a1; border-radius:2px; background:linear-gradient(180deg, #e5504a, #b3241f); box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 2px 4px rgba(0,0,0,.45)}
+.rs-x:focus-visible, .cs-x:focus-visible, .rk-x:focus-visible, .side-x:focus-visible{outline:2px solid #fff; outline-offset:2px}
+@media (min-width:821px) and (pointer:fine){ .rs-x, .cs-x, .rk-x, .rk-ch .rk-x{width:36px; height:36px} }   /* (touch screens keep their bigger close boxes) */
+.cs-i{border:1px solid var(--sk-acc-b); background:var(--sk-acc); box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 2px 4px rgba(0,0,0,.45)}
+/* ---- the city sheet: the stats strip and the building tiles in slate (the building pictures themselves are as they were) ---- */
+.cs-stat{background:linear-gradient(180deg, #3a5058, #33474f); border-bottom:1px solid #1b272d; box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
+.cs-mor{background:linear-gradient(180deg, #1f2d34, #26363d); border-right:1px solid #1b272d; box-shadow:inset 0 1px 3px rgba(0,0,0,.45)}
+.cs-mor .mf-car{color:#fff; opacity:.8}
+.cs-mor > i{background:linear-gradient(180deg, #5cc3d1, #2f97a6 55%, #257f8d); box-shadow:inset -1px 0 0 rgba(255,255,255,.5), inset 0 1px 0 rgba(255,255,255,.3)}
+.cs-mor.mid > i{background:linear-gradient(180deg, #f7dc8e, #e2ad3c 55%, #c98f1d)} .cs-mor.lo > i{background:linear-gradient(180deg, #f59a90, #d4483e 55%, #b3241f)}
+.cs-y b, .cs-pp b{color:#fff; text-shadow:var(--cn-num)} .cs-pp{color:var(--sk-muted); border-left:1px solid #1b272d; box-shadow:inset 1px 0 0 rgba(255,255,255,.06)} .cs-none{color:#a9bcc2}
+.cs-blds{background:var(--sk-grain), linear-gradient(180deg, #2f434b, #2a3b42)}
+.cs-c{border:1px solid rgba(143,163,170,.6); background:radial-gradient(circle at 50% 36%, #5b7780 0%, #40585f 46%, #2f434a 82%, #293a41 100%); box-shadow:0 0 0 1px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14), 0 3px 6px rgba(0,0,0,.4)}
+.cs-cn{color:#eef4f5; text-shadow:0 1px 0 rgba(0,0,0,.5); background:linear-gradient(180deg, #26363d, #1f2d34); box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.cs-c.add{border-color:rgba(143,163,170,.38); background:radial-gradient(circle at 50% 36%, #3c535a 0%, #2f434a 60%, #283940 100%)}
+.cs-c.add .cs-cn{background:linear-gradient(180deg, #26363d, #1f2d34); color:#a9bcc2}
+.cs-c.annex .cs-cn{color:#3b2606; text-shadow:none}
+.cs-lvb{border-color:rgba(143,163,170,.7)} .cs-plus{border-color:var(--sk-acc-b); background:var(--sk-acc)}
+.cs-bi{border-color:var(--sk-acc-b); background:var(--sk-acc)}
+/* ---- buttons: primary green, secondary slate, accent teal, danger red; one focus ring; nothing here changes how a press feels ---- */
+.btn, .dp-btn, .qb{border-radius:var(--sk-r)}
+.btn:focus-visible, .dp-btn:focus-visible, .qb:focus-visible, .mk-fb:focus-visible, .rs-back:focus-visible, .cs-i:focus-visible, .dp-tab:focus-visible, .pick:focus-visible{outline:2px solid #8ff0f8; outline-offset:2px}
+.btn.primary{background:linear-gradient(180deg, #72c247, #4f9b2c 55%, #3f8623); border-color:#9bdb70}
+.btn.primary:hover:not(:disabled){background:linear-gradient(180deg, #82d156, #5aaa34 55%, #489428); border-color:#bdeb9b}
+.btn.primary.busy{background-image:linear-gradient(90deg,transparent 25%,rgba(255,255,255,.3) 50%,transparent 75%), linear-gradient(180deg, #72c247, #3f8623)}
+.btn.can, .qb.can, .dp-btn.cy, .rs-back, .mk-fb{background:var(--sk-acc); border-color:var(--sk-acc-b); color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.5)}
+.btn.can:hover:not(:disabled), .qb.can:hover:not(:disabled), .dp-btn.cy:hover:not(:disabled), .mk-fb:hover{background:var(--sk-acc-h); border-color:#c9f3f8; color:#fff}
+.qb.can{box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 0 0 1px rgba(0,0,0,.45)} .qb.can:hover:not(:disabled){box-shadow:inset 0 0 0 1px #c9f3f8}
+.unit.btn.can{background:linear-gradient(90deg, rgba(47,150,168,.32), rgba(47,150,168,.08) 60%, transparent); box-shadow:inset 3px 0 0 var(--sk-cyan); border-color:transparent; text-shadow:none}
+.unit.btn.can:hover:not(:disabled){background:linear-gradient(90deg, rgba(79,208,222,.36), rgba(47,150,168,.12) 60%, transparent)}
+.cs-mmod .unit.can, .cs-mmod .unit.can:not([disabled]){background:linear-gradient(180deg, #35626d, #2a505a); border-color:rgba(143,223,233,.6); box-shadow:inset 3px 0 0 var(--sk-cyan), inset 0 1px 0 rgba(255,255,255,.12)}
+.cs-mmod .unit.can:not([disabled]):hover{background:linear-gradient(180deg, #3f737f, #315e69); border-color:#c9f3f8}
+.dp-btn.cy.on{background:linear-gradient(180deg, #2f8a4a, #226a37); border-color:#bfe9c9}
+.btn.war, .dp-btn.war{border-color:#f0a8a1; background:linear-gradient(180deg, #e5504a, #b3241f); color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.5)}
+.btn.war:hover:not(:disabled){background:linear-gradient(180deg, #e85a53, #bb2c26); border-color:#ffd0cb}
+.dacts .btn.war{color:#fff}
+/* a button that shows which choice is on (difficulty, stance, fire, mobilisation, split group): the accent, as on the tabs */
+.btn.primary[data-act="pickdiff"], .btn.primary[data-act="pickscn"], .btn.primary[data-act="stance-set"], .btn.primary[data-act="fire"], .btn.primary[data-act="mob"], .btn.primary[data-act="sp-tab"], .btn.primary[data-act="drop"],
+.btn.primary[data-act="pickdiff"]:hover:not(:disabled), .btn.primary[data-act="pickscn"]:hover:not(:disabled), .btn.primary[data-act="stance-set"]:hover:not(:disabled), .btn.primary[data-act="fire"]:hover:not(:disabled), .btn.primary[data-act="mob"]:hover:not(:disabled), .btn.primary[data-act="sp-tab"]:hover:not(:disabled), .btn.primary[data-act="drop"]:hover:not(:disabled){
+  background:var(--sk-on); border-color:#c9f3f8; color:#06232a; text-shadow:none; box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 1px 3px rgba(0,0,0,.5)}
+/* ---- one tab look: slate, the chosen one lifted with a cyan line under it ---- */
+.dp-tabs{background:var(--cn-bar); box-shadow:inset 0 -1px 0 var(--cn-div), 0 2px 6px rgba(0,0,0,.3)}
+.dp-tab{background:transparent; color:var(--cn-fg2); border-right:1px solid rgba(143,163,170,.22); font-weight:600; letter-spacing:.06em}
+.dp-tab:hover{color:#fff}
+.dp-tab.on{color:#fff; text-shadow:none; background:linear-gradient(180deg, rgba(85,112,121,.7), rgba(58,80,89,.4)); box-shadow:inset 0 -2px 0 var(--sk-cyan)}
+.mk-tabs{background:var(--cn-bar)} .mk-tab{border-left-color:rgba(143,163,170,.22)}
+.mk-tab.on{background:linear-gradient(180deg, rgba(85,112,121,.7), rgba(58,80,89,.4)); box-shadow:inset 0 -2px 0 var(--sk-cyan)}
+/* ---- diplomacy: the sort bar, the search box, the message bubbles, the writing box and the trade footer go dark ---- */
+.dp-sort{background:linear-gradient(180deg, #33474f, #2b3c43); color:var(--sk-fg); box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 2px 5px rgba(0,0,0,.35)}
+.dp-sel select{color:var(--sk-fg)!important; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23c5d2d6'/%3E%3C/svg%3E")}
+.dp-sel select option{background:#2b3c43; color:#f4f8f9}
+.dp-dir, .dp-srch{color:var(--sk-fg)} .dp-dir:hover, .dp-srch:hover{color:var(--sk-cyan)}
+.dp-q{border-color:var(--inp-b); background:var(--sk-well)} .dp-q input{background:var(--sk-well)!important; color:var(--sk-fg)!important} .dp-q button{color:var(--sk-muted)}
+.dp-msg{background:linear-gradient(180deg, #41585f, #384d54); color:var(--sk-fg); box-shadow:inset 0 0 0 1px rgba(143,163,170,.3), 0 1px 3px rgba(0,0,0,.35)}
+.dp-msg.me{background:var(--sk-acc); color:#fff; box-shadow:inset 0 0 0 1px rgba(143,223,233,.45), 0 1px 3px rgba(0,0,0,.35)}
+.dp-comp{background:linear-gradient(180deg, #33474f, #2b3c43); border-top:1px solid #1b272d}
+.dp-comp textarea{border-color:var(--inp-b); background:var(--sk-well)!important; color:var(--sk-fg)!important; box-shadow:inset 0 2px 4px rgba(0,0,0,.35)} .dp-comp textarea::placeholder{color:#8fa3aa}
+.dp-tf{background:linear-gradient(180deg, #33474f, #2a3b42); color:var(--sk-fg); box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 -3px 8px rgba(0,0,0,.35)}
+.dp-flr{color:var(--sk-muted)} .dp-flr em{color:#fff}
+.dp-verdict.ok{color:var(--ok-t)} .dp-verdict.mid{color:#f0c35a} .dp-verdict.no{color:var(--danger-t)}
+.dp-tf .dp-btn:not(.cy){background:linear-gradient(180deg, #566e75, #445a61)}
+/* the rest of the diplomacy fills: the same slate as the other screens (they leaned navy) */
+.sheet.dpl{background:linear-gradient(180deg, #3a535c, #2b3d44 60%, #27383f)}
+.dp-row{border-bottom:2px solid #3b535d; background:linear-gradient(180deg, #25353b, #202e34)}
+.dp-row.you{background:linear-gradient(180deg, #2f434b, #283940)}
+.dp-emb{background:#192327}
+.dp-card{background:linear-gradient(180deg, #2f434b, #27383f)}
+.dp-card.mine{background:linear-gradient(180deg, #334952, #2a3c43)}
+.dp-routes{background:linear-gradient(180deg, #2f434b, #27383f)}
+.dp-ths{border-top:2px solid #3b535d}
+.dp-th{border-bottom:2px solid #3b535d; background:linear-gradient(180deg, #25353b, #202e34)}
+.dp-pn{background:linear-gradient(180deg, #2e424a, #27373e); border-bottom:2px solid #48626d}
+.dp-motto{border-bottom:2px solid #48626d}
+.dp-top{border-bottom:2px solid #48626d}
+.dp-pg{background:#182226}
+.dp-sr{border-bottom:2px solid #48626d}
+.dp-opr{border-bottom:2px solid #48626d}
+.dp-stats > .dp-why{border-bottom:2px solid #48626d}
+.dp-menu{background:linear-gradient(180deg, #223036, #1e2a2f)}
+.dp-mi{background:linear-gradient(180deg, #385059, #30444c)}
+.dp-hist{background:linear-gradient(180deg, #4b6370, #39515b 50%, #33494f)}
+.dp-offer{background:linear-gradient(180deg, #25353b, #1f2c32)}
+.dp-quick{background:#2e4149}
+.dp-ts{background:linear-gradient(180deg, #2f434b, #27383f)}
+.dp-trs{background:linear-gradient(180deg, #2f434b, #27383f)}
+.dp-prof{background:linear-gradient(180deg, #2e424a, #27373e); border-bottom:2px solid #48626d}
+.dp-pg i{background:linear-gradient(180deg, #8beff7, #2aa6b5)}
+.dp-rs{background:linear-gradient(180deg, #41585f, #384d54); border-bottom:2px solid #1b272d; box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.dp-chip.on{border-color:var(--sk-acc-b); background:var(--sk-acc)}
+.dp-hbtn{border-color:var(--sk-edge); background:rgba(0,0,0,.25); color:var(--sk-muted)} .dp-hbtn.on{background:var(--sk-on); color:#06232a; border-color:#c9f3f8}
+/* ---- the start screen and the briefing: a title screen. The console is the same dark material, a little clear, so the war room glows through;
+   the picture is darkened round the edge instead of being covered ---- */
+#modal.menu{background:radial-gradient(ellipse 78% 86% at 50% 44%, transparent 34%, rgba(3,6,8,.78) 100%),
+    linear-gradient(180deg, rgba(3,6,8,.34), transparent 20%, transparent 72%, rgba(3,6,8,.62)),
+    url(assets/art/menu-background.webp) var(--bx) var(--by) / var(--bw) auto no-repeat, #05080a}
+#modal.menu .sheet{background:linear-gradient(90deg, rgba(79,208,222,0), var(--sk-cyan) 22%, rgba(79,208,222,.35) 60%, rgba(79,208,222,0)) top / 100% 2px no-repeat, var(--sk-grain), linear-gradient(180deg, rgba(38,55,63,.84), rgba(24,36,42,.9)); -webkit-backdrop-filter:blur(7px) saturate(1.1); backdrop-filter:blur(7px) saturate(1.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), inset 0 0 0 1px rgba(143,163,170,.36), 0 0 0 1px rgba(0,0,0,.6), 0 30px 80px rgba(0,0,0,.72)}
+#modal.menu .sheet.mid > .row:last-child, #modal.menu .pickq{background:#1e2c33; box-shadow:none}
+#modal.menu .sheet.mid > .row:last-child{border-top:1px solid rgba(143,163,170,.3); box-shadow:0 -1px 0 rgba(0,0,0,.5), 0 -18px 18px -12px rgba(18,28,33,.9)}
+#modal.menu .pickq{box-shadow:0 12px 14px -10px rgba(18,28,33,.9)}
+.pickq input{background:var(--sk-well); border-color:var(--inp-b); border-radius:var(--sk-r)}
+.logo .l1{font-size:56px; letter-spacing:.075em; color:#fff; background:linear-gradient(180deg, #ffffff 30%, #c4d3d8 72%, #8fa3aa); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; text-shadow:none; filter:drop-shadow(0 2px 0 rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(79,208,222,.18))}
+.logo .l2{font-size:19px; letter-spacing:.46em; text-shadow:0 0 12px rgba(79,208,222,.45)}
+@media (max-width:480px){ .logo .l1{font-size:40px} .logo .l2{font-size:14px; letter-spacing:.34em} }
+.pick{border-radius:var(--sk-r); background:linear-gradient(180deg, rgba(74,98,106,.5), rgba(48,67,75,.5)); box-shadow:inset 0 1px 0 rgba(255,255,255,.09), inset 0 0 0 1px rgba(143,163,170,.26)}
+.pick:hover:not(:disabled){background:linear-gradient(180deg, rgba(88,116,125,.62), rgba(58,80,89,.6)); box-shadow:inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(255,255,255,.26)}
+.pick[aria-pressed="true"], .pick[aria-pressed="true"]:hover:not(:disabled){background:linear-gradient(180deg, rgba(79,208,222,.3), rgba(47,150,168,.14)); box-shadow:inset 0 0 0 2px var(--sk-cyan), inset 3px 0 0 2px var(--sk-cyan), 0 0 18px rgba(79,208,222,.22)}
+.btips li{border-radius:var(--sk-r)}
+/* ---- small things ---- */
+*{scrollbar-width:thin; scrollbar-color:#566d74 transparent}
+::-webkit-scrollbar{width:8px; height:8px} ::-webkit-scrollbar-track{background:transparent} ::-webkit-scrollbar-thumb{background:#4f666d; border-radius:4px; border:2px solid transparent; background-clip:padding-box} ::-webkit-scrollbar-thumb:hover{background-color:#6a858d}
+input[type="checkbox"], input[type="radio"]{accent-color:var(--sk-cyan)}
+kbd{background:rgba(0,0,0,.28); border-color:rgba(143,163,170,.45); border-radius:2px; color:var(--sk-muted)}
+.stsel{color:var(--sk-fg)}
+/* ---- opening and closing: the backdrop fades, the panel fades in on a short rise; the same for every sheet, menu and the city sheet.
+   (html.reduced and prefers-reduced-motion switch every animation off further up; nothing here runs on its own.) ---- */
+@keyframes skRise{from{opacity:0; transform:translateY(12px)}}
+@keyframes skFall{to{opacity:0; transform:translateY(10px)}}
+#modal:not([hidden]){animation:mfade .2s ease-out}
+#modal:not([hidden]) .sheet, #modal.docked:not([hidden]) .sheet{animation:skRise .2s var(--ease)}
+.sheet.ghost, .sheet.ghost.l{animation:skFall .18s ease-in forwards}
+.csheet{animation:skRise .2s var(--ease) both} .csheet.out{animation:skFall .17s ease-in both}
+.morepop{animation:skRise .18s var(--ease)}
+/* ===================== end of ONE SKIN ===================== */
 /* flag chips, in the unit badges' style: the real flag 4:3, a fabric sheen (a diagonal sweep, a vertical fall-off, faint folds), a thin dark edge, a soft
    shadow, and a 2 px bar of the side's colour joined under it (yours green, allies blue, at war red; none for the others); the tap area is 44 px or more */
 .fchip{position:relative; display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:0; width:max-content; justify-self:center; padding:0; border:0; background:none; cursor:pointer; line-height:0; vertical-align:middle}
