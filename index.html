@@ -5644,8 +5644,8 @@ let CGLOWC = null; const CGLOW = () => CGLOWC || (CGLOWC = (() => { const c = do
 // blue out, the violet moment a little green, the night stays as it was). pm: the evening; am: the morning, cooler and pinker. Noon is
 // exactly the light as it always was. The sea's own light: gw the gold on the water, by the sun's height
 const LG = {e:[-0.12, -0.065, -0.02, 0.035, 0.1, 0.18],
-  pm:[[140, 150, 226, 0, 0.87, 0.98, 1.17], [150, 150, 232, 0.22, 0.92, 0.94, 1.08], [236, 172, 196, 0.26, 0.97, 0.89, 0.98], [255, 200, 150, 0.5, 1.04, 0.92, 0.8], [255, 224, 160, 0.52, 1.03, 0.97, 0.8], [255, 250, 236, 0.3, 1, 1, 1]],
-  am:[[140, 150, 226, 0, 0.87, 0.98, 1.17], [146, 156, 236, 0.22, 0.91, 0.95, 1.09], [244, 170, 214, 0.3, 0.96, 0.86, 1], [255, 196, 176, 0.46, 1.03, 0.9, 0.86], [255, 224, 190, 0.46, 1.02, 0.955, 0.86], [255, 250, 236, 0.3, 1, 1, 1]]};
+  pm:[[140, 150, 226, 0, 0.97, 0.99, 1.12], [150, 150, 232, 0.22, 0.95, 0.95, 1.08], [236, 172, 196, 0.26, 0.97, 0.89, 0.98], [255, 200, 150, 0.5, 1.04, 0.92, 0.8], [255, 224, 160, 0.52, 1.03, 0.97, 0.8], [255, 250, 236, 0.3, 1, 1, 1]],
+  am:[[140, 150, 226, 0, 0.97, 0.99, 1.12], [146, 156, 236, 0.22, 0.94, 0.96, 1.09], [244, 170, 214, 0.3, 0.96, 0.86, 1], [255, 196, 176, 0.46, 1.03, 0.9, 0.86], [255, 224, 190, 0.46, 1.02, 0.955, 0.86], [255, 250, 236, 0.3, 1, 1, 1]]};
 const LGO = new Float32Array(7);
 // the two sheets' colours at sun height e, w of the evening's palette (1) and 1 - w of the morning's: into LGO [soft-light r, g, b, alpha, multiply r, g, b (0..1)]
 function lgAt(e, w){ const E = LG.e, n = E.length; let i = 0; while (i < n - 2 && e > E[i + 1]) i++; let t = Math.max(0, Math.min(1, (e - E[i])/(E[i + 1] - E[i]))); t = t*t*(3 - 2*t);
@@ -5770,8 +5770,7 @@ function viewLight(){ const live = S.speed && !S.over ? acc : 0, hr = sunHr(S.ho
 // - far out (to hexPx 18): the world's light texture (nightTexture: the latitude-correct terminator, a warm band on its day side, rose and
 //   violet on its night side), drawn once per visible world copy; between the two zooms the one is cross-faded into the other inside the
 //   small canvases, so nothing jumps or lightens on the way;
-// - the map's vignette: the corners of the view a little darker (by day the lift is held back there, about 7 percent; by night the multiply
-//   goes deeper, so the middle of the night map reads as lit by the moon). Not on touch devices.
+// Over them, not on touch devices, the map's vignette (lightVignette).
 // Made again only when the clock (half a game minute) or the view changes. (NIGHT_MU: how far night multiplies each channel down; a little
 // lighter than it was, so each country's colour and the borders stay readable at night.) s, m: whether the soft-light and the multiply
 // sheet change anything anywhere in view (the sun's height is read at a grid of points too)
@@ -5783,7 +5782,7 @@ function lightGrade(){ const live = S.speed && !S.over ? acc : 0, hr = sunHr(S.h
     dl = lon - sl; return Math.sin(lat)*sd + Math.cos(lat)*cd*Math.cos(dl); };
   const cx = cw/2, cy = ch/2, q = Math.max(40, Math.min(cw, ch)/4), gx = (el(cx + q, cy) - el(cx - q, cy))/(2*q), gy = (el(cx, cy + q) - el(cx, cy - q))/(2*q), gl = Math.hypot(gx, gy), flat = gl*(cw + ch) < 0.004;
   const ux = flat ? 1 : gx/gl, uy = flat ? 0 : gy/gl, hl = Math.abs(ux)*cw/2 + Math.abs(uy)*ch/2, N = 16, x0 = cx - ux*hl, y0 = cy - uy*hl, x1 = cx + ux*hl, y1 = cy + uy*hl;
-  const mkc = () => { const c = document.createElement('canvas'); c.addEventListener('contextrestored', () => { LGC.k = ''; LGC.vk = ''; redraw(); }); return c; }, Q = LGC.cs ? LGC : {cs:mkc(), cm:mkc(), cv:mkc()}, w = Math.max(2, Math.ceil(cw/4)), h = Math.max(2, Math.ceil(ch/4)), kx = w/cw, ky = h/ch;
+  const mkc = () => { const c = document.createElement('canvas'); c.addEventListener('contextrestored', () => { LGC.k = ''; if (VIGC) VIGC.ok = false; redraw(); }); return c; }, Q = LGC.cs ? LGC : {cs:mkc(), cm:mkc()}, w = Math.max(2, Math.ceil(cw/4)), h = Math.max(2, Math.ceil(ch/4)), kx = w/cw, ky = h/ch;
   for (const c of [Q.cs, Q.cm]) if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
   const gS = Q.cs.getContext('2d'), gM = Q.cm.getContext('2d'), gs = gS.createLinearGradient(x0*kx, y0*ky, x1*kx, y1*ky), gm = gM.createLinearGradient(x0*kx, y0*ky, x1*kx, y1*ky), E = Q.E || new Float32Array(N + 1), WE = Q.WE || new Float32Array(N + 1); let e0 = 9, e1 = -9;
   for (let i = 0; i <= N; i++){ const t = i/N, e = el(x0 + (x1 - x0)*t, y0 + (y1 - y0)*t), wv = lgEve(dl), L = lgAt(e, wv); E[i] = e; WE[i] = wv; if (e < e0) e0 = e; if (e > e1) e1 = e;
@@ -5791,25 +5790,29 @@ function lightGrade(){ const live = S.speed && !S.over ? acc : 0, hr = sunHr(S.h
   for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++){ const e = el(cw*i/6, ch*j/6); if (e < e0) e0 = e; if (e > e1) e1 = e; }   // (the whole view's range: is there any night, any day in it)
   const ec = el(cx, cy), wc = lgEve(dl), dc = Math.max(0, Math.min(1, (ec + 0.1)/0.28)), nc = 1 - dc*dc*(3 - 2*dc), s = e1 > LG.e[0] + 0.002, m = e0 < LG.e[LG.e.length - 1] - 0.012;
   const tN = Math.max(0, Math.min(1, (view.s*HS0 - 18)/8));
-  const vig = (g, a) => { const r1 = Math.hypot(w, h)/2, v = g.createRadialGradient(w/2, h/2, r1*0.42, w/2, h/2, r1); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(0.5, `rgba(0,0,0,${(a*0.3).toFixed(3)})`); v.addColorStop(1, `rgba(0,0,0,${a.toFixed(3)})`); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = v; g.fillRect(0, 0, w, h); };
-  const sheet = (g, gr, tex, a) => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'copy'; if (tN >= 1){ g.fillStyle = gr; g.fillRect(0, 0, w, h); } else { g.fillStyle = 'rgba(0,0,0,0)'; g.fillRect(0, 0, w, h);
+  const sheet = (g, gr, tex) => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'copy'; if (tN >= 1){ g.fillStyle = gr; g.fillRect(0, 0, w, h); } else { g.fillStyle = 'rgba(0,0,0,0)'; g.fillRect(0, 0, w, h);
       g.globalCompositeOperation = 'lighter'; g.setTransform(kx*view.s, 0, 0, ky*view.s, kx*view.x, ky*view.y); drawNightWorld(g, tex, 1 - tN, hr); g.setTransform(1, 0, 0, 1, 0, 0);   // (the two added at 1 - tN and tN: a true cross-fade)
-      if (tN > 0){ g.globalAlpha = tN; g.fillStyle = gr; g.fillRect(0, 0, w, h); } }
-    if (a > 0.005) vig(g, a); };
+      if (tN > 0){ g.globalAlpha = tN; g.fillStyle = gr; g.fillRect(0, 0, w, h); } } };
   // (a view all in one light, as most are by day, by night and close in, needs no sheet: one plain fill of the centre's colour, exactly the
   // cost the light always had; on a touch device sooner, its frames are dearer)
   const even = e1 - e0 < (UC_TOUCH ? 0.06 : 0.012), Lc = lgAt(ec, wc), fs = even || e0 >= LG.e[LG.e.length - 1] ? `rgba(${Math.round(Lc[0])},${Math.round(Lc[1])},${Math.round(Lc[2])},${Lc[3].toFixed(3)})` : null, fm = even || e1 <= LG.e[0] ? `rgb(${Math.round(Lc[4]*255)},${Math.round(Lc[5]*255)},${Math.round(Lc[6]*255)})` : null;
-  if (s && !fs) sheet(gS, gs, tN < 1 ? nightTexture().slTex : null, 0); if (m && !fm) sheet(gM, gm, tN < 1 ? nightTexture() : null, 0); Q.fs = fs; Q.fm = fm;
-  // the vignette (not on touch devices): its own small sheet, black to the corners (deep blue-black by night), made again when the view's size or the night's depth changes
-  const nk = Math.round(nc*8), vk = UC_TOUCH ? '' : w + ':' + h + ':' + nk; if (vk && Q.vk !== vk){ const c = Q.cv; c.width = w; c.height = h; const g = c.getContext('2d'), n = nk/8, a = 0.16 + 0.2*n, col = `${Math.round(4*n)},${Math.round(8*n)},${Math.round(22*n)}`, r1 = Math.hypot(w, h)/2, v = g.createRadialGradient(w/2, h/2, r1*0.4, w/2, h/2, r1);
-    v.addColorStop(0, `rgba(${col},0)`); v.addColorStop(0.5, `rgba(${col},${(a*0.28).toFixed(3)})`); v.addColorStop(1, `rgba(${col},${a.toFixed(3)})`); g.fillStyle = v; g.fillRect(0, 0, w, h); } Q.vk = vk;
+  if (s && !fs) sheet(gS, gs, tN < 1 ? nightTexture().slTex : null); if (m && !fm) sheet(gM, gm, tN < 1 ? nightTexture() : null); Q.fs = fs; Q.fm = fm;
+  Q.nc = nc;
   Q.k = key; Q.s = s; Q.m = m; Q.ux = ux; Q.uy = uy; Q.x0 = x0; Q.y0 = y0; Q.x1 = x1; Q.y1 = y1; Q.flat = flat; Q.E = E; Q.WE = WE; Q.e0 = ec; Q.w0 = wc; Q.hb = Math.round(hr*20); return (LGC = Q); }
-function drawNight(){ const Q = lightGrade(); if (!Q.s && !Q.m && !Q.vk) return;
+function drawNight(){ const Q = lightGrade(), V = lightVignette(); if (!Q.s && !Q.m && !V) return;
   ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = false;   // (unsmoothed: the sheets are soft gradients, their 4 px steps are finer than a colour level, and a smoothed stretch costs several times as much)
   if (Q.s){ ctx.globalCompositeOperation = 'soft-light'; if (Q.fs){ ctx.fillStyle = Q.fs; ctx.fillRect(0, 0, cw, ch); } else ctx.drawImage(Q.cs, 0, 0, cw, ch); }   // the lift: cream by day, gold, rose, then the blue hour
-  if (Q.m){ ctx.globalCompositeOperation = 'multiply'; if (Q.fm){ ctx.fillStyle = Q.fm; ctx.fillRect(0, 0, cw, ch); } else ctx.drawImage(Q.cm, 0, 0, cw, ch); }
-  if (Q.vk){ ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(Q.cv, 0, 0, cw, ch); }   // night: multiplied down (relief and colour stay readable), no navy sheet
+  if (Q.m){ ctx.globalCompositeOperation = 'multiply'; if (Q.fm){ ctx.fillStyle = Q.fm; ctx.fillRect(0, 0, cw, ch); } else ctx.drawImage(Q.cm, 0, 0, cw, ch); }   // night: multiplied down (relief and colour stay readable), no navy sheet
+  if (V){ ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.44 + 0.56*Q.nc; ctx.drawImage(V, 0, 0); }   // the vignette (desktop)
   ctx.restore(); }
+// the map's vignette: the corners of the map view a little darker (deeper by night, so the middle of the night map reads as lit by the
+// moon). A still picture the size of the map's canvas, made once per size and laid pixel for pixel, which costs a frame next to nothing
+// (a small sheet stretched over the view costs many times as much). Not on touch devices (a phone's frames are dearer and its view is
+// small), nor on very large canvases
+let VIGC = null;
+function lightVignette(){ const W2 = cv.width, H2 = cv.height; if (UC_TOUCH || W2*H2 > 6e6 || W2 < 8 || H2 < 8) return null; if (VIGC && VIGC.ok && VIGC.width === W2 && VIGC.height === H2) return VIGC;
+  const c = VIGC || (VIGC = document.createElement('canvas')); c.width = W2; c.height = H2; const g = c.getContext('2d'), r1 = Math.hypot(W2, H2)/2, v = g.createRadialGradient(W2/2, H2/2, r1*0.4, W2/2, H2/2, r1);
+  v.addColorStop(0, 'rgba(3,6,16,0)'); v.addColorStop(0.5, 'rgba(3,6,16,0.1)'); v.addColorStop(1, 'rgba(3,6,16,0.36)'); g.fillStyle = v; g.fillRect(0, 0, W2, H2); c.ok = true; return c; }
 // the world's light texture t into g (lightGrade's small canvas, in world space) at alpha ga, once per visible world copy:
 // texture x maps to (lon - sunLon), texture row r to hex row r; world x maps linearly to longitude
 function drawNightWorld(g, t, ga, hr){ const sl = ((12 - (hr % 24))*15 + 540) % 360 - 180;
