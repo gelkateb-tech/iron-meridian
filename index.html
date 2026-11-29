@@ -5830,16 +5830,33 @@ const {AFX, BFX, BSM, CLPOS, FXG, FXW, GLOW, MUZZ, PART, PROJ, SCORCH, SPR, WFX,
 let CGLOWC = null; const CGLOW = () => CGLOWC || (CGLOWC = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   gr.addColorStop(0, 'rgba(255,204,138,1)'); gr.addColorStop(0.16, 'rgba(255,186,110,.6)'); gr.addColorStop(0.42, 'rgba(248,158,74,.2)'); gr.addColorStop(0.72, 'rgba(232,128,46,.05)'); gr.addColorStop(1, 'rgba(220,110,30,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c; })());
 // ---- day / night ----
+// The light's colours by the sun's height (LG; e: the sine of its elevation). Two sheets make the light everywhere, close in and far out alike:
+// a 'soft-light' sheet [r, g, b, alpha] (by day the gentle cream lift; at golden hour amber-gold with more of it, so the lit ground glows and
+// keeps its contrast; a short rose, then violet; by night a cool moonlight that deepens the shade and leaves the pale ground silver), then a
+// 'multiply' sheet: the night's own darkening (NIGHT_MU by viewLight's night, unchanged) times a colour filter [r, g, b] (gold takes a little
+// blue out, the violet moment a little green, the night stays as it was). pm: the evening; am: the morning, cooler and pinker. Noon is
+// exactly the light as it always was. The sea's own light: gw the gold on the water, by the sun's height
+const LG = {e:[-0.12, -0.065, -0.02, 0.035, 0.1, 0.18],
+  pm:[[140, 150, 226, 0, 0.97, 0.99, 1.12], [150, 150, 232, 0.22, 0.95, 0.95, 1.08], [236, 172, 196, 0.26, 0.97, 0.89, 0.98], [255, 204, 162, 0.42, 1.03, 0.93, 0.87], [255, 224, 160, 0.52, 1.03, 0.97, 0.8], [255, 250, 236, 0.3, 1, 1, 1]],
+  am:[[140, 150, 226, 0, 0.97, 0.99, 1.12], [146, 156, 236, 0.22, 0.94, 0.96, 1.09], [244, 170, 214, 0.3, 0.96, 0.86, 1], [255, 196, 176, 0.46, 1.03, 0.9, 0.86], [255, 224, 190, 0.46, 1.02, 0.955, 0.86], [255, 250, 236, 0.3, 1, 1, 1]]};
+const LGO = new Float32Array(7);
+// the two sheets' colours at sun height e, w of the evening's palette (1) and 1 - w of the morning's: into LGO [soft-light r, g, b, alpha, multiply r, g, b (0..1)]
+function lgAt(e, w){ const E = LG.e, n = E.length; let i = 0; while (i < n - 2 && e > E[i + 1]) i++; let t = Math.max(0, Math.min(1, (e - E[i])/(E[i + 1] - E[i]))); t = t*t*(3 - 2*t);
+  const P0 = LG.pm[i], P1 = LG.pm[i + 1], A0 = LG.am[i], A1 = LG.am[i + 1]; for (let k = 0; k < 7; k++){ const pm = P0[k] + (P1[k] - P0[k])*t, am = A0[k] + (A1[k] - A0[k])*t; LGO[k] = am + (pm - am)*w; }
+  const d0 = Math.max(0, Math.min(1, (e + 0.1)/0.28)), nn = 1 - d0*d0*(3 - 2*d0); for (let k = 0; k < 3; k++) LGO[4 + k] = Math.min(1, (1 - NIGHT_MU[k]/255*nn)*LGO[4 + k]);   // (the night's darkening as viewLight has it)
+  return LGO; }
+const lgEve = dl => Math.max(0, Math.min(1, 0.5 + 2*Math.sin(dl)));   // how much of the evening's palette at an hour angle dl (radians east of the sun): 1 after noon, 0 before, eased over noon and midnight
 let NIGHT = null;
+// the far view's light: the two sheets over the whole world for the day of the year (x: degrees east of the sun, a row a hex row); c the
+// multiply sheet, c.slTex the soft-light sheet
 function nightTexture(){ const day = Math.floor(S.hour/24); if (NIGHT && NIGHT.day === day) return NIGHT;
   const doy = (day + 318) % 365, dec = -23.44*Math.cos(2*Math.PI*(doy + 10)/365)*Math.PI/180, c = document.createElement('canvas'); c.width = 360; c.height = H; const g = c.getContext('2d'), id = g.createImageData(360, H);
   const cd = document.createElement('canvas'); cd.width = 360; cd.height = H; const gd = cd.getContext('2d'), idd = gd.createImageData(360, H);
   for (let r = 0; r < H; r++){ const lat = cellLat(r*W)*Math.PI/180;
-    for (let i = 0; i < 360; i++){ const ha = (i/360)*Math.PI*2, d = Math.cos(lat)*Math.cos(dec)*Math.cos(ha) + Math.sin(lat)*Math.sin(dec);
-      const a = Math.max(0, Math.min(1, (-d + 0.1)/0.4)), tw = Math.max(0, 1 - Math.abs(d - 0.02)/0.22)*(1 - a), o = (r*360 + i)*4;
-      id.data[o] = Math.round(6 + tw*150); id.data[o + 1] = Math.round(12 + tw*70); id.data[o + 2] = Math.round(30 - tw*12); id.data[o + 3] = Math.round(Math.max(a*128, tw*55));
-      const dl = Math.max(0, Math.min(1, (d + 0.1)/0.28)); idd.data[o] = 255; idd.data[o + 1] = 250; idd.data[o + 2] = 236; idd.data[o + 3] = Math.round(255*dl*dl*(3 - 2*dl)); } }
-  g.putImageData(id, 0, 0); gd.putImageData(idd, 0, 0); c.day = day; c.dayTex = cd; return (NIGHT = c); }
+    for (let i = 0; i < 360; i++){ const ha = (i/360)*Math.PI*2, d = Math.cos(lat)*Math.cos(dec)*Math.cos(ha) + Math.sin(lat)*Math.sin(dec), o = (r*360 + i)*4, L = lgAt(d, lgEve(ha));
+      id.data[o] = Math.round(L[4]*255); id.data[o + 1] = Math.round(L[5]*255); id.data[o + 2] = Math.round(L[6]*255); id.data[o + 3] = 255;
+      idd.data[o] = Math.round(L[0]); idd.data[o + 1] = Math.round(L[1]); idd.data[o + 2] = Math.round(L[2]); idd.data[o + 3] = Math.round(255*L[3]); } }
+  g.putImageData(id, 0, 0); gd.putImageData(idd, 0, 0); c.day = day; c.slTex = cd; return (NIGHT = c); }
 function nightTexture1D(){ if (NIGHT) return NIGHT; const c = document.createElement('canvas'); c.width = 720; c.height = 1; const g = c.getContext('2d'), id = g.createImageData(720, 1);
   for (let i = 0; i < 720; i++){ const ang = (i/720)*Math.PI*2, d = Math.cos(ang); const a = Math.max(0, Math.min(1, (-d + 0.08)/0.3)), tw = Math.max(0, 1 - Math.abs(d - 0.03)/0.13);
     id.data[i*4] = Math.round(4 + (1 - a)*tw*120); id.data[i*4 + 1] = Math.round(10 + (1 - a)*tw*46); id.data[i*4 + 2] = Math.round(26 - (1 - a)*tw*14); id.data[i*4 + 3] = Math.round(Math.max(a*108, tw*(1 - a)*46)); }
@@ -5937,31 +5954,67 @@ function viewLight(){ const live = S.speed && !S.over ? acc : 0, hr = sunHr(S.ho
   const sinEl = Math.sin(lat)*Math.sin(dec) + Math.cos(lat)*Math.cos(dec)*Math.cos((lon - sl)*Math.PI/180);
   const day = Math.max(0, Math.min(1, (sinEl + 0.1)/0.28)), tw = Math.max(0, 1 - Math.abs(sinEl - 0.02)/0.14);
   return (VL = {k:key, day:day*day*(3 - 2*day), tw}); }
-// close zoom: one tint for the whole view, from the light at the view centre (alpha fades it in/out)
-// (NIGHT_MU: how far night multiplies each channel down; a little lighter than it was, so each country's colour and the borders stay readable at night)
+// The light over the map: the two sheets (lgAt) painted into two small canvases (a quarter of the view), which a frame lays once each
+// over the whole view ('soft-light', then 'multiply'), and only those the light needs: one by day (the lift), one at night (the multiply),
+// two at dusk and dawn. What is painted into them:
+// - close in (from hexPx 26): a gradient across the view, along the real direction to the sun (at dusk the side nearer the sun is still gold
+//   while the far side is already blue, and the dark comes across the screen as the clock runs). The sun's height is read at 17 points along
+//   that direction through the view's centre and the sheets' colours put there as the gradient's stops;
+// - far out (to hexPx 18): the world's light texture (nightTexture: the latitude-correct terminator, a warm band on its day side, rose and
+//   violet on its night side), drawn once per visible world copy; between the two zooms the one is cross-faded into the other inside the
+//   small canvases, so nothing jumps or lightens on the way;
+// Over them, not on touch devices, the map's vignette (lightVignette).
+// Made again only when the clock (half a game minute) or the view changes. (NIGHT_MU: how far night multiplies each channel down; a little
+// lighter than it was, so each country's colour and the borders stay readable at night.) s, m: whether the soft-light and the multiply
+// sheet change anything anywhere in view (the sun's height is read at a grid of points too)
 const NIGHT_MU = [118, 108, 84];
-function drawNight(alpha = 1){ const L = viewLight(), A = Math.max(0, Math.min(1, alpha)); if (A <= 0) return;
-  ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (L.day > 0.02){ ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = `rgba(255,250,236,${(0.3*L.day*A).toFixed(3)})`; ctx.fillRect(0, 0, cw, ch); }   // daylight: a gentle lift, no milky screen wash
-  if (L.tw > 0.02){ ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = `rgba(255,128,60,${(0.35*L.tw*A).toFixed(3)})`; ctx.fillRect(0, 0, cw, ch); }
-  if (L.day < 0.98){ const n = (1 - L.day)*A; ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgb(${255 - NIGHT_MU[0]*n | 0},${255 - NIGHT_MU[1]*n | 0},${255 - NIGHT_MU[2]*n | 0})`; ctx.fillRect(0, 0, cw, ch); }   // night: multiplied down (relief and colour stay readable), a slight cool cast, no navy sheet
+let LGC = {k:''};
+function lightGrade(){ const live = S.speed && !S.over ? acc : 0, hr = sunHr(S.hour + live), key = Math.round(hr*120) + ':' + Math.round(view.x/4) + ':' + Math.round(view.y/4) + ':' + view.s.toFixed(3) + ':' + cw + ':' + ch; if (LGC.k === key) return LGC;
+  const sl = (((12 - (hr % 24))*15 + 540) % 360 - 180)*Math.PI/180, doy = (Math.floor(hr/24) + 318) % 365, dec = -23.44*Math.cos(2*Math.PI*(doy + 10)/365)*Math.PI/180, sd = Math.sin(dec), cd = Math.cos(dec), R = Math.PI/180;
+  let dl = 0; const el = (sx, sy) => { const lon = (WORLD.lon0 + ((((sx - view.x)/view.s - OX)/(HS*SQ3) + 0.5)/W)*360)*R, fr = Math.max(0, Math.min(H - 1, ((sy - view.y)/view.s - OY)/(HS*1.5))), r0 = Math.min(H - 2, Math.floor(fr)), la0 = cellLat(r0*W), lat = (la0 + (cellLat((r0 + 1)*W) - la0)*(fr - r0))*R;
+    dl = lon - sl; return Math.sin(lat)*sd + Math.cos(lat)*cd*Math.cos(dl); };
+  const cx = cw/2, cy = ch/2, q = Math.max(40, Math.min(cw, ch)/4), gx = (el(cx + q, cy) - el(cx - q, cy))/(2*q), gy = (el(cx, cy + q) - el(cx, cy - q))/(2*q), gl = Math.hypot(gx, gy), flat = gl*(cw + ch) < 0.004;
+  const ux = flat ? 1 : gx/gl, uy = flat ? 0 : gy/gl, hl = Math.abs(ux)*cw/2 + Math.abs(uy)*ch/2, N = 16, x0 = cx - ux*hl, y0 = cy - uy*hl, x1 = cx + ux*hl, y1 = cy + uy*hl;
+  const mkc = () => { const c = document.createElement('canvas'); c.addEventListener('contextrestored', () => { LGC.k = ''; if (VIGC) VIGC.ok = false; redraw(); }); return c; }, Q = LGC.cs ? LGC : {cs:mkc(), cm:mkc()}, w = Math.max(2, Math.ceil(cw/4)), h = Math.max(2, Math.ceil(ch/4)), kx = w/cw, ky = h/ch;
+  for (const c of [Q.cs, Q.cm]) if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+  const gS = Q.cs.getContext('2d'), gM = Q.cm.getContext('2d'), gs = gS.createLinearGradient(x0*kx, y0*ky, x1*kx, y1*ky), gm = gM.createLinearGradient(x0*kx, y0*ky, x1*kx, y1*ky), E = Q.E || new Float32Array(N + 1), WE = Q.WE || new Float32Array(N + 1); let e0 = 9, e1 = -9;
+  for (let i = 0; i <= N; i++){ const t = i/N, e = el(x0 + (x1 - x0)*t, y0 + (y1 - y0)*t), wv = lgEve(dl), L = lgAt(e, wv); E[i] = e; WE[i] = wv; if (e < e0) e0 = e; if (e > e1) e1 = e;
+    gs.addColorStop(t, `rgba(${Math.round(L[0])},${Math.round(L[1])},${Math.round(L[2])},${L[3].toFixed(3)})`); gm.addColorStop(t, `rgb(${Math.round(L[4]*255)},${Math.round(L[5]*255)},${Math.round(L[6]*255)})`); }
+  for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++){ const e = el(cw*i/6, ch*j/6); if (e < e0) e0 = e; if (e > e1) e1 = e; }   // (the whole view's range: is there any night, any day in it)
+  const ec = el(cx, cy), wc = lgEve(dl), dc = Math.max(0, Math.min(1, (ec + 0.1)/0.28)), nc = 1 - dc*dc*(3 - 2*dc), s = e1 > LG.e[0] + 0.002, m = e0 < LG.e[LG.e.length - 1] - 0.012;
+  const tN = Math.max(0, Math.min(1, (view.s*HS0 - 18)/8));
+  const sheet = (g, gr, tex) => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'copy'; if (tN >= 1){ g.fillStyle = gr; g.fillRect(0, 0, w, h); } else { g.fillStyle = 'rgba(0,0,0,0)'; g.fillRect(0, 0, w, h);
+      g.globalCompositeOperation = 'lighter'; g.setTransform(kx*view.s, 0, 0, ky*view.s, kx*view.x, ky*view.y); drawNightWorld(g, tex, 1 - tN, hr); g.setTransform(1, 0, 0, 1, 0, 0);   // (the two added at 1 - tN and tN: a true cross-fade)
+      if (tN > 0){ g.globalAlpha = tN; g.fillStyle = gr; g.fillRect(0, 0, w, h); } } };
+  // (a view all in one light, as most are by day, by night and close in, needs no sheet: one plain fill of the centre's colour, exactly the
+  // cost the light always had; on a touch device sooner, its frames are dearer)
+  const even = e1 - e0 < (UC_TOUCH ? 0.06 : 0.012), Lc = lgAt(ec, wc), fs = even || e0 >= LG.e[LG.e.length - 1] ? `rgba(${Math.round(Lc[0])},${Math.round(Lc[1])},${Math.round(Lc[2])},${Lc[3].toFixed(3)})` : null, fm = even || e1 <= LG.e[0] ? `rgb(${Math.round(Lc[4]*255)},${Math.round(Lc[5]*255)},${Math.round(Lc[6]*255)})` : null;
+  if (s && !fs) sheet(gS, gs, tN < 1 ? nightTexture().slTex : null); if (m && !fm) sheet(gM, gm, tN < 1 ? nightTexture() : null); Q.fs = fs; Q.fm = fm;
+  Q.nc = nc;
+  Q.k = key; Q.s = s; Q.m = m; Q.ux = ux; Q.uy = uy; Q.x0 = x0; Q.y0 = y0; Q.x1 = x1; Q.y1 = y1; Q.flat = flat; Q.E = E; Q.WE = WE; Q.e0 = ec; Q.w0 = wc; Q.hb = Math.round(hr*20); return (LGC = Q); }
+function drawNight(){ const Q = lightGrade(), V = lightVignette(); if (!Q.s && !Q.m && !V) return;
+  ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = false;   // (unsmoothed: the sheets are soft gradients, their 4 px steps are finer than a colour level, and a smoothed stretch costs several times as much)
+  if (Q.s){ ctx.globalCompositeOperation = 'soft-light'; if (Q.fs){ ctx.fillStyle = Q.fs; ctx.fillRect(0, 0, cw, ch); } else ctx.drawImage(Q.cs, 0, 0, cw, ch); }   // the lift: cream by day, gold, rose, then the blue hour
+  if (Q.m){ ctx.globalCompositeOperation = 'multiply'; if (Q.fm){ ctx.fillStyle = Q.fm; ctx.fillRect(0, 0, cw, ch); } else ctx.drawImage(Q.cm, 0, 0, cw, ch); }   // night: multiplied down (relief and colour stay readable), no navy sheet
+  if (V){ ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.44 + 0.56*Q.nc; ctx.drawImage(V, 0, 0); }   // the vignette (desktop)
   ctx.restore(); }
-// wide zoom: latitude-correct terminator with a twilight band, one drawImage per visible world copy
-function drawNightWorld(alpha = 1){ if (alpha <= 0) return;
-  // texture x maps to (lon - sunLon), texture row r to hex row r; world x maps linearly to longitude
-  const tex = nightTexture(), live = S.speed && !S.over ? acc : 0, sl = ((12 - (sunHr(S.hour + live) % 24))*15 + 540) % 360 - 180;
+// the map's vignette: the corners of the map view a little darker (deeper by night, so the middle of the night map reads as lit by the
+// moon). A still picture the size of the map's canvas, made once per size and laid pixel for pixel, which costs a frame next to nothing
+// (a small sheet stretched over the view costs many times as much). Not on touch devices (a phone's frames are dearer and its view is
+// small), nor on very large canvases
+let VIGC = null;
+function lightVignette(){ const W2 = cv.width, H2 = cv.height; if (UC_TOUCH || W2*H2 > 6e6 || W2 < 8 || H2 < 8) return null; if (VIGC && VIGC.ok && VIGC.width === W2 && VIGC.height === H2) return VIGC;
+  const c = VIGC || (VIGC = document.createElement('canvas')); c.width = W2; c.height = H2; const g = c.getContext('2d'), r1 = Math.hypot(W2, H2)/2, v = g.createRadialGradient(W2/2, H2/2, r1*0.4, W2/2, H2/2, r1);
+  v.addColorStop(0, 'rgba(3,6,16,0)'); v.addColorStop(0.5, 'rgba(3,6,16,0.1)'); v.addColorStop(1, 'rgba(3,6,16,0.36)'); g.fillStyle = v; g.fillRect(0, 0, W2, H2); c.ok = true; return c; }
+// the world's light texture t into g (lightGrade's small canvas, in world space) at alpha ga, once per visible world copy:
+// texture x maps to (lon - sunLon), texture row r to hex row r; world x maps linearly to longitude
+function drawNightWorld(g, t, ga, hr){ const sl = ((12 - (hr % 24))*15 + 540) % 360 - 180;
   const x0w = OX - HS*SQ3*0.5, wpd = HS*SQ3*W/360, span = 360*wpd;          // world units per degree, per full turn
   const start = x0w + (((sl + 180 - WORLD.lon0) % 360) + 360) % 360*wpd - 180*wpd;
-  const vx0 = -view.x/view.s, vx1 = (cw - view.x)/view.s, y0 = OY - HS*0.75, y1 = y0 + HS*1.5*H;
-  ctx.save(); ctx.setTransform(dpr*view.s, 0, 0, dpr*view.s, dpr*view.x, dpr*view.y); ctx.imageSmoothingEnabled = true;
-  const A = Math.min(1, alpha), pass = (t, op, ga) => { ctx.globalCompositeOperation = op; ctx.globalAlpha = ga;
-    for (let k2 = Math.floor((vx0 - start)/span), k1 = Math.floor((vx1 - start)/span); k2 <= k1; k2++){ const x = start + k2*span;
-      ctx.drawImage(t, x, y0, span, y1 - y0);
-      ctx.drawImage(t, 0, 0, 360, 1, x, 0, span, y0); ctx.drawImage(t, 0, H - 1, 360, 1, x, y1, span, WORLD_H - y1); } };   // polar margins
-  if (tex.dayTex) pass(tex.dayTex, 'soft-light', 0.3*A);
-  pass(tex, 'source-over', A);
-  ctx.restore();
-}
+  const vx0 = -view.x/view.s, vx1 = (cw - view.x)/view.s, y0 = OY - HS*0.75, y1 = y0 + HS*1.5*H; g.imageSmoothingEnabled = true; g.globalAlpha = ga;
+  for (let k2 = Math.floor((vx0 - start)/span), k1 = Math.floor((vx1 - start)/span); k2 <= k1; k2++){ const x = start + k2*span;
+    g.drawImage(t, x, y0, span, y1 - y0);
+    g.drawImage(t, 0, 0, 360, 1, x, -WORLD_H, span, y0 + WORLD_H); g.drawImage(t, 0, H - 1, 360, 1, x, y1, span, 2*WORLD_H - y1); } }   // polar margins
 // 0 by day, 1 deep at night, for a world x coordinate (used for light pools)
 let NAX = {h:-1, v:null};
 function nightAtX(wx){ return nightAtX0(wx); }
@@ -12070,7 +12123,7 @@ function draw(now){ draw.now = now;
   drawWeather(now);   // storms under the night tint: night darkens them like the land, and the city lights shine over them
   // (MAP-2: across the hand-over the close-zoom multiply is strengthened so the two partial passes darken as much as either alone: the world
   // pass at (1 - tN) keeps 1 - 0.5(1 - tN) of the ground at deep night, the multiply at full strength about 0.54; mid-way the night no longer lightens)
-  { const tN = Math.max(0, Math.min(1, (hexPx - 18)/8)), tA = tN >= 1 ? 1 : Math.max(0, Math.min(1, (1 - 0.54/(1 - 0.5*(1 - tN)))/0.46)); if (tN < 1) drawNightWorld(1 - tN); if (tA > 0) drawNight(tA);
+  { const tN = Math.max(0, Math.min(1, (hexPx - 18)/8)), tA = tN >= 1 ? 1 : Math.max(0, Math.min(1, (1 - 0.54/(1 - 0.5*(1 - tN)))/0.46)); drawNight();   // (the light: far out the world's terminator, close in a gradient across the view, cross-faded between hexPx 18 and 26 inside its own small sheets)
     if (tN > 0){ const nn = (1 - viewLight().day)*tN; if (nn > 0.05 && !panning && !moved) wrapEach(() => drawRoadsNight(hexPx, nn)); }
     const mph = msPerHour(); if (mph){ animIn(mph/4);   // (lights and glows step every 15 game minutes, the close-zoom tint every 3)
       if (tN > 0) animIn(mph*0.05); if (tN < 1) animIn(Math.max(33, mph*(saverOn() ? 4 : 1)/(15*HS*SQ3*W/360*view.s))); } }   // the wide-zoom terminator (a soft band): each pixel it moves, 4 with the Battery saver
