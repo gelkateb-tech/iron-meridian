@@ -8255,9 +8255,12 @@ const bnGz = h => bnL(h)/(BN_K0*Math.min(h, BN_HMAX)), BN_GROW0 = bnGz(BN_IN0), 
 // them (bnBasinDraw), its anchor by the water. The pictures are not turned (an upright picture on its side or upside down reads wrong: its buildings, ships and shadows) nor
 // flipped top to bottom, so a coast facing up the map gets the nearer of the two ways round. b: {x, y, f (the lot's anchor and size), q (the lot;
 // null: none, a yard off the lots), riv (a river port: its river line is its water)}; s0 its full size (world px); null: no water near, or no
-// spot with its land part dry (the placement from the lot stays). Worked out once per town, picture and lot (BNYF)
+// spot with its land part dry (the placement from the lot stays). needW: only spots with some of its docks over the water (sizes down to 0.5 too),
+// asked by bnLayout (fitW) when the best spot leaves none over it where it stood with some before (never fully on land where it was not:
+// Kobe, Barcelona, Angeles, Alor Setar); none such: it stays where it stood. A yard whose lot is not dry for it stands on its own shore spot as
+// before the lots and is fitted there, never moved off it onto the lot (Kobe's lot is inland by Okayama). Worked out once per town, picture and lot (BNYF)
 const BNYF = new Map(), BN_YFS = [1, 0.85, 0.72], BN_YFW = 0.3;   // (BN_YFW: under this share of its docks over the water, a dock basin under them)
-function bnYardFit(p, e, b, s0, av, avL, nb, old){ const key = p + '|' + e.nm + '|' + [b.x, b.y, b.f, s0].map(v => v.toFixed(3)).join(',') + (b.q ? '|q' : '') + (b.riv ? '|r' : ''); if (BNYF.has(key)) return BNYF.get(key);
+function bnYardFit(p, e, b, s0, av, avL, nb, old, needW){ const key = p + '|' + e.nm + '|' + [b.x, b.y, b.f, s0].map(v => v.toFixed(3)).join(',') + (b.q ? '|q' : '') + (b.riv ? '|r' : '') + (needW ? '|w' : ''); if (BNYF.has(key)) return BNYF.get(key);
   const P = G.P[p], M = BNMETA[e.nm]; if (!M){ BNYF.set(key, null); return null; } const D = bnDock(e.nm), Lm = Math.max(M.w, M.h), riv = !!b.riv;
   const wetD = (x, y) => bnSea(x, y) || (riv && bnRivDist(x, y, BN_RIVW) < BN_RIVW);
   // (the water's direction from the lot's middle: each water point within 1.5 pictures, weighted 1/r^2)
@@ -8279,6 +8282,7 @@ function bnYardFit(p, e, b, s0, av, avL, nb, old){ const key = p + '|' + e.nm + 
       if (pts === D.land || !wetD(P.x + gx, P.y + gy)){ for (const q of avL) if (gx > q[0] && gx < q[2] && gy > q[1] && gy < q[3]) return;   // (the land part stands dry: bnWet above)
         if (b.q && !ex && !(gx > b.q[0] - 0.3 && gx < b.q[2] + 0.3 && gy > b.q[1] - 0.3 && gy < b.q[3] + 0.3)) spill++; }
       else dw++; }
+    if (needW && !dw) return;   // (some of its docks over the water where it stood with some before: never fully on land where it was not)
     dw /= Math.max(1, D.pier.length); spill /= Math.max(1, D.all.length);
     let zh = 0; for (const z of Z) if (paints(x, y, mir, s, z)){ if (!lvl) return; zh++; }
     if (dw < BN_YFW){ let t = false; for (const r of [0, 1.5, 3, 4.5]) for (let j = 0; j < 16 && !t; j++) t = bnWater(P.x + x + Math.cos(j*Math.PI/8)*r, P.y + y + Math.sin(j*Math.PI/8)*r) || (riv && bnRivDist(P.x + x, P.y + y, 4.5) < 4.5); if (!t) return; }   // (a dock basin under its piers: its anchor by the water, so the basin reaches it)
@@ -8287,7 +8291,7 @@ function bnYardFit(p, e, b, s0, av, avL, nb, old){ const key = p + '|' + e.nm + 
   const R = 0.5*s0*b.f;
   // (the spots in the order of the least they could score, its facing, size and distance: the rest once none of them can beat the best in hand)
   const C = []; for (const mir of [false, true]){ const fe = Math.acos(Math.max(-1, Math.min(1, (mir ? -BN_YDOCK[0] : BN_YDOCK[0])*W[0] + BN_YDOCK[1]*W[1])))*180/Math.PI;
-    for (const k of BN_YFS) for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) C.push([fe/45 + 2.5*(1 - k*b.f) + 0.3*Math.hypot(i, j)*R/3/s0, mir, k*b.f, b.x + i*R/3, b.y + j*R/3]);
+    for (const k of needW ? BN_YFS.concat([0.6, 0.5]) : BN_YFS) for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) C.push([fe/45 + 2.5*(1 - k*b.f) + 0.3*Math.hypot(i, j)*R/3/s0, mir, k*b.f, b.x + i*R/3, b.y + j*R/3]);
     if (old) C.push([fe/45 + 2.5*(1 - old.s/s0) + 0.3*Math.hypot(old.x - b.x, old.y - b.y)/s0, mir, old.s/s0, old.x, old.y, 1]); }   // (and where it stood before, either way round: no more over the blocks than it was)
   C.sort((u, v) => u[0] - v[0]);
   for (const pass of [0, 1, 2]){ if (B) break; lvl = pass;   // (over its anchor's spot only where no other spot is dry, and over the town's name only where no spot off it is, as bnShore)
@@ -8304,6 +8308,13 @@ function bnLayout(p, its, cheap){ if (BNL_G !== G) bnReset(); const sig = its.ma
   const free = b => { const A = (b[2] - b[0])*(b[3] - b[1]); return placed.every(q => ov(q, b) < 0.1*Math.min(A, (q[2] - q[0])*(q[3] - q[1]))); };
   const wet = (e, x, y, m, s, t) => { let w = 0; for (const nm of nms(e)){ w = Math.max(w, bnWet(nm, e.k === 'yard' ? bnFoot(nm).land : bnFoot(nm).all, P.x + x, P.y + y, s, m, t)); if (w >= 1) break; } return w; };
   const dry = (e, x, y, m, s) => wet(e, x, y, m, s, BN_WETTOL) <= BN_WETTOL && wet(e, x, y, m, s*0.72, BN_WETTOL) <= BN_WETTOL;   // (and drawn smaller, zoomed right in)
+  // (a yard's share of its docks over the water (bnDock's piers on the water as the map draws it, or its river line): a fit (bnYardFit) that leaves
+  // none of them over the water where it stood with some before is not taken, it stays where it stood: never fully on land where it was not)
+  const pdw = (e, x, y, m, s, riv) => bnWet(e.nm, bnDock(e.nm).pier, P.x + x, P.y + y, s, m, 1, (X, Y) => bnWater(X, Y) || (riv && bnRivDist(X, Y, BN_RIVW) < BN_RIVW));
+  const bnShoreK = (e, sh, m) => { let k = 1, bw = Infinity; for (const k1 of [1, 0.8, 0.65, 0.5].filter(v => v <= (sh.k || 1))){ const w = Math.max(wet(e, sh.dx, sh.dy, m, sz(e)*k1, 1), wet(e, sh.dx, sh.dy, m, sz(e)*k1*0.72, 1)); if (w < bw - 0.01){ bw = w; k = k1; } if (w <= BN_WETTOL) break; } return k; };   // (its size on its shore spot, as before the lots)
+  const yok = (e, Y, old, riv) => !Y || !old || pdw(e, Y.x, Y.y, Y.mir, sz(e)*Y.k, riv) > 0 || !(pdw(e, old.x, old.y, old.m, old.s, riv) > 0);
+  // (fitted as it reads best; fully on land where it was not: fitted again with some of its docks over the water, else it stays where it stood)
+  const fitW = (e, b, av, avL, nb, old) => { let Y = bnYardFit(p, e, b, sz(e), av, avL, nb, old); if (Y && !yok(e, Y, old, b.riv)){ Y = bnYardFit(p, e, b, sz(e), av, avL, nb, old, true); if (Y && !yok(e, Y, old, b.riv)) Y = null; } return Y; };
   const fits = (e, x, y, m, s) => free(bx(e, x, y, m, s)) && dry(e, x, y, m, s);
   // a town's pictures stand on their lots (cityLots), at full size where it is dry (the lot was found dry for every picture of its building),
   // else a size smaller; a yard on its lot sized as it was on its shore. A picture with no lot keeps off them all
@@ -8315,13 +8326,11 @@ function bnLayout(p, its, cheap){ if (BNL_G !== G) bnReset(); const sig = its.ma
     for (let i = 0; i < n; i++){ const e = its[i], l = LT.k[e.k]; if (!l) continue; mirs[i] = l.m;
       if (e.k === 'yard'){ let k = 0, bw = Infinity; sh = l.sh || null;
         for (const k1 of [l.f, 0.8, 0.65, 0.5].filter(v => v <= l.f + 1e-9)){ const w = Math.max(wet(e, l.x, l.y, l.m, sz(e)*k1, 1), wet(e, l.x, l.y, l.m, sz(e)*k1*0.72, 1)); if (w < bw - 0.01){ bw = w; k = k1; } if (w <= BN_WETTOL) break; }
-        { const nb = bnNameBox(p), av = LT.list.filter(o => o !== l).map(o => o.q).concat([LT.fc]), avL = LT.k.hq && LT.k.hq.rg ? [cityRingBox(LT.k.hq.rg)] : [];   // (facing its water on its own lot: bnYardFit; old: where it stood before, from the lot alone)
-          const old = bw <= BN_WETTOL ? {x:l.x, y:l.y, m:l.m, s:sz(e)*(k || 0.5)} : (s0 => { if (s0.far) return null; let k0 = 1, b0 = Infinity;   // (not dry on its lot: it stood on its own spot on the shore, as below)
-            for (const k1 of [1, 0.8, 0.65, 0.5].filter(v => v <= (s0.k || 1))){ const w = Math.max(wet(e, s0.dx, s0.dy, !!s0.mir, sz(e)*k1, 1), wet(e, s0.dx, s0.dy, !!s0.mir, sz(e)*k1*0.72, 1)); if (w < b0 - 0.01){ b0 = w; k0 = k1; } if (w <= BN_WETTOL) break; }
-            return {x:s0.dx, y:s0.dy, m:!!s0.mir, s:sz(e)*k0}; })(bnShore(p, e));
-          const Y = bnYardFit(p, e, {x:l.x, y:l.y, f:l.f, q:l.q, riv:!!(sh && sh.riv)}, sz(e), av, avL, nb, old);
+        if (bw <= BN_WETTOL){ const nb = bnNameBox(p), av = LT.list.filter(o => o !== l).map(o => o.q).concat([LT.fc]), avL = LT.k.hq && LT.k.hq.rg ? [cityRingBox(LT.k.hq.rg)] : [];   // (facing its water on its own lot: bnYardFit; old: where it stood before, from the lot alone; not dry there: on its shore spot, below)
+          const old = {x:l.x, y:l.y, m:l.m, s:sz(e)*(k || 0.5)};   // (dry on its lot: it stood there)
+          const Y = fitW(e, {x:l.x, y:l.y, f:l.f, q:l.q, riv:!!(sh && sh.riv)}, av, avL, nb, old);
           if (Y){ pos[i] = [Y.x, Y.y]; shr[i] = Y.k; mirs[i] = Y.mir; lot[i] = l; sh = Object.assign({}, sh || {}, {bas:Y.bas, sea:Y.W, fit:Y}); continue; } }
-        if (bw > BN_WETTOL){ mirs[i] = false; continue; }   // (its own picture's sheds not dry on the lot's spot: its own spot on the shore, as before the lots: below)
+        if (bw > BN_WETTOL){ mirs[i] = false; continue; }   // (its own picture's sheds not dry on the lot's spot: its own spot on the shore, as before the lots, fitted there to its water: below; never moved off it onto the lot)
         pos[i] = [l.x, l.y]; shr[i] = k || 0.5; lot[i] = l; if (sh && !sh.bas && bnWet(e.nm, bnFoot(e.nm).pier, P.x + l.x, P.y + l.y, sz(e)*shr[i], l.m, 1, bnSea) < 0.15) sh = Object.assign({}, sh, {bas:true}); continue; }   // (a smaller yard on its lot, its piers all but off the water: a dock basin under them)
       for (const k1 of [l.f, 0.8, 0.65, 0.5, 0.4, 0.3]) if (k1 <= l.f + 1e-9 && dry(e, l.x, l.y, l.m, sz(e)*k1)){ pos[i] = [l.x, l.y]; shr[i] = k1; lot[i] = l; break; } } }   // (the lot's own size first: it was found dry for every picture at that size)
   // the nearest spot from o where e fits, along the directions (in their order of preference), from o itself (at0) or from a quarter of its size out
@@ -8333,9 +8342,11 @@ function bnLayout(p, its, cheap){ if (BNL_G !== G) bnReset(); const sig = its.ma
     for (const k of at0 ? [0.8, 0.5, 0.4, 0.3] : [0.4, 0.3]){ const at = find(e, o, mirs[i], sz(e)*k, at0, sz(e)*4); if (at) return [at, k]; }   // (a town on the water's edge of a small island: a little further out, on the nearest land with room, smaller)
     return [[o[0], o[1]], 0]; };   // (no dry room for it at all, a tiny island: not drawn (shr 0); a picture never stands on the water)
   if (yi >= 0 && !pos[yi]){ const e = its[yi]; sh = bnShore(p, e); mirs[yi] = !!sh.mir;
-    const Y = sh.far ? null : (nb => bnYardFit(p, e, {x:sh.dx, y:sh.dy, f:Math.min(1, sh.k || 1), q:null, riv:!!sh.riv}, sz(e), placed, [], nb))(bnNameBox(p));   // (off the lots: on its shore spot, facing its water too)
+    const o0 = sh.far ? null : {x:sh.dx, y:sh.dy, m:mirs[yi], s:sz(e)*bnShoreK(e, sh, mirs[yi])};   // (where it stood before: on its shore spot)
+    const yl = LT && LT.k.yard, av = yl ? LT.list.filter(o => o !== yl).map(o => o.q).concat([LT.fc]) : placed, avL = yl && LT.k.hq && LT.k.hq.rg ? [cityRingBox(LT.k.hq.rg)] : [];   // (its own lot, not dry for it, free to it; the others and the HQ's ring not)
+    const Y = sh.far ? null : fitW(e, {x:sh.dx, y:sh.dy, f:Math.min(1, sh.k || 1), q:null, riv:!!sh.riv}, av, avL, bnNameBox(p), o0);   // (off the lots: on its shore spot, facing its water too; o0: no anchor lost there)
     if (Y){ pos[yi] = [Y.x, Y.y]; shr[yi] = Y.k; mirs[yi] = Y.mir; sh = Object.assign({}, sh, {bas:Y.bas, sea:Y.W, fit:Y}); placed.push(bx(e, Y.x, Y.y, Y.mir, sz(e)*Y.k)); }
-    else if (!sh.far){ let k = 1, bw = Infinity; for (const k1 of [1, 0.8, 0.65, 0.5].filter(v => v <= (sh.k || 1))){ const w = Math.max(wet(e, sh.dx, sh.dy, mirs[yi], sz(e)*k1, 1), wet(e, sh.dx, sh.dy, mirs[yi], sz(e)*k1*0.72, 1)); if (w < bw - 0.01){ bw = w; k = k1; } if (w <= BN_WETTOL) break; }   // (the yard stays on its shore: smaller where its land half would reach the water)
+    else if (!sh.far){ const k = bnShoreK(e, sh, mirs[yi]);   // (the yard stays on its shore: smaller where its land half would reach the water)
       pos[yi] = [sh.dx, sh.dy]; shr[yi] = k; placed.push(bx(e, sh.dx, sh.dy, mirs[yi], sz(e)*k)); } }
   const cityish = P.city || its.some(e => e.k === 'hq'); let o0 = null;
   { const nb = bnNameBox(p); if (nb) placed.push(nb); }   // (the city's name below its point: no picture over it)

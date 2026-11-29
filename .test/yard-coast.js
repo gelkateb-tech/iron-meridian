@@ -14,8 +14,9 @@
 // land), lot (a cell on land over another lot, the HQ's or the square round the point), blocks (more than 15% of its painted cells on land
 // outside its own lot: over the town's blocks), name (a painted cell over the city's name), far (no water within 1.5 pictures).
 //   node .test/yard-coast.js [out.json]    (PAGE: the page, default page.html; BEFORE=page-before.html also runs that page and prints both,
-//   with the yards whose flags are new; exit 1 when a yard is fully at sea, or over another lot or a name it was not over before. Fully on land
-//   is listed, not failed: a coast facing up the map, which neither way round of the pictures can face, keeps its dock basin)
+//   with the yards whose flags are new; exit 1 when a yard is fully at sea, or over another lot or a name it was not over before, or fully on
+//   land where it had some of its docks over the water before (Kobe, Barcelona, Angeles, Alor Setar in round 1). Fully on land as before is
+//   listed, not failed: a coast facing up the map, which neither way round of the pictures can face, keeps its dock basin)
 const path = require('path'), fs = require('fs'), pickNation = require('./pick-nation.js'), { chromium } = require('playwright');
 const OUT = process.argv[2] || null, FACE = +(process.env.FACE || 135);
 async function measure(b, page){ const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }), p = await ctx.newPage(), errors = [];
@@ -76,7 +77,7 @@ function counts(Y){ const c = {yards:Y.length, ok:0, off:0, land:0, sea:0, lot:0
   console.log((res.before ? 'AFTER  ' : '') + JSON.stringify(counts(A)));
   const wrong = A.filter(y => !y.hidden && y.flags.length);
   console.log(`still wrong: ${wrong.length} of ${A.length}`); for (const y of wrong) console.log(`  ${y.city} (${y.kind}${y.basin ? ', dock basin' : ''}${y.mir ? ', mirrored' : ''}): ${y.flags.join(' ')} | water ${y.water} deg, facing off ${y.off} deg (other way ${y.offOther}), land ${y.land}, docks ${y.docks}, blocks ${y.blocks}${y.lotHit ? ', ' + y.lotHit + ' cells on another lot' : ''}`);
-  if (res.newFlags){ console.log('new flags vs before: ' + (res.newFlags.join(', ') || 'none')); for (const f of res.newFlags) if (/ (lot|name|sea)$/.test(f)) fails.push('new ' + f); }
+  if (res.newFlags){ console.log('new flags vs before: ' + (res.newFlags.join(', ') || 'none')); for (const f of res.newFlags) if (/ (lot|name|sea|land)$/.test(f)) fails.push('new ' + f); }
   for (const y of A) if (!y.hidden && y.flags.includes('sea')) fails.push(`${y.city}: fully at sea`);
   if (A.length < 300) fails.push(`only ${A.length} Naval Yards`); if (errors.length) fails.push(...errors.slice(0, 5));
   if (OUT) fs.writeFileSync(OUT, JSON.stringify(res, null, 1));
