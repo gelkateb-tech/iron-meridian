@@ -2966,6 +2966,167 @@ body.devpick #map, body.devpick canvas{cursor:crosshair!important}
 .mk-body.v-book > .mk-empty{padding-left:0}
 .mk-my{display:grid; grid-template-columns:28px minmax(0, 1fr) auto; align-items:center; gap:8px; min-height:52px; padding:4px 14px; border-bottom:1px solid rgba(0,0,0,.35); background:rgba(98,179,74,.07)}
 .mk-myt{display:flex; flex-direction:column; gap:2px; min-width:0} .mk-myt b{font-size:13.5px} .mk-myt b.sell{color:#f0c94a} .mk-myt b.buy{color:#7ee06a} .mk-myt small{font-size:11.5px; color:#9fb1b7} .mk-myt small b{font-size:11.5px; color:#fff}
+/* ===================== ONE SKIN (final polish, round 1) =====================
+   Every screen wears the in-game dark teal slate: one panel material (fine grain, a crisp light top edge, a soft inner shadow, a deep drop shadow),
+   one dark header with a thin cyan line and the same red close box, buttons in four roles (primary green, secondary slate, accent teal, danger red;
+   gold stays for selling on the market), one tab look (cyan underline) and one short open/close ease. Colours only: nothing moves or changes size,
+   except the close boxes (all 36 px now). The map, the unit badge, the research banners and the building pictures are not touched.
+   Tokens first: the old grey names follow the skin, so older rules that still read them come out in the same material. */
+:root{
+  --sk-panel:#2b3c43; --sk-raise:#34494f; --sk-well:#1f2d34; --sk-edge:rgba(143,163,170,.42); --sk-hi:rgba(255,255,255,.14);
+  --sk-fg:#f4f8f9; --sk-muted:#c5d2d6; --sk-cyan:#4fd0de; --sk-green:#5fbf4a; --sk-red:#d42a2a; --sk-gold:#e8b923; --sk-r:3px;
+  --sk-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E");
+  --sk-mat:var(--sk-grain), linear-gradient(180deg, #33474f 0, #2d4048 140px, #2a3b42);
+  --sk-frame:inset 0 1px 0 var(--sk-hi), inset 0 0 0 1px var(--sk-edge), inset 0 -34px 40px -36px rgba(0,0,0,.5), 0 0 0 1px rgba(0,0,0,.55);
+  --sk-drop:0 22px 60px rgba(0,0,0,.6);
+  --sk-head:linear-gradient(90deg, var(--sk-cyan), rgba(79,208,222,.32) 34%, rgba(79,208,222,0) 72%) left bottom / 100% 2px no-repeat,
+    linear-gradient(112deg, transparent 63%, rgba(255,255,255,.035) 63.3%, rgba(255,255,255,.035) 67%, transparent 67.3%), var(--sk-grain), linear-gradient(180deg, #25363e, #1b2930);
+  --sk-headsh:inset 0 1px 0 rgba(255,255,255,.1), 0 1px 0 rgba(0,0,0,.6), 0 4px 10px rgba(0,0,0,.3);
+  --sk-acc:linear-gradient(180deg, #3b9dad, #277b8a 55%, #1f6977); --sk-acc-h:linear-gradient(180deg, #46adbd, #2e8a9a 55%, #247685); --sk-acc-b:#8fdfe9;
+  --sk-on:linear-gradient(180deg, #74e4ef, #2ea4b3);
+  --tex:none; --tex-a:linear-gradient(180deg, #33474f, #2b3c43); --pnl:var(--sk-grain), var(--pnl-g);
+  --chrome:var(--cn-bar); --inp:#1f2d34;
+}
+@media (max-width:820px), (pointer:coarse){ :root{--sk-grain:none} }   /* phones and tablets: no grain layer (too fine to see there, and one layer less to paint over the map) */
+/* ---- the panel material: sheets, cards, menus, toasts, tips, the note at the foot of the map ---- */
+.sheet{background:var(--sk-mat); box-shadow:var(--sk-frame), var(--sk-drop); scrollbar-color:#566d74 transparent}
+.card{background:var(--sk-grain), linear-gradient(180deg, #3b5159, #354a52 60%, #32464e); box-shadow:inset 0 1px 0 rgba(255,255,255,.1), 0 0 0 1px rgba(143,163,170,.3), 0 3px 8px rgba(0,0,0,.25)}
+.toast, #uitip, #hint, .morepop, .morebox{background:var(--sk-mat); border:0; border-radius:var(--sk-r); box-shadow:var(--sk-frame), 0 10px 26px rgba(0,0,0,.5)}
+.toast[data-act]:hover{background:linear-gradient(rgba(255,255,255,.06), rgba(255,255,255,.06)), var(--sk-mat)}
+#hint{color:var(--sk-fg)} #hint .hb{background:var(--sk-well); border-color:var(--sk-edge)} #hint .hb:hover{border-color:var(--sk-cyan); background:#2a3c44}
+#dock .morepop .dk{background:transparent} #dock .morepop .dk:hover{background:rgba(79,208,222,.1)} #dock .morepop .dk + .dk{box-shadow:0 -1px 0 rgba(0,0,0,.35), 0 -2px 0 rgba(255,255,255,.04)}
+#modal{background:radial-gradient(ellipse at 50% 42%, rgba(6,11,14,.42), rgba(4,8,10,.7))}
+/* ---- one header: dark, the title in the display face, a thin cyan line, the red close box at the right ---- */
+.sheet > .rhead:first-child, .sheet > .hhead:first-child, .rs-head, .cs-ban,
+.sheet.dpl > .rhead.dp-band.dk:first-child, .sheet.dpl > .rhead.dp-band.lt:first-child, .sheet > .rhead.mk-ban:first-child{background:var(--sk-head); box-shadow:var(--sk-headsh)}
+.sheet > .rhead:first-child h1, .sheet > .hhead:first-child h1, .sheet.rsch .rs-ttl h1, .sheet.dpl > .rhead.dp-band.lt h1, .sheet.dpl > .rhead.dp-band.dk h1, .cs-nm{color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.sheet > .rhead:first-child .eyebrow, .sheet > .hhead:first-child .eyebrow{color:#9fc7cf!important; text-shadow:none; font-weight:600}
+.sheet > .rhead:first-child .eyebrow .idle{color:var(--danger-t); text-shadow:none}
+.sheet > .rhead:first-child .eyebrow .itip{background:#4a636b; color:#fff}
+.rs-cnt, .dp-hn{color:var(--sk-muted)} .rs-kept{color:var(--sk-muted)} .rs-kept b{color:#fff}
+.rs-cnt.rs-rec{background:rgba(95,191,74,.16); color:var(--ok-t); box-shadow:inset 0 0 0 1px rgba(95,191,74,.45)}
+/* (the research screen keeps its own teal banner, its white card title and its white unit strip: that look is settled) */
+.rs-emb{background:linear-gradient(180deg, #5d7780, #3d545c)}
+.cs-star{color:var(--sk-gold); text-shadow:0 1px 0 rgba(0,0,0,.5)} .cs-st{color:var(--sk-muted)} .cs-st .cs-on{color:#a9bcc2}
+/* the close box (one size, one red) and the round info button */
+.rs-x, .cs-x, .sheet > .rhead > .mx, .sheet > .hhead > .mx{border:1px solid #f0a8a1; border-radius:2px; background:linear-gradient(180deg, #e5504a, #b3241f); box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 2px 4px rgba(0,0,0,.45)}
+.rs-x:focus-visible, .cs-x:focus-visible, .side-x:focus-visible{outline:2px solid #fff; outline-offset:2px}
+@media (min-width:821px) and (pointer:fine){ .rs-x, .cs-x{width:36px; height:36px} }   /* (touch screens keep their bigger close boxes) */
+.cs-i{border:1px solid var(--sk-acc-b); background:var(--sk-acc); box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 2px 4px rgba(0,0,0,.45)}
+/* ---- the city sheet: the stats strip in slate (the building tiles and their pictures are as they were) ---- */
+.cs-stat{background:linear-gradient(180deg, #3a5058, #33474f); border-bottom:1px solid #1b272d; box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
+.cs-mor{background:linear-gradient(180deg, #1f2d34, #26363d); border-right:1px solid #1b272d; box-shadow:inset 0 1px 3px rgba(0,0,0,.45)}
+.cs-mor .mf-car{color:#fff; opacity:.8}
+.cs-mor > i{background:linear-gradient(180deg, #5cc3d1, #2f97a6 55%, #257f8d); box-shadow:inset -1px 0 0 rgba(255,255,255,.5), inset 0 1px 0 rgba(255,255,255,.3)}
+.cs-mor.mid > i{background:linear-gradient(180deg, #f7dc8e, #e2ad3c 55%, #c98f1d)} .cs-mor.lo > i{background:linear-gradient(180deg, #f59a90, #d4483e 55%, #b3241f)}
+.cs-y b, .cs-pp b{color:#fff; text-shadow:var(--cn-num)} .cs-pp{color:var(--sk-muted); border-left:1px solid #1b272d; box-shadow:inset 1px 0 0 rgba(255,255,255,.06)} .cs-none{color:#a9bcc2}
+/* (the row of building tiles keeps its own look, sky-blue tiles with a pale name strip, until the building pictures are decided) */
+.cs-bi{border-color:var(--sk-acc-b); background:var(--sk-acc)}
+/* ---- buttons: primary green, secondary slate, accent teal, danger red; one focus ring; nothing here changes how a press feels ---- */
+.btn, .dp-btn, .qb{border-radius:var(--sk-r)}
+.btn:focus-visible, .dp-btn:focus-visible, .qb:focus-visible, .mk-fb:focus-visible, .rs-back:focus-visible, .cs-i:focus-visible, .dp-tab:focus-visible, .pick:focus-visible{outline:2px solid #8ff0f8; outline-offset:2px}
+.btn.primary{background:linear-gradient(180deg, #72c247, #4f9b2c 55%, #3f8623); border-color:#9bdb70}
+.btn.primary:hover:not(:disabled){background:linear-gradient(180deg, #82d156, #5aaa34 55%, #489428); border-color:#bdeb9b}
+.btn.primary.busy{background-image:linear-gradient(90deg,transparent 25%,rgba(255,255,255,.3) 50%,transparent 75%), linear-gradient(180deg, #72c247, #3f8623)}
+.btn.can, .qb.can, .dp-btn.cy, .rs-back, .mk-fb{background:var(--sk-acc); border-color:var(--sk-acc-b); color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.5)}
+.btn.can:hover:not(:disabled), .qb.can:hover:not(:disabled), .dp-btn.cy:hover:not(:disabled), .mk-fb:hover{background:var(--sk-acc-h); border-color:#c9f3f8; color:#fff}
+.qb.can{box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 0 0 1px rgba(0,0,0,.45)} .qb.can:hover:not(:disabled){box-shadow:inset 0 0 0 1px #c9f3f8}
+.unit.btn.can{background:linear-gradient(90deg, rgba(47,150,168,.32), rgba(47,150,168,.08) 60%, transparent); box-shadow:inset 3px 0 0 var(--sk-cyan); border-color:transparent; text-shadow:none}
+.unit.btn.can:hover:not(:disabled){background:linear-gradient(90deg, rgba(79,208,222,.36), rgba(47,150,168,.12) 60%, transparent)}
+.cs-mmod .unit.can, .cs-mmod .unit.can:not([disabled]){background:linear-gradient(180deg, #35626d, #2a505a); border-color:rgba(143,223,233,.6); box-shadow:inset 3px 0 0 var(--sk-cyan), inset 0 1px 0 rgba(255,255,255,.12)}
+.cs-mmod .unit.can:not([disabled]):hover{background:linear-gradient(180deg, #3f737f, #315e69); border-color:#c9f3f8}
+.dp-btn.cy.on{background:linear-gradient(180deg, #2f8a4a, #226a37); border-color:#bfe9c9}
+.btn.war, .dp-btn.war{border-color:#f0a8a1; background:linear-gradient(180deg, #e5504a, #b3241f); color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.5)}
+.btn.war:hover:not(:disabled){background:linear-gradient(180deg, #e85a53, #bb2c26); border-color:#ffd0cb}
+.dacts .btn.war{color:#fff}
+/* a button that shows which choice is on (difficulty, stance, fire, mobilisation, split group): the accent, as on the tabs */
+.btn.primary[data-act="pickdiff"], .btn.primary[data-act="pickscn"], .btn.primary[data-act="stance-set"], .btn.primary[data-act="fire"], .btn.primary[data-act="mob"], .btn.primary[data-act="sp-tab"], .btn.primary[data-act="drop"],
+.btn.primary[data-act="pickdiff"]:hover:not(:disabled), .btn.primary[data-act="pickscn"]:hover:not(:disabled), .btn.primary[data-act="stance-set"]:hover:not(:disabled), .btn.primary[data-act="fire"]:hover:not(:disabled), .btn.primary[data-act="mob"]:hover:not(:disabled), .btn.primary[data-act="sp-tab"]:hover:not(:disabled), .btn.primary[data-act="drop"]:hover:not(:disabled){
+  background:var(--sk-on); border-color:#c9f3f8; color:#06232a; text-shadow:none; box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 1px 3px rgba(0,0,0,.5)}
+/* ---- one tab look: slate, the chosen one lifted with a cyan line under it ---- */
+.dp-tabs{background:var(--cn-bar); box-shadow:inset 0 -1px 0 var(--cn-div), 0 2px 6px rgba(0,0,0,.3)}
+.dp-tab{background:transparent; color:var(--cn-fg2); border-right:1px solid rgba(143,163,170,.22); font-weight:600; letter-spacing:.06em}
+.dp-tab:hover{color:#fff}
+.dp-tab.on{color:#fff; text-shadow:none; background:linear-gradient(180deg, rgba(85,112,121,.7), rgba(58,80,89,.4)); box-shadow:inset 0 -2px 0 var(--sk-cyan)}
+.mk-tabs{background:var(--cn-bar)} .mk-tab{border-left-color:rgba(143,163,170,.22)}
+.mk-tab.on{background:linear-gradient(180deg, rgba(85,112,121,.7), rgba(58,80,89,.4)); box-shadow:inset 0 -2px 0 var(--sk-cyan)}
+/* ---- diplomacy: the sort bar, the search box, the message bubbles, the writing box and the trade footer go dark ---- */
+.dp-sort{background:linear-gradient(180deg, #33474f, #2b3c43); color:var(--sk-fg); box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 2px 5px rgba(0,0,0,.35)}
+.dp-sel select{color:var(--sk-fg)!important; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23c5d2d6'/%3E%3C/svg%3E")}
+.dp-sel select option{background:#2b3c43; color:#f4f8f9}
+.dp-dir, .dp-srch{color:var(--sk-fg)} .dp-dir:hover, .dp-srch:hover{color:var(--sk-cyan)}
+.dp-q{border-color:var(--inp-b); background:var(--sk-well)} .dp-q input{background:var(--sk-well)!important; color:var(--sk-fg)!important} .dp-q button{color:var(--sk-muted)}
+.dp-msg{background:linear-gradient(180deg, #41585f, #384d54); color:var(--sk-fg); box-shadow:inset 0 0 0 1px rgba(143,163,170,.3), 0 1px 3px rgba(0,0,0,.35)}
+.dp-msg.me{background:var(--sk-acc); color:#fff; box-shadow:inset 0 0 0 1px rgba(143,223,233,.45), 0 1px 3px rgba(0,0,0,.35)}
+.dp-comp{background:linear-gradient(180deg, #33474f, #2b3c43); border-top:1px solid #1b272d}
+.dp-comp textarea{border-color:var(--inp-b); background:var(--sk-well)!important; color:var(--sk-fg)!important; box-shadow:inset 0 2px 4px rgba(0,0,0,.35)} .dp-comp textarea::placeholder{color:#8fa3aa}
+.dp-tf{background:linear-gradient(180deg, #33474f, #2a3b42); color:var(--sk-fg); box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 -3px 8px rgba(0,0,0,.35)}
+.dp-flr{color:var(--sk-muted)} .dp-flr em{color:#fff}
+.dp-verdict.ok{color:var(--ok-t)} .dp-verdict.mid{color:#f0c35a} .dp-verdict.no{color:var(--danger-t)}
+.dp-tf .dp-btn:not(.cy){background:linear-gradient(180deg, #566e75, #445a61)}
+/* the rest of the diplomacy fills: the same slate as the other screens (they leaned navy) */
+.sheet.dpl{background:linear-gradient(180deg, #3a535c, #2b3d44 60%, #27383f)}
+.dp-row{border-bottom:2px solid #3b535d; background:linear-gradient(180deg, #25353b, #202e34)}
+.dp-row.you{background:linear-gradient(180deg, #2f434b, #283940)}
+.dp-emb{background:#192327}
+.dp-card{background:linear-gradient(180deg, #2f434b, #27383f)}
+.dp-card.mine{background:linear-gradient(180deg, #334952, #2a3c43)}
+.dp-routes{background:linear-gradient(180deg, #2f434b, #27383f)}
+.dp-ths{border-top:2px solid #3b535d}
+.dp-th{border-bottom:2px solid #3b535d; background:linear-gradient(180deg, #25353b, #202e34)}
+.dp-pn{background:linear-gradient(180deg, #2e424a, #27373e); border-bottom:2px solid #48626d}
+.dp-motto{border-bottom:2px solid #48626d}
+.dp-top{border-bottom:2px solid #48626d}
+.dp-pg{background:#182226}
+.dp-sr{border-bottom:2px solid #48626d}
+.dp-opr{border-bottom:2px solid #48626d}
+.dp-stats > .dp-why{border-bottom:2px solid #48626d}
+.dp-menu{background:linear-gradient(180deg, #223036, #1e2a2f)}
+.dp-mi{background:linear-gradient(180deg, #385059, #30444c)}
+.dp-hist{background:linear-gradient(180deg, #4b6370, #39515b 50%, #33494f)}
+.dp-offer{background:linear-gradient(180deg, #25353b, #1f2c32)}
+.dp-quick{background:#2e4149}
+.dp-ts{background:linear-gradient(180deg, #2f434b, #27383f)}
+.dp-trs{background:linear-gradient(180deg, #2f434b, #27383f)}
+.dp-prof{background:linear-gradient(180deg, #2e424a, #27373e); border-bottom:2px solid #48626d}
+.dp-pg i{background:linear-gradient(180deg, #8beff7, #2aa6b5)}
+.dp-rs{background:linear-gradient(180deg, #41585f, #384d54); border-bottom:2px solid #1b272d; box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.dp-chip.on{border-color:var(--sk-acc-b); background:var(--sk-acc)}
+.dp-hbtn{border-color:var(--sk-edge); background:rgba(0,0,0,.25); color:var(--sk-muted)} .dp-hbtn.on{background:var(--sk-on); color:#06232a; border-color:#c9f3f8}
+/* ---- the start screen and the briefing: a title screen. The console is the same dark material, a little clear, so the war room glows through;
+   the picture is darkened round the edge instead of being covered ---- */
+#modal.menu{background:radial-gradient(ellipse 78% 86% at 50% 44%, transparent 34%, rgba(3,6,8,.78) 100%),
+    linear-gradient(180deg, rgba(3,6,8,.34), transparent 20%, transparent 72%, rgba(3,6,8,.62)),
+    url(assets/art/menu-background.webp) var(--bx) var(--by) / var(--bw) auto no-repeat, #05080a}
+#modal.menu .sheet{background:linear-gradient(90deg, rgba(79,208,222,0), var(--sk-cyan) 22%, rgba(79,208,222,.35) 60%, rgba(79,208,222,0)) top / 100% 2px no-repeat, var(--sk-grain), linear-gradient(180deg, rgba(38,55,63,.84), rgba(24,36,42,.9)); -webkit-backdrop-filter:blur(7px) saturate(1.1); backdrop-filter:blur(7px) saturate(1.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), inset 0 0 0 1px rgba(143,163,170,.36), 0 0 0 1px rgba(0,0,0,.6), 0 30px 80px rgba(0,0,0,.72)}
+#modal.menu .sheet.mid > .row:last-child, #modal.menu .pickq{background:#1e2c33; box-shadow:none}
+#modal.menu .sheet.mid > .row:last-child{border-top:1px solid rgba(143,163,170,.3); box-shadow:0 -1px 0 rgba(0,0,0,.5), 0 -18px 18px -12px rgba(18,28,33,.9)}
+#modal.menu .pickq{box-shadow:0 12px 14px -10px rgba(18,28,33,.9)}
+.pickq input{background:var(--sk-well); border-color:var(--inp-b); border-radius:var(--sk-r)}
+.logo .l1{font-size:56px; letter-spacing:.075em; color:#fff; background:linear-gradient(180deg, #ffffff 30%, #c4d3d8 72%, #8fa3aa); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; text-shadow:none; filter:drop-shadow(0 2px 0 rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(79,208,222,.18))}
+.logo .l2{font-size:19px; letter-spacing:.46em; text-shadow:0 0 12px rgba(79,208,222,.45)}
+@media (max-width:480px){ .logo .l1{font-size:40px} .logo .l2{font-size:14px; letter-spacing:.34em} }
+.pick{border-radius:var(--sk-r); background:linear-gradient(180deg, rgba(74,98,106,.5), rgba(48,67,75,.5)); box-shadow:inset 0 1px 0 rgba(255,255,255,.09), inset 0 0 0 1px rgba(143,163,170,.26)}
+.pick:hover:not(:disabled){background:linear-gradient(180deg, rgba(88,116,125,.62), rgba(58,80,89,.6)); box-shadow:inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(255,255,255,.26)}
+.pick[aria-pressed="true"], .pick[aria-pressed="true"]:hover:not(:disabled){background:linear-gradient(180deg, rgba(79,208,222,.3), rgba(47,150,168,.14)); box-shadow:inset 0 0 0 2px var(--sk-cyan), inset 3px 0 0 2px var(--sk-cyan), 0 0 18px rgba(79,208,222,.22)}
+.btips li{border-radius:var(--sk-r)}
+/* ---- small things ---- */
+*{scrollbar-width:thin; scrollbar-color:#566d74 transparent}
+::-webkit-scrollbar{width:8px; height:8px} ::-webkit-scrollbar-track{background:transparent} ::-webkit-scrollbar-thumb{background:#4f666d; border-radius:4px; border:2px solid transparent; background-clip:padding-box} ::-webkit-scrollbar-thumb:hover{background-color:#6a858d}
+input[type="checkbox"], input[type="radio"]{accent-color:var(--sk-cyan)}
+kbd{background:rgba(0,0,0,.28); border-color:rgba(143,163,170,.45); border-radius:2px; color:var(--sk-muted)}
+.stsel{color:var(--sk-fg)}
+/* ---- opening and closing: the backdrop fades, the panel fades in on a short rise; the same for every sheet, menu and the city sheet.
+   (html.reduced and prefers-reduced-motion switch every animation off further up; nothing here runs on its own.) ---- */
+@keyframes skRise{from{opacity:0; transform:translateY(12px)}}
+@keyframes skFall{to{opacity:0; transform:translateY(10px)}}
+#modal:not([hidden]){animation:mfade .2s ease-out}
+#modal:not([hidden]) .sheet, #modal.docked:not([hidden]) .sheet{animation:skRise .2s var(--ease)}
+.sheet.ghost, .sheet.ghost.l{animation:skFall .18s ease-in forwards}
+.csheet{animation:skRise .2s var(--ease) both} .csheet.out{animation:skFall .17s ease-in both}
+.morepop{animation:skRise .18s var(--ease)}
+/* ===================== end of ONE SKIN ===================== */
 /* flag chips, in the unit badges' style: the real flag 4:3, a fabric sheen (a diagonal sweep, a vertical fall-off, faint folds), a thin dark edge, a soft
    shadow, and a 2 px bar of the side's colour joined under it (yours green, allies blue, at war red; none for the others); the tap area is 44 px or more */
 .fchip{position:relative; display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:0; width:max-content; justify-self:center; padding:0; border:0; background:none; cursor:pointer; line-height:0; vertical-align:middle}
@@ -3118,6 +3279,15 @@ span.fchip{cursor:default} span.fchip::before{display:none}
 <!--@ENDDEV-->
 <div id="modal" hidden><div id="menuGlobe" aria-hidden="true"></div><div class="sheet" id="sheet"></div></div>
 
+<style id="fp-feedback">
+/* Press feedback (the polish job): every button-like control presses in the moment it is touched and springs back. Every selector here has
+   zero specificity (:where), so a control that already has a pressed look of its own keeps it, and nothing at rest changes. Off with the
+   game's Reduced motion setting and the system's. */
+@media (prefers-reduced-motion: no-preference){
+:where(html:not(.reduced)) :where(button, .btn, [role="button"], [role="tab"], a[data-act]):where(:not(.rk-ovbg, .toast)){transition:transform .15s cubic-bezier(.3,1.7,.5,1), filter .15s ease-out}
+:where(html:not(.reduced)) :where(button, .btn, [role="button"], [role="tab"], a[data-act]):where(:active):where(:not(:disabled, [aria-disabled="true"], .rk-ovbg, .toast)){transform:scale(.97); filter:brightness(.86); transition-duration:.05s, .05s; transition-timing-function:ease-out}
+}
+</style>
 <script src="world.js"></script>
 <script src="nations.js"></script>
 <script src="lines.js"></script>
@@ -5181,19 +5351,51 @@ function tone(f, d, type = 'sine', g = 0.3, when = 0, slide = 0){ const c = audi
 function noise(d, g = 0.4, freq = 400, when = 0){ const c = audio(); if (!c || muted) return; const t = c.currentTime + when, len = Math.ceil(c.sampleRate*d), buf = c.createBuffer(1, len, c.sampleRate), ch0 = buf.getChannelData(0);
   for (let i = 0; i < len; i++) ch0[i] = (Math.random()*2 - 1)*Math.pow(1 - i/len, 2);
   const src = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain(); src.buffer = buf; f.type = 'lowpass'; f.frequency.value = freq; v.gain.value = g; src.connect(f); f.connect(v); v.connect(master); src.start(t); }
+/* ---- the interface and event sounds (made in code, no sound files): a muted, mechanical console. Every voice has a body (a low tone whose
+   pitch drops a little) and a mechanism (a short burst of filtered noise), short envelopes, and goes through one soft limiter into the master gain ---- */
+let SBUS = null, WBUF = null;
+function sfxBus(){ const c = audio(); if (!c || !master) return null; if (SBUS && SBUS.c === c) return SBUS.g;
+  const g = c.createGain(), k = c.createDynamicsCompressor(); k.threshold.value = -12; k.knee.value = 9; k.ratio.value = 5; k.attack.value = 0.002; k.release.value = 0.16; g.connect(k); k.connect(master); SBUS = {c, g}; return g; }
+function whiteBuf(c){ if (WBUF && WBUF.sampleRate === c.sampleRate) return WBUF; const len = c.sampleRate, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0); let s = 0x2F6E2B1; for (let i = 0; i < len; i++){ s = (Math.imul(s, 1664525) + 1013904223) >>> 0; d[i] = s/2147483648 - 1; } return (WBUF = b); }   // (the same noise every time: a tick is as loud on one press as on the next)
+// a note: f Hz for d seconds. o: type, g (peak), at (starts after, s), to (the frequency it ends on: the pitch drop), a (attack, s), hold (s at the peak),
+// lp (a low-pass, Hz: takes the edge off a saw or a square), lpTo (where that filter ends: a swell opens, a fall closes)
+function sv(f, d, o = {}){ const c = audio(), out = c && !muted && sfxBus(); if (!out) return; const t = c.currentTime + (o.at || 0), os = c.createOscillator(), v = c.createGain(), a = o.a || 0.005, g = o.g || 0.1;
+  os.type = o.type || 'sine'; os.frequency.setValueAtTime(f, t); if (o.to) os.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + d);
+  v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g, t + a); if (o.hold) v.gain.setValueAtTime(g, t + a + o.hold); v.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  if (o.lp){ const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.Q.value = 0.5; fl.frequency.setValueAtTime(o.lp, t); if (o.lpTo) fl.frequency.exponentialRampToValueAtTime(o.lpTo, t + d); os.connect(fl); fl.connect(v); } else os.connect(v);
+  v.connect(out); os.start(t); os.stop(t + d + 0.03); }
+// a burst of noise for d seconds. o: g, at, f (the filter, Hz), fTo (where it ends), q, lo (true: a steep low-pass, a thud or a rumble with no hiss;
+// otherwise a band-pass, the tick of a switch or a breath of static), a (attack, s)
+function sn(d, o = {}){ const c = audio(), out = c && !muted && sfxBus(); if (!out) return; const t = c.currentTime + (o.at || 0), src = c.createBufferSource(), v = c.createGain(), a = o.a || 0.002, g = o.g || 0.1;
+  src.buffer = whiteBuf(c); src.loop = true; const f1 = c.createBiquadFilter(); f1.type = o.lo ? 'lowpass' : 'bandpass'; f1.Q.value = o.q || (o.lo ? 0.6 : 1.2); f1.frequency.setValueAtTime(o.f || 1000, t); if (o.fTo) f1.frequency.exponentialRampToValueAtTime(o.fTo, t + d);
+  let last = f1; if (o.lo){ const f2 = c.createBiquadFilter(); f2.type = 'lowpass'; f2.Q.value = 0.5; f2.frequency.setValueAtTime(o.f || 1000, t); if (o.fTo) f2.frequency.exponentialRampToValueAtTime(o.fTo, t + d); f1.connect(f2); last = f2; }
+  v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g, t + a); v.gain.exponentialRampToValueAtTime(0.0001, t + d); src.connect(f1); last.connect(v); v.connect(out); src.start(t, d < 0.2 ? 0.25 : Math.random()*0.9); src.stop(t + d + 0.03); }
+// a brass-like swell: three soft saws a few cents apart behind a low-pass that opens and closes
+function sbrass(f, d, g, at = 0, a = 0.14){ for (const dt of [-0.004, 0, 0.005]) sv(f*(1 + dt), d, {type:'sawtooth', g:g/3, at, a, hold:d*0.25, lp:f*2.6, lpTo:f*5.5}); sv(f/2, d, {g:g*0.5, at, a}); }
 const SFX = {
-  click: () => tone(1800, 0.03, 'square', 0.05),
-  order: () => { tone(520, 0.06, 'triangle', 0.12); tone(780, 0.08, 'triangle', 0.1, 0.05); },
-  battle: () => { noise(0.5, 0.6, 220); noise(0.35, 0.4, 600, 0.12); tone(70, 0.4, 'sine', 0.3, 0, 0.5); },
-  capture: () => { [261.6, 329.6, 392].forEach((f, i) => tone(f, 0.7, 'sawtooth', 0.07, i*0.04)); tone(523.2, 0.9, 'triangle', 0.08, 0.15); },
-  lose: () => { tone(196, 0.5, 'sawtooth', 0.08); tone(155.6, 0.8, 'sawtooth', 0.08, 0.25); },
-  alarm: () => { for (let i = 0; i < 3; i++){ tone(660, 0.16, 'square', 0.08, i*0.34); tone(440, 0.16, 'square', 0.08, i*0.34 + 0.17); } },
-  ready: () => { tone(880, 0.12, 'sine', 0.1); tone(1320, 0.18, 'sine', 0.08, 0.08); },
-  research: () => { [523.2, 659.3, 784, 1046.5].forEach((f, i) => tone(f, 0.25, 'sine', 0.08, i*0.08)); },
-  launch: () => { noise(1.4, 0.35, 900); tone(90, 1.2, 'sawtooth', 0.06, 0, 1.8); },
-  boom: () => { noise(1.6, 0.9, 160); tone(48, 1.4, 'sine', 0.4, 0, 0.4); noise(0.8, 0.4, 900, 0.1); },
-  win: () => { [392, 523.2, 659.3, 784].forEach((f, i) => tone(f, 0.9, 'sawtooth', 0.06, i*0.12)); },
+  // the interface: a relay tick for a button, a lighter double tick for a tab, a firmer press for a main action, a dull knock for a control that is off, a faint tick for a tap on the map
+  click: () => { sn(0.022, {g:0.7, f:2000, q:1}); sv(300, 0.05, {g:0.05, to:150}); },
+  tap: () => { sn(0.016, {g:0.4, f:1600, q:1}); sv(330, 0.04, {g:0.028, to:190}); },
+  tab: () => { sn(0.016, {g:0.32, f:3000, q:1.5}); sn(0.014, {g:0.22, f:2400, q:1.5, at:0.055}); sv(360, 0.04, {g:0.035, to:240}); },
+  confirm: () => { sn(0.026, {g:0.95, f:1500, q:0.9}); sv(170, 0.09, {g:0.075, to:92}); sv(587.3, 0.08, {type:'triangle', g:0.04, at:0.012}); },
+  deny: () => { sv(124, 0.11, {g:0.06, to:82}); sv(124, 0.1, {type:'square', g:0.05, to:96, lp:900}); sn(0.05, {g:0.5, f:600, q:0.8}); },
+  // orders and work
+  order: () => { sn(0.05, {g:0.3, f:2100, q:0.8}); sv(125, 0.07, {g:0.07, to:80}); sv(440, 0.085, {type:'triangle', g:0.09, at:0.045, lp:1900}); sv(587.3, 0.12, {type:'triangle', g:0.09, at:0.135, lp:1900}); sn(0.07, {g:0.16, f:2600, q:0.8, at:0.24}); },
+  build: () => { sv(110, 0.13, {g:0.1, to:64}); sn(0.06, {g:0.3, f:700, lo:true}); sn(0.02, {g:0.6, f:1800, q:1.2, at:0.004}); sv(392, 0.11, {type:'triangle', g:0.05, at:0.07, lp:1500}); },
+  train: () => { for (const at of [0, 0.12]){ sv(132, 0.08, {g:0.075, to:86, at}); sn(0.03, {g:0.2, f:1100, q:0.9, at}); } sv(330, 0.11, {type:'triangle', g:0.045, at:0.21, lp:1400}); },
+  ready: () => { sn(0.014, {g:0.4, f:2600, q:1.4}); sv(165, 0.14, {g:0.05, to:140}); sv(659.3, 0.2, {g:0.08}); sv(987.8, 0.3, {g:0.055, at:0.085}); sv(1318.5, 0.26, {g:0.016, at:0.085}); },
+  research: () => { [392, 493.9, 587.3].forEach((f, i) => { sv(f, 0.26, {g:0.05, at:i*0.1}); sv(f/2, 0.22, {type:'triangle', g:0.02, at:i*0.1}); }); sn(0.014, {g:0.3, f:2800, q:1.4}); },
+  // the map's events
+  capture: () => { sv(98, 0.34, {g:0.26, to:48}); sn(0.14, {g:0.4, f:320, lo:true}); sn(0.014, {g:0.5, f:1700, q:1}); sbrass(146.8, 0.95, 0.1, 0.06); sbrass(220, 0.9, 0.085, 0.1); sbrass(293.7, 0.85, 0.06, 0.16); },
+  lose: () => { sv(196, 1.0, {type:'sawtooth', g:0.06, to:104, lp:950, lpTo:300, a:0.03}); sv(98, 1.1, {g:0.06, to:52, a:0.03}); sn(0.5, {g:0.12, f:300, lo:true, a:0.02}); },
+  alarm: () => { for (let i = 0; i < 3; i++){ const at = i*0.36; sv(523.3, 0.17, {type:'square', g:0.04, at, lp:1300}); sv(392, 0.18, {type:'square', g:0.04, at:at + 0.17, lp:1300}); sv(130.8, 0.33, {type:'triangle', g:0.03, at}); } },
+  battle: () => { sn(0.6, {g:1.2, f:190, lo:true}); sv(64, 0.5, {g:0.4, to:33}); sn(0.3, {g:0.6, f:420, lo:true, at:0.11}); sv(55, 0.38, {g:0.24, to:30, at:0.21}); sn(0.3, {g:0.35, f:900, lo:true, at:0.01}); },
+  launch: () => { sn(1.4, {g:0.6, f:260, fTo:820, lo:true, a:0.05}); sv(62, 1.25, {g:0.12, to:118, a:0.06}); sv(60, 1.2, {type:'sawtooth', g:0.07, to:96, lp:260, a:0.05}); sn(1.0, {g:0.08, f:1300, q:0.6, at:0.2, a:0.25}); },
+  boom: () => { sn(1.7, {g:2.2, f:150, lo:true}); sv(47, 1.5, {g:0.55, to:24}); sn(0.5, {g:0.8, f:460, lo:true, at:0.04}); sn(0.45, {g:0.4, f:1000, lo:true, at:0.01}); },
+  win: () => { sv(98, 0.4, {g:0.18, to:50}); sn(0.14, {g:0.3, f:320, lo:true}); [196, 261.6, 329.6, 392].forEach((f, i) => sbrass(f, i === 3 ? 1.3 : 0.5, 0.065, 0.05 + i*0.14, 0.05)); },
 };
+// the least time between two plays of one sound (ms): 400 unless listed here (the interface ticks follow the finger)
+const SFX_GAP = {click:40, tap:40, tab:40, confirm:60, deny:140, build:120, train:120}, SFX_UI = {click:1, tap:1, tab:1, confirm:1, deny:1};
 let lastSfx = {};
 /* ---- soundscape: positional battle audio, ambience beds, generative score ---- */
 let NBUF = null;
@@ -5230,8 +5432,113 @@ function musicTick(now){ if (SET.music === false || !AC) return; if (!MUS){ MUS 
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.012, t0 + 2.5); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(f); f.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.1); }
   if (war) for (let i = 0; i < 8; i++){ const o = AC.createOscillator(), g = AC.createGain(), tt = t0 + i*0.9; o.type = 'sine'; o.frequency.value = r/2; g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.05, tt + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.5); o.connect(g); g.connect(master); o.start(tt); o.stop(tt + 0.6); }
   MUS.step++; MUS.next = t0 + dur - 1.5; }
-function sfxPlay(name){ if (muted || !booted) return; const now = performance.now(); if (lastSfx[name] && now - lastSfx[name] < 400) return; lastSfx[name] = now; try { SFX[name] && SFX[name](); } catch (e) {} }
+function sfxPlay(name){ if (name === 'order') try { fpOrderHeard(); } catch (e) {} const now = performance.now();
+  if (name === 'click' && !FPF.own && FPF.inClick && FPF.tick && now - FPF.pressT < 6000) return;   // (the press already ticked as the finger went down: the page's own click is left for the keyboard)
+  if (name === 'ready' && FPF.inClick){ FPF.held = true; return; }   // (work the player has just started gets its own sound: fpClickEnd)
+  if (muted || (!booted && !SFX_UI[name])) return; if (lastSfx[name] && now - lastSfx[name] < (SFX_GAP[name] || 400)) return; lastSfx[name] = now; /*@TEST*/if (window.__fp) window.__fp.heard.push(name);/*@ENDTEST*/ try { SFX[name] && SFX[name](); } catch (e) {} }
 document.addEventListener('pointerdown', e => { if (!muted) audio(); if (AC && AC.state === 'suspended') AC.resume(); }, {capture:true});
+/* ---------------- Feedback you can feel (the polish job) ----------------
+   Every action answers at once: a button ticks as it is pressed (its pressed look is the style element fp-feedback), a tap on the map leaves a
+   quick ring, an order pings where the force is going, work started in a city is marked there, a finished building rings like a finished unit,
+   and a captured province flashes (drawFX). Drawing and sound only: all of it reads the game and never changes it, and never rolls the dice.
+   The map marks (FPM) ask for frames only while one is alive (animFast from fpDraw, as the page's other effects do), so a still map stays
+   still and the Battery saver's caps apply as they are. Reduced motion or Effects Off: no marks (the sounds and the texts stay). */
+const FPF = {pressT:-1e9, tick:false, own:false, dn:null, tapT:-1e9, tapW:null, tapMode:null, ord:null, inClick:false, held:false, w0:null, ct:0, cons:null}, FPM = [];
+const fpOn = () => booted && SET.fx !== 'off' && !afxReduced();
+function fpAdd(m){ if (!fpOn()) return null; m.t0 = performance.now(); FPM.push(m); if (FPM.length > 16) FPM.shift(); redraw(); return m; }
+// --- the press: one tick per press, by what was pressed (the mouse: as the button goes down; a finger: as it lifts in place, so a scroll that starts on a button is silent)
+const FP_BTN = 'button, .btn, [data-act], [data-speed], [role="button"], [role="tab"], summary', FP_TAB = '[role="tab"], .dk, .ctab, .sitab, .ptab, .mk-tab, .tabs > *, .sp-tabs > *, .dp-tabs > *, .mk-tabs > *, .seg > button',
+  FP_MAIN = '.primary, .cgo, .mcf-go, .dp-btn.cy, .dp-btn.ok, .war, [data-act$="confirm"], [data-act$="-go"]';
+function fpPressed(el){ if (!el || !el.isConnected) return; FPF.pressT = performance.now(); FPF.tick = true; FPF.own = true;
+  try { sfxPlay(el.disabled || el.getAttribute('aria-disabled') === 'true' ? 'deny' : el.matches(FP_TAB) ? 'tab' : el.matches(FP_MAIN) ? 'confirm' : 'click'); } finally { FPF.own = false; } }
+function fpBtnOf(e){ const el = e.target && e.target.closest ? e.target.closest(FP_BTN) : null; return !el || /^(INPUT|SELECT|TEXTAREA|LABEL)$/.test(el.tagName) || el.dataset.act === 'mute' ? null : el; }
+document.addEventListener('pointerdown', e => { FPF.dn = null; FPF.tick = false; const el = fpBtnOf(e); if (!el) return; if (e.pointerType === 'touch') FPF.dn = {el, x:e.clientX, y:e.clientY, id:e.pointerId}; else if (!e.button) fpPressed(el); }, {capture:true, passive:true});
+document.addEventListener('pointerup', e => { const d = FPF.dn; FPF.dn = null; if (d && d.id === e.pointerId && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 10) fpPressed(d.el); }, {capture:true, passive:true});
+document.addEventListener('pointercancel', () => { FPF.dn = null; }, {capture:true, passive:true});
+document.addEventListener('touchstart', () => {}, {passive:true});   // (a phone shows a control's pressed look only when the page listens for touches)
+// --- work started: what the player's cities are building and training is read before and after every click; what is new was started by that click
+function fpWorkSig(){ const m = new Map(); if (!booted || !S || !S.owner || !S.cons || !S.queue) return null;
+  for (let p = 0; p < S.owner.length; p++) if (S.owner[p] === PLAYER){ const c = S.cons[p], q = S.queue[p]; if (c || (q && q.length)) m.set(p, [c ? c.k + ':' + c.lvl : '', q ? q.length : 0]); } return m; }
+window.addEventListener('click', () => { FPF.inClick = true; FPF.held = false; try { FPF.w0 = fpWorkSig(); } catch (e) { FPF.w0 = null; } clearTimeout(FPF.ct); FPF.ct = setTimeout(() => { FPF.inClick = false; FPF.tick = false; FPF.w0 = null; }, 0); }, {capture:true});
+window.addEventListener('click', () => { if (!FPF.inClick) return; FPF.inClick = false; FPF.tick = false; const w0 = FPF.w0, held = FPF.held; FPF.w0 = null; FPF.held = false; let n = 0, w1 = null; try { w1 = w0 && fpWorkSig(); } catch (e) {}
+  if (w1) for (const [p, [c, q]] of w1){ const o = w0.get(p) || ['', 0]; if (c && c !== o[0]) fpWork(p, 'build', c.split(':')[0], n++); else if (q > o[1]) fpWork(p, 'train', '', n++); }
+  if (!n && held) sfxPlay('build'); });   // (a road or a railway begun: no city's list changed)
+function fpWork(p, kind, k, i){ sfxPlay(kind); fpAdd({k:'work', p, dur:760}); if (kind === 'build') fpSnap(); if (i || afxReduced()) return;
+  // in the panel: the picture of what was just started glows once (the page's own brief glow, cs-flash)
+  const els = document.querySelectorAll(kind === 'build' ? `#csheet .cs-bpic, #sheet .bld[data-bk="${k}"]` : '#csheet .cs-mi:not(.cs-bpic)');
+  for (const el of els){ el.classList.remove('cs-flash'); void el.offsetWidth; el.classList.add('cs-flash'); } }
+// a building finished (the rules tell it in words only; a finished unit sends its own effect): the same ring and sound. Read once an hour
+function fpSnap(){ const cur = new Map(); if (S && S.cons && S.owner) for (let p = 0; p < S.owner.length; p++) if (S.owner[p] === PLAYER && S.cons[p] && S.cons[p].k !== 'annex') cur.set(p, S.cons[p].k + ':' + S.cons[p].lvl); FPF.cons = cur; return cur; }
+function fpHour(){ try { fpHour0(); } catch (e) { FPF.cons = null; } }   // (never in the way of the game's hour)
+function fpHour0(){ if (!booted || !S || !S.cons) return; const prev = FPF.cons, cur = fpSnap();
+  if (prev) for (const [p, key] of prev) if (!cur.has(p) && S.owner[p] === PLAYER){ const [k, lv] = key.split(':'); if (S.bld[p] && S.bld[p][k] === +lv){ fxAdd('ready', p, {}); sfxPlay('ready'); } }
+}
+// --- the map: a tap's ring, an order's ping
+function fpTap(x, y, long){ if (long) return; try { FPF.tapT = performance.now(); FPF.tapW = screenToWorld(x, y); FPF.tapMode = cmdMode; fpAdd({k:'tap', wx:FPF.tapW[0], wy:FPF.tapW[1], dur:320}); sfxPlay('tap'); } catch (e) {} }   // (whatever happens here, the tap itself goes on)
+function fpOrdered(a){ try { if (booted && a.owner === PLAYER && window.event) FPF.ord = {t:performance.now(), a}; } catch (e) {} }   // (an order the player gives, never one the hourly step gives for them)
+// the order sound is the page's 'order received': the ping goes where the finger or the mouse gave it, or else on the destination
+function fpOrderHeard(){ const now = performance.now(), ev = window.event, ord = FPF.ord && now - FPF.ord.t < 300 ? FPF.ord : null; FPF.ord = null; if (!fpOn()) return; let w = null, atk = false, bare = false;
+  if (now - FPF.tapT < 300){ FPF.tapT = -1e9; w = FPF.tapW; atk = FPF.tapMode === 'attack'; const m = FPM[FPM.length - 1]; if (m && m.k === 'tap') FPM.pop(); }
+  else if (ev && ev.type === 'contextmenu' && lastClickW) w = lastClickW;
+  else if (ord){ const d = ord.a.path && ord.a.path.length ? ord.a.path[ord.a.path.length - 1] : ord.a.to; if (d != null && G.P[d]) w = [G.P[d].x, G.P[d].y]; }
+  if (!w) return; const [sx, sy] = toScreen(w[0], w[1]), p = provAt(sx, sy), o = p >= 0 && !G.P[p].sea ? S.owner[p] : PLAYER;
+  if (o !== PLAYER && (o < 0 || toneOf(o) === 'war')) atk = true;
+  if (ord && !ord.a.air && p >= 0){ const vis = visibleSet(PLAYER); if (S.armies.some(b => b.at === p && count(b) && !b.air && b.owner >= 0 && b.owner !== PLAYER && toneOf(b.owner) === 'war' && armyVisible(b, vis))){ atk = true; bare = true; } }   // (the target marker stands there: the ping only closes on it)
+  fpAdd({k:'ord', wx:w[0], wy:w[1], atk, bare, dur:bare ? 620 : 1400}); }
+// a line with a dark edge under it: reads on snow and on the night side alike
+function fpLine(g, path, col, w, a){ if (a <= 0.01) return; g.globalAlpha = a*0.5; g.strokeStyle = 'rgb(3,6,8)'; g.lineWidth = w + 2; g.beginPath(); path(); g.stroke(); g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = w; g.beginPath(); path(); g.stroke(); }
+const fpKz = () => Math.max(1, Math.min(1.5, view.s*HS0/26));   // (the marks grow a little as the map comes closer)
+const fpOut = (k, n = 3) => 1 - Math.pow(1 - Math.max(0, Math.min(1, k)), n);
+function fpDraw(now){ if (!FPM.length) return; const g = ctx;
+  for (let i = FPM.length - 1; i >= 0; i--){ const m = FPM[i], age = Math.max(0, now - m.t0); if (age > m.dur){ FPM.splice(i, 1); continue; }
+    let x, y; if (m.k === 'work'){ const P = G.P[m.p]; if (!P){ FPM.splice(i, 1); continue; } [x, y] = toScreen(P.x, P.y); } else [x, y] = toScreen(m.wx, m.wy);
+    if (x < -60 || y < -60 || x > cw + 60 || y > ch + 60) continue;
+    const k = Math.max(0, age/m.dur); g.save(); try { g.lineCap = 'round'; g.lineJoin = 'round';
+    if (m.k === 'tap'){ const r = 4 + 15*fpOut(k), a = Math.pow(1 - k, 1.4);
+      fpLine(g, () => g.arc(x, y, r, 0, Math.PI*2), '#dff7ff', 1.5, a*0.95);
+      if (k < 0.45){ g.globalAlpha = (1 - k/0.45)*0.9; g.fillStyle = '#f2fcff'; g.beginPath(); g.arc(x, y, 1.8, 0, Math.PI*2); g.fill(); } }
+    else if (m.k === 'ord'){ const T = tones(), col = m.atk ? (SET.cb ? '#ffc98f' : '#ffa799') : T.ownHi, kc = fpOut(age/340), r = 30 - 21*kc, a = Math.min(1, age/70, (m.dur - age)/300);
+      // the ring closes onto the spot, four ticks riding in with it; then the mark stands: two chevrons under the spot, pointing at it (red for an attack)
+      fpLine(g, () => { g.arc(x, y, r, 0, Math.PI*2); for (let q = 0; q < 4; q++){ const c = Math.cos(q*Math.PI/2), s0 = Math.sin(q*Math.PI/2); g.moveTo(x + c*(r + 3), y + s0*(r + 3)); g.lineTo(x + c*(r + 8), y + s0*(r + 8)); } }, col, 1.7, a);
+      g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.arc(x, y, 2, 0, Math.PI*2); g.fill();
+      if (!m.bare && age > 240){ const kd = fpOut((age - 240)/220, 2), dy = 7*(1 - kd);
+        fpLine(g, () => { for (const oy of [15, 21.5]){ g.moveTo(x - 6.5, y + oy + 5.5 + dy); g.lineTo(x, y + oy + dy); g.lineTo(x + 6.5, y + oy + 5.5 + dy); } }, col, 2.1, a*kd); } }
+    else if (m.k === 'work'){ const z = fpKz(), a = Math.min(1, age/60)*Math.pow(1 - k, 1.1), kt = fpOut((age - 90)/230, 2), ty = y + 17*z, u = 1.15*z;
+      // work started: two thin rings from the city's point, and a tick that draws itself under it
+      fpLine(g, () => g.arc(x, y, (9 + 19*fpOut(k))*z, 0, Math.PI*2), '#f6d391', 2 - 0.8*k, a);
+      if (age > 110){ const k2 = (age - 110)/(m.dur - 110); fpLine(g, () => g.arc(x, y, (7 + 12*fpOut(k2))*z, 0, Math.PI*2), '#e2a23d', 1.3, 0.75*Math.pow(1 - k2, 1.2)); }
+      if (kt > 0){ const at = Math.min(1, (m.dur - age)/200), k1 = Math.min(1, kt*2.5), k2 = Math.max(0, (kt - 0.4)/0.6);
+        fpLine(g, () => { g.moveTo(x - 6*u, ty); g.lineTo(x - 6*u + 4*u*k1, ty + 4*u*k1); if (k2 > 0) g.lineTo(x - 2*u + 9*u*k2, ty + 4*u - 9*u*k2); }, '#ffe9b8', 2.3, at); } }
+    } catch (e) { m.dur = 0; } finally { g.restore(); } }
+  if (FPM.length) animFast(); }
+// a unit, a missile, a road or a building is ready (drawFX): a bright ring from the city, a second one behind it, a brief glint on the spot
+function fpReadyDraw(f, age, x, y){ if (afxReduced()) return; const g = ctx, k = age/900, z = fpKz(); g.save(); try {
+  if (age < 280){ const a = 1 - age/280, R = 18*z, gr = g.createRadialGradient(x, y, 0, x, y, R); gr.addColorStop(0, `rgba(255,240,205,${(0.6*a).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,240,205,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, Math.PI*2); g.fill(); }
+  fpLine(g, () => g.arc(x, y, (8 + 26*fpOut(k))*z, 0, Math.PI*2), '#ffe6b3', 2.6 - 1.3*k, Math.pow(1 - k, 1.3));
+  if (age > 140){ const k2 = (age - 140)/760; fpLine(g, () => g.arc(x, y, (6 + 17*fpOut(k2))*z, 0, Math.PI*2), '#e2a23d', 1.4, 0.75*Math.pow(1 - k2, 1.3)); }
+  } catch (e) {} finally { g.restore(); } }
+// a province changed hands (drawFX): its shape flashes once in the new owner's map tone and settles, its outline glints, a ring spreads from its
+// point, its name stands over it for a moment. The player's own capture is the full one (larger for a city, a second ring for a capital); a
+// capture the player only sees is quiet (no ring, small text); a province lost is sober: one slow red flash, no ring
+const fpCapDur = f => (f.good ? 1500 : f.lost ? 1500 : 1250) + (f.good && G.P[f.p] && G.P[f.p].city ? 150 : 0);
+function fpCapDraw(f, age, x, y, P){ const g = ctx, dur = fpCapDur(f), k = age/dur, calm = afxReduced(), big = !!P.city, own = !!f.good, lost = !!f.lost, col = lost ? tones().war : f.color;
+  if (!calm){ const O = provOutline(f.p), kf = Math.min(1, age/(dur*(lost ? 0.85 : 0.55))), fa = (own ? 0.5 : lost ? 0.38 : 0.3)*Math.min(1, age/50)*Math.pow(1 - kf, 2), ko = Math.pow(1 - k, 1.5);
+    g.save(); try { g.setTransform(dpr*view.s, 0, 0, dpr*view.s, dpr*(x - P.x*view.s), dpr*view.y);   // (the province's copy by its point's)
+    if (!P.sea && GEO.coastV && (P.nbs.some(q => G.P[q].sea) || (GEO.coastOf && GEO.coastOf[f.p] && GEO.coastOf[f.p].length))) g.clip(GEO.coastV, 'evenodd');   // (kept to the land, as the selection's)
+    if (fa > 0.004){ g.fillStyle = rgba(col, fa); g.fill(O, 'evenodd'); }
+    g.lineJoin = 'round'; if (own){ g.globalAlpha = 0.3*ko; g.strokeStyle = col; g.lineWidth = (3 + 9*fpOut(k))/view.s; g.stroke(O); }   // (a soft glow that widens off the border)
+    g.globalAlpha = (own ? 0.95 : 0.6)*ko; g.strokeStyle = own ? '#ffffff' : lost ? '#ffc9c2' : '#f1efe6'; g.lineWidth = (own ? 2.2 : 1.6)/view.s; g.stroke(O); } catch (e) {} finally { g.restore(); }
+    if (own && SET.fx !== 'off'){ g.save(); try { const R = (big ? 64 : 46)*fpKz(), k1 = age/(dur*0.62);
+      if (k1 < 1) fpLine(g, () => g.arc(x, y, 10 + (R - 10)*fpOut(k1), 0, Math.PI*2), '#eaffdf', 2 - k1, Math.pow(1 - k1, 1.3)*0.9);
+      const k2 = (age - 170)/(dur*0.62); if ((f.capl === undefined ? (f.capl = S.nations.some(N => N.alive !== false && N.capital === f.p) || !!P.capital) : f.capl) && k2 > 0 && k2 < 1) fpLine(g, () => g.arc(x, y, 10 + (R - 18)*fpOut(k2), 0, Math.PI*2), '#ffe2a8', 1.4, Math.pow(1 - k2, 1.3)*0.8);
+      } catch (e) {} finally { g.restore(); } } }
+  // the name: it rises into place, stands, and fades at the end
+  g.save(); try { const sz = Math.round((own ? (big ? 17 : 15) : 13)*(own ? Math.min(1.3, fpKz()) : 1)), rise = fpOut(age/260), a = calm ? 1 - k : Math.min(1, age/90, (dur - age)/340), ty = y - 30 - (own ? 16 : 12)*rise - (calm ? k*14 : 0);
+  g.globalAlpha = Math.max(0, a); g.font = `${own ? 800 : 700} ${sz}px ${BODY}`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = own ? 4 : 3; g.strokeStyle = 'rgba(3,6,8,.88)';
+  g.strokeText(f.text, x, ty); g.fillStyle = own ? '#bdebb4' : lost ? '#f2a29c' : '#e4e1d6'; g.fillText(f.text, x, ty); } catch (e) {} finally { g.restore(); } }
+/*@TEST*/if (location.protocol === 'file:') window.__fp = {FP:FPF, FPM, SFX, tone, noise, play:n => sfxPlay(n), heard:[],   // (tests: the marks alive, and a sound rendered to numbers without a loudspeaker)
+  render: async (name, fn) => { const sr = 44100, oc = new OfflineAudioContext(1, sr*3, sr), A0 = AC, m0 = master, mu = muted; AC = oc; master = oc.createGain(); master.connect(oc.destination); muted = false; SBUS = null;
+    try { (fn || SFX[name])(); } finally { AC = A0; master = m0; muted = mu; SBUS = null; } const b = await oc.startRendering(); return Array.from(b.getChannelData(0), v => Math.round(v*1e4)/1e4); }};/*@ENDTEST*/
 const FX = [];
 // ---- the map effects (fx.js): the module gets the page's view (FXH: getters, read-only except the few it sets) and returns its drawing and
 // effect functions; the rules' map events are wired to them in RULES EVENTS ----
@@ -5442,16 +5749,11 @@ function fxAdd(type, p, extra = {}){ if (!booted) return;
 // effects, WFX: no drawn discs)
 function drawFX(now){
   for (let i = FX.length - 1; i >= 0; i--){ const f = FX[i], age = now - f.t0, P = G.P[f.p];
-    const dur = f.type === 'cap' ? 1400 : f.type === 'ready' ? 900 : f.type === 'dmg' ? 1300 : 1100; if (age > dur){ FX.splice(i, 1); continue; }
+    const dur = f.type === 'cap' ? fpCapDur(f) : f.type === 'ready' ? 900 : f.type === 'dmg' ? 1300 : 1100; if (age > dur){ FX.splice(i, 1); continue; }
     const k = Math.max(0, age/dur), [x, y] = toScreen(P.x, P.y);
-    if (f.type === 'cap'){
-      ctx.save(); ctx.setTransform(dpr*view.s, 0, 0, dpr*view.s, dpr*(x - P.x*view.s), dpr*view.y); ctx.globalAlpha = (1 - k)*0.9;   // (the province's copy by its point's)
-      ctx.fillStyle = rgba(f.color, 0.55*(1 - k)); ctx.fill(provOutline(f.p), 'evenodd'); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3/view.s; ctx.stroke(provOutline(f.p)); ctx.restore();
-      ctx.save(); ctx.globalAlpha = 1 - k; ctx.font = `700 13px ${BODY}`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(3,6,8,.85)';
-      const ty = y - 30 - k*26; ctx.strokeText(f.text, x, ty); ctx.fillStyle = f.good ? '#a8dcab' : '#f2a29c'; ctx.fillText(f.text, x, ty); ctx.restore();
-    } else if (f.type === 'ready'){
-      ctx.save(); ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#e2a23d'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y - 8, 10 + k*22, 0, Math.PI*2); ctx.stroke(); ctx.restore();
-    } else if (f.type === 'dmg'){
+    if (f.type === 'cap') fpCapDraw(f, age, x, y, P);   // (the capture flourish and the finished-work ring: Feedback you can feel)
+    else if (f.type === 'ready') fpReadyDraw(f, age, x, y);
+    else if (f.type === 'dmg'){
       ctx.save(); ctx.globalAlpha = Math.min(1, (1 - k)*1.6); ctx.font = `800 ${Math.round(14 + (1 - k)*3)}px ${BODY}`; ctx.textAlign = 'center'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(3,6,8,.9)';
       const kz = Math.min(2, zoomK(view.s*HS0)), cp = f.owner != null && CLPOS.get(f.p + ':' + f.owner), [ax, ay] = cp ? toScreen(cp[0], cp[1]) : f.wx != null ? toScreen(f.wx, f.wy) : [x + (f.dx || 0)*kz, y], tx = ax + (cp ? 22*kz : 0), ty = ay + (cp ? -34 : (f.dy || -30))*kz - k*28; ctx.strokeText(f.text, tx, ty); ctx.fillStyle = f.color || '#ffb08a'; ctx.fillText(f.text, tx, ty); ctx.restore();
     } } }
@@ -11939,6 +12241,7 @@ function draw(now){ draw.now = now;
   wrapEach(() => drawSelPaths(1), 40 + 600/view.s); drawRange(1); drawUDrag();   // (the air and missile ranges and the route chip: on every copy of their spot on screen)
   if (dropFor !== null){ const d0 = armyById(dropFor); if (d0){ const [bx, by] = toScreen(G.P[d0.at].x, G.P[d0.at].y), rr = dropRange(d0)*HS0*SQ3*view.s; ctx.save(); ctx.setLineDash([7, 5]); ctx.strokeStyle = 'rgba(226,162,61,.7)'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(bx, by, rr, 0, Math.PI*2); ctx.stroke(); ctx.fillStyle = 'rgba(226,162,61,.05)'; ctx.fill(); ctx.restore(); } }
   drawFX(now);
+  fpDraw(now);   // (the tap ring, the order ping, the work-started mark: Feedback you can feel)
   // effects still alive: shells, flashes, booms, impacts growing in, floating numbers, missiles, queued effects; particles, smoke puffs and wrecks
   // (paused, only drifting smoke is left: gentle ambient motion); scorch marks fade over 20 s
   const fxRun = S.speed && !S.over;
@@ -12144,6 +12447,7 @@ function planeWins(x, y, ds){ const m = cityAtTap(x, y), h = coreAt(x, y, true);
   return ds < dT; }
 function tap(x, y, shift = false, long = false){
   /*@DEV*/if (devTap(x, y)) return;/*@ENDDEV*/
+  fpTap(x, y, long);   // (the tap's ring on the map; it changes nothing a tap does)
   if (tip.classList.contains('dugtip')) tipHide();
   { const dh = dugHitAt(x, y); if (dh && !cmdMode && !aimMsl && dropFor === null && rallyFor === null && (sel.army === null || dh.own)){ closeChooser(); dugTip(x, y, true); return; } }   // a tap (or a long press) on the dug-in shield explains it; the rest of the badge still opens the army bar
   { const mt = mslTapOn() ? FXM.mslTapAt(x, y) : null; if (mt){ closeChooser(); mslTip(x, y, mt); return; } }   // a missile in flight (its own tap list, fx.js drawMissiles; MISSILES PLAN 2 C.4)
@@ -15471,7 +15775,7 @@ IM.on('geo', () => { geoDirty = true; });
 IM.on('world', () => mapSwitched());
 IM.on('cities', () => { geoDirty = true; });   // the set of cities changed with the world in use (classic or nations): the geometry is rebuilt with the new game or the load that follows
 // a move order was given (rules/movement.js orderMove): mark where the counter starts from
-IM.on('ordered', a => { try { if (GO.S !== S){ GO.clear(); GO.S = S; GO.h = S.hour; } goMark(a, Math.min(0.99, acc)); } catch (e) {}
+IM.on('ordered', a => { fpOrdered(a); try { if (GO.S !== S){ GO.clear(); GO.S = S; GO.h = S.hour; } goMark(a, Math.min(0.99, acc)); } catch (e) {}
   // an attack order (the route ends on enemy forces the player can see): the target marker, the dashed line, the force turns to face it (fx.js)
   if (booted && a.owner === PLAYER && !a.air && a.path.length){ const d = a.path[a.path.length - 1], vis = visibleSet(PLAYER), foe = S.armies.find(b => b.at === d && count(b) && !b.air && atWar(PLAYER, b.owner) && armyVisible(b, vis));
     if (foe) orderMark({aid:a.id, bid:foe.id}); } });
@@ -15493,7 +15797,7 @@ IM.on('fxRanged', (a, b, best, lost, pt, info) => { if (!booted) return;
     const types = info && info.types && info.types.length ? info.types : RANGED_T.filter(t => a.u[t] > 0), ws = [...new Set(types.map(weaponOf))].slice(0, 2);
     ws.forEach((w, i) => cfxFire(w, A, B, {aid:a.id, bid:tb ? tb.id : null, kill:!!(info && info.kill) && i === 0, from:seeA, sea:G.P[best].sea})); } });   // (fx.js: the shooter turns, fires and recoils; shells, rockets or a naval salvo fly to the target)
 IM.on('fxCapture', (p, O, prev) => {
-  if (O === PLAYER || prev === PLAYER || visibleSet(PLAYER).has(p)) fx('cap', p, {color:mapCol(O), text:O === PLAYER ? `+ ${G.P[p].cityName || G.P[p].name}` : `${nationName(O)} takes ${G.P[p].cityName || G.P[p].name}`, good:O === PLAYER});
+  if (O === PLAYER || prev === PLAYER || visibleSet(PLAYER).has(p)) fx('cap', p, {color:mapCol(O), text:O === PLAYER ? `+ ${G.P[p].cityName || G.P[p].name}` : `${nationName(O)} takes ${G.P[p].cityName || G.P[p].name}`, good:O === PLAYER, lost:prev === PLAYER && O !== PLAYER});
   if (booted && (O === PLAYER || prev === PLAYER || visibleSet(PLAYER).has(p))) afxMark(p, G.P[p].city ? 36 : 18); });
 // air war (rules/air.js): paradrop dust, satellite launch smoke, the strike animation queue, missile blasts: shown for the player's own and for what the player can see
 IM.on('fxDrop', (a, p) => { if (booted && (a.owner === PLAYER || visibleSet(PLAYER).has(p))){ const P = G.P[p]; for (let i = 0; i < 7; i++) emit('smoke', P.x + (Math.random() - 0.5)*18, P.y - 14 - Math.random()*8, {vy:3, s0:5, s1:7, life:1500}); } });
@@ -15552,6 +15856,7 @@ IM.on('fxWreck', (p, owners, a) => { if (!(owners.includes(PLAYER) || visibleSet
   destroyed(...fxOff(c ? c[0] : P.x + (Math.random() - 0.5)*10, c ? c[1] : P.y + (Math.random() - 0.5)*6, 6), P.sea); });
 // the hour is over: mark the forces that set off next hour, so their counters keep rolling
 IM.on('hour', goScan);
+IM.on('hour', fpHour); for (const t of ['reset', 'newGame', 'restored']) IM.on(t, () => { FPF.cons = null; FPM.length = 0; setTimeout(() => { try { fpSnap(); } catch (e) {} }, 0); });   // (a finished building's ring; nothing kept from the last game)
 // the morning paper was printed: show the front page on a big day; the day's achievements; the midnight autosave
 IM.on('paper', (me, paper) => { if (me === PLAYER && SET.paper && paper.big >= 8 && booted && $('modal').hidden && S.started) setTimeout(() => { if ($('modal').hidden) showPaper(false); }, 50); });
 IM.on('statsDay', () => achDaily());
