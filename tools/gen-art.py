@@ -320,6 +320,10 @@ R_LOOK = {
             "launcher frame at its rear and a flat rectangular radar panel folded behind the cab; olive-khaki paint"),
     'jam': ("a generic six-wheeled armoured military truck of an original design with a telescopic mast of short flat "
             "antenna panels and a small dish on its roof; olive-khaki paint"),
+    'rcn': ("a generic small, lightly armoured four-wheeled scout car of an original design: a low, flat-sided angular armoured body "
+            "with a sharply sloped front plate, a small square windscreen of dark armoured panes, four big off-road wheels, a small remote "
+            "machine-gun mount on the roof and a slim telescopic sensor mast with a box-shaped sensor head raised at the rear of the roof; "
+            "olive-khaki paint"),
     'heli': ("a generic tandem two-seat attack helicopter of an original design: a narrow angular fuselage with two stepped "
              "cockpits, short stub wings with missile racks, a chin gun turret, a four-blade main rotor and a tail rotor; "
              "matte grey-green paint"),
@@ -354,6 +358,18 @@ R_LOOK = {
              "deck"),
     'sub': ("a generic attack submarine of an original design: a long dark grey cylindrical hull, a short sail (fin) set "
             "well forward with small dive planes, a cross-shaped tail"),
+    # the new ships (docs/NEW-SHIPS-PROPOSAL.md on master, section 6): written to read clearly apart from frig, crui and sub above
+    'corv': ("a generic small, short, low coastal corvette of an original design: a short, stocky grey hull with a raked bow and a low "
+             "freeboard, one single-barrel gun in a small turret on the bow, a squat square anti-submarine rocket launcher of short tubes "
+             "just behind it, one compact boxy superstructure amidships with a short dark pole mast carrying a small flat radar, one short "
+             "funnel, and a small open deck at the stern"),
+    'dest': ("a generic destroyer of an original design, bigger than a frigate and smaller than a cruiser: a long, slender grey hull with "
+             "a high, flared, raked bow, one single gun on the bow, a flush block of square vertical missile hatches in front of the "
+             "bridge, two separate angular deckhouses with open deck between them, a tall dark pole mast on the forward one, two square "
+             "funnels side by side on the after one, a helicopter hangar and a plain flight deck at the stern"),
+    'ssbn': ("a generic ballistic missile submarine of an original design: a very long, slim, dark grey-black cylindrical hull, much "
+             "longer than an attack submarine, a tall narrow sail set well forward, and behind it a long, flat missile deck with two "
+             "straight rows of eight round missile hatches side by side, a cross-shaped tail and one large propeller"),
     'cm': ("a generic cruise missile of an original design: a slim grey cylindrical body with a rounded nose, two small "
            "straight wings at its middle, four small tail fins and a small air intake under its belly"),
     'bm': ("a generic ballistic missile of an original design: a tall olive-grey cylindrical rocket with a pointed cone nose, "
@@ -435,6 +451,7 @@ R_ICONS = {   # ri-<key>: cat-<category> (the category icon), a unit unlock or a
     'ri-u_mlrs': "Rocket Artillery: " + L['mlrs'] + ", its launcher box raised at a steep angle, seen from its front left on dusty ground.",
     'ri-u_sam': "Mobile SAM: " + L['sam'] + ", its canisters raised upright and the radar panel unfolded, seen from its front left.",
     'ri-u_jam': "Mobile Jammer: " + L['jam'] + ", its antenna mast raised, seen from its front left on a dirt track.",
+    'ri-u_rcn': "Recon Vehicle: " + L['rcn'] + ", driving along a dirt track on a low grassy ridge, scouting ahead, seen from its front left.",
     'ri-u_heli': "Attack Helicopter: " + L['heli'] + ", hovering low over dry grass, seen from its front left, close.",
     'ri-u_int': "Interceptor: " + L['int'] + ", climbing steeply in a clear sky, seen from its front left, close.",
     'ri-u_jet': "Strike Fighter: " + L['jet'] + ", flying level above clouds, seen from its front left, close.",
@@ -477,6 +494,12 @@ R_ICONS = {   # ri-<key>: cat-<category> (the category icon), a unit unlock or a
     'ri-tank_gun': "Smoothbore Main Gun: " + L['tank'] + ", seen from its front left, close, the long gun barrel crossing the box toward the right.",
     'ri-tank_terr': "Wide Tracks: " + L['tank'] + ", driving through deep mud, seen from a low angle at its front left, its wide tracks prominent.",
     'ri-tank_eng': "Turbine Engines: " + L['tank'] + ", speeding over dry ground with a cloud of dust and a faint heat shimmer over its rear deck, seen from its front left.",
+    # Recon Vehicle (docs/RECON-VEHICLE-PROPOSAL.md on master, section 3; Firepower and Protection use t-fp and t-pr; ri-rcn_spd can be left out, the game then shows ri-ifv_spd)
+    'ri-rcn_optics': ("Mast-Mounted Sensors: the sensor head on top of the raised telescopic mast of " + L['rcn'] + ", close up from its front left: a "
+                      "box-shaped head with two round camera lenses and a small flat dark laser window, the top of the vehicle's roof below it, hazy hills far behind."),
+    'ri-rcn_spd': "Uprated Powerpack: " + L['rcn'] + ", driving fast toward the viewer along a dusty dirt road, a dust cloud behind it, seen from its front left.",
+    'ri-rcn_camo': ("Signature Reduction: " + L['rcn'] + ", standing still at the edge of a wood under a draped camouflage net with leaves woven into it, "
+                    "its front, its wheels and its raised mast still clearly showing, seen from its front left."),
     # Artillery & Air Defence
     'ri-art_radar': ("Counter-Battery Radar: a generic six-wheeled military truck of an original design carrying a big flat "
                      "rectangular radar panel raised upright on its rear; olive-khaki; seen from its front left."),
@@ -517,6 +540,20 @@ R_ICONS = {   # ri-<key>: cat-<category> (the category icon), a unit unlock or a
     'ri-carr_spd': "Nuclear Propulsion: " + L['carr'] + ", at high speed with a big white bow wave, seen from a low angle at its front left.",
     'ri-sub_torp': "Heavy Torpedoes: the bow of " + L['sub'] + ", under water, a torpedo tube door open, seen from its front left in blue-green water.",
     'ri-sub_quiet': "Quiet Drive: " + L['sub'] + ", gliding silently deep under water in dim blue-green light, its shrouded propeller at the tail, seen from its front left.",
+    # New ships (docs/NEW-SHIPS-PROPOSAL.md on master, section 6): 3 unit unlocks and 5 upgrade icons. Firepower, Protection and Naval Gunnery use
+    # t-fp, t-pr and t-navgun; Sonar Dip uses ri-frig_sonar and Quiet Patrol ri-sub_quiet (borrowed, no new picture)
+    'ri-u_corv': "Corvette: " + L['corv'] + ", patrolling in coastal waters with a low, hazy rocky coastline far behind it, seen from its front left, close.",
+    'ri-u_dest': "Destroyer: " + L['dest'] + ", at sea, seen from its front left, close.",
+    'ri-u_ssbn': "Ballistic Missile Submarine: " + L['ssbn'] + ", surfaced and moving through calm sea, all its missile hatches closed, seen from its front left, close.",
+    'ri-corv_asw': ("ASW Rockets: the anti-submarine rocket launcher on the foredeck of " + L['corv'] + ", close up from its front left: the squat square "
+                    "box of short round tubes on its turntable, raised at an angle and aimed out over the sea, the gun turret just in front of it; no flame, no smoke."),
+    'ri-corv_spd': "Fast Hull: " + L['corv'] + ", racing at high speed with a big white bow wave and spray, seen from a low angle at its front left.",
+    'ri-dest_asw': ("ASW Torpedoes: a triple torpedo tube mount on the deck side of " + L['dest'] + ", close up from its front left: three short, "
+                    "thick tubes side by side, trained out over the side, the rounded nose of a slim grey torpedo showing in the open end of one tube; the grey sea beyond."),
+    'ri-dest_amd': ("Area Missile Defence: the bridge and foredeck of " + L['dest'] + ", close up from its front left: big flat square radar panels on the "
+                    "sides of the forward deckhouse and the flush block of square vertical missile hatches in front of it, all hatches closed; a calm evening sky; no flame."),
+    'ri-ssbn_tubes': ("Extra Missile Tubes: the long missile deck behind the sail of " + L['ssbn'] + ", surfaced, close up from above its front left: "
+                      "the two rows of round hatches, two of them open on their hinges showing the round tops of the empty missile tubes inside; no missile, no flame."),
     # Strategic Weapons
     'ri-cm_rng': "Cruise Missile Range: " + L['cm'] + ", flying low over the sea toward a distant coast, seen from its front left; no flame.",
     'ri-cm_spd': "Cruise Missile Speed: " + L['cm'] + ", flying very fast low over a desert with a little motion blur in the ground, seen from its front left; no flame.",
@@ -1038,31 +1075,38 @@ STYLE_UL_SCENE = STYLE_V2_SCENE   # photo-real scenes: kept (owner)
 assert "no cast shadow" in STYLE_UL_TOP and "no shadow at all" in STYLE_UL_TOP
 UD = {}   # key -> dict(label, cls, kind (the word for "real {kind}"), groups {g: (family, [g1, g2, g3])}, action, paint, setting, note, gens)
 
-def unit_def(key, label, cls, kind, action, groups, paint=None, setting=None, frame_note='', gens=None):
+def unit_def(key, label, cls, kind, action, groups, paint=None, setting=None, frame_note='', gens=None, scene_frame=None, rule='', side_frame=None, side_style=None, only=None,
+             looks=None, top_frame=None):
     """label: the unit's name in the prompts; action: what it does in its card scene (a phrase after "A single {label}"); groups: {group: (family look, [3 generations])};
-    paint/setting: per-group overrides; frame_note: an extra sentence for the side and top frames; gens: the 'Generation n of 3' lead-ins [oldest, newer, newest]"""
+    paint/setting: per-group overrides; frame_note: an extra sentence for the side and top frames; gens: the 'Generation n of 3' lead-ins [oldest, newer, newest];
+    scene_frame: replaces the class's card-scene frame (e.g. to allow one prop); rule: an extra sentence after the tail of every description (the units made before it have none);
+    side_frame / side_style: replace the class's side-view frame (with {u}) and the side-view style (e.g. no shadow at all for an aircraft in flight);
+    only: a unique unit (docs/DOCTRINES.md section 4): that one group and one look only (groups {only: (family, [the one look])}), named ul-<key>-<only>-1-<kind>;
+    looks: the look numbers to build in every group (default 1, 2, 3; (1,) = look 1 only, the groups' lists then hold only that look); top_frame: replaces the class's top-down frame"""
     UD[key] = dict(label=label, cls=cls, kind=kind, action=action, groups=groups, paint=paint or UL_PAINT[cls], setting=setting or UL_SETTING[cls], note=frame_note,
-                   gens=gens or ["Generation 1 of 3, the oldest, ", "Generation 2 of 3, a clearly newer design: ", "Generation 3 of 3, the newest, a near-future design: "])
+                   scene_frame=scene_frame or UL_CLS[cls]['scene_frame'], rule=rule, side=side_frame or UL_CLS[cls]['side'], side_style=side_style or STYLE_V2_SIDE,
+                   gens=gens or ["Generation 1 of 3, the oldest, ", "Generation 2 of 3, a clearly newer design: ", "Generation 3 of 3, the newest, a near-future design: "], only=only,
+                   looks=(1,) if only else tuple(looks or (1, 2, 3)), top=top_frame or UL_CLS[cls]['top'])
     d, C = UD[key], UL_CLS[cls]; u = label
-    for g in UNIT_GROUPS:
+    for g in ([only] if only else UNIT_GROUPS):
         fam, gl = groups[g]
-        for n in (1, 2, 3):
-            desc = f"{fam} Paint: {d['paint'][g]}. {d['gens'][n - 1]}{gl[n - 1]}" + UL_UNIT_TAIL.format(kind=kind)
+        for n in d['looks']:
+            desc = f"{fam} Paint: {d['paint'][g]}. {d['gens'][n - 1]}{gl[n - 1]}" + UL_UNIT_TAIL.format(kind=kind) + (' ' + rule if rule else '')
             nm = f'ul-{key}-{g}-{n}'
             UNIT_LOOKS[nm + '-side'] = {
                 'unit': u, 'unit_key': key, 'cls': cls, 'kind': 'side', 'group': g, 'look': n, 'fresh': n == 1, 'aspect': '1:1',
                 'prefix': UNIT_PREFIX_SIDE_NEW if n == 1 else UNIT_PREFIX_SIDE_FAMILY.format(unit=u),
-                'subject': C['side'].format(u=u) + (' ' + frame_note if frame_note else '') + ' ' + desc, 'style': STYLE_V2_SIDE,
+                'subject': d['side'].format(u=u) + (' ' + frame_note if frame_note else '') + ' ' + desc, 'style': d['side_style'],
                 'refs': UNIT_ANCHORS if n == 1 else UNIT_ANCHORS + [f'ul-{key}-{g}-1-side']}
             UNIT_LOOKS[nm + '-scene'] = {
                 'unit': u, 'unit_key': key, 'cls': cls, 'kind': 'scene', 'group': g, 'look': n, 'fresh': False, 'aspect': '3:2',
                 'prefix': UL_PREFIX_SCENE.format(unit=u, detail=C['detail']),
-                'subject': f"A single {u} {action}. The setting: {d['setting'][g]}. {C['scene_frame']} The {u} is described in words as: {desc}",
+                'subject': f"A single {u} {action}. The setting: {d['setting'][g]}. {d['scene_frame']} The {u} is described in words as: {desc}",
                 'style': STYLE_UL_SCENE, 'refs': [nm + '-side']}
             UNIT_LOOKS[nm + '-top'] = {
                 'unit': u, 'unit_key': key, 'cls': cls, 'kind': 'top', 'group': g, 'look': n, 'fresh': False, 'aspect': '1:1',
                 'prefix': UL_PREFIX_TOP.format(unit=u, detail=C['detail']),
-                'subject': C['top'].format(u=u) + (' ' + frame_note if frame_note else '') + ' ' + desc,
+                'subject': d['top'].format(u=u) + (' ' + frame_note if frame_note else '') + ' ' + desc,
                 'style': STYLE_UL_TOP.replace(_CROP_NEW, C['crop']), 'refs': [nm + '-side']}
 
 
@@ -1186,63 +1230,6 @@ unit_def('inf', 'motorized infantry rifleman', 'man', 'soldier',
                  "widely exported 1980s kit: a helmet with a net cover, a chest rig of flat pouches, a rifle with a curved magazine and a folding stock, a water bottle and a bigger pack, a scarf.",
                  "modern export kit: a helmet with a rail and a visor, a plate-carrier vest with bolt-on pouches, a compact rifle with a sight, knee pads, a practical, mixed look made to be sold to many armies."])},
     gens=["Generation 1 of 3, the oldest, ", "Generation 2 of 3, a clearly newer kit: ", "Generation 3 of 3, the newest, a near-future kit: "])
-
-# ---- Rebels (key reb; owner 2026-11-26): one set only (no nation groups, no looks): side view, card scene, top-down, in the infantry's
-# camera, size, light and framing. The owner asked for a small crossed-rifles flag to match the rebels badge, so the "no flags" line is
-# replaced for this set only by the one flag described; everything else in the style is unchanged. The export rifleman (look 1) is attached
-# for the camera, figure size and framing only, and as the look the rebels must clearly differ from.
-REB_DESC = ("Irregular fighters, clearly NOT a regular army, all three dressed in the same street-and-work style: "
-            "hooded sweatshirts and worn work jackets, padded or army-surplus vests, "
-            "an ammunition bandolier across the chest or loose canvas pouches on a belt, jeans or work trousers, worn lace-up boots. Two "
-            "of them wear a cloth bandana pulled up over the nose and mouth, one with his hood up; the third has a bare face and wears a "
-            "plain knitted beanie or a soft cap. NO headwraps, NO turbans, NO sandals, NO helmets, no matching uniform, no camouflage "
-            "pattern, no body armour plates. They must not look like clones: vary the colours a little between them, in muted browns, "
-            "greys, olive and faded blue (for example one brown hoodie, one grey work jacket over a faded blue hoodie, one olive padded "
-            "vest), worn and dusty. Each carries a generic rifle of an older pattern with a curved magazine and a plain wooden-look stock "
-            "(an original generic design, not a copy of any real rifle line for line). One of them holds upright a small hand-held flag on a "
-            "short thin pole: a plain grey cloth flag with two white rifles crossed in an X, muzzles up; the flag is small, about the size of "
-            "a fighter's head and shoulders, and it is the only emblem in the picture. Practical, determined. No vehicle, no "
-            "pickup truck, no mounted gun.")
-REB_TAIL = (" Original generic design made for this game. Apart from that one small crossed-rifles flag: no text, no letters, no numbers, "
-            "no other flags, no stars, no national markings, no logos, no badges.")
-REB_FLAG_STYLE = lambda st: st.replace("No text, no letters, no numbers, no flags, no emblems, no logos, no watermark.",
-                                       "No text, no letters, no numbers, no logos, no watermark; no flag or emblem except the one small crossed-rifles flag described above.")
-REB_CROP_SIDE = ("Cropped and centred so the whole group (boots to the tops of the heads, weapons and the flag included) fills about 85 percent "
-                 "of the picture's height, each fighter as tall as a single soldier would be in the same frame, nothing cut off. ")
-_reb_unit = 'group of three rebel fighters'
-UNIT_LOOKS['ul-reb-side'] = {
-    'unit': _reb_unit, 'unit_key': 'reb', 'cls': 'man', 'kind': 'side', 'group': 'reb', 'look': 1, 'fresh': True, 'aspect': '1:1',
-    'prefix': (UNIT_PREFIX_SIDE_NEW + " The third attached picture is a regular infantry soldier from the same game, seen from the same view: use "
-               "it ONLY as the reference for the camera angle, the size of each figure in the frame, the framing, the lighting and the rendering "
-               "style. Do not copy him: the rebels must look clearly different from this regular soldier (no helmet, no uniform, no camouflage)."),
-    'subject': ("A small group of three rebel fighters standing close together as one compact group, slightly overlapping, seen from a front "
-                "three-quarter side view from slightly above (about 30 degrees down), in ready poses with their rifles held ready, turned toward "
-                "the lower right of the picture so that the viewer sees their fronts and one side. The group is centred left to right and top to "
-                "bottom and fills about 85 percent of the picture's height; every figure, rifle and the flag are inside the frame with a margin all "
-                "round. Only these three fighters: no other person, no vehicle, no ground, only faint, tight soft shadows under their feet. "
-                + REB_DESC + REB_TAIL),
-    'style': REB_FLAG_STYLE(STYLE_V2_SIDE.replace(_CROP_SIDE, REB_CROP_SIDE)),
-    'refs': UNIT_ANCHORS + ['ul-inf-export-1-side']}
-UNIT_LOOKS['ul-reb-scene'] = {
-    'unit': _reb_unit, 'unit_key': 'reb', 'cls': 'man', 'kind': 'scene', 'group': 'reb', 'look': 1, 'fresh': False, 'aspect': '3:2',
-    'prefix': UL_PREFIX_SCENE.format(unit=_reb_unit, detail="the same three fighters with the same clothes, scarves, headwraps, rifles, bags and the same small crossed-rifles flag"),
-    'subject': ("The same three rebel fighters moving along a dry dirt track through rough, rocky scrubland, one keeping watch, a light trail of "
-                "dust at their feet. The setting: dry hills, low thorn bushes, a few scattered trees, a dusty dirt track, a hot pale sky. Seen from a "
-                "low front three-quarter angle at about eye height, the group fills about half the picture's height and stands in the middle of the "
-                "frame, the horizon in the upper third, natural daylight with the sun from the upper left. The scene fills the whole picture edge to "
-                "edge. Only these three fighters: no other person, no vehicle, no buildings, no signs. No close-up faces. The fighters are described "
-                "in words as: " + REB_DESC + REB_TAIL),
-    'style': REB_FLAG_STYLE(STYLE_UL_SCENE), 'refs': ['ul-reb-side']}
-UNIT_LOOKS['ul-reb-top'] = {
-    'unit': _reb_unit, 'unit_key': 'reb', 'cls': 'man', 'kind': 'top', 'group': 'reb', 'look': 1, 'fresh': False, 'aspect': '1:1',
-    'prefix': UL_PREFIX_TOP.format(unit=_reb_unit, detail="the same three fighters with the same clothes, scarves, headwraps, rifles, bags and the same small crossed-rifles flag"),
-    'subject': ("The same three rebel fighters seen exactly straight down from above (a true top-down plan view), in a small wedge facing the top "
-                "of the picture, rifles held ready in front, the headwraps, scarves and shoulders clearly visible from above, the small flag held "
-                "out flat so its crossed rifles show. The whole group is centred left to right and top to bottom and fills about 85 percent of the "
-                "picture's height. Only these three fighters: no other person, no vehicle, no ground, no shadow on the background. " + REB_DESC + REB_TAIL),
-    'style': REB_FLAG_STYLE(STYLE_UL_TOP.replace(_CROP_NEW, UL_CLS['man']['crop'])), 'refs': ['ul-reb-side']}
-assert all('crossed-rifles flag' in UNIT_LOOKS[k]['style'] for k in ('ul-reb-side', 'ul-reb-scene', 'ul-reb-top'))
-assert REB_CROP_SIDE in UNIT_LOOKS['ul-reb-side']['style']
 
 # ---- Frigate (key frig)
 unit_def('frig', 'frigate (a small warship)', 'ship', 'warship',
@@ -1595,6 +1582,687 @@ unit_def('jam', 'mobile jammer vehicle (an electronic-warfare vehicle)', 'gnd', 
                  "a modern export-grade design: a modular eight-wheeled truck with a boxy shelter, flat antenna panels, a slim mast, bolt-on armour, a practical look made to be sold to many armies."])},
     gens=["Generation 1 of 3, the oldest, ", "Generation 2 of 3, a clearly newer design: ", "Generation 3 of 3, the newest, "])
 
+# ---- Paratroopers (key para)
+unit_def('para', 'paratrooper (an airborne infantry soldier)', 'man', 'soldier',
+    "just landed in an open field after a parachute drop, a collapsed parachute canopy spread on the grass behind him, moving forward with his weapon held ready, not looking at the viewer",
+    {'nato': ("Family look (US/NATO): an airborne soldier in a rounded paratrooper helmet with a chinstrap, a webbing harness with a strapped-on reserve parachute pack on the chest, a large rucksack, a folding-stock carbine, jump boots.",
+              ["Cold War era kit: a rounded steel-look helmet with a cover net, a canvas webbing harness with a small square reserve pack on the chest, a bedroll on the back, a carbine with a folding stock, high laced boots.",
+               "modern kit: a lightweight round helmet with a headset and goggles, a harness with pouches and a reserve pack on the chest, a rucksack, a short rifle with a sight, knee pads.",
+               "near-future kit: a sleek light helmet with a built-in visor and radio, a slim harness with modular pouches, a flat low-profile pack, a compact rifle with an integrated sight, light armoured knee guards."]),
+     'east': ("Family look (Eastern): an airborne soldier in a rounded helmet with a chinstrap, a chest rig, a short rucksack with side pouches, a folding-stock rifle, a strapped-on reserve parachute pack on the chest, tall boots.",
+              ["Cold War era kit: a rounded helmet with a cover net, a canvas harness with a small square reserve pack, a small round rucksack, a rifle with a folding stock, tall laced boots.",
+               "modern kit: a rounded helmet with a headset, a harness with flat pouches and a reserve pack, a medium rucksack, a short rifle with a sight, knee pads.",
+               "near-future kit: a sleek light helmet with a built-in visor, a slim harness with modular pouches, a flat low pack, a compact rifle with an integrated sight, light knee guards."]),
+     'china': ("Family look (China, its own lines): a tidy airborne soldier in a rounded helmet with a chinstrap, a neat harness with squared pouches and a reserve pack on the chest, a slim rucksack, a short rifle, soft boots.",
+               ["Cold War era kit: a soft rounded helmet with a net, a canvas harness with a small square reserve pack, a small rucksack, a short rifle with a folding stock, canvas boots.",
+                "modern kit: a rounded helmet with a headset, a neat harness with squared pouches and a reserve pack, a slim rucksack, a compact rifle with a sight, knee pads.",
+                "near-future kit: a sleek light helmet with a built-in visor, a slim harness with modular pouches, a flat low pack, a compact rifle with an integrated sight, light knee guards."]),
+     'europe': ("Family look (Europe): a lean airborne soldier in a rounded modern helmet with a chinstrap, a harness with tidy pouches and a reserve parachute pack on the chest, a medium rucksack, a compact rifle.",
+                ["Cold War era kit: a rounded helmet with a cover net, a canvas harness with a small reserve pack, a bedroll and small rucksack, a short rifle with a folding stock, laced boots.",
+                 "modern kit: a light round helmet with a headset and goggles, a harness with tidy pouches and a reserve pack, a medium rucksack, a compact rifle with a sight.",
+                 "near-future kit: a sleek light helmet with a built-in visor, a slim harness with modular pouches, a flat low pack, a compact rifle with an integrated sight, light knee guards."]),
+     'export': ("Family look (Export, a mix of widely exported older-pattern designs): a plain airborne soldier with mixed, worn kit, an old rounded helmet with a chinstrap, a canvas harness with a reserve pack on the chest, a faded rucksack, an older rifle.",
+                ["post-war kit: an old rounded helmet with a net, a canvas harness with a square reserve pack, a faded canvas rucksack, a rifle with a wooden-look stock, worn boots.",
+                 "modern kit: a rounded helmet with a headset, a harness with flat pouches and a reserve pack, a rucksack, a rifle with a curved magazine and a sight, a scarf.",
+                 "modern export kit: a light helmet with a rail and a visor, a harness with bolt-on pouches and a reserve pack, a compact weapon with a sight, knee pads, a practical, mixed look made to be sold to many armies."])},
+    gens=["Generation 1 of 3, the oldest, ", "Generation 2 of 3, a clearly newer kit: ", "Generation 3 of 3, the newest, "])
+
+# ---- Heavy Bomber (key bomb)
+unit_def('bomb', 'heavy bomber (a large long-range strategic bomber)', 'air', 'bomber',
+    "cruising high and level with its bomb bay doors closed, a faint vapour trail behind its engines",
+    {'nato': ("Family look (US/NATO): a huge, long-winged bomber with a long slim fuselage, many engines in pods or blended into the wing roots, a tall tail fin, a glazed nose, a clean grey finish.",
+              ["a Cold War era design: a huge high-winged bomber with long straight wings, eight engines in four paired pods under the wings, a tall tail fin, a long slim fuselage, a tail gun turret.",
+               "a swing-wing design: a long, lean bomber with swept-back wings blended into the body, four engines in two blended pairs at the rear, a small tail fin, a long pointed nose.",
+               "a modernised near-future design: a huge long-winged bomber with eight sleek faired engine pods, a tall tail fin, a smooth glass-free nose, clean smooth skin, an internal weapons bay."]),
+     'east': ("Family look (Eastern): a big, heavy, swept-wing bomber with a long fuselage, two large engines blended into the rear body, a tall tail fin, a long pointed nose with a refuelling probe.",
+              ["a Cold War era design: a swept-wing twin-engine bomber with its engines buried in the wing roots, a tall tail fin, a glazed nose, a tail gun turret, a long fuselage.",
+               "a swing-wing design: a big supersonic-looking bomber with variable-sweep wings, two huge engines in the rear body with large side intakes, a tall tail fin, a long pointed nose.",
+               "a modernised near-future design: a huge swing-wing bomber with a smooth blended body, four large engines under the rear wings, a white-and-grey smooth finish, an internal weapons bay."]),
+     'china': ("Family look (China, its own lines): a medium-large swept-wing bomber with two engines at the wing roots, a tall tail fin, a rounded glazed nose, a clean tidy finish.",
+               ["a Cold War era design: a straight-winged twin-engine bomber with engines in nacelles under the wings, a rounded glazed nose, a single tall tail fin, a tail turret.",
+                "a modernised swept-wing design: a bomber with two large engines blended into the wing roots with side intakes, a tall tail fin, a refuelling probe, pylons under the wings.",
+                "a near-future design: a swept-wing bomber with a smooth faired body, large engines with faired intakes, a refuelling probe, a smooth glass-free nose, an internal bay and wing pylons."]),
+     'europe': ("Family look (Europe): a large, smooth, long-winged bomber with a rounded body, engines in pods or blended into the wings, a single tall tail fin, a polished finish.",
+                ["a Cold War era design: a huge high-winged bomber with long straight wings, eight engines in four paired pods, a tall tail fin, a long slim fuselage.",
+                 "a swing-wing design: a long, lean bomber with swept-back wings blended into the body, four engines at the rear, a small tail fin, a long pointed nose.",
+                 "a modernised near-future design: a huge long-winged bomber with eight sleek faired engine pods, a tall tail fin, clean smooth skin, an internal weapons bay."]),
+     'export': ("Family look (Export, a mix of widely exported older-pattern designs): a plain, rugged, practical swept-wing bomber, an older shape with bolt-on kits that look fitted by the buyer.",
+                ["a post-war pattern: a twin-engine swept-wing bomber with engines at the wing roots, a glazed nose, a single tail fin, a tail gun turret, a plain finish.",
+                 "a widely exported 1980s pattern: a swing-wing bomber with two huge rear engines, large side intakes, a single tall tail fin, a long nose, a plain finish.",
+                 "a modern export-grade design: a swept-wing twin-engine bomber with new faired engines, a refuelling probe, pylons under the wings, a smooth nose, a practical look made to be sold to many air forces."])},
+    gens=["Generation 1 of 3, the oldest, ", "Generation 2 of 3, a clearly newer design: ", "Generation 3 of 3, the newest, "])
+
+# ---- Maritime Patrol Aircraft (key mpa)
+unit_def('mpa', 'maritime patrol aircraft (a large aircraft that searches the sea)', 'air', 'patrol aircraft',
+    "flying low over the sea with its radar searching, a small sonar buoy falling from its belly toward the waves",
+    {'nato': ("Family look (US/NATO): a medium four-engine propeller or twin-jet patrol aircraft with a long round fuselage, a long rear tail boom with a magnetic detector sting, a belly radome and weapons under the wings.",
+              ["a Cold War era design: a four-engine turboprop aircraft with a long round fuselage, a long tail boom sting, a chin radome, a weapons bay and pylons under the wings, a tall tail fin.",
+               "a modern twin-jet design: a medium twin-jet airliner-based aircraft with swept wings, a belly radome, a weapons bay, pylons under the wings, a small raised wingtip.",
+               "a near-future design: a large unmanned long-wing patrol aircraft with a bulbous nose radome, very long thin wings, a V-shaped tail, no cockpit windows, a single engine at the rear."]),
+     'east': ("Family look (Eastern): a big rugged patrol aircraft with a long fuselage, a large belly radome, a tail sting, a weapons bay, many antennas and a tall tail fin.",
+              ["a Cold War era design: a big gull-winged flying boat with two engines on top of the wings, a tall tail fin, a rounded hull, a nose gun position, sea-going and rugged.",
+               "a heavy design: a four-engine turboprop with large contra-rotating propellers, a long fuselage, a tail sting, a belly radome, a weapons bay, a tall tail fin.",
+               "a modern design: a four-engine turboprop patrol aircraft with new faired nacelles, a large belly radome, a tail sting, a smooth fuselage, a weapons bay."]),
+     'china': ("Family look (China, its own lines): a tidy medium patrol aircraft with a long fuselage, turboprop engines, a belly radome, a tail boom sting and a clean finish.",
+               ["a Cold War era design: a large flying boat with four propeller engines on a high wing, a rounded hull, a tall tail fin, a gun position in the nose.",
+                "a modern design: a four-engine turboprop patrol aircraft with a chin radome, a tail sting, a belly radome, a weapons bay, a tall tail fin.",
+                "a near-future design: a large twin-turboprop patrol aircraft with a chin radome, a long tail sting, a smooth faired fuselage, a weapons bay, a clean finish."]),
+     'europe': ("Family look (Europe): a sleek medium twin-engine patrol aircraft with a rounded fuselage, a belly radome, a tail sting, weapons pylons and a clean polished finish.",
+                ["a Cold War era design: a twin-engine turboprop patrol aircraft with a long rounded fuselage, a belly radome, a tail fin, pylons under the wings, a bubble observation window.",
+                 "a modern design: a twin-engine turboprop patrol aircraft with large propellers, a long fuselage, a chin radome, a tail sting, pylons under the wings.",
+                 "a near-future design: a twin-jet patrol aircraft with swept wings, a belly radome, a weapons bay, pylons under the wings, a small raised wingtip."]),
+     'export': ("Family look (Export, a mix of widely exported older-pattern designs): a plain, rugged, practical patrol aircraft, a transport-aircraft shape with bolt-on radar and sensors that look fitted by the buyer.",
+                ["a post-war pattern: a twin-engine flying boat with engines on a high wing, a rounded hull, a nose gun position, a plain finish.",
+                 "a widely exported 1980s pattern: a four-engine turboprop with a long fuselage, a belly radome, a tail sting, pylons under the wings, a plain finish.",
+                 "a modern export-grade design: a twin-turboprop transport aircraft converted to patrol work, a belly radome, a chin sensor ball, a bolt-on weapons pylon, a practical look made to be sold to many air forces."])},
+    gens=["Generation 1 of 3, the oldest, ", "Generation 2 of 3, a clearly newer design: ", "Generation 3 of 3, the newest, "])
+
+
+# ---- Marines (key mar): amphibious infantry that lands on any coast. Owner (defaults): the amphibious kit clearly visible (life vest or
+# flotation, waterproof bags, wet-weather gear), a small boat in the card scene; every new prompt carries the look-alike rule.
+UL_BEACH = {
+    'nato': "a wide beach of pale tan sand with low grassy dunes and scrub bushes behind it, gentle white surf rolling in from a blue ocean under a clear sky with a few high clouds",
+    'east': "a cold grey pebble beach on a northern sea under a pale, cloudy northern sky, grey-green surf, a line of birch trees and the dark edge of a pine forest behind the shore",
+    'china': "a hazy beach of yellow sand with green hills and terraced slopes behind it, small waves on a blue-green coastal sea under a pale, slightly hazy sky",
+    'europe': "a sandy Atlantic beach with white-capped waves, grassy dunes and a distant wooded headland, tall cumulus clouds in a bright sky",
+    'export': "a tropical beach of pale sand with a few leaning palm trees, turquoise surf and a hot clear blue sky with a few small white clouds"}
+unit_def('mar', 'marine (an amphibious infantry soldier)', 'man', 'soldier, uniform or kit',
+    "wading ashore through the shallow surf onto the beach with his weapon held ready, sea water splashing around his legs, a small empty inflatable landing boat pulled up on the wet sand behind him, not looking at the viewer",
+    {'nato': ("Family look (US/NATO): a stocky, heavily equipped marine rifleman built for landings from the sea: a rounded combat helmet, an inflatable life vest worn over a vest of pouches, a waterproof roll-top bag strapped to a big pack, a hooded wet-weather jacket, a rifle, sturdy boots.",
+              ["Cold War era kit: a rounded steel-look helmet with a cloth cover, a bulky olive inflatable life vest over a webbing harness with ammunition pouches and two canteens, a rubberised waterproof bag lashed to a canvas pack, a hooded rain poncho rolled on top of the pack, a plain long rifle, high laced boots.",
+               "modern kit: a visored helmet with a night-vision mount, a slim inflatable life-vest collar on the shoulders of a plate-carrier vest with modular pouches, a roll-top waterproof dry bag on a modern pack, a hooded waterproof jacket, a compact rifle with a sight, knee pads.",
+               "near-future kit: a sealed helmet with a built-in display visor, a smooth faceted armour vest with a built-in self-inflating flotation collar, a sealed waterproof pack, a hooded water-shedding suit, light powered exoskeleton frames on the legs, a compact rifle with an integrated sight."]),
+     'east': ("Family look (Eastern): a lean, tough marine in a rounded helmet and a dark smock, a chest rig of flat pouches, a dark inflatable life vest, a rubberised waterproof bag on a small pack with a rain cape rolled on top, a rifle with a curved magazine, tall rubber-soled boots.",
+              ["Cold War era kit: a rounded steel helmet, a dark canvas smock, a bulky inflatable life vest over a leather-look belt harness with ammunition pouches, a rubberised waterproof bag on a small canvas pack, a rain cape rolled on top, a rifle with a curved magazine and a folding stock, tall boots.",
+               "modern kit: a helmet with a rail mount and goggles, a chest rig with modular pouches over body-armour plates, a slim inflatable life-vest collar, a roll-top waterproof bag on a medium pack, a hooded waterproof jacket, a compact rifle with a sight and a suppressor, knee pads.",
+               "near-future kit: a sealed helmet with a built-in display visor, a smooth faceted armour vest with a self-inflating flotation collar, a sealed waterproof pack, a dark water-shedding suit, a compact rifle with an integrated sight, light knee guards."]),
+     'china': ("Family look (China, its own lines): a slim, upright marine in a clean tidy uniform, a rounded helmet with a net cover, a neat chest rig with squared pouches, a compact life vest, a squared waterproof bag on a compact backpack, a light rain jacket, a short-barrelled rifle.",
+               ["Cold War era kit: a plain rounded helmet, a simple canvas belt with squared pouches, a bulky canvas-covered flotation vest, a rubberised bag on a small green canvas pack, a rain cape, a long rifle with a curved magazine, canvas boots.",
+                "modern kit: a helmet with a visor and a camera mount, a neat chest rig with squared pouches, a slim inflatable life-vest collar, a squared waterproof dry bag on a compact pack, a hooded waterproof jacket, a compact rifle with a sight, knee pads.",
+                "near-future kit: a sealed helmet with a built-in display visor, a smooth faceted armour vest with a self-inflating flotation collar, a neat sealed waterproof pack, a slim water-shedding suit with squared panels, light powered exoskeleton frames on the legs, a compact rifle with an integrated sight."]),
+     'europe': ("Family look (Europe): a practical, slim commando-style marine in a rounded modern helmet, a plate-carrier vest with tidy pouches and a slim life vest, a waterproof bag on a medium pack, a hooded windproof smock, a compact rifle held close, ear protection.",
+                ["Cold War era kit: a rounded steel-style helmet with a net, a hooded windproof smock, a bulky inflatable life vest over a webbing harness, a rubberised waterproof bag lashed to a canvas pack, a plain rifle with a plastic-look stock, boots with gaiters.",
+                 "modern kit: a helmet with a visor and ear defenders, a plate-carrier vest with tidy modular pouches and a slim inflatable life-vest collar, a roll-top dry bag on a medium pack, a hooded waterproof smock, a compact rifle with a sight, knee and elbow pads.",
+                 "near-future kit: a sealed helmet with a built-in display visor, a smooth faceted armour vest with a self-inflating flotation collar, a sealed waterproof pack, a hooded water-shedding smock, a compact rifle with an integrated sight, light knee guards."]),
+     'export': ("Family look (Export, a mix of widely exported older-pattern designs): a plain, practical marine with mixed, worn kit, a rounded helmet, an old-pattern life vest, a simple vest, a rubberised waterproof bag, a rain poncho, an older rifle, a faded canvas pack.",
+                ["post-war kit: a rounded steel helmet with a cloth cover, a bulky padded life vest, a canvas belt with pouches, a rubberised waterproof bag on a faded canvas pack, a rolled rain poncho, a plain long rifle with a wooden-look stock, worn boots.",
+                 "widely exported 1980s kit: a helmet with a net cover, a chest rig of flat pouches, an inflatable life vest, a waterproof bag on a bigger pack, a hooded rain jacket, a rifle with a curved magazine and a folding stock, a scarf.",
+                 "modern export kit: a helmet with a rail and a visor, a plate-carrier vest with bolt-on pouches and a slim inflatable life-vest collar, a roll-top dry bag on a practical pack, a hooded waterproof jacket, a compact rifle with a sight, knee pads, a practical, mixed look made to be sold to many armies."])},
+    paint={'nato': "a green, brown and tan coastal camouflage", 'east': "a dark green and black blotch camouflage",
+           'china': "a blue-grey and sea-green digital camouflage", 'europe': "a grey-green and sand splinter camouflage",
+           'export': "a faded olive and sand-khaki camouflage"},
+    setting=UL_BEACH,
+    frame_note="His amphibious kit is clearly visible in this view: the life vest or flotation collar, the waterproof bag on the pack and the wet-weather gear.",
+    scene_frame=UL_CLS['man']['scene_frame'].replace("Only this one soldier: no other person, no vehicle, no buildings,",
+        "Only this one soldier and his one small empty boat: no other person, no other boat, no ship, no vehicle, no buildings,"),
+    rule="Look-alike rule: the checker must not be able to name a real model from it; no real uniform, camouflage pattern, insignia, badge or flag is copied.",
+    gens=["Generation 1 of 3, the oldest, ", "Generation 2 of 3, a clearly newer, ", "Generation 3 of 3, the newest, "])
+assert "his one small empty boat" in UD['mar']['scene_frame']
+
+
+# ---- AWACS (key awacs): an airborne early-warning radar plane. What batch A taught (28 November 2026): the earlier patrol aircraft came out
+# looking like real airliners, so every look describes its own airframe (nose, wing, engine count and place, propeller blades, tail, and the
+# radar dome's shape and mounting) and every description ends with the look-alike rule; an aircraft in flight has no shadow at all in its side
+# view (the side views' long cast shadows were kept by the cut-out as a slab); the card scene is seen from slightly above so the dome shows.
+STYLE_UL_SIDE_FLIGHT = STYLE_V2_SIDE.replace("with a soft shadow under each object", "with no cast shadow on the background").replace("with only a soft shadow;", "with no shadow at all;")
+assert STYLE_UL_SIDE_FLIGHT.count("no cast shadow on the background") == 1 and STYLE_UL_SIDE_FLIGHT.count("no shadow at all") == 1 and "soft shadow" not in STYLE_UL_SIDE_FLIGHT
+_AIR_SIDE_SHADOW = "only a faint, tight soft shadow below it."
+assert UL_CLS['air']['side'].count(_AIR_SIDE_SHADOW) == 1
+_AIR_SCENE_CAM = "Seen from a low three-quarter angle slightly below and beside it, banking gently,"
+assert UL_CLS['air']['scene_frame'].count(_AIR_SCENE_CAM) == 1
+unit_def('awacs', 'airborne early-warning aircraft (a large radar plane)', 'air', 'radar aircraft',
+    "flying high on its slow, wide patrol orbit, watching the sky with the big radar dome on its back",
+    {'nato': ("Family look (US/NATO): a long, slim, sleek radar plane with crisp straight-edged shapes, a clean grey finish and a large radar dome carried high on its back.",
+              ["a Cold War era design: a long, slim fuselage with a short rounded nose and a stepped cockpit, a long, straight, low wing set far back on the body, four turboprop engines in slim nacelles that reach well behind the wing, each propeller with four blades, a single very tall, straight-edged tail fin with a square top and the tailplane at its base, and a large round rotating saucer-shaped radar dome on one thick, swept-back blade pylon above the middle of the fuselage.",
+               "a modern twin-jet design: a long fuselage with a blunt, deep, rounded nose, a moderately swept low wing with blended, upturned wingtips, two large jet engines mounted on short pylons ABOVE the wings (over the wing, not under it), a T-tail (the tailplane on top of the fin), and a large, flattened oval rotating radar dome on two slim forward-raked struts above the rear fuselage.",
+               "a near-future, unmanned design: a wide, flat, smoothly blended body and long swept wings in one piece with no separate fuselage and no cockpit windows, two jet engines buried in the upper rear body with flat, shielded exhausts, two small outward-canted tail fins, flat radar panels set flush into the leading edges of the wings, and a low, wide disc-shaped radar dome fused into the top of the body."]),
+     'east': ("Family look (Eastern): a big, rugged, heavy high-winged radar plane with a deep, wide fuselage, many engines, a tall tail and a huge radar dome on its back.",
+              ["a Cold War era design: a deep, boxy fuselage with a glazed, stepped navigator's nose, a long, straight high wing, six turboprop engines (three on each wing), each propeller with four blades, a single tall swept fin with the tailplane set halfway up it (a cross-shaped tail), and a huge round rotating radar dome on two thick vertical struts above the FRONT half of the fuselage, ahead of the wing.",
+               "a heavy three-jet design: a wide, deep fuselage with a thick rounded radar chin under the cockpit, a swept, drooping high wing with one jet engine in a pod under each wing and a third jet engine set into the root of the tail fin, a tall swept fin with the tailplane at its base and a small bullet fairing on the fin tip, and a big round rotating radar dome on four short, thick, splayed struts above the wing.",
+               "a near-future four-jet design: a slender fuselage with a smooth, glass-free radar nose, a long, thin, sharply swept high wing, four slim jet engines in two side-by-side pairs on pylons under the wing, a V-tail, and a fixed, non-rotating radar dome shaped like a long, flattened teardrop with flat radar faces on its sides, fused into a raised spine along the top of the fuselage."]),
+     'china': ("Family look (China, its own lines): a tidy, medium-large radar plane with a clean, smooth finish, a rounded nose, neat engine nacelles and a neatly faired radar dome on top.",
+               ["a Cold War era design: a short, tubby fuselage with a rounded glazed nose, a straight low wing, two large turboprop engines, each propeller with five blades, a single broad, rounded tail fin, and a medium round rotating radar dome on a tripod of three short struts above the wing.",
+                "a modern four-jet design: a long, smooth fuselage with a short rounded nose, a moderately swept mid-mounted wing, four jet engines carried in pairs in two wide double nacelles under the wings, twin outward-canted tail fins, and a fixed, non-rotating radar dome shaped like a wide, flattened lens with a pale rim, sitting on one tall, narrow, streamlined pedestal above the rear fuselage.",
+                "a near-future twin-jet design with a joined wing: a forward-swept upper wing and a backward-swept lower wing that meet at their tips (a diamond shape seen from above), the radar arrays built into the joined wings, a smooth glass-free nose, two jet engines on short pylons on each side of the rear fuselage, a single short tail fin, and a small round fixed radar dome on top of the fin."]),
+     'europe': ("Family look (Europe): a smooth, elegant, medium radar plane with a rounded body, neatly faired engines, a polished finish and a carefully faired radar dome.",
+                ["a Cold War era design: a slim fuselage with a long, pointed, glazed nose, a long, gently tapered shoulder wing, four slim turboprop engines, each propeller with three blades, the tailplane set low on the rear body, and a large round rotating radar dome mounted on TOP of a tall, thick tail fin, like a mushroom cap on its stalk.",
+                 "a modern twin-jet design: a slim fuselage with a long, smooth, slightly drooping tapered nose, a slender, slightly forward-swept shoulder wing, two jet engines in pods on short pylons under the wing, a gracefully curved swept fin with a long dorsal fillet and the tailplane set high on the rear body, and a long, slim, rounded radar dome shaped like a canoe laid along the top of the fuselage from behind the cockpit to the wing, faired smoothly into it with no struts.",
+                 "a near-future, unmanned long-endurance design: a slim pod-like fuselage with a smooth, glass-free bulbous nose, a very long, thin, straight high wing with drooped tips, two jet engines in pods above the rear of the fuselage, twin tail booms joined by a high tailplane, and a fixed, non-rotating flat diamond-shaped radar dome on a short pylon above the wing."]),
+     'export': ("Family look (Export, a mix of widely exported older-pattern designs): a plain, rugged, practical radar plane, a transport-aircraft shape with a bolt-on radar dome that looks fitted by the buyer, extra antennas and patched panels.",
+                ["a post-war pattern: a deep, boxy fuselage with a rounded glazed nose and a raised flight deck, a straight high wing, two big round radial piston engines, each propeller with three blades, a single tall fin with a big dorsal fillet, and a round rotating radar dome on a squat, open lattice frame of thin struts above the wing, a plain finish.",
+                 "a widely exported 1980s pattern: a deep, boxy fuselage with a stubby rounded nose and a chin radar bump, a low, straight, thick wing with an upward bend outboard of the engines (a gull wing), four turboprop engines, each propeller with four blades, two oval fins at the tips of a high tailplane (a twin-fin tail), bolt-on antenna fins along the belly, and a big round rotating radar dome on a boxy, bolted-on pedestal of flat plates above the wing.",
+                 "a modern export-grade design: a slim fuselage with a rounded nose, a moderately swept low wing, two jet engines in pods on pylons under the wing, a plain T-tail, a fixed, non-rotating radar dome shaped like a short, thick disc with a flat top, on a pair of short, wide, swept fins above the wing, and two small bolt-on side-looking radar fairings on the forward fuselage, a practical look made to be sold to many air forces."])},
+    frame_note=("Its radar dome (its shape, size, mounting and place along the body) is clearly visible on its back; the dome, the number and place of the engines, "
+                "the number of blades on each propeller and the shape of the nose, wings and tail are exactly as described and the same in every view."),
+    side_frame=UL_CLS['air']['side'].replace(_AIR_SIDE_SHADOW, "no shadow at all: it is in flight, so no cast shadow and no contact shadow on the background, only the plain grey all round it."),
+    side_style=STYLE_UL_SIDE_FLIGHT,
+    scene_frame=UL_CLS['air']['scene_frame'].replace(_AIR_SCENE_CAM, "Seen from a three-quarter angle slightly above and beside it, so that the radar dome on its back is clearly visible, banking gently,"),
+    rule=("Look-alike rule: it must not look like any real aircraft type (no Boeing/Airbus/Ilyushin/Tupolev/Shaanxi/Embraer/Saab airliner or AEW type, and no other real airliner, "
+          "transport or radar plane); the checker must not be able to name a real model from it; its nose, wings, engines, tail and radar dome are this game's own design, exactly as described here."),
+    gens=["Generation 1 of 3, the oldest, ", "Generation 2 of 3, a clearly newer design: ", "Generation 3 of 3, the newest, "])
+assert "no shadow at all" in UD['awacs']['side'] and "slightly above and beside it" in UD['awacs']['scene_frame']
+
+
+# ---- Stealth Bomber (key stealth). What batch B taught (28 November 2026): even with a shape per look, the older AWACS look-1 airframes drifted
+# onto one real-looking transport body (wrong high/low wing), several side views faced the lower left (one was seen from behind), and two
+# cut-outs lost pale tail tips. Real flying-wing bombers are iconic, so each of the 15 looks has its own planform that is not a plain flying
+# wing with a saw-tooth trailing edge, with the number and place of its intakes, exhausts and fins; the side frame says the facing twice;
+# no shadow at all in flight (as the AWACS); a dark paint all over (no pale tips next to the light grey background); look 1 = early faceted
+# stealth, look 2 = modern smooth blended, look 3 = near-future (unmanned, smart skin). No real type is named outside the look-alike rule.
+_AIR_SIDE_FACING = "its nose turned toward the lower right of the picture so that the viewer sees its nose and one long side."
+assert UL_CLS['air']['side'].count(_AIR_SIDE_FACING) == 1
+unit_def('stealth', 'stealth bomber (a large long-range bomber shaped to hide from radar)', 'air', 'bomber',
+    "flying high and fast toward a distant target, its weapon bay doors closed, no vapour trail",
+    {'nato': ("Family look (US/NATO): a large, wide, low and flat stealth bomber with crisp straight edges set at only a few repeated angles, twin outward-canted fins, engines buried inside the body, nothing hung outside, a smooth matte finish.",
+              ["an early stealth design built entirely of flat, angular facets like a cut gem: a cranked-kite planform (a long, sharply pointed nose; each leading edge swept steeply back, then bending halfway out to a shallower sweep out to a small square-cut tip; a straight trailing edge cut across from tip to tip with no notches), two flat tail fins canted sharply outward at the two rear corners of the body, two wedge-shaped intakes on top of the body, one on each side just behind a small faceted cockpit with flat dark panes, and two wide, flat slot exhausts on top of the rear edge between the fins.",
+               "a modern smooth, blended stealth design: a blended-delta planform (one large triangle with a smooth, rounded nose and rounded wingtips, the body flowing into the wing with no seam, a straight trailing edge cut across with no notches), two small fins canted outward at about 45 degrees on the rear of the body, two curved intakes set into the top of the body, one on each side of a smooth, slim cockpit canopy with dark glass, and two exhausts sunk in shallow, flat troughs on top of the rear edge.",
+               "a near-future, unmanned design with a smart adaptive skin: a boomerang planform (both edges of each wing swept back at the same angle, so the whole aircraft seen from above is a wide, thin chevron with a rounded point at the front and the same chevron cut out of the rear, no notches), no cockpit and no windows, two small fins canted sharply outward at the two wingtips, one wide, flush intake on top just behind the front point, and one wide, flat exhaust on top at the inner point of the rear edge, its skin smooth and seamless with very faint hexagonal panel lines."]),
+     'east': ("Family look (Eastern): a big, heavy, long stealth bomber with a thick, deep body blended into its wing, a long pointed nose, large intakes, thick angular edges and a rugged finish.",
+              ["an early stealth design built of large flat facets: a diamond lifting-body planform (seen from above the whole aircraft is one long, flat diamond, widest at its middle, where two short, pointed, faceted wingtips stick out), two small flat canard foreplanes on the sides of the long faceted nose, a faceted cockpit with flat dark panes, one tall, flat, swept-back fin standing upright on the centreline at the rear point, two big square intakes low on each side of the body below the cockpit, and two square exhausts side by side on top, just ahead of the rear point.",
+               "a modern smooth, blended stealth design: an arrow-wing planform (a long, thick, smoothly blended fuselage with a long pointed nose, and an arrowhead wing set on its rear half: the leading edges swept sharply back, the trailing edges swept back too, ending in pointed tips), a large V-tail of two tall fins leaning outward at the very rear, two big curved intakes under the wing roots, one on each side of the body, two round exhausts sunk in a shielded trough on top between the two tail fins, and a smooth cockpit canopy with dark glass.",
+               "a near-future, unmanned design with a smart adaptive skin: a broad manta-ray planform (one smooth, rounded curve across the whole front from wingtip to wingtip, the wings tapering to pointed, swept-back tips, the rear edge one wide, shallow inward curve with no notches), no fins at all, no cockpit and no windows, a smooth hump in the middle of the top, two large flush intakes on top at the front of the hump, and two wide, flat exhausts on top of the rear edge, its skin smooth and seamless."]),
+     'china': ("Family look (China, its own lines): a tidy, smoothly rounded stealth bomber with neat, gently curved edges, no tail fins, a raised spine along the middle of the top, a rounded nose and a clean, smooth finish.",
+               ["an early stealth design built of flat facets with softened edges: a lambda-wing planform (the leading edges swept sharply back in one straight line; each trailing edge runs straight out from the body and then bends back toward the pointed wingtip, so each wing has a kink halfway out), no fins at all, a faceted cockpit with flat dark panes, one single intake on top of the body right behind the cockpit, and one short, pointed tail stinger sticking straight back from the middle of the rear edge, with one flat exhaust slot on top of its root.",
+                "a modern smooth, blended stealth design: a wide double-delta planform (a long, steeply swept inner part forming the nose and body, and a less steeply swept outer wing with rounded tips, a straight trailing edge across with no notches), no fins at all, small flaps along the rear edge, a smooth cockpit canopy with dark glass, two narrow slit intakes tucked under the leading edge, one on each side of the nose, and one wide, flat exhaust in the middle of the rear edge, under the end of the raised spine.",
+                "a near-future, unmanned design with a smart adaptive skin: a gull planform (each wing first swept back from the body, then its outer third swept FORWARD again to a rounded tip, so the aircraft seen from above looks like a gliding gull with a pointed head), no fins at all, no cockpit and no windows, two small flush intakes on top just behind the nose, one on each side of the spine, and two flat exhausts on top of the rear edge at the end of the spine, its skin smooth and seamless."]),
+     'europe': ("Family look (Europe): a slender, elegant stealth bomber with long, smooth, flowing curves, a slim pointed nose, carefully faired intakes and a polished, smooth finish.",
+                ["an early stealth design built of flat facets: a faceted delta planform (a pure straight-edged triangle wing with sharp pointed tips and a straight trailing edge cut across with no notches, a long faceted nose), two flat fins standing straight UP (upright, not canted) at the inner trailing edge, a faceted cockpit with flat dark panes, one wide, flat chin intake under the nose, and one wide, flat exhaust slot between the two fins.",
+                 "a modern smooth, blended stealth design: an ogee-delta planform (seen from above the leading edge is one smooth S-shaped curve from the long slim nose out to the wingtips, like a paper dart with curved edges, and a straight trailing edge across with no notches), a single, gracefully curved, swept fin on the centreline at the rear, a slim, smooth cockpit canopy with dark glass, two intakes faired into the top of the body behind the cockpit, one on each side, and two round exhausts with flat shields on top of the rear edge, one on each side of the fin.",
+                 "a near-future, unmanned design with a smart adaptive skin: a tailless canard planform (a small swept foreplane on each side of the slim nose, and a large, gently swept main wing set far back with rounded tips, a smooth body between them), no fins at all, no cockpit and no windows, one S-shaped intake on top of the body between the foreplanes, and two small rectangular exhausts on top of the rear edge, its skin smooth and seamless."]),
+     'export': ("Family look (Export, a mix of widely exported designs): a plain, rugged, practical stealth bomber, simpler shapes with bolt-on panels, visible access hatches and a plain finish that looks fitted by the buyer.",
+                ["an early export stealth pattern built of flat facets: a faceted fuselage-and-wing planform (a long, flat, faceted body with a wide chine around a flat, shovel-shaped nose, and a separate, moderately swept trapezoid wing set at the middle of the body with square-cut tips), a faceted tail with a flat tailplane on each side and one flat, swept fin on top, a faceted cockpit with flat dark panes, two box-shaped intakes on top of the body behind the cockpit, and two square exhausts at the rear end of the body above the tailplanes.",
+                 "a modern smooth, blended export design: a cropped-delta planform (a smoothly blended body and a triangle wing with its tips cut off square, a straight trailing edge across with no notches), two small tail surfaces tilted up in a wide, shallow V on short stubs at the rear of the body and no upright fin, a smooth cockpit canopy with dark glass, two intakes on the sides of the body with bolted-on edge frames, and two round exhausts with bolted-on shield plates at the rear of the body.",
+                 "a near-future export-grade, unmanned design: a modular planform (a slim central body pod with a rounded nose, and a separate swept wing with straight edges and square-cut tips bolted across its middle), no cockpit and no windows, two small fins canted outward on top of the rear of the pod, one intake on top of the pod above the wing, one round, shielded exhaust at the rear end of the pod, two bolt-on sensor blisters on the sides of the nose, a practical look made to be sold to many air forces."])},
+    paint={'nato': "a smooth dark charcoal grey all over", 'east': "a dark slate grey with a faint blue tint all over", 'china': "a dark blue-grey all over",
+           'europe': "a dark gunmetal grey all over", 'export': "a dark olive-grey all over with a few slightly darker touch-up panels"},
+    frame_note=("Its planform (the outline of the whole aircraft seen from above: the nose, the leading and trailing edges and the wingtips), the number and place of its "
+                "intakes, exhausts and fins, and its cockpit or the lack of one are exactly as described and the same in every view. The whole aircraft, the thin wingtips "
+                "and fin tips included, is in the same dark paint: no pale, white or light grey tips or edges."),
+    side_frame=UL_CLS['air']['side'].replace(_AIR_SIDE_SHADOW, "no shadow at all: it is in flight, so no cast shadow and no contact shadow on the background, only the plain grey all round it.").replace(
+        _AIR_SIDE_FACING, _AIR_SIDE_FACING + " FACING: the nose points to the LOWER RIGHT corner of the picture and the tail to the upper left; it must not face left and must not be seen from behind."),
+    side_style=STYLE_UL_SIDE_FLIGHT,
+    scene_frame=UL_CLS['air']['scene_frame'].replace(_AIR_SCENE_CAM, "Seen from a three-quarter angle slightly above and beside it, so that its outline seen from above (the shape of its wing) is clearly visible, banking gently,"),
+    rule=("Look-alike rule: original generic design; the checker must not be able to name a real model. It must not look like any real aircraft type (no Northrop Grumman, "
+          "Lockheed Martin, Boeing, Rockwell, Tupolev, Sukhoi, Xi'an, Shenyang, Dassault or BAE Systems bomber, stealth jet or stealth drone; not a plain flying wing with a "
+          "saw-tooth trailing edge; not a black faceted arrowhead attack jet); its planform, intakes, exhausts, fins and cockpit are this game's own design, exactly as described here."),
+    gens=["Generation 1 of 3, the oldest, ", "Generation 2 of 3, a clearly newer design: ", "Generation 3 of 3, the newest, "])
+assert "no shadow at all" in UD['stealth']['side'] and "LOWER RIGHT" in UD['stealth']['side'] and "outline seen from above" in UD['stealth']['scene_frame']
+
+
+# ---- THE FIVE UNIQUE UNITS (docs/DOCTRINES.md section 4): one unit per group, built by that group only, ONE look each (no generations),
+# 3 pictures each (side, card scene, top-down) = 15 pictures; names ul-<key>-<group>-1-<kind> (the look number is always 1, so the picture
+# lookup and --match work as for every other unit). Keys: gunship (US/NATO), thermo (Eastern), asbm (China; drawn as its launcher truck,
+# owner default), aipsub (Europe), technical (Export). What batches A-C taught (28 November 2026): real rifles, helmets, transports and
+# attack jets came through even with the look-alike rule, so each unit's OWN distinctive shapes are written out in detail and the rule names
+# makers, not types; the facing is said twice in the side frame (front to the LOWER RIGHT, never left, never from behind); no shadow at all
+# for the aircraft in flight, and only a small, tight contact shadow for the vehicles and the submarine (a long cast shadow became a slab in
+# the cut-out); thin tips (antennas, barrels, propeller blades, wingtips) in dark or mid tones so the cut-out keeps them; the gunship is a
+# big propeller transport with side guns (not a fighter); no text, numbers, flags or emblems anywhere. Every rule carries the owner's default.
+STYLE_UL_SIDE_CONTACT = STYLE_V2_SIDE.replace("with a soft shadow under each object", "with only a small, tight contact shadow right under each object (no long cast shadow)").replace(
+    "with only a soft shadow;", "with only a small, tight contact shadow right under the unit, no long cast shadow;")
+assert STYLE_UL_SIDE_CONTACT.count("tight contact shadow") == 2 and "soft shadow" not in STYLE_UL_SIDE_CONTACT
+_GND_SIDE_SHADOW = "only a faint, tight soft shadow right under it."
+_GND_SIDE_FACING = "its front turned toward the lower right of the picture so that the viewer sees its front and one long side."
+_SUB_SIDE_SHADOW = "only a faint, tight soft shadow under it."
+_SUB_SIDE_FACING = "one long side, drawn as"
+assert UL_CLS['gnd']['side'].count(_GND_SIDE_SHADOW) == 1 and UL_CLS['gnd']['side'].count(_GND_SIDE_FACING) == 1
+assert UL_CLS['sub']['side'].count(_SUB_SIDE_SHADOW) == 1 and UL_CLS['sub']['side'].count(_SUB_SIDE_FACING) == 1
+_CONTACT = "only a small, tight contact shadow right under it where it would touch the ground: no long cast shadow stretching across the background."
+_FACING_GND = (" FACING: its front points to the LOWER RIGHT corner of the picture and its rear to the upper left; it must not face left and must not be seen from behind.")
+UNIQUE_GND_SIDE = UL_CLS['gnd']['side'].replace(_GND_SIDE_SHADOW, _CONTACT).replace(_GND_SIDE_FACING, _GND_SIDE_FACING + _FACING_GND)
+UNIQUE_SUB_SIDE = UL_CLS['sub']['side'].replace(_SUB_SIDE_SHADOW, _CONTACT.replace("where it would touch the ground", "along the bottom of the hull")).replace(
+    _SUB_SIDE_FACING, "one long side (FACING: the bow points to the LOWER RIGHT corner of the picture and the stern to the upper left; it must not face left and must not be seen from behind), drawn as")
+UNIQUE_AIR_SIDE = UL_CLS['air']['side'].replace(_AIR_SIDE_SHADOW, "no shadow at all: it is in flight, so no cast shadow and no contact shadow on the background, only the plain grey all round it.").replace(
+    _AIR_SIDE_FACING, _AIR_SIDE_FACING + " FACING: the nose points to the LOWER RIGHT corner of the picture and the tail to the upper left; it must not face left and must not be seen from behind.")
+UNIQUE_GEN = ["One look only (a unique unit with a single design for all levels): "]
+_OWNER = "Look-alike rule: original generic design; the checker must not be able to name a real model. "
+
+# ---- Gunship (key gunship, US/NATO only; parent Strike Fighter)
+unit_def('gunship', 'gunship (a big, slow propeller transport aircraft armed with side-firing guns)', 'air', 'aircraft',
+    "circling slowly in a wide right-hand turn high above the ground, its right wing dipped toward the ground, the guns on its right side pointing down and out at the ground far below, a small muzzle flash at the end of the big gun",
+    {'nato': ("Family look (US/NATO): a big, slow, heavy, propeller-driven transport aircraft turned into a flying gun platform, with crisp straight-edged shapes, a smooth matte finish and its guns firing out of one side of the fuselage.",
+              ["a modern design: a long, deep, slab-sided fuselage with flat, upright sides and a flat belly; a blunt, angular, wedge-shaped nose with a wide band of six flat, dark cockpit panes and a big round sensor ball turret under the chin; a long, straight, untapered high wing on top of the fuselage just ahead of its middle, with square-cut tips; four turboprop engines in long, angular, box-shaped nacelles under the wing, two on each side, each with a five-bladed propeller with straight, square-tipped blades; the landing gear folded into two long, flat-sided blister fairings low on the fuselage sides under the wing; a rear fuselage that sweeps up into a tall, straight-edged, swept tail fin with the tailplane set HALFWAY up the fin (a cross-shaped tail) and a closed loading ramp under it; on its RIGHT side only (the long side that faces the viewer in the side view), three guns pointing straight out sideways at right angles to the fuselage: one large, thick howitzer barrel with a box-shaped muzzle brake through a big square port just behind the wing, and two slimmer cannon barrels through round ports ahead of the wing, below the rear of the cockpit; a second, smaller sensor ball turret on the right side just behind the cockpit; a row of small flare dispensers at the rear of each gear blister."])},
+    paint={'nato': "a matte dark charcoal grey all over, the propeller blades, wingtips, fin tip and gun barrels in the same dark grey"},
+    setting={'nato': "a clear blue sky with a few soft clouds, high above dry grassland hills with scattered scrub, a winding dirt road and a few small fields far below"},
+    frame_note=("Its three side-firing guns (one big barrel and two slimmer ones, sticking straight out sideways from the RIGHT side of the fuselage, the side that faces the viewer "
+                "in the side view and the right-hand side of the top-down) are clearly visible; the four engines, the five blades on each propeller, the nose, the straight high wing, "
+                "the cross-shaped tail and the guns are exactly as described and the same in every view. The whole aircraft, the thin wingtips, propeller blades, fin tip and gun "
+                "barrels included, is in the same dark paint: no pale, white or light grey tips or edges."),
+    side_frame=UNIQUE_AIR_SIDE, side_style=STYLE_UL_SIDE_FLIGHT,
+    scene_frame=UL_CLS['air']['scene_frame'].replace(_AIR_SCENE_CAM, "Seen from a three-quarter angle slightly below and beside it, on its right side (the side of its guns), so that the three guns sticking out of its right side are clearly visible, banking gently to the right,"),
+    rule=(_OWNER + "It must not look like any real aircraft type (no Lockheed Martin, Boeing, Airbus, Leonardo, Alenia, Antonov, Ilyushin, Shaanxi, Kawasaki, Embraer or Fairchild "
+          "transport, tanker or gunship); it is a big, slow propeller transport with side-firing guns, not a fighter, attack jet or bomber; its fuselage, nose, wing, engines, "
+          "propellers, cross-shaped tail and guns are this game's own design, exactly as described here."),
+    gens=UNIQUE_GEN, only='nato')
+
+# ---- Thermobaric Launcher (key thermo, Eastern only; parent Rocket Artillery)
+unit_def('thermo', 'thermobaric rocket launcher (a heavy multi-tube rocket launcher on a tracked armoured hull)', 'gnd', 'rocket launcher vehicle',
+    "standing in a firing position beside the dirt road, its launcher pods raised toward the distant hills, one rocket leaving a tube in a bright flash with a short plume of smoke, dust blown up from the ground around it",
+    {'east': ("Family look (Eastern): a heavy, low, rugged tracked armoured vehicle with thick sloped armour, rubber-and-steel side skirts, a log and fuel drums at the rear, and a big rocket launcher on its back.",
+              ["a modern design: a long, low tracked armoured hull with seven small, evenly spaced road wheels per side behind full-length rubber-and-steel side skirts with a wavy lower edge; a wide, flat hull front with a sharply sloped upper plate; a raised, boxy armoured crew cab across the front third of the hull with flat, sloped sides and front, three small square vision blocks in its front face, a square laser rangefinder box on its roof and two short, thick, dark antenna stubs; on the rear two thirds of the hull, a low round turntable carrying TWO separate rectangular launcher pods side by side on one hinged cradle with a gap between them, each pod a flat-sided armoured box holding three rows of four round tubes (24 tubes in all), the open tube mouths facing FORWARD over the crew cab, the pods raised at a low angle of about 20 degrees on two thick hydraulic rams; a rack with two fuel drums and a log across the rear of the hull."])},
+    paint={'east': "dark olive-green all over, the tube mouths, tracks and antenna stubs dark grey"},
+    frame_note=("Its two launcher pods side by side (24 tube mouths in all, facing forward), its raised crew cab and its seven road wheels per side are exactly as described and the same "
+                "in every view. The antenna stubs and the tube mouths are dark: no pale or white tips or edges."),
+    side_frame=UNIQUE_GND_SIDE, side_style=STYLE_UL_SIDE_CONTACT,
+    rule=(_OWNER + "It must not look like any real vehicle (no Uralvagonzavod, Omsktransmash, Motovilikha, Splav, NORINCO, Roketsan, Hanwha, Lockheed Martin or Rheinmetall rocket "
+          "launcher or tank hull; not one single big rectangular launcher box on a tank chassis); its hull, road wheels, crew cab and two launcher pods are this game's own design, "
+          "exactly as described here."),
+    gens=UNIQUE_GEN, only='east')
+
+# ---- Anti-Ship Ballistic Missile (key asbm, China only; parent Strategic Weapons): drawn as its launcher truck (owner default)
+unit_def('asbm', 'anti-ship ballistic missile launcher truck (a heavy multi-axle truck carrying one big missile in a canister)', 'gnd', 'missile launcher truck',
+    "standing in a firing position on the clifftop track, its four stabiliser jacks pressed down on the ground and its big missile canister raised up at a steep angle on its erector frame, pointing at the sky over the sea, ready to fire",
+    {'china': ("Family look (China, its own lines): a long, tidy, smoothly finished heavy missile truck with clean, flat-sided panels, neat closed equipment boxes and one big missile canister on its back.",
+               ["a modern design: a long, heavy wheeled truck with SIX axles and twelve big off-road tyres, set in two groups of three (one group under the front half, one under the rear half, with a gap between them); one single wide, armoured, forward-control cab across the full width at the very front, its front an angular, sloped wedge with a wide, short windscreen of four flat dark panes, two doors on each side and a flat roof with one short, thick, dark antenna stub; behind the cab, a low, flat-topped engine box with louvred grilles on its sides; then a long flat bed carrying ONE big, long, smooth, round missile canister, as long as the bed, with flat, ribbed end caps at both ends and three raised reinforcing rings along it, held in a slim erector frame hinged at the rear of the bed (when travelling, the canister lies flat along the bed); four fold-down stabiliser jacks (two behind the cab, two at the very rear); neat closed equipment boxes along both sides of the bed below the canister."])},
+    paint={'china': "plain mid-green all over, the canister in the same green, the tyres dark grey"},
+    setting={'china': "hazy green coastal hills above a blue-green sea, the edge of a low cliff and a faint distant coastline of low hills on the horizon under a pale, slightly hazy sky, on a rough yellow-brown dirt track along the clifftop"},
+    frame_note=("In this view the canister lies flat along the truck in its travel position. Its six axles in two groups of three, its one wide cab and its one big missile canister "
+                "are exactly as described and the same in every view. The antenna stub and the tyres are dark: no pale or white tips or edges."),
+    side_frame=UNIQUE_GND_SIDE, side_style=STYLE_UL_SIDE_CONTACT,
+    rule=(_OWNER + "It must not look like any real vehicle (no Wanshan, Taian, Sanjiang, MZKT, MAZ, KAMAZ, Tatra, Oshkosh or MAN missile truck or heavy truck chassis; not two small "
+          "separate cabs on either side of the engine); its cab, axles, bed and missile canister are this game's own design, exactly as described here."),
+    gens=UNIQUE_GEN, only='china')
+
+# ---- Air-Independent Submarine (key aipsub, Europe only; parent Attack Submarine)
+unit_def('aipsub', 'air-independent submarine (a quiet, non-nuclear submarine)', 'sub', 'submarine',
+    "running quietly on the surface at low speed, with only a small white bow wave and a short, gentle wake behind it, the low sail rising from the hull",
+    {'europe': ("Family look (Europe): a slim, smooth, elegant, medium-sized conventional submarine with long flowing lines, a smooth rubber-tiled finish and a carefully faired sail.",
+                ["a modern air-independent design: a slim, medium-length hull with a long, parallel middle body and a blunt, rounded, almost hemispherical bow with a slight chin under it; a narrow, flat deck casing along the top from the bow to behind the sail; a LOW, LONG, wedge-shaped sail set a little ahead of the middle, its front edge raked back in one straight slope and its flat top sloping down at the back into the deck (not a tall upright rectangle), its masts lowered so only their stubby tops show; a pair of small hydroplanes low on the hull sides near the bow; two long, low, flat fairings on the hull sides beside and behind the sail (the air-independent power section); a long, gently tapered stern ending in an X-shaped tail of four short fins with square tips; a single large propeller with seven curved blades, no shroud; a smooth rubber-tiled skin."])},
+    paint={'europe': "dark slate grey all over"},
+    frame_note=("Its low, long, wedge-shaped sail, its blunt rounded bow, its side fairings and its X-shaped tail of four fins are exactly as described and the same in every view; "
+                "the masts are lowered. No hull number, no flag, no national markings."),
+    side_frame=UNIQUE_SUB_SIDE, side_style=STYLE_UL_SIDE_CONTACT,
+    rule=(_OWNER + "It must not look like any real submarine (no TKMS, HDW, Naval Group, Saab Kockums, Navantia, Fincantieri, Mitsubishi, Kawasaki, Hanwha Ocean or Admiralty "
+          "Shipyards submarine); its hull, bow, sail, planes, tail and propeller are this game's own design, exactly as described here, with no hull number, no flag and no national markings."),
+    gens=UNIQUE_GEN, only='europe')
+
+# ---- Technical (key technical, Export only; parent Motorized Infantry)
+unit_def('technical', 'technical (a civilian pickup truck armed with a machine gun)', 'gnd', 'pickup truck or machine gun',
+    "driving fast along the dirt road, bouncing over the ruts with a long trail of dust behind it, its machine gun pointing forward over the cab",
+    {'export': ("Family look (Export, a mix of widely exported designs): a plain, rugged, practical civilian pickup truck turned into a fighting vehicle by its buyer, with welded-on parts, worn, mud-streaked paint and a machine gun in the back.",
+                ["a modern design: a mid-size, two-door, single-cab pickup truck: a boxy, flat-sided cab with upright square side windows, thick dark window frames and a flat roof; a short, flat, square bonnet; a plain flat grille of five simple horizontal dark bars with no badge and no logo, two round headlights in square dark surrounds at its outer corners; a thick, plain, dark steel tube bull bar across the front; square wheel arches with flat black flares; four chunky off-road tyres on plain dark steel wheels; a long open cargo bed with low flat sides; a dark steel tube roll bar across the bed just behind the cab; in the middle of the bed, a sturdy post mount with a heavy machine gun of its own design: a long, thick, round barrel with a short slotted cylindrical muzzle, a squared receiver box with a flat ammunition box on its left side and two spade grips at its rear, the barrel pointing forward over the cab roof, behind a small, flat, square-cornered gun shield; a spare wheel, two jerrycans and a rolled tarpaulin in the bed; a few dark steel plates welded onto the doors."])},
+    paint={'export': "faded ochre-sand with a few patches of darker touch-up paint and streaks of dried mud, the gun, roll bar, bull bar and wheels dark grey steel"},
+    frame_note=("Its machine gun on the post mount in the open cargo bed (barrel pointing forward over the cab roof), its roll bar, its plain badge-free grille and its bull bar are "
+                "exactly as described and the same in every view. The gun barrel, the roll bar and the bull bar are dark steel: no pale or chrome parts, no pale tips."),
+    side_frame=UNIQUE_GND_SIDE, side_style=STYLE_UL_SIDE_CONTACT,
+    rule=(_OWNER + "It must not look like any real pickup truck or gun (no Toyota, Nissan, Ford, Mitsubishi, Isuzu, Land Rover, Chevrolet, Mahindra or Tata grille, badge, headlights "
+          "or cab shape; no Browning, FN Herstal or Kalashnikov machine gun); its cab, grille, bed, wheels and gun are this game's own design, exactly as described here."),
+    gens=UNIQUE_GEN, only='export')
+UNIQUES = {'gunship': 'nato', 'thermo': 'east', 'asbm': 'china', 'aipsub': 'europe', 'technical': 'export'}
+assert all(UD[k]['only'] == g and len([n for n in UNIT_LOOKS if UNIT_LOOKS[n].get('unit_key') == k]) == 3 for k, g in UNIQUES.items())
+
+
+# ---- Recon Vehicle (key rcn; docs/RECON-VEHICLE-PROPOSAL.md on master, section 4, the owner's default rule "original generic design; the checker must not be
+# able to name a real model"). An original, lightly armoured wheeled 4x4 scout car with a telescopic sensor mast and a light machine gun: look 1 a
+# Cold War open-roof scout car (a short optics post and a gun on a post), look 2 armoured with a remote weapon station and the mast, look 3 a
+# near-future low-signature hybrid with a drone launch tube. What batches A-D taught (28 November 2026) is in every prompt: each of the 15 looks
+# writes out its OWN shapes (nose and front plate angle, windows, doors, where the engine sits, the four wheels and their arches, the mast and its
+# head, the gun of its own design, where the drone tube sits) and the rule names makers, not types; the side frame says the facing twice; only a
+# small, tight contact shadow; the thin parts (mast, antennas, gun barrel) and the tyres are dark; no text, numbers, flags or emblems. The Export
+# car is a closed-walled armoured utility car, clearly not the Jammer's six-wheeled truck and not the rebels' open pickup.
+_RCN_ROOF = ("Its four big wheels on two axles (no other wheels), its hull and nose shape, its windows and doors, its mast or optics post and its gun are exactly "
+             "as described and the same in every view; the mast stands raised to the same height in every view, and the whole vehicle, the raised mast and its "
+             "head included, is inside the frame. The mast, the antennas, the gun barrel and the tyres are dark: no pale or white tips or edges.")
+unit_def('rcn', 'recon vehicle (a small, lightly armoured four-wheeled scout car)', 'gnd', 'armoured car or scout car',
+    "driving at moderate speed along the dirt road, scouting ahead, a modest trail of dust behind its wheels",
+    {'nato': ("Family look (US/NATO): a small, lightly armoured four-wheeled scout car built from flat, slab-sided armour plates with sharp straight edges and "
+              "square corners, upright flat sides, a flat roof line, four big off-road wheels on two axles, a raised sensor or optics mast at the rear and a light "
+              "machine gun on top.",
+              ["a tall, narrow, open-topped armoured box on four big wheels: a short, flat engine bonnet at the front with a flat armoured radiator grille of six "
+               "horizontal slots and two small round headlights in square dark wire cages on the front corners; behind it a flat, upright armoured windscreen plate "
+               "with two small rectangular vision slits; an open crew compartment with NO roof, its flat upright side walls the full height of the body, a square "
+               "side door with one small vision slit in each side; the front wheels right under the bonnet and the rear wheels near the back, under flat-topped, "
+               "square-cut mudguards; a flat, upright rear plate carrying the spare wheel; a light machine gun of its own design on a pivot post in the middle of "
+               "the open compartment, its thin dark barrel with a short slotted muzzle pointing forward over the windscreen, behind a small flat square gun "
+               "shield; a short, upright, dark optics post at the rear of the compartment: a thin pole about as tall as the body with a small square periscope box "
+               "on top; one tall, thin, dark whip antenna at the rear; jerrycans in racks and a rolled canvas sheet on the rear deck.",
+               "a closed armoured scout car with a tall, square-cut body of flat upright plates and a flat roof: a short, flat, nearly level bonnet ending in a blunt "
+               "square nose with a flat armoured grille of vertical slots and a straight steel bumper; a small upright windscreen of two nearly square flat dark "
+               "armoured panes in thick dark frames; two square side doors in each side, each with one small square window and flat outside hinges; four big wheels "
+               "under square-cut, flat-topped wheel arches, the front axle under the bonnet and the rear axle close to the back; a remote weapon station of its own "
+               "design in the middle of the roof: a low, flat-sided square box on a small turntable carrying a light machine gun with a thin dark barrel and a "
+               "square sight box beside it; at the rear of the roof a telescopic sensor mast, raised to about the height of the body again, made of three square "
+               "dark tubes, each thinner than the one below, carrying a flat rectangular sensor head with two square windows facing forward; a cluster of four "
+               "smoke-grenade tubes on each front corner of the roof; stowage baskets on the rear roof and a flat rear door with the spare wheel.",
+               "a lower, wider scout car built of large flat faceted panels set at shallow angles, every edge straight and sharp: a long, low, flat bonnet sloping "
+               "gently down to a sharp horizontal front edge; a narrow windscreen strip of three flat dark panes set at a steep slant; flat side skirts that hide "
+               "the upper half of each of the four big wheels; no grille and no exhaust pipes (a quiet hybrid-electric drive), only two flat dark vents on the "
+               "bonnet; a small, flat-sided remote weapon station on the front of the roof with a slim light machine gun; a slim telescopic sensor mast in the "
+               "middle of the roof, raised, of two thin dark square tubes, carrying a narrow flat wedge-shaped sensor head; behind the mast, ONE square-section "
+               "drone launch tube lying along the centre of the rear roof, its front end raised about 20 degrees, closed by a flat dark cover; a dull, matte, "
+               "radar-absorbing finish on every panel."]),
+     'east': ("Family look (Eastern): a small, low, lightly armoured four-wheeled amphibious scout car with a low boat-shaped hull (a pointed, upswept prow like a "
+              "small boat's bow, hull sides that slope inward toward the top, a rounded chine along each side), a small round turret or round gun ring on the "
+              "roof, and four big wheels on two axles in deep rounded arches cut into the hull.",
+              ["a low, open-topped amphibious scout car: the boat hull's pointed, upswept prow rising ahead of the front wheels; the engine at the FRONT under a "
+               "flat, sloped deck with a grille of small square holes; two small square hinged armoured vision flaps in the plate in front of the driver, folded "
+               "up; an open crew compartment with NO roof in the middle of the hull, ringed by a low armoured rim; at the rear of that compartment a small round, "
+               "open-topped gun ring (a short armoured cylinder) carrying a light machine gun of its own design with a thin dark barrel and a round drum magazine, "
+               "behind a curved shield; four big wheels in deep rounded arches, the front pair set well back from the prow and the rear pair close to the squared-off "
+               "stern; a flat stern with one round water-jet outlet and a small hinged rudder blade; a short, upright, dark optics post beside the gun ring: a thin "
+               "pole with a small round periscope head; one tall, thin, dark whip antenna; a towing cable coiled on the hull side, a spade and an axe clipped beside it.",
+               "a closed armoured amphibious scout car: the boat hull's pointed, upswept prow; a steep upper front plate with a wide, low band of three small square "
+               "dark armoured windows; the small round turret set well FORWARD on the roof, right behind the windows: an unmanned turret shaped like a low "
+               "flattened dome (a remote weapon station) with a short light machine gun and a small square sight on its front, a row of four smoke-grenade tubes on "
+               "each of its sides; flat, inward-sloping upper hull sides with one small round-cornered door in each side between the wheels; four big wheels in deep "
+               "rounded arches and no other wheels (no small wheels under the belly); the engine at the rear under a flat deck with a grille of narrow slots; at the "
+               "rear of the roof a telescopic sensor mast of three dark round tubes, raised to about the height of the hull again, carrying a round drum-shaped "
+               "sensor head with one big round lens; a log and a fuel drum strapped across the rear deck.",
+               "a very low, smooth, near-future amphibious scout car: the boat hull with rounded edges and a long, gently upswept prow, its sides covered by smooth "
+               "curved composite panels that reach down over the upper half of the four big wheels; a narrow band of two small dark slit windows high in the front "
+               "slope; no grille and no exhaust (a quiet hybrid-electric drive), only a low flat vent at the stern; a small round unmanned turret shaped like a low "
+               "flattened dome with a slim light machine gun, in the middle of the roof; behind it a slim telescopic sensor mast of two thin dark round tubes, "
+               "raised, carrying a small ball-shaped sensor head; ONE round drone launch tube standing upright at the rear of the roof, on the centre line, its top "
+               "closed by a dark round cap; two small round water-jet outlets at the stern."]),
+     'china': ("Family look (China, its own lines): a small, clean, tidy, boxy lightly armoured four-wheeled scout car with smooth flat panels and neat flush "
+               "hatches, a long, sharply sloped front plate that runs in one flat face from the front bumper up toward the roof, upright flat sides, and four big "
+               "wheels on two axles in square-cut arches.",
+               ["a boxy, open-topped scout car: the long, flat, sharply sloped front plate running from the front bumper up to the open top, with a flat grille of "
+                "small square holes at its lower end and one wide rectangular hinged vision flap (folded up) at its top; flat upright side walls with a straight top "
+                "edge and one square door in each side; NO roof over the open crew compartment; four big wheels in square-cut arches with flat-topped mudguards; a "
+                "light machine gun of its own design on a pivot post at the front of the compartment, with a thin dark barrel and a flat rectangular box magazine on "
+                "top, behind a small square shield; a short, upright, dark optics post at the rear: a thin pole with a small square periscope head; one tall, thin, "
+                "dark whip antenna; a spare wheel lying flat on the rear deck and two jerrycans in a rack on the rear plate.",
+                "a closed armoured scout car with a clean, smooth, boxy body: the long, sharply sloped front plate running in one flat face from the bumper all the way "
+                "up to the roof (no separate bonnet and no step), with a wide, shallow windscreen band of three flat dark panes set flush into the slope; flat upright "
+                "sides with two flush square doors in each side, each with one small square window; a flat roof with neat flush hatches; four big wheels in square-cut "
+                "arches; a compact remote weapon station of its own design in the middle of the roof: a neat square box on a turntable with a light machine gun with "
+                "a thin dark barrel and a square sight box with two round lenses; at the rear of the roof a slim telescopic sensor mast of three dark square tubes, "
+                "raised, carrying a box-shaped sensor head with three round lenses in a row; a pair of small flat laser-warning sensors on the front corners of the "
+                "roof; a flat rear door with a stowage box.",
+                "a near-future, low-signature hybrid scout car with a clean, smooth, faceted boxy body: an even longer, sharper sloped front plate meeting the roof in "
+                "a crisp edge, with a narrow windscreen strip of two flat dark panes in the slope; smooth flat side panels that hang down over the upper half of the "
+                "four big wheels; no grille and no exhaust (a quiet hybrid-electric drive); a small, low, faceted remote weapon station with a slim light machine gun "
+                "on the front of the roof; a slim telescopic sensor mast of two thin dark square tubes in the middle of the roof, raised, carrying a flat square "
+                "sensor head; ONE long, square-section drone launch tube lying flat along the centre of the rear roof, its rear end closed by a dark square cover."]),
+     'europe': ("Family look (Europe): a very low, long, sleek, lightly armoured four-wheeled scout car with smoothly rounded and gently faceted shapes, a roof "
+                "only a little higher than the tops of the wheels, the four big wheels set at the very corners of the body with very short overhangs, and a small "
+                "panoramic sight (a round periscope head) on the roof.",
+                ["a very low, open-topped scout car: a long, low, smoothly rounded bonnet sloping down to a rounded nose, with two small round headlights set into "
+                 "it; a low, raked, curved windscreen of two narrow dark armoured panes; a low open crew compartment with NO roof, its sides no higher than the tops "
+                 "of the wheel arches, rounded body edges all round; the four big wheels at the very corners of the body under smoothly rounded arches; a light "
+                 "machine gun of its own design on a curved rail around the open compartment, with a thin dark barrel in a slim perforated cooling jacket; the "
+                 "panoramic sight on a short, dark optics post in front of the gun: a round periscope head with one dark window; one tall, thin, dark whip antenna at the "
+                 "rear; a spare wheel set flat into the rear deck and a canvas-covered stowage box at the back.",
+                 "a very low, sleek, closed armoured scout car with smoothly faceted, gently rounded plates: a long, low, gently sloped bonnet ending in a rounded, "
+                 "wedge-like nose; a low, sharply raked windscreen of three narrow dark armoured panes that wraps around to the sides; a long, low roof; one long, "
+                 "low side door with a narrow window in each side; the four big wheels at the very corners under smoothly rounded arches; on the front of the roof "
+                 "the panoramic sight: a round, rotating periscope head with a dark window on a short post; in the middle of the roof a small, low remote weapon "
+                 "station of its own design with a slim light machine gun; at the rear of the roof a telescopic sensor mast of three slim dark round tubes, raised, "
+                 "carrying an oval sensor head shaped like a flattened egg with two round lenses; a row of three smoke-grenade tubes on each front corner.",
+                 "a near-future, very low, sleek hybrid scout car of smooth, softly faceted composite panels: a long, low nose that rises in one smooth curve to the "
+                 "roof; a thin wraparound windscreen strip of dark glass; smooth side panels that cover the upper half of the four big wheels at the corners; no "
+                 "grille and no exhaust (a quiet hybrid-electric drive); the panoramic sight as a low round dome with a dark glass top on the front of the roof; a "
+                 "small, low remote weapon station with a slim light machine gun behind it; a slim telescopic sensor mast of two thin dark round tubes, raised, "
+                 "carrying a small flat disc-shaped sensor head; ONE short round drone launch tube built into the rear of the roof on the centre line, angled up "
+                 "toward the rear at about 45 degrees, its end closed by a dark round cap."]),
+     'export': ("Family look (Export, a mix of widely exported designs): a rugged, practical armoured utility four-wheeler on a heavy commercial-style truck "
+                "chassis, tall and square, with flat steel plates bolted on over its body (rows of round bolt heads along every plate edge); its armoured walls "
+                "run all the way to the rear, with no open cargo bed (it is not a pickup truck and not a six-wheeled truck); four big wheels on two axles.",
+                ["an open-topped armoured utility car: a long, tall, flat bonnet covered by bolted-on steel plates, with a square armoured radiator guard of vertical "
+                 "slots at the front and a thick steel bumper; a flat, upright armoured windscreen plate with two small square vision slits; behind it an open crew "
+                 "compartment with NO roof, enclosed on all four sides by tall flat bolted steel plates with small square firing ports, the plates running all the "
+                 "way to the rear; four big wheels on plain round steel rims under flat steel mudguards; a light machine gun of its own design on a tall pivot post "
+                 "in the middle of the compartment, its thin dark barrel pointing forward, behind a flat square shield with bolts; a short, dark optics post at the "
+                 "rear: a thin pole with a small square periscope head; two thin dark whip antennas; a spare wheel on the rear plate, jerrycans and canvas bags tied on.",
+                 "a closed armoured utility scout car: a tall, square, rugged steel body with a short, flat, upright-fronted bonnet, a square radiator guard of "
+                 "vertical slots and a heavy push bar; a small upright windscreen of two square dark armoured panes in bolted steel frames; flat upright sides "
+                 "covered by extra square steel plates bolted on in rows, with one square door with a small square window in each side; a closed, boxy rear body as "
+                 "tall as the cab with a square rear door; four big wheels under square, slightly flared mudguards; a simple remote weapon station of its own design "
+                 "on the roof: a squared cradle on a turntable carrying a light machine gun with a thin dark barrel and a square ammunition box; at the rear of the "
+                 "roof a telescopic sensor mast of three dark square tubes, raised, carrying a simple box-shaped sensor head with one round lens; jerrycans in side "
+                 "racks and a spare wheel on a roof rack.",
+                 "a near-future, modular export scout car with a hybrid drive: a tall, square, rugged armoured body of large flat modular armour panels bolted onto a "
+                 "frame; a flat-fronted bonnet with no grille, only two square dark vents (a quiet hybrid-electric drive); a narrow windscreen of two small square "
+                 "dark panes; a closed, boxy rear body as tall as the cab; bolt-on flat armour plates over the upper half of the four big wheels; a compact remote "
+                 "weapon station with a slim light machine gun in the middle of the roof; a slim telescopic sensor mast of two dark square tubes at the rear of the "
+                 "roof, raised, carrying a flat rectangular sensor head; ONE square-section drone launch tube bolted onto a rack across the very rear of the roof, "
+                 "angled up toward the rear at about 30 degrees, its end closed by a dark square cover; a roof rack with stowage."])},
+    paint={g: UL_PAINT['gnd'][g] + ", the mast, the antennas, the gun barrel and the tyres dark grey" for g in UNIT_GROUPS},
+    frame_note=_RCN_ROOF, side_frame=UNIQUE_GND_SIDE, side_style=STYLE_UL_SIDE_CONTACT,
+    rule=(_OWNER + "It must not look like any real armoured car, scout car or utility vehicle (no Krauss-Maffei Wegmann, Rheinmetall, Panhard, Arquus, Renault, "
+          "Iveco, Mowag, General Dynamics, AM General, Oshkosh, Textron, Cadillac Gage, Alvis, Daimler, GAZ, Arzamas, NORINCO, Dongfeng, Otokar, Nurol, FNSS, "
+          "Engesa, Denel, Paramount, Streit, Land Rover or Toyota scout car, armoured car or patrol vehicle); it is not an open pickup truck and not a six- or "
+          "eight-wheeled vehicle, and it has no small extra wheels under its belly; its hull, nose, windows, doors, wheels, mast and gun are this game's own "
+          "design, exactly as described here."),
+    gens=["Generation 1 of 3, the oldest, a Cold War era open-roof scout car: ", "Generation 2 of 3, a clearly newer, modern armoured scout car with a remote "
+          "weapon station and a telescopic sensor mast: ", "Generation 3 of 3, the newest, a near-future low-signature hybrid-electric scout car with a drone "
+          "launch tube: "])
+assert len([n for n in UNIT_LOOKS if UNIT_LOOKS[n].get('unit_key') == 'rcn']) == 45 and "LOWER RIGHT" in UD['rcn']['side'] and "contact shadow" in UD['rcn']['side']
+
+
+# ---- THE NEW SHIPS, LOOK 1 ONLY (docs/NEW-SHIPS-PROPOSAL.md on master, section 6; owner 28 November 2026: "the new ships look 1 only (about $2.7,
+# not the $7 full sets)"): Corvette (corv), Destroyer (dest), Ballistic Missile Submarine (ssbn); 5 groups x look 1 x side / card scene / top-down =
+# 15 pictures a ship, named ul-<key>-<group>-1-<kind> (looks 2 and 3 can be added later: unit_def(..., looks=(1,)) builds look 1 only). Each look is
+# written to read clearly apart from the same group's look 1 of the Frigate, Cruiser and Attack Submarine sets (all lattice masts and long hulls,
+# the subs with a sail amidships): the Corvette short, low and stocky (about 6.5-7.5 times as long as wide), one gun, a squat anti-submarine
+# launcher, one compact superstructure, a short mast and a small landing spot or none; the Destroyer long and slender (about 9 times), between
+# the two in size, with its own mast and deckhouse layout per group; the missile submarine very long (about 11-13.5 times), its sail well forward
+# and two rows of missile hatches behind it (the count written in every look). What batches A-D and the recon set taught (28 November 2026) is in
+# every prompt: each look's OWN shapes written out in order from bow to stern (hull length to beam, bow, blocks and their order, mast type,
+# funnel, gun and launcher places; the hatch count for the submarine), the rule names makers, not types; the facing said twice (bow to the LOWER
+# RIGHT); side views on plain grey with only a small, tight contact shadow and, for the surface ships, the hull ending at a thin dark waterline
+# stripe with no sea slab; top-downs with no shadow of any kind; masts, antennas and gun barrels dark; no hull numbers, flags, text or emblems.
+_SHIP_SIDE_SHADOW = "only a faint, tight soft shadow under the hull."
+_SHIP_SIDE_FACING = "one long side, drawn as"
+_SHIP_SIDE_HULL = "with its whole hull down to the waterline visible: no water, no waves, no wake."
+assert all(UL_CLS['ship']['side'].count(t) == 1 for t in (_SHIP_SIDE_SHADOW, _SHIP_SIDE_FACING, _SHIP_SIDE_HULL))
+_FACING_BOW = ("(FACING: the bow points to the LOWER RIGHT corner of the picture and the stern to the upper left; it must not face left and must "
+               "not be seen from behind)")
+SHIP_SIDE = UL_CLS['ship']['side'].replace(_SHIP_SIDE_FACING, "one long side " + _FACING_BOW + ", drawn as").replace(
+    _SHIP_SIDE_HULL, "with its whole hull down to the waterline visible, the hull ending at the waterline in a clean, straight edge marked by a thin dark "
+    "waterline stripe: no water, no waves, no wake, no sea slab, no base plate under it.").replace(
+    _SHIP_SIDE_SHADOW, _CONTACT.replace("where it would touch the ground", "along the waterline"))
+_NO_SHADOW_TOP = "no shadow on the background."
+assert UL_CLS['ship']['top'].count(_NO_SHADOW_TOP) == 1 and UL_CLS['sub']['top'].count(_NO_SHADOW_TOP) == 1
+_TOP_CLEAN = "no shadow on the background: no cast shadow, no contact shadow and no dark halo on the grey around the hull."
+SHIP_TOP, SUB_TOP = (UL_CLS[c]['top'].replace(_NO_SHADOW_TOP, _TOP_CLEAN) for c in ('ship', 'sub'))
+_NO_MARKS = "No hull number, no name, no flag, no letters, no deck markings and no national markings anywhere."
+_SHIP_DARK = ("The masts, antennas, gun barrels and launcher tubes are dark grey: no pale or white tips or edges. Any helicopter deck is plain darker "
+              "grey with no painted circles, letters, numbers or lines. " + _NO_MARKS)
+_SHIP_MAKERS = ("Bath Iron Works, Ingalls, Litton, Huntington Ingalls, Lockheed Martin, Austal, General Dynamics, BAE Systems, Vickers, Vosper Thornycroft, "
+                "Yarrow, Swan Hunter, Cammell Laird, Naval Group, DCN, Fincantieri, Navantia, Bazan, TKMS, Blohm+Voss, Damen, Kockums, Saab, Severnaya Verf, "
+                "Yantar, Zelenodolsk, Almaz, Jiangnan, Hudong-Zhonghua, Huangpu, Dalian, Mitsubishi, IHI, Hyundai Heavy Industries, Daewoo, Korea Tacoma, "
+                "Mazagon, Garden Reach, Goa Shipyard or Israel Shipyards")
+_SHIP_PAINT = {g: UL_PAINT['ship'][g] + ", the masts, antennas, gun barrels and launcher tubes dark grey" for g in UNIT_GROUPS}
+
+# ---- Corvette (key corv; look 1 only)
+unit_def('corv', 'corvette (a small, short, low coastal warship)', 'ship', 'warship',
+    "patrolling at speed in coastal waters, a white bow wave at its stem and a short white wake behind it",
+    {'nato': ("Family look (US/NATO): a small, short, low coastal warship built of flat, slab-sided plates with crisp straight edges and square corners, "
+              "one compact boxy superstructure, one gun on the bow and an anti-submarine launcher.",
+              ["a short, stocky hull about seven times as long as it is wide, low in the water, with a straight, sharply raked stem and a flush deck "
+               "that runs level from bow to stern. From bow to stern, in this order: ONE single-barrel gun in a small, flat-sided, box-shaped turret on "
+               "the foredeck; ONE anti-submarine rocket launcher right behind it, a squat square box of three rows of four short round tubes on a low "
+               "turntable, aimed forward; ONE single compact, boxy superstructure amidships, two decks high and about a third of the ship's length, with "
+               "flat upright sides and a flat front with a row of five square bridge windows; on its flat roof ONE short, dark, single round pole mast "
+               "with one crossbar and a small flat rectangular radar on its top (no lattice mast, no enclosed tower); ONE short, wide, flat-sided funnel "
+               "with a flat top sloping down toward the stern, joined to the back of the superstructure; on the open after deck, two small box-shaped "
+               "missile launchers angled out to the sides, one on each side; a short, flat, open quarterdeck at the stern with a low rail; NO "
+               "helicopter deck and no hangar."]),
+     'east': ("Family look (Eastern): a small, short, robust coastal warship with a high, strongly flared bow, a raised forecastle that steps down "
+              "to a low after deck, many weapons packed onto its small deck and a stubby, enclosed mast.",
+              ["a short, deep hull about six and a half times as long as it is wide, with a high, strongly flared, gently curved bow and a raised "
+               "forecastle that ends in one straight step down, just behind the superstructure, to a low open after deck. From bow to stern, in this "
+               "order: ONE single-barrel gun in a small rounded turret on the forecastle; TWO anti-submarine rocket launchers side by side right behind "
+               "it, each a low square box of two rows of five short round tubes, aimed forward; ONE tall, narrow superstructure block with a rounded "
+               "front of small square windows and open bridge wings; on its roof ONE short, thick, dark, enclosed mast shaped like a tapering round "
+               "cone, with a small flat rotating radar on a platform at its top; NO funnel (small exhaust grilles in the sides of the superstructure "
+               "instead); on the low after deck, two twin torpedo tube mounts, one on each side, angled outward; a depth-charge rail at the very stern; "
+               "NO other gun; NO helicopter deck and no hangar."]),
+     'china': ("Family look (China, its own lines): a small, sleek coastal warship with a sharply raked clipper bow, a long, low forecastle, a "
+               "neat, angular superstructure with crisp edges, and a small helicopter landing spot at the stern.",
+               ["a short, slim hull about seven and a half times as long as it is wide, with a sharply raked clipper bow whose stem curves forward at "
+                "the top and a flush deck that rises gently toward the bow. From bow to stern, in this order: ONE single-barrel gun in a small, low, "
+                "rounded turret on the long forecastle; ONE anti-submarine rocket launcher, a low square box of two rows of six short round tubes on "
+                "a turntable, just in front of the bridge; ONE long, low, angular superstructure from the bridge to the middle of the ship, its front "
+                "slanted back, with a band of rectangular bridge windows; on it ONE short, dark tripod mast (three thin legs meeting at a small "
+                "platform) carrying a flat rectangular radar; TWO small square funnels side by side (one on the left, one on the right, not one behind "
+                "the other) right behind the mast; two box-shaped missile launchers side by side behind the funnels, pointing out to the sides; a "
+                "small, flat, square helicopter landing spot at the stern with NO hangar."]),
+     'europe': ("Family look (Europe): a small, sleek, graceful coastal warship with smoothly rounded superstructure edges and sloping sides, one "
+                "rounded gun turret and one tidy, closed mast.",
+                ["a short, narrow hull about seven times as long as it is wide, with a gently raked, slightly flared bow and a smooth sheer line that "
+                 "sweeps down from the bow to a low, rounded stern. From bow to stern, in this order: ONE single-barrel gun in a smooth, rounded, "
+                 "dome-shaped turret on the foredeck; ONE anti-submarine launcher right behind it, a single flat rectangular box holding one row of "
+                 "four short round tubes side by side, on a turntable, aimed forward; ONE smooth, low superstructure with rounded corners and sloping "
+                 "sides from behind the launcher to the middle of the ship, its bridge front gently curved with a wide wraparound band of dark windows; "
+                 "on it ONE short, slim, dark, closed mast shaped like a tall, narrow, smooth-sided pyramid, with a small round radome on its top; ONE "
+                 "low, rounded, streamlined funnel just behind the mast, flowing smoothly back into the superstructure; on the after deck, two small "
+                 "box-shaped missile launchers side by side, angled out; NO helicopter deck and no hangar."]),
+     'export': ("Family look (Export, a mix of widely exported older-pattern designs): a plain, rugged, practical small coastal warship with a "
+                "simple superstructure and bolt-on weapons that look fitted by the buyer.",
+                ["a short, plain hull about six and a half times as long as it is wide, with a straight, plain raked stem, a straight, level sheer "
+                 "line and a row of small round portholes along the hull side. From bow to stern, in this order: ONE single-barrel gun, a plain one behind a "
+                 "flat-sided, open-backed gun shield, on the foredeck; ONE anti-submarine launcher bolted to the deck in front of the bridge, a plain "
+                 "open frame holding six short round tubes in two rows of three; ONE plain, square, two-deck superstructure of flat plates with rows "
+                 "of round portholes and a square bridge with square windows; on its roof ONE short, squat, dark four-legged lattice mast, barely as "
+                 "tall as the superstructure, with a small flat radar on top; ONE plain, round, upright funnel just behind it with a slightly darker "
+                 "grey cap; open bridge wings with no guns on them; two plain bolt-on deck lockers and a depth-charge rack at the stern; "
+                 "NO helicopter deck and no hangar."])},
+    paint=_SHIP_PAINT,
+    setting={g: UL_SEA[g] + ('' if g in ('china', 'export') else ", a low, hazy coastline far away on the horizon") for g in UNIT_GROUPS},
+    frame_note=("Its short, low hull (its length to width exactly as described), its bow, its ONE gun, its anti-submarine launcher, its superstructure, "
+                "mast and funnel in the order described, and its stern (with a small landing spot or none, exactly as described) are the same in "
+                "every view. It is a small coastal warship: clearly shorter, lower and simpler than a frigate. " + _SHIP_DARK),
+    side_frame=SHIP_SIDE, side_style=STYLE_UL_SIDE_CONTACT, top_frame=SHIP_TOP, looks=(1,),
+    rule=(_OWNER + "It must not look like any real warship (no " + _SHIP_MAKERS + " corvette, patrol ship or frigate); it is not a fast attack boat and "
+          "not a frigate; its hull, bow, superstructure, mast, funnel, gun and launcher are this game's own design, exactly as described here, with "
+          "no hull number, no flag and no national markings."),
+    gens=["Generation 1 of 3, the oldest, a standard Cold War era coastal corvette: ", "Generation 2 of 3, a clearly newer design: ",
+          "Generation 3 of 3, the newest, a near-future stealth corvette: "])
+
+# ---- Destroyer (key dest; look 1 only)
+unit_def('dest', 'destroyer (a medium warship, bigger than a frigate and smaller than a cruiser)', 'ship', 'warship',
+    "steaming at moderate speed, a white bow wave at its stem and a long white wake behind it",
+    {'nato': ("Family look (US/NATO): a long, sleek, flat-sided warship with a sharply raked, flared bow, crisp angular deckhouses built of flat "
+              "plates, one gun forward, missile launchers forward and amidships, and a helicopter hangar and deck at the stern.",
+              ["a long, slender hull about nine times as long as it is wide, with a high, sharply raked, flared bow and a flush deck from bow to "
+               "stern. From bow to stern, in this order: ONE single-barrel gun in a flat-sided, angular turret on the foredeck; ONE low, flat, square "
+               "block of vertical missile hatches (four rows of four square hatches, flush with the deck) in front of the bridge; the superstructure in "
+               "TWO separate tall, flat-sided blocks with a stretch of open deck between them: the FORWARD block carries the bridge (a wide band of "
+               "square windows across its flat front) and on its roof ONE tall, dark, single round pole mast, raked slightly back, with two crossbars "
+               "and a flat rectangular radar at its top; on the open deck between the blocks, two quadruple box missile launchers angled out to the "
+               "sides; the AFTER block carries TWO square, flat-topped funnels side by side across the ship (one on the left and one on the right, not "
+               "one behind the other) with a second, shorter dark pole mast between them, and ends in a square helicopter hangar; a flat helicopter "
+               "deck at the stern."]),
+     'east': ("Family look (Eastern): a long, heavily armed warship with a high, flared bow, a tall, crowded superstructure of launchers, guns and "
+              "radars, and an enclosed tower mast.",
+              ["a long hull about eight and a half times as long as it is wide, with a high, strongly flared bow and a long raised forecastle that "
+               "steps down to a lower after deck at the hangar. From bow to stern, in this order: ONE twin-barrel gun in a broad, round-fronted turret "
+               "on the forecastle; ONE raised deckhouse behind it with eight round missile hatches on its flat top in two rows of four; ONE tall, "
+               "stepped bridge block with a rounded front of small square windows; on top of it ONE thick, dark, enclosed tower mast shaped like a "
+               "tapering four-sided pyramid with flat sides, carrying a big flat rectangular radar antenna; TWO short, round, raked funnels one "
+               "behind the other in the middle of the ship, with two small round dome radars on short pedestals between them; ONE triple torpedo "
+               "tube mount on each deck side between the funnels; ONE big, boxy helicopter hangar behind the second funnel; a short, low flight deck "
+               "at the stern behind the hangar; NO gun at the stern."]),
+     'china': ("Family look (China, its own lines): a long, sleek warship with a sharply raked clipper bow, a long forecastle, a smooth angular "
+               "superstructure with neat edges, and a large hangar and helicopter deck.",
+               ["a long, slim hull about nine and a half times as long as it is wide, with a sharply raked clipper bow whose stem curves forward at "
+                "the top and a flush deck that rises gently toward the bow. From bow to stern, in this order: ONE single-barrel gun in a rounded "
+                "turret on the long forecastle; ONE anti-submarine rocket launcher, a low square box of two rows of six short tubes, in front of the "
+                "bridge; ONE long, angular superstructure that steps up in three levels from the bridge to a tall central tower, its bridge front "
+                "slanted back with a band of rectangular windows; on the tower ONE tall, slim, dark tripod mast (three thin legs) with a flat "
+                "rectangular radar and a round dish radar on two platforms; between the mast and the funnel, two pairs of box-shaped missile "
+                "launchers, each pair side by side and pointing out to the sides; ONE wide, low funnel with sloping flat sides, set well aft; ONE "
+                "hangar joined to the back of the funnel; a flat helicopter deck at the stern."]),
+     'europe': ("Family look (Europe): a long, sleek, graceful warship with clean, sloped hull sides, a smoothly rounded superstructure, one tall "
+                "closed mast and a rounded gun turret.",
+                ["a long, narrow hull about nine times as long as it is wide, with a gently raked, flared bow and a smooth sheer line that sweeps "
+                 "down from a high bow to a lower stern. From bow to stern, in this order: ONE single-barrel gun in a smooth, rounded, dome-shaped "
+                 "turret on the foredeck; ONE eight-cell box missile launcher (a squat square box of two rows of four square cells) on a raised, "
+                 "rounded platform in front of the bridge; ONE long, smooth superstructure with rounded corners and sloping sides from the bridge to "
+                 "the hangar, its bridge front gently curved with a wraparound band of dark windows; on it, just behind the bridge, ONE tall, slim, "
+                 "dark, closed mast shaped like a smooth tapering cone, with a flat rotating radar on its top; TWO slim, rounded, streamlined "
+                 "funnels one behind the other in the middle of the ship, each raked back; two small six-barrel close-in gun mounts on the hangar "
+                 "roof, one on each side; ONE rounded hangar; a flat helicopter deck at the stern."]),
+     'export': ("Family look (Export, a mix of widely exported older-pattern designs): a plain, rugged, practical warship with a simple "
+                "superstructure and bolt-on launchers and guns that look fitted by the buyer.",
+                ["a long, plain hull about nine times as long as it is wide, with a straight, plain raked stem, a gently curved sheer and a row of "
+                 "small round portholes along the hull side. From bow to stern, in this order: ONE single-barrel gun in a plain, flat-sided, "
+                 "box-shaped turret on the foredeck; ONE raised platform in front of the bridge with four bolted-on box missile launchers, two on each "
+                 "side, angled out; ONE plain, square, three-deck bridge block of flat plates with square windows and open bridge wings; on it ONE "
+                 "plain, dark, four-legged lattice mast of medium height with a flat radar on top; ONE big, plain, upright oval funnel with a darker "
+                 "grey cap in the middle of the ship; ONE triple torpedo tube mount on each deck side beside the funnel; ONE plain square deckhouse aft "
+                 "with a second short dark pole mast; ONE plain single-barrel gun in a box-shaped turret on the after deck, facing backward; a small "
+                 "flat helicopter pad at the very stern with NO hangar."])},
+    paint=_SHIP_PAINT,
+    frame_note=("Its long, slender hull (its length to width exactly as described), its bow, its guns, its missile launchers, its deckhouses, masts "
+                "and funnels in the order described, and its hangar and helicopter deck are the same in every view. It is a medium warship: clearly "
+                "bigger and more heavily equipped than a frigate and smaller and simpler than a cruiser. " + _SHIP_DARK),
+    side_frame=SHIP_SIDE, side_style=STYLE_UL_SIDE_CONTACT, top_frame=SHIP_TOP, looks=(1,),
+    rule=(_OWNER + "It must not look like any real warship (no " + _SHIP_MAKERS + " destroyer, frigate or cruiser); it is not a cruiser and not a "
+          "frigate; its hull, bow, deckhouses, masts, funnels, guns and launchers are this game's own design, exactly as described here, with no hull "
+          "number, no flag and no national markings."),
+    gens=["Generation 1 of 3, the oldest, a standard Cold War era destroyer: ", "Generation 2 of 3, a clearly newer, guided-missile destroyer: ",
+          "Generation 3 of 3, the newest, a near-future stealth destroyer: "])
+
+# ---- Ballistic Missile Submarine (key ssbn; look 1 only)
+unit_def('ssbn', 'ballistic missile submarine (a long submarine with a row of missile hatches behind the sail)', 'sub', 'submarine',
+    "running on the surface at moderate speed, a white bow wave at its bow and a long, churned white wake behind it, the sail rising near the front "
+    "of the hull and the long missile deck behind it just above the water, all its missile hatches closed",
+    {'nato': ("Family look (US/NATO): a very long, smooth, black submarine with a round bow, a long, straight, parallel-sided middle body, a tall "
+              "sail set well forward and a long, flat missile deck behind it.",
+              ["a very long, round-section hull about thirteen times as long as it is wide, with a smooth, blunt, rounded bow and a long, gently "
+               "tapering stern; ONE tall, narrow sail with flat, upright sides, a rounded front edge and a straight back edge, set about a quarter of "
+               "the way back from the bow, with NO planes on the sail; TWO small, square-tipped hydroplanes low on the hull sides close to the bow; "
+               "behind the sail, a long, flat, level missile deck, only slightly raised above the round hull and blending smoothly into it at both "
+               "ends, carrying SIXTEEN round, flush missile hatches in two straight rows of eight side by side, all closed; a few small flush access "
+               "hatches near the stern; a cruciform tail of four short, swept fins with square tips and no end plates; ONE large propeller with "
+               "seven curved blades, no shroud."]),
+     'east': ("Family look (Eastern): a very long, thick, heavy-built submarine with a blunt, very rounded bow, a big rounded sail set well "
+              "forward and a long, low, flat-topped missile casing behind it.",
+              ["a very long, thick hull about twelve times as long as it is wide, with a blunt, almost round bow and a short, steeply tapering "
+               "stern; ONE big, long, low sail with smoothly rounded front and back ends and a flat top, set about a quarter of the way back from the "
+               "bow, with ONE pair of short planes on its sides near its front; behind the sail, a long, low, flat-topped missile casing with "
+               "straight, upright sides, only about a quarter as high as the hull (NOT a tall hump), running two thirds of the way to the stern and "
+               "sloping down into the hull at its rear end, carrying TWELVE square missile hatch covers in two straight rows of six side by side, all "
+               "closed; a row of small round flood holes along the lower hull side; a cruciform tail of four tall, square-edged fins, the lower fin "
+               "as tall as the upper one; ONE large propeller with five broad blades, no shroud."]),
+     'china': ("Family look (China, its own lines): a very long, slender, smooth submarine with a pointed rounded bow, a low, streamlined sail "
+               "set well forward and a clean missile deck behind it.",
+               ["a very long, slender hull about thirteen and a half times as long as it is wide, with a pointed, rounded bow and a long, finely "
+                "tapered stern; ONE low, long, streamlined sail with a rounded front edge that slopes back and a rounded top, set about a quarter of "
+                "the way back from the bow, with ONE pair of short planes on its sides and a smooth fillet where it meets the hull; behind the sail, "
+                "a long missile deck flush with the top of the hull (no raised casing, no hump), carrying TEN round missile hatches in two straight "
+                "rows of five side by side, all closed, the rows ending well ahead of the tail; a cruciform tail of four short fins with rounded "
+                "tips; ONE propeller with seven curved blades, no shroud."]),
+     'europe': ("Family look (Europe): a very long, sleek, rounded submarine with a smooth, polished, rubber-tiled finish, a small, streamlined "
+                "sail set well forward and a clean, flush missile deck behind it.",
+                ["a very long, smooth, round hull about twelve and a half times as long as it is wide, with a smoothly rounded bow and a long, "
+                 "smoothly tapered stern; ONE short, smooth sail shaped like a teardrop seen from above, with a rounded front and a back edge that "
+                 "slopes down into the hull, set about a quarter of the way back from the bow, with NO planes on the sail; TWO small hydroplanes HIGH "
+                 "on the hull sides just ahead of the sail; behind the sail, a long missile deck flush with the smooth hull, carrying FOURTEEN round "
+                 "missile hatches in two straight rows of seven side by side, all closed; an X-shaped tail of four short fins with square tips, set "
+                 "diagonally (not up-down and left-right); ONE large propeller with seven curved blades, no shroud."]),
+     'export': ("Family look (Export, a mix of widely exported older-pattern designs): a plain, rugged, practical submarine, a simpler hull with "
+                "visible deck hatches and bolt-on fittings.",
+                ["a long, plain hull about eleven times as long as it is wide (the shortest of the missile submarines, but still much longer than "
+                 "an attack submarine), with a plain rounded bow and a short, tapered stern; ONE tall, plain, upright sail with flat sides, a square "
+                 "front and a flat top, set about a quarter of the way back from the bow, with ONE pair of plain square planes on its sides; behind "
+                 "the sail, a raised, flat-topped missile casing with straight sides and rows of small bolted access panels, sloping down into the "
+                 "hull at both ends, carrying EIGHT large round missile hatches in two straight rows of four side by side, all closed; a flat deck "
+                 "casing with a few small square hatches ahead of the sail; a cruciform tail of four plain fins with square tips; ONE five-bladed "
+                 "propeller, no shroud."])},
+    paint={g: UL_PAINT['sub'][g] + ", the missile hatches the same colour as the deck" for g in UNIT_GROUPS},
+    frame_note=("Its very long hull (its length to width exactly as described, much longer and slimmer than an attack submarine), its sail set well "
+                "forward, its missile hatches (exactly the number written here, in two straight rows side by side on the deck behind the sail, all "
+                "closed), its planes, its tail and its propeller are exactly as described and the same in every view; the masts are lowered. The "
+                "fin tips, planes and propeller blades are dark like the hull: no pale or white tips or edges. " + _NO_MARKS),
+    side_frame=UNIQUE_SUB_SIDE, side_style=STYLE_UL_SIDE_CONTACT, top_frame=SUB_TOP, looks=(1,),
+    rule=(_OWNER + "It must not look like any real submarine (no Electric Boat, General Dynamics, Newport News, Huntington Ingalls, Vickers, BAE Systems, "
+          "Naval Group, DCN, Sevmash, Rubin, Malakhit, Bohai, Huludao, Mazagon, Kockums or TKMS submarine); it is not an attack submarine: its sail "
+          "is set well forward and a long row of missile hatches lies behind it; it has no tall hump behind the sail and not two hulls side by side; "
+          "its hull, bow, sail, planes, hatches, tail and propeller are this game's own design, exactly as described here, with no hull number, no "
+          "flag and no national markings."),
+    gens=["Generation 1 of 3, the oldest, a standard Cold War era ballistic missile submarine: ", "Generation 2 of 3, a clearly newer design: ",
+          "Generation 3 of 3, the newest, a near-future design: "])
+NEW_SHIPS = ('corv', 'dest', 'ssbn')
+assert all(UD[k]['looks'] == (1,) and len([n for n in UNIT_LOOKS if UNIT_LOOKS[n].get('unit_key') == k]) == 15 for k in NEW_SHIPS)
+assert all("LOWER RIGHT" in UD[k]['side'] and "contact shadow" in UD[k]['side'] and "no dark halo" in UD[k]['top'] for k in NEW_SHIPS)
+assert "thin dark waterline stripe" in SHIP_SIDE and "no sea slab" in SHIP_SIDE and "soft shadow" not in SHIP_SIDE
+
+
 # ---- END OF THE UNIT DEFINITIONS (new units are added above this line)
 
 PRINT_ONLY = False   # --print / --dry-run: prompts are built without needing the earlier pictures, and nothing is sent
@@ -1777,18 +2445,27 @@ def match(look):
 # ---- SPENDING (owner's decisions 2026-11-18): the log stood at 255 calls, $10.27 when the Gemini balance was $40.88. The $12 line is
 # removed. After every run the new spending since then, the running total and the estimated balance are printed; a run that could take
 # the estimated balance below $5 is refused. (Add the owner's top-ups to BALANCE_TOPUPS_USD when he says so.)
-BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 10.27, 255, 40.88, -0.30, 5.0   # -0.30: the owner's figure when this job started (2026-11-19) was about $38.75, not $39.05; add top-ups here
+# History: 10.27, 255, 40.88 with BALANCE_TOPUPS_USD -0.30 (owner's figure 2026-11-19 about $38.75), then 9.70 (owner's $10 top-up,
+# 2026-11-19 night); at 2475 calls / $54.24 in this log that estimated about $6.61 left, which was out of date.
+# RE-BASED 2026-11-27 on the owner's real figure: "my real balance is $24.05" (owner, 2026-11-27). This branch's log then stood at
+# 2475 calls, $54.239, so the baseline is that point and the balance $24.05; new spending is counted from here. $5 floor kept.
+# (Log rows on other branches made before 2026-11-27, e.g. master's 4 rebels-picture rows, about $0.21, are already inside the $24.05;
+# merged into this log they would count again and lower the estimate by that much: the safe direction.)
+# RE-BASED 2026-11-29 on the owner's real figure for the Fable polish pass: "my real balance is $15.23 ... Set the tool's floor guard to $1
+# so a batch never runs the account dry" (owner, 2026-11-29). The log then stood at 3017 calls, $64.965 (unit-art-3's log, copied here).
+BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 64.965, 3017, 15.23, 0.0, 1.0
+BASELINE_NOTE = "the owner's $15.23 (2026-11-29)"
 def spend_totals():
     rows = [json.loads(l) for l in open(LOG)] if os.path.exists(LOG) else []
     return sum(r.get('calls', 1) for r in rows), sum(r.get('usd_est', 0) for r in rows)
 def cost_line():
     calls, usd = spend_totals(); new = usd - BASELINE_USD
-    return (f'{calls} calls, about ${usd:.2f} in the log (estimate; the real bill is in Google AI Studio). New spending since the $40.88 balance: '
-            f'{calls - BASELINE_CALLS} calls, about ${new:.2f}; estimated balance left about ${BASELINE_BALANCE + BALANCE_TOPUPS_USD - new:.2f} (stop below ${BALANCE_FLOOR:.0f}).')
+    return (f'{calls} calls, about ${usd:.2f} in the log (estimate; the real bill is in Google AI Studio). New spending since {BASELINE_NOTE}: '
+            f'{calls - BASELINE_CALLS} calls, about ${new:.2f}; estimated balance left about ${BASELINE_BALANCE + BALANCE_TOPUPS_USD - new:.2f} (stop below ${BALANCE_FLOOR:.2f}).')
 def balance_guard(planned_usd):
     calls, usd = spend_totals(); left = BASELINE_BALANCE + BALANCE_TOPUPS_USD - (usd - BASELINE_USD)
     if left - planned_usd < BALANCE_FLOOR:
-        raise SystemExit(f'stopped: the estimated balance is about ${left:.2f} and this run may cost about ${planned_usd:.2f}, which would take it below ${BALANCE_FLOOR:.0f}. Tell the owner.')
+        raise SystemExit(f'stopped: the estimated balance is about ${left:.2f} and this run may cost about ${planned_usd:.2f}, which would take it below ${BALANCE_FLOOR:.2f}. Tell the owner.')
 
 def building(name): return name.rsplit('-', 1)[0]   # naval-yard-3 -> naval-yard
 
@@ -1944,16 +2621,27 @@ def collect(job, force):
 def doc_unit(key):
     """the markdown section of docs/UNIT-LOOKS-PROMPTS.md for one unit (printed; paste or append it): the unit-specific words of all 15 looks, and how the 45 prompts are put together"""
     d = UD[key]; C = UL_CLS[d['cls']]; u = d['label']; GN = {'nato': 'US/NATO', 'east': 'Eastern', 'china': 'China', 'europe': 'Europe', 'export': 'Export'}
-    o = [f"### {u[0].upper() + u[1:]} (`{key}`): 45 prompts, built from these words", '',
-         f"Class of picture: `{d['cls']}`. Files: `assets/art-src/ul-{key}-<group>-<look>-<side|scene|top>.webp`. Batches: 1 = the 5 look-1 side views, 2 = the 10 look-2 and look-3 side views, 3 = the 30 scenes and top-downs (each from its own side view).", '',
+    if d.get('only'):   # a unique unit: one group, one look, 3 prompts
+        g = d['only']; fam, gl = d['groups'][g]
+        o = [f"#### {u[0].upper() + u[1:]} (`{key}`, {GN[g]} only): 3 prompts, built from these words", '',
+             f"Class of picture: `{d['cls']}`. One look, in its own group only. Files: `assets/art-src/ul-{key}-{g}-1-<side|scene|top>.webp` (the look number is always 1, so the picture lookup and `--match ul-{key}-{g}-1` work as for every other unit). Each prompt is `prefix` + blank line + `subject` + blank line + `style`, exactly as `python3 -I tools/gen-art.py --dry-run ul-{key}-{g}-1-side` prints it; the prefix is the look-1 one.", '',
+             f"- **Side frame:** {d['side'].format(u=u)}" + (' ' + d['note'] if d['note'] else ''),
+             f"- **Top-down frame:** {d['top'].format(u=u)}" + (' ' + d['note'] if d['note'] else ''),
+             f"- **Card scene:** \"A single {u} {d['action']}. The setting: {d['setting'][g]}. {d['scene_frame']} The {u} is described in words as: <the words below>\""] + ([f"- **Side view style (this unit's own, instead of the shared one):** {d['side_style']}"] if d['side_style'] != STYLE_V2_SIDE else []) + [
+             f"- **Family look:** {fam} Paint: {d['paint'][g]}.", f"- **The one look (all levels):** {d['gens'][0]}{gl[0]}", f"- **Extra sentence after the tail of the description:** {d['rule']}", '']
+        print('\n'.join(o)); return
+    L1 = d['looks'] == (1,)   # look 1 only (the new ships, owner 28 November 2026): 15 prompts
+    o = [f"### {u[0].upper() + u[1:]} (`{key}`): " + ("15 prompts, look 1 only, built from these words" if L1 else "45 prompts, built from these words"), '',
+         f"Class of picture: `{d['cls']}`. Files: `assets/art-src/ul-{key}-<group>-<look>-<side|scene|top>.webp`. " + (f"Only look 1 of each group is built for now (`ul-{key}-<group>-1-<kind>`); looks 2 and 3 can be added later with the same frames. Batches: 1 = the 5 look-1 side views, 2 = the 10 scenes and top-downs (each from its own side view)." if L1 else "Batches: 1 = the 5 look-1 side views, 2 = the 10 look-2 and look-3 side views, 3 = the 30 scenes and top-downs (each from its own side view)."), '',
          f"Each prompt is `prefix` + blank line + `subject` + blank line + `style`, exactly as `python3 -I tools/gen-art.py --dry-run ul-{key}-nato-1-side` prints it. The prefix, the style and the class frames are the shared blocks of the section \"The other units\" above; what is unit-specific is below.", '',
-         f"- **Side frame:** {C['side'].format(u=u)}" + (' ' + d['note'] if d['note'] else ''),
-         f"- **Top-down frame:** {C['top'].format(u=u)}" + (' ' + d['note'] if d['note'] else ''),
-         f"- **Card scene:** \"A single {u} {d['action']}. The setting: <the group's setting>. {C['scene_frame']} The {u} is described in words as: <the look's words>\"", '']
+         f"- **Side frame:** {d['side'].format(u=u)}" + (' ' + d['note'] if d['note'] else ''),
+         f"- **Top-down frame:** {d['top'].format(u=u)}" + (' ' + d['note'] if d['note'] else ''),
+         f"- **Card scene:** \"A single {u} {d['action']}. The setting: <the group's setting>. {d['scene_frame']} The {u} is described in words as: <the look's words>\""] + ([f"- **Extra sentence after the tail of every description:** {d['rule']}"] if d['rule'] else []) + ['']
+    if d['side_style'] != STYLE_V2_SIDE: o[-1:-1] = [f"- **Side view style (this unit's own, instead of the shared one):** {d['side_style']}"]
     for g in UNIT_GROUPS:
         fam, gl = d['groups'][g]
         o += [f"#### {GN[g]}", '', f"- **Setting of the card scene:** {d['setting'][g]}.", f"- **Family look:** {fam} Paint: {d['paint'][g]}."]
-        for n in (1, 2, 3): o.append(f"- **Look {n} (levels {['1-3', '4-6', '7-8'][n - 1]}):** {d['gens'][n - 1]}{gl[n - 1]}")
+        for n in d['looks']: o.append(f"- **Look {n} (levels {['1-3', '4-6', '7-8'][n - 1]}):** {d['gens'][n - 1]}{gl[n - 1]}")
         o.append('')
     print('\n'.join(o))
 
@@ -2015,7 +2703,7 @@ def main(a):
         i += 1
     if batch and any(n in GROWS and GROWS[n][0] in names for n in names):
         raise SystemExit('a level that grows from another level in the same batch has to wait for it: send them one after the other')
-    if batch and not PRINT_ONLY and any(n in UNIT_LOOKS and r in names for n in names for r in UNIT_LOOKS[n]['refs']):
+    if batch and not PRINT_ONLY and any(r in names for n in names if n in UNIT_LOOKS for r in UNIT_LOOKS[n]['refs']):
         raise SystemExit('a picture made from another picture (looks 2 and 3 from look 1, scenes and top-downs from their side view) cannot be in the same batch as it: send the master first, then the rest in the next batch')
     jobs = [(n, request(n, refs)) for n in names] + [(n, request(n, r, c)) for n, r, c in edits]
     if show:
