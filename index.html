@@ -5478,8 +5478,8 @@ function musicTick(now){ if (SET.music === false || !AC) return; if (!MUS){ MUS 
   if (war) for (let i = 0; i < 8; i++){ const o = AC.createOscillator(), g = AC.createGain(), tt = t0 + i*0.9; o.type = 'sine'; o.frequency.value = r/2; g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.05, tt + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.5); o.connect(g); g.connect(master); o.start(tt); o.stop(tt + 0.6); }
   MUS.step++; MUS.next = t0 + dur - 1.5; }
 function sfxPlay(name){ if (name === 'order') try { fpOrderHeard(); } catch (e) {} const now = performance.now();
-  if (name === 'click' && !FP.own && FP.inClick && FP.tick && now - FP.pressT < 6000) return;   // (the press already ticked as the finger went down: the page's own click is left for the keyboard)
-  if (name === 'ready' && FP.inClick){ FP.held = true; return; }   // (work the player has just started gets its own sound: fpClickEnd)
+  if (name === 'click' && !FPF.own && FPF.inClick && FPF.tick && now - FPF.pressT < 6000) return;   // (the press already ticked as the finger went down: the page's own click is left for the keyboard)
+  if (name === 'ready' && FPF.inClick){ FPF.held = true; return; }   // (work the player has just started gets its own sound: fpClickEnd)
   if (muted || (!booted && !SFX_UI[name])) return; if (lastSfx[name] && now - lastSfx[name] < (SFX_GAP[name] || 400)) return; lastSfx[name] = now; /*@TEST*/if (window.__fp) window.__fp.heard.push(name);/*@ENDTEST*/ try { SFX[name] && SFX[name](); } catch (e) {} }
 document.addEventListener('pointerdown', e => { if (!muted) audio(); if (AC && AC.state === 'suspended') AC.resume(); }, {capture:true});
 /* ---------------- Feedback you can feel (the polish job) ----------------
@@ -5488,24 +5488,24 @@ document.addEventListener('pointerdown', e => { if (!muted) audio(); if (AC && A
    and a captured province flashes (drawFX). Drawing and sound only: all of it reads the game and never changes it, and never rolls the dice.
    The map marks (FPM) ask for frames only while one is alive (animFast from fpDraw, as the page's other effects do), so a still map stays
    still and the Battery saver's caps apply as they are. Reduced motion or Effects Off: no marks (the sounds and the texts stay). */
-const FP = {pressT:-1e9, tick:false, own:false, dn:null, tapT:-1e9, tapW:null, tapMode:null, ord:null, inClick:false, held:false, w0:null, ct:0, cons:null}, FPM = [];
+const FPF = {pressT:-1e9, tick:false, own:false, dn:null, tapT:-1e9, tapW:null, tapMode:null, ord:null, inClick:false, held:false, w0:null, ct:0, cons:null}, FPM = [];
 const fpOn = () => booted && SET.fx !== 'off' && !afxReduced();
 function fpAdd(m){ if (!fpOn()) return null; m.t0 = performance.now(); FPM.push(m); if (FPM.length > 16) FPM.shift(); redraw(); return m; }
 // --- the press: one tick per press, by what was pressed (the mouse: as the button goes down; a finger: as it lifts in place, so a scroll that starts on a button is silent)
 const FP_BTN = 'button, .btn, [data-act], [data-speed], [role="button"], [role="tab"], summary', FP_TAB = '[role="tab"], .dk, .ctab, .sitab, .ptab, .mk-tab, .tabs > *, .sp-tabs > *, .dp-tabs > *, .mk-tabs > *, .seg > button',
   FP_MAIN = '.primary, .cgo, .mcf-go, .dp-btn.cy, .dp-btn.ok, .war, [data-act$="confirm"], [data-act$="-go"]';
-function fpPressed(el){ if (!el || !el.isConnected) return; FP.pressT = performance.now(); FP.tick = true; FP.own = true;
-  try { sfxPlay(el.disabled || el.getAttribute('aria-disabled') === 'true' ? 'deny' : el.matches(FP_TAB) ? 'tab' : el.matches(FP_MAIN) ? 'confirm' : 'click'); } finally { FP.own = false; } }
+function fpPressed(el){ if (!el || !el.isConnected) return; FPF.pressT = performance.now(); FPF.tick = true; FPF.own = true;
+  try { sfxPlay(el.disabled || el.getAttribute('aria-disabled') === 'true' ? 'deny' : el.matches(FP_TAB) ? 'tab' : el.matches(FP_MAIN) ? 'confirm' : 'click'); } finally { FPF.own = false; } }
 function fpBtnOf(e){ const el = e.target && e.target.closest ? e.target.closest(FP_BTN) : null; return !el || /^(INPUT|SELECT|TEXTAREA|LABEL)$/.test(el.tagName) || el.dataset.act === 'mute' ? null : el; }
-document.addEventListener('pointerdown', e => { FP.dn = null; FP.tick = false; const el = fpBtnOf(e); if (!el) return; if (e.pointerType === 'touch') FP.dn = {el, x:e.clientX, y:e.clientY, id:e.pointerId}; else if (!e.button) fpPressed(el); }, {capture:true, passive:true});
-document.addEventListener('pointerup', e => { const d = FP.dn; FP.dn = null; if (d && d.id === e.pointerId && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 10) fpPressed(d.el); }, {capture:true, passive:true});
-document.addEventListener('pointercancel', () => { FP.dn = null; }, {capture:true, passive:true});
+document.addEventListener('pointerdown', e => { FPF.dn = null; FPF.tick = false; const el = fpBtnOf(e); if (!el) return; if (e.pointerType === 'touch') FPF.dn = {el, x:e.clientX, y:e.clientY, id:e.pointerId}; else if (!e.button) fpPressed(el); }, {capture:true, passive:true});
+document.addEventListener('pointerup', e => { const d = FPF.dn; FPF.dn = null; if (d && d.id === e.pointerId && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 10) fpPressed(d.el); }, {capture:true, passive:true});
+document.addEventListener('pointercancel', () => { FPF.dn = null; }, {capture:true, passive:true});
 document.addEventListener('touchstart', () => {}, {passive:true});   // (a phone shows a control's pressed look only when the page listens for touches)
 // --- work started: what the player's cities are building and training is read before and after every click; what is new was started by that click
 function fpWorkSig(){ const m = new Map(); if (!booted || !S || !S.owner || !S.cons || !S.queue) return null;
   for (let p = 0; p < S.owner.length; p++) if (S.owner[p] === PLAYER){ const c = S.cons[p], q = S.queue[p]; if (c || (q && q.length)) m.set(p, [c ? c.k + ':' + c.lvl : '', q ? q.length : 0]); } return m; }
-window.addEventListener('click', () => { FP.inClick = true; FP.held = false; try { FP.w0 = fpWorkSig(); } catch (e) { FP.w0 = null; } clearTimeout(FP.ct); FP.ct = setTimeout(() => { FP.inClick = false; FP.tick = false; FP.w0 = null; }, 0); }, {capture:true});
-window.addEventListener('click', () => { if (!FP.inClick) return; FP.inClick = false; FP.tick = false; const w0 = FP.w0, held = FP.held; FP.w0 = null; FP.held = false; let n = 0, w1 = null; try { w1 = w0 && fpWorkSig(); } catch (e) {}
+window.addEventListener('click', () => { FPF.inClick = true; FPF.held = false; try { FPF.w0 = fpWorkSig(); } catch (e) { FPF.w0 = null; } clearTimeout(FPF.ct); FPF.ct = setTimeout(() => { FPF.inClick = false; FPF.tick = false; FPF.w0 = null; }, 0); }, {capture:true});
+window.addEventListener('click', () => { if (!FPF.inClick) return; FPF.inClick = false; FPF.tick = false; const w0 = FPF.w0, held = FPF.held; FPF.w0 = null; FPF.held = false; let n = 0, w1 = null; try { w1 = w0 && fpWorkSig(); } catch (e) {}
   if (w1) for (const [p, [c, q]] of w1){ const o = w0.get(p) || ['', 0]; if (c && c !== o[0]) fpWork(p, 'build', c.split(':')[0], n++); else if (q > o[1]) fpWork(p, 'train', '', n++); }
   if (!n && held) sfxPlay('build'); });   // (a road or a railway begun: no city's list changed)
 function fpWork(p, kind, k, i){ sfxPlay(kind); fpAdd({k:'work', p, dur:760}); if (kind === 'build') fpSnap(); if (i || afxReduced()) return;
@@ -5513,17 +5513,17 @@ function fpWork(p, kind, k, i){ sfxPlay(kind); fpAdd({k:'work', p, dur:760}); if
   const els = document.querySelectorAll(kind === 'build' ? `#csheet .cs-bpic, #sheet .bld[data-bk="${k}"]` : '#csheet .cs-mi:not(.cs-bpic)');
   for (const el of els){ el.classList.remove('cs-flash'); void el.offsetWidth; el.classList.add('cs-flash'); } }
 // a building finished (the rules tell it in words only; a finished unit sends its own effect): the same ring and sound. Read once an hour
-function fpSnap(){ const cur = new Map(); if (S && S.cons && S.owner) for (let p = 0; p < S.owner.length; p++) if (S.owner[p] === PLAYER && S.cons[p] && S.cons[p].k !== 'annex') cur.set(p, S.cons[p].k + ':' + S.cons[p].lvl); FP.cons = cur; return cur; }
-function fpHour(){ try { fpHour0(); } catch (e) { FP.cons = null; } }   // (never in the way of the game's hour)
-function fpHour0(){ if (!booted || !S || !S.cons) return; const prev = FP.cons, cur = fpSnap();
+function fpSnap(){ const cur = new Map(); if (S && S.cons && S.owner) for (let p = 0; p < S.owner.length; p++) if (S.owner[p] === PLAYER && S.cons[p] && S.cons[p].k !== 'annex') cur.set(p, S.cons[p].k + ':' + S.cons[p].lvl); FPF.cons = cur; return cur; }
+function fpHour(){ try { fpHour0(); } catch (e) { FPF.cons = null; } }   // (never in the way of the game's hour)
+function fpHour0(){ if (!booted || !S || !S.cons) return; const prev = FPF.cons, cur = fpSnap();
   if (prev) for (const [p, key] of prev) if (!cur.has(p) && S.owner[p] === PLAYER){ const [k, lv] = key.split(':'); if (S.bld[p] && S.bld[p][k] === +lv){ fxAdd('ready', p, {}); sfxPlay('ready'); } }
 }
 // --- the map: a tap's ring, an order's ping
-function fpTap(x, y, long){ if (long) return; try { FP.tapT = performance.now(); FP.tapW = screenToWorld(x, y); FP.tapMode = cmdMode; fpAdd({k:'tap', wx:FP.tapW[0], wy:FP.tapW[1], dur:320}); sfxPlay('tap'); } catch (e) {} }   // (whatever happens here, the tap itself goes on)
-function fpOrdered(a){ try { if (booted && a.owner === PLAYER && window.event) FP.ord = {t:performance.now(), a}; } catch (e) {} }   // (an order the player gives, never one the hourly step gives for them)
+function fpTap(x, y, long){ if (long) return; try { FPF.tapT = performance.now(); FPF.tapW = screenToWorld(x, y); FPF.tapMode = cmdMode; fpAdd({k:'tap', wx:FPF.tapW[0], wy:FPF.tapW[1], dur:320}); sfxPlay('tap'); } catch (e) {} }   // (whatever happens here, the tap itself goes on)
+function fpOrdered(a){ try { if (booted && a.owner === PLAYER && window.event) FPF.ord = {t:performance.now(), a}; } catch (e) {} }   // (an order the player gives, never one the hourly step gives for them)
 // the order sound is the page's 'order received': the ping goes where the finger or the mouse gave it, or else on the destination
-function fpOrderHeard(){ const now = performance.now(), ev = window.event, ord = FP.ord && now - FP.ord.t < 300 ? FP.ord : null; FP.ord = null; if (!fpOn()) return; let w = null, atk = false, bare = false;
-  if (now - FP.tapT < 300){ FP.tapT = -1e9; w = FP.tapW; atk = FP.tapMode === 'attack'; const m = FPM[FPM.length - 1]; if (m && m.k === 'tap') FPM.pop(); }
+function fpOrderHeard(){ const now = performance.now(), ev = window.event, ord = FPF.ord && now - FPF.ord.t < 300 ? FPF.ord : null; FPF.ord = null; if (!fpOn()) return; let w = null, atk = false, bare = false;
+  if (now - FPF.tapT < 300){ FPF.tapT = -1e9; w = FPF.tapW; atk = FPF.tapMode === 'attack'; const m = FPM[FPM.length - 1]; if (m && m.k === 'tap') FPM.pop(); }
   else if (ev && ev.type === 'contextmenu' && lastClickW) w = lastClickW;
   else if (ord){ const d = ord.a.path && ord.a.path.length ? ord.a.path[ord.a.path.length - 1] : ord.a.to; if (d != null && G.P[d]) w = [G.P[d].x, G.P[d].y]; }
   if (!w) return; const [sx, sy] = toScreen(w[0], w[1]), p = provAt(sx, sy), o = p >= 0 && !G.P[p].sea ? S.owner[p] : PLAYER;
@@ -5581,7 +5581,7 @@ function fpCapDraw(f, age, x, y, P){ const g = ctx, dur = fpCapDur(f), k = age/d
   g.save(); try { const sz = Math.round((own ? (big ? 17 : 15) : 13)*(own ? Math.min(1.3, fpKz()) : 1)), rise = fpOut(age/260), a = calm ? 1 - k : Math.min(1, age/90, (dur - age)/340), ty = y - 30 - (own ? 16 : 12)*rise - (calm ? k*14 : 0);
   g.globalAlpha = Math.max(0, a); g.font = `${own ? 800 : 700} ${sz}px ${BODY}`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = own ? 4 : 3; g.strokeStyle = 'rgba(3,6,8,.88)';
   g.strokeText(f.text, x, ty); g.fillStyle = own ? '#bdebb4' : lost ? '#f2a29c' : '#e4e1d6'; g.fillText(f.text, x, ty); } catch (e) {} finally { g.restore(); } }
-/*@TEST*/if (location.protocol === 'file:') window.__fp = {FP, FPM, SFX, tone, noise, play:n => sfxPlay(n), heard:[],   // (tests: the marks alive, and a sound rendered to numbers without a loudspeaker)
+/*@TEST*/if (location.protocol === 'file:') window.__fp = {FP:FPF, FPM, SFX, tone, noise, play:n => sfxPlay(n), heard:[],   // (tests: the marks alive, and a sound rendered to numbers without a loudspeaker)
   render: async (name, fn) => { const sr = 44100, oc = new OfflineAudioContext(1, sr*3, sr), A0 = AC, m0 = master, mu = muted; AC = oc; master = oc.createGain(); master.connect(oc.destination); muted = false; SBUS = null;
     try { (fn || SFX[name])(); } finally { AC = A0; master = m0; muted = mu; SBUS = null; } const b = await oc.startRendering(); return Array.from(b.getChannelData(0), v => Math.round(v*1e4)/1e4); }};/*@ENDTEST*/
 const FX = [];
@@ -15943,7 +15943,7 @@ IM.on('fxWreck', (p, owners, a) => { if (!(owners.includes(PLAYER) || visibleSet
   destroyed(...fxOff(c ? c[0] : P.x + (Math.random() - 0.5)*10, c ? c[1] : P.y + (Math.random() - 0.5)*6, 6), P.sea); });
 // the hour is over: mark the forces that set off next hour, so their counters keep rolling
 IM.on('hour', goScan);
-IM.on('hour', fpHour); for (const t of ['reset', 'newGame', 'restored']) IM.on(t, () => { FP.cons = null; FPM.length = 0; setTimeout(() => { try { fpSnap(); } catch (e) {} }, 0); });   // (a finished building's ring; nothing kept from the last game)
+IM.on('hour', fpHour); for (const t of ['reset', 'newGame', 'restored']) IM.on(t, () => { FPF.cons = null; FPM.length = 0; setTimeout(() => { try { fpSnap(); } catch (e) {} }, 0); });   // (a finished building's ring; nothing kept from the last game)
 // the morning paper was printed: show the front page on a big day; the day's achievements; the midnight autosave
 IM.on('paper', (me, paper) => { if (me === PLAYER && SET.paper && paper.big >= 8 && booted && $('modal').hidden && S.started) setTimeout(() => { if ($('modal').hidden) showPaper(false); }, 50); });
 IM.on('statsDay', () => achDaily());
