@@ -29,6 +29,7 @@ work of LATER.md is settled as a plan (build nothing of it in this session); see
 | MAP-8 | Suez is a sea link everyone can use, whoever holds Egypt; Panama is open water on the grid. | `rules/data.js` comment above `CHOKEPOINTS`; `rules/map.js` canals; `rules/trade.js` `TR_CANALS` | in code (QUEUE.md: "Suez ... already merged") |
 | MAP-9 | Terrain: nine kinds with fixed defence, armour, speed and combat factors; rivers slow a crossing 30% (10% with a highway bridge) and attackers across a river fight at -20%. | `rules/data.js` `TERRAIN`, `RIVER_X`, `RIVER_XB`, `RIVER_ATK` | in code |
 | MAP-10 | Nations whose home has 4 or more snow or tundra provinces ignore the cold penalty. | `rules/data.js` `arctic()` | in code |
+| MAP-11 | The sea stays look B exactly as picked on 21 November (Dev Build v66): its colours, its faint waves and foam, its timing, its night and its Battery saver behaviour. The Fable polish round 1 waves (swell, glints, washing surf, moonlit sheen) were taken out. | `index.html` sea table `SEAO` and the live sea surface (hands-off) | owner 2026-11-29: "I don't like how the waves look he kinda of undid my choice about the water" |
 
 ## 2. Nations
 
