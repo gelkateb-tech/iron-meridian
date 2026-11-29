@@ -1,6 +1,6 @@
 // The sea's motion, measured: node .test/fp-sea-motion.js [desktop|phone] [quick]
 // Germany, nations world, speed 1, a still camera over open water; two screenshots 0.7 s apart and the mean absolute grey difference (0-255)
-// over an open-sea crop in the middle of the screen. A sea that visibly moves gives 3 or more by day; a sea that stands still gives about 0.
+// over an open-sea crop in the middle of the screen. A sea that visibly moves gives 3 or more by day close in (about 2 at play zoom, where it is gentler); a sea that stands still gives about 0.
 //   desktop: 1900x1150 at pixel ratio 1, Battery saver off, at hexPx 26, 60 and 140 (day and night) and 14 (day): the targets are checked
 //   phone:   the iPhone 14 Pro device at its opening zoom and at hexPx 60, with the Battery saver as the phone has it (on) and with it off
 // Also checked: no console errors; with reduced motion the sea holds still; while paused the sea rests (no frames) once the ambient rest is over.
@@ -50,8 +50,11 @@ const errs = [], fails = [], rows = [];
   const shot = async (p, name) => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: path.join(SHOTS, `${TAG}${MODE}-${name}.jpg`), type: 'jpeg', quality: 88 }); };
   if (MODE === 'desktop'){ const { p, ctx } = await mk(false);
     for (const [hx, night] of QUICK ? [[26, 0], [60, 0], [60, 1]] : [[26, 0], [60, 0], [140, 0], [14, 0], [26, 1], [60, 1], [140, 1]]){ const d = await measure(p, SPOT[0], SPOT[1], hx, !!night, 'desktop, saver off');
-      if (!night && hx >= 26 && d < 3) fails.push(`desktop day hexPx ${hx}: the sea moves too little to see (${d.toFixed(2)}, wanted 3 or more)`);
-      if (night && d < 1.2) fails.push(`desktop night hexPx ${hx}: the night sea moves too little (${d.toFixed(2)}, wanted 1.2 or more)`); }
+      // (the sea is gentle from play zoom outward and full close in, so the least motion wanted grows with the zoom; further out than hexPx 20 it holds still)
+      const wd = hx >= 100 ? 3 : hx >= 50 ? 1.8 : 0.6, wn = hx >= 50 ? 1 : 0.25;
+      if (!night && hx >= 26 && d < wd) fails.push(`desktop day hexPx ${hx}: the sea moves too little to see (${d.toFixed(2)}, wanted ${wd} or more)`);
+      if (!night && hx < 20 && d > 0.3) fails.push(`desktop day hexPx ${hx}: the far sea should hold still (${d.toFixed(2)})`);
+      if (night && d < wn) fails.push(`desktop night hexPx ${hx}: the night sea moves too little (${d.toFixed(2)}, wanted ${wn} or more)`); }
     // reduced motion: the sea holds still
     await p.evaluate(() => { window.__im.SET.motion = 'reduced'; }); const dr = await measure(p, SPOT[0], SPOT[1], 60, false, 'desktop, reduced motion'); await p.evaluate(() => { window.__im.SET.motion = 'full'; });
     if (dr > 0.3) fails.push('reduced motion: the sea still moves (' + dr.toFixed(2) + ')');

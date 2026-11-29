@@ -2991,38 +2991,30 @@ body.devpick #map, body.devpick canvas{cursor:crosshair!important}
 #dock .morepop .dk{background:transparent} #dock .morepop .dk:hover{background:rgba(79,208,222,.1)} #dock .morepop .dk + .dk{box-shadow:0 -1px 0 rgba(0,0,0,.35), 0 -2px 0 rgba(255,255,255,.04)}
 #modal{background:radial-gradient(ellipse at 50% 42%, rgba(6,11,14,.42), rgba(4,8,10,.7))}
 /* ---- one header: dark, the title in the display face, a thin cyan line, the red close box at the right ---- */
-.sheet > .rhead:first-child, .sheet > .hhead:first-child, .rs-head, .rk-ban, .rk-ch, .cs-ban,
+.sheet > .rhead:first-child, .sheet > .hhead:first-child, .rs-head, .cs-ban,
 .sheet.dpl > .rhead.dp-band.dk:first-child, .sheet.dpl > .rhead.dp-band.lt:first-child, .sheet > .rhead.mk-ban:first-child{background:var(--sk-head); box-shadow:var(--sk-headsh)}
-.rk-ban::before, .rk-ban::after{display:none}
-.sheet > .rhead:first-child h1, .sheet > .hhead:first-child h1, .sheet.rsch .rs-ttl h1, .sheet.rsch .rk-ban h1, .sheet.dpl > .rhead.dp-band.lt h1, .sheet.dpl > .rhead.dp-band.dk h1, .rk-ch h2, .cs-nm{color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.sheet > .rhead:first-child h1, .sheet > .hhead:first-child h1, .sheet.rsch .rs-ttl h1, .sheet.dpl > .rhead.dp-band.lt h1, .sheet.dpl > .rhead.dp-band.dk h1, .cs-nm{color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.45)}
 .sheet > .rhead:first-child .eyebrow, .sheet > .hhead:first-child .eyebrow{color:#9fc7cf!important; text-shadow:none; font-weight:600}
 .sheet > .rhead:first-child .eyebrow .idle{color:var(--danger-t); text-shadow:none}
 .sheet > .rhead:first-child .eyebrow .itip{background:#4a636b; color:#fff}
 .rs-cnt, .dp-hn{color:var(--sk-muted)} .rs-kept{color:var(--sk-muted)} .rs-kept b{color:#fff}
 .rs-cnt.rs-rec{background:rgba(95,191,74,.16); color:var(--ok-t); box-shadow:inset 0 0 0 1px rgba(95,191,74,.45)}
-.rk-ch{color:var(--sk-fg)} .rk-ch > svg{color:var(--sk-cyan)}
-.rk-ub{background:linear-gradient(180deg, #3a5058, #33474f); color:var(--sk-fg); box-shadow:inset 0 1px 0 rgba(255,255,255,.08), inset 0 -1px 0 rgba(0,0,0,.4)}
+/* (the research screen keeps its own teal banner, its white card title and its white unit strip: that look is settled) */
 .rs-emb{background:linear-gradient(180deg, #5d7780, #3d545c)}
 .cs-star{color:var(--sk-gold); text-shadow:0 1px 0 rgba(0,0,0,.5)} .cs-st{color:var(--sk-muted)} .cs-st .cs-on{color:#a9bcc2}
 /* the close box (one size, one red) and the round info button */
-.rs-x, .cs-x, .rk-x, .rk-ch .rk-x, .sheet > .rhead > .mx, .sheet > .hhead > .mx{border:1px solid #f0a8a1; border-radius:2px; background:linear-gradient(180deg, #e5504a, #b3241f); box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 2px 4px rgba(0,0,0,.45)}
-.rs-x:focus-visible, .cs-x:focus-visible, .rk-x:focus-visible, .side-x:focus-visible{outline:2px solid #fff; outline-offset:2px}
-@media (min-width:821px) and (pointer:fine){ .rs-x, .cs-x, .rk-x, .rk-ch .rk-x{width:36px; height:36px} }   /* (touch screens keep their bigger close boxes) */
+.rs-x, .cs-x, .sheet > .rhead > .mx, .sheet > .hhead > .mx{border:1px solid #f0a8a1; border-radius:2px; background:linear-gradient(180deg, #e5504a, #b3241f); box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 2px 4px rgba(0,0,0,.45)}
+.rs-x:focus-visible, .cs-x:focus-visible, .side-x:focus-visible{outline:2px solid #fff; outline-offset:2px}
+@media (min-width:821px) and (pointer:fine){ .rs-x, .cs-x{width:36px; height:36px} }   /* (touch screens keep their bigger close boxes) */
 .cs-i{border:1px solid var(--sk-acc-b); background:var(--sk-acc); box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 2px 4px rgba(0,0,0,.45)}
-/* ---- the city sheet: the stats strip and the building tiles in slate (the building pictures themselves are as they were) ---- */
+/* ---- the city sheet: the stats strip in slate (the building tiles and their pictures are as they were) ---- */
 .cs-stat{background:linear-gradient(180deg, #3a5058, #33474f); border-bottom:1px solid #1b272d; box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
 .cs-mor{background:linear-gradient(180deg, #1f2d34, #26363d); border-right:1px solid #1b272d; box-shadow:inset 0 1px 3px rgba(0,0,0,.45)}
 .cs-mor .mf-car{color:#fff; opacity:.8}
 .cs-mor > i{background:linear-gradient(180deg, #5cc3d1, #2f97a6 55%, #257f8d); box-shadow:inset -1px 0 0 rgba(255,255,255,.5), inset 0 1px 0 rgba(255,255,255,.3)}
 .cs-mor.mid > i{background:linear-gradient(180deg, #f7dc8e, #e2ad3c 55%, #c98f1d)} .cs-mor.lo > i{background:linear-gradient(180deg, #f59a90, #d4483e 55%, #b3241f)}
 .cs-y b, .cs-pp b{color:#fff; text-shadow:var(--cn-num)} .cs-pp{color:var(--sk-muted); border-left:1px solid #1b272d; box-shadow:inset 1px 0 0 rgba(255,255,255,.06)} .cs-none{color:#a9bcc2}
-.cs-blds{background:var(--sk-grain), linear-gradient(180deg, #2f434b, #2a3b42)}
-.cs-c{border:1px solid rgba(143,163,170,.6); background:radial-gradient(circle at 50% 36%, #5b7780 0%, #40585f 46%, #2f434a 82%, #293a41 100%); box-shadow:0 0 0 1px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14), 0 3px 6px rgba(0,0,0,.4)}
-.cs-cn{color:#eef4f5; text-shadow:0 1px 0 rgba(0,0,0,.5); background:linear-gradient(180deg, #26363d, #1f2d34); box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
-.cs-c.add{border-color:rgba(143,163,170,.38); background:radial-gradient(circle at 50% 36%, #3c535a 0%, #2f434a 60%, #283940 100%)}
-.cs-c.add .cs-cn{background:linear-gradient(180deg, #26363d, #1f2d34); color:#a9bcc2}
-.cs-c.annex .cs-cn{color:#3b2606; text-shadow:none}
-.cs-lvb{border-color:rgba(143,163,170,.7)} .cs-plus{border-color:var(--sk-acc-b); background:var(--sk-acc)}
+/* (the row of building tiles keeps its own look, sky-blue tiles with a pale name strip, until the building pictures are decided) */
 .cs-bi{border-color:var(--sk-acc-b); background:var(--sk-acc)}
 /* ---- buttons: primary green, secondary slate, accent teal, danger red; one focus ring; nothing here changes how a press feels ---- */
 .btn, .dp-btn, .qb{border-radius:var(--sk-r)}
@@ -4332,7 +4324,7 @@ const SEAO = {
   a:{ab:[6, 22, 52], rd:[10, 34, 72], dep:[[14, 2, 3.2, 0.8, [13, 46, 92]], [6, 1, 2.6, 0.6, [22, 86, 128]], [1.7, 1, 2.1, 0.55, [42, 138, 158], 1], [0.7, 1, 1.5, 0.45, [64, 160, 170], 1]], sh:1, nv:0.16,
     lk:[8, 36, 64, 0.86], st:{k:'a', Q:300, a:0.5}, ss:0.12, gl:[[[64, 168, 186], 0.15, 3.6]], fl:[[[236, 246, 242], 0.26, 1.2]], fo:[[0.6, 3.2]], lv:{k:'a', a:[0.03, 0.24], ms:66}, lf:1.15, nt:[0.42, 0.36, 0.3]},
   b:{ab:[8, 26, 52], rd:[12, 38, 70], dep:[[16, 2, 2.6, 1.0, [16, 48, 84]], [7, 1, 2.0, 1.0, [26, 76, 104]], [2.2, 1, 1.5, 0.9, [52, 114, 124], 1], [0.9, 1, 1.2, 0.8, [72, 130, 134], 1]], sh:0.85, nv:0.3,
-    lk:[12, 38, 54, 0.84], st:{k:'b', Q:400, a:0.5}, ss:0.1, gl:[[[70, 132, 136], 0.13, 4.2]], fl:[[[220, 236, 234], 0.2, 2]], fo:[[0.5, 4.2]], lv:{k:'b', a:[0.03, 0.2], ms:80, sw:{z0:12, ms:[33, 50, 80], a:[0.75, 1], cr:0.5, s1:0.42, s2:0.3, mn:0.6, sv:0}}, lf:0.8, sf:{z0:30, T:5.6, d:8, a:[0.5, 0.9], q:150}, nt:[0.42, 0.38, 0.32]},
+    lk:[12, 38, 54, 0.84], st:{k:'b', Q:400, a:0.5}, ss:0.1, gl:[[[70, 132, 136], 0.13, 4.2]], fl:[[[220, 236, 234], 0.2, 2]], fo:[[0.5, 4.2]], lv:{k:'b', a:[0.03, 0.2], ms:80, sw:{z0:20, ms:[50, 66, 100], a:[0.75, 1], cr:0.5, s1:0.42, s2:0.3, mn:0.6, sv:0}}, lf:0.8, sf:{z0:30, T:5.6, d:8, a:[0.5, 0.9], q:150}, nt:[0.42, 0.38, 0.32]},
   c:{ab:[8, 30, 70], rd:[12, 40, 86], dep:[[14, 2, 3, 0.6, [16, 56, 108]], [6, 1, 2.4, 0.5, [24, 92, 140]], [1.8, 1, 2.1, 0.45, [52, 160, 182], 1], [0.7, 1, 1.6, 0.4, [92, 196, 200], 1]], sh:0.9, nv:0.12,
     lk:[10, 44, 80, 0.86], st:{k:'c', Q:260, a:0.55}, ss:0.08, gl:[[[110, 200, 204], 0.2, 4.2]], fl:[[[245, 252, 250], 0.48, 1.5]], fo:[[0.9, 3.6]], lv:{k:'c', a:[0.03, 0.2], ms:80}, lf:1.3, nt:[0.45, 0.4, 0.33]}};
 let SEA_OPT = 'b';   // (owner, 21 November 2026: B, the photographic look)
@@ -11578,7 +11570,7 @@ function waveTile(){ if (SEAFX.tile) return SEAFX.tile; const N = 256, P = 8, c 
 // The live sea over the layer's water (not with low effects, and not while the view moves: the still sea is under it; it
 // fades back in over 300 ms once the view stops). All of it is put together from baked sheets with pattern fills on small canvases, at the
 // sheet's own rate; a frame in between only lays the last sheet down again.
-// Look B (lv.sw), from hexPx 12: the crests' light travels one way under gust bands that drift another, two swell sheets travel across each
+// Look B (lv.sw), from hexPx 20 (gentler from play zoom outward: fewer, softer glints and a lower swell, full close in): the crests' light travels one way under gust bands that drift another, two swell sheets travel across each
 // other under them, all cut to the layer's sea mask (half resolution) and laid over the water (the night darkens it with the sea;
 // drawSeaSheen then lays it once more as the moon's light). The surf, from hexPx 30: seaSurf below.
 // The older looks (A, C and the sea before): two drifting layers of their tile with 'screen', foam dashes creeping along the coast.
@@ -11599,8 +11591,8 @@ function drawSeaSurface(now, moving){
   if (key !== SEAFX.wk){ SEAFX.wk = key; SEAFX.wet = seaOnScreen(lx, ly, w2, h2); }   // (is any of the layer's sea on screen: checked once per view)
   // MAP-SEA: the sea's own clock; the sheet is made again at the look's rate, and only those frames are asked for (animIn), not every display frame
   const SV = saverOn() || afxReduced(), live = S.speed > 0 && !S.over, run = !SV && (live || now - RD.inp < ambIdle()), dt = Math.max(0, Math.min(250, now - (SEAFX.ln || now))); SEAFX.ln = now;
-  // (the living sea's rate: 30 a second on a desktop, 20 on a touch device; a machine that cannot keep that up (the frames come later than asked) gets the next slower
-  // rate, down to the old 12 a second, so the sea never takes the whole main thread; it tries the faster rate again after a while, each time waiting longer)
+  // (the living sea's rate: 20 a second on a desktop, 15 on a touch device; a machine that cannot keep that up (the frames come later than asked) gets the next slower
+  // rate, down to 10 a second, so the sea never takes the whole main thread; it tries the faster rate again after a while, each time waiting longer)
   let iv = LV ? LV.ms : 50; if (SW){ const L = SW.ms, i0 = UC_TOUCH ? 1 : 0; let lv = Math.max(SEAFX.rl | 0, i0); if (run && SEAFX.wet && dt < 250){ SEAFX.ea = SEAFX.ea ? SEAFX.ea*0.92 + dt*0.08 : L[lv];
       if (SEAFX.ea > L[lv] + 9 && lv < L.length - 1 && now - (SEAFX.rt || 0) > 1500){ lv++; SEAFX.rt = now; SEAFX.ea = L[lv]; SEAFX.rw = Math.min(480000, (SEAFX.rw || 15000)*2); }
       else if (lv > i0 && SEAFX.ea < L[lv] + 5 && now - (SEAFX.rt || 0) > (SEAFX.rw || 30000)){ lv--; SEAFX.rt = now; SEAFX.ea = L[lv]; } }
@@ -11609,18 +11601,18 @@ function drawSeaSurface(now, moving){
   const fade = SV ? 1 : Math.max(0, Math.min(1, (now - (SEAFX.off || 0))/300)), fd = fade*fade*(3 - 2*fade);   // (back in softly after the view stops; with the Battery saver at once: no frames asked)
   const due = key !== SEAFX.k || (now - SEAFX.t >= (SV ? 100 : iv) - 4 && SEAFX.ct !== SEAFX.g), mx = lx/2 - (layer.seaE || 0), my = ly/2 - (layer.seaEy || 0);
   if (run && SEAFX.wet) animIn(Math.max(0, iv - (due ? 0 : now - SEAFX.t)));   // waves and foam move only where water shows (a coast ring whose box reaches the screen may still show no water); one frame a sheet
-  if (fade < 1 && SEAFX.wet && !SV) animIn(0);   // (the frames of the fade)
+  if (fade < 1 && SEAFX.wet && !SV) animIn(30);   // (the frames of the fade: every other display frame is plenty for a soft fade)
   if (SW){ const T = SEA_LIVE.map(seaGet); if (!T[0] || !T[1] || !T[2]){ SEAFX.off = now; return; }
     if (due){ SEAFX.k = key; SEAFX.t = now; SEAFX.g = SEAFX.ct; const g = Wc.getContext('2d'), LP = SEAFX.lp || (SEAFX.lp = {}), ks = dpr/2, zs = Math.max(160, Math.min(360, 40*view.s)), t = SEAFX.ct/1000;
       // a sheet (N px) laid at an angle, its edge E CSS px on screen (a sensible size at every zoom), anchored to the world, moved v px a second along (ux, uy) of the sheet
       const lay = (i, E, ang, v, ux, uy, a, op) => { const P = LP[i] || (LP[i] = g.createPattern(T[i], 'repeat')), m = E*ks/T[i].width, co = Math.cos(ang), si = Math.sin(ang), l = Math.hypot(ux, uy), d = v*t/l;
         P.setTransform(new DOMMatrix([co*m, si*m, -si*m, co*m, (view.x + d*(co*ux - si*uy))*ks, (view.y + d*(si*ux + co*uy))*ks])); g.globalCompositeOperation = op; g.globalAlpha = a; g.fillStyle = P; g.fillRect(0, 0, w2, h2); };
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, w2, h2);
-      const cz = Math.max(0, Math.min(1, (hexPx - 20)/40)), Ec = zs*(1.05 + 0.4*cz), Em = zs*(1.9 + 0.5*cz);   // (far out the crests are smaller and fainter: they stay small beside the coasts)
-      lay(1, Ec, 0.1, Ec/9.06/2.4, 1, 9, SW.cr*(0.85 + 0.15*cz), 'source-over'); lay(2, Em, 0, -Em/5.83/6, 5, 3, 1, 'destination-in');   // the crests' light, where the drifting bands of the gusts cross it
-      lay(0, zs*3.3, 1.02, zs*3.3/5.39/6, 5, 2, SW.s1, 'destination-over'); lay(0, zs*1.9, 2.25, zs*1.9/5.39/4, 5, 2, SW.s2, 'destination-over');   // the swell under them: two sheets travelling across each other
+      const cz = Math.max(0, Math.min(1, (hexPx - 20)/40)), qz = Math.max(0, Math.min(1, (hexPx - 24)/86)), Ec = zs*(1.05 + 0.4*cz), Em = zs*(1.9 + 0.5*cz);   // (far out the crests are smaller and fainter: they stay small beside the coasts)
+      lay(1, Ec, 0.1, Ec/9.06/2.4, 1, 9, SW.cr*(0.85 + 0.15*cz)*(0.24 + 0.76*qz), 'source-over'); lay(2, Em, 0, -Em/5.83/6, 5, 3, 1, 'destination-in');   // the crests' light, where the drifting bands of the gusts cross it
+      lay(0, zs*3.3, 1.02, zs*3.3/5.39/6, 5, 2, SW.s1*(0.5 + 0.5*qz), 'destination-over'); lay(0, zs*1.9, 2.25, zs*1.9/5.39/4, 5, 2, SW.s2*(0.5 + 0.5*qz), 'destination-over');   // the swell under them: two sheets travelling across each other
       g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(layer.seaM, mx, my); g.globalCompositeOperation = 'source-over'; }
-    const zf = 0.55 + 0.45*Math.max(0, Math.min(1, (hexPx - 12)/14)), a = (SW.a[0] + (SW.a[1] - SW.a[0])*day)*zf*fd;   // (fainter far out)
+    const zf = 0.55 + 0.45*Math.max(0, Math.min(1, (hexPx - 20)/14)), a = (SW.a[0] + (SW.a[1] - SW.a[0])*day)*zf*fd;   // (fainter far out)
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.globalAlpha = a; ctx.drawImage(Wc, 0, 0, w2*2, h2*2); ctx.restore(); SEAFX.sh = zf*fd*SW.mn;
     seaSurf(now, O, day, fd, mx, my, T[3], SV); return; }
   if (due){ SEAFX.k = key; SEAFX.t = now; SEAFX.g = SEAFX.ct; const g = Wc.getContext('2d'); const LT = O.lv ? seaGet('l' + O.lv.k) : waveTile(); if (!SEAFX.pat && LT && (!O.lv || LT.kind === O.lv.k)) SEAFX.pat = g.createPattern(LT, 'repeat');
@@ -11682,7 +11674,7 @@ function seaSurf(now, O, day, fd, mx, my, FM, SV){ const SF = O.sf, hexPx = view
     for (const c of [...Q.C, Q.A, Q.B, Q.R, Q.T]) if (c.width !== fw || c.height !== fh){ c.width = fw; c.height = fh; }
     Q.it = seaSurfGen(Q, FM, mx, my); Q.tm = setTimeout(seaSurfRun, 0); }
   if (!Q.ok) return;
-  const f = SV ? 1 : Math.max(0, Math.min(1, (now - Q.t0)/400)); if (f < 1) animIn(0);   // (a new view's surf comes in softly)
+  const f = SV ? 1 : Math.max(0, Math.min(1, (now - Q.t0)/400)); if (f < 1) animIn(30);   // (a new view's surf comes in softly)
   const ph = ((SEAFX.ct/1000/SF.T) % 1)*6, i = Math.floor(ph) % 6, u = ph - Math.floor(ph), a = (SF.a[0] + (SF.a[1] - SF.a[0])*day)*Math.min(1, (hexPx - SF.z0 + 6)/12)*(0.6 + 0.4*Math.max(0, Math.min(1, (hexPx - 40)/70)))*fd*f*f*(3 - 2*f);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; const W = fw*dpr/kf, H = fh*dpr/kf;
   if (u < 0.999){ ctx.globalAlpha = a*(1 - u); ctx.drawImage(Q.C[i], 0, 0, W, H); } if (u > 0.001){ ctx.globalAlpha = a*u; ctx.drawImage(Q.C[(i + 1) % 6], 0, 0, W, H); }
