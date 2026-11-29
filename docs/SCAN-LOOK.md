@@ -76,6 +76,8 @@ The scene (.test/scan-scene.js): France at war with Germany. Every scanner above
 - **Desktop:** pan and zoom are within the noise, 0.8 fps and 0.5 fps lower on average, inside the 2 fps target. The look costs about 0.25 ms a frame with 17 animated, inside the 0.5 ms target.
 - **Phone emulation:** 1.3 fps lower on panning and 0.2 fps on zooming, on average. That is inside the 2 fps target in absolute terms, but about 15% of this machine's very low phone frame rate. The look costs about 1 ms a frame at CPU x4, inside the 1.5 ms target. The rest of the difference is drawing the rings and lines at 3x without a GPU.
 
+**Review round 1 (the compact look added), phone only.** The same --perf --phone run, 8 alternating runs, at load 12 (other jobs running): the scene now draws 20-23 scanners at phone play zoom (the SAM and the fleet compact), 9-11 animated. Pan 4.15 fps off / 5.45 on, zoom 2.35 / 2.5 (means; single runs 1.1-7.3, all noise at this load). The look's own time: 0.96-1.45 ms a frame at CPU x4 (mean 1.2), inside the 1.5 ms target. The compact look adds at most 4 short arcs and a line, or 2 rings, per scanner.
+
 **Earlier rounds.** The first build drew the trails and halos while the view moved. Desktop zoom then fell from 28.9 to 22.3 fps (3 runs each). The trails, ping halos and dark edges now rest while the view moves, which brought zoom back to 24.5 / 24.0.
 
 A real phone draws with its GPU, so the absolute cost there should be much lower. It still needs checking on the owner's phone.
