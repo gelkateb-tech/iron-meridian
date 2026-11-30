@@ -3286,6 +3286,24 @@ span.fchip{cursor:default} span.fchip::before{display:none}
 :where(html:not(.reduced)) :where(button, .btn, [role="button"], [role="tab"], a[data-act]):where(:not(.rk-ovbg, .toast)){transition:transform .15s cubic-bezier(.3,1.7,.5,1), filter .15s ease-out}
 :where(html:not(.reduced)) :where(button, .btn, [role="button"], [role="tab"], a[data-act]):where(:active):where(:not(:disabled, [aria-disabled="true"], .rk-ovbg, .toast)){transform:scale(.97); filter:brightness(.86); transition-duration:.05s, .05s; transition-timing-function:ease-out}
 }
+/* ===== owner notes 2026-11-30, art options behind URL switches (opt12 bottom bar, opt13 right rail, opt14 resource icons); no switch, no change ===== */
+body.o12 #dock > .dk > .ni{width:27px; height:27px; filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.8))}
+body.o12b #dock > .dk > .ni, body.o12c #dock > .dk > .ni{box-sizing:content-box; width:25px; height:25px; padding:6px; border-radius:3px; background:linear-gradient(180deg, #1f2d34, #26363d); filter:none;
+  box-shadow:inset 0 0 0 1px rgba(143,163,170,.38), inset 0 2px 3px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.06); color:#f2fbfc}
+body.o12b #dock > .dk:hover > .ni, body.o12c #dock > .dk:hover > .ni{box-shadow:inset 0 0 0 1px #4fd0de, inset 0 2px 3px rgba(0,0,0,.35); color:#fff}
+body.o12b #dock > .dk.on > .ni, body.o12c #dock > .dk.on > .ni, body.o12b #dock > .dk[aria-expanded="true"] > .ni, body.o12c #dock > .dk[aria-expanded="true"] > .ni{background:linear-gradient(180deg, #2f8f9c, #22707b); box-shadow:inset 0 0 0 1px #8fe6ef}
+body.o12b #dock > .dk, body.o12c #dock > .dk{gap:3px}
+@media (max-width: 820px){ body.o12 #dock > .dk > .ni{width:24px; height:24px} body.o12b #dock > .dk > .ni, body.o12c #dock > .dk > .ni{width:21px; height:21px; padding:4px} }
+body.o13 .shd .si{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.9))}
+body.o13a .shd .si{width:30px; height:30px; margin-top:8px} body.o13a .shd.adv .si{width:38px; height:38px; margin-top:4px}
+body.o13b .shd, body.o13c .shd{width:60px; height:67px} body.o13b .rail, body.o13c .rail{gap:5px}
+body.o13b .shd .si, body.o13c .shd .si{width:34px; height:34px; margin-top:10px} body.o13b .shd.adv .si, body.o13c .shd.adv .si{width:46px; height:46px; margin-top:5px}
+body.o13c .shd .shp .i{fill:url(#optshi)} body.o13c .shd .shp .o{stroke-width:2.6} body.o13c .shd .si{filter:drop-shadow(0 2px 2px rgba(0,0,0,.85)) drop-shadow(0 0 6px rgba(79,208,222,.35))}
+body.o13 .shd .badge{top:-3px; left:-6px}
+@media (max-width: 820px){
+  body.o13a .shd .si{width:25px; height:25px; margin-top:6px} body.o13a .shd.adv .si{width:31px; height:31px; margin-top:3px}
+  body.o13b .shd, body.o13c .shd{width:50px; height:56px} body.o13b .rail, body.o13c .rail{gap:3px}
+  body.o13b .shd .si, body.o13c .shd .si{width:28px; height:28px; margin-top:8px} body.o13b .shd.adv .si, body.o13c .shd.adv .si{width:38px; height:38px; margin-top:4px} }
 </style>
 <script src="world.js"></script>
 <script src="nations.js"></script>
@@ -3608,13 +3626,126 @@ const UICON_D = {
   truck:'M8.54 17.06L8.83 17.24L9.33 17.66L9.83 17.24L10.13 17.06L14.76 17.06L15.06 17.24L15.59 17.69L16.04 18.22L16.4 18.82L16.67 19.46L16.85 20.39L21.81 20.39L22 19.46L22.26 18.82L22.63 18.22L23.08 17.69L23.61 17.24L24.2 16.87L24.85 16.61L25.53 16.44L26.22 16.39L26.92 16.44L27.6 16.61L28.24 16.87L28.83 17.24L29.36 17.69L29.82 18.22L30.18 18.82L30.45 19.46L30.63 20.39L31 20.39L31 12.61L27.67 8.61L24.33 8.61L23.22 9.72L23.22 16.83L21.78 16.83L21.78 7.72L1.11 7.72L1.11 16.83L1 16.83L1 20.39L1.81 20.39L2 19.46L2.26 18.82L2.63 18.22L3.08 17.69L3.61 17.24L3.91 17.06ZM25 13.5L25 10.39L27.22 10.39L29.67 13.5ZM2.67 9.5L20.22 9.5L20.22 10.72L2.67 10.72ZM26.76 17.43L26.22 17.39L25.68 17.43L25.16 17.56L24.66 17.76L24.2 18.05L23.79 18.4L23.44 18.81L23.15 19.27L22.95 19.77L22.82 20.29L22.78 20.83L22.82 21.37L22.95 21.9L23.15 22.4L23.44 22.86L23.79 23.27L24.2 23.62L24.66 23.9L25.16 24.11L25.68 24.24L26.22 24.28L26.76 24.24L27.29 24.11L27.79 23.9L28.25 23.62L28.66 23.27L29.01 22.86L29.29 22.4L29.5 21.9L29.62 21.37L29.67 20.83L29.62 20.29L29.5 19.77L29.29 19.27L29.01 18.81L28.66 18.4L28.25 18.05L27.79 17.76L27.29 17.56ZM27.2 21.81L26.65 22.14L26.22 22.21L25.8 22.14L25.25 21.81L24.91 21.26L24.84 20.83L24.91 20.41L25.25 19.86L25.6 19.61L26.22 19.46L26.85 19.61L27.2 19.86L27.53 20.41L27.6 20.83L27.53 21.26ZM6.22 17.39L5.68 17.43L5.16 17.56L4.66 17.76L4.2 18.05L3.79 18.4L3.44 18.81L3.15 19.27L2.95 19.77L2.82 20.29L2.78 20.83L2.82 21.37L2.95 21.9L3.15 22.4L3.44 22.86L3.79 23.27L4.2 23.62L4.66 23.9L5.16 24.11L5.68 24.24L6.22 24.28L6.76 24.24L7.29 24.11L7.79 23.9L8.25 23.62L8.66 23.27L9.01 22.86L9.33 22.3L9.66 22.86L10.01 23.27L10.42 23.62L10.88 23.9L11.38 24.11L11.91 24.24L12.44 24.28L12.98 24.24L13.51 24.11L14.01 23.9L14.47 23.62L14.88 23.27L15.23 22.86L15.51 22.4L15.72 21.9L15.85 21.37L15.89 20.83L15.85 20.29L15.72 19.77L15.51 19.27L15.23 18.81L14.88 18.4L14.47 18.05L14.01 17.76L13.51 17.56L12.98 17.43L12.44 17.39L11.91 17.43L11.38 17.56L10.88 17.76L10.42 18.05L10.01 18.4L9.66 18.81L9.33 19.37L9.01 18.81L8.66 18.4L8.25 18.05L7.79 17.76L7.29 17.56L6.76 17.43ZM13.42 21.81L12.87 22.14L12.44 22.21L12.02 22.14L11.47 21.81L11.13 21.26L11.07 20.83L11.22 20.21L11.47 19.86L11.82 19.61L12.44 19.46L13.07 19.61L13.42 19.86L13.75 20.41L13.82 20.83L13.75 21.26ZM7.03 21.95L6.44 22.19L6.01 22.19L5.6 22.06L5.11 21.64L4.91 21.26L4.86 20.62L4.99 20.21L5.41 19.72L6.01 19.47L6.44 19.47L7.03 19.72L7.34 20.02L7.53 20.41L7.58 21.05L7.34 21.64Z',
 };
 // @UICON-END
+// Owner notes 2026-11-30 (C11, options only): bolder aircraft and artillery icons for the badge tag, the far-zoom square and the UI tiles, behind
+// ?opt11=a|b|c|d (both) or ?opt11air= / ?opt11art= (mixed). Without the switch nothing changes. The flying icon (flatAir) keeps today's nose-up shape.
+// @UICON-OPT-BEGIN (generated by tools/icons-opt.py --write)
+const UICON_OPT = {
+  air_a:'M27.25 2.08L22.41 4.74L21.95 5.2L4.66 4.51L2.16 7.01L13.46 13.69L11.34 15.81L2.79 14.83L0.6 17.02L6.46 21L8.04 19.42L6.49 22.6L9.4 25.51L12.58 23.96L11 25.54L14.98 31.4L17.17 29.21L16.19 20.66L18.31 18.54L24.99 29.84L27.49 27.34L26.8 10.05L27.26 9.59L29.92 4.75L31.4 0.6Z',
+  air_b:'M14.37 4.27L13.04 9.17L13.04 9.76L1.11 20.59L1.11 23.85L13.04 20.84L13.04 23.6L6.62 28.54L6.62 31.4L13.25 30.18L13.25 28.16L14.23 31.2L17.77 31.2L18.75 28.16L18.75 30.18L25.38 31.4L25.38 28.54L18.96 23.6L18.96 20.84L30.89 23.85L30.89 20.59L18.96 9.76L18.96 9.17L17.63 4.27L16 0.6Z',
+  air_c:'M3.48 7.69L0.6 8.63L2.1 18.13L2.87 17.78L1.54 19.9L2.14 21.75L2.36 21.72L3.28 24.56L5.74 23.76L6.62 20.65L10.53 19.17L11.68 25.24L15.78 23.91L18.77 16.06L21.93 14.87L28.03 11.98L31.4 9.07L27.17 8.43L24.52 6.76L21.03 7.21L19.98 10.17L9.24 14.61Z',
+  air_d:'M25.49 3.26L20.32 2.23L19.28 3.26L22.36 5.8L22.19 5.97L3.03 8.58L1.4 10.21L9.82 18.63L10.19 18.26L9.09 20.85L11.15 22.91L13.74 21.81L13.37 22.18L21.79 30.6L23.42 28.97L26.03 9.81L26.2 9.64L28.74 12.72L29.77 11.68L28.74 6.51L28.27 6.98L29.77 4.59L31.4 0.6L27.41 2.23L25.02 3.73ZM7.83 29.85L7.83 30.27L7.96 30.67L8.37 31.14L8.74 31.33L9.15 31.4L9.57 31.33L9.94 31.14L13.33 27.76L13.52 27.38L13.58 26.97L13.52 26.56L13.33 26.18L13.03 25.89L12.46 25.65L12.04 25.65L11.46 25.89L8.21 29.12L7.96 29.46ZM2.68 27.79L2.73 28.41L2.92 28.79L3.21 29.08L3.59 29.27L4 29.34L4.41 29.27L4.78 29.08L8.86 25.01L9.05 24.63L9.12 24.22L9.05 23.81L8.86 23.44L8.39 23.03L7.99 22.9L7.37 22.95L6.99 23.14L3.05 27.06L2.81 27.39ZM0.67 22.43L0.6 22.85L0.67 23.26L0.86 23.63L1.15 23.93L1.52 24.12L1.94 24.18L2.35 24.12L2.72 23.93L6.11 20.54L6.3 20.17L6.37 19.75L6.3 19.34L6.11 18.97L5.64 18.56L5.24 18.43L4.62 18.48L4.24 18.67L0.99 21.9Z',
+  art_a:'M24.99 4.26L25.4 4.9L16.03 10.85L15.19 10L3.95 10L1.98 11.78L1.98 19.46L2.09 19.46L0.6 22.81L4.21 22.81L3.68 23.03L3.17 23.35L2.71 23.74L2.32 24.2L2 24.71L1.77 25.27L1.63 25.85L1.59 26.47L1.63 27.07L1.77 27.65L2 28.21L2.32 28.72L2.71 29.18L3.17 29.57L3.68 29.89L4.23 30.12L4.82 30.26L5.42 30.3L20.81 30.3L21.41 30.26L22 30.12L22.55 29.89L23.07 29.57L23.52 29.18L23.91 28.72L24.23 28.21L24.46 27.65L24.6 27.07L24.65 26.47L24.6 25.85L24.46 25.27L24.23 24.71L23.91 24.2L23.52 23.74L23.07 23.35L22.55 23.03L22.02 22.81L26.62 22.81L24.25 19.27L18.34 19.27L18.34 13.16L18.18 12.99L27.01 7.38L27.46 8.06L31.4 5.5L28.93 1.7ZM22.48 27.01L22.38 27.26L22.05 27.71L21.61 28.04L21.08 28.21L20.8 28.23L20.26 28.14L20 28.04L19.55 27.71L19.23 27.26L19.06 26.74L19.06 26.18L19.12 25.91L19.23 25.66L19.55 25.21L20 24.88L20.53 24.71L21.08 24.71L21.35 24.78L21.84 25.03L22.05 25.21L22.38 25.66L22.55 26.18L22.57 26.46ZM14.8 27.01L14.55 27.5L14.37 27.71L13.92 28.04L13.39 28.21L13.12 28.23L12.57 28.14L12.31 28.04L11.87 27.71L11.54 27.26L11.37 26.74L11.37 26.18L11.43 25.91L11.54 25.66L11.87 25.21L12.31 24.88L12.84 24.71L13.39 24.71L13.66 24.78L14.15 25.03L14.55 25.42L14.69 25.66L14.86 26.18L14.86 26.74ZM7 27.26L6.68 27.71L6.23 28.04L5.98 28.14L5.43 28.23L4.88 28.14L4.63 28.04L4.18 27.71L4 27.5L3.75 27.01L3.66 26.46L3.68 26.18L3.85 25.66L4.18 25.21L4.39 25.03L4.88 24.78L5.15 24.71L5.71 24.71L6.23 24.88L6.68 25.21L7 25.66L7.11 25.91L7.2 26.46L7.11 27.01Z',
+  art_b:'M24.51 4.54L24.95 5.14L19.21 9.22L19.19 9.06L15.56 9.06L15.97 11.52L13 13.64L9.61 13.66L9.15 13.8L8.77 14.08L8.61 14.27L8.39 14.69L8.32 15.16L8.34 18.26L8.49 18.72L8.67 18.99L8.45 19.25L7.9 20.14L7.5 21.11L7.26 22.13L7.21 22.68L2.22 26.79L0.69 26.79L0.69 28.36L0.6 28.99L0.69 29.43L0.69 30.42L1.68 30.42L2.32 30.51L2.75 30.42L4.31 30.42L4.31 29.26L7.95 26.27L8.45 27.09L9.13 27.89L9.93 28.57L10.82 29.12L11.79 29.52L12.8 29.76L13.85 29.84L14.89 29.76L15.91 29.52L16.88 29.12L17.77 28.57L18.57 27.89L19.25 27.09L19.79 26.2L20.19 25.23L20.44 24.21L20.52 23.17L20.44 22.13L20.19 21.11L19.79 20.14L19.25 19.25L18.57 18.45L17.77 17.77L17.47 17.59L17.47 16.59L18.27 17.08L19.17 17.85L19.94 18.74L20.43 19.55L20.9 19.55L19.76 12.57L26.74 7.6L27.21 8.24L31.4 5.19L28.71 1.49ZM15.7 24.52L15.19 25.02L14.56 25.35L13.85 25.46L13.14 25.35L12.5 25.02L12 24.52L11.67 23.88L11.57 23.29L13.15 21.96L13.43 21.53L13.56 20.91L14.21 20.91L14.56 20.99L14.89 21.13L15.47 21.55L15.89 22.13L16.02 22.46L16.14 23.17L16.11 23.53L16.02 23.88Z',
+  art_c:'M23.95 4.46L24.43 5.04L13.61 13.83L12.46 12.62L3.66 12.62L1.75 14.34L1.75 20.84L1.86 20.84L0.6 23.71L3.99 23.71L3.45 23.94L2.94 24.25L2.48 24.64L2.09 25.1L1.78 25.61L1.55 26.16L1.41 26.74L1.37 27.36L1.41 27.96L1.55 28.54L1.78 29.09L2.09 29.6L2.48 30.06L2.94 30.45L3.45 30.76L4 30.99L4.59 31.13L5.18 31.18L17.26 31.18L17.85 31.13L18.44 30.99L18.99 30.76L19.5 30.45L19.96 30.06L20.35 29.6L20.66 29.09L20.89 28.54L21.03 27.96L21.07 27.34L21.03 26.74L20.89 26.16L20.66 25.61L20.35 25.1L19.96 24.64L19.5 24.25L18.99 23.94L18.45 23.71L22.8 23.71L20.88 20.65L15.91 20.65L15.91 16.25L15.85 16.19L26.5 7.55L27 8.15L31.4 4.51L28.35 0.82ZM18.92 27.89L18.82 28.15L18.49 28.6L18.05 28.92L17.79 29.02L17.25 29.11L16.7 29.02L16.45 28.92L16 28.6L15.68 28.15L15.57 27.89L15.49 27.35L15.57 26.81L15.68 26.55L16 26.11L16.45 25.78L16.7 25.68L17.25 25.59L17.79 25.68L18.05 25.78L18.49 26.11L18.82 26.55L18.92 26.81L19.01 27.35ZM12.89 27.89L12.64 28.39L12.46 28.6L12.02 28.92L11.76 29.02L11.22 29.11L10.68 29.02L10.42 28.92L9.98 28.6L9.65 28.15L9.48 27.63L9.46 27.35L9.55 26.81L9.8 26.32L9.98 26.11L10.42 25.78L10.68 25.68L11.22 25.59L11.76 25.68L12.02 25.78L12.46 26.11L12.79 26.55L12.96 27.08L12.98 27.35ZM6.76 28.15L6.44 28.6L5.99 28.92L5.74 29.02L5.19 29.11L4.65 29.02L4.39 28.92L3.95 28.6L3.62 28.15L3.52 27.89L3.43 27.35L3.45 27.08L3.62 26.55L3.95 26.11L4.39 25.78L4.65 25.68L5.19 25.59L5.74 25.68L5.99 25.78L6.44 26.11L6.76 26.55L6.87 26.81L6.93 27.08L6.93 27.63Z',
+  art_d:'M26.46 9.58L30.61 12.35L28.24 8.2L31.4 5.04L27.65 5.83L26.86 1.29L25.48 7.21L23.11 12.15ZM14.48 12.6L13.43 11.56L3.96 11.56L1.98 13.33L1.98 20.24L2.09 20.24L0.6 23.4L4.14 23.4L3.63 23.61L3.13 23.92L2.68 24.3L2.3 24.75L1.99 25.25L1.77 25.79L1.63 26.36L1.59 26.97L1.63 27.55L1.77 28.12L1.99 28.67L2.3 29.17L2.68 29.61L3.13 29.99L3.63 30.3L4.17 30.53L4.74 30.66L5.33 30.71L18.38 30.71L18.96 30.66L19.54 30.53L20.08 30.3L20.58 29.99L21.02 29.61L21.41 29.17L21.71 28.67L21.94 28.12L22.07 27.55L22.12 26.95L22.07 26.36L21.94 25.79L21.71 25.25L21.41 24.75L21.02 24.3L20.58 23.92L20.08 23.61L19.57 23.4L23.9 23.4L21.73 20.05L16.59 20.05L16.59 14.76L24.12 9.84L22.49 7.36ZM20.01 27.49L19.77 27.97L19.38 28.35L19.15 28.5L18.64 28.66L18.1 28.66L17.84 28.6L17.35 28.35L16.97 27.97L16.83 27.74L16.66 27.23L16.66 26.69L16.73 26.42L16.83 26.17L17.15 25.74L17.59 25.42L17.84 25.32L18.37 25.23L18.9 25.32L19.38 25.56L19.59 25.74L19.91 26.17L20.07 26.69L20.07 27.23ZM13.49 27.49L13.25 27.97L12.87 28.35L12.64 28.5L12.12 28.66L11.58 28.66L11.32 28.6L10.84 28.35L10.46 27.97L10.32 27.74L10.21 27.49L10.13 26.96L10.21 26.42L10.46 25.94L10.84 25.56L11.07 25.42L11.32 25.32L11.85 25.23L12.39 25.32L12.87 25.56L13.07 25.74L13.39 26.17L13.56 26.69L13.58 26.96ZM6.88 27.74L6.73 27.97L6.35 28.35L5.87 28.6L5.61 28.66L5.07 28.66L4.56 28.5L4.32 28.35L3.94 27.97L3.7 27.49L3.63 27.23L3.63 26.69L3.8 26.17L4.12 25.74L4.32 25.56L4.81 25.32L5.34 25.23L5.87 25.32L6.12 25.42L6.56 25.74L6.88 26.17L6.98 26.42L7.06 26.96L7.04 27.23Z',
+};
+// @UICON-OPT-END
+const OPTQ = k => { try { return (new URLSearchParams(location.search).get(k) || '').toLowerCase(); } catch (e) { return ''; } };
+const UICON_B = (() => { const o = {}, air = OPTQ('opt11air') || OPTQ('opt11'), art = OPTQ('opt11art') || OPTQ('opt11');
+  if (UICON_OPT['air_' + air]) for (const k of ['jet', 'int', 'asf']) o[k] = UICON_OPT['air_' + air];
+  if (UICON_OPT['art_' + art]) o.art = UICON_OPT['art_' + art]; return o; })();
+/* Owner notes 2026-11-30, art options (C12 bottom bar, C13 right rail, C14 resource icons), drawn in code, behind URL switches; without a switch
+   nothing changes: ?opt12=a|b|c (bottom bar icons), ?opt13=a|b|c (right rail shields), ?opt14=a|b|c (resource and manpower icons). */
+const OPT12 = OPTQ('opt12'), OPT13 = OPTQ('opt13'), OPT14 = OPTQ('opt14');
+// C12: the bottom bar glyphs (24 x 24, solid white like the reference bar's weight; currentColor so the on/hover colours still work)
+const OPT_DOCK_G = {
+  // Diplomacy: today's handshake, redrawn solid: two sleeves and the clasped hands, the fingers cut in
+  dip:'<path d="M.5 10.6 4 6.4l2.4 2-3.5 4.2z"/><path d="M23.5 10.6 20 6.4l-2.4 2 3.5 4.2z"/><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 8.4 9.4 9.2l2.6-1.6"/><path d="M18.2 8.4h-4.4L9.6 11.6a1.5 1.5 0 0 0 2 2.2l2.4-1.8 4.6 4.4"/><path d="M5.8 13.2l4.8 4.6a1.5 1.5 0 0 0 2.1 0l.3-.3M13 17.4l1 .9a1.5 1.5 0 0 0 2.1-2.1"/></g>',
+  // Market (new): a market stall: a striped awning with a scalloped edge over a counter with goods
+  mkt:'<path d="M3.4 3.6h3.9L6.4 9H1.5z"/><path d="M7.3 3.6h4.1V9H6.4z" fill-opacity=".55"/><path d="M11.4 3.6h4.1l.9 5.4h-5z"/><path d="M15.5 3.6h3.9L22.5 9h-6.1z" fill-opacity=".55"/><path d="M1.5 9h21v.5a2.6 2.6 0 0 1-5.2 0 2.6 2.6 0 0 1-5.3 0 2.6 2.6 0 0 1-5.2 0 2.6 2.6 0 0 1-5.3 0z"/><rect x="3" y="12" width="2" height="8.6"/><rect x="19" y="12" width="2" height="8.6"/><rect x="7.2" y="12.6" width="4" height="3" rx=".5"/><circle cx="15" cy="13.9" r="1.7"/><rect x="2" y="15.6" width="20" height="2.4" rx=".6"/><rect x="1.2" y="20.2" width="21.6" height="1.8" rx=".9"/>',
+  // Cities: today's skyline, solid, with the windows cut out
+  city:'<path fill-rule="evenodd" d="M2 20.6V10.6h4.8v10zM3.4 12.4v1.4h2v-1.4zm0 3v1.4h2v-1.4zM7.8 20.6V6.2L12.6 3.4v17.2zM9.4 8.2v1.4h1.8V8.2zm0 3v1.4h1.8v-1.4zm0 3v1.4h1.8v-1.4zM13.6 20.6V8.8h4.2v11.8zm1.2-9.8v1.4h1.8v-1.4zm0 3v1.4h1.8v-1.4zM18.8 20.6v-7h3.6v7zm1-5.2v1.4h1.6v-1.4z"/><rect x="1" y="20.4" width="22" height="1.8" rx=".9"/>',
+  // Research (new): a lab flask, the liquid solid, two bubbles rising
+  res:'<path d="M9 2.4h6v2h-1.2v5l5.6 9.4a2.2 2.2 0 0 1-1.9 3.3H6.5a2.2 2.2 0 0 1-1.9-3.3L10.2 9.4v-5H9z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M7.4 14.3h9.2l2.4 4.1a1.3 1.3 0 0 1-1.1 2H6.1a1.3 1.3 0 0 1-1.1-2z"/><circle cx="10.8" cy="11.8" r="1.1"/><circle cx="13.3" cy="9.2" r=".8"/>',
+  // More: three solid bars
+  more:'<rect x="3.4" y="4.6" width="17.2" height="3.4" rx="1.7"/><rect x="3.4" y="10.3" width="17.2" height="3.4" rx="1.7"/><rect x="3.4" y="16" width="17.2" height="3.4" rx="1.7"/>',
+  // option C's other motifs: Market as trade (two arrows round a coin), Research as an idea bulb with a gear in it
+  mkt2:'<circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="2.4" fill="#2f4148" fill-opacity=".55"/><path d="M4.2 10.2A8.2 8.2 0 0 1 17.6 5.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M15.4 2.6l4.6 1.4-1.6 4.6z"/><path d="M19.8 13.8A8.2 8.2 0 0 1 6.4 18.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M8.6 21.4 4 20l1.6-4.6z"/>',
+  res2:'<path fill-rule="evenodd" d="M12 2.2a7 7 0 0 0-4.1 12.7c.7.5 1.1 1.3 1.1 2.2v.9h6v-.9c0-.9.4-1.7 1.1-2.2A7 7 0 0 0 12 2.2zm0 4.4 1 .2.3 1.1 1 .5 1-.5.7.7-.5 1 .5 1 1.1.3v1l-1.1.3-.5 1 .5 1-.7.7-1-.5-1 .5-.3 1.1h-1l-.3-1.1-1-.5-1 .5-.7-.7.5-1-.5-1L6.9 11v-1l1.1-.3.5-1-.5-1 .7-.7 1 .5 1-.5.3-1.1zm0 3.2a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4z"/><rect x="9" y="18.8" width="6" height="1.6" rx=".6"/><rect x="10" y="21" width="4" height="1.5" rx=".7"/>'};
+const OPT_DOCK_ACC = {mkt2:'<circle cx="12" cy="12" r="2.4" fill="#4fd0de"/>', res2:'<circle cx="12" cy="11.5" r="1.7" fill="#4fd0de"/>'};
+// C13: the rail glyphs (24 x 24, solid)
+const OPT_RAIL_G = {
+  home:'<path d="M12 2.6 1.8 11.2l1.6 1.9 1.6-1.3v9.6h5.4v-6h3.2v6h5.4v-9.6l1.6 1.3 1.6-1.9z"/>',
+  notif:'<path fill-rule="evenodd" d="M6.2 3.6h2.6V3a1.4 1.4 0 0 1 1.4-1.4h3.6A1.4 1.4 0 0 1 15.2 3v.6h2.6a2 2 0 0 1 2 2v15.2a2 2 0 0 1-2 2H6.2a2 2 0 0 1-2-2V5.6a2 2 0 0 1 2-2zM7.2 9v1.8h9.6V9zm0 4v1.8h9.6V13zm0 4v1.8h6.4V17z"/><rect x="8.8" y="3" width="6.4" height="3" rx=".9" fill-opacity=".7"/>',
+  rel:'<path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2.4a7.6 7.6 0 0 0 0 15.2z"/>'};
+const OPT_RAIL_GRAD = '<defs><linearGradient id="optrg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e9f1f3"/><stop offset="1" stop-color="#aebec4"/></linearGradient></defs>';
+// C14: the resource icons, drawn in code (32 x 32): each a list of parts [kind, data, colour]; kind f = a filled shape, l = a line (width), h = a highlight
+// (white), d = a darker detail. The three looks draw the same parts: A sticker (dark outline, flat bright fills), B soft (gradients, no outline),
+// C flat calm (muted flat fills, no outline, no shine)
+const OPT_RESG = {
+  cash:[['f', '<rect x="2.6" y="7.4" width="23" height="14" rx="2.2" transform="rotate(-9 14 14)"/>', '#5c9a45'],
+        ['f', '<rect x="5.6" y="11" width="24" height="14.4" rx="2.2"/>', '#7fc35b'],
+        ['d', '<rect x="7.8" y="13.2" width="19.6" height="10" rx="1.4" fill="none" stroke-width="1.1"/>', '#4f8a3a'],
+        ['f', '<circle cx="17.6" cy="18.2" r="3.6"/>', '#b6e39a'],
+        ['d', '<path d="M17.6 15.6v5.2M16.1 16.8c0-.7.7-1 1.5-1s1.5.4 1.5 1-.7.9-1.5 1.1-1.5.5-1.5 1.1.7 1 1.5 1 1.5-.3 1.5-1" fill="none" stroke-width="1" stroke-linecap="round"/>', '#3f7a2c'],
+        ['f', '<rect x="10.6" y="10.2" width="4.4" height="16" rx=".8"/>', '#f2c94c'],
+        ['h', '<rect x="16.2" y="12" width="12" height="1.6" rx=".8"/>', '']],
+  oil:[['f', '<path d="M12 6.2h11a3 3 0 0 1 3 3v17.2a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V11.4z"/>', '#e0443a'],
+       ['f', '<path d="M14.6 2.6h8.2a1.6 1.6 0 0 1 1.6 1.6v4.4h-3.2V5.8h-5.2v2.8h-3V4.2a1.6 1.6 0 0 1 1.6-1.6z"/>', '#b8302a'],
+       ['f', '<path d="M3.4 6.2 6.6 3l5 5.2L8.4 11.4z"/>', '#9aa6ad'],
+       ['d', '<path d="M11.4 14.2 22 25M22 14.2 11.4 25" fill="none" stroke-width="2.2" stroke-linecap="round"/>', '#b8302a'],
+       ['h', '<rect x="9.2" y="12.6" width="1.8" height="12" rx=".9"/>', '']],
+  metal:[['f', '<path d="M3.6 12.2 8 7.2h20.4L24 12.2z"/>', '#a8c45a'],
+         ['f', '<path d="M24 12.2l4.4-5v16.6L24 28.8z"/>', '#5f7d2a'],
+         ['f', '<rect x="3.6" y="12.2" width="20.4" height="16.6" rx="1"/>', '#86a63e'],
+         ['d', '<path d="M3.6 18h20.4M3.6 23.4h20.4M7.4 12.2v16.6M20.2 12.2v16.6" fill="none" stroke-width="1.5"/>', '#5f7d2a'],
+         ['f', '<rect x="10.4" y="17.2" width="6.8" height="3.6" rx=".6"/>', '#dfe7b0'],
+         ['h', '<path d="M5.4 11.2 8.8 8h7.4l-3 3.2z"/>', '']],
+  iron:[['f', '<path d="M2.4 28.2 4.6 21.4h10.2l2.2 6.8z"/>', '#8a9cab'],
+        ['f', '<path d="M15 28.2l2.2-6.8h10.2l2.2 6.8z"/>', '#8a9cab'],
+        ['f', '<path d="M8.6 20.2l2.2-6.8H21l2.2 6.8z"/>', '#9fb0be'],
+        ['f', '<path d="M5.4 21.4h8.6l-.8 2.4H6.2zM18 21.4h8.6l-.8 2.4h-7zM11.6 13.4h8.6l-.8 2.4h-7z"/>', '#d3dee6'],
+        ['h', '<path d="M6.4 22h3.4l-.3 1H6.1zM19 22h3.4l-.3 1h-3.4zM12.6 14h3.4l-.3 1h-3.4z"/>', '']],
+  elec:[['f', '<rect x="3.4" y="3.4" width="25.2" height="25.2" rx="3.4"/>', '#3aa56a'],
+        ['d', '<path d="M6.6 8.6h4M6.6 16h4M6.6 23.4h4M21.4 8.6h4M21.4 16h4M21.4 23.4h4M9.4 6.4v4M16 6.4v4M22.6 6.4v4M9.4 21.6v4M16 21.6v4M22.6 21.6v4" fill="none" stroke-width="1.6" stroke-linecap="round"/>', '#e8b923'],
+        ['f', '<rect x="9.4" y="9.4" width="13.2" height="13.2" rx="1.8"/>', '#2c3a44'],
+        ['f', '<circle cx="12.6" cy="12.6" r="1.2"/>', '#6c7f8c'],
+        ['h', '<rect x="11.2" y="19.4" width="9.6" height="1.4" rx=".7"/>', '']],
+  rare:[['f', '<g transform="rotate(35 16 16)"><rect x="12.2" y="3.6" width="7.6" height="25" rx="3.8"/></g>', '#d7edf4'],
+        ['f', '<g transform="rotate(35 16 16)"><path d="M12.2 15.4h7.6v9.4a3.8 3.8 0 0 1-7.6 0z"/></g>', '#ff8a2a'],
+        ['f', '<g transform="rotate(35 16 16)"><rect x="11.2" y="2.2" width="9.6" height="4.4" rx="1.2"/></g>', '#5b6b76'],
+        ['f', '<path d="M25.6 2.8l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6L22 6.4l2.6-1z"/>', '#ffd166'],
+        ['h', '<g transform="rotate(35 16 16)"><rect x="13.6" y="7.4" width="1.6" height="16" rx=".8"/></g>', '']],
+  mp:[['f', '<path d="M7.6 28.6c.8-4 3.9-6 8.4-6s7.6 2 8.4 6z"/>', '#6f8a3e'],
+      ['f', '<circle cx="16" cy="17.4" r="5.6"/>', '#f1c08a'],
+      ['f', '<path d="M6.4 15.8C6.4 9 10.6 4.6 16 4.6S25.6 9 25.6 15.8z"/>', '#7a9846'],
+      ['f', '<rect x="4.6" y="14.6" width="22.8" height="3.2" rx="1.6"/>', '#5b7530'],
+      ['d', '<path d="M11 17.8c0 3.6 2.4 5.6 5 5.6s5-2 5-5.6" fill="none" stroke-width="1.3"/>', '#3e5220'],
+      ['h', '<path d="M9.6 12.6c.6-3.4 2.8-5.6 5.6-6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>', '']]};
+function resSvgOpt(look, k){
+  const L = OPT_RESG[k]; if (!L) return null; const mix = (c, t, f) => { const a = parseInt(c.slice(1), 16), b = parseInt(t.slice(1), 16), ch = s => Math.round(((a >> s) & 255)*(1 - f) + ((b >> s) & 255)*f);
+    return '#' + ((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1); };
+  const calm = c => mix(c, '#9aa3a8', 0.16);
+  let defs = '', body = '', gi = 0;
+  for (const [kind, d, col] of L){
+    if (kind === 'h'){ if (look === 'c') continue; body += d.replace(/^<(\w+)/, `<$1 opacity="${look === 'a' ? .5 : .6}"` + (/fill=/.test(d) ? '' : ' fill="#fff"')); continue; }
+    if (kind === 'd'){ const c = look === 'c' ? calm(col) : col; body += d.replace(/^<(\w+)/, `<$1 stroke="${c}"` + (/fill="none"/.test(d) ? '' : ` fill="${c}"`)); continue; }
+    let fill = col, extra = '';
+    if (look === 'a') extra = ' stroke="#1d2a33" stroke-width="1.5" stroke-linejoin="round"';
+    else if (look === 'b'){ const id = 'rg' + k + (gi++); defs += `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(col, '#ffffff', 0.32)}"/><stop offset="1" stop-color="${mix(col, '#000000', 0.22)}"/></linearGradient>`; fill = `url(#${id})`; extra = ` stroke="${mix(col, '#000000', 0.38)}" stroke-width=".7"`; }
+    else fill = calm(col);
+    body += d.includes('<g ') ? d.replace(/<(rect|path|circle)/, `<$1 fill="${fill}"${extra}`) : d.replace(/^<(\w+)/, `<$1 fill="${fill}"${extra}`); }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${defs ? '<defs>' + defs + '</defs>' : ''}${body}</svg>`; }
+const OPT_RESC = new Map();
+const resOptSrc = k => { if (!/^[abc]$/.test(OPT14)) return null; let u = OPT_RESC.get(k); if (u === undefined){ const s = resSvgOpt(OPT14, k); u = s ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s) : null; OPT_RESC.set(k, u); } return u; };
+function applyArtOpts(){
+  const b = document.body; if (!b) return;
+  if (/^[abc]$/.test(OPT12)){ b.classList.add('o12', 'o12' + OPT12);
+    const set = (id, g) => { const sv = document.querySelector(`#${id} > svg.ni`); if (sv){ sv.setAttribute('fill', 'currentColor'); sv.setAttribute('stroke', 'none'); sv.innerHTML = OPT_DOCK_G[g] + (OPT12 === 'c' && OPT_DOCK_ACC[g] ? OPT_DOCK_ACC[g] : ''); } };
+    set('dipbtn', 'dip'); set('mktbtn', OPT12 === 'c' ? 'mkt2' : 'mkt'); set('citybtn', 'city'); set('resbtn', OPT12 === 'c' ? 'res2' : 'res'); set('morebtn', 'more'); }
+  if (/^[abc]$/.test(OPT13)){ b.classList.add('o13', 'o13' + OPT13);
+    const set = (id, g) => { const sv = document.querySelector(`#${id} > svg.si`); if (sv){ sv.setAttribute('fill', OPT13 === 'c' ? 'url(#optrg)' : 'currentColor'); sv.setAttribute('stroke', 'none'); sv.innerHTML = (OPT13 === 'c' ? OPT_RAIL_GRAD : '') + OPT_RAIL_G[g]; } };
+    set('zhome', 'home'); set('railnotif', 'notif'); set('zrel', 'rel');
+    if (OPT13 === 'c' && !document.getElementById('optdefs')){ const d = document.createElement('div'); d.id = 'optdefs'; d.setAttribute('aria-hidden', 'true'); d.style.cssText = 'position:absolute; width:0; height:0; overflow:hidden';
+      d.innerHTML = '<svg width="0" height="0"><defs><linearGradient id="optshi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#557a85"/><stop offset=".5" stop-color="#3a5560"/><stop offset="1" stop-color="#26393f"/></linearGradient></defs></svg>'; b.appendChild(d); } } }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyArtOpts); else applyArtOpts();
 // which icon a type uses ('inf' is named Motorized Infantry in the game; it and the Paratroopers show the plain helmet: owner, 2026-11-18, no wheel and no parachute icon anywhere)
 const UICON_INF = 'inf';   // owner, 2026-11-18 (final): no wheel; every infantry type shows the owner's plain helmet
 const UICON_OF = {inf:UICON_INF, para:'inf', mar:'inf', convoy:'cargo', cargo:'cargo', bomb2:'bomb', drone4:'drone4'};
 const uiconKey = t => UICON_OF[t] || (UICON_D[t] ? t : 'stack');
 const UICONP = new Map();
 function uiconPath(t){ const k = uiconKey(t); let p = UICONP.get(k); if (!p){ p = new Path2D(UICON_D[k]); UICONP.set(k, p); } return p; }
-const uiconSVG = (t, px = 24, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} width="${px}" height="${px}" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="${UICON_D[uiconKey(t)]}"/></svg>`;
+const uiconSVG = (t, px = 24, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} width="${px}" height="${px}" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="${UICON_B[uiconKey(t)] || UICON_D[uiconKey(t)]}"/></svg>`;
 // the part of the 32 x 32 icon box a type's icon covers: [x0, y0, x1, y1] (measured once per icon)
 const UICONBB = new Map();
 function uiconBox(t){ const k = uiconKey(t); let b = UICONBB.get(k); if (b) return b; b = [3, 3, 29, 29];
@@ -3658,6 +3789,7 @@ function uiconNavy(t, W){ const k = BADGE_INF.has(t) ? 'inf' : t === 'reb' ? 're
     g.strokeStyle = NAVY; g.lineWidth = 6; g.stroke(new Path2D('M33 64 C33 80 47 87 59 81 L66 66')); };
   if (k === 'inf'){ g.scale(W/100, W/100); helmet(); }
   else if (t === 'reb'){ g.scale(W/100, W/100); rifleX(g, NAVY, '#ffffff'); }   // rebels: the crossed rifles (rebBadgeBand has the same emblem in white)
+  else if (UICON_B[k]){ g.scale(W/32, W/32); g.fillStyle = NAVY; g.fill(new Path2D(UICON_B[k])); }   // (C11 options: already fitted to the box)
   else { const B = uiconBox(t), bw = Math.max(1, B[2] - B[0]), bh = Math.max(1, B[3] - B[1]), f = W/Math.max(bw, bh); g.scale(f, f); g.translate(-B[0] + (Math.max(bw, bh) - bw)/2, -B[1] + (Math.max(bw, bh) - bh)/2); g.fillStyle = NAVY; g.fill(uiconPath(t)); }
   UICONN.set(key, c); return c; }
 // the icon tile for the HTML UI: the same dark square as a picture tile (.ut, size classes xs..lg), the white silhouette on it
@@ -3707,7 +3839,8 @@ function textUnit(text, sz = 'xs'){ if (!text) return ''; const lo = String(text
    upscaling. Keys are the game's resource keys (cash, oil, metal, iron, elec, rare, mp) and 'storage' (the strip's first button). */
 const RES_PIC = {cash:'money', oil:'oil', metal:'materials', iron:'iron', elec:'electronics', rare:'rare-materials', mp:'manpower', storage:'storage'};
 const RES_WIDE = {elec:163/128, iron:162/128, cash:159/128};   // pictures wider than tall (as tall as the others: the page shows them at their own width, img.ri.wide)
-const icon = (k, sz = 14, cls = '') => { const f = RES_PIC[k], wr = RES_WIDE[k] || 0, w = wr ? Math.round(sz*wr) : sz; return f ? `<img class="ri${wr ? ' wide' : ''}${cls ? ' ' + cls : ''}" src="assets/art/res-${f}.webp" srcset="assets/art/res-${f}.webp ${Math.round(64*(wr || 1))}w, assets/art/res-${f}@2x.webp ${Math.round(128*(wr || 1))}w" sizes="${w}px" width="${w}" height="${sz}" alt="" draggable="false">` : ''; };
+const icon = (k, sz = 14, cls = '') => { const ou = resOptSrc(k); if (ou) return `<img class="ri${cls ? ' ' + cls : ''}" src="${ou}" width="${sz}" height="${sz}" alt="" draggable="false">`;   // (C14 options)
+  const f = RES_PIC[k], wr = RES_WIDE[k] || 0, w = wr ? Math.round(sz*wr) : sz; return f ? `<img class="ri${wr ? ' wide' : ''}${cls ? ' ' + cls : ''}" src="assets/art/res-${f}.webp" srcset="assets/art/res-${f}.webp ${Math.round(64*(wr || 1))}w, assets/art/res-${f}@2x.webp ${Math.round(128*(wr || 1))}w" sizes="${w}px" width="${w}" height="${sz}" alt="" draggable="false">` : ''; };
 const upkTxt = t => { const U = UNITS[t], k = U.pack || 1, m = MAINT[t], f = x => +(x*k).toFixed(2), g = x => (+(x*k).toFixed(1)).toLocaleString('en-US'); return `Daily upkeep${k > 1 ? ' per card' : ''}: ` + [`$${f(U.upk)}M`, U.fuel ? `${g(U.fuel)} oil` : '', m.iron ? `${g(m.iron)} iron` : '', m.elec ? `${g(m.elec)} electronics` : ''].filter(Boolean).join(', ') + '.'; };
 const TICON = {
   plains:'<path d="M1.5 11.5h13M3 8.5h4M9.5 8.5h4" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M4 11V9.2M6 11V8.6M11 11V9" stroke="currentColor" stroke-width="1" fill="none"/>',
