@@ -225,6 +225,8 @@ Run all of them before a merge: `bash tools/checks.sh [log folder]` runs them in
 | `node .test/controls.js` | the command bar and taps |
 | `node .test/rebels2.js`, `node .test/d10.js`, `node .test/dealings.js` | rebels, the ten-day play, the Diplomacy screens |
 | `node .test/anchor-check.js 1440 900 1` | counters and models anchored to the map |
+| `node .test/feel.js` | feedback you can feel (the polish job): a press, a tab and a main action tick once; a tap on the map leaves a ring that is gone within half a second; a Move order pings its destination; a building started is marked at its city and sounds as work started, a finished one rings; Reduced motion leaves no marks; every sound is short, does not clip and is no louder than the explosion |
+| `node .test/fp-battle.js` | battles you can see and feel (polish round 2): a battle of yours lights an ember and flares once with its own sound, paused it asks for no frames of its own; a battle won rings 'won', a force lost 'fallen'; a battle between others makes no sound; war declared on you pulses the map and beats the drum; Effects Off draws nothing; the rules' state is never touched |
 | `node .test/nat-oldsave.js` | an old save plays on to the same state |
 | `node tools/balance.js`, `node tools/nations-balance.js` | balance of both worlds |
 | `node tools/eco-check.js --scenarios`, `node tools/stack-duel.js --scenarios` | the economy, stack fights |
