@@ -1,6 +1,6 @@
 // PATROL LOOP (owner 2026-11-28): a patrolling jet, a Strike Fighter on patrol and an AWACS on its orbit fly a small, slow orbit close to the
 // centre of the patrol area, easy to tap; what they see stays the same. Browser test, after bash tools/mkpage.sh:
-//   node .test/patrol-loop.js [phone|desk|both]      (default both; exit 1 on a failure or a page error; ONLY=loop|tap|city|pair|seam|join: one part)
+//   node .test/patrol-loop.js [phone|desk|both]      (default both; exit 1 on a failure or a page error; ONLY=loop|tap|city|pair|seam|join|pause: one part)
 // Russia plays (nations world). Moscow's Air Superiority Fighter patrols a province about 3 hexes out, a second ASF wing the same province,
 // a Strike Fighter patrols another (its Patrol order), an AWACS orbits a third, an ASF patrols the Baltic (over the sea) and one patrols the sea
 // zone nearest the map's east-west seam. Checks, at the play zoom (hexPx 34 on an iPhone 14 Pro, 44 on a 1440 x 900 desktop):
@@ -16,6 +16,7 @@
 //    the copy nearest, and 16 px on the screen), no jump (as in 6)
 // 6. a wing sent from its base joins its orbit (at 8x) and, on Return, leaves it for home (at 1x) smoothly: no jump (no step over 1.2 world px), no turn tighter than
 //    1.7 world px, its nose on its path, and it lands
+// 7. Return pressed while the game is paused: each of four wings on station waits, then leaves its orbit for home as smoothly as in 6, and lands
 const { chromium, devices } = require('playwright'); const path = require('path'), pickNation = require('./pick-nation.js');
 const MODE = process.argv[2] || 'both';
 let fails = 0; const ok = (c, msg, info) => { console.log((c ? 'ok    ' : 'FAIL  ') + msg + (info !== undefined ? '  ' + JSON.stringify(info).slice(0, 400) : '')); if (!c) fails++; };
@@ -134,6 +135,25 @@ async function run(phone){
     ok(sent && ov.length > 100 && so.curv < 0.6 && so.nose < 0.2 && so.maxStep < 1.2, `${tag}: a Strike Fighter sent from Moscow joins its orbit smoothly (no turn tighter than 1.7 world px, nose on its path, no jump)`, so);
     ok(bk.length > 30 && sb.curv < 0.6 && sb.nose < 0.2 && sb.maxStep < 1.2 && landed, `${tag}: on Return it leaves its orbit for home smoothly (up to its landing, 4 world px out) and lands`, { ...sb, landed });
     const tail = ov.slice(-120); ok(tail.length > 60 && stats(tail, w).rW <= 3.3, `${tag}: once joined it flies the small orbit`, stats(tail, w)); }
+  // 7. Return pressed while the game is paused (owner 2026-11-30: the patrol loop's open question 2): four wings on station, each at its own
+  //    point of its orbit (the game paused when the second wing's nose points more than 2.4 radians away from home), are sent home with the game paused; it stands still while paused, and once the game runs at 1x it leaves its orbit
+  //    for home as smoothly as in 6 (it used to set off along a cubic from where its nose pointed, a sharp turn when that was away from home:
+  //    turns of 0.7 to 10 per world px measured). No snap: no step over 4 world px (the wing from the Baltic flies home far behind the rules'
+  //    wing and hurries, and with four wings on a busy machine a late frame carries it 1.5 to 3.5 world px; the old snaps were 10 to 21)
+  if (!ONLY || ONLY === 'pause'){ const ws = ['asf', 'asf2', 'awacs', 'sea'].map(k => sc[k]), wid = ws.map(w => w.id); await keep(); await clear(); await speed(1);
+    await center(sc.bx, sc.by, 10); await p.waitForTimeout(1000);
+    const turned = await p.evaluate(([id, bx, by]) => new Promise(res => { const im = window.__im, t0 = performance.now(), f = () => { const a = im.S.armies.find(q => q.id === id), v = im.VW.get(id), T = im.G.P[a.fly.tgt], h = Math.atan2(by - T.y, bx - T.x);
+      if (v && v.stage === 'over' && v.hd != null && Math.abs(Math.atan2(Math.sin(h - v.hd), Math.cos(h - v.hd))) > 2.4){ im.S.speed = 0; res(true); } else if (performance.now() - t0 > 30000){ im.S.speed = 0; res(false); } else requestAnimationFrame(f); }; f(); }), [sc.asf2.id, sc.bx, sc.by]);   // (the second wing's nose turned away from home, the hard case: pause there)
+    await p.waitForTimeout(300);
+    const rel = await p.evaluate(([list, bx, by]) => list.map(id => { const im = window.__im, a = im.S.armies.find(q => q.id === id), v = im.VW.get(id); a.fly.ph = 'back'; a.fly.t = 0;
+      const T = im.G.P[a.fly.tgt], h = Math.atan2(by - T.y, bx - T.x); return v && v.hd != null ? +Math.abs(Math.atan2(Math.sin(h - v.hd), Math.cos(h - v.hd))).toFixed(2) : null; }), [wid, sc.bx, sc.by]);   // (Return: rules/air.js recallAir; its nose against the line home, radians)
+    const held = await sample(wid, 1500); await speed(1); const all = {}; for (const id of wid) all[id] = [...held[id]]; const t1 = Date.now();
+    while (Date.now() - t1 < 90000){ const s = await sample(wid, 2000); for (const id of wid) all[id].push(...s[id]);
+      if (!(await p.evaluate(list => list.some(id => { const v = window.__im.VW.get(id); return v && v.stage !== 'done'; }), wid))) break; }
+    const res7 = ws.map((w, i) => { const pts = all[w.id], hs = stats(held[w.id], w), bk = pts.filter(q => q[3] === 'back' && Math.hypot(wd(q[1], sc.bx), q[2] - sc.by) > 4), sb = stats(bk, w);
+      return { k: ['asf', 'asf2', 'awacs', 'sea'][i], nose0: rel[i], held: hs.wps, n: bk.length, curv: sb.curv, nose: sb.nose, maxStep: sb.maxStep }; });
+    const landed = await p.evaluate(list => list.every(id => { const v = window.__im.VW.get(id); return !v || v.stage === 'done'; }), wid);
+    ok(res7.every(r => r.held < 0.05 && r.n > 30 && r.curv < 0.6 && r.nose < 0.2 && r.maxStep < 4) && landed && turned, `${tag}: Return pressed while paused: each plane waits on its orbit, then leaves it for home smoothly once the game runs (no turn tighter than 1.7 world px, nose on its path, no snap) and lands`, { res7, landed, turned }); }
   await speed(0);
   ok(!errors.length, `${tag}: no page errors`, errors.slice(0, 3));
   await ctx.close(); await b.close(); }

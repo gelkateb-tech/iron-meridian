@@ -6814,6 +6814,7 @@ function backFly(a, v, dt){ const T = G.P[v.tgt], B = G.P[a.air.base], f = a.fly
   const h1 = v.bk ? v.bk.h1 : len > 1e-3 ? Math.atan2(uy0, ux0) : v.hd ?? 0, ux = Math.cos(h1), uy = Math.sin(h1);
   const [wx, wy] = live ? wingPos(a) : [T.x + ux0, B.y], sR = live ? Math.min(len, Math.hypot(wdx(T.x, wx), wy - T.y)) : len;   // the rules' position: sR world px along the line home
   const rs = S.speed > 0 && !S.over ? (len > HS0*SQ3 ? len/Math.max(1, hexDist(B.cc, T.cc)) : HS0*SQ3)*wingSpd(a)*HOURS_PER_SEC[S.speed] : 0;   // the rules' speed (world px a real second; over its own base, its flight speed)
+  v.hm = true; if (!v.bk && !(rs > 0 && dt > 0)){ v.turn = 0; return false; }   // (sent home while the game is paused: it waits where it is and plans its way home once the game runs, turn first included; planned paused, it set off along a cubic from wherever its nose pointed, a sharp turn when that was away from home. v.hm: on its way home here, it stays with backFly even once the rules' wing has landed, during its first turn too, no dash home at VW_SPEED)
   let bk = v.bk; if (!bk){ const sJ = Math.min(len, sR + Math.max(10, Math.min(22, Math.hypot(wdx(v.x, wx), v.y - wy)*1.4 + 6))), x0 = T.x + wdx(T.x, v.x);
     // (PATROL LOOP: its nose more than 57 degrees off the way to the point it joins the line home at, it first turns towards it at a 2.4 world px
     // radius, its speed easing up from its pace on station: a cubic cannot turn about smoothly)
@@ -6860,7 +6861,7 @@ function wingVis(a, now, dt){
     else if (go(T.x, T.y)){ if (v.kind === 'rebase'){ v.stage = 'done'; v.tr = null; return null; } v.stage = 'over'; v.tOver = now; } }
   else if (v.stage === 'over'){ trackFly(a, v, dt); strikeNow();   // on station: the calm racetrack round the patrol point (PATROL TRACK)
     const simDone = !f || f.ph === 'back' || f.tgt !== v.tgt; if (simDone && now - v.tOver > (v.kind === 'strike' ? 1500 : 600) && !STRIKEQ.has(a.id)) v.stage = 'back'; }
-  else if (v.stage === 'back'){ if ((f && f.ph === 'back') || v.bk ? backFly(a, v, dt) : go(B.x, B.y)){ v.stage = 'done'; v.tr = null; return null; } }   // (home: a smooth curve off its track, then the line home at the rules' speed, HOME FROM STATION)
+  else if (v.stage === 'back'){ if ((f && f.ph === 'back') || v.bk || v.hm ? backFly(a, v, dt) : go(B.x, B.y)){ v.stage = 'done'; v.tr = null; return null; } }   // (home: a smooth curve off its track, then the line home at the rules' speed, HOME FROM STATION)
   // the wing banks into the turn: by its turn rate (rad/s), eased
   if (v.stage !== 'over' || trackSpd(a) > 0) v.bank = (v.bank || 0) + (Math.max(-1, Math.min(1, (v.turn || 0)/2.2)) - (v.bank || 0))*Math.min(1, dt*(v.stage === 'over' ? 2.5 : 8));   // (eased gently on station; held while paused)
   // contrail history (world units): up to 36 samples [x, y, heading, ms], one every 60 ms
