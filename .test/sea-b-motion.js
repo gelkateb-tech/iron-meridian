@@ -13,10 +13,10 @@
 //              waves): with BASE within 1.5 grey levels on the mean, 12% on the spread and 15% on the texture (the same picture, the waves' phase apart)
 //  (R) REST    paused, no input past the scheduler's rest time (ambIdle): no frame drawn in 4 s
 //  (F) FRAMES  draws a second on the coast at hex size 60, running, no input: with BASE no more than BASE's + 3 (saver on: + 6), else at most 25 (8)
-//  (Q) QUIET   Battery saver on, the open sea at hex 26, the game at 1x, nothing else moving on screen (the scheduler's tally shows only the
-//              waves' frame request and the game's ticks): the waves still move (brightness change between reads 1 s apart: at least 0.5 by day)
+//  (Q) QUIET   the open sea at hex 26, the game at 1x, no input; where nothing else moves on screen (the scheduler's tally shows no other
+//              ambient or fast motion: a storm drifting in makes it not quiet): the waves still move (brightness change between reads 1 s apart: at least 0.5 by day)
 //              and the map draws no more than 5 a second (the waves' own 3 and the ticks); the extra draws a second against BASE are reported.
-//              Saver off: at most 14 a second (the waves' 80 ms)
+//              Saver off: at most 16 a second (the waves' 80 ms and the ticks)
 //  (Z) PAUSED  the game paused (input still recent, so the other ambient motion may still draw): the waves ask for no frame and do not change
 //  (P) PAN     a pan over the coast at hex size 60 and its end: the waves' motion fades out while the view moves (laid every frame of a pan it
 //              costs a phone too much), but the waves stay on the sea (the layer has them baked in: the sea's fine texture mid-pan at least 65% of
@@ -26,7 +26,7 @@ const pickNation = require('./pick-nation.js'); const { chromium } = require('pl
 const PAGE = process.env.PAGE || 'page.html', BASE = process.env.BASE || '', quick = process.argv[2] === 'quick';
 const VPS = { desktop: { viewport: { width: 1400, height: 860 } }, phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true } };
 const DEVS = process.env.DEV ? process.env.DEV.split(',') : ['desktop', 'phone'], HEX = process.env.HEX ? process.env.HEX.split(',').map(Number) : quick ? [26, 60] : [19, 26, 60, 140];
-const SAVERS = process.env.SAVER ? [process.env.SAVER === 'on'] : [false, true], SHOTS = process.env.SHOTS || '', PARTS = (process.env.PARTS || 'views,frames,pan,rest').split(',');
+const SAVERS = process.env.SAVER ? [process.env.SAVER === 'on'] : [false, true], SHOTS = process.env.SHOTS || '', PARTS = (process.env.PARTS || 'views,frames,pan,quiet,paused,rest').split(',');
 const VIEWS = { sea: [-33, 41], coast: [-9.6, 38.9] };
 const fails = [], errors = [];
 const fail = (k, v) => fails.push(k + ': ' + (typeof v === 'string' ? v : JSON.stringify(v)));
@@ -88,7 +88,7 @@ async function quiet(p, pg){ await go(p, VIEWS.sea, 26, false, 1); await p.waitF
   const r = await p.evaluate(SAMPLER + `; new Promise(res => { const a = __seaS.read(); setTimeout(() => { const b = __seaS.read(); setTimeout(() => { const c = __seaS.read(); res({a, b, c}); }, 1000); }, 1000); })`);
   await p.waitForTimeout(Math.max(0, 6000 - (Date.now() - t0))); const n = (await p.evaluate(() => window.__im.rd.n)) - d0, dt = (Date.now() - t0)/1000, why = await tallyOff(p), wk = waveKey(pg);
   const cv_ = x => ({ L: Object.values(x.L), m: x.m, tex: x.tex }), A = cv_(r.a), B = cv_(r.b), C = cv_(r.c);
-  return { drawsPerS: +(n/dt).toFixed(2), motion1s: +((stats(A, B).diff + stats(B, C).diff)/2).toFixed(2), waves: !!(wk && why[wk]), others: Object.keys(why).filter(k => k !== wk && k[0] !== 'r').join(' ') || 'none' }; }
+  return { drawsPerS: +(n/dt).toFixed(2), motion1s: +((stats(A, B).diff + stats(B, C).diff)/2).toFixed(2), waves: !!(wk && why[wk]), others: Object.keys(why).filter(k => k !== wk && (k[0] === 'a' || k[0] === 'f')).join(' ') || 'none' }; }   // (others: anything else moving on screen, a + f keys as .test/battery.js tells them; the game's ticks and the lights' timed steps are not motion)
 // (Z) paused at once (input recent): the waves' frame request in the tally over 3 s, and the sea's change between reads 1.5 s apart
 async function paused(p, pg){ await go(p, VIEWS.sea, 26, false, 1); await p.waitForTimeout(800); await settle(p); await p.waitForTimeout(800);
   await p.evaluate(() => { window.__im.S.speed = 0; }); await p.waitForTimeout(600); await tallyOn(p);
@@ -123,7 +123,7 @@ async function pan(p){ await go(p, VIEWS.coast, 60, false, 1); await p.waitForTi
           if (Math.abs(v.tex - w.tex) > 0.15*w.tex + 0.15) fail('S still wave texture changed', [dev, key, k, v.tex, w.tex]); } } }
       if (r.rest != null && r.rest > 0) fail('R frames while paused and resting', [dev, key, r.rest]);
       if (r.quiet){ if (BASE && R[BASE].quiet) r.quiet.extraDrawsPerS = +(r.quiet.drawsPerS - R[BASE].quiet.drawsPerS).toFixed(2);
-        if (r.quiet.others === 'none'){ if (r.quiet.drawsPerS > (saver ? 5 : 14)) fail('Q draws a second on a quiet sea over the cap', [dev, key, r.quiet]); }
+        if (r.quiet.others === 'none'){ if (r.quiet.drawsPerS > (saver ? 5 : 16)) fail('Q draws a second on a quiet sea over the cap', [dev, key, r.quiet]); }
         if (!r.quiet.waves || r.quiet.motion1s < 0.5) fail('Q the waves do not move on a quiet sea', [dev, key, r.quiet]); }
       if (r.paused && (r.paused.wavesAsked || r.paused.change > 0.05)) fail('Z the waves asked for frames or moved while paused', [dev, key, r.paused]);
       if (r.frames != null && (BASE ? r.frames > R[BASE].frames + (saver ? 6 : 3) : r.frames > (saver ? 8 : 25))) fail('F draws a second over the wave rate', [dev, key, r.frames, BASE ? R[BASE].frames : '']);
