@@ -4645,7 +4645,10 @@ function seaDabs(g, F, n, seed, len, wid, col, sh){ const N = F.N, r = mulberry(
       if (sh){ g.fillStyle = `rgba(60,60,60,${(a*sh).toFixed(3)})`; g.translate(1.2, 2); g.fill(); g.translate(-1.2, -2); } g.fillStyle = col(a); g.fill(); g.restore(); } } }
 // the static wave sheet (grey 128 changes nothing, lighter lifts toward white, darker deepens: hard-light, stored as white and black): A the light on
 // small wave faces with a faint crest sparkle, B swell light and chop, C a faint relief under painterly crest strokes
-function* seaTileStatic(kind){ const F = yield* seaField(kind === 'b' ? 'b' : 'a'), N = F.N, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), im = g.createImageData(N, N), d = im.data; 
+function* seaTileStatic(kind){ return yield* seaShade(kind, yield* seaField(kind === 'b' ? 'b' : 'a'), seaKT(kind)); }
+// (look B's sheet is stored SEA_KT times as strong and laid at 1/SEA_KT: the same picture, its fine steps kept for the live canvas; seaTileFrames)
+const seaKT = kind => kind === 'b' ? SEA_KT : 1;
+function* seaShade(kind, F, kt = 1){ const N = F.N, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), im = g.createImageData(N, N), d = im.data;
   const gain = kind === 'b' ? 13 : kind === 'c' ? 10 : 20, fl = tileNoise(N, 96, 457), V = new Float32Array(N*N); let sum = 0;
   for (let y = 0; y < N; y++){ for (let x = 0; x < N; x++){ const o = y*N + x;
       let v = gain*N/60*(-0.75*F.dx[o] - 0.65*F.dy[o])*F.m[o]; const cr = Math.max(0, (F.h[o] - 0.5)/0.5);
@@ -4655,14 +4658,14 @@ function* seaTileStatic(kind){ const F = yield* seaField(kind === 'b' ? 'b' : 'a
     if ((y & 31) === 31) yield; }
   // (the sheet averages to no change: the crest light is paid for by slightly deeper troughs, so the sea keeps one colour at every zoom, MAP-2)
   // (the lit faces toward a pale sky blue, not white: the sky's reflection, and the sea's red stays where the far view has it)
-  const mean = sum/(N*N); for (let o = 0; o < N*N; o++){ const v = Math.max(0, Math.min(255, Math.round(128 + V[o] - mean))), up = v >= 128, i = o*4; d[i] = up ? 178 : 0; d[i + 1] = up ? 220 : 0; d[i + 2] = up ? 242 : 0; d[i + 3] = Math.round(up ? (v - 128)/127*255 : (128 - v)/128*255); }
+  const mean = sum/(N*N); for (let o = 0; o < N*N; o++){ const v = Math.max(0, Math.min(255, Math.round(128 + V[o] - mean))), up = v >= 128, i = o*4; d[i] = up ? 178 : 0; d[i + 1] = up ? 220 : 0; d[i + 2] = up ? 242 : 0; d[i + 3] = Math.round(Math.min(255, kt*(up ? (v - 128)/127*255 : (128 - v)/128*255))); }
   yield;
   // laid with plain 'source-over' (the fast path) instead of 'hard-light': grey v over 128 is stored as white at alpha (v - 128)/127, under 128 as
   // black at (128 - v)/128, which gives exactly hard-light's screen and multiply halves (and a layer alpha scales both as before)
   g.putImageData(im, 0, 0);
   if (kind === 'c'){ yield; const s = document.createElement('canvas'); s.width = s.height = N; const sg = s.getContext('2d');   // painterly crest strokes along the crests, each over a faint shadow, softened once
     seaDabs(sg, F, 95, 613, [10, 9], [3, 2.5], a => `rgba(255,255,255,${(0.7*a).toFixed(3)})`, 0); yield; g.filter = 'blur(0.9px)'; g.drawImage(s, 0, 0); g.filter = 'none'; }
-  c.kind = kind; return c; }
+  c.kind = kind; c.kt = kt; return c; }
 // The waves in motion (owner, 29 November 2026: look B's faint waves as they are, but moving). SEA_K phases of the static wave sheet over one
 // cycle of SEA_TC seconds: each wave of the field moves along its own direction by a whole number of wavelengths a cycle (SEA_N: the long
 // swell one, the shorter chop two or three, about as the square root of its wave number, as real water does), so the cycle loops seamlessly,
