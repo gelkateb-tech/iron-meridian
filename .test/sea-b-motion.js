@@ -1,20 +1,26 @@
 // The sea's waves move (look B, the owner's "faint waves as they are, but moving"): node .test/sea-b-motion.js [quick]   (bash tools/mkpage.sh first)
 // Env: PAGE (default page.html), BASE (a second page to compare with, e.g. a copy of master's page: the same numbers measured on it), DEV=desktop|phone
-// (default both), SAVER=off|on (default both), HEX=19,26 (default 19,26,60,140; quick: 26,60), PARTS=views,frames,pan,rest (default all),
+// (default both), SAVER=off|on (default both), HEX=19,26 (default 19,26,60,140; quick: 26,60), PARTS=views,frames,pan,quiet,paused,rest (default all),
 // SHOTS=dir (a JPG of every view), JSON=file (the raw numbers).
 // A classic-world game as Germany, the game running at 1x, the camera still, the waves' phases made, no storms. For the open sea (mid North Atlantic) and a
 // coast (Lisbon), at hex sizes 19 (the phone's opening view), 26, 60 and 140 (the closest zoom), by day (the sun highest there) and by night (lowest).
 // The sea is the screen points where the cells at the point and 10 css px round it are sea and no panel covers it, read from the map canvas:
-//  (M) MOTION  the mean change of brightness (0-255) there between frames 0.7 s apart: by day at least 0.6, by night at least 0.15 (the waves are
-//              faint, and fainter at night: they move as much as they show); with BASE at least 1.8 times BASE's (whose waves hold still). With the
-//              Battery saver the waves ask for no frames of their own (they move on the frames the map draws anyway: on a quiet map the game's
-//              ticks, a slow drift in small steps): by day at least 0.2, by night at least 0.04
+//  (M) MOTION  the mean change of brightness (0-255) there between frames 0.7 s apart: by day at least 0.8, by night at least 0.15 (the waves are
+//              faint, and fainter at night: they move as much as they show; at hex 19, where B's drifting light is not drawn, 80% of that); with
+//              BASE at least 1.8 times BASE's (whose faint waves hold still). With the Battery saver (on by default on phones) the waves move at a
+//              low rate of their own (3 steps a second): by day at least 0.6, by night at least 0.12, and with BASE at least BASE's + 0.4 by day
 //  (S) STILL   the sea's mean brightness, its spread (standard deviation) and its fine texture (the mean step between points 3 css px apart: the
 //              waves): with BASE within 1.5 grey levels on the mean, 12% on the spread and 15% on the texture (the same picture, the waves' phase apart)
 //  (R) REST    paused, no input past the scheduler's rest time (ambIdle): no frame drawn in 4 s
 //  (F) FRAMES  draws a second on the coast at hex size 60, running, no input: with BASE no more than BASE's + 3 (saver on: + 6), else at most 25 (8)
-//  (P) PAN     a pan over the coast at hex size 60 and its end: the live waves fade out while the view moves (laid every frame of a pan they cost
-//              a phone too much) and must not pop back when it ends: the first frames after it change no more than the waves themselves do
+//  (Q) QUIET   Battery saver on, the open sea at hex 26, the game at 1x, nothing else moving on screen (the scheduler's tally shows only the
+//              waves' frame request and the game's ticks): the waves still move (brightness change between reads 1 s apart: at least 0.5 by day)
+//              and the map draws no more than 5 a second (the waves' own 3 and the ticks); the extra draws a second against BASE are reported.
+//              Saver off: at most 14 a second (the waves' 80 ms)
+//  (Z) PAUSED  the game paused (input still recent, so the other ambient motion may still draw): the waves ask for no frame and do not change
+//  (P) PAN     a pan over the coast at hex size 60 and its end: the waves' motion fades out while the view moves (laid every frame of a pan it
+//              costs a phone too much), but the waves stay on the sea (the layer has them baked in: the sea's fine texture mid-pan at least 65% of
+//              the still view's), and must not pop back when it ends: the first frames after it change no more than the waves themselves do
 // Exits 1 on any failure; prints JSON.
 const pickNation = require('./pick-nation.js'); const { chromium } = require('playwright'); const path = require('path'), fs = require('fs');
 const PAGE = process.env.PAGE || 'page.html', BASE = process.env.BASE || '', quick = process.argv[2] === 'quick';
@@ -73,6 +79,22 @@ async function rest(p){ await p.evaluate(() => { window.__im.S.speed = 0; }); aw
   const d0 = await p.evaluate(() => window.__im.rd.n); await p.waitForTimeout(4000); return (await p.evaluate(() => window.__im.rd.n)) - d0; }
 async function frames(p){ await go(p, VIEWS.coast, 60, false, 1); await p.waitForTimeout(800); await settle(p); await p.waitForTimeout(500);
   const d0 = await p.evaluate(() => window.__im.rd.n), t0 = Date.now(); await p.waitForTimeout(5000); return +(((await p.evaluate(() => window.__im.rd.n)) - d0)/((Date.now() - t0)/1000)).toFixed(1); }
+// the waves' frame request (drawSeaSurface: animIn() right after the SEAFX.wet test), as .test/battery.js finds it: i + its line in the page
+const waveKey = pg => { try { const ls = fs.readFileSync(path.join(__dirname, pg), 'utf8').split('\n'), i = ls.findIndex(l => /SEAFX\.wet( && !SV)?\) anim(Amb|In)\(/.test(l)); return i >= 0 ? 'i' + (i + 1) : null; } catch (e) { return null; } };
+const tallyOn = p => p.evaluate(() => { window.__im.rd.dbg = {}; }), tallyOff = p => p.evaluate(() => { const RD = window.__im.rd, d = RD.dbg || {}; RD.dbg = null; return d; });
+// (Q) the open sea at hex 26 by day, running at 1x, no input: draws a second over 6 s, the tally of what asked, and the sea's change between reads 1 s apart
+async function quiet(p, pg){ await go(p, VIEWS.sea, 26, false, 1); await p.waitForTimeout(800); await settle(p); await p.waitForTimeout(1200); await p.mouse.move(0, 0).catch(() => {});
+  await tallyOn(p); const d0 = await p.evaluate(() => window.__im.rd.n), t0 = Date.now();
+  const r = await p.evaluate(SAMPLER + `; new Promise(res => { const a = __seaS.read(); setTimeout(() => { const b = __seaS.read(); setTimeout(() => { const c = __seaS.read(); res({a, b, c}); }, 1000); }, 1000); })`);
+  await p.waitForTimeout(Math.max(0, 6000 - (Date.now() - t0))); const n = (await p.evaluate(() => window.__im.rd.n)) - d0, dt = (Date.now() - t0)/1000, why = await tallyOff(p), wk = waveKey(pg);
+  const cv_ = x => ({ L: Object.values(x.L), m: x.m, tex: x.tex }), A = cv_(r.a), B = cv_(r.b), C = cv_(r.c);
+  return { drawsPerS: +(n/dt).toFixed(2), motion1s: +((stats(A, B).diff + stats(B, C).diff)/2).toFixed(2), waves: !!(wk && why[wk]), others: Object.keys(why).filter(k => k !== wk && k[0] !== 'r').join(' ') || 'none' }; }
+// (Z) paused at once (input recent): the waves' frame request in the tally over 3 s, and the sea's change between reads 1.5 s apart
+async function paused(p, pg){ await go(p, VIEWS.sea, 26, false, 1); await p.waitForTimeout(800); await settle(p); await p.waitForTimeout(800);
+  await p.evaluate(() => { window.__im.S.speed = 0; }); await p.waitForTimeout(600); await tallyOn(p);
+  const r = await p.evaluate(SAMPLER + `; new Promise(res => { const a = __seaS.read(); setTimeout(() => res({a, b:__seaS.read()}), 1500); })`); await p.waitForTimeout(1500);
+  const why = await tallyOff(p), wk = waveKey(pg), cv_ = x => ({ L: Object.values(x.L), m: x.m, tex: x.tex });
+  return { wavesAsked: wk && why[wk] ? why[wk] : 0, change: stats(cv_(r.a), cv_(r.b)).diff }; }
 // a pan of 3 css px a frame for 1.2 s over the coast at hex size 60 (running), sampled on the sea at the pan's end and just after it settles
 async function pan(p){ await go(p, VIEWS.coast, 60, false, 1); await p.waitForTimeout(800); await settle(p); await p.waitForTimeout(500);
   return p.evaluate(SAMPLER + `; new Promise(res => { const v = window.__im.view, st = __seaS.read(); let n = 0, mid = null;
@@ -88,20 +110,26 @@ async function pan(p){ await go(p, VIEWS.coast, 60, false, 1); await p.waitForTi
         if (PARTS.includes('views')) r.views = await views(P.p); if (PARTS.includes('frames')) r.frames = await frames(P.p);
         if (pg === PAGE && PARTS.includes('pan')){ const q = await pan(P.p), cv_ = x => ({ L: Object.values(x.L), m: x.m, tex: x.tex }), st = cv_(q.st), mid = cv_(q.mid), last = cv_(q.last), af = cv_(q.after), af2 = cv_(q.after2);
           r.pan = { still: stats(st).tex, mid: stats(mid).tex, last: stats(last).tex, after: stats(af).tex, endJump: stats(af, last).diff, settled: stats(af2, af).diff }; }
+        if (PARTS.includes('quiet')) r.quiet = await quiet(P.p, pg); if (pg === PAGE && PARTS.includes('paused')) r.paused = await paused(P.p, pg);
         if (PARTS.includes('rest')) r.rest = await rest(P.p); await P.ctx.close(); }
       const r = R[PAGE];
       for (const [k, v] of Object.entries(r.views || {})){ if (v.motion == null) continue; const hex = +k.replace(/\D/g, '');
         if (!(v.mean >= 0)) fail('M no reading of the sea', [dev, key, k]);
-        if (v.motion < (hex < 26 ? 0.8 : 1)*(saver ? (k.endsWith('n') ? 0.04 : 0.2) : k.endsWith('n') ? 0.15 : 0.6)) fail('M motion too small', [dev, key, k, v.motion]);
+        if (v.motion < (hex < 26 ? 0.8 : 1)*(saver ? (k.endsWith('n') ? 0.12 : 0.6) : k.endsWith('n') ? 0.15 : 0.8)) fail('M motion too small', [dev, key, k, v.motion]);
         if (BASE){ const w = (R[BASE].views || {})[k]; if (w && w.mean != null){ v.base = { mean: w.mean, spread: w.spread, tex: w.tex, motion: w.motion };
-          if (!saver && v.motion < 1.8*w.motion) fail('M motion not above the base', [dev, key, k, v.motion, w.motion]);
+          if (saver ? !k.endsWith('n') && v.motion < w.motion + 0.4 : v.motion < 1.8*w.motion) fail('M motion not above the base', [dev, key, k, v.motion, w.motion]);
           if (Math.abs(v.mean - w.mean) > 1.5) fail('S still mean moved', [dev, key, k, v.mean, w.mean]);
           if (Math.abs(v.spread - w.spread) > 0.12*w.spread + 0.3) fail('S still spread changed', [dev, key, k, v.spread, w.spread]);
           if (Math.abs(v.tex - w.tex) > 0.15*w.tex + 0.15) fail('S still wave texture changed', [dev, key, k, v.tex, w.tex]); } } }
       if (r.rest != null && r.rest > 0) fail('R frames while paused and resting', [dev, key, r.rest]);
+      if (r.quiet){ if (BASE && R[BASE].quiet) r.quiet.extraDrawsPerS = +(r.quiet.drawsPerS - R[BASE].quiet.drawsPerS).toFixed(2);
+        if (r.quiet.others === 'none'){ if (r.quiet.drawsPerS > (saver ? 5 : 14)) fail('Q draws a second on a quiet sea over the cap', [dev, key, r.quiet]); }
+        if (!r.quiet.waves || r.quiet.motion1s < 0.5) fail('Q the waves do not move on a quiet sea', [dev, key, r.quiet]); }
+      if (r.paused && (r.paused.wavesAsked || r.paused.change > 0.05)) fail('Z the waves asked for frames or moved while paused', [dev, key, r.paused]);
       if (r.frames != null && (BASE ? r.frames > R[BASE].frames + (saver ? 6 : 3) : r.frames > (saver ? 8 : 25))) fail('F draws a second over the wave rate', [dev, key, r.frames, BASE ? R[BASE].frames : '']);
       if (r.pan){
-        if (r.pan.endJump > 2*Math.max(0.5, r.pan.settled) + 1) fail('P pop at the end of the pan', [dev, key, r.pan]); } } }
+        if (r.pan.endJump > 2*Math.max(0.5, r.pan.settled) + 1) fail('P pop at the end of the pan', [dev, key, r.pan]);
+        if (r.pan.mid < 0.65*r.pan.still) fail('P the waves left the sea while it panned', [dev, key, r.pan]); } } }
   if (process.env.JSON) fs.writeFileSync(process.env.JSON, JSON.stringify(res, null, 1));
   console.log(JSON.stringify(res, null, 1).replace(/\n\s+(?=[^\s{\[])/g, ' ').replace(/\n\s+}/g, ' }'));
   console.log('FAILS', fails.length ? fails : 'none'); console.log('ERRORS', errors.length ? errors.slice(0, 5) : 'none');
