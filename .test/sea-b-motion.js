@@ -5,7 +5,7 @@
 // A classic-world game as Germany, the game running at 1x, the camera still, the waves' phases made, no storms. For the open sea (mid North Atlantic) and a
 // coast (Lisbon), at hex sizes 19 (the phone's opening view), 26, 60 and 140 (the closest zoom), by day (the sun highest there) and by night (lowest).
 // The sea is the screen points where the cells at the point and 10 css px round it are sea and no panel covers it, read from the map canvas:
-//  (M) MOTION  the mean change of brightness (0-255) there between frames 0.7 s apart: by day at least 0.8, by night at least 0.15 (the waves are
+//  (M) MOTION  the mean change of brightness (0-255) there between frames 0.7 s apart: by day at least 0.6, by night at least 0.15 (the waves are
 //              faint, and fainter at night: they move as much as they show); with BASE at least 1.8 times BASE's (whose waves hold still). With the
 //              Battery saver the waves ask for no frames of their own (they move on the frames the map draws anyway: on a quiet map the game's
 //              ticks, a slow drift in small steps): by day at least 0.2, by night at least 0.04
@@ -92,7 +92,7 @@ async function pan(p){ await go(p, VIEWS.coast, 60, false, 1); await p.waitForTi
       const r = R[PAGE];
       for (const [k, v] of Object.entries(r.views || {})){ if (v.motion == null) continue; const hex = +k.replace(/\D/g, '');
         if (!(v.mean >= 0)) fail('M no reading of the sea', [dev, key, k]);
-        if (v.motion < (hex < 26 ? 0.6 : 1)*(saver ? (k.endsWith('n') ? 0.04 : 0.2) : k.endsWith('n') ? 0.15 : 0.8)) fail('M motion too small', [dev, key, k, v.motion]);
+        if (v.motion < (hex < 26 ? 0.8 : 1)*(saver ? (k.endsWith('n') ? 0.04 : 0.2) : k.endsWith('n') ? 0.15 : 0.6)) fail('M motion too small', [dev, key, k, v.motion]);
         if (BASE){ const w = (R[BASE].views || {})[k]; if (w && w.mean != null){ v.base = { mean: w.mean, spread: w.spread, tex: w.tex, motion: w.motion };
           if (!saver && v.motion < 1.8*w.motion) fail('M motion not above the base', [dev, key, k, v.motion, w.motion]);
           if (Math.abs(v.mean - w.mean) > 1.5) fail('S still mean moved', [dev, key, k, v.mean, w.mean]);

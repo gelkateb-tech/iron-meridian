@@ -62,7 +62,7 @@ async function measure(b, name, saver){
   const goQ = (id, s) => p.evaluate(([id, s]) => { const im = window.__im, P = im.G.P[id], v = im.view; v.s = s; v.x = innerWidth/2 - P.x*s; v.y = innerHeight/2 - P.y*s; im.S.speed = 1; return P.name; }, [id, s]);
   const tally = ms => p.evaluate(ms => new Promise(r => { const RD = window.__im.rd; if (!RD) return r({}); RD.dbg = {}; setTimeout(() => { const d = RD.dbg; RD.dbg = null; r(d); }, ms); }), ms);
   // the ambient sea waves (drawSeaSurface: animIn() right after the SEAFX.wet test) are a wanted, battery-aware ambient layer, not stray motion: they run while the
-  // clock runs on any view with sea on screen, at their own low rate (80 ms a frame; MAP-SEA), and with the saver at 200 ms (5 a second, within its ambient cap), so they are told apart by the
+  // clock runs on any view with sea on screen, at their own low rate (66-80 ms a frame; MAP-SEA), and stand still with the saver, so they are told apart by the
   // scheduler's key (i + the line of that call in the page; a + the line for the older animAmb() call)
   const waveKey = (() => { try { const ls = fs.readFileSync(path.join(DIR, PAGE), 'utf8').split('\n'), i = ls.findIndex(l => /SEAFX\.wet( && !SV)?\) anim(Amb|In)\(/.test(l)); return i >= 0 ? (/SEAFX\.wet\) animAmb/.test(ls[i]) ? 'a' : 'i') + (i + 1) : null; } catch (e) { return null; } })();
   const moving = why => Object.keys(why).filter(k => (k[0] === 'a' || k[0] === 'f') && k !== waveKey), waves = why => waveKey && why[waveKey] ? 1 : 0;
@@ -116,11 +116,11 @@ async function measure(b, name, saver){
   for (const c of ['Lisbon', 'Sydney', 'Cape Town', 'Rio de Janeiro', 'Tokyo', 'Mumbai', 'Oslo', 'Athens', 'Istanbul', 'Shanghai']){
     const ok = await p.evaluate(c => { const im = window.__im, P = im.G.P.find(q => q.cityName === c); if (!P) return false; const s = 4, v = im.view; v.s = s; v.x = innerWidth/2 - P.x*s; v.y = innerHeight/2 - P.y*s; return true; }, c);
     if (!ok) continue; await p.waitForTimeout(1500); const why = await tally(1000), ks = Object.keys(why);
-    // (the sea waves move with the Battery saver too, at 5 frames a second: within its 10 a second for ambient motion; checked below with the rest)
+    if (saver && waveKey && why[waveKey]) errs.push(c + ' saver on: the sea waves asked for frames (they stand still with the Battery saver)');
     if (!ks.some(k => k[0] === 'a' || k === waveKey) || ks.some(k => k[0] === 'f')) continue;
     await tallyOn(); const w = await window_(P, 3000), why2 = await tallyOff();
     if (Object.keys(why2).some(k => k[0] === 'f')) continue;
-    out.ambient = { ...w, view: c, asked: Object.keys(why2).join(' '), wavesOnly: !Object.keys(why2).some(k => k[0] === 'a') }; break; }
+    out.ambient = { ...w, view: c, asked: Object.keys(why2).join(' ') }; break; }
   await p.evaluate(() => { window.__im.S.speed = 0; }); if (!out.ambient) out.ambient = 'no view with only ambient motion';
   // saver on: the map moving ~60 (the display rate in headless Chromium), a marching force 30, ambient motion 10, from 0.5 s after the finger
   // lifts no more than the 30 fps cap (the view settling: detail tiles laid, names placed; then the ambient motion input woke, 10 fps). A case where the main thread was busy nearly the whole time (the
@@ -129,7 +129,7 @@ async function measure(b, name, saver){
   if (!saver) OFF[name] = out;
   if (saver){ const ck = (k, lo, hi) => { const o = out[k], v = o && o.drawsPerS, f = OFF[name] && OFF[name][k] && OFF[name][k].drawsPerS; if (v >= lo && v <= hi) return;
       if (v < lo && (o.busyMsPerS > 800 || (f < lo && v >= 0.85*f))){ o.cpuBound = true; return; } errs.push(name + ' saver on: ' + k + ' drew ' + v + ' a second (expected ' + lo + '-' + hi + ')'); };
-    ck('touchPan', 50, 66); ck('pan', 50, 66); ck('touchPanAfter', 0, 33); if (anim) ck('anim', 24, 33); if (out.ambient.drawsPerS != null) ck('ambient', out.ambient.wavesOnly ? 4 : 7, 13); }
+    ck('touchPan', 50, 66); ck('pan', 50, 66); ck('touchPanAfter', 0, 33); if (anim) ck('anim', 24, 33); if (out.ambient.drawsPerS != null) ck('ambient', 7, 13); }
   await P.ctx.close(); return out;
 }
 // background: hidden (visibilitychange), and on a phone a lost focus (blur): no frames, no game time, sound suspended; back: as before
