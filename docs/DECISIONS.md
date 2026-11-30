@@ -241,6 +241,9 @@ work of LATER.md is settled as a plan (build nothing of it in this session); see
 | UI-5 | Effects High/Low/Off (phones Low); results identical on every setting. | `fx.js`, `index.html` | QUEUE.md Done |
 | UI-6 | Resource short forms (40K, 1.2M), full amounts with units on hover. | `rules/data.js` `fmtQ`, `resFull` | QUEUE.md Done (v30) |
 | UI-7 | Resource icons and map colours follow the owner's resource pictures. | `index.html`, `assets/` | QUEUE.md Done (v33); docs/ECONOMY.md follow-up 5 |
+| UI-8 | The war-declared warning is the old plain warning exactly (its look, text, layout and buttons as in Dev Build v77), with no picture. The red pulse at the edges of the map with its two drum hits stays. | `index.html` `warWarning` (its text is pinned by `.test/fp-final.js`), `fpWar` | owner 2026-11-30: "I don't like the new picture version. Put back the old war warning exactly as it was. The red edge pulse when war is declared can stay." |
+| UI-9 | There is no Defeat screen. When the player loses, one short line says so ("Germany has fallen. You can keep watching the map.") and the map, the camera and the clock stay the player's; nothing blocks input. The loss itself is the rules' and unchanged (`S.over` 'lose'). Victory keeps its screen. The FORCE LOST and BATTLE WON marks stay. | `index.html` `showEnd`, `lostLine`, `gOver` | owner 2026-11-30: "Remove the Defeat screen. When a player loses, show a short one-line message and let them keep watching the map. \"FORCE LOST\" and \"BATTLE WON\" stay." |
+| UI-10 | The battle glow is clearly weaker on phones at night (about half the light, a third of the gunfire's ground light, a smaller glow); by day and on a desktop it is as it was. | `index.html` `fpEmbers0` (`ph`, `pn`, `Rc`) | owner 2026-11-30: "Battle glow: I agree it's too strong on phones at night. Make it clearly weaker there." |
 
 ## 18. Battery and performance
 

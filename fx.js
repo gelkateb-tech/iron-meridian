@@ -30,7 +30,7 @@ const fxNight = (wx, wy) => { const c = worldToCell(wx, wy), p = c >= 0 ? G.prov
 // display-only wind shared by all battle and fire smoke (no gameplay effect): its direction and strength drift slowly with the game clock, so
 // every column leans and every puff drifts the same way. ux: the direction's screen-x part, wx/wy: the drift (wy flattened: the map is seen from above)
 const WIND = {h:NaN, dir:0.6, spd:0.8, ux:0.83, wx:0.66, wy:0.05};
-function windSync(){ const h = S ? S.hour + (S.speed && !S.over ? PG.acc : 0) : 0; if (h === WIND.h) return WIND; WIND.h = h;
+function windSync(){ const h = S ? S.hour + (S.speed && !PG.gOver() ? PG.acc : 0) : 0; if (h === WIND.h) return WIND; WIND.h = h;
   const d = 0.15 + 0.75*Math.sin(h/37) + 0.35*Math.sin(h/11.3), sp = 0.6 + 0.4*Math.sin(h/23);   // (a westerly, from between south-west and north-north-west: never straight at the viewer)
   WIND.dir = d; WIND.spd = sp; WIND.ux = Math.cos(d); WIND.wx = Math.cos(d)*sp; WIND.wy = Math.sin(d)*sp*0.35; return WIND; }
 const windX = (a, b) => (a + Math.random()*b)*1.3*windSync().wx, windY = (a, b) => (a + Math.random()*b)*1.3*windSync().wy;   // a puff's downwind drift (px per s at kz 1)
@@ -104,7 +104,7 @@ function afxPuff(wx, wy, o = {}){
 const CRATER_MS = 20000, crRT = (q, now) => !q.rl ? 1 : Math.max(0, Math.min(1, (q.rl - (now - q.t0))/6000));
 function afxCrater(wx, wy, r, o = {}){
   if (!PG.booted || !PG.ART.ready('fx-crater') || !S) return false; afxSync(); const c = worldToCell(wx, wy); if (c < 0 || G.prov[c] < 0 || G.P[G.prov[c]].sea) return true;
-  const h = S.hour + (S.speed && !S.over ? PG.acc : 0), life = o.life || 72, land = (x, y) => { const c1 = worldToCell(x, y); return c1 >= 0 && G.prov[c1] >= 0 && !G.P[G.prov[c1]].sea; };
+  const h = S.hour + (S.speed && !PG.gOver() ? PG.acc : 0), life = o.life || 72, land = (x, y) => { const c1 = worldToCell(x, y); return c1 >= 0 && G.prov[c1] >= 0 && !G.P[G.prov[c1]].sea; };
   const pv = G.prov[c], inQ = (q, x, y, f) => Math.abs(q.wx - x) < q.r*0.55*f && Math.abs(q.wy - y) < q.r*0.45*f; r = Math.min(r, o.cap || 2.5);
   { const hitQ = AFX.crater.find(q => inQ(q, wx, wy, 1));
     if (hitQ){ const Pv = G.P[pv], n = Pv.cells.length; let inP = 0; for (const q of AFX.crater) if (q.p === pv) inP++;
@@ -238,7 +238,7 @@ function crdBuild(m, h0, now, full){ const L = PG.layer, dp = L.dp || PG.dpr; le
   g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0); }
 function drawCraters(now){
   afxSync(); if (!AFX.crater.length || !S) return; const hexPx = PG.view.s*HS0, m = hexPx >= 6 ? afxMips('fx-crater') : null; if (!m) return;
-  const h0 = S.hour + (S.speed && !S.over ? PG.acc : 0), zin = Math.min(1, (hexPx - 6)/5), red = PG.afxReduced(), L = PG.layer;
+  const h0 = S.hour + (S.speed && !PG.gOver() ? PG.acc : 0), zin = Math.min(1, (hexPx - 6)/5), red = PG.afxReduced(), L = PG.layer;
   let add = false, live = 0, fading = 0; for (let i = AFX.crater.length - 1; i >= 0; i--){ const q = AFX.crater[i], age = h0 - q.h; if (age > q.life || age < -2 || (q.rl && now - q.t0 > q.rl)){ AFX.crater.splice(i, 1); AFX.cv++; continue; }
     if (q.rl){ live++; fading++; } else if (now - q.t0 < 300) live++; else if (q.dc !== CRD.gen) add = true; }
   if (!L || L.s*HS0 < 6) return;
@@ -452,7 +452,7 @@ function wfxStart(k, wx, wy, o = {}){ if (!PG.booted || !S || !WFX_R[k] || !fxLv
   wfxBuild(e); WFX.list.push(e); wfxTrim(e);
   if (k === 'icbm' || k === 'nuc' || k === 'ncm'){ const a = (k === 'icbm' ? 1 : k === 'ncm' ? 0.3 : 0.42)*(e.red ? 0.3 : 1);   // the flash: the whole map whitens (an ICBM) or a strong white veil (nuclear)
     if (!WFX.flash || a > WFX.flash.a*(1 - (now - WFX.flash.t0)/WFX.flash.d)){ WFX.flash = {t0:now, d:k === 'icbm' ? (e.low ? 650 : 950) : 450, a}; wfxVeil(k === 'icbm' ? a*0.85 : 0, WFX.flash.d*0.8); } }
-  if ((k === 'icbm' || k === 'nuc' || k === 'ncm') && !e.sea){ WFX.burn.push({wx, wy, r:R*(k === 'icbm' ? 1.5 : 1.1), h0:S.hour + (S.speed && !S.over ? PG.acc : 0), life:10, seed:e.seed}); if (WFX.burn.length > 6) WFX.burn.shift(); }   // burning ground: ten game hours (an ICBM's, a nuclear missile's: docs/MISSILES.md 11)
+  if ((k === 'icbm' || k === 'nuc' || k === 'ncm') && !e.sea){ WFX.burn.push({wx, wy, r:R*(k === 'icbm' ? 1.5 : 1.1), h0:S.hour + (S.speed && !PG.gOver() ? PG.acc : 0), life:10, seed:e.seed}); if (WFX.burn.length > 6) WFX.burn.shift(); }   // burning ground: ten game hours (an ICBM's, a nuclear missile's: docs/MISSILES.md 11)
   PG.redraw(); return e; }
 // a strike: the effect, the crater and the burning city it leaves, the shake and the sound (o.p: the province hit)
 function wfxStrike(k, wx, wy, o = {}){ const e = wfxStart(k, wx, wy, o), p = o.p ?? (() => { const c = worldToCell(wx, wy); return c >= 0 ? G.prov[c] : -1; })(), land = p >= 0 && !G.P[p].sea;
@@ -559,7 +559,7 @@ function wfxMush(e, o, t, bx, by, ks, kr, fd, nt){ const T = o.d, u = t/T, s = t
     wfxSpr(wfxFire(o.sd & 3), wfxFire(o.sd & 3, true), cx, cy, rc*kr*0.75, rc*kr*0.7, fade*heat*0.9, 'lighter'); } }   // its white-hot heart
 // the ground still burning after an ICBM: a charred patch (multiplied in) with fires flickering over it and wisps of smoke, on the paused game
 // clock (still while paused); it fades over its game hours. Returns whether one is on screen
-function wfxDrawBurn(){ const h0 = S.hour + (S.speed && !S.over ? PG.acc : 0), gt = PG.FXQ.gt, ks = PG.view.s; let on = false;
+function wfxDrawBurn(){ const h0 = S.hour + (S.speed && !PG.gOver() ? PG.acc : 0), gt = PG.FXQ.gt, ks = PG.view.s; let on = false;
   for (let i = WFX.burn.length - 1; i >= 0; i--){ const B = WFX.burn[i], age = h0 - B.h0; if (age > B.life || age < -1){ WFX.burn.splice(i, 1); continue; }
     const f = Math.max(0, 1 - age/B.life), [x, y] = PG.toScreen(B.wx, B.wy), rr = Math.max(B.r*ks, 10); if (x + rr < 0 || x - rr > PG.cw || y + rr*1.6 < 0 || y - rr*0.6 > PG.ch) continue; on = true;
     const ni = fxNight(B.wx, B.wy), rnd = mulberry(B.seed), fl = Math.pow(f, 0.6);
@@ -581,7 +581,7 @@ function drawWFX(now){ wfxSync(); if (!WFX.list.length && !WFX.burn.length) retu
     const [x, y] = PG.toScreen(e.wx, e.wy), kr = wfxKr(e), ex = e.ext*kr, up = e.top*kr; if (x + ex < 0 || x - ex > PG.cw || y + ex*0.6 < 0 || y - up > PG.ch) continue;   // off screen: not drawn (its clock runs on)
     run = true; wfxDrawOne(e, tau, now); if (WFX.og.o.length) occ.push(WFX.og); }
   WFX.occ = occ; WFX.og = null;   // (what this frame's effects hide: the next frame's names fade under it)
-  PG.ctx.restore(); if (run) PG.animFast(); else if (burn && S.speed && !S.over) PG.animAmb(); }
+  PG.ctx.restore(); if (run) PG.animFast(); else if (burn && S.speed && !PG.gOver()) PG.animAmb(); }
 // (the veil fades on its own clock, so it can never stay up when the map stops drawing: a menu, the globe, the tab hidden)
 function wfxVeil(a, d){ let v = WFX.veil; if (!v){ if (!(a > 0)) return; v = WFX.veil = document.createElement('div'); v.id = 'wfxveil'; v.setAttribute('aria-hidden', 'true');
     v.style.cssText = 'position:fixed;inset:0;background:#fffaf0;pointer-events:none;z-index:2147483000;opacity:0'; document.body.appendChild(v); }
@@ -803,7 +803,7 @@ function bsmSpot(p, k, ci, sides){ const h = p*7919 + k*613 + ci*131, A = sides[
     const x = A.x + dx*t + nx*o, y = A.y + dy*t + ny*o*0.8; if (clear(x, y)) return [x, y, fxh(hj + 3)]; }
   return [A.x + dx*0.5 + nx*(fxh(h + 7) - 0.5)*4, A.y + dy*0.5 + ny*(fxh(h + 7) - 0.5)*3, fxh(h + 9)]; }   // (no clear spot: the middle of the open ground between the sides)
 // the battle smoke of every battle with figures drawn this frame, and the short puffs; called under the counters
-function drawBattleSmoke(now){ if (!fxLv()) return; const red = PG.afxReduced(), lo = PG.SET.fx !== 'high' || PG.saverOn(), gt = PG.FXQ.gt, run = !!S.speed && !S.over, WD = windSync(), t0 = /*@TEST*/WFX.fz ||/*@ENDTEST*/ now;
+function drawBattleSmoke(now){ if (!fxLv()) return; const red = PG.afxReduced(), lo = PG.SET.fx !== 'high' || PG.saverOn(), gt = PG.FXQ.gt, run = !!S.speed && !PG.gOver(), WD = windSync(), t0 = /*@TEST*/WFX.fz ||/*@ENDTEST*/ now;
   PG.ctx.save(); PG.ctx.setTransform(PG.dpr, 0, 0, PG.dpr, 0, 0); let drawn = 0, cap = lo ? 70 : 220;
   for (const k0 of BSM.b.keys()) if (!S.battles.includes(k0)) BSM.b.delete(k0);
   const items = [];   // every puff and fire of this frame, drawn back to front by their ground's y
