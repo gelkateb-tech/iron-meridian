@@ -2762,6 +2762,10 @@ html.reduced .dp-msg.fresh{animation:none}
 .o16 .rnode.k-unlock .rk-cut, .o16 .rnode.k-gen .rk-cut{max-width:min(calc(var(--ds)*1.95), calc(var(--cw)*.98)); max-height:calc(var(--ds)*1.3); transform:translateY(7%); filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
 .o16 .rnode.k-unlock:hover .rk-cut, .o16 .rnode.k-gen:hover .rk-cut{transform:translateY(7%) scale(1.05)}
 .o16 .rk-cut{transition:transform .15s var(--ease)}
+/* the state colour stays readable when a large picture covers the diamond (MPA, AWACS, heavy bomber): a thin rim in the node's colour round the picture itself */
+.o16 .rnode.c-blue.k-unlock .rk-cut, .o16 .rnode.c-blue.k-gen .rk-cut{filter:drop-shadow(0 0 1px #6fc0ff) drop-shadow(0 0 1px #4fa8f0) drop-shadow(0 0 1.5px #3d97e6) drop-shadow(0 0 4px rgba(79,168,240,.7)) drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.o16 .rnode.c-green.k-unlock .rk-cut, .o16 .rnode.c-green.k-gen .rk-cut{filter:drop-shadow(0 0 1px #8fe07c) drop-shadow(0 0 1px #6fd05a) drop-shadow(0 0 1.5px #55c040) drop-shadow(0 0 4px rgba(111,208,90,.7)) drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.o16 .rnode.c-grey.k-unlock .rk-cut, .o16 .rnode.c-grey.k-gen .rk-cut{filter:saturate(.5) brightness(.96) drop-shadow(0 0 1px #c3ccd0) drop-shadow(0 0 1px #aab5ba) drop-shadow(0 3px 3px rgba(0,0,0,.5))}
 .o16 .rnode .rk-face{display:flex; align-items:center; justify-content:center}   /* (a picture wider than the node stays centred: grid centring pushed it right) */
 .rk-lvb{position:absolute; z-index:3; left:50%; bottom:calc(var(--ds)*-.16); width:17px; height:17px; margin-left:-8.5px; display:grid; place-items:center; pointer-events:none}
 .rk-lvb::before{content:""; position:absolute; inset:1px; transform:rotate(45deg); background:#1a262c; border:1.5px solid #d9e3e6; box-shadow:0 1px 2px rgba(0,0,0,.5)}
