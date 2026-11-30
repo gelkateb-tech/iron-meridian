@@ -6001,10 +6001,12 @@ function lgAt(e, w){ const E = LG.e, n = E.length; let i = 0; while (i < n - 2 &
   LGO[13] = am + (LGO[3] - am)*gg;
   return LGO; }
 // far out the open water keeps the far view's light as it always was (the old terminator: a night that comes on slowly, to half dark at most,
-// the day's cream lift): [multiply (one value), soft-light r, g, b, alpha] at sun height d
-const LGF = new Float32Array(5);
+// the day's cream lift): [multiply (one value), soft-light r, g, b, alpha, the twilight band] at sun height d. The old terminator laid its colour
+// over the map (navy by night, a warm band at twilight: nightTexture's seaAdd); here the water is multiplied by what that colour covered
+// (1 - its alpha) and the colour itself is added over it (lightGrade's third sheet), which is the same picture
+const LGF = new Float32Array(6);
 function lgFar(d){ const a = Math.max(0, Math.min(1, (-d + 0.1)/0.4)), tw = Math.max(0, 1 - Math.abs(d - 0.02)/0.22)*(1 - a), dl = Math.max(0, Math.min(1, (d + 0.1)/0.28)), am = 0.3*dl*dl*(3 - 2*dl);
-  LGF[0] = 1 - Math.max(a*128, tw*55)/255; for (let k = 0; k < 3; k++) LGF[1 + k] = LG_OLD[k]; LGF[4] = am; return LGF; }
+  LGF[0] = 1 - Math.max(a*128, tw*55)/255; for (let k = 0; k < 3; k++) LGF[1 + k] = LG_OLD[k]; LGF[4] = am; LGF[5] = tw; return LGF; }
 const LG_OLD = [255, 250, 236];   // (the day's cream lift, as it always was)
 const lgEve = dl => Math.max(0, Math.min(1, 0.5 + 2*Math.sin(dl)));   // how much of the evening's palette at an hour angle dl (radians east of the sun): 1 after noon, 0 before, eased over noon and midnight
 let NIGHT = null;
@@ -6015,13 +6017,15 @@ function nightTexture(){ const day = Math.floor(S.hour/24); if (NIGHT && NIGHT.d
   const cd = document.createElement('canvas'); cd.width = 360; cd.height = H; const gd = cd.getContext('2d'), idd = gd.createImageData(360, H);
   const cx = document.createElement('canvas'); cx.width = 360; cx.height = H; const gx = cx.getContext('2d'), idx = gx.createImageData(360, H);
   const cy = document.createElement('canvas'); cy.width = 360; cy.height = H; const gy = cy.getContext('2d'), idy = gy.createImageData(360, H);   // (the open water's soft-light sheet)
+  const ca = document.createElement('canvas'); ca.width = 360; ca.height = H; const ga = ca.getContext('2d'), ida = ga.createImageData(360, H);   // (the open water's far colour: the old terminator's own, laid over it as it always was)
   for (let r = 0; r < H; r++){ const lat = cellLat(r*W)*Math.PI/180;
     for (let i = 0; i < 360; i++){ const ha = (i/360)*Math.PI*2, d = Math.cos(lat)*Math.cos(dec)*Math.cos(ha) + Math.sin(lat)*Math.sin(dec), o = (r*360 + i)*4, L = lgAt(d, lgEve(ha));
       id.data[o] = Math.round(L[4]*255); id.data[o + 1] = Math.round(L[5]*255); id.data[o + 2] = Math.round(L[6]*255); id.data[o + 3] = 255;
       const X = lgFar(d); idx.data[o] = idx.data[o + 1] = idx.data[o + 2] = Math.round(X[0]*255); idx.data[o + 3] = 255;
       idy.data[o] = Math.round(X[1]); idy.data[o + 1] = Math.round(X[2]); idy.data[o + 2] = Math.round(X[3]); idy.data[o + 3] = Math.round(255*X[4]);
+      ida.data[o] = Math.round(6 + X[5]*150); ida.data[o + 1] = Math.round(12 + X[5]*70); ida.data[o + 2] = Math.round(30 - X[5]*12); ida.data[o + 3] = Math.round(255*(1 - X[0]));
       idd.data[o] = Math.round(L[0]); idd.data[o + 1] = Math.round(L[1]); idd.data[o + 2] = Math.round(L[2]); idd.data[o + 3] = Math.round(255*L[3]); } }
-  g.putImageData(id, 0, 0); gd.putImageData(idd, 0, 0); gx.putImageData(idx, 0, 0); gy.putImageData(idy, 0, 0); c.day = day; c.slTex = cd; c.seaTex = cx; c.slSeaTex = cy; return (NIGHT = c); }
+  g.putImageData(id, 0, 0); gd.putImageData(idd, 0, 0); gx.putImageData(idx, 0, 0); gy.putImageData(idy, 0, 0); ga.putImageData(ida, 0, 0); c.day = day; c.slTex = cd; c.seaTex = cx; c.slSeaTex = cy; c.seaAdd = ca; return (NIGHT = c); }
 function nightTexture1D(){ if (NIGHT) return NIGHT; const c = document.createElement('canvas'); c.width = 720; c.height = 1; const g = c.getContext('2d'), id = g.createImageData(720, 1);
   for (let i = 0; i < 720; i++){ const ang = (i/720)*Math.PI*2, d = Math.cos(ang); const a = Math.max(0, Math.min(1, (-d + 0.08)/0.3)), tw = Math.max(0, 1 - Math.abs(d - 0.03)/0.13);
     id.data[i*4] = Math.round(4 + (1 - a)*tw*120); id.data[i*4 + 1] = Math.round(10 + (1 - a)*tw*46); id.data[i*4 + 2] = Math.round(26 - (1 - a)*tw*14); id.data[i*4 + 3] = Math.round(Math.max(a*108, tw*(1 - a)*46)); }
@@ -6171,13 +6175,19 @@ function lightGrade(){ const live = S.speed && !gOver() ? acc : 0, hr = sunHr(S.
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; if (cut){ g.globalCompositeOperation = 'destination-out'; g.drawImage(ck, 0, 0); g.globalCompositeOperation = 'lighter'; } else g.globalCompositeOperation = 'source-over'; g.drawImage(cx2, 0, 0); g.globalCompositeOperation = 'source-over'; };
   if (s && (!fs || SS)){ sheet(gS, gs, tN < 1 ? nightTexture().slTex : null); if (SS) seaIn(gS, gsx, tN < 1 ? nightTexture().slSeaTex : null, true); }
   if (m && (!fm || SM)){ sheet(gM, gm, tN < 1 ? nightTexture() : null); if (SM) seaIn(gM, gmx, tN < 1 ? nightTexture().seaTex : null, false); }
-  Q.fs = SS ? null : fs; Q.fm = SM ? null : fm;
+  // far out the water's own colour (the old terminator's navy by night and warm band at twilight) is added over the multiplied map, through the
+  // sea's shape and at the far view's share (1 - tN), so the open water is the far view's light exactly as it always was (MAP-11)
+  const SA = SM && tN < 1 && e0 < 0.24; if (SA){ const cA = Q.ca || (Q.ca = mkc()); if (cA.width !== w || cA.height !== h){ cA.width = w; cA.height = h; } const gA = cA.getContext('2d');
+    gA.setTransform(1, 0, 0, 1, 0, 0); gA.globalAlpha = 1; gA.globalCompositeOperation = 'source-over'; gA.clearRect(0, 0, w, h); gA.setTransform(kx*view.s, 0, 0, ky*view.s, kx*(vx + M), ky*(vy + M)); drawNightWorld(gA, nightTexture().seaAdd, 1 - tN, hr, vx, M);
+    gA.setTransform(1, 0, 0, 1, 0, 0); gA.globalAlpha = 1; gA.globalCompositeOperation = 'destination-in'; gA.drawImage(ck, 0, 0); gA.globalCompositeOperation = 'source-over'; }
+  Q.fs = SS ? null : fs; Q.fm = SM ? null : fm; Q.a = SA;
   Q.k = key; Q.kv = kv; Q.M = M; Q.vx = vx; Q.vy = vy; Q.s = s; Q.m = m; Q.ux = ux; Q.uy = uy; Q.x0 = x0; Q.y0 = y0; Q.x1 = x1; Q.y1 = y1; Q.flat = flat; Q.E = E; Q.WE = WE; Q.e0 = ec; Q.w0 = wc; Q.hb = Math.round(hr*20); return (LGC = Q); }
 function drawNight(){ const Q = lightGrade(); if (!Q.s && !Q.m) return;
   const ox = view.x - Q.vx - Q.M, oy = view.y - Q.vy - Q.M;   // (the sheets moved with the map since they were made, their margin outside the view)
   ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = false;   // (unsmoothed: the sheets are soft gradients, their 4 px steps are finer than a colour level, and a smoothed stretch costs several times as much)
   if (Q.s){ ctx.globalCompositeOperation = 'soft-light'; if (Q.fs){ ctx.fillStyle = Q.fs; ctx.fillRect(0, 0, cw, ch); } else ctx.drawImage(Q.cs, ox, oy, cw + 2*Q.M, ch + 2*Q.M); }   // the lift: cream by day, gold, rose, then the blue hour
   if (Q.m){ ctx.globalCompositeOperation = 'multiply'; if (Q.fm){ ctx.fillStyle = Q.fm; ctx.fillRect(0, 0, cw, ch); } else ctx.drawImage(Q.cm, ox, oy, cw + 2*Q.M, ch + 2*Q.M); }   // night: multiplied down (relief and colour stay readable), no navy sheet
+  if (Q.a){ ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(Q.ca, ox, oy, cw + 2*Q.M, ch + 2*Q.M); }   // far out: the open water's own far colour, added (lightGrade)
   ctx.restore(); }
 // the sea's shape for the light (white where the sea's depth picture has water, clear on land; a quarter of its size and a little soft, so
 // the coast shows no steps in the small sheets), made once per depth picture
