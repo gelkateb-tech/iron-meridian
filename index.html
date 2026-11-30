@@ -3175,7 +3175,7 @@ span.fchip{cursor:default} span.fchip::before{display:none}
   .mk-form{display:grid; grid-template-columns:1fr 1fr; gap:14px 18px} .mk-form > .mk-seg, .mk-form > .mk-prev, .mk-form > .mk-post, .mk-form > .small{grid-column:1 / -1}
 }
 /* ===================== C15 MARKET STYLE AND FONT OPTIONS (owner notes 2026-11-30, item 15; for the owner to compare, nothing chosen yet) =====================
-   ?mk=a|b|c restyles the Market (layout kept: CoN's layout; style only) and mocks owner item B2 there (no 10K / 50K / 100K / Max chips, prices
+   ?mk=a|b|c restyles the Market (layout kept: CoN's layout; style only) and mocks owner item B2 there (display only; remove the mock when B2 lands in the rules) (no 10K / 50K / 100K / Max chips, prices
    shown and stepped in 0.1; display only, the rules are not changed). ?font=b|c|d swaps the whole page's two faces (--display, --body); no switch or
    ?font=a = today's Big Shoulders Display + Barlow. Map text drawn on the canvas keeps its fonts. */
 html[data-font="b"]{--display:"Saira Condensed", "Arial Narrow", sans-serif; --body:"Saira", "Segoe UI", system-ui, sans-serif}
@@ -6278,6 +6278,9 @@ const mkName = k => RES.find(r => r.k === k).name;
 const mkM = v => v < 1 ? (Math.round(v*100)/100).toFixed(2) : v < 100 ? (Math.round(v*10)/10).toLocaleString('en-US', {maximumFractionDigits:1}) : fmt(Math.round(v));
 // a price per MKT_LOT units: two decimals, with a thousands separator from $1,000
 // C15 options (?mk=a|b|c): the Market mocks owner item B2 on screen only (prices shown and stepped in 0.1, no amount chips); the rules are unchanged
+// MOCK ONLY: the rules still trade at two decimals, so with real offers (3.06 and 3.08) both show '3.1' and look tied, and the 'Cost' line need not equal the
+// shown price times the amount. When the B job lands B2 in the rules, take this mock out (mkO() in mkP, mkPrice, the price chips and the - / + step) or make it
+// follow the rules' own rounding.
 const mkO = () => !!document.documentElement.dataset.mk;
 const mkP = p => { const d = mkO() ? 1 : 2; return p >= 1000 ? p.toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d}) : p.toFixed(d); };
 // a number typed in an amount or price field ("12,000", "1.5"): the separators are dropped
