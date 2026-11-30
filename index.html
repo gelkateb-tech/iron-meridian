@@ -3251,41 +3251,42 @@ html.reduced #speed.seg #sp0::after{animation:none!important}   /* (the Reduced 
 @media (max-width: 820px){ .devb{height:16px; padding:0 5px; font-size:8.5px; letter-spacing:.1em} }
 /*@ENDDEV*/
 /* ---- the Command tab's home view: who you are, what to do next, your forces ---- */
-.cmd-home{display:flex; flex-direction:column; gap:12px; min-width:0}
+.cmd-home{display:flex; flex-direction:column; gap:9px; min-width:0}
 .cmd-nat{display:flex; align-items:center; gap:13px; min-width:0}
 .cmd-nat .flg{margin:0; border-radius:3px; box-shadow:0 0 0 1px rgba(255,255,255,.3), 0 0 0 2px rgba(0,0,0,.5), 0 4px 12px rgba(0,0,0,.5)}
 .cn-t{display:flex; flex-direction:column; gap:5px; min-width:0} .cn-t .eyebrow{color:var(--sk-cyan); font-weight:700}
 .cn-t h2{font-size:32px; line-height:.92; letter-spacing:.045em; text-transform:uppercase; overflow-wrap:anywhere}
 .sub.cmd-cap{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:-2px 0 0; padding:7px 8px 7px 11px; border-radius:var(--sk-r); background:rgba(14,22,26,.32); box-shadow:inset 0 0 0 1px rgba(143,163,170,.2); font-size:12.5px; color:#9fb1b7}
 .sub.cmd-cap b{color:#fff; font-weight:600} .sub.cmd-cap .btn{flex:none; padding:4px 11px; font-size:12px; min-height:28px}
-.cmd-card{display:flex; flex-direction:column; gap:9px; padding:11px 12px 12px; border:0; border-radius:var(--sk-r); background:linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.025)); box-shadow:inset 0 1px 0 rgba(255,255,255,.1), inset 0 0 0 1px rgba(143,163,170,.24), inset 3px 0 0 var(--cc, #7f959c), 0 2px 5px rgba(0,0,0,.18); font-size:12.5px}
+.cmd-card{display:flex; flex-direction:column; gap:7px; padding:8px 12px 9px; border:0; border-radius:var(--sk-r); background:linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.025)); box-shadow:inset 0 1px 0 rgba(255,255,255,.1), inset 0 0 0 1px rgba(143,163,170,.24), inset 3px 0 0 var(--cc, #7f959c), 0 2px 5px rgba(0,0,0,.18); font-size:12.5px}
 .cmd-steps{--cc:var(--sk-cyan)} .cmd-res{--cc:var(--sk-green)} .cmd-int{--cc:#9d8fe6}
 .cc-h{display:flex; align-items:center; gap:9px; min-height:22px}
 .cc-t{font:800 14px/1 var(--display); letter-spacing:.16em; text-transform:uppercase; color:#fff}
 .cc-s{margin-left:auto; font:600 11px/1.2 var(--body); color:#9fb1b7; text-align:right; font-variant-numeric:tabular-nums} .cc-s.warn{color:#f0c35a} .cc-s.ok{color:var(--ok-t)}
 .cc-p{margin:0; font-size:12.5px; line-height:1.45; color:#c5d2d6} .cc-p b{color:#fff}
-.cmd-card > .row{margin:0; gap:8px} .cmd-card > .row .btn{min-height:32px; padding:5px 13px; font-size:12.5px} .cmd-res > .row .btn{flex:1 1 auto; min-height:36px; font-size:13.5px; font-weight:700}
+.cmd-card > .row{margin:0; gap:8px} .cmd-card > .row .btn{min-height:30px; padding:4px 13px; font-size:12.5px} .cmd-res > .row .btn{flex:1 1 auto; min-height:32px; font-size:13.5px; font-weight:700}
 .cc-n{position:relative; margin-left:auto; display:inline-flex; align-items:center; justify-content:center; min-width:62px; height:20px; padding:0 8px; border-radius:10px; overflow:hidden; background:var(--sk-well); box-shadow:inset 0 0 0 1px rgba(143,163,170,.35)}
 .cc-n i{position:absolute; left:0; top:0; bottom:0; background:linear-gradient(180deg, #3b9dad, #277b8a)} .cc-n b{position:relative; font:700 10.5px/1 var(--body); letter-spacing:.05em; color:#fff; font-variant-numeric:tabular-nums}
 .cmd-steps .cc-h .btn{flex:none; padding:2px 9px; min-height:22px; font-size:11px; color:#c5d2d6}
 .cmd-steps .steps{gap:0}
-.cmd-steps .steps > div{display:flex; gap:10px; align-items:flex-start; padding:8px 0 7px; border-top:1px solid rgba(143,163,170,.16)}
+.cmd-steps .steps > div{display:flex; gap:10px; align-items:flex-start; padding:5px 0 4px; border-top:1px solid rgba(143,163,170,.16)}
 .cmd-steps .steps > div:first-child{border-top:0; padding-top:2px} .cmd-steps .steps > div:last-child{padding-bottom:0}
 .cmd-steps .steps i{flex:none; display:flex; align-items:center; justify-content:center; width:18px; height:18px; margin-top:0; border-radius:50%; box-shadow:inset 0 0 0 1.5px #8fa3aa; font:800 11px/1 var(--body); color:transparent; background:rgba(0,0,0,.2)}
 .cmd-steps .steps span{display:flex; flex-direction:column; gap:3px; min-width:0} .cmd-steps .steps b{font:700 13px/1.25 var(--body); color:#fff}
 .cmd-steps .steps small{font-size:11.5px; line-height:1.4; color:#a9bcc2} .cmd-steps .steps small kbd{margin-left:6px}
+.cmd-steps .steps .cur i{box-shadow:inset 0 0 0 1.5px var(--sk-cyan), 0 0 6px rgba(74,190,210,.45)} .cmd-steps .steps > div:not(.cur):not(.done) b{color:#c5d2d6; font-weight:600}
 .cmd-steps .steps .done{color:inherit; text-decoration:none} .cmd-steps .steps .done b{color:#8fa3aa; font-weight:600} .cmd-steps .steps .done small{display:none}
 .cmd-steps .steps .done i{background:linear-gradient(180deg, #72c247, #3f8623); box-shadow:inset 0 0 0 1px #9bdb70; color:#fff}
 @media (pointer:coarse){ .cmd-steps .steps small kbd{display:none} }
 .cc-run{display:flex; flex-direction:column; gap:8px} .cc-run .qi{font-size:12.5px; color:#fff} .cc-run .bar{height:5px; background:var(--sk-well); box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
-.status.intel.cmd-card{background:linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.025)); border-left:0; padding:11px 12px 12px}
+.status.intel.cmd-card{background:linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.025)); border-left:0; padding:8px 12px 9px}
 .pips{display:inline-flex; gap:4px} .pips i{width:9px; height:9px; border-radius:50%; background:rgba(0,0,0,.3); box-shadow:inset 0 0 0 1.5px #7f959c}
 .pips i.on{background:#9d8fe6; box-shadow:inset 0 0 0 1px #cfc6ff, 0 0 6px rgba(157,143,230,.6)} .pips i.idle{background:#f0c35a; box-shadow:inset 0 0 0 1px #ffe6a6, 0 0 6px rgba(240,195,90,.55)}
 .cmd-home > .nudge{border-radius:var(--sk-r); padding:9px 11px; line-height:1.45} .cmd-home > .nudge .btn{margin-top:6px; display:flex; min-height:30px; padding:4px 12px; font-size:12px}
-.cmd-home > .eyebrow{display:flex; align-items:center; margin:4px 0 -4px; padding-top:12px; border-top:1px solid rgba(143,163,170,.22); color:#c5d2d6; font-weight:700}
+.cmd-home > .eyebrow{display:flex; align-items:center; margin:2px 0 -3px; padding-top:9px; border-top:1px solid rgba(143,163,170,.22); color:#c5d2d6; font-weight:700}
 /* your forces: the unit on a small plate, the name, the place, a status chip in colour with the unit count */
 .cmd-home .armylist{gap:4px}
-.cmd-home .armylist button{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:46px; padding:5px 7px 5px 6px; border:0; border-radius:var(--sk-r); background:rgba(14,22,26,.24); box-shadow:inset 0 0 0 1px rgba(143,163,170,.16); cursor:pointer; transition:background .12s, box-shadow .12s}
+.cmd-home .armylist button{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:42px; padding:3px 7px 3px 6px; border:0; border-radius:var(--sk-r); background:rgba(14,22,26,.24); box-shadow:inset 0 0 0 1px rgba(143,163,170,.16); cursor:pointer; transition:background .12s, box-shadow .12s}
 .cmd-home .armylist button:first-child{border-top:0}
 .cmd-home .armylist button:hover{background:rgba(79,208,222,.1); box-shadow:inset 0 0 0 1px rgba(79,208,222,.5)}
 .cmd-home .armylist button:active{background:rgba(79,208,222,.18); box-shadow:inset 0 0 0 1px var(--sk-cyan), inset 0 2px 5px rgba(0,0,0,.35)}
@@ -5966,11 +5967,11 @@ let CGLOWC = null; const CGLOW = () => CGLOWC || (CGLOWC = (() => { const c = do
 const LG = {e:[-0.12, -0.065, -0.02, 0.035, 0.1, 0.18],
   pm:[[140, 150, 226, 0, 0.97, 0.99, 1.12], [150, 150, 232, 0.22, 0.95, 0.95, 1.08], [236, 172, 196, 0.26, 0.97, 0.89, 0.98], [255, 204, 162, 0.42, 1.03, 0.93, 0.87], [255, 224, 160, 0.52, 1.03, 0.97, 0.8], [255, 250, 236, 0.3, 1, 1, 1]],
   am:[[140, 150, 226, 0, 0.97, 0.99, 1.12], [146, 156, 236, 0.22, 0.94, 0.96, 1.09], [244, 170, 214, 0.3, 0.96, 0.86, 1], [255, 196, 176, 0.46, 1.03, 0.9, 0.86], [255, 224, 190, 0.46, 1.02, 0.955, 0.86], [255, 250, 236, 0.3, 1, 1, 1]]};
-const LGO = new Float32Array(7);
-// the two sheets' colours at sun height e, w of the evening's palette (1) and 1 - w of the morning's: into LGO [soft-light r, g, b, alpha, multiply r, g, b (0..1)]
+const LGO = new Float32Array(10), LG_SEA = 0.92;   // (LG_SEA: how much of the blue that the gold and the sunset filter out the open water is spared: the sea keeps its own blue while the land beside it glows)
+// the two sheets' colours at sun height e, w of the evening's palette (1) and 1 - w of the morning's: into LGO [soft-light r, g, b, alpha, multiply r, g, b (0..1), the sea's multiply r, g, b]
 function lgAt(e, w){ const E = LG.e, n = E.length; let i = 0; while (i < n - 2 && e > E[i + 1]) i++; let t = Math.max(0, Math.min(1, (e - E[i])/(E[i + 1] - E[i]))); t = t*t*(3 - 2*t);
   const P0 = LG.pm[i], P1 = LG.pm[i + 1], A0 = LG.am[i], A1 = LG.am[i + 1]; for (let k = 0; k < 7; k++){ const pm = P0[k] + (P1[k] - P0[k])*t, am = A0[k] + (A1[k] - A0[k])*t; LGO[k] = am + (pm - am)*w; }
-  const d0 = Math.max(0, Math.min(1, (e + 0.1)/0.28)), nn = 1 - d0*d0*(3 - 2*d0); for (let k = 0; k < 3; k++) LGO[4 + k] = Math.min(1, (1 - NIGHT_MU[k]/255*nn)*LGO[4 + k]);   // (the night's darkening as viewLight has it)
+  const d0 = Math.max(0, Math.min(1, (e + 0.1)/0.28)), nn = 1 - d0*d0*(3 - 2*d0); for (let k = 0; k < 3; k++){ const f = LGO[4 + k], nm = 1 - NIGHT_MU[k]/255*nn; LGO[4 + k] = Math.min(1, nm*f); LGO[7 + k] = Math.min(1, nm*(k === 2 && f < 1 ? f + (1 - f)*LG_SEA : f)); }   // (the night's darkening as viewLight has it)
   return LGO; }
 const lgEve = dl => Math.max(0, Math.min(1, 0.5 + 2*Math.sin(dl)));   // how much of the evening's palette at an hour angle dl (radians east of the sun): 1 after noon, 0 before, eased over noon and midnight
 let NIGHT = null;
@@ -5979,11 +5980,13 @@ let NIGHT = null;
 function nightTexture(){ const day = Math.floor(S.hour/24); if (NIGHT && NIGHT.day === day) return NIGHT;
   const doy = (day + 318) % 365, dec = -23.44*Math.cos(2*Math.PI*(doy + 10)/365)*Math.PI/180, c = document.createElement('canvas'); c.width = 360; c.height = H; const g = c.getContext('2d'), id = g.createImageData(360, H);
   const cd = document.createElement('canvas'); cd.width = 360; cd.height = H; const gd = cd.getContext('2d'), idd = gd.createImageData(360, H);
+  const cx = document.createElement('canvas'); cx.width = 360; cx.height = H; const gx = cx.getContext('2d'), idx = gx.createImageData(360, H);
   for (let r = 0; r < H; r++){ const lat = cellLat(r*W)*Math.PI/180;
     for (let i = 0; i < 360; i++){ const ha = (i/360)*Math.PI*2, d = Math.cos(lat)*Math.cos(dec)*Math.cos(ha) + Math.sin(lat)*Math.sin(dec), o = (r*360 + i)*4, L = lgAt(d, lgEve(ha));
       id.data[o] = Math.round(L[4]*255); id.data[o + 1] = Math.round(L[5]*255); id.data[o + 2] = Math.round(L[6]*255); id.data[o + 3] = 255;
+      idx.data[o] = Math.round(L[7]*255); idx.data[o + 1] = Math.round(L[8]*255); idx.data[o + 2] = Math.round(L[9]*255); idx.data[o + 3] = 255;
       idd.data[o] = Math.round(L[0]); idd.data[o + 1] = Math.round(L[1]); idd.data[o + 2] = Math.round(L[2]); idd.data[o + 3] = Math.round(255*L[3]); } }
-  g.putImageData(id, 0, 0); gd.putImageData(idd, 0, 0); c.day = day; c.slTex = cd; return (NIGHT = c); }
+  g.putImageData(id, 0, 0); gd.putImageData(idd, 0, 0); gx.putImageData(idx, 0, 0); c.day = day; c.slTex = cd; c.seaTex = cx; return (NIGHT = c); }
 function nightTexture1D(){ if (NIGHT) return NIGHT; const c = document.createElement('canvas'); c.width = 720; c.height = 1; const g = c.getContext('2d'), id = g.createImageData(720, 1);
   for (let i = 0; i < 720; i++){ const ang = (i/720)*Math.PI*2, d = Math.cos(ang); const a = Math.max(0, Math.min(1, (-d + 0.08)/0.3)), tw = Math.max(0, 1 - Math.abs(d - 0.03)/0.13);
     id.data[i*4] = Math.round(4 + (1 - a)*tw*120); id.data[i*4 + 1] = Math.round(10 + (1 - a)*tw*46); id.data[i*4 + 2] = Math.round(26 - (1 - a)*tw*14); id.data[i*4 + 3] = Math.round(Math.max(a*108, tw*(1 - a)*46)); }
@@ -6090,7 +6093,7 @@ function viewLight(){ const live = S.speed && !S.over ? acc : 0, hr = sunHr(S.ho
 // - far out (to hexPx 18): the world's light texture (nightTexture: the latitude-correct terminator, a warm band on its day side, rose and
 //   violet on its night side), drawn once per visible world copy; between the two zooms the one is cross-faded into the other inside the
 //   small canvases, so nothing jumps or lightens on the way;
-// Over them, not on touch devices, the map's vignette (lightVignette).
+// Over them, not on touch devices and not by day, the map's vignette (lightVignette).
 // Made again only when the clock (half a game minute) or the view changes. (NIGHT_MU: how far night multiplies each channel down; a little
 // lighter than it was, so each country's colour and the borders stay readable at night.) s, m: whether the soft-light and the multiply
 // sheet change anything anywhere in view (the sun's height is read at a grid of points too)
@@ -6104,9 +6107,9 @@ function lightGrade(){ const live = S.speed && !S.over ? acc : 0, hr = sunHr(S.h
   const ux = flat ? 1 : gx/gl, uy = flat ? 0 : gy/gl, hl = Math.abs(ux)*cw/2 + Math.abs(uy)*ch/2, N = 16, x0 = cx - ux*hl, y0 = cy - uy*hl, x1 = cx + ux*hl, y1 = cy + uy*hl;
   const mkc = () => { const c = document.createElement('canvas'); c.addEventListener('contextrestored', () => { LGC.k = ''; if (VIGC) VIGC.ok = false; redraw(); }); return c; }, Q = LGC.cs ? LGC : {cs:mkc(), cm:mkc()}, w = Math.max(2, Math.ceil(cw/4)), h = Math.max(2, Math.ceil(ch/4)), kx = w/cw, ky = h/ch;
   for (const c of [Q.cs, Q.cm]) if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
-  const gS = Q.cs.getContext('2d'), gM = Q.cm.getContext('2d'), gs = gS.createLinearGradient(x0*kx, y0*ky, x1*kx, y1*ky), gm = gM.createLinearGradient(x0*kx, y0*ky, x1*kx, y1*ky), E = Q.E || new Float32Array(N + 1), WE = Q.WE || new Float32Array(N + 1); let e0 = 9, e1 = -9;
+  const gS = Q.cs.getContext('2d'), gM = Q.cm.getContext('2d'), gs = gS.createLinearGradient(x0*kx, y0*ky, x1*kx, y1*ky), gm = gM.createLinearGradient(x0*kx, y0*ky, x1*kx, y1*ky), gmx = gM.createLinearGradient(x0*kx, y0*ky, x1*kx, y1*ky), E = Q.E || new Float32Array(N + 1), WE = Q.WE || new Float32Array(N + 1); let e0 = 9, e1 = -9, sc = 0;
   for (let i = 0; i <= N; i++){ const t = i/N, e = el(x0 + (x1 - x0)*t, y0 + (y1 - y0)*t), wv = lgEve(dl), L = lgAt(e, wv); E[i] = e; WE[i] = wv; if (e < e0) e0 = e; if (e > e1) e1 = e;
-    gs.addColorStop(t, `rgba(${Math.round(L[0])},${Math.round(L[1])},${Math.round(L[2])},${L[3].toFixed(3)})`); gm.addColorStop(t, `rgb(${Math.round(L[4]*255)},${Math.round(L[5]*255)},${Math.round(L[6]*255)})`); }
+    gs.addColorStop(t, `rgba(${Math.round(L[0])},${Math.round(L[1])},${Math.round(L[2])},${L[3].toFixed(3)})`); gm.addColorStop(t, `rgb(${Math.round(L[4]*255)},${Math.round(L[5]*255)},${Math.round(L[6]*255)})`); gmx.addColorStop(t, `rgb(${Math.round(L[7]*255)},${Math.round(L[8]*255)},${Math.round(L[9]*255)})`); sc = Math.max(sc, L[9] - L[6]); }
   for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++){ const e = el(cw*i/6, ch*j/6); if (e < e0) e0 = e; if (e > e1) e1 = e; }   // (the whole view's range: is there any night, any day in it)
   const ec = el(cx, cy), wc = lgEve(dl), dc = Math.max(0, Math.min(1, (ec + 0.1)/0.28)), nc = 1 - dc*dc*(3 - 2*dc), s = e1 > LG.e[0] + 0.002, m = e0 < LG.e[LG.e.length - 1] - 0.012;
   const tN = Math.max(0, Math.min(1, (view.s*HS0 - 18)/8));
@@ -6116,17 +6119,32 @@ function lightGrade(){ const live = S.speed && !S.over ? acc : 0, hr = sunHr(S.h
   // (a view all in one light, as most are by day, by night and close in, needs no sheet: one plain fill of the centre's colour, exactly the
   // cost the light always had; on a touch device sooner, its frames are dearer)
   const even = e1 - e0 < (UC_TOUCH ? 0.06 : 0.012), Lc = lgAt(ec, wc), fs = even || e0 >= LG.e[LG.e.length - 1] ? `rgba(${Math.round(Lc[0])},${Math.round(Lc[1])},${Math.round(Lc[2])},${Lc[3].toFixed(3)})` : null, fm = even || e1 <= LG.e[0] ? `rgb(${Math.round(Lc[4]*255)},${Math.round(Lc[5]*255)},${Math.round(Lc[6]*255)})` : null;
-  if (s && !fs) sheet(gS, gs, tN < 1 ? nightTexture().slTex : null); if (m && !fm) sheet(gM, gm, tN < 1 ? nightTexture() : null); Q.fs = fs; Q.fm = fm;
+  // the sea's own light: where the gold or the violet filters the view (sc: by how much at most), the open water is given its own
+  // multiply colours (LG_SEA) inside the same small sheet, through the sea's shape (lightSeaMask), so it costs a frame no extra pass
+  const SM = m && sc > 0.02 ? lightSeaMask() : null;
+  if (s && !fs) sheet(gS, gs, tN < 1 ? nightTexture().slTex : null);
+  if (m && (!fm || SM)){ sheet(gM, gm, tN < 1 ? nightTexture() : null);
+    if (SM){ const cx2 = Q.cx || (Q.cx = mkc()), ck = Q.ck || (Q.ck = mkc()); for (const c of [cx2, ck]) if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+      const gX = cx2.getContext('2d'), gK = ck.getContext('2d'); sheet(gX, gmx, tN < 1 ? nightTexture().seaTex : null);
+      gK.setTransform(1, 0, 0, 1, 0, 0); gK.clearRect(0, 0, w, h); gK.imageSmoothingEnabled = true; wrapEach(() => { gK.setTransform(kx*view.s, 0, 0, ky*view.s, kx*view.x, ky*view.y); gK.drawImage(SM, 0, 0, WORLD_W, WORLD_H); }); gK.setTransform(1, 0, 0, 1, 0, 0);
+      gX.setTransform(1, 0, 0, 1, 0, 0); gX.globalAlpha = 1; gX.globalCompositeOperation = 'destination-in'; gX.drawImage(ck, 0, 0);
+      gM.setTransform(1, 0, 0, 1, 0, 0); gM.globalAlpha = 1; gM.globalCompositeOperation = 'source-over'; gM.drawImage(cx2, 0, 0); } }
+  Q.fs = fs; Q.fm = SM ? null : fm;
   Q.nc = nc;
   Q.k = key; Q.s = s; Q.m = m; Q.ux = ux; Q.uy = uy; Q.x0 = x0; Q.y0 = y0; Q.x1 = x1; Q.y1 = y1; Q.flat = flat; Q.E = E; Q.WE = WE; Q.e0 = ec; Q.w0 = wc; Q.hb = Math.round(hr*20); return (LGC = Q); }
-function drawNight(){ const Q = lightGrade(), V = lightVignette(); if (!Q.s && !Q.m && !V) return;
+function drawNight(){ const Q = lightGrade(), va = 0.78*Q.nc, V = va > 0.03 ? lightVignette() : null; if (!Q.s && !Q.m && !V) return;
   ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = false;   // (unsmoothed: the sheets are soft gradients, their 4 px steps are finer than a colour level, and a smoothed stretch costs several times as much)
   if (Q.s){ ctx.globalCompositeOperation = 'soft-light'; if (Q.fs){ ctx.fillStyle = Q.fs; ctx.fillRect(0, 0, cw, ch); } else ctx.drawImage(Q.cs, 0, 0, cw, ch); }   // the lift: cream by day, gold, rose, then the blue hour
   if (Q.m){ ctx.globalCompositeOperation = 'multiply'; if (Q.fm){ ctx.fillStyle = Q.fm; ctx.fillRect(0, 0, cw, ch); } else ctx.drawImage(Q.cm, 0, 0, cw, ch); }   // night: multiplied down (relief and colour stay readable), no navy sheet
-  if (V){ ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.44 + 0.56*Q.nc; ctx.drawImage(V, 0, 0); }   // the vignette (desktop)
+  if (V){ ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = va; ctx.drawImage(V, 0, 0); }   // the vignette (desktop, from dusk into the night; by day none: the day map stays clear to its edges and costs a frame nothing)
   ctx.restore(); }
-// the map's vignette: the corners of the map view a little darker (deeper by night, so the middle of the night map reads as lit by the
-// moon). A still picture the size of the map's canvas, made once per size and laid pixel for pixel, which costs a frame next to nothing
+// the sea's shape for the light (white where the sea's depth picture has water, clear on land; a quarter of its size and a little soft, so
+// the coast shows no steps in the small sheets), made once per depth picture
+function lightSeaMask(){ const D = GEO && GEO.seaTex; if (!D || !D.width) return null; if (SEAFX.lm && SEAFX.lm.D === D) return SEAFX.lm;
+  try { const w = Math.max(2, Math.ceil(D.width/4)), h = Math.max(2, Math.ceil(D.height/4)), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+    g.imageSmoothingEnabled = true; g.drawImage(D, 0, 0, w, h); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); c.D = D; return (SEAFX.lm = c); } catch (e) { return null; } }
+// the map's vignette: from dusk the corners of the map view grow a little darker, so the middle of the night map reads as lit by the
+// moon (none by day; at night a little under full strength, so the names near the edges stay readable). A still picture the size of the map's canvas, made once per size and laid pixel for pixel, which costs a frame next to nothing
 // (a small sheet stretched over the view costs many times as much). Not on touch devices (a phone's frames are dearer and its view is
 // small), nor on very large canvases
 let VIGC = null;
@@ -12088,7 +12106,7 @@ function gfxReset(){ GFX.lost = false; GFX.n++; GFX.t = performance.now();
     CINFO, CGEO, CBAKE, CBTN, CLOW, CLOWN, CLGL, CJOB, CWANT, CITY_MISS, CNF]) M.clear();
   TMCB = 0; BNC_B = 0; BNFR_PX = 0; BNP = null; CBAKE_PX = 0; CLOW_PX = 0; CGEO_PX = 0; CWARM = null; CITY_PEND = true; CITY_ALL = true; CITYV++;
   GRAIN = null; GROUND = null; NIGHT = null; CGLOWC = null; CLOUDS = null; CONTRAIL = null; TMSH = null; TMFOAM = null;
-  for (const k of ['cv', 'tile', 'pat', 'fp', 'fc', 'foam', 'fpat', 'wc', 'st', 'stp', 'fsp', 'far', 'mp', 'sst', 'nt', 'nk', 'lp', 'sq']) SEAFX[k] = null; SEAFX.made = {}; SEAFX.k = SEAFX.fk = ''; SEAFX.sq = null; SEAFX.g = -1;
+  for (const k of ['cv', 'tile', 'pat', 'fp', 'fc', 'foam', 'fpat', 'wc', 'st', 'stp', 'fsp', 'far', 'mp', 'sst', 'nt', 'nk', 'lp', 'sq', 'lm']) SEAFX[k] = null; SEAFX.made = {}; SEAFX.k = SEAFX.fk = ''; SEAFX.sq = null; SEAFX.g = -1;
   DT.cache.clear(); DT.miss.clear(); DT.hold = []; DT.holdT = 0; dtFarDrop(); DT.fl = null;
   for (const c of FADEP) drop(c); FADEP.length = 0; FADE.length = 0;
   drop(OVL.cv); OVL.k = ''; OVL.g = null; OVL.c.rel.k = OVL.c.sup.k = '';   // (the Relations / Supply overlay canvas: rebuilt whole on the next frame it shows)
@@ -13969,10 +13987,10 @@ function renderSide(force){
 // nation n has an Army Base (built, or going up) in one of its cities: the first step of First steps and the tutorial
 const hasBase = n => ownedBy(n).some(p => S.bld[p].fac >= 1 || (S.cons[p] && S.cons[p].k === 'fac'));
 function checklist(){
-  // a checklist card: a progress count, round tick boxes, each step a bold action and a short line under it; done steps dim with a tick
-  const row = (done, act, more = '') => `<div class="${done ? 'done' : ''}"><i aria-hidden="true">${done ? '✓' : ''}</i><span><b>${act}</b>${more ? `<small>${more}</small>` : ''}</span></div>`;
-  const card = (title, rows) => { const n = rows.length, d = rows.filter(r => r[0]).length;
-    return `<div class="cmd-card cmd-steps"><div class="cc-h"><span class="cc-t">${title}</span><span class="cc-n" title="${d} of ${n} done"><i style="width:${Math.round(d/n*100)}%"></i><b>${d} of ${n}</b></span><button class="btn" data-act="hidesteps">Hide</button></div><div class="steps">${rows.map(r => row(...r)).join('')}</div></div>`; };
+  // a checklist card: a progress count, round tick boxes, each step a bold action; the step in hand has a short line under it; done steps dim with a tick
+  const row = (done, act, more = '', cur = false) => `<div class="${done ? 'done' : cur ? 'cur' : ''}"${!done && !cur && more ? ` title="${more.replace(/<[^>]+>/g, ' ').replace(/"/g, '&quot;')}"` : ''}><i aria-hidden="true">${done ? '✓' : ''}</i><span><b>${act}</b>${more && cur ? `<small>${more}</small>` : ''}</span></div>`;
+  const card = (title, rows) => { const n = rows.length, d = rows.filter(r => r[0]).length, c = rows.findIndex(r => !r[0]);   // (c: the step in hand, the first not done: it alone shows its help line, so the card stays short and your forces stay in view under it)
+    return `<div class="cmd-card cmd-steps"><div class="cc-h"><span class="cc-t">${title}</span><span class="cc-n" title="${d} of ${n} done"><i style="width:${Math.round(d/n*100)}%"></i><b>${d} of ${n}</b></span><button class="btn" data-act="hidesteps">Hide</button></div><div class="steps">${rows.map((r, i) => row(r[0], r[1], r[2], i === c)).join('')}</div></div>`; };
   const T = S.tut || (S.tut = {});
   if (T.hide) return '';
   if (T.recruit && T.capture && T.research){
@@ -14088,7 +14106,7 @@ function researchLine(){
       <div class="cc-run">${run.map(row).join('')}</div>${fr ? `<div class="cc-p">A research slot is free: start a second project.</div>` : ''}
       <div class="row"><button class="btn${fr ? ' primary' : ''}" data-act="research-open">Research tree · ${done}/${R_STEPS}</button></div></div>`; }
   return `<div class="cmd-card cmd-res"><div class="cc-h"><span class="cc-t">Research</span><span class="cc-s warn">Idle</span></div>
-    <div class="cc-p"><b>No research running.</b> Pick two projects to unlock and improve your units: both slots run at once.</div>
+    <div class="cc-p" title="Research unlocks and improves your units. Both slots run at once."><b>No research running.</b> Pick two projects.</div>
     <div class="row"><button class="btn primary" data-act="research-open">Open research tree · ${done}/${R_STEPS}</button></div></div>`;
 }
 // ---------- research screen (CoN layout): a RESEARCH title band, SLOT #1 and SLOT #2 (two projects running at once), then a list of branch
