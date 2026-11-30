@@ -7860,28 +7860,29 @@ function figWithOutline(sp, keep){ if (keep && sp.__olc) return sp.__olc; const 
   if (keep) try { Object.defineProperty(sp, '__olc', {value:c, configurable:true}); } catch (e) {} return c; }
 /* ---------------- ART OPTIONS to compare (owner notes 2026-11-30, C9 and C10; nothing decided, the default look is unchanged) ----------------
    ?opt9=a|b|c   tanks at the city camera instead of the straight-down picture turned to the heading (ART-4):
-                 a  angled pictures in 8 fixed headings, the nearest one shown (stand-in: today's angled side picture for the E/SE headings and,
-                    mirrored, W/SW; the 3D model of that heading for N, NE, NW and S, where no angled picture exists yet)
-                 b  one angled picture per look that never turns, mirrored left/right by the direction of travel (today's side picture as the stand-in)
+                 a  angled pictures in 8 fixed headings, the nearest one shown (made from 5 pictures per look: E, SE, S, NE, N; W, SW, NW mirrored)
+                    stand-in: the 3D tank at the map camera, snapped to those 8 headings (no angled painted pictures exist yet)
+                 b  one angled picture per look that never turns, mirrored left/right by the direction of travel
+                    stand-in: the 3D tank's east view (west mirrored); a tank driving north or south still faces sideways
                  c  the 3D model (units3d.js, 16 headings, the map camera at 47 degrees): today's fallback model, shown instead of the picture
+                    (one camouflage model for every nation: the per-nation looks of the pictures are lost)
    ?opt10=a|b|c  jets in flight instead of the old single V3 pictures (u-strike-fighter, u-jet, u-air-superiority) at a fixed screen size:
                  a  the same group-and-level picture as on the ground (the unit-look atlas), never smaller than the parked one
                  b  an angled picture that never turns, mirrored by direction (today's side picture as the stand-in)
                  c  a, plus depth: a soft ground shadow that falls further below with altitude, a stronger roll in turns (the plane and its shadow
-                    narrow), two wingtip contrails */
-const OPTQ = (() => { const o = {}; try { for (const m of location.search.matchAll(/[?&](opt\d+)=([a-z])/g)) o[m[1]] = m[2]; } catch (e) {} return o; })(), OPT9 = OPTQ.opt9 || '', OPT10 = OPTQ.opt10 || '';
+                    narrow), and two wingtip contrails for the types that leave one today (Interceptor, Air Superiority Fighter; the Strike Fighter
+                    and the heavies already leave two). Contrails show only with Effects High (the desktop default; phones default to Low) */
+const OPTQ9 = (() => { const o = {}; try { for (const m of location.search.matchAll(/[?&](opt\d+)=([a-z])/g)) o[m[1]] = m[2]; } catch (e) {} return o; })(), OPT9 = OPTQ9.opt9 || '', OPT10 = OPTQ9.opt10 || '';   // (OPTQ9: its own name, the C11-C14 options branch has an OPTQ helper of its own)
 // an angled (side) picture standing on the ground at (x, y), never turned, mirrored when flip; D its width on screen (css px)
 function angledPic(n, x, y, D, flip, night, gnd){ const px = figBucket(D*dpr); let im = ART.sprite(n, px, night > 0.02 ? {clean:1, tint:'#0a1622', tintA:+(night*0.42).toFixed(2)} : {clean:1}); if (!im) return false;
   const ga = ctx.globalAlpha; ctx.save(); ctx.translate(x, y);
   if (gnd){ ctx.globalAlpha = ga*(night > 0.5 ? 0.3 : 0.5); ctx.drawImage(tmShadow(), -D*0.48 + D*0.05, -D*0.1 + D*0.07, D*0.96, D*0.3); ctx.globalAlpha = ga; }   // (a soft contact shadow, to the south-east)
   if (flip) ctx.scale(-1, 1); ctx.drawImage(figWithOutline(im, true), -D/2, -D/2 - D*0.05, D, D); ctx.restore(); return true; }
-function opt9Draw(q, night, lut, now){ const A = q.art, ns = A.n.replace(/-top$/, '-side');
+function opt9Draw(q, night, lut, now){   // the stand-ins are all the 3D tank at the map camera (the right angle, one tank in every heading); A and B differ in how it turns
   if (OPT9 === 'c') return tmDraw(q.t, q.d, q.x, q.y, q.s, lut, now, q.a, !q.c.moving);
-  ctx.globalAlpha = q.a; const k = ((Math.round(q.ang/(Math.PI/4)) % 8) + 8) % 8;   // the nearest of 8 headings (screen: 0 east, 2 south, 4 west, 6 north)
-  if (OPT9 === 'a' && (k === 2 || k === 5 || k === 6 || k === 7)) return tmDraw(q.t, k*2, q.x, q.y, q.s, lut, now, q.a, !q.c.moving);
-  if (!ART.ready(ns)){ ART.want(ns); return null; }
-  const D = A.Lw*view.s*1.12, flip = OPT9 === 'a' ? (k === 3 || k === 4) : Math.cos(q.ang) < -0.05;
-  const ok = angledPic(ns, q.x, q.y, D, flip, night, true); ctx.globalAlpha = 1; return ok ? {box:q.box, lvl:'art'} : null; }
+  const k = ((Math.round(q.ang/(Math.PI/4)) % 8) + 8) % 8;   // the nearest of 8 headings (screen: 0 east, 2 south, 4 west, 6 north)
+  if (OPT9 === 'a') return tmDraw(q.t, k*2, q.x, q.y, q.s, lut, now, q.a, !q.c.moving);   // A: 8 fixed headings, the nearest one shown (it snaps as the tank turns)
+  return tmDraw(q.t, Math.cos(q.ang) < -0.05 ? 8 : 0, q.x, q.y, q.s, lut, now, q.a, !q.c.moving); }   // B: one side view that never turns, mirrored by the direction of travel
 // a wing in flight under ?opt10: true when drawn
 function opt10Air(a, kind, x, y, L, ang, alt, bank){ if (!OPT10) return false; const ut = wingT(a), n0 = TMG[ut] ? ulTopName(ut, a.owner) : null; if (!n0) return false;
   const Ag = tmArtGeom(ut, n0), Lpk = Ag.k*view.s, Lp = Math.min(Math.max(L*1.6, Lpk), L*1.6*2.4);   // (never smaller than the parked picture, at most 2.4 times today's)
