@@ -8,7 +8,8 @@
 //  (e) image requests and bytes from page load to 8 s after the game starts (served over http, like the published page)
 //  (f) stuck-work checks (repair 1): wheel 6 notches in, 0.7 s, 10 notches out (detail tiles come back after the view left the detail zoom),
 //      pause, no input: draws per second must fall to ~0; the pointer leaving the map straight out of the window must clear the hover (a frame)
-//  (c2) touch pan driven by pointer events, (c3) a marching force with a still camera, (c4) ambient motion only (saver on: ~60, 30, 10 a second)
+//  (c2) touch pan driven by pointer events, (c3) a marching force with a still camera, (c4) ambient motion only (saver on: ~60, 30, 10 a second),
+//  (c5) the sea's waves alone over the open sea (saver on: 2-4.5 a second; off: at most 16)
 // A draw is one call of the map's draw(); on a page without the redraw scheduler (older builds) every animation frame draws, so frames are counted.
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), http = require('http');
@@ -123,6 +124,21 @@ async function measure(b, name, saver){
     if (Object.keys(why2).some(k => k[0] === 'f')) continue;
     out.ambient = { ...w, view: c, asked: Object.keys(why2).join(' '), wavesOnly: !Object.keys(why2).some(k => k[0] === 'a') }; break; }
   await p.evaluate(() => { window.__im.S.speed = 0; }); if (!out.ambient) out.ambient = 'no view with only ambient motion';
+  // (c5) the sea's waves alone: the open North Atlantic (41 N 33 W) at hex size 26, no storms, the game at 1x, no input, the view settled; up to
+  // four tries for a window where the tally shows the waves' frames and nothing else moving ('a' or 'f' keys: a convoy or a storm drifting in).
+  // The waves' own rate: 3 a second with the saver (with the sim ticks' frames, which can take a wave step: 2-4.5 draws a second), 12.5 without
+  // (at most 16 with the ticks)
+  for (let t = 0; t < 4 && !out.waves; t++){
+    await p.evaluate(() => { const im = window.__im, v = im.view, HS0 = im.hexPx()/v.s, lon = -33, lat = 41;
+      const row = (YMAX - miller(lat))/(YMAX - YMIN)*(H - 1), wx = OX + HS*SQ3*((((lon - WORLD.lon0) % 360) + 360) % 360/360*W - 0.5), wy = OY + HS*1.5*row, s = 26/HS0;
+      v.s = s; v.x = innerWidth/2 - wx*s + 0.5*(Math.random() - 0.5); v.y = innerHeight/2 - wy*s; im.S.speed = 1; if (im.S.storms) im.S.storms.length = 0; im.redraw(); });
+    await p.mouse.move(0, 0).catch(() => {}); await p.waitForTimeout(1000); await settle(p); await p.waitForTimeout(800);
+    await tallyOn(); const w = await window_(P, 6000), why = await tallyOff(), others = moving(why);
+    if (!waves(why) || others.length){ out.wavesTries = (out.wavesTries || []).concat(waves(why) ? others.join(' ') : 'no wave frames'); continue; }
+    out.waves = { ...w, asked: Object.keys(why).join(' ') }; }
+  await p.evaluate(() => { window.__im.S.speed = 0; });
+  if (!out.waves) errs.push(name + ' saver ' + saver + ': no window over the open sea with only the waves moving: ' + (out.wavesTries || []).join('; '));
+  else if (out.waves.drawsPerS > (saver ? 4.5 : 16)) errs.push(name + ' saver ' + saver + ': the sea waves alone drew ' + out.waves.drawsPerS + ' a second (at most ' + (saver ? 4.5 : 16) + ')');
   // saver on: the map moving ~60 (the display rate in headless Chromium), a marching force 30, ambient motion 10, from 0.5 s after the finger
   // lifts no more than the 30 fps cap (the view settling: detail tiles laid, names placed; then the ambient motion input woke, 10 fps). A case where the main thread was busy nearly the whole time (the
   // phone emulation's 3x canvas on a slow machine), or where the saver drew at least 85% of what the same case drew with the saver off (which
@@ -130,7 +146,7 @@ async function measure(b, name, saver){
   if (!saver) OFF[name] = out;
   if (saver){ const ck = (k, lo, hi) => { const o = out[k], v = o && o.drawsPerS, f = OFF[name] && OFF[name][k] && OFF[name][k].drawsPerS; if (v >= lo && v <= hi) return;
       if (v < lo && (o.busyMsPerS > 800 || (f < lo && v >= 0.85*f))){ o.cpuBound = true; return; } errs.push(name + ' saver on: ' + k + ' drew ' + v + ' a second (expected ' + lo + '-' + hi + ')'); };
-    ck('touchPan', 50, 66); ck('pan', 50, 66); ck('touchPanAfter', 0, 33); if (anim) ck('anim', 24, 33); if (out.ambient.drawsPerS != null) ck('ambient', out.ambient.wavesOnly ? 2 : 7, out.ambient.wavesOnly ? 4.5 : 13); }   // (only the sea's waves moving: their own 3 a second)
+    ck('touchPan', 50, 66); ck('pan', 50, 66); ck('touchPanAfter', 0, 33); if (anim) ck('anim', 24, 33); if (out.ambient.drawsPerS != null) ck('ambient', out.ambient.wavesOnly ? 2 : 7, out.ambient.wavesOnly ? 4.5 : 13); if (out.waves) ck('waves', 2, 4.5); }   // (only the sea's waves moving: their own 3 a second)
   await P.ctx.close(); return out;
 }
 // background: hidden (visibilitychange), and on a phone a lost focus (blur): no frames, no game time, sound suspended; back: as before

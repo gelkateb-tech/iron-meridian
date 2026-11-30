@@ -4676,8 +4676,10 @@ function* seaTileStatic(kind){ const F = yield* seaField(kind === 'b' ? 'b' : 'a
 // strong (the changes are faint) and laid at 1/SEA_KD. The live layer cross-fades the two phases either side of each group's clock.
 // The change is worked out as the sheet acts on the sea, not on the sheet's own grey: the sheet lifts toward its pale blue and deepens toward
 // black, so a step of grey up moves a mid sea about three times as far as a step down; the change is taken on a sea of SEA_B0 (the day's open
-// sea, luma 0-255) and stored to give that change there, so the waves keep the sea's colour and their strength while they move
-const SEA_G = [{K:12, T:4.8, n:1}, {K:20, T:5.9, n:2}], SEA_KD = 2.5, SEA_B0 = 52;
+// sea as it is when the live layer is laid over it, luma 0-255: before the day's soft-light lift and the night, which come after; the open sea
+// there is 30-38) and stored to give that change there, so the waves keep the sea's colour and their strength while they move (taken on a lighter
+// sea than the one under them, the darkening falls short of the lightening and the whole sea brightens and dims a little with the waves' clocks)
+const SEA_G = [{K:12, T:4.8, n:1}, {K:20, T:5.9, n:2}], SEA_KD = 2.5, SEA_B0 = 34;
 function* seaTileFrames(kind){ const fk = kind === 'b' ? 'b' : 'a', F0 = yield* seaField(fk), M = 256, N = F0.N, [GA, GB, GC] = SEAW[fk];
   const nz = (L, s) => L.map((w, i) => tileNoise(M, 5 + i, s + i*17)), nA = nz(GA, 211), nB = nz(GB, 307), nC = nz(GC, 503), wX = tileNoise(M, 4, 419), fl = kind === 'a' ? tileNoise(N, 96, 457) : null;
   // (each wave's own phase over the tile, its bend included, as seaField has it: a phase of the field is then a sum of sines)
@@ -12293,13 +12295,15 @@ function seaOnScreen(lx, ly, w2, h2){ const c = SEAFX.wc || (SEAFX.wc = document
 // layer, which has look B's wave sheet baked in as always, how far the waves have moved on from it (seaTileFrames), with B's soft drifting
 // light on the swell (hexPx >= 20) and the creeping shore foam (hexPx >= 30): the waves' change and the light in one canvas, the foam in
 // another, both at the size of the layer's sea mask (half the layer's resolution), in the layer's own frame and cut to the mask, and laid over
-// the map every frame the view is still with the layer's own placement. While the view moves they are not laid (laid every frame of a pan they
-// cost a phone a fifth to a third of its frame rate): they fade out over 150 ms as it starts, so the waves ease back to where the baked sheet
-// has them (they never leave the sea), and back in over 450 ms once it stops (made anew first for the layer then), so nothing pops. Remade only
-// at the waves' rate (80 ms) while the clock runs and the view is still, and then only the part on screen; frames are asked for only when sea
-// shows on screen. With the Battery saver (owner, 29 November 2026: "Let the waves move on phones too") the waves keep moving at a low rate of
-// their own: remade and drawn SEA_SV ms apart (3 a second), the clock moving on by the time between (at most 400 ms), so each step is a small
-// part of a wave phase and they glide on a quiet map too. Paused, the clock stands, so nothing is remade or asked
+// the map every frame the view is still with the layer's own placement; only the screen's part of them is made and laid (a whole canvas the
+// layer's size, made and laid on the first still frame, cost a phone 25-180 ms on that frame). While the view moves they are not laid (laid every
+// frame of a pan they cost a phone a fifth to a third of its frame rate): they fade out over 150 ms as it starts, so the waves ease back to where
+// the baked sheet has them (they never leave the sea), and back in over 450 ms once it stops (made anew first for the layer then, a frame after
+// the layer itself), so nothing pops. Remade only at the waves' rate (80 ms) while the clock runs and the view is still; frames are asked for only
+// when sea shows on screen. With the Battery saver (owner, 29 November 2026: "Let the waves move on phones too"), and below hexPx 20 (the phone's
+// opening view: only the waves there, no light), the waves move at a low rate of their own: remade SEA_SV ms apart (3 a second; a frame drawn
+// for something else takes the step from 3/4 of that), the clock moving on by the time between (at most 400 ms), so each step is a small part of
+// a wave phase and they glide on a quiet map too. Paused, the clock stands, so nothing is remade or asked
 const SEA_LV = 14, SEA_SV = 1000/3;
 const seaLiveOK = hexPx => hexPx >= SEA_LV && !mapLite() && !afxReduced() && !!seaO().st && !!seaO().lv;
 // where each group's clock is: the two phases either side and the share of the later one (null until the change sheets are made: the waves
@@ -12351,41 +12355,49 @@ function seaFoamPath(L){ const s = L.s, dp = L.dp || dpr, hexPx = s*HS0; if (hex
   return SEAFX.fp; }
 function drawSeaSurface(now, moving){
   const L = layer; if (!L || !L.seaOK || !L.seaM || !GEO || !seaLiveOK(L.s*HS0)) return; const O = seaO();
-  const M = L.seaM, W = SEAFX.cv || (SEAFX.cv = document.createElement('canvas')), SV = saverOn(), red = afxReduced() || mapLite(), run = S.speed && !S.over, iv = SV ? SEA_SV : O.lv.ms;
+  // (the waves' rate: O.lv.ms; with the Battery saver, and below hexPx 20 (the phone's opening view, where the light is not drawn and the old
+  // surface had no live layer), SEA_SV)
+  const M = L.seaM, W = SEAFX.cv || (SEAFX.cv = document.createElement('canvas')), lo = saverOn() || L.s*HS0 < 20, red = afxReduced() || mapLite(), run = S.speed && !S.over, iv = lo ? SEA_SV : O.lv.ms;
   const still = !moving && !camFly && L.s === view.s && L.dp === dpr;
   // the sea's own clock: it runs with the game's ambient clock (still while paused), not with reduced motion or low effects (the waves then hold
-  // still). With the Battery saver the frames come SEA_SV ms apart, more than the ambient clock's 250 ms step: the clock then follows the time
+  // still). At the low rate the frames come SEA_SV ms apart, more than the ambient clock's 250 ms step: the clock then follows the time
   // between frames (at most 400 ms a frame), so the waves keep their speed
   const dg = Math.max(0, Math.min(250, FXQ.gt - SEAFX.gl)), dn = Math.max(0, Math.min(400, now - (SEAFX.ln || now))); SEAFX.gl = FXQ.gt; SEAFX.ln = now;
-  if (!red) SEAFX.ct += SV ? (run ? dn : 0) : dg;
+  if (!red) SEAFX.ct += lo ? (run ? dn : 0) : dg;
   if (!SEAFX.made['f' + O.st.k]) seaGet('f' + O.st.k);
   const r = 0.5;   // (the live canvas's px a layer px: the mask's resolution)
   const day = viewLight().day, lid = L.lid || (L.lid = (SEAFX.lid = (SEAFX.lid || 0) + 1)), lk = [lid, L.vx, L.vy, L.mx, L.my, L.s, L.dp, L.seaE || 0, L.seaEy || 0, L.full, L.strips || 0, M.width, M.height, r].join(',');
-  const lx = Math.round((view.x - L.vx - L.mx)*dpr), ly = Math.round((view.y - L.vy - L.my)*dpr);
+  const lx = Math.round((view.x - L.vx - L.mx)*dpr), ly = Math.round((view.y - L.vy - L.my)*dpr), e = L.seaE || 0, ey = L.seaEy || 0;
   if (still){ const key = view.x + ',' + view.y + ',' + view.s + ',' + lk; if (key !== SEAFX.wk){ SEAFX.wk = key; SEAFX.wet = seaOnScreen(lx, ly, Math.ceil(cw*dpr/2), Math.ceil(ch*dpr/2)); } }   // (is any of the layer's sea on screen: checked once per view)
   const ck = SEAFX.ct + ':' + Math.round(day*40);
   // while the view moves (a pan, a zoom, a camera flight) the live canvases are not laid: they fade out over 150 ms (the waves ease back to the
-  // baked sheet under them) and back in over 450 ms once it stops (made anew first for the layer then)
+  // baked sheet under them) and back in over 450 ms once it stops (made anew first for the layer then: the fade waits for them at the view's scale)
+  const ww = Math.ceil(M.width*2*r), wh = Math.ceil(M.height*2*r); if (W.width !== ww || W.height !== wh){ W.width = ww; W.height = wh; W.lk = ''; W.vr = null; } W.r = r;
   const hide = !still, fa0 = SEAFX.fa == null ? 1 : SEAFX.fa, dt = Math.min(100, Math.max(0, now - (SEAFX.fat || now)));
-  SEAFX.fat = now; SEAFX.fa = hide ? Math.max(0, fa0 - dt/150) : W.lk ? Math.min(1, fa0 + dt/450) : fa0; if ((hide && SEAFX.fa > 0) || (!hide && SEAFX.fa < 1)) animFast();
-  if (still && (W.lk !== lk || (W.ck !== ck && now - SEAFX.t >= iv - 4))){
-    const ww = Math.ceil(M.width*2*r), wh = Math.ceil(M.height*2*r); if (W.width !== ww || W.height !== wh){ W.width = ww; W.height = wh; W.lk = ''; } W.r = r;
-    let x = 0, y = 0, w = W.width, h = W.height; const whole = W.lk !== lk || !W.lk;
-    if (!whole){ const e = L.seaE || 0, ey = L.seaEy || 0; x = Math.max(0, Math.floor(r*(-lx - 2*e)) - 2); y = Math.max(0, Math.floor(r*(-ly - 2*ey)) - 2); w = Math.min(W.width, Math.ceil(r*(cw*dpr - lx - 2*e)) + 2) - x; h = Math.min(W.height, Math.ceil(r*(ch*dpr - ly - 2*ey)) + 2) - y; }
-    const FP = seaFoamPath(L), F = FP ? SEAFX.fv || (SEAFX.fv = document.createElement('canvas')) : null; if (F && (F.width !== W.width || F.height !== W.height)){ F.width = W.width; F.height = W.height; }
-    if (F && !W.foam){ x = 0; y = 0; w = W.width; h = W.height; }   // (the foam canvas starts whole)
-    if (w > 0 && h > 0) seaLiveDraw(W, F, L, x, y, w, h, day); W.foam = !!F;
-    W.t = SEAFX.t = now; W.ck = ck; W.whole = whole; if (W.lk !== lk){ W.lk = lk; W.vx = L.vx; W.vy = L.vy; W.mx = L.mx; W.my = L.my; W.s = L.s; W.dp = L.dp || dpr; W.e = L.seaE || 0; W.ey = L.seaEy || 0; } }
+  SEAFX.fat = now; SEAFX.fa = hide ? Math.max(0, fa0 - dt/150) : W.lk && W.s === view.s && W.dp === dpr ? Math.min(1, fa0 + dt/450) : fa0; if ((hide && SEAFX.fa > 0) || (!hide && SEAFX.fa < 1)) animFast();
+  // Only the screen's part of the live canvases is made (2 px round it), and it is all they hold (W.vr, made at one clock and for one layer): made
+  // anew when the layer changes, when the view shows a part outside it, and at the waves' rate. A new layer (the first still frame after a pan or a
+  // zoom, which renders the layer itself too) is made for on the next frame, not that one, so the two costs do not fall in one frame. At the low
+  // rate a frame drawn for something else (the game's ticks) takes the waves' step once 3/4 of it has passed, instead of asking for one more frame
+  const sx0 = Math.max(0, Math.floor(r*(-lx - 2*e)) - 2), sy0 = Math.max(0, Math.floor(r*(-ly - 2*ey)) - 2), sx1 = Math.min(ww, Math.ceil(r*(cw*dpr - lx - 2*e)) + 2), sy1 = Math.min(wh, Math.ceil(r*(ch*dpr - ly - 2*ey)) + 2);
+  const nl = W.lk !== lk, vr = W.vr, out = !vr || sx0 < vr[0] || sy0 < vr[1] || sx1 > vr[2] || sy1 > vr[3], el = now - SEAFX.t;
+  const fresh = lk !== SEAFX.lkp, wait = still && nl && fresh && !SEAFX.dfr; SEAFX.lkp = lk; SEAFX.dfr = wait;   // (no frame asked for it: the fade-in's frames, or the waves' own, make it)
+  if (still && !wait && sx1 > sx0 && sy1 > sy0 && (nl || out || (W.ck !== ck && el >= (lo ? 0.75 : 1)*iv - 4))){
+    const FP = seaFoamPath(L), F = FP ? SEAFX.fv || (SEAFX.fv = document.createElement('canvas')) : null; if (F && (F.width !== ww || F.height !== wh)){ F.width = ww; F.height = wh; }
+    seaLiveDraw(W, F, L, sx0, sy0, sx1 - sx0, sy1 - sy0, day); W.foam = !!F; W.vr = [sx0, sy0, sx1, sy1];
+    W.t = SEAFX.t = now; W.ck = ck; if (nl){ W.lk = lk; W.vx = L.vx; W.vy = L.vy; W.mx = L.mx; W.my = L.my; W.s = L.s; W.dp = L.dp || dpr; W.e = e; W.ey = ey; } }
   // the next frame the waves need, asked after this one's remake (asked before it, the frame that remade them asked for another at once: twice the rate)
-  if (still && run && !red && SEAFX.wet) animIn(Math.max(0, iv - (now - SEAFX.t)));   // (frames only where water shows: a coast ring whose box reaches the screen may still show no water; with the saver SEA_SV apart)
-  if (!W.lk || SEAFX.fa <= 0) return;
+  if (still && run && !red && SEAFX.wet) animIn(Math.max(0, iv - (now - SEAFX.t)));   // (frames only where water shows: a coast ring whose box reaches the screen may still show no water; at the low rate SEA_SV apart)
+  if (!W.lk || !W.vr || SEAFX.fa <= 0.01) return;
   // laid as the layer is laid (its own placement: the layer it was made for, which a throttled remake may not have caught up with yet)
   // ('medium': the faint sheet laid at a fraction keeps its fine steps; the default quality's fast path loses them, the sea's light and lift with them)
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'medium'; ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   let ax, ay, gk = 1; if (W.s === view.s && W.dp === dpr){ ax = Math.round((view.x - W.vx - W.mx)*dpr); ay = Math.round((view.y - W.vy - W.my)*dpr); }
   else { const f = view.s/W.s; gk = f*dpr/W.dp; ax = dpr*(view.x - (W.vx + W.mx)*f); ay = dpr*(view.y - (W.vy + W.my)*f); }
-  const dw = W.width/W.r*gk, dh = W.height/W.r*gk; ctx.globalAlpha = SEAFX.fa/(W.kq || 1); ctx.drawImage(W, ax + 2*W.e*gk, ay + 2*W.ey*gk, dw, dh); ctx.globalAlpha = 1;
-  if (W.foam && SEAFX.fv){ ctx.globalAlpha = SEAFX.fa; ctx.drawImage(SEAFX.fv, ax + 2*W.e*gk, ay + 2*W.ey*gk, dw, dh); }
+  // (only the part they hold: W.vr, in their px)
+  const [vx0, vy0, vx1, vy1] = W.vr, k = gk/W.r, dx = ax + 2*W.e*gk + vx0*k, dy = ay + 2*W.ey*gk + vy0*k, dw = (vx1 - vx0)*k, dh = (vy1 - vy0)*k;
+  ctx.globalAlpha = SEAFX.fa/(W.kq || 1); ctx.drawImage(W, vx0, vy0, vx1 - vx0, vy1 - vy0, dx, dy, dw, dh); ctx.globalAlpha = 1;
+  if (W.foam && SEAFX.fv){ ctx.globalAlpha = SEAFX.fa; ctx.drawImage(SEAFX.fv, vx0, vy0, vx1 - vx0, vy1 - vy0, dx, dy, dw, dh); }
   ctx.restore(); }
 /* A lost graphics context. The browser keeps every canvas's pixels on the GPU; when the GPU process is reset (a driver reset, a laptop switching
    GPUs, the GPU running out of memory) every canvas loses them at once: 'contextlost', then 'contextrestored' with the canvases blank. The map
