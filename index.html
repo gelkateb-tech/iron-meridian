@@ -7781,7 +7781,7 @@ function troopModels(clusters, clBox, hexPx, now){
   for (const q of groups){ let r = null; const ua = unitAnim(q.c.list, now); if (ua && (ua.dx || ua.dy || ua.rot)){ q.x += ua.dx; q.y += ua.dy; q.box = [q.box[0] + ua.dx, q.box[1] + ua.dy, q.box[2] + ua.dx, q.box[3] + ua.dy]; q.ang += ua.rot; }   // (fx.js: recoil, the hit shake, a ship's rock)
     if (q.c.run > 0.02 && !q.air){ const wl = q.art ? q.art.Lw : tmRW()*(TMG[q.t] ? TMG[q.t][1] : 1.2), L = moveFig({id:q.id, key:q.id + '|' + q.slot, x:q.x, y:q.y, ang:q.art ? q.ang : q.d*Math.PI/8, len:wl*view.s, wl, run:q.c.run, pv:q.c.pv, sea:q.sea, foot:TM_FOOT.has(q.t), top:!!q.art, tn:dustTone(q.c.list[0].at)}, now);
       if (L.dy){ q.y += L.dy; q.box = [q.box[0], q.box[1] + L.dy, q.box[2], q.box[3] + L.dy]; } if (L.rot) q.ang += L.rot; }   // (fx.js: on the move, dust behind vehicles, a ship's wake, an infantry bob and a ship's rock)
-    if (q.art){ ctx.globalAlpha = q.a; if (tmArtDraw(q, nightK)) r = {box:q.box, lvl:'art'}; ctx.globalAlpha = 1; } else r = tmDraw(q.t, q.d, q.x, q.y, q.s, lut, now, q.a, !q.c.moving);
+    if (q.art && OPT9 && q.t === 'tank' && /^ul-tank-/.test(q.art.n) && (r = opt9Draw(q, nightK, lut, now))){} else if (q.art){ ctx.globalAlpha = q.a; if (tmArtDraw(q, nightK)) r = {box:q.box, lvl:'art'}; ctx.globalAlpha = 1; } else r = tmDraw(q.t, q.d, q.x, q.y, q.s, lut, now, q.a, !q.c.moving);
     if (ua && ua.red > 0.02) unitHitMark(q.box[0], q.box[1], q.box[2] - q.box[0], q.box[3] - q.box[1], ua.red*q.a);
     const box = r ? r.box : q.box; if (r && TMBX.length < 200) TMBX.push(box);
     if (r) bfxFigure(q.c, q.t, q.x, q.y, q.art ? q.ang : q.d*Math.PI/8, q.a, q.art ? {top:true, len:q.art.Lw} : undefined);   // a figure in a battle (picture or 3D model): its weapon fires (the battle fire hook, BFX)
@@ -7858,6 +7858,40 @@ function figWithOutline(sp, keep){ if (keep && sp.__olc) return sp.__olc; const 
   g.globalAlpha = solid ? 0.7 : 0.4; for (let i = 0; i < 8; i++){ const an = i*Math.PI/4; g.drawImage(m, Math.cos(an)*1.2, Math.sin(an)*1.2); }
   g.globalAlpha = 1; g.drawImage(sp, 0, 0); m.width = m.height = 0;   // (the figure itself on top: one picture, one draw a frame)
   if (keep) try { Object.defineProperty(sp, '__olc', {value:c, configurable:true}); } catch (e) {} return c; }
+/* ---------------- ART OPTIONS to compare (owner notes 2026-11-30, C9 and C10; nothing decided, the default look is unchanged) ----------------
+   ?opt9=a|b|c   tanks at the city camera instead of the straight-down picture turned to the heading (ART-4):
+                 a  angled pictures in 8 fixed headings, the nearest one shown (stand-in: today's angled side picture for the E/SE headings and,
+                    mirrored, W/SW; the 3D model of that heading for N, NE, NW and S, where no angled picture exists yet)
+                 b  one angled picture per look that never turns, mirrored left/right by the direction of travel (today's side picture as the stand-in)
+                 c  the 3D model (units3d.js, 16 headings, the map camera at 47 degrees): today's fallback model, shown instead of the picture
+   ?opt10=a|b|c  jets in flight instead of the old single V3 pictures (u-strike-fighter, u-jet, u-air-superiority) at a fixed screen size:
+                 a  the same group-and-level picture as on the ground (the unit-look atlas), never smaller than the parked one
+                 b  an angled picture that never turns, mirrored by direction (today's side picture as the stand-in)
+                 c  a, plus depth: a soft ground shadow that falls further below with altitude, a stronger roll in turns (the plane and its shadow
+                    narrow), two wingtip contrails */
+const OPTQ = (() => { const o = {}; try { for (const m of location.search.matchAll(/[?&](opt\d+)=([a-z])/g)) o[m[1]] = m[2]; } catch (e) {} return o; })(), OPT9 = OPTQ.opt9 || '', OPT10 = OPTQ.opt10 || '';
+// an angled (side) picture standing on the ground at (x, y), never turned, mirrored when flip; D its width on screen (css px)
+function angledPic(n, x, y, D, flip, night, gnd){ const px = figBucket(D*dpr); let im = ART.sprite(n, px, night > 0.02 ? {clean:1, tint:'#0a1622', tintA:+(night*0.42).toFixed(2)} : {clean:1}); if (!im) return false;
+  const ga = ctx.globalAlpha; ctx.save(); ctx.translate(x, y);
+  if (gnd){ ctx.globalAlpha = ga*(night > 0.5 ? 0.3 : 0.5); ctx.drawImage(tmShadow(), -D*0.48 + D*0.05, -D*0.1 + D*0.07, D*0.96, D*0.3); ctx.globalAlpha = ga; }   // (a soft contact shadow, to the south-east)
+  if (flip) ctx.scale(-1, 1); ctx.drawImage(figWithOutline(im, true), -D/2, -D/2 - D*0.05, D, D); ctx.restore(); return true; }
+function opt9Draw(q, night, lut, now){ const A = q.art, ns = A.n.replace(/-top$/, '-side');
+  if (OPT9 === 'c') return tmDraw(q.t, q.d, q.x, q.y, q.s, lut, now, q.a, !q.c.moving);
+  ctx.globalAlpha = q.a; const k = ((Math.round(q.ang/(Math.PI/4)) % 8) + 8) % 8;   // the nearest of 8 headings (screen: 0 east, 2 south, 4 west, 6 north)
+  if (OPT9 === 'a' && (k === 2 || k === 5 || k === 6 || k === 7)) return tmDraw(q.t, k*2, q.x, q.y, q.s, lut, now, q.a, !q.c.moving);
+  if (!ART.ready(ns)){ ART.want(ns); return null; }
+  const D = A.Lw*view.s*1.12, flip = OPT9 === 'a' ? (k === 3 || k === 4) : Math.cos(q.ang) < -0.05;
+  const ok = angledPic(ns, q.x, q.y, D, flip, night, true); ctx.globalAlpha = 1; return ok ? {box:q.box, lvl:'art'} : null; }
+// a wing in flight under ?opt10: true when drawn
+function opt10Air(a, kind, x, y, L, ang, alt, bank){ if (!OPT10) return false; const ut = wingT(a), n0 = TMG[ut] ? ulTopName(ut, a.owner) : null; if (!n0) return false;
+  const Ag = tmArtGeom(ut, n0), Lpk = Ag.k*view.s, Lp = Math.min(Math.max(L*1.6, Lpk), L*1.6*2.4);   // (never smaller than the parked picture, at most 2.4 times today's)
+  if (OPT10 === 'b'){ const ns = n0.replace(/-top$/, '-side'); if (!ART.ready(ns)){ ART.want(ns); return false; }
+    const D = Lp*0.95, ga = ctx.globalAlpha; ctx.save(); ctx.globalAlpha = ga*0.25; ctx.translate(x + D*(0.15 + 0.25*alt), y + D*(0.3 + 0.45*alt)); ctx.drawImage(tmShadow(), -D*0.4, -D*0.12, D*0.8, D*0.24); ctx.restore();
+    return angledPic(ns, x, y, D, Math.cos(ang) < -0.05, 0, false); }
+  const px = Math.max(8, Math.round(Lp*dpr)), im = ART.sprite(n0, px, {clean:1}); if (!im) return false; const ga = ctx.globalAlpha, rot = ang + Math.PI/2, deep = OPT10 === 'c';
+  const sh = figShadow(n0, px); if (sh){ const S2 = Lp*(1 + 2*sh.pad), o = deep ? Lp*(0.18 + 0.42*alt) : Lp*0.12*(0.5 + alt); ctx.save(); ctx.globalAlpha = ga*(deep ? 0.32 : 0.4); ctx.translate(x + o*0.7, y + o); ctx.rotate(rot); if (deep) ctx.scale(1 - 0.3*Math.abs(bank), 1); ctx.drawImage(sh, -S2/2, -S2/2, S2, S2); ctx.restore(); }
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); if (deep && bank) ctx.scale(1 - 0.18*Math.abs(bank), 1); ctx.drawImage(im, -Lp/2, -Lp/2, Lp, Lp);
+  ctx.restore(); return true; }
 function tmArtDraw(q, night){ const A = q.art, D = A.k*view.s, px = figBucket(D*dpr), rot = q.ang + Math.PI/2, bo = px < 80 ? 'brightness(1.32) contrast(1.15)' : '';   // (small on screen: lifted, so a squad's soldiers do not read as dark gravel)
   let im = ART.sprite(A.n, px, night > 0.02 ? {clean:1, tint:'#0a1622', tintA:+(night*0.42).toFixed(2), boost:bo} : {clean:1, boost:bo}); if (!im) return false;
   if (px < 80) im = artRim(im, A.n + '|' + px + '|' + night);   // (small: a faint light rim keeps each figure apart from the ground)
@@ -12194,7 +12228,7 @@ function draw(now){ draw.now = now;
       // multi-engine heavies leave two lines, drones a thin one, helicopters none (their rotor spins instead)
       const rotor = kind === 'heli', heavy = kind === 'jet' || kind === 'bomb' || kind === 'stealth' || kind === 'awacs' || kind === 'mpa', dr = /drone|swarm/.test(kind), Dp = Lf;
       if (!rotor && fxLv() === 2){ const wc = (dr ? 1.2 : 2.2)*Math.min(2, sc/1.1);   // (contrails: High only)
-        if (nTr >= 3){ const los = heavy ? [-0.2, 0.2] : [0], b1 = Math.floor(nTr/3), b2 = Math.floor(nTr*2/3);
+        if (nTr >= 3){ const los = heavy ? [-0.2, 0.2] : OPT10 === 'c' && !dr ? [-0.3, 0.3] : [0], b1 = Math.floor(nTr/3), b2 = Math.floor(nTr*2/3);
           ctx.save(); plateClipOn(); ctx.lineCap = 'butt'; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgb(235,240,245)';   // (never across a plate)
           for (const [j0, j1, wm, a0] of [[0, b1, 2.2, 0.12], [b1, b2, 1.5, 0.3], [b2, nTr - 1, 1, 0.55]]){ if (j1 <= j0) continue;
             ctx.beginPath();
@@ -12209,7 +12243,7 @@ function draw(now){ draw.now = now;
       // bank: the plane narrows across its heading while it turns, and its shadow slips sideways
       const bq = 1 - 0.2*Math.abs(bank), bsh = Math.max(3, 0.1*Dp)*bank, shx = -sa0*bsh, shy = ca0*bsh, banked = Math.abs(bank) > 0.02;
       if (banked){ ctx.save(); ctx.translate(px0, py0); ctx.rotate(ang); ctx.scale(1, bq); ctx.rotate(-ang); ctx.translate(-px0, -py0); }
-      if (!(hexPx >= 14 && airPic(kind, px0, py0, Dp, ang, [shx + 2 + 7*alt, shy + 3 + 14*alt]))) flatAir(kind, px0, py0, Dp, ang, airTone(a.owner), [shx + 2 + 7*alt, shy + 3 + 14*alt]);
+      if (!(hexPx >= 14 && (opt10Air(a, kind, px0, py0, Dp, ang, alt, bank) || airPic(kind, px0, py0, Dp, ang, [shx + 2 + 7*alt, shy + 3 + 14*alt])))) flatAir(kind, px0, py0, Dp, ang, airTone(a.owner), [shx + 2 + 7*alt, shy + 3 + 14*alt]);
       if (banked) ctx.restore(); }
     if (a.owner === PLAYER){ ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(226,162,61,.5)'; ctx.lineWidth = 1.2; const [tx, ty] = toScreenFrom(v.x, x, T.x, T.y); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(...(phB ? toScreenFrom(v.x, x, B.x, B.y) : [tx, ty])); ctx.stroke(); ctx.restore(); }   // (from the wing's own copy: the line keeps to its flight)
     // strength in a small pill edged in the owner's colour; pills of wings flying side by side are nudged apart so '6' and '1' never read as '61'
