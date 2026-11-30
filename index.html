@@ -3288,19 +3288,21 @@ span.fchip{cursor:default} span.fchip::before{display:none}
 :where(html:not(.reduced)) :where(button, .btn, [role="button"], [role="tab"], a[data-act]):where(:active):where(:not(:disabled, [aria-disabled="true"], .rk-ovbg, .toast)){transform:scale(.97); filter:brightness(.86); transition-duration:.05s, .05s; transition-timing-function:ease-out}
 }
 /* ===== owner notes 2026-11-30, art options behind URL switches (opt12 bottom bar, opt13 right rail, opt14 resource icons); no switch, no change ===== */
-body.o12 #dock > .dk > .ni{width:27px; height:27px; filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.8))}
-body.o12b #dock > .dk > .ni, body.o12c #dock > .dk > .ni{box-sizing:content-box; width:25px; height:25px; padding:6px; border-radius:3px; background:linear-gradient(180deg, #1f2d34, #26363d); filter:none;
+body.o12 #dock > .dk > .ni{width:34px; height:34px; filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.8))}
+body.o12b #dock > .dk > .ni, body.o12c #dock > .dk > .ni{box-sizing:content-box; width:33px; height:33px; padding:3px; border-radius:3px; background:linear-gradient(180deg, #1f2d34, #26363d); filter:none;
   box-shadow:inset 0 0 0 1px rgba(143,163,170,.38), inset 0 2px 3px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.06); color:#f2fbfc}
 body.o12b #dock > .dk:hover > .ni, body.o12c #dock > .dk:hover > .ni{box-shadow:inset 0 0 0 1px #4fd0de, inset 0 2px 3px rgba(0,0,0,.35); color:#fff}
 body.o12b #dock > .dk.on > .ni, body.o12c #dock > .dk.on > .ni, body.o12b #dock > .dk[aria-expanded="true"] > .ni, body.o12c #dock > .dk[aria-expanded="true"] > .ni{background:linear-gradient(180deg, #2f8f9c, #22707b); box-shadow:inset 0 0 0 1px #8fe6ef}
-body.o12b #dock > .dk, body.o12c #dock > .dk{gap:3px}
-@media (max-width: 820px){ body.o12 #dock > .dk > .ni{width:24px; height:24px} body.o12b #dock > .dk > .ni, body.o12c #dock > .dk > .ni{width:21px; height:21px; padding:4px} }
+body.o12b #dock > .dk, body.o12c #dock > .dk{gap:3px} body.o12 #dock > .dk{width:50px; height:50px}   /* (glyphs about 28-29 px seen, the weight of CoN's bar; owner review 2026-11-30) */
+@media (max-width: 820px){ body.o12 #dock > .dk{width:auto; height:58px; gap:2px} body.o12 #dock > .dk > .ni{width:34px; height:34px} body.o12b #dock > .dk > .ni, body.o12c #dock > .dk > .ni{width:32px; height:32px; padding:2px}
+  body.o12 #dock .badge{top:-1px; right:calc(50% - 36px)} body.o12 #dock .dot{right:calc(50% - 26px)} }   /* (the count sits beside the bigger glyph, not on it) */
 body.o13 .shd .si{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.9))}
 body.o13a .shd .si{width:30px; height:30px; margin-top:8px} body.o13a .shd.adv .si{width:38px; height:38px; margin-top:4px}
 body.o13b .shd, body.o13c .shd{width:60px; height:67px} body.o13b .rail, body.o13c .rail{gap:5px}
 body.o13b .shd .si, body.o13c .shd .si{width:34px; height:34px; margin-top:10px} body.o13b .shd.adv .si, body.o13c .shd.adv .si{width:46px; height:46px; margin-top:5px}
 body.o13c .shd .shp .i{fill:url(#optshi)} body.o13c .shd .shp .o{stroke-width:2.6} body.o13c .shd .si{filter:drop-shadow(0 2px 2px rgba(0,0,0,.85)) drop-shadow(0 0 6px rgba(79,208,222,.35))}
 body.o13 .shd .badge{top:-3px; left:-6px}
+body.o14p img.ri:not(.crate){filter:saturate(1.45) brightness(1.13) contrast(1.1) drop-shadow(0 0 .6px rgba(255,255,255,.95)) drop-shadow(0 0 .6px rgba(255,255,255,.95)) drop-shadow(0 1.5px 1.5px rgba(0,0,0,.55))}   /* C14 'p': a stand-in for painted cartoon pictures (today's pictures, brighter, more colour, a light sticker rim) */
 @media (max-width: 820px){
   body.o13a .shd .si{width:25px; height:25px; margin-top:6px} body.o13a .shd.adv .si{width:31px; height:31px; margin-top:3px}
   body.o13b .shd, body.o13c .shd{width:50px; height:56px} body.o13b .rail, body.o13c .rail{gap:3px}
@@ -3628,7 +3630,7 @@ const UICON_B = (() => { const o = {}, air = OPTQ('opt11air') || OPTQ('opt11'), 
   if (UICON_OPT['air_' + air]) for (const k of ['jet', 'int', 'asf']) o[k] = UICON_OPT['air_' + air];
   if (UICON_OPT['art_' + art]) o.art = UICON_OPT['art_' + art]; return o; })();
 /* Owner notes 2026-11-30, art options (C12 bottom bar, C13 right rail, C14 resource icons), drawn in code, behind URL switches; without a switch
-   nothing changes: ?opt12=a|b|c (bottom bar icons), ?opt13=a|b|c (right rail shields), ?opt14=a|b|c (resource and manpower icons). */
+   nothing changes: ?opt12=a|b|c (bottom bar icons), ?opt13=a|b|c (right rail shields), ?opt14=a|b|c (resource and manpower icons, drawn in code) or ?opt14=p (stand-in for the Gemini picture route). */
 const OPT12 = OPTQ('opt12'), OPT13 = OPTQ('opt13'), OPT14 = OPTQ('opt14');
 // C12: the bottom bar glyphs (24 x 24, solid white like the reference bar's weight; currentColor so the on/hover colours still work)
 const OPT_DOCK_G = {
@@ -3666,7 +3668,8 @@ const OPT_RESG = {
   oil:[['f', '<path d="M12 6.2h11a3 3 0 0 1 3 3v17.2a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V11.4z"/>', '#e0443a'],
        ['f', '<path d="M14.6 2.6h8.2a1.6 1.6 0 0 1 1.6 1.6v4.4h-3.2V5.8h-5.2v2.8h-3V4.2a1.6 1.6 0 0 1 1.6-1.6z"/>', '#b8302a'],
        ['f', '<path d="M3.4 6.2 6.6 3l5 5.2L8.4 11.4z"/>', '#9aa6ad'],
-       ['d', '<path d="M11.4 14.2 22 25M22 14.2 11.4 25" fill="none" stroke-width="2.2" stroke-linecap="round"/>', '#b8302a'],
+       ['f', '<path d="M16.8 11.6c3 3.9 5.1 6.7 5.1 9.2a5.1 5.1 0 0 1-10.2 0c0-2.5 2.1-5.3 5.1-9.2z"/>', '#2a2321'],   // (an oil drop on the can's face: no cross, which read as 'cancel')
+       ['h', '<path d="M14.6 20.4c0-1.2.7-2.6 1.6-3.8" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>', ''],
        ['h', '<rect x="9.2" y="12.6" width="1.8" height="12" rx=".9"/>', '']],
   metal:[['f', '<path d="M3.6 12.2 8 7.2h20.4L24 12.2z"/>', '#a8c45a'],
          ['f', '<path d="M24 12.2l4.4-5v16.6L24 28.8z"/>', '#5f7d2a'],
@@ -3674,11 +3677,12 @@ const OPT_RESG = {
          ['d', '<path d="M3.6 18h20.4M3.6 23.4h20.4M7.4 12.2v16.6M20.2 12.2v16.6" fill="none" stroke-width="1.5"/>', '#5f7d2a'],
          ['f', '<rect x="10.4" y="17.2" width="6.8" height="3.6" rx=".6"/>', '#dfe7b0'],
          ['h', '<path d="M5.4 11.2 8.8 8h7.4l-3 3.2z"/>', '']],
-  iron:[['f', '<path d="M2.4 28.2 4.6 21.4h10.2l2.2 6.8z"/>', '#8a9cab'],
-        ['f', '<path d="M15 28.2l2.2-6.8h10.2l2.2 6.8z"/>', '#8a9cab'],
-        ['f', '<path d="M8.6 20.2l2.2-6.8H21l2.2 6.8z"/>', '#9fb0be'],
-        ['f', '<path d="M5.4 21.4h8.6l-.8 2.4H6.2zM18 21.4h8.6l-.8 2.4h-7zM11.6 13.4h8.6l-.8 2.4h-7z"/>', '#d3dee6'],
-        ['h', '<path d="M6.4 22h3.4l-.3 1H6.1zM19 22h3.4l-.3 1h-3.4zM12.6 14h3.4l-.3 1h-3.4z"/>', '']],
+  iron:[['f', '<path d="M1.6 29.4 4.4 19.6h10.4l2.8 9.8z"/>', '#8fabc4'],   // (three steel ingots, lighter and bluer than the bar behind them)
+        ['f', '<path d="M14.4 29.4l2.8-9.8h10.4l2.8 9.8z"/>', '#8fabc4'],
+        ['f', '<path d="M8 19.2l2.8-9.8h10.4l2.8 9.8z"/>', '#a6c1d8'],
+        ['f', '<path d="M4.4 19.6h10.4l.9 3.2H3.5zM17.2 19.6h10.4l.9 3.2H16.3zM10.8 9.4h10.4l.9 3.2H9.9z"/>', '#eef5fa'],
+        ['d', '<path d="M3 27.2h13.2M15.8 27.2H29M9.4 17h13.2" fill="none" stroke-width="1.1"/>', '#5a7590'],
+        ['h', '<path d="M5.6 20.4h3.4l-.2 1H5.4zM18.4 20.4h3.4l-.2 1h-3.4zM12 10.2h3.4l-.2 1h-3.4z"/>', '']],
   elec:[['f', '<rect x="3.4" y="3.4" width="25.2" height="25.2" rx="3.4"/>', '#3aa56a'],
         ['d', '<path d="M6.6 8.6h4M6.6 16h4M6.6 23.4h4M21.4 8.6h4M21.4 16h4M21.4 23.4h4M9.4 6.4v4M16 6.4v4M22.6 6.4v4M9.4 21.6v4M16 21.6v4M22.6 21.6v4" fill="none" stroke-width="1.6" stroke-linecap="round"/>', '#e8b923'],
         ['f', '<rect x="9.4" y="9.4" width="13.2" height="13.2" rx="1.8"/>', '#2c3a44'],
@@ -3695,6 +3699,8 @@ const OPT_RESG = {
       ['f', '<rect x="4.6" y="14.6" width="22.8" height="3.2" rx="1.6"/>', '#5b7530'],
       ['d', '<path d="M11 17.8c0 3.6 2.4 5.6 5 5.6s5-2 5-5.6" fill="none" stroke-width="1.3"/>', '#3e5220'],
       ['h', '<path d="M9.6 12.6c.6-3.4 2.8-5.6 5.6-6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>', '']]};
+// each icon's box, cropped to the drawing so it fills its place like today's pictures (about 90% of the height; the wide ones drawn wider, as RES_WIDE): [x, y, w, h, width/height]
+const OPT_RESVB = {"cash":[-0.02,4.12,31.79,24.01,1.324],"oil":[-1.1,0.27,31.46,31.46,1.0],"metal":[1.6,5.03,28.8,25.94,1.11],"iron":[-0.58,7.37,33.15,24.01,1.381],"elec":[1.1,1.1,29.8,29.8,1.0],"rare":[3.76,0.14,28.97,28.97,1.0],"mp":[1.79,2.41,28.42,28.42,1.0]};
 function resSvgOpt(look, k){
   const L = OPT_RESG[k]; if (!L) return null; const mix = (c, t, f) => { const a = parseInt(c.slice(1), 16), b = parseInt(t.slice(1), 16), ch = s => Math.round(((a >> s) & 255)*(1 - f) + ((b >> s) & 255)*f);
     return '#' + ((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1); };
@@ -3708,7 +3714,7 @@ function resSvgOpt(look, k){
     else if (look === 'b'){ const id = 'rg' + k + (gi++); defs += `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(col, '#ffffff', 0.32)}"/><stop offset="1" stop-color="${mix(col, '#000000', 0.22)}"/></linearGradient>`; fill = `url(#${id})`; extra = ` stroke="${mix(col, '#000000', 0.38)}" stroke-width=".7"`; }
     else fill = calm(col);
     body += d.includes('<g ') ? d.replace(/<(rect|path|circle)/, `<$1 fill="${fill}"${extra}`) : d.replace(/^<(\w+)/, `<$1 fill="${fill}"${extra}`); }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${defs ? '<defs>' + defs + '</defs>' : ''}${body}</svg>`; }
+  const vb = OPT_RESVB[k] || [0, 0, 32, 32]; return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.slice(0, 4).join(' ')}">${defs ? '<defs>' + defs + '</defs>' : ''}${body}</svg>`; }
 const OPT_RESC = new Map();
 const resOptSrc = k => { if (!/^[abc]$/.test(OPT14)) return null; let u = OPT_RESC.get(k); if (u === undefined){ const s = resSvgOpt(OPT14, k); u = s ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s) : null; OPT_RESC.set(k, u); } return u; };
 function applyArtOpts(){
@@ -3716,6 +3722,7 @@ function applyArtOpts(){
   if (/^[abc]$/.test(OPT12)){ b.classList.add('o12', 'o12' + OPT12);
     const set = (id, g) => { const sv = document.querySelector(`#${id} > svg.ni`); if (sv){ sv.setAttribute('fill', 'currentColor'); sv.setAttribute('stroke', 'none'); sv.innerHTML = OPT_DOCK_G[g] + (OPT12 === 'c' && OPT_DOCK_ACC[g] ? OPT_DOCK_ACC[g] : ''); } };
     set('dipbtn', 'dip'); set('mktbtn', OPT12 === 'c' ? 'mkt2' : 'mkt'); set('citybtn', 'city'); set('resbtn', OPT12 === 'c' ? 'res2' : 'res'); set('morebtn', 'more'); }
+  if (OPT14 === 'p') b.classList.add('o14p');   // C14 picture route, stand-in only: today's pictures given the planned brighter, cleaner treatment (the real route: new Gemini pictures)
   if (/^[abc]$/.test(OPT13)){ b.classList.add('o13', 'o13' + OPT13);
     const set = (id, g) => { const sv = document.querySelector(`#${id} > svg.si`); if (sv){ sv.setAttribute('fill', OPT13 === 'c' ? 'url(#optrg)' : 'currentColor'); sv.setAttribute('stroke', 'none'); sv.innerHTML = (OPT13 === 'c' ? OPT_RAIL_GRAD : '') + OPT_RAIL_G[g]; } };
     set('zhome', 'home'); set('railnotif', 'notif'); set('zrel', 'rel');
@@ -3822,7 +3829,7 @@ function textUnit(text, sz = 'xs'){ if (!text) return ''; const lo = String(text
    upscaling. Keys are the game's resource keys (cash, oil, metal, iron, elec, rare, mp) and 'storage' (the strip's first button). */
 const RES_PIC = {cash:'money', oil:'oil', metal:'materials', iron:'iron', elec:'electronics', rare:'rare-materials', mp:'manpower', storage:'storage'};
 const RES_WIDE = {elec:163/128, iron:162/128, cash:159/128};   // pictures wider than tall (as tall as the others: the page shows them at their own width, img.ri.wide)
-const icon = (k, sz = 14, cls = '') => { const ou = resOptSrc(k); if (ou) return `<img class="ri${cls ? ' ' + cls : ''}" src="${ou}" width="${sz}" height="${sz}" alt="" draggable="false">`;   // (C14 options)
+const icon = (k, sz = 14, cls = '') => { const ou = resOptSrc(k); if (ou){ const wr = OPT_RESVB[k] && OPT_RESVB[k][4] > 1.05 ? OPT_RESVB[k][4] : 0; return `<img class="ri${wr ? ' wide' : ''}${cls ? ' ' + cls : ''}" src="${ou}" width="${wr ? Math.round(sz*wr) : sz}" height="${sz}" alt="" draggable="false">`; }   // (C14 options)
   const f = RES_PIC[k], wr = RES_WIDE[k] || 0, w = wr ? Math.round(sz*wr) : sz; return f ? `<img class="ri${wr ? ' wide' : ''}${cls ? ' ' + cls : ''}" src="assets/art/res-${f}.webp" srcset="assets/art/res-${f}.webp ${Math.round(64*(wr || 1))}w, assets/art/res-${f}@2x.webp ${Math.round(128*(wr || 1))}w" sizes="${w}px" width="${w}" height="${sz}" alt="" draggable="false">` : ''; };
 const upkTxt = t => { const U = UNITS[t], k = U.pack || 1, m = MAINT[t], f = x => +(x*k).toFixed(2), g = x => (+(x*k).toFixed(1)).toLocaleString('en-US'); return `Daily upkeep${k > 1 ? ' per card' : ''}: ` + [`$${f(U.upk)}M`, U.fuel ? `${g(U.fuel)} oil` : '', m.iron ? `${g(m.iron)} iron` : '', m.elec ? `${g(m.elec)} electronics` : ''].filter(Boolean).join(', ') + '.'; };
 const TICON = {
