@@ -39,3 +39,13 @@ The owner's reference pictures are on the shots branch in `shots/2026-11-30/owne
 > 20. Victory points are far too low. Brazil starts at 119 of 209, so it needs under 100 to win. You can win before anyone can step in, and late-game units never matter. CoN solo needs 1,850 (Afghanistan had 73 on day 19, about 4%). Look up how CoN counts VP, then propose a new target and VP per province and city, so a start is a small share like CoN and a win takes a full game.
 >
 > One round. Screenshots on desktop and phone, and a film like the scan film for the art and look changes. Nothing merges without my OK. Save everything to the shots branch.
+
+## Addendum (verbatim, same day)
+
+> Add to my owner notes from today (same job):
+> - Item 11: also give me 3 to 4 options for a new artillery icon, with CoN's artillery icon as reference (pictures 2 and 3), the same way as the aircraft icon.
+> - Item 7: the box around the flag on map badges is too big too. Make the whole badge, flag and box, the same size as CoN's (compare pictures 1 and 2).
+
+## Answers to the overlap report's questions
+
+(none yet: defaults pending: B3 only plain province names wait for a tap; B2 remove 10K, 50K, 100K and Max; B5 the flying ASF picture everywhere)
