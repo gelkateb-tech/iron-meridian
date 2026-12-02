@@ -17,7 +17,10 @@
 //  (Q) QUIET   the open sea at hex 26, the game at 1x, no input; where nothing else moves on screen (the scheduler's tally shows no other
 //              ambient or fast motion: a storm drifting in makes it not quiet): the waves still move (brightness change between reads 1 s apart: at least 0.5 by day)
 //              and the map draws no more than 5 a second (the waves' own 3 and the ticks); the extra draws a second against BASE are reported.
-//              Saver off: at most 16 a second (the waves' 80 ms and the ticks)
+//              Saver off: at most 16 a second (the waves' 80 ms and the ticks). (W) WAVE STEPS: there, with the saver on, the full map draws
+//              (draw) and the waves' own steps (seaStep: only the sea and what lies over it drawn again) are counted apart: the waves' steps
+//              at least 1 a second, the full draws at most 2.2 a second (the night's timed steps, which take a wave step with them, and the
+//              ticks: about what the map draws without the waves), and the two together 2-4.5 a second (the waves' 3)
 //  (Z) PAUSED  the game paused (input still recent, so the other ambient motion may still draw): the waves ask for no frame and do not change
 //  (H) SHELF   the lighter, shallower shelf water (the North Sea at hex 140, the English Channel at hex 60, by day, running): the sea's mean
 //              brightness and fine texture read every 0.5 s for 6 s; with BASE the waves keep the base's strength there as they move (the mean
@@ -89,19 +92,19 @@ async function shelf(p){ const out = {};
   return out; }
 async function rest(p){ await p.evaluate(() => { window.__im.S.speed = 0; }); await p.mouse.move(0, 0).catch(() => {});
   await p.evaluate(() => new Promise(r => { const im = window.__im; const f = () => performance.now() - im.rd.inp > im.ambIdle() + 500 ? r() : setTimeout(f, 200); f(); })); await settle(p);
-  const d0 = await p.evaluate(() => window.__im.rd.n); await p.waitForTimeout(4000); return (await p.evaluate(() => window.__im.rd.n)) - d0; }
+  const d0 = await p.evaluate(() => window.__im.rd.n + (window.__im.rd.ns || 0)); await p.waitForTimeout(4000); return (await p.evaluate(() => window.__im.rd.n + (window.__im.rd.ns || 0))) - d0; }
 async function frames(p){ await go(p, VIEWS.coast, 60, false, 1); await p.waitForTimeout(800); await settle(p); await p.waitForTimeout(500);
-  const d0 = await p.evaluate(() => window.__im.rd.n), t0 = Date.now(); await p.waitForTimeout(5000); return +(((await p.evaluate(() => window.__im.rd.n)) - d0)/((Date.now() - t0)/1000)).toFixed(1); }
-// the waves' frame request (drawSeaSurface: animIn() right after the SEAFX.wet test), as .test/battery.js finds it: i + its line in the page
-const waveKey = pg => { try { const ls = fs.readFileSync(path.join(__dirname, pg), 'utf8').split('\n'), i = ls.findIndex(l => /SEAFX\.wet( && !SV)?\) anim(Amb|In)\(/.test(l)); return i >= 0 ? 'i' + (i + 1) : null; } catch (e) { return null; } };
+  const d0 = await p.evaluate(() => window.__im.rd.n + (window.__im.rd.ns || 0)), t0 = Date.now(); await p.waitForTimeout(5000); return +(((await p.evaluate(() => window.__im.rd.n + (window.__im.rd.ns || 0))) - d0)/((Date.now() - t0)/1000)).toFixed(1); }
+// the waves' frame request (drawSeaSurface: seaIn() right after the SEAFX.wet test), as .test/battery.js finds it: i + its line in the page
+const waveKey = pg => { try { const ls = fs.readFileSync(path.join(__dirname, pg), 'utf8').split('\n'), i = ls.findIndex(l => /SEAFX\.wet( && !SV)?\) (anim(Amb|In)|seaIn)\(/.test(l)); return i >= 0 ? 'i' + (i + 1) : null; } catch (e) { return null; } };
 const tallyOn = p => p.evaluate(() => { window.__im.rd.dbg = {}; }), tallyOff = p => p.evaluate(() => { const RD = window.__im.rd, d = RD.dbg || {}; RD.dbg = null; return d; });
 // (Q) the open sea at hex 26 by day, running at 1x, no input: draws a second over 6 s, the tally of what asked, and the sea's change between reads 1 s apart
 async function quiet(p, pg){ await go(p, VIEWS.sea, 26, false, 1); await p.waitForTimeout(800); await settle(p); await p.waitForTimeout(1200); await p.mouse.move(0, 0).catch(() => {});
-  await tallyOn(p); const d0 = await p.evaluate(() => window.__im.rd.n), t0 = Date.now();
+  await tallyOn(p); const [d0, s0] = await p.evaluate(() => [window.__im.rd.n, window.__im.rd.ns || 0]), t0 = Date.now();
   const r = await p.evaluate(SAMPLER + `; new Promise(res => { const a = __seaS.read(); setTimeout(() => { const b = __seaS.read(); setTimeout(() => { const c = __seaS.read(); res({a, b, c}); }, 1000); }, 1000); })`);
-  await p.waitForTimeout(Math.max(0, 6000 - (Date.now() - t0))); const n = (await p.evaluate(() => window.__im.rd.n)) - d0, dt = (Date.now() - t0)/1000, why = await tallyOff(p), wk = waveKey(pg);
+  await p.waitForTimeout(Math.max(0, 6000 - (Date.now() - t0))); const [d1, s1] = await p.evaluate(() => [window.__im.rd.n, window.__im.rd.ns || 0]), n = d1 - d0, ns = s1 - s0, dt = (Date.now() - t0)/1000, why = await tallyOff(p), wk = waveKey(pg);
   const cv_ = x => ({ L: Object.values(x.L), m: x.m, tex: x.tex }), A = cv_(r.a), B = cv_(r.b), C = cv_(r.c);
-  return { drawsPerS: +(n/dt).toFixed(2), motion1s: +((stats(A, B).diff + stats(B, C).diff)/2).toFixed(2), waves: !!(wk && why[wk]), others: Object.keys(why).filter(k => k !== wk && (k[0] === 'a' || k[0] === 'f')).join(' ') || 'none' }; }   // (others: anything else moving on screen, a + f keys as .test/battery.js tells them; the game's ticks and the lights' timed steps are not motion)
+  return { drawsPerS: +(n/dt).toFixed(2), waveStepsPerS: +(ns/dt).toFixed(2), motion1s: +((stats(A, B).diff + stats(B, C).diff)/2).toFixed(2), waves: !!(wk && why[wk]), others: Object.keys(why).filter(k => k !== wk && (k[0] === 'a' || k[0] === 'f')).join(' ') || 'none' }; }   // (others: anything else moving on screen, a + f keys as .test/battery.js tells them; the game's ticks and the lights' timed steps are not motion)
 // (Z) paused at once (input recent): the waves' frame request in the tally over 3 s, and the sea's change between reads 1.5 s apart
 async function paused(p, pg){ await go(p, VIEWS.sea, 26, false, 1); await p.waitForTimeout(800); await settle(p); await p.waitForTimeout(800);
   await p.evaluate(() => { window.__im.S.speed = 0; }); await p.waitForTimeout(600); await tallyOn(p);
@@ -139,9 +142,11 @@ async function pan(p){ await go(p, VIEWS.coast, 60, false, 1); await p.waitForTi
         if (v.tex > 1.2*w.tex) fail('H the waves on shelf water stronger than the base', [dev, key, k, v.tex, w.tex]);
         if (Math.abs(v.mean - w.mean) > 0.6) fail('H shelf water brightness moved', [dev, key, k, v.mean, w.mean]); }
       if (r.rest != null && r.rest > 0) fail('R frames while paused and resting', [dev, key, r.rest]);
-      if (r.quiet){ if (BASE && R[BASE].quiet) r.quiet.extraDrawsPerS = +(r.quiet.drawsPerS - R[BASE].quiet.drawsPerS).toFixed(2);
-        if (r.quiet.others === 'none'){ if (r.quiet.drawsPerS > (saver ? 5 : 16)) fail('Q draws a second on a quiet sea over the cap', [dev, key, r.quiet]); }
-        if (!r.quiet.waves || r.quiet.motion1s < 0.5) fail('Q the waves do not move on a quiet sea', [dev, key, r.quiet]); }
+      if (r.quiet){ if (BASE && R[BASE].quiet) r.quiet.extraDrawsPerS = +(r.quiet.drawsPerS - R[BASE].quiet.drawsPerS).toFixed(2);   // (full draws only)
+        if (r.quiet.others === 'none'){ if (r.quiet.drawsPerS + r.quiet.waveStepsPerS > (saver ? 5 : 16)) fail('Q draws a second on a quiet sea over the cap', [dev, key, r.quiet]); }
+        if (!r.quiet.waves || r.quiet.motion1s < 0.5) fail('Q the waves do not move on a quiet sea', [dev, key, r.quiet]);
+        if (saver && r.quiet.others === 'none'){ const q = r.quiet, tot = q.drawsPerS + q.waveStepsPerS;
+          if (q.waveStepsPerS < 1 || q.drawsPerS > 2.2 || tot < 2 || tot > 4.5) fail('W the waves redraw the whole map on a quiet sea', [dev, key, q]); } }
       if (r.paused && (r.paused.wavesAsked || r.paused.change > 0.05)) fail('Z the waves asked for frames or moved while paused', [dev, key, r.paused]);
       if (r.frames != null && (BASE ? r.frames > R[BASE].frames + (saver ? 6 : 3) : r.frames > (saver ? 8 : 25))) fail('F draws a second over the wave rate', [dev, key, r.frames, BASE ? R[BASE].frames : '']);
       if (r.pan){

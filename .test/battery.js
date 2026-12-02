@@ -36,7 +36,8 @@ async function page(b, vp, saver){
 // the map's own finite work after a view change (detail tiles, the layer's bands, city bakes) takes longer on a loaded machine than any fixed wait: wait until
 // the map reports no work (__im.mapBusy false) for 1.2 s in a row, 40 s at most, before looking for stray redraws or counting frames
 const settle = (p, max = 40000) => p.evaluate(max => new Promise(res => { const t0 = performance.now(); let ok = 0; const iv = setInterval(() => { const im = window.__im; ok = im.mapBusy ? (im.mapBusy() ? 0 : ok + 1) : 99; if (ok >= 6 || performance.now() - t0 > max){ clearInterval(iv); res(); } }, 200); }), max);
-const draws = p => p.evaluate(() => window.__im.rd ? window.__im.rd.n : window.__rafN);
+// (frames drawn: the full map draws and the waves' own steps, seaStep, which draw the sea and what lies over it)
+const draws = p => p.evaluate(() => window.__im.rd ? window.__im.rd.n + (window.__im.rd.ns || 0) : window.__rafN);
 const busy = async cdp => { const m = (await cdp.send('Performance.getMetrics')).metrics; return (m.find(x => x.name === 'TaskDuration') || {}).value || 0; };
 async function window_(P, ms, during){ const d0 = await draws(P.p), b0 = await busy(P.cdp), t0 = Date.now();
   if (during) await during(); else await P.p.waitForTimeout(ms);
@@ -62,11 +63,11 @@ async function measure(b, name, saver){
     for (const [id, d] of out){ const P = G.P[id]; if (pick.every(([j]) => Math.hypot(G.P[j].x - P.x, G.P[j].y - P.y) > 120)) pick.push([id, d]); if (pick.length >= 14) break; } return pick; });
   const goQ = (id, s) => p.evaluate(([id, s]) => { const im = window.__im, P = im.G.P[id], v = im.view; v.s = s; v.x = innerWidth/2 - P.x*s; v.y = innerHeight/2 - P.y*s; im.S.speed = 1; return P.name; }, [id, s]);
   const tally = ms => p.evaluate(ms => new Promise(r => { const RD = window.__im.rd; if (!RD) return r({}); RD.dbg = {}; setTimeout(() => { const d = RD.dbg; RD.dbg = null; r(d); }, ms); }), ms);
-  // the ambient sea waves (drawSeaSurface: animIn() right after the SEAFX.wet test) are a wanted, battery-aware ambient layer, not stray motion: they run while the
+  // the ambient sea waves (drawSeaSurface: seaIn() right after the SEAFX.wet test) are a wanted, battery-aware ambient layer, not stray motion: they run while the
   // clock runs on any view with sea on screen, at their own low rate (66-80 ms a frame; MAP-SEA; with the saver 3 a second: the owner's "Let the waves move on
   // phones too", 29 November 2026), so they are told apart by the
   // scheduler's key (i + the line of that call in the page; a + the line for the older animAmb() call)
-  const waveKey = (() => { try { const ls = fs.readFileSync(path.join(DIR, PAGE), 'utf8').split('\n'), i = ls.findIndex(l => /SEAFX\.wet( && !SV)?\) anim(Amb|In)\(/.test(l)); return i >= 0 ? (/SEAFX\.wet\) animAmb/.test(ls[i]) ? 'a' : 'i') + (i + 1) : null; } catch (e) { return null; } })();
+  const waveKey = (() => { try { const ls = fs.readFileSync(path.join(DIR, PAGE), 'utf8').split('\n'), i = ls.findIndex(l => /SEAFX\.wet( && !SV)?\) (anim(Amb|In)|seaIn)\(/.test(l)); return i >= 0 ? (/SEAFX\.wet\) animAmb/.test(ls[i]) ? 'a' : 'i') + (i + 1) : null; } catch (e) { return null; } })();
   const moving = why => Object.keys(why).filter(k => (k[0] === 'a' || k[0] === 'f') && k !== waveKey), waves = why => waveKey && why[waveKey] ? 1 : 0;
   // the timed window keeps the tally on (a few stack captures a second at the sim-tick rate: no measurable cost); a storm that drifts onto the
   // screen or a convoy that comes into view during the window makes it a window where something moved: the next quiet view is measured instead
