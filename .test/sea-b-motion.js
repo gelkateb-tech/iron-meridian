@@ -6,7 +6,8 @@
 // coast (Lisbon), at hex sizes 19 (the phone's opening view), 26, 60 and 140 (the closest zoom), by day (the sun highest there) and by night (lowest).
 // The sea is the screen points where the cells at the point and 10 css px round it are sea and no panel covers it, read from the map canvas:
 //  (M) MOTION  the mean change of brightness (0-255) there between frames 0.7 s apart: by day at least 0.8, by night at least 0.15 (the waves are
-//              faint, and fainter at night: they move as much as they show; at hex 19, where B's drifting light is not drawn, 80% of that); with
+//              faint, and fainter at night: they move as much as they show, and out of sight they show through the sea's veil; at hex 19,
+//              where B's drifting light is not drawn, 75% of that); with
 //              BASE at least 1.8 times BASE's (whose faint waves hold still). With the Battery saver (on by default on phones) the waves move at a
 //              low rate of their own (3 steps a second): by day at least 0.6, by night at least 0.12, and with BASE at least BASE's + 0.4 by day
 //  (S) STILL   the sea's mean brightness, its spread (standard deviation) and its fine texture (the mean step between points 3 css px apart: the
@@ -18,6 +19,10 @@
 //              and the map draws no more than 5 a second (the waves' own 3 and the ticks); the extra draws a second against BASE are reported.
 //              Saver off: at most 16 a second (the waves' 80 ms and the ticks)
 //  (Z) PAUSED  the game paused (input still recent, so the other ambient motion may still draw): the waves ask for no frame and do not change
+//  (H) SHELF   the lighter, shallower shelf water (the North Sea at hex 140, the English Channel at hex 60, by day, running): the sea's mean
+//              brightness and fine texture read every 0.5 s for 6 s; with BASE the waves keep the base's strength there as they move (the mean
+//              texture at most 1.2 times the base's, the mean brightness within 0.6 grey levels: a change made for the open sea darkened the
+//              shelf a grey level and drew its waves up to half again as strong)
 //  (P) PAN     a pan over the coast at hex size 60 and its end: the waves' motion fades out while the view moves (laid every frame of a pan it
 //              costs a phone too much), but the waves stay on the sea (the layer has them baked in: the sea's fine texture mid-pan at least 65% of
 //              the still view's), and must not pop back when it ends: the first frames after it change no more than the waves themselves do
@@ -26,8 +31,9 @@ const pickNation = require('./pick-nation.js'); const { chromium } = require('pl
 const PAGE = process.env.PAGE || 'page.html', BASE = process.env.BASE || '', quick = process.argv[2] === 'quick';
 const VPS = { desktop: { viewport: { width: 1400, height: 860 } }, phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true } };
 const DEVS = process.env.DEV ? process.env.DEV.split(',') : ['desktop', 'phone'], HEX = process.env.HEX ? process.env.HEX.split(',').map(Number) : quick ? [26, 60] : [19, 26, 60, 140];
-const SAVERS = process.env.SAVER ? [process.env.SAVER === 'on'] : [false, true], SHOTS = process.env.SHOTS || '', PARTS = (process.env.PARTS || 'views,frames,pan,quiet,paused,rest').split(',');
+const SAVERS = process.env.SAVER ? [process.env.SAVER === 'on'] : [false, true], SHOTS = process.env.SHOTS || '', PARTS = (process.env.PARTS || 'views,frames,pan,quiet,paused,rest,shelf').split(',');
 const VIEWS = { sea: [-33, 41], coast: [-9.6, 38.9] };
+const SHELF = { northsea140: [3.0, 54.6, 140], channel60: [-1.6, 50.0, 60] };
 const fails = [], errors = [];
 const fail = (k, v) => fails.push(k + ': ' + (typeof v === 'string' ? v : JSON.stringify(v)));
 async function open(b, dev, saver, page){
@@ -74,6 +80,13 @@ async function views(p){ const out = {};
     const cv_ = x => ({ L: Float32Array.from(Object.values(x.L)), m: x.m, tex: x.tex }), A = cv_(r.a), B = cv_(r.b), C = cv_(r.c);
     const s = stats(A, B), s2 = stats(B, C); out[k] = { n: r.n, mean: s.mean, spread: s.spread, tex: s.tex, rgb: s.rgb, motion: +((s.diff + s2.diff)/2).toFixed(2) }; }
   return out; }
+// (H) shelf water by day, running: mean brightness and fine texture, 12 reads 0.5 s apart
+async function shelf(p){ const out = {};
+  for (const [k, [lon, lat, hex]] of Object.entries(SHELF)){ await go(p, [lon, lat], hex, false, 1); await p.waitForTimeout(800); await settle(p); await p.waitForTimeout(1200);
+    const r = await p.evaluate(SAMPLER + `; new Promise(async res => { const S = []; for (let i = 0; i < 12; i++){ const a = __seaS.read(); let s = 0; for (const x of a.L) s += x; S.push([a.tex, s/(a.L.length || 1)]); await new Promise(r => setTimeout(r, 500)); } res({n:__seaS.n, S}); })`);
+    if (r.n < 200){ out[k] = { n: r.n }; continue; } const av = j => +(r.S.reduce((a, x) => a + x[j], 0)/r.S.length).toFixed(3);
+    out[k] = { n: r.n, tex: av(0), texMax: +Math.max(...r.S.map(x => x[0])).toFixed(3), mean: +av(1).toFixed(2) }; }
+  return out; }
 async function rest(p){ await p.evaluate(() => { window.__im.S.speed = 0; }); await p.mouse.move(0, 0).catch(() => {});
   await p.evaluate(() => new Promise(r => { const im = window.__im; const f = () => performance.now() - im.rd.inp > im.ambIdle() + 500 ? r() : setTimeout(f, 200); f(); })); await settle(p);
   const d0 = await p.evaluate(() => window.__im.rd.n); await p.waitForTimeout(4000); return (await p.evaluate(() => window.__im.rd.n)) - d0; }
@@ -110,17 +123,21 @@ async function pan(p){ await go(p, VIEWS.coast, 60, false, 1); await p.waitForTi
         if (PARTS.includes('views')) r.views = await views(P.p); if (PARTS.includes('frames')) r.frames = await frames(P.p);
         if (pg === PAGE && PARTS.includes('pan')){ const q = await pan(P.p), cv_ = x => ({ L: Object.values(x.L), m: x.m, tex: x.tex }), st = cv_(q.st), mid = cv_(q.mid), last = cv_(q.last), af = cv_(q.after), af2 = cv_(q.after2);
           r.pan = { still: stats(st).tex, mid: stats(mid).tex, last: stats(last).tex, after: stats(af).tex, endJump: stats(af, last).diff, settled: stats(af2, af).diff }; }
+        if (PARTS.includes('shelf')) r.shelf = await shelf(P.p);
         if (PARTS.includes('quiet')) r.quiet = await quiet(P.p, pg); if (pg === PAGE && PARTS.includes('paused')) r.paused = await paused(P.p, pg);
         if (PARTS.includes('rest')) r.rest = await rest(P.p); await P.ctx.close(); }
       const r = R[PAGE];
       for (const [k, v] of Object.entries(r.views || {})){ if (v.motion == null) continue; const hex = +k.replace(/\D/g, '');
         if (!(v.mean >= 0)) fail('M no reading of the sea', [dev, key, k]);
-        if (v.motion < (hex < 26 ? 0.8 : 1)*(saver ? (k.endsWith('n') ? 0.12 : 0.6) : k.endsWith('n') ? 0.15 : 0.8)) fail('M motion too small', [dev, key, k, v.motion]);
+        if (v.motion < (hex < 26 ? 0.75 : 1)*(saver ? (k.endsWith('n') ? 0.12 : 0.6) : k.endsWith('n') ? 0.15 : 0.8)) fail('M motion too small', [dev, key, k, v.motion]);
         if (BASE){ const w = (R[BASE].views || {})[k]; if (w && w.mean != null){ v.base = { mean: w.mean, spread: w.spread, tex: w.tex, motion: w.motion };
           if (saver ? !k.endsWith('n') && v.motion < w.motion + 0.4 : v.motion < 1.8*w.motion) fail('M motion not above the base', [dev, key, k, v.motion, w.motion]);
           if (Math.abs(v.mean - w.mean) > 1.5) fail('S still mean moved', [dev, key, k, v.mean, w.mean]);
           if (Math.abs(v.spread - w.spread) > 0.12*w.spread + 0.3) fail('S still spread changed', [dev, key, k, v.spread, w.spread]);
           if (Math.abs(v.tex - w.tex) > 0.15*w.tex + 0.15) fail('S still wave texture changed', [dev, key, k, v.tex, w.tex]); } } }
+      if (r.shelf && BASE && R[BASE].shelf) for (const [k, v] of Object.entries(r.shelf)){ const w = R[BASE].shelf[k]; if (!w || v.tex == null || w.tex == null) continue; v.base = { tex: w.tex, mean: w.mean };
+        if (v.tex > 1.2*w.tex) fail('H the waves on shelf water stronger than the base', [dev, key, k, v.tex, w.tex]);
+        if (Math.abs(v.mean - w.mean) > 0.6) fail('H shelf water brightness moved', [dev, key, k, v.mean, w.mean]); }
       if (r.rest != null && r.rest > 0) fail('R frames while paused and resting', [dev, key, r.rest]);
       if (r.quiet){ if (BASE && R[BASE].quiet) r.quiet.extraDrawsPerS = +(r.quiet.drawsPerS - R[BASE].quiet.drawsPerS).toFixed(2);
         if (r.quiet.others === 'none'){ if (r.quiet.drawsPerS > (saver ? 5 : 16)) fail('Q draws a second on a quiet sea over the cap', [dev, key, r.quiet]); }
