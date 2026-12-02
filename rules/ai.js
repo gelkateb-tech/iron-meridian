@@ -786,7 +786,7 @@ function aiTurn0(n, N){
       if (sur >= 30*RES_K && (inc.net.metal >= 0 || hoard) && M.p.metal >= floor){ const q = kFloor(Math.min(sur, cap - (N.sold || 0), (hoard ? 40 : 30)*RES_K)); if (q >= 10*RES_K) N.sold = (N.sold || 0) - trade(n, 'metal', -q); } }
     // structural trade, good by good. What one of its own cities produces and it holds too much of (above AI_XKEEP, what it saves for and
     // 25 days of upkeep) is offered while the world price is at least AI_XPX of the base: one listing of up to 120 on the order book just under the
-    // world price (nation to nation: exports are never dumped on the world market, which flattened prices for everyone). What none of its cities produce is bought up to the
+    // world price (0.98x, on the nearest price step: MKT_STEP) (nation to nation: exports are never dumped on the world market, which flattened prices for everyone). What none of its cities produce is bought up to the
     // shortage line (plus what it saves for and 10 days of upkeep) while the price is at most 1.5x the base: other powers' listings first, then the
     // world market, AI_IMP a day at most and never below $120M
     // (a good its cities do produce, but less than its forces use, is imported the same way: Australia's one oil city does not fuel a navy)
@@ -794,7 +794,7 @@ function aiTurn0(n, N){
       for (const k of MKT_K){ const px = M.p[k]/MKT_BASE[k];
         if (mains.has(k) && inc.net[k] >= 0){ const res = aiReserve(n, k), upk = Math.max(0, inc.upkeep[k]), over = N[k] - AI_XKEEP[k] - res - 25*upk, E = AI_XEARLY[k], early = E && inc.net[k] >= E.net ? N[k] - E.keep - res - 10*upk : 0;
           const q = over >= 15*RES_K ? kFloor(Math.min(over, 120*RES_K)) : early >= 10*RES_K ? kFloor(Math.min(early, E.lot)) : 0; if (!q || px < AI_XPX) continue;
-          if (!(S.book || []).some(o => o.seller === n && o.res === k && !isBid(o)) && (S.book || []).filter(o => o.seller === n).length < 5){ N[k] -= q; const o = {id:S.nid++, type:'sell', seller:n, res:k, qty:q, price:ownPx(n, k, false, +(M.p[k]*0.98).toFixed(2)), exp:S.hour + 72}; (S.book || (S.book = [])).push(o); bookCross(o); } }   // (a buy offer it crosses fills at once: bookCross, rules/economy.js)
+          if (!(S.book || []).some(o => o.seller === n && o.res === k && !isBid(o)) && (S.book || []).filter(o => o.seller === n).length < 5){ N[k] -= q; const o = {id:S.nid++, type:'sell', seller:n, res:k, qty:q, price:ownPx(n, k, false, pxR(M.p[k]*0.98)), exp:S.hour + 72}; (S.book || (S.book = [])).push(o); bookCross(o); } }   // (a buy offer it crosses fills at once: bookCross, rules/economy.js)
         else { const want = AI_SHORT[k] + aiReserve(n, k) + 10*Math.max(0, inc.upkeep[k]); if (N[k] >= want || px > 1.5) continue;
           const q = kFloor(Math.min(want - N[k], AI_IMP[k] - (N.xB[k] || 0), (N.cash - 120)/buyPrice(n, k)*MKT_LOT)); if (q >= 5*RES_K){ const got = aiBookBuy(n, k, q); N.xB[k] = (N.xB[k] || 0) + got + (q - got >= 5*RES_K ? trade(n, k, q - got) : 0); } } } }
     // hoarded cash buys the scarce resources on the world market (up to 1.4× the going price)

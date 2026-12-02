@@ -7,6 +7,8 @@
 // 3. the rules a person meets: cancelOffer refunds; fillOffer and the matching stop at the buyer's storage; a computer nation's world-market buy takes a
 //    person's cheaper sell offer first (trade routes through the book); topOffers' order; fillLimit's reason; the whole-game price history and its
 //    downsampling; an old save without it starts from the 60 days it kept
+// 4. the price step (owner 2026-11-30 B2, MKT_STEP 0.1): every offer in the book, the computer's and a person's, is on the step all game; postOffer
+//    rounds to it; an old save's cent prices move onto it at load (pxMigrate: sell up, buy down with the money above refunded), nothing made or lost
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.resolve(process.env.IM_ROOT || path.join(__dirname, '..'));
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 && process.argv[i + 1] !== undefined ? +process.argv[i + 1] : d; };
@@ -20,13 +22,15 @@ src = src.replace('function bookDay(){', `function __tot(){ let c = 0; const g =
   for (const o of S.book || []){ if (o.type === 'buy') c += o.qty/MKT_LOT*o.price; else g[o.res] = (g[o.res] || 0) + o.qty; } return {c, g}; }
 function bookDay(){ const a = __tot(); bookDay0(); const b = __tot(); const C = globalThis.__C; C.days++; C.cash = Math.max(C.cash, Math.abs(b.c - a.c)); for (const k in a.g) C.goods = Math.max(C.goods, Math.abs(b.g[k] - a.g[k])); }
 function bookDay0(){`);
-const SRC = "'use strict';\n" + src + '\nreturn {IM, MKT_K, MKT_BASE, stockCap, isBid, mkt, trade, cancelOffer, fillOffer, postOffer, topOffers, fillLimit, worldHistory, histDay, bookCross, crosses, mktFix, bookDay, bookMigrate, setRel:typeof setRel === "function" ? setRel : null};';
+const SRC = "'use strict';\n" + src + '\nreturn {IM, MKT_K, MKT_BASE, stockCap, isBid, mkt, trade, cancelOffer, fillOffer, postOffer, topOffers, fillLimit, worldHistory, histDay, bookCross, crosses, mktFix, bookDay, bookMigrate, pxMigrate, pxR, MKT_STEP, setRel:typeof setRel === "function" ? setRel : null};';
 const fails = [], ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m + (x !== undefined ? '  ' + JSON.stringify(x) : '')); if (!c) fails.push(m); };
 
 // ---- 1 and 2: a nations-world game with no seat
 globalThis.__C = {days:0, cash:0, goods:0};
 { const R = new Function(SRC)(), api = R.IM.api; api.useScenario('world64'); api.newGame(SEED, 0, []); const S = api.S; S.started = true;
-  const sides = [], crossed = [], self = []; for (let h = 0; h < DAYS*24 && !S.over; h++){ for (let q = 0; q < api.BATTLE_Q; q++) api.tickQ(); if (S.hour % 24 === 12){ const b = S.book || [];
+  const sides = [], crossed = [], self = [], offStep = [], seen = new Set(); for (let h = 0; h < DAYS*24 && !S.over; h++){ for (let q = 0; q < api.BATTLE_Q; q++) api.tickQ();
+    for (const o of S.book || []){ if (seen.has(o.id)) continue; seen.add(o.id); if (!(o.price >= R.MKT_STEP) || o.price !== R.pxR(o.price)) offStep.push([S.hour, o.type, o.res, o.price]); }   // (every offer, as it first shows in the book)
+    if (S.hour % 24 === 12){ const b = S.book || [];
     { const bids = b.filter(R.isBid), asks = b.filter(o => !R.isBid(o)); let n = 0; for (const x of bids) for (const y of asks) if (R.crosses(x, y)) n++; if (n) crossed.push([S.hour/24 | 0, n]);
       for (const x of bids) for (const y of asks) if (x.seller === y.seller && x.res === y.res && y.price <= x.price) self.push([S.hour/24 | 0, x.seller, x.res, y.price, x.price]); } sides.push({d:S.hour/24 | 0, t:Object.fromEntries(R.MKT_K.map(k => [k, [b.filter(o => o.res === k && !R.isBid(o)).length, b.filter(o => o.res === k && R.isBid(o)).length]]))}); } }
   const C = globalThis.__C; ok(C.days >= DAYS - 1 && C.cash < 1e-6 && C.goods < 1e-4, `conservation over ${C.days} daily book steps: money and goods neither made nor lost`, {cash:C.cash, goods:C.goods});
@@ -34,6 +38,7 @@ globalThis.__C = {days:0, cash:0, goods:0};
   ok(!noBid.length, 'every good has buy offers on every day from day 1', noBid);
   ok(noAsk.length <= 2, 'every good has sell offers on (nearly) every day from day 1', noAsk);
   ok(!crossed.length, 'the book never shows a buy offer above a sell offer the two could trade', crossed.slice(0, 5));
+  ok(seen.size > 500 && !offStep.length, `every one of the ${seen.size} offers of the game is priced on the 0.1 step (at least 0.1)`, offStep.slice(0, 5));
   ok(!self.length, 'a computer nation\'s own sell offer is never at or under its own buy offer for the same good', self.slice(0, 5));
   // a save from before the depth floor (no M.bk, no computer offers): the load posts them (bookMigrate); a save that has it changes nothing
   { const keep = S.book; S.book = []; delete S.mkt.bk; R.bookMigrate(); const t = R.MKT_K.map(k => [S.book.filter(o => o.res === k && !R.isBid(o)).length, S.book.filter(o => o.res === k && R.isBid(o)).length]);
@@ -59,9 +64,9 @@ globalThis.__C = {days:0, cash:0, goods:0};
   const L = R.fillLimit(0, bid.id); ok(L.q === 10*K && L.why === 'room', 'fillLimit names the buyer\'s storage as the limit', L);
   ok(R.fillOffer(0, bid.id, 40*K) === 10*K && ai.iron === R.stockCap(ai.id, 'iron') && me.iron === 90*K, 'selling into a buy offer stops at the buyer\'s storage cap');
   // a computer nation's world-market buy takes a person's cheaper sell offer first (and the person is told)
-  S.book = []; me.metal = 100*K; ai.cash = 2000; ai.metal = 0; const p0 = S.mkt.p.metal, log0 = (S.log || []).length; R.postOffer(0, 'metal', 30*K, +(p0*0.95).toFixed(2), 'sell');
+  S.book = []; me.metal = 100*K; ai.cash = 2000; ai.metal = 0; const p0 = S.mkt.p.metal, log0 = (S.log || []).length; R.postOffer(0, 'metal', 30*K, R.pxR(p0*0.95), 'sell');
   const c0 = me.cash, got = R.trade(ai.id, 'metal', 50*K);
-  ok(got === 50*K && !S.book.length && Math.abs(me.cash - c0 - 30*+(p0*0.95).toFixed(2)) < 1e-6, 'a computer nation\'s buy takes the cheaper sell offer first, the rest from the world', {got, paid:me.cash - c0});
+  ok(got === 50*K && !S.book.length && Math.abs(me.cash - c0 - 30*R.pxR(p0*0.95)) < 1e-6, 'a computer nation\'s buy takes the cheaper sell offer first, the rest from the world', {got, paid:me.cash - c0});
   ok((S.log || []).length > log0, 'the seller is told');
   S.book = []; R.postOffer(0, 'metal', 30*K, +(p0*1.3).toFixed(2), 'sell'); R.trade(ai.id, 'metal', 10*K); ok(S.book.length === 1 && S.book[0].qty === 30*K, 'an offer dearer than the world price is left alone');
   // topOffers: cheapest sell offers first (the older first at one price), highest buy offers first; never my own
@@ -84,5 +89,28 @@ globalThis.__C = {days:0, cash:0, goods:0};
   for (let i = 0; i < 400; i++) R.histDay(M); const n = M.hg.oil.length;
   ok(n <= 360 && M.hg.st === 2 && R.worldHistory('oil').length >= 200, 'past 360 points the history halves and keeps one point every 2 days', {n, st:M.hg.st, w:R.worldHistory('oil').length});
   ok(JSON.stringify(M.hg).length < 8000, 'the history stays small (bytes)', JSON.stringify(M.hg).length);
+}
+
+// ---- 4: the price step (classic world, seat 0)
+{ const R = new Function(SRC)(), api = R.IM.api; api.useScenario('world'); api.newGame(7, 0, [0]); const S = api.S; S.started = true; for (let h = 0; h < 30; h++) api.tick();
+  const me = S.nations[0], K = 1000, ot = S.nations.filter(N => N.id > 0 && N.alive).slice(0, 4);
+  // postOffer: a typed 3.17 is listed at 3.2, 3.14 at 3.1; under half a step nothing is listed; the money held is at the listed price
+  S.book = []; me.oil = 200*K; me.cash = 500;
+  const a = R.postOffer(0, 'oil', 10*K, 3.17, 'sell'), b = R.postOffer(0, 'oil', 10*K, 3.14, 'sell'), c = R.postOffer(0, 'iron', 10*K, 0.04, 'buy'), cash0 = me.cash, d = R.postOffer(0, 'iron', 10*K, 2.06, 'buy');
+  ok(a && b && !c && d && S.book.map(o => o.price).join() === '3.2,3.1,2.1' && Math.abs(cash0 - me.cash - 21) < 1e-9, 'postOffer puts the price on the 0.1 step (3.17 -> 3.2, 3.14 -> 3.1, 2.06 -> 2.1; 0.04 is refused) and holds the money at that price', {p:S.book.map(o => o.price), held:cash0 - me.cash});
+  // an old save's book in cents (pxMigrate at load): sell offers round up, buy offers down with the money above refunded; nothing made or lost; no new crossing; a second load changes nothing
+  S.book = []; for (const N of ot){ N.cash = 1000; N.oil = 200*K; }
+  const mk = (n, type, res, qty, price) => { const o = {id:S.nid++, type, seller:n, res, qty, q0:qty, price, exp:S.hour + 72}; if (type === 'buy') S.nations[n].cash -= qty/K*price; else S.nations[n][res] -= qty; S.book.push(o); return o; };
+  const s1 = mk(ot[0].id, 'sell', 'oil', 20*K, 3.11), s2 = mk(ot[1].id, 'sell', 'oil', 20*K, 3.2), b1 = mk(ot[2].id, 'buy', 'oil', 30*K, 3.19), b2 = mk(ot[3].id, 'buy', 'iron', 10*K, 0.05), b3 = mk(ot[3].id, 'buy', 'oil', 10*K, 2.95);
+  const tot = () => { let m = 0, g = 0; for (const N of S.nations){ m += N.cash; g += N.oil; } for (const o of S.book){ if (o.type === 'buy') m += o.qty/K*o.price; else if (o.res === 'oil') g += o.qty; } return {m, g}; };
+  const t0 = tot(), c2 = ot[2].cash, c3 = ot[3].cash; R.pxMigrate(); const t1 = tot();
+  ok(s1.price === 3.2 && s2.price === 3.2 && b1.price === 3.1 && b3.price === 2.9 && Math.abs(ot[2].cash - c2 - 30*0.09) < 1e-9, 'an old save: sell offers round up (3.11 -> 3.2), buy offers down (3.19 -> 3.1) with the money above given back', {s1:s1.price, b1:b1.price, back:ot[2].cash - c2});
+  ok(S.book.includes(b2) && b2.price === 0.1 && b2.qty === 5*K && b2.q0 === 5*K && Math.abs(ot[3].cash - c3 - 10*0.05) < 1e-9, 'an old save: a buy offer under 0.1 (10,000 at 0.05) keeps the lots its money pays for at 0.1 (5,000) and gives back the rest', {qty:b2.qty, q0:b2.q0, p:b2.price, back:ot[3].cash - c3});
+  ok(Math.abs(t1.m - t0.m) < 1e-9 && t1.g === t0.g, 'an old save: moving the book onto the step makes and loses nothing', {m:t1.m - t0.m, g:t1.g - t0.g});
+  ok(!S.book.some(x => x.type === 'buy' && S.book.some(y => y.type !== 'buy' && R.crosses(x, y))), 'an old save: no offers cross after the move (asks only rise, bids only fall)');
+  const j = JSON.stringify(S.book), m2 = me.cash; R.pxMigrate(); ok(JSON.stringify(S.book) === j && me.cash === m2, 'a save already on the step changes nothing at load');
+  // the computer keeps a step between its own sell and buy offers of a good (ownPx): a book of 30 days, classic world
+  for (let h = 0; h < 24*20; h++) api.tick(); const gap = []; for (const x of S.book) for (const y of S.book) if (x.seller === y.seller && x.res === y.res && x.type === 'buy' && y.type !== 'buy' && y.price - x.price < R.MKT_STEP - 1e-9) gap.push([x.seller, x.res, x.price, y.price]);
+  ok(!gap.length && S.book.every(o => o.price === R.pxR(o.price)), 'after 20 more days every offer is on the step and no nation\'s own sell offer is less than a step over its own buy offer', gap.slice(0, 5));
 }
 console.log(fails.length ? `MARKET CHECK: ${fails.length} FAILED` : 'MARKET CHECK OK'); process.exit(fails.length ? 1 : 0);

@@ -857,7 +857,8 @@ or wrap only the side-panel calls.
 - (m) Market form (ECO-R3-I1, goes with the bug ECO-R3-1). The price box accepts 0.005 although it says "min 0.1, step 0.1", and the
   toast then disagrees with the stored price ("$0.01M per 1,000" with "$232M held"). Done on auto-test/fixes with the bug (492a985,
   B3.1): the rules round to whole cents and refuse prices under $0.01, and the page refuses with a toast. Left: snap the box to 0.1 steps
-  as its own min/step say; a price slider (0.5x-2x the world price) is a later option.
+  as its own min/step say; a price slider (0.5x-2x the world price) is a later option. Snap done 2026-12-02 (owner B2, DECISIONS ECO-15):
+  every price is on the 0.1 step, rules and page, the lowest $0.1M.
 - (n) IMP-13 (c) root cause (P3-09): index.html:4558 prints the local end `pName(r.a === me ? r.pa : r.pb)` instead of the end whose
   `r.via` entry is set.
 - (o) (h) seen again on the phone in round 3: "Press Move (M), then tap where it should go. Tap empty map or press Esc to deselect." and
