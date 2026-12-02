@@ -30,7 +30,7 @@ const { chromium } = require('playwright');
   await p.keyboard.press('Escape'); await p.keyboard.press('t'); await p.waitForTimeout(200);
   await p.click('[data-act="mk-filter"][data-k="oil"]'); await p.screenshot({ path: __dirname + '/dip-market.png' });
   console.log('enemy row title:', await p.evaluate(() => document.querySelector('.mk-row.enemy') && document.querySelector('.mk-row.enemy').title));
-  await p.click('[data-act="mk-open"][data-id="9001"]'); console.log('panel warning:', await p.evaluate(() => (document.querySelector('.mk-warn') || {}).textContent)); await p.click('[data-act="mk-q"][data-v="10000"]'); await p.click('.mk-ok'); await p.waitForTimeout(100);
+  await p.click('[data-act="mk-open"][data-id="9001"]'); console.log('panel warning:', await p.evaluate(() => (document.querySelector('.mk-warn') || {}).textContent)); await p.fill('#mk-q', '10000'); await p.click('.mk-ok'); await p.waitForTimeout(100);
   console.log('bought:', await p.evaluate(() => window.__im.S.book.find(o => o.id === 9001).qty));
   console.log(errs); await b.close();
 })();

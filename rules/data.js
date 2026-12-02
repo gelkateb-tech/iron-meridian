@@ -7,13 +7,16 @@ const NATIONS = globalThis.NATIONS || null;   // the playable nations of the nat
 // materials (GOODS) is RES_K times what it was: stocks, yields, storage, upkeep, fuel and every price. Money and manpower are not scaled (manpower
 // is already counted in thousands of people: 80k). The tables below are written in the old units and multiplied once, at the end of this file
 // (the "resource scale" pass); a rule that rounds a goods quantity rounds it to RES_K (kFloor, kRound, kCeil), so the game plays exactly as before.
-// The Market quotes its prices per RES_K units (MKT_LOT: $3.20M per 1,000 barrels), the price it had per unit before, and trades in whole lots.
+// The Market quotes its prices per RES_K units (MKT_LOT: $3.2M per 1,000 barrels), the price it had per unit before, and trades in whole lots.
 const RES_K = 1000, MKT_LOT = RES_K;
 const GOODS = ['oil', 'metal', 'iron', 'elec', 'rare'], isGood = k => GOODS.includes(k);
 const kFloor = v => Math.floor(v/RES_K)*RES_K, kRound = v => Math.round(v/RES_K)*RES_K, kCeil = v => Math.ceil(v/RES_K)*RES_K;
 const resK = o => { for (const k in o) o[k] *= RES_K; return o; };   // a table of goods quantities written in the old units, scaled
 // the Market: money for q units at a price per MKT_LOT units, and the units a sum of money buys (whole lots)
 const lotCash = (q, price) => q/MKT_LOT*price, lotsFor = (cash, price) => Math.floor(cash/price)*MKT_LOT;
+// order-book prices move in steps of MKT_STEP ($0.1M per lot: 3.1, 3.2, 11.7), so nobody undercuts an offer by a cent (owner, 2026-11-30 B2;
+// DECISIONS ECO-15): pxR the nearest step, pxUp the step at or above, pxDn the step at or below (the small margins absorb float noise: 3.1*10 is 31.000000000000004)
+const MKT_STEP = 0.1, pxR = p => Math.round(p*10)/10, pxUp = p => Math.ceil(p*10 - 1e-6)/10, pxDn = p => Math.floor(p*10 + 1e-6)/10;
 // req (and req2 for the few that need two): the building, and its level, a city must have to mobilize the unit; tech: the research it needs (null: known from day one).
 // Ground units, infantry included, come from an Army Base, aircraft from an Airbase, ships from a Naval Yard. The rule itself is canMobilize()
 // The Army Base rule (owner, 2026-11-14): infantry (Motorized, Special Forces and Paratroopers; Paratroopers also need an Airbase) is
@@ -842,5 +845,5 @@ const fmtQ = v => { const a = Math.abs(v), s = v <= -1 ? '-' : '', d1 = x => Str
   return s + (a < 1e3 ? String(Math.floor(a + 1e-9)) : a < 1e4 ? d1(a/1e3) + 'K' : a < 1e6 ? Math.floor(a/1e3 + 1e-9) + 'K' : a < 1e7 ? d1(a/1e6) + 'M' : Math.floor(a/1e6 + 1e-9) + 'M'); };
 // the full amount with its unit: '40,000 barrels of oil', '70,000 tons of iron', '80,000 people' (manpower), '$220M'
 const resFull = (k, v) => { if (k === 'cash') return `$${fmt(v)}M`; if (k === 'mp') return `${fmt(v*1000)} people`; const u = RES_UNIT[k] || ['unit', 'units'], q = Math.floor(v); return `${fmt(q)} ${q === 1 ? u[0] : u[1]} of ${rlbl(k)}`; };
-// a Market price, quoted per MKT_LOT units: '$3.20M per 1,000 barrels'
-const lotPriceTxt = (k, price) => `$${(+price).toFixed(2)}M per ${fmt(MKT_LOT)} ${(RES_UNIT[k] || ['unit', 'units'])[1]}`;
+// a Market price, quoted per MKT_LOT units, to one decimal (the book's step, MKT_STEP): '$3.2M per 1,000 barrels'
+const lotPriceTxt = (k, price) => `$${(+price).toFixed(1)}M per ${fmt(MKT_LOT)} ${(RES_UNIT[k] || ['unit', 'units'])[1]}`;

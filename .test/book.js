@@ -12,10 +12,10 @@ const { chromium } = require('playwright');
   const st = await p.evaluate(() => { const S = window.__im.S; for (let i = 0; i < 24*12; i++) window.__im.tick(); S.nations[0].cash = 2000; S.nations[0].oil = 200*RES_K; return { sells: S.book.filter(o => o.type !== 'buy').length, bids: S.book.filter(o => o.type === 'buy').length }; });
   console.log('day 13 listings:', JSON.stringify(st));
   await p.keyboard.press('t'); await p.waitForTimeout(200); await p.screenshot({ path: __dirname + '/book.png' });
-  // take an offer the way a person does: the good's tab, its Buy or Sell button, the 10K chip, the confirm button
+  // take an offer the way a person does: the good's tab, its Buy or Sell button, the amount typed (10,000), the confirm button
   const take = async (side) => { const r = await p.evaluate(side => { for (const k of MKT_K){ const o = topOffers(0, k, side, 1)[0]; if (o) return {id:o.id, k}; } return null; }, side); if (!r) return 'none';
     if (side === 'bid') await p.evaluate(k => { window.__im.S.nations[0][k] = 300*RES_K; }, r.k);
-    await p.click(`[data-act="mk-filter"][data-k="${r.k}"]`); await p.click(`[data-act="mk-open"][data-id="${r.id}"]`); await p.click('[data-act="mk-q"][data-v="10000"]'); await p.click('.mk-ok'); await p.waitForTimeout(100);
+    await p.click(`[data-act="mk-filter"][data-k="${r.k}"]`); await p.click(`[data-act="mk-open"][data-id="${r.id}"]`); await p.fill('#mk-q', '10000'); await p.click('.mk-ok'); await p.waitForTimeout(100);
     return p.evaluate(() => document.getElementById('toasts').innerText.split('\n')[0]); };
   console.log('buy toast:', await take('ask'));
   console.log('sell toast:', await take('bid'));

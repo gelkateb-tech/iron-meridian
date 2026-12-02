@@ -6139,8 +6139,8 @@ const MK_LEDGER = '<svg class="mk-gl" viewBox="0 0 24 24" aria-hidden="true"><pa
 const mkName = k => RES.find(r => r.k === k).name;
 // money in $M for the Market's cost lines: two decimals under $1M, one under $100M, whole millions above (fmt alone floors $14.8M to $14M)
 const mkM = v => v < 1 ? (Math.round(v*100)/100).toFixed(2) : v < 100 ? (Math.round(v*10)/10).toLocaleString('en-US', {maximumFractionDigits:1}) : fmt(Math.round(v));
-// a price per MKT_LOT units: two decimals, with a thousands separator from $1,000
-const mkP = p => p >= 1000 ? p.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) : p.toFixed(2);
+// a price per MKT_LOT units: one decimal (the book's price step, MKT_STEP; owner 2026-11-30 B2), with a thousands separator from $1,000
+const mkP = p => p >= 1000 ? p.toLocaleString('en-US', {minimumFractionDigits:1, maximumFractionDigits:1}) : p.toFixed(1);
 // a number typed in an amount or price field ("12,000", "1.5"): the separators are dropped
 const mkNum = v => +String(v == null ? '' : v).replace(/[^0-9.]/g, '') || 0;
 const mkDays = o => { const h = o.exp - S.hour; return h >= 24 ? `${Math.ceil(h/24)} d` : `${Math.max(1, Math.ceil(h))} h`; };
@@ -6158,10 +6158,10 @@ function mkSeries(k, ex = []){ const h = worldHistory(k), M = mkt(), last = h.le
 // with prices, the first day, the middle and today, the base price, today's best sell and buy offers, a readout under the finger or the pointer)
 function mkChart(k){ const ask = topOffers(PLAYER, k, 'ask', 1)[0], bid = topOffers(PLAYER, k, 'bid', 1)[0], C = mkSeries(k, MK.chart ? [ask, bid].filter(Boolean).map(o => o.price) : []), M = mkt(), pr = M.p[k], ch = (pr - (M.prev[k] || pr))/pr*100, big = MK.chart, col = RCOL[k], last = C.xy[C.xy.length - 1];
   const chs = Math.abs(ch) < 0.05 ? '<span class="fl">–</span>' : `<span class="${ch > 0 ? 'up' : 'dn'}">${ch > 0 ? '▲' : '▼'}${Math.abs(ch).toFixed(1)}%</span>`;
-  const tip = `${mkName(k)}: world reference price ${lotPriceTxt(k, pr)} (base $${MKT_BASE[k].toFixed(2)}M). The price the world market pays and charges; nations trade with each other at their own prices. ${big ? 'Tap to fold the chart.' : 'Tap to see the whole game.'}`;
+  const tip = `${mkName(k)}: world reference price ${lotPriceTxt(k, pr)} (base $${mkP(MKT_BASE[k])}M). The price the world market pays and charges; nations trade with each other at their own prices. ${big ? 'Tap to fold the chart.' : 'Tap to see the whole game.'}`;
   if (big) MK_BIGC = C;   // (the readout under the finger uses the unfolded chart's scale)
   let over = `<i class="mk-dot" style="left:${last[0]/10}%;top:${last[1]/10}%;--c:${col}"></i>`, grid = '';
-  if (big){ const step = (C.hi - C.lo)/4; for (let i = 1; i <= 3; i++){ const p = C.lo + step*i, y = C.Y(p)/10; grid += `<path d="M0,${(y*10).toFixed(1)}H1000" class="g"/>`; over += `<span class="yl" style="top:${y}%">$${p.toFixed(2)}</span>`; }
+  if (big){ const step = (C.hi - C.lo)/4; let yl0 = ''; for (let i = 1; i <= 3; i++){ const p = C.lo + step*i, y = C.Y(p)/10, t = mkP(p); grid += `<path d="M0,${(y*10).toFixed(1)}H1000" class="g"/>`; if (t !== yl0) over += `<span class="yl" style="top:${y}%">$${t}</span>`; yl0 = t; }   // (one decimal: a narrow chart's next line can read the same, then it is not labelled twice)
     const h = C.h, d0 = h.length ? h[0].d : dayOf(S.hour), dn = dayOf(S.hour), dm = Math.round((d0 + dn)/2);
     over += `<span class="xl" style="left:0">Day ${d0}</span>${dn - d0 > 4 ? `<span class="xl" style="left:50%;transform:translateX(-50%)">Day ${dm}</span>` : ''}<span class="xl" style="right:0">Today</span>${C.h.length < 2 ? '<span class="mk-c1">The price history starts tomorrow</span>' : ''}`;
     const mark = (o, cls, t) => o ? `<i class="mk-mk ${cls}" style="top:${Math.max(0, Math.min(100, C.Y(o.price)/10))}%" title="${t} $${mkP(o.price)}M"></i>` : '';
@@ -6188,11 +6188,11 @@ function mkDeal(o, q){ const bid = isBid(o), L = fillLimit(PLAYER, o.id), me = S
   const cost = bid ? `You get <b>$${mkM(v)}M</b> · you hold ${fmt(me[o.res])}` : `Cost <b>$${mkM(v)}M</b> · you have $${fmt(me.cash)}M · room ${fmt(room)}`;
   return {L, cost:`${cost}${why ? `<br><span class="mk-why">Max is ${fmt(L.q)}: ${why}.</span>` : ''}`, txt:`${bid ? 'Sell' : 'Buy'} ${fmt(q)} for $${mkM(v)}M`, ok:`<button class="btn mk-ok ${bid ? 'sell' : 'buy'}" data-act="book-buy" data-id="${o.id}" data-q="${q}" ${q > 0 ? '' : 'disabled'}>${bid ? 'Sell' : 'Buy'} ${fmt(q)} for $${mkM(v)}M</button>`}; }
 const mkQ = (o, L) => Math.max(0, Math.min(L.q, MK.open && MK.open.q != null ? MK.open.q : L.q));
-// the quantity panel under a row (one at a time): chips 10K / 50K / Max, a stepper of 1,000, what it costs and what limits it, the enemy warning, confirm
+// the quantity panel under a row (one at a time): a stepper of 1,000 with typed entry (it opens on the most you can take; owner 2026-11-30 B2: no
+// 10K / 50K / Max chips), what it costs and what limits it, the enemy warning, confirm
 function mkPanel(o){ const bid = isBid(o), N = S.nations[o.seller], L = fillLimit(PLAYER, o.id), q = mkQ(o, L), D = mkDeal(o, q), w = bid ? 'Sell' : 'Buy';
   return `<div class="mk-pan ${bid ? 'sell' : 'buy'}" role="group" aria-label="${w} ${rlbl(o.res)}"><div class="mk-pt">${w} ${rlbl(o.res)} ${bid ? 'to' : 'from'} ${flagHTML(o.seller, 13)} <b>${esc0(N.name)}</b> at $${mkP(o.price)}M per ${fmt(MKT_LOT)}</div>
-    <div class="mk-qr"><span class="mk-chips">${[10, 50].map(t => `<button class="mk-chip${q === t*MKT_LOT ? ' on' : ''}" data-act="mk-q" data-v="${t*MKT_LOT}" ${L.q >= MKT_LOT ? '' : 'disabled'}>${fmtQ(t*MKT_LOT)}</button>`).join('')}<button class="mk-chip${q === L.q ? ' on' : ''}" data-act="mk-q" data-v="max" ${L.q >= MKT_LOT ? '' : 'disabled'}>Max</button></span>
-      <span class="mk-step"><button data-act="mk-q" data-d="${-MKT_LOT}" aria-label="1,000 less">−</button><input id="mk-q" type="text" inputmode="numeric" autocomplete="off" value="${fmt(q)}" aria-label="Amount"><button data-act="mk-q" data-d="${MKT_LOT}" aria-label="1,000 more">+</button></span></div>
+    <div class="mk-qr"><span class="mk-step"><button data-act="mk-q" data-d="${-MKT_LOT}" aria-label="1,000 less">−</button><input id="mk-q" type="text" inputmode="numeric" autocomplete="off" value="${fmt(q)}" aria-label="Amount"><button data-act="mk-q" data-d="${MKT_LOT}" aria-label="1,000 more">+</button></span></div>
     <div class="mk-cost" id="mk-cost">${D.cost}</div>${atWar(PLAYER, o.seller) ? `<div class="mk-warn">${esc0(N.name)} is at war with you: ${bid ? 'selling to them supplies their war' : 'buying funds their war'}.</div>` : ''}
     <div class="mk-pa"><span id="mk-okw">${D.ok}</span><button class="mk-link" data-act="mk-close">Cancel</button></div></div>`; }
 // a side of the top view: BUY (the sell offers you can buy from, cheapest first) or SELL (the buy offers you can sell to, highest first), 3 shown
@@ -6206,8 +6206,8 @@ function mkTop(k){ const emb = S.nations.filter(m => m.alive && mkt().emb[m.id +
   return `${mkChart(k)}${mkStock(k)}${emb.length ? `<div class="mk-embs">Embargoed by ${emb.map(m => `${flagChip(m.id, 14)} ${esc0(m.name)}`).join(', ')}: they will not trade with you.</div>` : ''}<div class="mk-cols">${mkSide(k, false)}${mkSide(k, true)}</div>`; }
 // the offer form (Create Offer): I sell / I buy, the good (the tab), the amount, the price; what it holds, its place in line, a warning when it
 // crosses the best offer on the other side (with one tap to take that one instead)
-function mkPrev(k){ const ty = BK_F.type, N = S.nations[PLAYER], pr = Math.round(mkPrice(k)*100)/100, q = kFloor(Math.max(0, +BK_F.qty || 0)), ask = topOffers(PLAYER, k, 'ask', 1)[0], bid = topOffers(PLAYER, k, 'bid', 1)[0];
-  const room = kFloor(stockCap(PLAYER) - N[k]), have = ty === 'sell' ? kFloor(N[k]) : lotsFor(N.cash, Math.max(0.01, pr)), qq = Math.min(q, have);
+function mkPrev(k){ const ty = BK_F.type, N = S.nations[PLAYER], pr = mkPrice(k), q = kFloor(Math.max(0, +BK_F.qty || 0)), ask = topOffers(PLAYER, k, 'ask', 1)[0], bid = topOffers(PLAYER, k, 'bid', 1)[0];
+  const room = kFloor(stockCap(PLAYER) - N[k]), have = ty === 'sell' ? kFloor(N[k]) : lotsFor(N.cash, Math.max(BOOK_MIN_PRICE, pr)), qq = Math.min(q, have);
   const rank = 1 + (S.book || []).filter(o => o.res === k && isBid(o) === (ty === 'buy') && o.qty > 0 && (ty === 'buy' ? o.price >= pr : o.price <= pr)).length;
   let s = !(pr >= BOOK_MIN_PRICE) ? `Set a price of at least $${BOOK_MIN_PRICE}M per ${fmt(MKT_LOT)}.` : !qq ? (ty === 'sell' ? `You hold no ${rlbl(k)} to sell.` : 'Not enough money for a buy offer at that price.')
     : ty === 'sell' ? `Holds <b>${fmt(qq)}</b> ${rlbl(k)} for 3 days; nations can take part of it. You get up to <b>$${mkM(lotCash(qq, pr))}M</b>.` : `Holds <b>$${mkM(lotCash(qq, pr))}M</b> for 3 days to buy ${fmt(qq)} ${rlbl(k)}; nations can fill part of it.${qq > room ? ` Your storage has room for ${fmt(room)} now.` : ''}`;
@@ -6216,15 +6216,16 @@ function mkPrev(k){ const ty = BK_F.type, N = S.nations[PLAYER], pr = Math.round
   const x = ty === 'sell' && bid && pr <= bid.price ? bid : ty === 'buy' && ask && pr >= ask.price ? ask : null;
   if (x) s += `<span class="mk-cross">${ty === 'sell' ? `A buy offer already pays $${mkP(x.price)}M: sell into it now.` : `A sell offer already asks $${mkP(x.price)}M: buy it now.`} <button class="mk-link" data-act="mk-take" data-id="${x.id}">${ty === 'sell' ? 'Sell to' : 'Buy from'} ${esc0(S.nations[x.seller].name)}</button></span>`;
   return s; }
-const mkPrice = k => BK_F.price != null && BK_F.price !== '' && +BK_F.price > 0 ? +BK_F.price : +mkt().p[k].toFixed(2);
+// the form's price: what was typed or set, on the price step (MKT_STEP: a typed 3.17 is 3.2; under half a step it is 0 and the preview asks for more),
+// else the world price on the step
+const mkPrice = k => BK_F.price != null && BK_F.price !== '' && +BK_F.price > 0 ? pxR(+BK_F.price) : pxR(mkt().p[k]);
 function mkCreate(k){ const ty = BK_F.type, M = mkt(), ask = topOffers(PLAYER, k, 'ask', 1)[0], bid = topOffers(PLAYER, k, 'bid', 1)[0], pr = mkPrice(k);
-  const chip = (v, t) => `<button class="mk-chip" data-act="mk-cp" data-v="${v.toFixed(2)}">${t} $${mkP(v)}</button>`;
+  const chip = (v, t) => `<button class="mk-chip" data-act="mk-cp" data-v="${pxR(v).toFixed(1)}">${t} $${mkP(pxR(v))}</button>`;
   return `<div class="mk-back"><button class="mk-link" data-act="mk-view" data-v="top">◀ Top offers</button></div>
     <div class="mk-form"><div class="mk-seg" id="bk-type" data-v="${ty}" role="radiogroup" aria-label="Offer type"><button class="sell${ty === 'sell' ? ' on' : ''}" role="radio" aria-checked="${ty === 'sell'}" data-act="mk-type" data-v="sell">${MK_CART(true)}I sell</button><button class="buy${ty === 'buy' ? ' on' : ''}" role="radio" aria-checked="${ty === 'buy'}" data-act="mk-type" data-v="buy">${MK_CART(false)}I buy</button></div>
     <label class="mk-fl"><span>Goods</span><select id="bk-res" aria-label="Goods">${MKT_K.map(g => `<option value="${g}" ${g === k ? 'selected' : ''}>${mkName(g)}</option>`).join('')}</select></label>
-    <div class="mk-fl"><span>Amount</span><span class="mk-step"><button data-act="mk-cq" data-d="${-MKT_LOT}" aria-label="1,000 less">−</button><input id="bk-qty" type="text" inputmode="numeric" autocomplete="off" value="${fmt(mkNum(BK_F.qty))}" aria-label="Quantity" title="Goods trade in lots of ${fmt(MKT_LOT)}"><button data-act="mk-cq" data-d="${MKT_LOT}" aria-label="1,000 more">+</button></span>
-      <span class="mk-chips">${[10, 50, 100].map(t => `<button class="mk-chip" data-act="mk-cq" data-v="${t*MKT_LOT}">${fmtQ(t*MKT_LOT)}</button>`).join('')}<button class="mk-chip" data-act="mk-cq" data-v="max">Max</button></span></div>
-    <div class="mk-fl"><span>Price <small>$M per ${fmt(MKT_LOT)}</small></span><span class="mk-step"><button data-act="mk-cp" data-d="-0.05" aria-label="5 cents less">−</button><input id="bk-price" type="text" inputmode="decimal" autocomplete="off" value="${mkP(Math.round(pr*100)/100)}" aria-label="Price per ${fmt(MKT_LOT)} units"><button data-act="mk-cp" data-d="0.05" aria-label="5 cents more">+</button></span>
+    <div class="mk-fl"><span>Amount</span><span class="mk-step"><button data-act="mk-cq" data-d="${-MKT_LOT}" aria-label="1,000 less">−</button><input id="bk-qty" type="text" inputmode="numeric" autocomplete="off" value="${fmt(mkNum(BK_F.qty))}" aria-label="Quantity" title="Goods trade in lots of ${fmt(MKT_LOT)}"><button data-act="mk-cq" data-d="${MKT_LOT}" aria-label="1,000 more">+</button></span></div>
+    <div class="mk-fl"><span>Price <small>$M per ${fmt(MKT_LOT)}</small></span><span class="mk-step"><button data-act="mk-cp" data-d="${-MKT_STEP}" aria-label="$0.1M less">−</button><input id="bk-price" type="text" inputmode="decimal" autocomplete="off" value="${mkP(pr)}" aria-label="Price per ${fmt(MKT_LOT)} units" title="Prices move in steps of $0.1M"><button data-act="mk-cp" data-d="${MKT_STEP}" aria-label="$0.1M more">+</button></span>
       <span class="mk-chips">${chip(M.p[k], 'World')}${bid ? chip(bid.price, 'Best buy') : ''}${ask ? chip(ask.price, 'Best sell') : ''}</span></div>
     <div class="mk-prev" id="mk-prev">${mkPrev(k)}</div>
     <button class="btn mk-post ${ty}" data-act="book-post">${MK_PLUS}<span class="mk-pt2">Post ${ty === 'buy' ? 'buy' : 'sell'} offer${pr ? ` at $${mkP(+pr)}` : ''}</span></button>
@@ -15053,20 +15054,19 @@ document.addEventListener('click', e => {
     case 'mk-chart': if (MK_DRAG > 8){ MK_DRAG = 0; break; } MK.chart = !MK.chart; mkRender(); break;
     case 'mk-open': { const id = +b.dataset.id; if (!(S.book || []).some(o => o.id === id && o.qty > 0)){ MK.open = null; toast('That offer is gone.', 'info', null); } else MK.open = MK.open && MK.open.id === id ? null : {id, q:null}; mkRender(); break; }
     case 'mk-close': MK.open = null; mkRender(); break;
-    case 'mk-q': { if (!MK.open) break; const L = fillLimit(PLAYER, MK.open.id); let q = MK.open.q != null ? MK.open.q : L.q; if (b.dataset.v === 'max') q = L.q; else if (b.dataset.v) q = +b.dataset.v; else q += +b.dataset.d; MK.open.q = Math.max(Math.min(MKT_LOT, L.q), Math.min(L.q, kFloor(q))); mkRender(); break; }
+    case 'mk-q': { if (!MK.open) break; const L = fillLimit(PLAYER, MK.open.id); let q = MK.open.q != null ? MK.open.q : L.q; q += +b.dataset.d; MK.open.q = Math.max(Math.min(MKT_LOT, L.q), Math.min(L.q, kFloor(q))); mkRender(); break; }
     case 'mk-take': { const id = +b.dataset.id; MK.view = 'top'; MK.open = (S.book || []).some(o => o.id === id) ? {id, q:null} : null; mkRender(); $('sheet').scrollTop = 0; break; }
     case 'mk-view': { const v = b.dataset.v; MK.view = v === 'top' || MK.view === v ? 'top' : v; if (b.dataset.t) BK_F.type = b.dataset.t === 'buy' ? 'buy' : 'sell'; MK.open = null; MK.more = false; mkRender(); $('sheet').scrollTop = 0; break; }
     case 'mk-type': BK_F.type = b.dataset.v === 'buy' ? 'buy' : 'sell'; mkRender(); break;
-    case 'mk-cq': { const N = S.nations[PLAYER], pr = mkPrice(BK_RES), max = BK_F.type === 'sell' ? kFloor(N[BK_RES]) : Math.min(lotsFor(N.cash, pr), kFloor(stockCap(PLAYER) - N[BK_RES])); let q = Math.round(mkNum(BK_F.qty));
-      q = b.dataset.v === 'max' ? max : b.dataset.v ? +b.dataset.v : q + +b.dataset.d; BK_F.qty = Math.max(MKT_LOT, kFloor(q)); mkRender(); break; }
-    case 'mk-cp': { let pr = b.dataset.v ? +b.dataset.v : mkPrice(BK_RES) + +b.dataset.d; BK_F.price = Math.max(BOOK_MIN_PRICE, Math.round(pr*100)/100).toFixed(2); mkRender(); break; }
+    case 'mk-cq': { const q = Math.round(mkNum(BK_F.qty)) + +b.dataset.d; BK_F.qty = Math.max(MKT_LOT, kFloor(q)); mkRender(); break; }   // (the stepper: 1,000 a press)
+    case 'mk-cp': { const pr = b.dataset.v ? +b.dataset.v : mkPrice(BK_RES) + +b.dataset.d; BK_F.price = Math.max(BOOK_MIN_PRICE, pxR(pr)).toFixed(1); mkRender(); break; }   // (the price stepper and chips: on the 0.1 step)
     case 'mk-all': MK.all = b.dataset.v === '1'; MK.more = false; mkRender(); break;
     case 'mk-more': MK.more = !MK.more; mkRender(); break;
     case 'mk-nat': mkNation(+b.dataset.id); break;
     case 'mk-ret': { const t = MK_BACK ? MK_BACK.top : 0; MK_BACK = null; openModal(marketHTML(), 'market'); $('sheet').scrollTop = t; break; }
     case 'book-cancel': { const id = +b.dataset.id, o = (S.book || []).find(x => x.id === id), got = o ? cancelOffer(PLAYER, id) : 0;
       if (got){ const over = !isBid(o) && S.nations[PLAYER][o.res] > stockCap(PLAYER); toast(isBid(o) ? `Buy offer withdrawn: the $${mkM(lotCash(got, o.price))}M held for it is back in your treasury.` : `Sell offer withdrawn: ${resFull(o.res, got)} back in your stock${over ? ', which is now over your storage limit: use or sell them before the next day, or the excess is lost' : ''}.`, over ? 'bad' : 'info', null); } if (MK.open && MK.open.id === id) MK.open = null; mkRender(); renderSide(true); break; }
-    case 'book-post': { const ty = BK_F.type === 'buy' ? 'buy' : 'sell', k = $('bk-res') && MKT_K.includes($('bk-res').value) ? $('bk-res').value : BK_RES, q = Math.round(mkNum($('bk-qty') ? $('bk-qty').value : BK_F.qty)), pr = Math.round(mkNum($('bk-price') ? $('bk-price').value : mkPrice(k))*100)/100; if (!(pr >= BOOK_MIN_PRICE)){ toast(`Set a price of at least $${BOOK_MIN_PRICE}M per ${fmt(MKT_LOT)}.`, 'bad', null); break; } const got = postOffer(PLAYER, k, q, pr, ty); if (got){ toast(`${ty === 'buy' ? 'Buy' : 'Sell'} offer posted: ${fmt(got)} ${rlbl(k)} at ${lotPriceTxt(k, pr)} for 3 days${ty === 'buy' ? ` ($${mkM(lotCash(got, pr))}M held)` : ''}.${got < q ? (ty === 'buy' ? ` You asked for ${fmt(q)}: your money pays for ${fmt(got)}.` : ` You asked for ${fmt(q)}: ${got === kFloor(q) ? `goods trade in lots of ${fmt(MKT_LOT)}` : `you hold ${fmt(got)}`}.`) : ''}`, 'good', null); MK.view = 'book'; MK.all = false; } else toast(ty === 'buy' ? 'Not enough money for that buy offer.' : 'You do not have those goods.', 'bad', null); mkRender(); renderSide(true); break; }
+    case 'book-post': { const ty = BK_F.type === 'buy' ? 'buy' : 'sell', k = $('bk-res') && MKT_K.includes($('bk-res').value) ? $('bk-res').value : BK_RES, q = Math.round(mkNum($('bk-qty') ? $('bk-qty').value : BK_F.qty)), pr = pxR(mkNum($('bk-price') ? $('bk-price').value : mkPrice(k))); if (!(pr >= BOOK_MIN_PRICE)){ toast(`Set a price of at least $${BOOK_MIN_PRICE}M per ${fmt(MKT_LOT)}.`, 'bad', null); break; } const got = postOffer(PLAYER, k, q, pr, ty); if (got){ toast(`${ty === 'buy' ? 'Buy' : 'Sell'} offer posted: ${fmt(got)} ${rlbl(k)} at ${lotPriceTxt(k, pr)} for 3 days${ty === 'buy' ? ` ($${mkM(lotCash(got, pr))}M held)` : ''}.${got < q ? (ty === 'buy' ? ` You asked for ${fmt(q)}: your money pays for ${fmt(got)}.` : ` You asked for ${fmt(q)}: ${got === kFloor(q) ? `goods trade in lots of ${fmt(MKT_LOT)}` : `you hold ${fmt(got)}`}.`) : ''}`, 'good', null); MK.view = 'book'; MK.all = false; } else toast(ty === 'buy' ? 'Not enough money for that buy offer.' : 'You do not have those goods.', 'bad', null); mkRender(); renderSide(true); break; }
     case 'stance-set': if (a){ a.stance = b.dataset.k; a.home = null; renderSide(true); } break;
     case 'next-idle': if (!$('modal').hidden) closeModal(); nextIdle(); break;
     case 'rename': { renaming = +b.dataset.id; renderSide(true); const el = document.querySelector('input.rn'); if (el){ el.focus(); el.select(); } break; }
@@ -15142,8 +15142,7 @@ function bkSync(){ if (modalKind === 'market' && !$('modal').hidden) lastSig.she
 const mkSet = (el, h) => { if (el && el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; } };
 function bkForm(el){ if (el.id === 'bk-qty') BK_F.qty = String(el.value).replace(/[^0-9.]/g, ''); else if (el.id === 'bk-price') BK_F.price = String(el.value).replace(/[^0-9.]/g, '');
   else if (el.id === 'mk-q' && MK.open){ const o = (S.book || []).find(x => x.id === MK.open.id); if (o){ const L = fillLimit(PLAYER, o.id); MK.open.q = Math.max(0, Math.min(L.q, kFloor(mkNum(el.value)))); const D = mkDeal(o, MK.open.q), w = $('mk-okw'), ob = w && w.querySelector('.mk-ok');
-      mkSet($('mk-cost'), D.cost); if (ob){ ob.dataset.q = MK.open.q; ob.disabled = !(MK.open.q > 0); if (ob.textContent !== D.txt) ob.textContent = D.txt; }
-      for (const c of $('sheet').querySelectorAll('.mk-pan .mk-chip')) c.classList.toggle('on', c.dataset.v === 'max' ? MK.open.q === L.q : +c.dataset.v === MK.open.q); } }
+      mkSet($('mk-cost'), D.cost); if (ob){ ob.dataset.q = MK.open.q; ob.disabled = !(MK.open.q > 0); if (ob.textContent !== D.txt) ob.textContent = D.txt; } } }
   const pv = $('mk-prev'); if (pv && (el.id === 'bk-qty' || el.id === 'bk-price')){ mkSet(pv, mkPrev(BK_RES)); const pb = $('sheet').querySelector('.mk-post .mk-pt2'); if (pb){ const t = `Post ${BK_F.type === 'buy' ? 'buy' : 'sell'} offer at $${mkP(+mkPrice(BK_RES))}`; if (pb.textContent !== t) pb.textContent = t; } }
   bkSync(); }
 document.addEventListener('input', e => { const el = e.target; if (el && (el.id === 'bk-qty' || el.id === 'bk-price' || el.id === 'mk-q')) bkForm(el); });
@@ -15154,7 +15153,7 @@ let MK_PX = null, MK_BIGC = null;
 function mkRead(e){ if (modalKind !== 'market' || !MK.chart) return; const cv = e.target && e.target.closest && e.target.closest('.mk-chart.big .mk-cv'); if (!cv) return; const k = cv.dataset.k, h = worldHistory(k); if (!h.length) return;
   const r = cv.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - r.left)/r.width)), i = Math.round(f*(h.length - 1)), C = MK_BIGC && MK_BIGC.h.length === h.length ? MK_BIGC : mkSeries(k), x = h.length > 1 ? i/(h.length - 1)*100 : 100;
   if (MK_PX != null) MK_DRAG = Math.max(MK_DRAG, Math.abs(e.clientX - MK_PX));
-  const ro = cv.querySelector('.mk-ro'), cu = cv.querySelector('.mk-cur'); if (ro){ ro.textContent = `Day ${h[i].d} · $${h[i].p.toFixed(2)}M`; ro.style.left = Math.min(78, Math.max(0, x - 11)) + '%'; ro.classList.add('on'); }
+  const ro = cv.querySelector('.mk-ro'), cu = cv.querySelector('.mk-cur'); if (ro){ ro.textContent = `Day ${h[i].d} · $${mkP(h[i].p)}M`; ro.style.left = Math.min(78, Math.max(0, x - 11)) + '%'; ro.classList.add('on'); }
   if (cu){ cu.style.left = x + '%'; cu.style.top = C.Y(h[i].p)/10 + '%'; cu.classList.add('on'); } }
 document.addEventListener('pointermove', mkRead);
 document.addEventListener('pointerdown', e => { if (e.target && e.target.closest && e.target.closest('.mk-chart.big .mk-cv')){ MK_PX = e.clientX; MK_DRAG = 0; mkRead(e); } else MK_PX = null; });
@@ -15164,7 +15163,8 @@ document.addEventListener('change', e => { const el = e.target; if (!el) return;
   if (el.dataset && el.dataset.act === 'escort-set'){ const a = sel.army != null ? armyById(sel.army) : null; if (a && a.owner === PLAYER) escortSet(a, el.value ? +el.value : null); el.blur(); renderSide(true); return; }
   if (el.classList && el.classList.contains('sp-rng')){ el.blur(); renderSide(true); return; }
   if (el.id === 'bk-res' && MKT_K.includes(el.value)){ BK_RES = el.value; BK_F.price = null; MK.open = null; el.blur(); mkRender(); return; }   // (the good of the form is the tab: both follow)
-  if (el.id === 'bk-qty' || el.id === 'bk-price' || el.id === 'mk-q'){ bkForm(el); const v = mkNum(el.value); if (v > 0) el.value = el.id === 'bk-price' ? mkP(Math.round(v*100)/100) : fmt(el.id === 'mk-q' && MK.open && MK.open.q != null ? MK.open.q : v); return; }   // (left: the number as the rest of the Market writes it)
+  if (el.id === 'bk-price'){ const v = pxR(mkNum(el.value)); if (v > 0) el.value = mkP(v); bkForm(el); return; }   // (left: a typed price snaps to the 0.1 step, MKT_STEP: 3.17 reads 3.2)
+  if (el.id === 'bk-qty' || el.id === 'mk-q'){ bkForm(el); const v = mkNum(el.value); if (v > 0) el.value = fmt(el.id === 'mk-q' && MK.open && MK.open.q != null ? MK.open.q : v); return; }   // (left: the number as the rest of the Market writes it)
   if (el.id === 'sp-n' && SPLIT){ SPLIT.n = +el.value; el.blur(); const a = armyById(SPLIT.id); if (a) spUse(a, evenPlan(a, Math.min(SPLIT.n, count(a)))); } });
 document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.act === 'dp-tv'){ dpTv(e.target); return; } if (e.target.id === 'dp-q'){ dpFilter(e.target.value); return; } if (e.target.id === 'volume'){ SET.vol = +e.target.value/100; saveSet(); if (master && !muted) master.gain.value = SET.vol; const sp = e.target.nextElementSibling; if (sp) sp.textContent = e.target.value + '%'; e.target.style.setProperty('--v', e.target.value + '%'); } });
 let renaming = null, dropFor = null;
