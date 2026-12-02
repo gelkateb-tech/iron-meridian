@@ -7963,7 +7963,9 @@ function tmPlan(clusters, hexPx, now){
           box = [Math.min(box[0], X + (b2[0] - mm.ox)*k2), Math.min(box[1], Y + (b2[1] - mm.oy)*k2), Math.max(box[2], X + (b2[2] - mm.ox)*k2), Math.max(box[3], Y + (b2[3] - mm.oy)*k2)]; } }
       ents.push({t, d:d[i], s, x, y, box, slot:i, sea:TM_CLS(t) === 's', air:TM_CLS(t) === 'a', art:A || null});
       if (FIG1 && c.form.pv && i === 0){ const pv = c.form.pv, A2 = tmOn() ? tmArt(pv.t, pv.src, c.owner) : null, M2 = U3D.mapMeta(pv.t);   // (the test: the main unit that is fading out, on the same spot)
-        if (A2 || M2){ ents[ents.length - 1].fa = pv.k; ents.push({t:pv.t, d:figCell(pv.t, c.form.ang)[0], s:tmScale(pv.t, hexPx), x, y, box, slot:i, sea:TM_CLS(pv.t) === 's', air:TM_CLS(pv.t) === 'a', art:A2 || null, fa:1 - pv.k}); } }
+        if (A2 || M2){ const [pdx, pdy] = tmGlide(c, id, pv.t, F.slots[i], now), [x2, y2] = toScreen(c.wx + pdx, c.wy + pdy), b2 = [box[0] + x2 - x, box[1] + y2 - y, box[2] + x2 - x, box[3] + y2 - y];   // (it fades out from its own place, gliding: a force joining with a new main unit brings that one's figure in where it stood, and the old one never hops onto it)
+          ents[ents.length - 1].fa = pv.k; ents.push({t:pv.t, d:figCell(pv.t, c.form.ang)[0], s:tmScale(pv.t, hexPx), x:x2, y:y2, box:b2, slot:i, sea:TM_CLS(pv.t) === 's', air:TM_CLS(pv.t) === 'a', art:A2 || null, fa:1 - pv.k});
+          gb[0] = Math.min(gb[0], b2[0]); gb[1] = Math.min(gb[1], b2[1]); gb[2] = Math.max(gb[2], b2[2]); gb[3] = Math.max(gb[3], b2[3]); } }
       gb[0] = Math.min(gb[0], box[0]); gb[1] = Math.min(gb[1], box[1]); gb[2] = Math.max(gb[2], box[2]); gb[3] = Math.max(gb[3], box[3]); }
     if (!ents.length) continue; left--;
     c.fm = {ents, box:gb, id, ang:c.form.ang, a:fa*c.form.ga*(ents.some(e => hudCover(e.box, hud)) ? PF_HUD : 1)}; } }
