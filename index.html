@@ -12406,12 +12406,13 @@ function seaLiveDraw(W, L, x, y, w, h, day, wr, light){ const s = L.s, r = W.r |
   W.kq = seaKQ(); if (ph){ g.globalCompositeOperation = 'destination-in'; g.drawImage(seaMaskW(W, L, Wt, X0, Y0, ww, wh, r), 0, 0, ww, wh, X0, Y0, ww, wh); } g.restore(); }
 // the cuts the live canvases take each step, made once for the view (kept until the layer, the view's rect or the veil changes): for the waves
 // (SEAFX.mw) the sea's mask less its veil out of sight (seaFogMask), for the light (SEAFX.ml) the calmer and livelier patches within the sea's
-// mask; each with its origin at the rect's corner. One cut a step instead of two (a pattern fill and a cut, for the light)
-function seaMaskW(W, L, Wt, X0, Y0, ww, wh, r){ const fk = [layerKey, L.lid, L.vx, L.vy, L.mx, L.my, L.s, L.dp, L.seaE || 0, L.seaEy || 0, L.seaM.width, L.seaM.height, r, ...W.vw].join('|'), C = SEAFX.mw || (SEAFX.mw = document.createElement('canvas'));
+// mask; each with its origin at the rect's corner. One cut a step instead of two (a pattern fill and a cut, for the light). Kept per layer render
+// (L.full, L.strips: a layer drawn again over the same view can have a new sea mask under an unchanged layerKey)
+function seaMaskW(W, L, Wt, X0, Y0, ww, wh, r){ const fk = [layerKey, L.lid, L.full, L.strips || 0, L.seaOK ? 1 : 0, L.vx, L.vy, L.mx, L.my, L.s, L.dp, L.seaE || 0, L.seaEy || 0, L.seaM.width, L.seaM.height, r, ...W.vw].join('|'), C = SEAFX.mw || (SEAFX.mw = document.createElement('canvas'));
   if (W.mwk === fk && C.width >= ww && C.height >= wh) return C; W.mwk = fk; if (C.width < ww || C.height < wh){ C.width = Math.max(C.width, ww); C.height = Math.max(C.height, wh); }
   const Fm = seaFogMask(L, Wt, X0, Y0, ww, wh), g = C.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, C.width, C.height); g.imageSmoothingEnabled = true;
   g.drawImage(L.seaM, -X0, -Y0, L.seaM.width*2*r, L.seaM.height*2*r); g.globalCompositeOperation = 'destination-out'; g.drawImage(Fm, 0, 0, ww, wh, 0, 0, ww, wh); g.globalCompositeOperation = 'source-over'; return C; }
-function seaMaskL(W, L, Wt, X0, Y0, ww, wh, r){ const fk = [L.lid, L.vx, L.vy, L.mx, L.my, L.s, L.dp, L.seaE || 0, L.seaEy || 0, L.seaM.width, L.seaM.height, r, ...W.vw].join('|'), C = SEAFX.ml || (SEAFX.ml = document.createElement('canvas'));
+function seaMaskL(W, L, Wt, X0, Y0, ww, wh, r){ const fk = [L.lid, L.full, L.strips || 0, L.seaOK ? 1 : 0, L.vx, L.vy, L.mx, L.my, L.s, L.dp, L.seaE || 0, L.seaEy || 0, L.seaM.width, L.seaM.height, r, ...W.vw].join('|'), C = SEAFX.ml || (SEAFX.ml = document.createElement('canvas'));
   if (W.mlk === fk && C.width >= ww && C.height >= wh) return C; if (C.width < ww || C.height < wh){ C.width = Math.max(C.width, ww); C.height = Math.max(C.height, wh); }
   const g = C.getContext('2d'), MP = seaPatch(g); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, C.width, C.height); g.imageSmoothingEnabled = true;
   if (!MP || !MP.setTransform) return null; W.mlk = fk; MP.setTransform(new DOMMatrix([1, 0, 0, 1, -X0, -Y0]).multiply(Wt).multiply(SEAFX.mpw)); g.fillStyle = MP; g.fillRect(0, 0, ww, wh);
