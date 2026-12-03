@@ -1,53 +1,68 @@
-# Combat: stack limits, frontage and attack range
+# Combat: army efficiency, frontage and attack range
 
 How many units fight, and how well, when forces meet, and how guns and warships fire from a distance. The rules live in `rules/combat.js` (frontage, `stackPenalty`), the hourly
-battle in `rules/tick.js`, the constants in `rules/data.js` (`STACK_LIM`, `STACK_K`, `STACK_FLOOR`, `STACK_SPD_K`, `STACK_SPD_FLOOR`).
+battle in `rules/tick.js`, the constants in `rules/data.js` (`STACK_LIM`, `STACK_SPD_K`, `STACK_SPD_FLOOR`, `CROWD_LIM`, `CROWD_K`, `CROWD_MAX`, `AI_ARMIES`).
 
-## 1. Stack limits (stack efficiency)
+## 1. Army efficiency (stack limits)
 
-A force fights at full strength up to its **stack limit**: **10 ground units, 5 ships, 5 aircraft**. Above the limit every unit of
-that domain in the force deals less damage, and the whole force moves slower:
+Built 2026-12-03 (owner's rule, docs/DECISIONS.md CMB-10; it replaced CMB-3's curve). An army fights at full strength up to its **limit**:
+**10 ground units, 5 ships, 5 aircraft**; troops on the water count with the ships against **5**. Over the limit, the army hits and survives
+exactly like a full army of the limit, so the extra units add nothing at all:
 
-- damage: `eff(n) = 1` for `n <= limit`, else `max(0.25, 1 − 0.56 × ln(n ÷ limit))`
-- speed: `spd(n) = 1` for `n <= limit`, else `max(0.5, 1 − 0.15 × ln(n ÷ limit))`
+- damage dealt: `× limit ÷ size` (no floor)
+- damage taken: `× size ÷ limit` (no cap)
+- speed: `1 − (size − limit) ÷ limit ÷ 2`, at least 50% (a ground unit over 10 costs 5%; a ship, aircraft or troop at sea over 5 costs 10%)
 
-The 25% damage floor is reached at 38 ground units (19 ships or aircraft); without it the formula would go negative at about 60.
+The army panel shows the **Efficiency** percentage (limit ÷ size: 100% at or under the limit), with the exact losses under it. There are no
+marks on the map and no pop-up warnings.
 
 **How size counts.** Per domain, inside one force:
 
-- **land**: its ground units (infantry, armour, artillery, SAMs, jammers ...). Troops embarked on transports at sea are still land.
-- **sea**: its warships. A fleet carrying troops counts its ships against 5 and its troops against 10, each domain on its own.
-- **air**: an air wing's aircraft, counted in **cards**: a card of swarm drones (6) counts once (Bigger Salvo, eight a card, was replaced by Thermobaric Warheads: docs/RESEARCH-UPGRADES.md).
+- **land**: its ground units (infantry, armour, artillery, SAMs, jammers ...), ashore and while boarding in port.
+- **sea**: its warships. On the water (in a sea province, or on a leg into or out of one) its troops count here too: 2 frigates and 5
+  infantry are 7 / 5. A boarding army in port still fights at its land count.
+- **air**: an air wing's aircraft, counted in **cards**: a card of swarm drones (6) counts once.
 
-Each unit's damage is scaled by its own domain's efficiency. The force's headline penalty (panels, warnings) is the domain furthest
-over its limit; the slowest domain's speed factor sets the force's pace (land and sea speed, air wings' flight speed).
+Each unit's damage dealt and taken is scaled by its own domain's factor. The panel's headline is the domain furthest over its limit; the
+slowest domain's speed factor sets the force's pace (land and sea speed, air wings' flight speed).
 
 ### Tables
 
 Land (limit 10):
 
-| stack | damage per unit | unit-equivalents | speed |
-|---:|---:|---:|---:|
-| 5 | 100% | 5.0 | 100% |
-| 10 | 100% | 10.0 | 100% |
-| 15 | 77% | 11.6 | 94% |
-| 20 | 61% | 12.2 | 90% |
-| 30 | 38% | 11.5 | 84% |
-| 50 | 25% | 12.5 | 76% |
-| 100 | 25% | 25.0 | 65% |
-| 128 | 25% | 32.0 | 62% |
+| army | efficiency | damage dealt | damage taken | speed | hits and survives like |
+|---:|---:|---:|---:|---:|---:|
+| 10 | 100% | 100% | 100% | 100% | 10 |
+| 11 | 91% | −9% | +10% | −5% | 10 |
+| 12 | 83% | −17% | +20% | −10% | 10 |
+| 15 | 67% | −33% | +50% | −25% | 10 |
+| 20 | 50% | −50% | +100% | −50% | 10 |
+| 128 | 8% | −92% | +1180% | −50% | 10 |
 
-Air and sea (limit 5; air in cards):
+Sea and air (limit 5; troops at sea count here; air in cards):
 
-| stack | damage per unit | unit-equivalents | speed |
-|---:|---:|---:|---:|
-| 3 | 100% | 3.0 | 100% |
-| 5 | 100% | 5.0 | 100% |
-| 8 | 74% | 5.9 | 93% |
-| 10 | 61% | 6.1 | 90% |
-| 15 | 38% | 5.8 | 84% |
-| 20 | 25% | 5.0 | 79% |
-| 25 | 25% | 6.3 | 76% |
+| army | efficiency | damage dealt | damage taken | speed |
+|---:|---:|---:|---:|---:|
+| 5 | 100% | 100% | 100% | 100% |
+| 6 | 83% | −17% | +20% | −10% |
+| 7 | 71% | −29% | +40% | −20% |
+| 10 | 50% | −50% | +100% | −50% |
+
+The odds preview, Army Info and the computer's strength estimates use both sides: an army's strength factor is `sqrt(dealt ÷ taken)`
+(`stackStr`: 0.5 for 20 ground units, so 20 units weigh like 10).
+
+### Where damage is taken
+
+The taken factor is applied inside `hurt(a, d, f)` (`rules/combat.js`), per unit type by its domain, so every blow that goes through it
+is scaled: the hourly battle (land and sea), ranged fire of guns and warships, dogfights and patrols, air defence fire at aircraft,
+drone salvos, maritime patrol hunts, air strikes, missiles, trade raiders and convoy escorts. The drone air-defence loss (`droneAD`) is
+scaled by the air factor directly. Left proportional (not scaled, by design: they share a fixed loss out across everything in the area):
+paradrop losses to SAMs, WMD and hazard area damage, and supply attrition. Blockade strength uses the dealt factor of the fleet.
+
+### Crowding
+
+Over **50 own ground units** standing in one land province, an army marching **into** it is slowed on that leg by 1.5% per unit over
+(at most 60%): 70 units there, −30%. Never an army leaving, a train or a retreat. It shows in the army panel and the route box only.
 
 ## 2. Frontage, and how the two combine
 
@@ -57,85 +72,82 @@ extra direction (`sideFront`) and adds +15% per extra direction (`flankF`, up to
 
 **The combined rule** (one hour of battle, per side):
 
-    side damage = Σ over the side's forces ( Σ units: unit damage × eff(that force's size in the unit's domain) )
+    side damage = Σ over the side's forces ( Σ units: unit damage × limit ÷ size (that force's size in the unit's domain) )
                   × frontScale(side's units, sideFront(province, directions)) × flankF(directions)
+    damage a unit takes = the blow × size ÷ limit (its force's size in its domain)
 
-So the stack efficiency scales each **force**, and the frontage scales each **side**. Both sides of the same fight see the same front
-for the same number of units, so one stack always deals at most what the same units in limit-sized stacks deal: a 128-stack deals 25%
-of what thirteen stacks of ≤10 deal in the same place. Splitting helps fully only when the front is wide enough: send the stacks in
-from several provinces to bring more of them into line.
+So efficiency scales each **force**, and the frontage scales each **side**. Open plains (front 14), the same units as one army and as
+armies of 10 from one, two and three sides (unit-equivalents dealing damage):
 
-Open plains (front 14), the same units as one stack, as stacks of 10 from one side, and as stacks of 10 from two and three sides
-(unit-equivalents dealing damage):
-
-| units | one stack | stacks of 10, one side | two sides (front 21, +15%) | three sides (front 28, +30%) |
+| units | one army | armies of 10, one side | two sides (front 21, +15%) | three sides (front 28, +30%) |
 |---:|---:|---:|---:|---:|
 | 10 | 10.0 | 10.0 | – | – |
-| 20 | 9.5 | 15.5 | 23.0 | 26.0 |
-| 30 | 6.9 | 18.0 | 26.7 | 37.1 |
-| 50 | 5.8 | 23.0 | 32.5 | 43.6 |
-| 100 | 8.9 | 35.5 | 46.9 | 59.8 |
-| 128 | 10.6 | 42.5 | 54.9 | 68.9 |
+| 20 | 7.8 | 15.5 | 23.0 | 26.0 |
+| 30 | 6.0 | 18.0 | 26.7 | 37.1 |
+| 50 | 4.6 | 23.0 | 32.5 | 43.6 |
+| 100 | 3.6 | 35.5 | 46.9 | 59.8 |
+| 128 | 3.3 | 42.5 | 54.9 | 68.9 |
 
-Past 10 units a bigger single stack adds almost nothing (and past the front, less than nothing until the 25% floor): never put more
-than 10 ground units in one force.
+and the one army also takes `size ÷ 10` times the damage per unit. Never put more than 10 ground units in one army.
 
-The same factor applies everywhere a force deals damage: the hourly battle (land and sea), the ranged fire of guns and warships
-(attack range, section 5), air strikes, dogfights and patrols, air defence fire and convoy escorts and raiders
-(`sideAV`). The odds preview and the AI's strength estimates use `stackDmg(a)` (the force's damage-weighted efficiency).
-
-## 3. Forces, merging and the AI
+## 3. Forces, merging and the computer
 
 - **New units** join an idle force of their kind in the city only while it has room; otherwise they form a new force.
 - **Arriving forces** of a player merge with an idle force in the province only while the result stays within the limit.
-- **Merging past the limit** (drag a counter onto another, Join, or Merge forces here) is allowed, with a warning:
-  "Over stack limit: −39% damage, −10% speed". The army panel shows `Stack 20 / 10 ground units` with the penalty, the odds preview
-  warns about your own and the enemy's over-limit stacks, and the map counter of an over-limit force carries a red stack mark.
-- **The AI** merges idle forces only up to the limit and splits any bigger idle force into limit-sized stacks; a province holding more
-  than two idle stacks sends the others to nearby own provinces (front line first). It attacks with several stacks: from one province
-  it sends the strongest until it has about twice what the target needs, stacks standing next to the target in other provinces join
-  from their own side, the attackers go in from up to three of the target's neighbouring provinces, and the quicker ones wait so all
-  arrive within a few hours. The planned offensives (stage provinces next to the target) launch the same way, timed to arrive together.
-  Threatened provinces get up to four stacks, not one.
-- Measured headless (all nations AI, 45 days, seeds 12345 / 7 / 99), before → after: biggest AI ground stack 47 / 62 / 45 → 10 / 10 / 10
-  (stacks over 10 at one time: up to 27-29 → 0); battles 1039 / 881 / 819 → 1056 / 945 / 830, won by the attacker 69% / 71% / 69% →
-  67% / 72% / 76%; provinces taken 1845 / 1668 / 1713 → 1810 / 1821 / 1748 (cities 155 / 134 / 129 → 148 / 142 / 128); attacks from two
-  or more directions 6% / 9% / 7% → 11% / 15% / 13% of battles; nations alive 15 / 14 / 15 → 15 / 14 / 14; no nation at war went 10
-  days without a battle in either build. The AI turn costs about 10% more (more, smaller stacks to route).
-- **Old saves** keep their big stacks: they load and work, with the penalty. The AI splits its own on its next turn; a player splits
-  theirs with Split... (Split evenly into 2-6).
+- **Joining past the limit** (drag a counter onto another, Join) is allowed: the army panel shows its efficiency and losses. The
+  **Merge** button packs every idle force of the kind here into as few armies within the limit as possible (27 ground units: 10, 10, 7).
+- **Convoys.** The route box of an army that will be over 5 at sea offers **Sail as convoys of 5**: the army splits into convoys of 5
+  or fewer on the same route, and they join again into armies of up to 10 once landed (they wait for each other up to 6 hours). A convoy
+  next to its own fleet in the same sea sails 15% faster (escort rule B).
+- **The computer** never has a force over any limit in any domain (land 10, fleet 5, wing 5, convoy 5): it packs idle forces best-fit
+  within the limits, never puts ground units in a force holding ships, splits every force into convoys of 5 when it boards, and sends no
+  more than 5 armies into one province at a time (`AI_ARMIES`); a province holding more spreads them to nearby own provinces.
+  `node tools/stack-probe.js --check` plays the nations world headless and fails on any computer force over a limit.
+- **The "128" stack** (owner 2026-11-28): it was many armies of 10 or fewer drawn as one counter (one owner's standing armies in one
+  province share a counter with the total), piled up by a bug: the capital threat test (`threatNear`) said yes to ANY enemy army next
+  door (Oslo, day 100: own power 3,036 against one French army of 4 passing by), so every army froze in the capital while more arrived;
+  staging provinces had no cap, armies queued behind battles, first-fit packing left half-full armies, and troops waiting at sea piled
+  up. Fixed: the threat is the enemy land power near the province (`aiThreatOf`), the capital keeps only enough of its strongest armies
+  to beat it 1.5 to 1 (`aiCapKeep`), packing is best fit, and the garrison, front defence, staging, assaults and offensives all respect
+  the 5-army rule (`aiStkRoom`).
+- **Old saves** (no `S.noBig`): every force over its limit is split once on load into equal forces within it, at the same place with the
+  same orders (wings in flight split when they land). One log message, no toast.
 
-Code: `stackEffN`, `stackSpdN`, `stackSizes`, `stackEffs`, `stackPenalty(a) → {dom, limit, size, dmg, spd, over, sizes}`,
-`stackPenaltyIf(a, b)` (the merge preview), `stackText`, `stackDmg` in `rules/combat.js`.
+Code: `stackEffN`, `stackTakeN`, `stackSpdN`, `stackSizes`, `stackEffs`, `stackTakes`, `stackPenalty(a) → {dom, limit, size, dmg, take, spd, over, sizes, wet, troops}`,
+`stackPenaltyIf(a, b)` (the merge preview), `stackDmg`, `stackTake`, `stackStr` in `rules/combat.js`; `onWater`, `mergePack`,
+`limitSplit`, `convoySplit`, `convoyRejoin`, `crowdOf` in `rules/movement.js`.
 
 ## 4. The duel
 
-`node tools/stack-duel.js` (and `.test/stacks.js`) puts one 128-unit ground stack (51 infantry, 26 tanks, 25 anti-tank, 13 artillery,
-13 IFVs) against the same units in thirteen stacks (twelve of 4 infantry, 2 tanks, 2 anti-tank, 1 artillery, 1 IFV, and one of 8), on
-open plains and in a city, attacking and defending; also 20 against 2 × 10. The split side wins every required case:
+`node tools/stack-duel.js [--seed N]` (and `.test/stacks.js`, seeds 4242, 1 and 7) puts one 128-unit ground army (51 infantry, 26 tanks,
+25 anti-tank, 13 artillery, 13 IFVs) against the same units in thirteen armies of up to 10, on open plains and in a city, attacking and
+defending; also 20 against 2 × 10, and at sea and in the air. The split side must win every case. Over 6 seeds (4242, 1, 7, 99, 2026,
+31337), winner, hours and what is left of each side (attacker / defender):
 
-| case | place | front | dirs | winner | hours | attacker left | defender left | units lost (atk/def) |
-|---|---|---:|---:|---|---:|---:|---:|---:|
-| 128 attacks 13 stacks | open | 14 | 1 | defender | 36 | 37% | 91% | 78/0 |
-| 13 stacks attack 128 (one side) | open | 14 | 1 | attacker | 41 | 87% | 42% | 0/73 |
-| 13 stacks attack 128 (three sides) | open | 14 | 3 | attacker | 30 | 91% | 31% | 0/88 |
-| 20 attacks 2 × 10 | open | 14 | 1 | defender | 20 | 21% | 59% | 14/2 |
-| 2 × 10 attack 20 (one side) | open | 14 | 1 | attacker | 23 | 43% | 26% | 8/12 |
-| 2 × 10 attack 20 (two sides) | open | 14 | 2 | attacker | 16 | 60% | 21% | 2/14 |
-| 128 attacks 13 stacks | city | 13 | 1 | defender | 34 | 35% | 94% | 81/0 |
-| 13 stacks attack 128 (one side) | city | 13 | 1 | attacker | 54 | 81% | 46% | 0/67 |
-| 13 stacks attack 128 (three sides) | city | 13 | 3 | attacker | 40 | 87% | 31% | 0/86 |
-| 20 attacks 2 × 10 | city | 13 | 1 | defender | 18 | 19% | 74% | 14/2 |
-| 2 × 10 attack 20 (one side) | city | 13 | 1 | defender * | 26 | 27% | 45% | 8/10 |
-| 2 × 10 attack 20 (two sides) | city | 13 | 2 | attacker | 26 | 33% | 20% | 8/14 |
+| case | place | 4242 | 1 | 7 | 99 | 2026 | 31337 |
+|---|---|---|---|---|---|---|---|
+| 128 attacks 13 armies | open | D 17h 17/99 | D 17h 16/99 | D 17h 16/99 | D 17h 16/99 | D 17h 16/99 | D 17h 16/99 |
+| 13 armies attack 128 (one side) | open | A 20h 99/21 | A 19h 99/22 | A 20h 99/22 | A 19h 99/22 | A 20h 99/21 | A 19h 99/22 |
+| 13 armies attack 128 (three sides) | open | A 14h 99/17 | A 14h 99/17 | A 14h 99/17 | A 14h 99/17 | A 14h 99/17 | A 13h 99/18 |
+| 20 attacks 2 × 10 | open | D 31h 29/76 | D 30h 29/77 | D 30h 29/77 | D 30h 30/76 | D 30h 29/76 | D 30h 29/76 |
+| 2 × 10 attack 20 (one side) | open | A 35h 66/35 | A 35h 66/34 | A 35h 67/34 | A 35h 66/34 | A 35h 66/34 | A 35h 66/34 |
+| 2 × 10 attack 20 (two sides) | open | A 28h 73/27 | A 27h 74/28 | A 27h 75/27 | A 27h 74/27 | A 27h 74/27 | A 27h 74/27 |
+| 128 attacks 13 armies | city | D 16h 16/100 | D 16h 16/100 | D 17h 15/100 | D 17h 15/100 | D 17h 16/100 | D 17h 15/100 |
+| 13 armies attack 128 (one side) | city | A 28h 98/21 | A 27h 98/21 | A 28h 98/21 | A 27h 98/21 | A 27h 98/21 | A 27h 98/21 |
+| 13 armies attack 128 (three sides) | city | A 20h 99/17 | A 19h 99/17 | A 20h 99/17 | A 20h 99/16 | A 20h 99/16 | A 19h 99/17 |
+| 20 attacks 2 × 10 | city | D 30h 29/84 | D 30h 28/84 | D 30h 28/84 | D 30h 28/84 | D 29h 29/84 | D 29h 29/84 |
+| 2 × 10 attack 20 (one side) | city | A 48h 54/38 | A 48h 53/38 | A 48h 53/37 | A 48h 53/38 | A 48h 53/37 | A 48h 53/38 |
+| 2 × 10 attack 20 (two sides) | city | A 38h 64/29 | A 38h 63/29 | A 38h 63/28 | A 38h 63/29 | A 38h 63/28 | A 38h 63/29 |
+| fleets 5 + 2 attack a fleet of 7 | sea | A 53h 55/0 | A 52h 55/0 | A 51h 56/0 | A 52h 56/0 | A 50h 57/0 | A 51h 56/0 |
+| fleet of 7 attacks fleets 5 + 2 | sea | D 49h 0/58 | D 48h 0/59 | D 49h 0/58 | D 48h 0/59 | D 48h 0/58 | D 48h 0/59 |
+
+Convoy of 8 against 2 convoys of 4, each meeting an enemy frigate: troops left 80% (2 × 4) against 74% (8), on every seed. A wing of 7
+against wings of 5 + 2 striking a target guarded by 3 SAMs (20 strikes each): target destroyed / own aircraft lost 99-100% / 5-6% for
+5 + 2 against 80-86% / 6-8% for the 7.
 
 "left" is what remains of each side's starting health (units and wounds); a battle ends when one side is destroyed or breaks (morale)
-and retreats. \* informational: two stacks of 10 attacking a 20-stack in a city down one road lose to the city's cover and home soil
-(the defender takes ×1/1.56 damage, more than the 20-stack's 61% gives away); from two sides (front 21) they take it.
-
-The same duel on the build before the stack limits (`IM_ROOT=<old build> node tools/stack-duel.js`): the 128-stack and the 13 stacks
-fought about even (13 stacks attacking one side: neither held, 44% vs 46% left; in the city the 128-stack held), and the split side
-lost or drew 5 of the 11 required cases.
+and retreats. Every case, the one before informational included (two armies of 10 attacking a 20 in a city down one road), now goes to
+the split side.
 
 ## 5. Attack range (ranged fire)
 

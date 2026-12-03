@@ -1,3 +1,10 @@
+> **Built 2026-12-03 (branch aa-stacks, job 1 of 3).** The owner's final rule: an army over its limit (10 ground units; 5 ships,
+> 5 aircraft, 5 troops and ships on the water) deals damage x limit/size and takes damage x size/limit, with no floor, so an army of 20
+> both hits and survives like 10 and extra units add nothing; speed 1 - (size - limit)/limit/2, at least 50%. Joining past 10 is
+> allowed; the Merge button packs into armies of 10 or fewer; the army panel shows Efficiency % with the exact damage dealt, damage
+> taken and speed losses; no map marks and no warnings. The computer never goes over a limit. What was built: docs/COMBAT.md 1-4 and
+> docs/DECISIONS.md CMB-10. The proposal text below is kept as it was approved.
+
 # ADDENDUM: ARMY EFFICIENCY (stacks, ships, aircraft, convoys) — waiting for the owner's OK
 
 Proposal only. Nothing in the repo was edited, committed or pushed. Line numbers are master 5ceafa2.
