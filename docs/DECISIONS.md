@@ -266,6 +266,7 @@ work of LATER.md is settled as a plan (build nothing of it in this session); see
 | ART-5 | The Gemini check only flags; no automatic retry; the owner decides. Log every Gemini batch with the running total; stop and ask past $12 of new spending. | docs/ART-BIBLE.md; `tools/gen-art.py --review`; QUEUE.md "Pace" | owner (2026-11-15, 2026-11-18) |
 | ART-6 | Monitor tint and scanlines are drawn in code on card scenes only, never in the picture. | `index.html` | owner, 2026-11-18 (second set) |
 | ART-7 | This playtest session does not redo art or images. | owner's request 2026-11-21 | owner, 2026-11-21: "Don't redo art or images" |
+| ART-8 | C14 resource and manpower icons: Style 2 (glossy: shine, light rim, thin navy outline, 3/4 view), the `g2` set made on art-gemini-1203, becomes the default top-bar look. Styles 1 and 3 stay on file only. | `assets/art/res-*.g2.webp`; `index.html` icon() | owner, 2026-12-03: "c14 go with style 2 (glossy)" |
 
 ## 20. Release process
 

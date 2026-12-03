@@ -90,3 +90,13 @@ How it was applied:
 > Army Efficiency: good, but fix the side effect. A big army can't become a damage sponge. Apply the same efficiency to its defence too (like Conflict of Nations, where efficiency cuts both attack and defence), so an army over the limit also takes more damage: incoming damage × units/10 (or units/5 for ships, aircraft and troops at sea). That way an army of 20 both hits and survives like 10, and extra units add nothing at all. Rerun the November army-size tests, including 2 armies of 10 attacking 1 of 20 in a city, and show me the results.
 
 How it was applied: Army Efficiency now cuts both ways. Over its limit a force deals damage × limit/size and takes damage × size/limit (per domain: land 10; ships, aircraft and troops at sea 5), in every place damage is taken (battles, ranged fire, air strikes all go through hurt() in rules/combat.js). Speed as before. The November stack-duel (tools/stack-duel.js, all 12 cases, seeds 4242, 1, 7, 99, 2026, 31337) was rerun on today's rules, the addendum curve, the attack-only rule and this rule; results sent to the owner.
+
+## Owner answer, 2026-12-03 09:15 UTC (verbatim)
+
+> c14 go with style 2 (glossy)
+
+How it was applied:
+- DECISIONS ART-8: the glossy `g2` icon set (iron, oil, money, food, steel, electronics, manpower) becomes the default top-bar look.
+- Queued as **C14 STYLE 2 INTO THE GAME**. The art-picks job (still running) rewrites the same icon code for the C12 bar B, so this job starts from the art-picks branch when that job ends and takes only the `g2` pictures from art-gemini-1203 (no gold, no Local Industry: those still wait for the owner).
+- No new Gemini pictures. The gold icon re-match in Style 2 (batch b2, about $0.20, at most $0.30) still needs the gold pick (coins or ingot) and a go.
+
