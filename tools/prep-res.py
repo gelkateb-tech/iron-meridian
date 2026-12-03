@@ -16,6 +16,14 @@ SRC={'electronics':'icon-electronics.png', 'iron':'icon-iron.png', 'money':'icon
 SRC.update({'gold':'icon-gold-coins.png', 'gold-b':'icon-gold-ingot.png'})
 WIDE={'electronics', 'iron', 'money', 'oil', 'gold', 'gold-b'}   # kept as wide as their shape when wider than tall
 TH={'electronics':130, 'money':130, 'oil':130, 'gold':130, 'gold-b':130}   # light grey background (not white): a lower threshold, also drops the soft drop shadow
+# C14 painted sets (owner 2026-12-02/03; gen-art RES_SETS): icon-<set>-<name>.png on light grey with a dark outline -> res-<name>.<set>.webp
+# (64 px, @2x 128 px), e.g. res-oil.g2.webp; only the test switch ?opt14=g1|g2|g3 shows them. Run: python3 -I tools/prep-res.py g1 g2 g3
+SETS=('g1','g2','g3'); SET_RES=('money','oil','materials','iron','electronics','rare-materials','manpower')
+if any(x in SETS for x in sys.argv[1:]): names=[f'{r}.{g}' for g in SETS if g in sys.argv[1:] for r in SET_RES]
+for g in SETS:
+    for r in SET_RES: SRC[f'{r}.{g}']=f'icon-{g}-{r}.png'; WIDE.add(f'{r}.{g}'); TH[f'{r}.{g}']=130
+names=[n for n in names if '.' not in n or os.path.exists(src+SRC[n])]   # (a set made only in part: the icons there so far)
+MINPART={f'{r}.{g}':300 for g in SETS for r in SET_RES}   # the painted sets keep small separate parts (a sparkle) down to this many pixels
 out={}
 for n in names:
     im=Image.open(src+SRC.get(n,f'res-{n}.png')).convert('RGB'); a=np.asarray(im).astype(np.float32)
@@ -39,7 +47,7 @@ for n in names:
     # keep largest component
     l2,k=ndi.label(obj); 
     if k>1:
-        sizes=ndi.sum(obj,l2,range(1,k+1)); keep=[i+1 for i,s in enumerate(sizes) if s>2000]; obj=np.isin(l2,keep)
+        sizes=ndi.sum(obj,l2,range(1,k+1)); keep=[i+1 for i,s in enumerate(sizes) if s>MINPART.get(n,2000)]; obj=np.isin(l2,keep)
     er=ndi.binary_erosion(obj,iterations=1)
     alpha=ndi.gaussian_filter(er.astype(np.float32),0.9)
     # colour bleed: replace colours of pixels not deep inside by nearest deep-inside colour
@@ -61,3 +69,4 @@ for n,a in out.items():
     for px,suf in((64,''),(128,'@2x')):
         r=c.convert('RGBa').resize((round(px*cw/ch),px),Image.LANCZOS).convert('RGBA')
         r.save(f'{ROOT}/assets/art/res-{n}{suf}.webp','WEBP',quality=88,method=6)
+    if cw!=ch: print(f'{n}: wide {round(128*cw/ch)}/128')

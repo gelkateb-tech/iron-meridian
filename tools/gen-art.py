@@ -8,7 +8,8 @@ Two kinds of picture:
   assets/art-src/<name>.grey.png plus a transparent cut-out <name>.png
 - RES_ICONS: resource icons for the top bar (assets/art-src/icon-<name>.png, raw on light grey: tools/prep-res.py cuts them
   out), drawn in the style of the owner's icon-iron.png and icon-electronics.png, sent as references (RES_REFS_BY: an icon
-  drawn from other references, e.g. the gold candidates icon-gold-coins and icon-gold-ingot from icon-iron.png alone)
+  drawn from other references, e.g. the gold candidates icon-gold-coins and icon-gold-ingot from icon-iron.png alone; RES_STYLE_BY:
+  an icon with its own style paragraph, e.g. the C14 painted sets icon-g1-<resource> .. icon-g3-<resource>, RES_SETS)
 - RESEARCH: the research screen's art (R_BANNERS: one wide scene per category, 21:9 at 2K; R_ICONS: one square scene per
   category, unit unlock, unique upgrade and shared upgrade type (R_SHARE), 1K), every one with the same R_STYLE paragraph
   and each unit's R_LOOK; sources saved as webp q92; --prep-research crops and shrinks them into assets/art/ (banners
@@ -196,6 +197,74 @@ RES_ICONS['icon-gold-ingot'] = (
     "has a raised rim, reeded (finely ridged) edges and a plain raised globe with a few curved meridian lines on its face; no "
     "portrait, no letters, no numbers, no real currency. Only these two objects, touching, as one compact group." + GOLD_TAIL)
 RES_REFS_BY.update({'icon-gold-coins': ['icon-iron.png'], 'icon-gold-ingot': ['icon-iron.png']})
+
+# C14 PAINTED SETS (owner, 30 November 2026: "Resource and manpower icons: remake them modern and a bit cartoonish, easy on the eyes";
+# 2 December: "make them with Gemini"; go of 3 December). Three clearly different styles of all 7 icons, for the owner to pick one:
+# g1 soft painted, g2 glossy, g3 flat and calm. Names icon-<set>-<resource>; prep-res.py makes res-<resource>.<set>.webp (64 px, @2x
+# 128 px), shown only by the test switch ?opt14=g1|g2|g3. The subjects carry the C14 fixes: oil shows an oil drop (no X ribs that read
+# as "cancel"), iron is light blue steel that does not vanish on the dark bar, every icon fills its place, money and iron are wider.
+# Made in two batches: the style test (iron and oil of each set, no reference), then the other 5 of each set with that set's two
+# test icons attached (RES_REFS_BY), so a set keeps one angle, light, outline weight and fill of the frame.
+RES_SETS = ('g1', 'g2', 'g3')
+RES_SET_FRAME = (" It is a resource icon for the top bar of a strategy game, drawn on its own. One single object (or one compact group), "
+                 "centred, filling about 85 percent of the frame with a small even margin, nothing cut off. It must read clearly at 26 "
+                 "pixels on a dark navy top bar: a bold, simple silhouette, a few large shapes, strong contrast between light and dark "
+                 "parts, no fine detail and no thin parts. Background: a plain, flat, uniform light grey (#D9D9D9) everywhere, with no "
+                 "shadow, no glow, no ground and no gradient. Square 1:1 image. No text, no letters, no numbers, no logos, no flags, no "
+                 "watermark, no frame, no badge, no circle or tile behind the object.")
+RES_SET_STYLE = {
+    'g1': ("Style: a soft painted cartoon icon, modern and friendly, easy on the eyes. Slightly chunky, rounded, simplified "
+           "proportions. Smooth hand-painted shading with gentle colour gradients (no hard bands), warm soft light from the upper "
+           "left: a gentle highlight on the upper-left surfaces and a soft darker tone toward the lower right. A clean, even, dark "
+           "charcoal-brown outline (about 2 percent of the icon's width) around the whole silhouette and the main inner shapes. "
+           "Medium-bright, slightly warm colours, never neon. Seen in a three-quarter view from slightly above, so the top and the "
+           "front of the object show." + RES_SET_FRAME),
+    'g2': ("Style: a glossy, polished mobile-game item icon, modern and a bit cartoonish. Smooth, clean, slightly rounded shapes "
+           "with rich, saturated but not neon colours. Glossy shading: a bright soft shine on the upper left of each main surface, "
+           "a deeper tone toward the lower right, and a thin bright light rim along the upper and left edges of the object, just "
+           "inside a crisp, thin, dark navy outline that runs around the whole silhouette. Shiny and inviting but simple. Seen in a "
+           "three-quarter view from slightly above, light from the upper left." + RES_SET_FRAME),
+    'g3': ("Style: a flat-shaded modern icon in a calm, muted palette (soft sage greens, dusty brick reds, slate blues, warm sand, "
+           "muted gold), quiet and easy on the eyes. Simple geometric shapes with flat colour fills: two or three flat tones per "
+           "colour only (a lit side, a base tone and one shadow tone, with hard edges), no gradients, no texture, no shine. A thin, "
+           "even, dark slate outline around the whole silhouette and the main inner shapes. Seen straight from the front, a flat "
+           "front view with no perspective, showing a little of the top only where the object needs it to read. Clean and minimal, "
+           "like the illustrations of a modern app." + RES_SET_FRAME),
+}
+RES_SET_SUBJ = {
+    'money': ("A game resource icon for money: a thick bundle of green banknotes held by one yellow-gold paper band around its middle, "
+              "with a second bundle fanned slightly behind it, so the icon is about 1.4 times as wide as it is tall. The notes are "
+              "plain green with only a simple oval panel and a border: no faces, no numbers, no real currency."),
+    'oil': ("A game resource icon for oil: a red fuel jerry can (the classic metal fuel canister) with its carrying handle and a "
+            "short spout cap on top. Its side is a smooth flat panel (no X-shaped ribs, no cross) with one large glossy black oil "
+            "drop shape on it, so the icon clearly reads as oil."),
+    'materials': ("A game resource icon for building materials: one sturdy closed supply crate, a cube, olive green with lighter "
+                  "green plank lines, darker green corner guards and one simple latch on the front. Plain: no stencils, no markings."),
+    'iron': ("A game resource icon for iron and steel: a neat stack of three steel ingots, two side by side at the bottom and one on "
+             "top, about 1.4 times as wide as tall. Light, bright, slightly blue steel (pale blue-silver with bright highlights), "
+             "never dark grey, so it stands out on a dark background. Plain unstamped bars with bevelled edges."),
+    'electronics': ("A game resource icon for electronics: one square green circuit-board chip: a dark grey-black processor square "
+                    "in the middle, a few simple gold circuit lines from it to the edges, and a row of short gold pins along each "
+                    "of the four sides."),
+    'rare-materials': ("A game resource icon for rare materials: one sealed glass capsule (a short glass cylinder with rounded "
+                       "dark steel caps at both ends) lying diagonally from the lower left to the upper right, filled with glowing "
+                       "orange crystal shards (the glow stays inside the glass), and one small four-pointed white sparkle near its "
+                       "upper end."),
+    'manpower': ("A game resource icon for manpower (soldiers): the head and shoulders of one generic, friendly cartoon soldier "
+                 "facing the viewer: an olive-green combat helmet with a simple chin strap, a simple face with minimal features "
+                 "(two small dark dot eyes and a short line for the mouth) in a neutral warm skin tone, and an olive uniform collar "
+                 "and shoulders. No insignia, no badges, no flag, not a real person."),
+}
+RES_SET_TEST = ('iron', 'oil')   # the style test: these two of each set first, then the other five with them attached
+RES_SET_LEAD = ("The attached icons are two icons of the same set. Match them exactly in style: the same outline colour and weight, "
+                "the same shading, light and shine, the same angle of view, the same colour saturation and the same size in the "
+                "frame. Draw the object described here, not theirs.\n\n")
+RES_STYLE_BY = {}   # a resource icon with its own style paragraph (else RES_STYLE)
+for _g in RES_SETS:
+    for _n, _t in RES_SET_SUBJ.items():
+        _k = f'icon-{_g}-{_n}'; RES_STYLE_BY[_k] = RES_SET_STYLE[_g]
+        RES_ICONS[_k] = _t if _n in RES_SET_TEST else RES_SET_LEAD + _t
+        RES_REFS_BY[_k] = [] if _n in RES_SET_TEST else [f'icon-{_g}-{t}.png' for t in RES_SET_TEST]
 
 ICON_EDITS = {
     'icon-infantry-motorized': ('icon-infantry',
@@ -2328,6 +2397,7 @@ REVIEW_PROMPT = (
     "Use PASS only if all seven points are fine (reasons may then be empty). Use FLAG if any point fails or you are unsure, and "
     "name each failed point by its number and a short plain reason (under 20 words each).")
 
+REVIEW_STYLE_3D = REVIEW_PROMPT[REVIEW_PROMPT.index('2. STYLE:'):REVIEW_PROMPT.index('3. BACKGROUND:')]   # (replaced for the painted icon sets)
 REVIEW_P3 = "the background is a plain, flat, uniform light grey with at most a faint soft shadow; no base slab, ground, terrain, horizon or other objects."
 REVIEW_P4 = ("the whole unit is inside the frame, nothing cut off, centred, filling about 90 percent of the frame along its length, "
              "seen from the same angle and at the same size as the reference or the rest of its set (for units: exactly straight down, nose up).")
@@ -2379,7 +2449,11 @@ def review(name, path):
     elif name in RES_ICONS: rtxt = 'The other attached picture(s) are the style reference icon(s) it must match in style only (finish, light, angle, outline, detail, framing), not in subject or colour.'
     else: rtxt = 'The other attached picture(s) are the reference(s) it was made from.'
     p3, p4 = (review_kind(name) if name in UNIT_LOOKS else (REVIEW_P3, REVIEW_P4))
-    text = REVIEW_PROMPT.format(refs=rtxt, what=review_what(name), p3=p3, p4=p4, style=UNIT_LOOKS[name]['style'] if name in UNIT_LOOKS else RES_STYLE if name in RES_ICONS else STYLE_V2)
+    text = REVIEW_PROMPT.format(refs=rtxt, what=review_what(name), p3=p3, p4=p4, style=UNIT_LOOKS[name]['style'] if name in UNIT_LOOKS else RES_STYLE_BY.get(name, RES_STYLE) if name in RES_ICONS else STYLE_V2)
+    if name in RES_STYLE_BY:   # a painted icon set (C14): point 2 is its own style, and a soldier's bust is the subject, not an extra
+        for x, y in ((REVIEW_STYLE_3D, '2. STYLE: it matches the style described above (a painted icon, not a 3D model render), and the style of its set\'s reference icons when they are attached.\n'),
+                     ('no people, no buildings', 'no other people or buildings than asked')):
+            assert x in text; text = text.replace(x, y)
     parts = [{'text': text}, image_part(path)] + [image_part(os.path.join(ROOT, r)) for r in refs]
     body = {'contents': [{'parts': parts}], 'generationConfig': {'responseMimeType': 'application/json'}}
     verdict, reasons, usd, tok = 'FLAG', ['the check could not run or its answer was unreadable: look at the picture yourself'], 0.0, {}
@@ -2567,7 +2641,11 @@ def request(name, refs, change=None):
         if not os.path.exists(src): raise SystemExit(f'{name} is made from {os.path.relpath(src, ROOT)}, which is not there yet')
         images = [src]
     elif name in ICONS: text, images = ICONS[name], []
-    elif name in RES_ICONS: text, images = RES_ICONS[name] + '\n\n' + RES_STYLE, [os.path.join(OUT, r) for r in RES_REFS_BY.get(name, RES_REFS)]
+    elif name in RES_ICONS:
+        text, images = RES_ICONS[name] + '\n\n' + RES_STYLE_BY.get(name, RES_STYLE), [os.path.join(OUT, r) for r in RES_REFS_BY.get(name, RES_REFS)]
+        miss = [os.path.relpath(x, ROOT) for x in images if not os.path.exists(x)]
+        if miss and not PRINT_ONLY: raise SystemExit(f'{name} is drawn with {miss} attached, which are not there yet: make them first (a batch before)')
+        images = [x for x in images if os.path.exists(x)]
     elif name in R_BANNERS or name in R_ICONS:   # the research screen: no reference picture, the shared style
         ban = name in R_BANNERS
         return {'contents': [{'parts': [{'text': (R_BANNERS if ban else R_ICONS)[name] + '\n\n' + (R_BANNER if ban else R_ICON) + '\n\n' + R_STYLE}]}],

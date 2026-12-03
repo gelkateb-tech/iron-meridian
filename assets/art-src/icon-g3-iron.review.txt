@@ -1,0 +1,2 @@
+FLAG
+- 2. STYLE: Faces use smooth gradients instead of flat color fills with hard edges.

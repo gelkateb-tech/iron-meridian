@@ -1,0 +1,3 @@
+FLAG
+- 2: Drawn in an isometric 3/4 perspective instead of flat front view matching the reference icons.
+- 4: Angle of view does not match the straight front perspective of the reference set.
