@@ -3693,7 +3693,7 @@ function textUnit(text, sz = 'xs'){ if (!text) return ''; const lo = String(text
 const GOLD_TEST = (location.search.match(/[?&]gold=([12])\b/) || [])[1];
 const goldTestChip = () => { if (!GOLD_TEST) return ''; const f = GOLD_TEST === '2' ? 'gold-b' : 'gold', wr = GOLD_WIDE[f] || 1, w = Math.round(40*wr);
   return `<div class="chip res-gold" title="Gold (test switch ?gold=${GOLD_TEST}: the icon only, no gold in the rules)"><img class="ri rico${wr > 1 ? ' wide' : ''}" src="assets/art/res-${f}.webp" srcset="assets/art/res-${f}.webp ${Math.round(64*wr)}w, assets/art/res-${f}@2x.webp ${Math.round(128*wr)}w" sizes="${w}px" width="${w}" height="40" alt="" draggable="false"><span class="cv"><span class="lbl"><span class="lf">Gold</span><span class="la">GLD</span></span><span class="vv"><b class="rv">250</b><span class="d"></span></span></span></div>`; };
-const GOLD_WIDE = {gold:148/128, "gold-b":157/128};   // (as RES_WIDE: wider than tall)
+const GOLD_WIDE = {gold:145/128, "gold-b":160/128};   // (as RES_WIDE: wider than tall)
 /*@ENDTEST*/const RES_PIC = {cash:'money', oil:'oil', metal:'materials', iron:'iron', elec:'electronics', rare:'rare-materials', mp:'manpower', storage:'storage'};
 const RES_WIDE = {elec:163/128, iron:162/128, cash:159/128};   // pictures wider than tall (as tall as the others: the page shows them at their own width, img.ri.wide)
 /*@TEST*/// TEST SWITCH ONLY (owner's C14 painted icons, 3 December 2026; not in the default look until the owner picks a set): ?opt14=g1 (soft painted),
@@ -8309,13 +8309,17 @@ const bnName = (k, lv, cut) => k === 'hq' ? 'bn-hq-' + lv : BN_ART[k] ? `bn-${cu
 // a picture's size factor: level I a little smaller than level V, the HQ a bit bigger; a single Recruiting Office building smaller than its compounds;
 // the Army Base grows less from level to level (its camp of tents at I, its walled hexagon of barracks at IV and V fills its picture: no bigger than
 // an Airbase III at V, so it never outweighs the city)
-const bnF = (k, lv) => { const l = Math.max(1, Math.min(5, lv)); return k === 'hq' ? 1.08 : k === 'rec' && lv <= 1 ? 0.66 : k === 'fort' ? 0.74 + 0.05*(l - 1) : k === 'fac' ? 0.76 + 0.04*(l - 1) : /*@TEST*/k === 'loc' ? 0.7 + 0.06*(l - 1) : /*@ENDTEST*/0.8 + 0.065*(l - 1); };
+const bnF = (k, lv) => { const l = Math.max(1, Math.min(5, lv)); return k === 'hq' ? 1.08 : k === 'rec' && lv <= 1 ? 0.66 : k === 'fort' ? 0.74 + 0.05*(l - 1) : k === 'fac' ? 0.76 + 0.04*(l - 1) : /*@TEST*/k === 'loc' ? LI_F[Math.min(3, l) - 1] : /*@ENDTEST*/0.8 + 0.065*(l - 1); };
 /*@TEST*/// TEST SWITCH ONLY (owner's Local Industry, D18, Gemini batch of 3 December 2026; not in the game until the D18 build): ?li=1 puts a Local
 // Industry picture (bn-local-1..3, made like the other bn-* pictures by tools/cutout-angled.py) on every countryside province with an oil field,
-// ore or iron hills (P.oil, P.ore, P.iron), level I-III by province number, a little smaller than the Arms Industry of the same level (bnF 'loc'),
+// ore or iron hills (P.oil, P.ore, P.iron), level I-III by province number, no bigger than the Arms Industry of the same level (bnF 'loc', LI_F),
 // with a stand-in resource bubble above it: the good's top-bar icon (?opt14 sets too) on a dark disc and a small gold level badge. The real
 // bubble comes with the D18 build. The rules know nothing of it: no building, no output, no save.
 const LI_TEST = /[?&]li=1\b/.test(location.search), LI_Q = [];
+// LI_F: each level's size factor (bnF). The pictures are all fitted to the same width, but each level is drawn further out (the first shed, in
+// all three, is about 53%, 45% and 30% of its picture's width), so the factors grow faster than the other buildings': the shed then stands
+// about the same size at every level (0.31, 0.31 and 0.27 of a factor-1 picture's width) and each level's site is bigger than the one before
+const LI_F = [0.58, 0.70, 0.90];
 const LI_META = {"bn-local-1":{"ax":0.4458,"ay":0.758,"h":150,"top":0.0039,"w":256},"bn-local-2":{"ax":0.4786,"ay":0.6331,"h":248,"top":0.0038,"w":256},"bn-local-3":{"ax":0.4415,"ay":0.6034,"h":209,"top":0.0025,"w":256}}, LI_FOOT = {"bn-local-1":"0000000003800fc01fe03fe03ff83ff83ff87ff8f7804100","bn-local-2":"03800fc03fe07ff07ffc7fff0ffc1ffc140e0f0c0f000300","bn-local-3":"00803f80ff90fffc3ffe3ffc07f80ff067e037000e000200"};
 const LI_RES = p => { if (!LI_TEST || !G) return null; const P = G.P[p]; if (!P || P.sea || P.city) return null; const k = P.oil ? 'oil' : P.iron ? 'iron' : P.ore ? 'metal' : null; return k ? {k, lv:1 + p % 3} : null; };
 if (LI_TEST){ Object.assign(BNMETA, LI_META); Object.assign(BNFOOT, LI_FOOT); }

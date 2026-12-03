@@ -16,6 +16,9 @@ SRC={'electronics':'icon-electronics.png', 'iron':'icon-iron.png', 'money':'icon
 SRC.update({'gold':'icon-gold-coins.png', 'gold-b':'icon-gold-ingot.png'})
 WIDE={'electronics', 'iron', 'money', 'oil', 'gold', 'gold-b'}   # kept as wide as their shape when wider than tall
 TH={'electronics':130, 'money':130, 'oil':130, 'gold':130, 'gold-b':130}   # light grey background (not white): a lower threshold, also drops the soft drop shadow
+# the gold candidates' cast shadow (redo round of 3 December: on the dark bar it showed as a light grey crescent under the ingot): grey ground
+# (colourless: max - min channel at most this) reached from the background goes with it, whatever its lightness; the gold itself is never grey
+SHADOW={'gold':16, 'gold-b':16}
 # C14 painted sets (owner 2026-12-02/03; gen-art RES_SETS): icon-<set>-<name>.png on light grey with a dark outline -> res-<name>.<set>.webp
 # (64 px, @2x 128 px), e.g. res-oil.g2.webp; only the test switch ?opt14=g1|g2|g3 shows them. Run: python3 -I tools/prep-res.py g1 g2 g3
 SETS=('g1','g2','g3'); SET_RES=('money','oil','materials','iron','electronics','rare-materials','manpower')
@@ -35,6 +38,8 @@ for n in names:
     lab,_=ndi.label(bgc)
     edge=set(np.unique(np.concatenate([lab[0],lab[-1],lab[:,0],lab[:,-1]])))-{0}
     bg=np.isin(lab,list(edge))
+    if n in SHADOW:
+        l4,_=ndi.label(bg|(a.max(axis=2)-mn<=SHADOW[n])); bg=np.isin(l4,list(set(np.unique(l4[bg]))-{0}))
     obj=~bg
     # fill small holes inside object? keep (handle interior holes like handle) -- background reachable only from edge
     if n=='iron': obj=ndi.binary_opening(obj,iterations=2); l3,k3=ndi.label(obj); obj=ndi.binary_fill_holes(l3==(np.argmax(ndi.sum(obj,l3,range(1,k3+1)))+1))
