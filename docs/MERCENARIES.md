@@ -555,7 +555,7 @@ The map pictures `bn-merc-1..3` are cut out of these with `tools/cutout-angled.p
 For the owner: the Air Defence 4x4 resembles a well-known British 4x4 in its side view and scene (the check's point 6). It was not redone because the look checker did not confirm it; a new side view with a different body would mean its scene and top-down again (3 pictures, about $0.20).
 
 **Where they are in the game** (new nations-world games only, like the outpost itself):
-- **Map, the outpost:** `drawMercMarks` draws `bn-merc-<level>` (size `MERC_F`, below a city building), with the night tone, faded to 45% with the building ring while it goes up; tap boxes in `BNHIT`.
+- **Map, the outpost:** `drawMercMarks` draws `bn-merc-<level>` (size `MERC_F`, below a city building), with the night tone, faded to 45% with the building ring while it goes up; tap boxes in `BNHIT`. Its foot stands `MERC_LIFT` (8 css px) above the province's point, so the province's name, drawn on the point, stays clear of it, as with the countryside's other buildings; `bnLayout` keeps a Recruiting Office or Bunker of the same province off its spot (`mercLayBox`).
 - **Build menu:** `BART.merc = 'mercenary-outpost'`, `BART_N.merc = 3`: the countryside BUILD panel's card shows `b-mercenary-outpost-<level>`.
 - **Hire cards:** each card in "Hire mercenaries" shows its card scene (`ul-<unit>-merc-1-scene`) instead of the small icon tile.
 - **Map figures:** the Guards, Air Defence and Drone Team draw their top-downs (`TMART.hmv`, through `ulTopName`, which uses the group `merc` for these units: `ulGroupT`); the Riflemen stay 3D squads, as the regular infantry do.
@@ -563,3 +563,17 @@ For the owner: the Air Defence 4x4 resembles a well-known British 4x4 in its sid
 
 **Files.** The sources, their check files (`*.review.txt`, `*.match.txt`) and the unused tries are in `assets/art-src`. The log `assets/art-src/gen-art-log.jsonl` was started from commit 75e6a2e's copy and names each picture's file as it was made: `ba-v2-merc-ta/tb.png` (now `ba-v2-merc-1.testa.webp` and `ba-v2-merc-1.webp`), `ba-v2-merc-1.png` and `.v2.png` (now `.try1` and `.try2`), `ba-v2-merc-3.png` and `.v2.png` (now `ba-v2-merc-3.try1.webp` and `ba-v2-merc-3.webp`), `ul-mrif-merc-1-top.v2.webp` (now `.redo`), `ul-mmad-merc-1-top.webp` and `.v2.webp` (now `.try1` and the used picture). The outpost sources were made as PNG and saved as webp (quality 92). **At merge time the log must be joined line by line** with the other branches' logs, never replaced.
 
+
+### G. Fix round after the independent check (3 December 2026)
+
+An independent look and rules check of this branch found these; this round fixed the ones that needed no new picture:
+
+- **Fixed: the outpost card's title in the BUILD panel** broke inside the word on desktop ("Mercena / ry / Outpost"): the Build button with four prices squeezed the title column. A building's name now breaks only between words (`.bld` columns `minmax(min-content, 1fr) auto`, `.bld .nm` without `overflow-wrap`), the button wraps its prices instead, and the description under both columns (the Bunker's table) no longer widens the first column (`.bld .ds{contain:inline-size}`). The phone was already fine and is unchanged.
+- **Fixed: the province's name over the outpost picture** on the map, at every level, day and night: the picture's foot now stands `MERC_LIFT` above the point, as the countryside's Recruiting Office and Bunker stand above their name; a Recruiting Office or Bunker in the same province moves beside it (`mercLayBox` in `bnLayout`).
+- **Fixed: long toasts under the map buttons on the phone** (an older layout, the same on master, but the "left your service" message hit it): on screens up to 820 px wide a toast now ends 64 px short of the right edge, clear of the right-hand map buttons (40 px wide, 6 px from the edge) and the Dispatches badge on their left (not while a docked panel or Diplomacy moves the toasts elsewhere).
+- **Left for the owner, needs pictures (not made in this round):**
+  - The Contract Riflemen side view is drawn as an inked illustration with outlines, not the clean 3D render of the other three and of the regular units (flagged by its own check; 1 of 5 redos unused). In the game it shows only as the small hire-card picture.
+  - The Contract Air Defence 4x4 reads as a well-known British 4x4 (section F). A new side view with a different body means its scene and top-down again (3 pictures, about $0.20; about $0.54 is left under the $1.75 cap).
+  - The Contract Riflemen map figure at close zoom is the nation's regular Motorized Infantry squad (its painted transport), so it does not keep "one look for every nation" there. Drawing the Riflemen's own top-down instead would show the picture above that is out of style, so this waits for a Riflemen redo.
+- **Left for the owner, question 16:** the 15% and money pass marks of section E still fail in `tools/merc-wars.sh`, so `tools/checks.sh` reports merc-wars as FAIL on this branch until question 16 is answered.
+- **Notes, not changed:** the computer's manpower gates (250k / 300k / 400k) count above `aiReserve(n, 'mp')`, normally 0; a capital that falls on the outpost's province makes the outpost stand in a city (it keeps hiring, cannot be raised), a rare case.

@@ -93,6 +93,7 @@ img.ri.wide{width:auto !important}   /* a wide resource picture (electronics): a
 .bi.dim{opacity:.5; filter:grayscale(.85)}
 .bl{display:flex; justify-content:flex-end; align-items:center; white-space:nowrap; min-height:22px}
 .bh{display:flex; align-items:center; min-width:0} .bh > span{min-width:0; overflow-wrap:break-word}
+.bld{grid-template-columns:minmax(min-content,1fr) auto} .bld .nm{overflow-wrap:normal} .bld .ds{contain:inline-size}   /* (a building's name breaks only between words: the Build button with four prices wraps its prices instead of squeezing "Mercenary Outpost" to "Mercena/ry"; the description under both columns, the Bunker's table, never widens the first) */
 .bh .bi{margin:-2px 8px -2px 0} .bh .lv{display:block}
 .spacer{flex:1}
 .clock{display:flex; flex-direction:column; align-items:flex-end; justify-content:center; gap:4px; flex:none; min-width:168px; margin:0 18px 0 14px; font-family:var(--body); font-variant-numeric:tabular-nums; color:var(--muted); font-variant-numeric:tabular-nums; line-height:1; cursor:default}
@@ -1515,6 +1516,7 @@ h2{color:#fff; text-shadow:var(--cn-num)}
   .mcell{height:62px} .mcell small{letter-spacing:0; font-size:9px} .mcell small .ml{display:none} .mcell small .ms{display:inline}
   .rail{top:8px; right:6px}
   .rail{gap:2px} .shd{width:40px; height:45px} .shd .si{width:18px; height:18px; margin-top:8px}
+  #toasts{max-width:calc(100% - 74px)} body:has(#modal.docked:not([hidden])) #toasts, body #toasts.dptop{max-width:none}   /* (a toast keeps clear of the map buttons on the right, the rail: 40px at 6px from the edge, and the Dispatches badge on its left edge) */
   .tlegend, .ilegend{right:58px}
   #dock > .dk{height:56px}
   #dock .dl .ln{font-size:11px}
@@ -8791,7 +8793,7 @@ function* cityLotsGen(p, P){ const {r, E} = cityR(p), nd = bnNear(p), cw = nd*2.
 const bnNameBox = p => { const P = G.P[p]; if (!P.city && bnHqAt(p) < 0) return null; const k = HS0/BN_NAMEH, hw = ((P.cityName || P.name || '').length*6.2 + 6)/2*k; return [-hw, 21*k, hw, 37*k]; };
 const BN_NAMEH = 100, BN_DIRS = [180, 0, 150, 30, 120, 60, 90, 205, -25, 235, -55, -90].map(d => d*Math.PI/180);
 const bnGz = h => bnL(h)/(BN_K0*Math.min(h, BN_HMAX)), BN_GROW0 = bnGz(BN_IN0), BN_GROW1 = bnGz(BN_ALL0);   // (how much bigger than laid out a picture is drawn at hexPx h)
-function bnLayout(p, its, cheap){ if (BNL_G !== G) bnReset(); const sig = its.map(e => e.nm + (e.site ? 's' : '')).join(','); let L = BNL.get(p); if (L && L.sig === sig && !(L.prov && (!cheap || CLOTS.get(p) !== undefined))) return L;
+function bnLayout(p, its, cheap){ if (BNL_G !== G) bnReset(); const mb = G.P[p].city ? null : mercLayBox(p), sig = its.map(e => e.nm + (e.site ? 's' : '')).join(',') + (mb ? '|m' + mb[0].toFixed(3) : ''); let L = BNL.get(p); if (L && L.sig === sig && !(L.prov && (!cheap || CLOTS.get(p) !== undefined))) return L;
   if (cheap && (BN_NEW-- <= 0 || performance.now() > BN_TL)) return null;
   const P = G.P[p], n = its.length, pos = [], mirs = its.map(() => false), shr = its.map(() => 1), grow = its.map(() => 1), placed = [], yi = its.findIndex(e => e.k === 'yard'); let sh = null;
   const nms = e => e.lay || [e.nm], cw = bnNear(p)*2.2, tk = bnTk(p), sz = e => Math.min(BN_WPX*bnF(e.k, e.lv)*tk, cw);
@@ -8827,6 +8829,7 @@ function bnLayout(p, its, cheap){ if (BNL_G !== G) bnReset(); const sig = its.ma
       pos[yi] = [sh.dx, sh.dy]; shr[yi] = k; placed.push(bx(e, sh.dx, sh.dy, mirs[yi], sz(e)*k)); } }
   const cityish = P.city || its.some(e => e.k === 'hq'); let o0 = null;
   { const nb = bnNameBox(p); if (nb) placed.push(nb); }   // (the city's name below its point: no picture over it)
+  if (mb) placed.push(mb.slice());   // (a Mercenary Outpost on the point, above the name: drawMercMarks)
   for (let i = 0; i < n; i++){ if (pos[i]) continue; const e = its[i]; let r;
     if (!o0){ const o = [0, cityish ? 0 : -BN_WPX*0.5*tk]; r = put(i, o, true); o0 = r[0]; }   // (a province without a town: above its name, which stands on its point)
     else r = put(i, o0, false);
@@ -9085,20 +9088,26 @@ function capLotsNow(caps){ if (!S || !G) return; const cp = S.nations[PLAYER] ? 
    nation's shows. A tap on it opens its province (BNHIT). While a picture is still loading (or failed) the code-drawn marker stands in. */
 let MERCM = null;
 const MERC_F = [0, 0.6, 0.66, 0.72];
+const MERC_LIFT = 8;   // css px between the outpost picture's foot and the point (a countryside name, 10px, is drawn centred on the point: its box reaches 6px up)
+// the outpost's spot, in world px from its province's point, for bnLayout: the Recruiting Office or Bunker of the same province stands beside it, not on it
+// (its height at hexPx 80, where the lift is 8 css px; a little wider than the picture). null: no outpost drawn there
+const mercLayBox = p => { if (!S || !S.mc) return null; const B = S.bld[p], c = S.cons[p], lv = B && B.merc > 0 ? Math.min(3, B.merc) : c && c.k === 'merc' ? 1 : 0; if (!lv) return null;
+  const M = BNMETA['bn-merc-' + lv]; if (!M) return null; const Lm = Math.max(M.w, M.h), L = BN_WPX*MERC_F[lv], w = L*M.w/Lm, h = L*M.h/Lm, up = MERC_LIFT*HS0/80;
+  return [-M.ax*w - L*0.05, -up - h*(1 - M.top), (1 - M.ax)*w + L*0.05, -up]; };
 function drawMercMarks(hexPx, now){ if (!S || !S.mc) return; const a = bnA(hexPx); if (a <= 0.003) return;
   if (!MERCM || MERCM.S !== S || now - MERCM.t > 500 || now < MERCM.t){ const L = []; for (let p = 0; p < G.P.length; p++){ const B = S.bld[p], c = S.cons[p]; if (B && B.merc > 0) L.push([p, B.merc, false, c && c.k === 'merc' ? c : null]); else if (c && c.k === 'merc') L.push([p, 1, true, c]); } MERCM = {S, t:now, L}; }
   if (!MERCM.L.length) return; const R = Math.max(8, Math.min(17, hexPx*0.16)), ga = ctx.globalAlpha, lk = Math.round((1 - viewLight().day)*8), q0 = saverOn() ? 0.75 : 1;
   for (const [p, lv, site, c0] of MERCM.L){ const P = G.P[p], [x, y] = toScreen(P.x, P.y), nm = 'bn-merc-' + Math.max(1, Math.min(3, lv)), M = BNMETA[nm], L = bnL(hexPx)*MERC_F[Math.max(1, Math.min(3, lv))];
     if (x < -L*2 || y < -L*2 || x > cw + L*2 || y > ch + L*2) continue;
     const T = lk ? bnTone(p, hexPx) : null, pic = M ? bnPic(nm, L*dpr*q0, T) : null;
-    if (pic){ const Lm = Math.max(M.w, M.h), w = L*M.w/Lm, h = L*M.h/Lm, X = x - M.ax*w, Y = y - M.ay*h, b = [X, Y + M.top*h, X + w, Y + h];
+    if (pic){ const Lm = Math.max(M.w, M.h), w = L*M.w/Lm, h = L*M.h/Lm, X = x - M.ax*w, Y = y - h - MERC_LIFT, b = [X, Y + M.top*h, X + w, Y + h];   // (it stands just above the province's name, which is drawn on the point, as the countryside's other buildings do: bnLayout)
       ctx.globalAlpha = ga*a*(site ? 0.45 : 1); bnBlit(pic, X, Y, w, h, false); ctx.globalAlpha = ga;
       if (c0){ const Rr = Math.max(5, Math.min(9, w*0.09)); bnRing(b[0] + Rr*1.4, b[1] + Rr*1.4, Rr, bnProg({c:c0}), a); ctx.globalAlpha = ga; }
       if (a > 0.3) BNHIT.push({p, b, hq:false});
       /*@TEST*/BNDBG.push({p, k:'merc', nm, lv, site:site ? 1 : 0, cons:c0 ? 1 : 0, x:+x.toFixed(3), y:+y.toFixed(3), a:+a.toFixed(3), box:b.map(v => +v.toFixed(1)), L:+L.toFixed(2), px:pic.width, pic:nm});/*@ENDTEST*/
       continue; }
     // (the picture not here yet: the code-drawn marker, a dark disc with the outpost symbol and a ring in the owner's colour)
-    const yy = y + R*1.6, o = S.owner[p];
+    const yy = y - R - MERC_LIFT, o = S.owner[p];   // (above the name, as the picture)
     ctx.save(); ctx.globalAlpha = ga*a*(site ? 0.6 : 1); ctx.beginPath(); ctx.arc(x, yy, R, 0, Math.PI*2); ctx.fillStyle = 'rgba(16,20,18,.88)'; ctx.fill();
     ctx.lineWidth = Math.max(1.5, R*0.16); ctx.strokeStyle = o >= 0 && S.nations[o] ? S.nations[o].color : '#bbb'; if (site) ctx.setLineDash([R*0.4, R*0.3]); ctx.stroke(); ctx.setLineDash([]);
     ctx.translate(x - R*0.62, yy - R*0.66); ctx.scale(R*1.24/24, R*1.24/24); ctx.fillStyle = '#f2fbfc'; BGLYPH.merc(ctx); ctx.restore(); }
