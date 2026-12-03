@@ -546,7 +546,9 @@ function aiWaveFull(a){ const z = a.path[0]; let k = 0; for (const b of S.armies
 const CVY_WAIT = 6;
 const cvyMates = a => S.armies.filter(b => b !== a && b.cvy === a.cvy && b.owner === a.owner && count(b));
 const cvyKey = a => JSON.stringify([a.path, a.dest, a.wp || null]);
-function cvyWait(a){ if (a.cvy == null || G.P[a.at].sea || a.to !== null) return false; if (a.cvyH == null) a.cvyH = S.hour; if (S.hour - a.cvyH >= CVY_WAIT){ delete a.cvy; delete a.cvyH; return false; }
+// (only a convoy that has come ashore waits: one still in its port of departure, or marching on land to it, sails or marches at once with its tag kept)
+function cvyWait(a){ if (a.cvy == null || G.P[a.at].sea || a.to !== null || embLeg(a)) return false;
+  if (a.cvyH == null){ if (a.from == null || !G.P[a.from] || !G.P[a.from].sea) return false; a.cvyH = S.hour; } if (S.hour - a.cvyH >= CVY_WAIT){ delete a.cvy; delete a.cvyH; return false; }
   const k = cvyKey(a); return cvyMates(a).some(b => (b.at === a.at && b.to === null && cvyKey(b) === k) || (b.to === a.at && G.P[b.at].sea)); }
 // (rules/tick.js, before the hour's movement; convoys still in their port of departure, about to board, are not convoys that landed: they stay apart)
 function convoyRejoin(){ const seen = new Set();

@@ -336,7 +336,7 @@ const landPw = a => { const V = a.owner < 0 ? ST_NEU : stRows(a.owner); let s = 
 let THC = {v:-1, S:null, m:null};
 function aiThreatOf(p, n){ if (THC.v !== tickVer || THC.S !== S || !keep()) THC = {v:tickVer, S, m:new Map()}; const key = n*1e6 + p; let r = THC.m.get(key); if (r) return r;
   r = {pw:0, k:0}; for (const v of [p, ...G.P[p].nbs]) for (const a of byAt(v) || S.armies){ if (a.at !== v || a.owner < 0 || a.air || a.fly || !atWar(n, a.owner) || !groundN(a)) continue;
-    r.pw += landPw(a)*(onWater(a) ? 0.7 : 1); r.k++; }
+    r.pw += landPw(a)*stackStr(a)*(onWater(a) ? 0.7 : 1); r.k++; }   // (army efficiency both ways: an army of 40 threatens like 10)
   if (keep()) THC.m.set(key, r); return r; }
 const aiThreat = (p, n) => aiThreatOf(p, n).pw;
 // a threatened province not yet held strongly enough: own land power standing there under 1.5 x the threat + 10 (the capital's call for infantry)

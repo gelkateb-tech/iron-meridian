@@ -11,7 +11,7 @@ globalThis.window = globalThis; require(ROOT + '/world.js'); require(ROOT + '/li
 const html = fs.readFileSync(ROOT + '/index.html', 'utf8');
 const FILES = [...html.matchAll(/<script\s[^>]*\bsrc\s*=\s*"(rules\/[^"]+\.js)"/g)].map(m => m[1]);
 const R = new Function("'use strict';\n" + FILES.map(f => fs.readFileSync(ROOT + '/' + f, 'utf8')).join('\n') +
-  '\nreturn {IM, get S(){ return S; }, get G(){ return G; }, stackEffN, stackTakeN, stackSpdN, stackPenalty, stackPenaltyIf, stackSizes, stackEffs, stackTakes, stackStr, onWater, STACK_LIM, CROWD_LIM, addArmy, spawn, aiTurn, setRel, count, landSpeed, seaSpeed, escorted, orderMove, tick, removeEmpty, hurt, armyHP, effHP, UNITS, st, mergePack, convoySplit, limitSplit, wingSplit, crowdOf, legH, embStep, convoyRejoin, isSeat};')();
+  '\nreturn {IM, get S(){ return S; }, get G(){ return G; }, stackEffN, stackTakeN, stackSpdN, stackPenalty, stackPenaltyIf, stackSizes, stackEffs, stackTakes, stackStr, onWater, STACK_LIM, CROWD_LIM, addArmy, spawn, aiTurn, setRel, count, landSpeed, seaSpeed, escorted, orderMove, tick, removeEmpty, hurt, armyHP, effHP, UNITS, st, mergePack, convoySplit, limitSplit, wingSplit, crowdOf, legH, embStep, convoyRejoin, isSeat, adAround, mslPools, mslStopBy, stationaryAt};')();
 const api = R.IM.api; api.newGame(12345, 0, [0]); let S = R.S; const G = R.G; S.started = true;
 let bad = 0, n = 0; const ck = (c, m) => { n++; if (!c){ bad++; console.log('FAIL', m); } };
 const near = (x, y, e = 0.001) => Math.abs(x - y) < e;
@@ -56,6 +56,13 @@ ck(near(R.stackStr({owner:0, u:{inf:20}}, false), 0.5), 'strength factor of 20 g
   const w5 = R.addArmy(0, p, {jet:5}), w7 = R.addArmy(0, p, {jet:7}); w5.air = {base:p, cd:0}; w7.air = {base:p, cd:0}; R.hurt(w5, d, 1); R.hurt(w7, d, 1);
   ck(near((w7.w.jet/7)/(w5.w.jet/5), 1.4, 0.01), 'hurt: a wing of 7 takes 1.4 × the damage per aircraft of a wing of 5');
   S.armies = S.armies.filter(a => ![a10, a20, f5, f7, w5, w7].includes(a)); }
+// 4b. damage dealt by air defence: SAMs in an army over its limit shoot down drones, kill paratroopers and spend shots on missiles like the limit
+// (an army of 20 SAMs = 10; two armies of 10 = 20)
+{ const p = G.P.find(P => !P.sea && S.owner[P.id] > 0 && !R.stationaryAt(P.id).length && P.nbs.every(v => !R.stationaryAt(v).length)).id, o = S.owner[p]; R.setRel(0, o, 'war');
+  const a20 = R.addArmy(o, p, {sam:20}), adOne = R.adAround(p, 0).sam, b0 = new Map(); R.mslPools({owner:0, k:'cm', to:p, from:p}, b0, null); const shOne = [...b0.values()].reduce((x, y) => x + y, 0);
+  S.armies = S.armies.filter(a => a !== a20); const c1 = R.addArmy(o, p, {sam:10}), c2 = R.addArmy(o, p, {sam:10}), adTwo = R.adAround(p, 0).sam, b1 = new Map(); R.mslPools({owner:0, k:'cm', to:p, from:p}, b1, null); const shTwo = [...b1.values()].reduce((x, y) => x + y, 0);
+  ck(adOne > 0 && shOne > 0 && near(adOne*2, adTwo) && near(shOne*2, shTwo), `air defence dealt: 20 SAMs in one army fire like 10 (drones ${adOne} vs ${adTwo} for 2 × 10; missile shots ${shOne} vs ${shTwo})`);
+  S.armies = S.armies.filter(a => a !== c1 && a !== c2); }
 // 5. ground speeds: tank 5, artillery 2.5, rocket artillery 5, Mobile SAM 2.5 (IFV, infantry, special forces unchanged)
 { const sp = t => R.UNITS[t].spd; ck(sp('tank') === 5 && sp('art') === 2.5 && sp('mlrs') === 5 && sp('sam') === 2.5 && sp('ifv') === 7 && sp('inf') === 4, `speeds tank ${sp('tank')}, artillery ${sp('art')}, rocket artillery ${sp('mlrs')}, SAM ${sp('sam')}, IFV ${sp('ifv')}, infantry ${sp('inf')}`); }
 // 6. new units join a force here only while it has room
@@ -121,6 +128,20 @@ ck(near(R.stackStr({owner:0, u:{inf:20}}, false), 0.5), 'strength factor of 20 g
     for (let h = 0; h < 200 && S.armies.some(x => x.cvy != null && x.owner === 0); h++) R.tick();
     const here = S.armies.filter(x => x.owner === 0 && x.at === other.id && R.count(x) && !x.air); ck(here.length === 1 && R.count(here[0]) === 9 && here[0].cvy == null, 'convoys of 5 + 4 joined again after landing: ' + here.map(R.count)); }
   else ck(true, 'no second port on the same sea (skipped)'); }
+// 11b. a computer convoy of 3 shares sails together from its port (no wait there, tags kept) and lands together on an enemy coast, where its
+// shares join again into armies of up to 10 (the old wait in the port of departure held all but the first share 6 hours and dropped the tags)
+{ api.newGame(777, 0, []); S = R.S; S.started = true; let pick = null;
+  for (const P of G.P){ const n0 = S.owner[P.id]; if (pick || n0 < 0 || !P.city || !P.coast) continue; for (const z of P.nbs){ if (pick || !G.P[z].sea) continue;
+    const T = G.P.find(Q => Q.id !== P.id && Q.city && Q.coast && S.owner[Q.id] >= 0 && S.owner[Q.id] !== n0 && Q.nbs.includes(z)); if (T) pick = [n0, P.id, z, T.id]; } }
+  const [n0, port, z, tgt] = pick; R.setRel(n0, S.owner[tgt], 'war'); S.armies = S.armies.filter(a => ![port, z, tgt].includes(a.at));
+  const a = R.addArmy(n0, port, {inf:9, tank:4}); a.path = [z, tgt]; a.forced = true; R.embStep(a, 1); const L = S.armies.filter(x => x.owner === n0 && x.cvy === a.id);
+  const dep = new Map(), land = new Map(), tagAt = new Map(); let joined = null;
+  for (let h = 0; h < 400 && !joined; h++){ R.tick(); for (const x of L){ if (!dep.has(x) && x.to === z) dep.set(x, S.hour); if (!land.has(x) && x.at === tgt && x.to === null) land.set(x, S.hour); if (!tagAt.has(x) && x.cvy == null) tagAt.set(x, S.hour); }
+    if (L.every(x => land.has(x) || !R.count(x)) && !S.armies.some(x => x.cvy === a.id && R.count(x))) joined = S.armies.filter(x => x.owner === n0 && x.at === tgt && R.count(x) && L.includes(x)); }
+  const D = [...dep.values()], A = [...land.values()];
+  ck(!R.isSeat(n0) && L.length === 3 && D.length === 3 && Math.max(...D) - Math.min(...D) <= 1, 'computer convoy of 3: all sail from the port within an hour ' + D);
+  ck([...tagAt.entries()].every(([x, h]) => land.has(x) && h >= land.get(x)), 'computer convoy of 3: every share keeps its convoy tag until it has landed');
+  ck(A.length === 3 && Math.max(...A) - Math.min(...A) <= 1 && joined && joined.length <= 2 && joined.every(x => R.stackSizes(x).land <= 10), 'computer convoy of 3 on an enemy coast: lands together and joins again into ' + (joined || []).map(R.count)); }
 // 12. the duel on 3 seeds: the split side wins every case (12 land, 2 fleet, convoy, air)
 if (!process.argv.includes('--no-duel')) for (const seed of [4242, 1, 7]){ const out = cp.execFileSync(process.execPath, [path.join(ROOT, 'tools/stack-duel.js'), '--json', '--seed', String(seed)], {encoding:'utf8', maxBuffer:1 << 24}), cases = JSON.parse(out);
   ck(cases.length === 16, `duel seed ${seed}: 16 cases`); for (const c of cases) ck(c.ok, `duel seed ${seed}: ${c.label} (${c.place}): ${c.winner}${c.note ? ' — ' + c.note : ''}`); }

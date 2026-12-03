@@ -59,6 +59,17 @@ drone salvos, maritime patrol hunts, air strikes, missiles, trade raiders and co
 scaled by the air factor directly. Left proportional (not scaled, by design: they share a fixed loss out across everything in the area):
 paradrop losses to SAMs, WMD and hazard area damage, and supply attrition. Blockade strength uses the dealt factor of the fleet.
 
+### Where damage is dealt
+
+The dealt factor (`stackEffs`) reaches every path where a force shoots: the hourly battle, ranged fire, `sideAV` (all air fire, AA fire
+at manned aircraft, drone salvos, patrol hunts, strikes, escort return fire), the air defence against drones and its jamming
+(`adAround`: each force's SAMs, jammers, guns and warships count limit ÷ size of their number), the SAMs that kill paratroopers on a
+drop, the missile interception budget (`mslPools`, and Army Info's missile row `mslStopBy`: a force over its limit has limit ÷ size of
+its shots, since in the HP model interception is damage dealt), blockades, raider strength and convoy escort strength (`trRaid`). The
+computer's capital threat (`aiThreatOf`) counts an enemy army at its strength factor (an army of 40 threatens like 10).
+Damage to buildings, a Bunker's health, population and trade from an air wing over 5 still uses the raw bomber count (they are not
+units); whether the rule should reach them is an open question for the owner.
+
 ### Crowding
 
 Over **50 own ground units** standing in one land province, an army marching **into** it is slowed on that leg by 1.5% per unit over
@@ -97,7 +108,8 @@ and the one army also takes `size ÷ 10` times the damage per unit. Never put mo
 - **Joining past the limit** (drag a counter onto another, Join) is allowed: the army panel shows its efficiency and losses. The
   **Merge** button packs every idle force of the kind here into as few armies within the limit as possible (27 ground units: 10, 10, 7).
 - **Convoys.** The route box of an army that will be over 5 at sea offers **Sail as convoys of 5**: the army splits into convoys of 5
-  or fewer on the same route, and they join again into armies of up to 10 once landed (they wait for each other up to 6 hours). A convoy
+  or fewer on the same route, and they join again into armies of up to 10 once landed (they wait for each other up to 6 hours after the first lands; in the port of departure they sail at once, keeping
+  their convoy tag). A convoy
   next to its own fleet in the same sea sails 15% faster (escort rule B).
 - **The computer** never has a force over any limit in any domain (land 10, fleet 5, wing 5, convoy 5): it packs idle forces best-fit
   within the limits, never puts ground units in a force holding ships, splits every force into convoys of 5 when it boards, and sends no

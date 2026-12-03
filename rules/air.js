@@ -180,7 +180,7 @@ function orderDrop(a, p){ const c = canDrop(a, p); if (!c.ok){ refuse(a.owner, c
 function dropTick(){ for (const a of S.armies){ const f = a.fly; if (!f || f.kind !== 'drop') continue; f.t += f.dt; if (f.t < 1) continue;
     // peace made while they flew (the same test as canDrop): the drop is called off, the force never left its airbase (MOV-6; Q8 answer A)
     { const o = S.owner[f.tgt]; if (o >= 0 && o !== a.owner && !atWar(a.owner, o)){ a.fly = null; if (isSeat(a.owner)) tell(a.owner, `Drop on ${G.P[f.tgt].cityName || G.P[f.tgt].name} called off: no longer at war with ${nationName(o)}. The paratroopers stay at ${G.P[a.at].cityName || G.P[a.at].name}.`, 'info', a.at); continue; } }
-    const p = f.tgt, sams = stationaryAt(p).filter(b => atWar(a.owner, b.owner)).reduce((s0, b) => s0 + (b.u.sam || 0), 0), lossF = Math.min(0.6, sams*0.15);
+    const p = f.tgt, sams = stationaryAt(p).filter(b => atWar(a.owner, b.owner)).reduce((s0, b) => s0 + (b.u.sam ? b.u.sam*stackEffs(b).land : 0), 0), lossF = Math.min(0.6, sams*0.15);
     if (lossF > 0) for (const t of UT) if (a.u[t]){ const k = Math.round(a.u[t]*lossF); a.u[t] -= k; if (!a.u[t]) a.w[t] = 0; else a.w[t] = Math.min(a.w[t], a.u[t]*UNITS[t].hp*0.9); }   // (the wounds go with the units lost, as on every other loss)
     a.fly = null; a.from = f.from; a.froms = [f.from]; atMove(a, p); a.to = null; a.t = 0; a.path = []; a.legFrom = null; a.dest = null; a.pos = null; if (a.wp) delete a.wp; delete a.sail; a.m = Math.max(0, (a.m ?? 80) - 10); a.lastAt = null;
     IM.emit('fxDrop', a, p);
@@ -199,12 +199,14 @@ const avScale = (av, f) => { const r = {}; for (const k in av) r[k] = av[k]*f; r
    (army.sat, 0..0.75, decays 4%/h): saturated SAMs and jammers fire that much less at everything that follows, manned jets included. */
 const AD_PK = {jam:{swarm:0.5, uav:0.35, sdrone:0.18}, sam:{swarm:0.6, uav:0.22, sdrone:0.32}, ship:{swarm:0.12, uav:0.15, sdrone:0.2}, gun:{swarm:0.04, uav:0.02, sdrone:0}};
 const AD_CAP = {jam:3, sam:2, ship:1.5, gun:1};
+// (army efficiency: each force's guns, jammers, SAMs and warships shoot at limit ÷ size of their count when it is over its limit, stackEffs: an army of
+// 20 SAMs fires like 10, the same as everywhere else the force deals damage)
 function adAround(p, o){ const r = {jam:0, sam:0, ship:0, gun:0, armies:[]}, sea = G.P[p].sea;
-  for (const b of stationaryAt(p)){ if (!atWar(o, b.owner) || !count(b)) continue; const f = 1 - (b.sat || 0);
-    r.jam += (b.u.jam || 0)*f*rJamF(b.owner); r.sam += (b.u.sam || 0)*f; r.ship += ((b.u.frig || 0) + 0.6*(b.u.crui || 0) + 0.6*(b.u.carr || 0))*f; r.gun += Math.max(0, groundN(b) - (b.u.jam || 0) - (b.u.sam || 0))*0.15; r.armies.push(b); }
+  for (const b of stationaryAt(p)){ if (!atWar(o, b.owner) || !count(b)) continue; const se = stackEffs(b), f = 1 - (b.sat || 0), fl = f*se.land, fs = f*se.sea;
+    r.jam += (b.u.jam || 0)*fl*rJamF(b.owner); r.sam += (b.u.sam || 0)*fl; r.ship += ((b.u.frig || 0) + 0.6*(b.u.crui || 0) + 0.6*(b.u.carr || 0))*fs; r.gun += Math.max(0, groundN(b) - (b.u.jam || 0) - (b.u.sam || 0))*0.15*se.land; r.armies.push(b); }
   for (const v of G.P[p].nbs) for (const b of stationaryAt(v)){ if (!atWar(o, b.owner) || !count(b)) continue; const f = 1 - (b.sat || 0), sh = G.P[v].sea && !sea ? 0.5 : sea && G.P[v].sea ? 0.35 : 0;
-    if (!b.u.jam && !b.u.sam && !(sh && shipsN(b))) continue;
-    r.jam += (b.u.jam || 0)*0.6*f*rJamF(b.owner); r.sam += (b.u.sam || 0)*rSamNear(b.owner)*f; r.ship += ((b.u.frig || 0) + 0.6*(b.u.crui || 0))*sh*f; r.armies.push(b); }
+    if (!b.u.jam && !b.u.sam && !(sh && shipsN(b))) continue; const se = stackEffs(b), fl = f*se.land, fs = f*se.sea;
+    r.jam += (b.u.jam || 0)*0.6*fl*rJamF(b.owner); r.sam += (b.u.sam || 0)*rSamNear(b.owner)*fl; r.ship += ((b.u.frig || 0) + 0.6*(b.u.crui || 0))*sh*fs; r.armies.push(b); }
   return r; }
 // drones of wing a over province p face the hostile air defence there; k = how much of a full pass (1 = strike run, ~0.08 = one hour loitering)
 function droneAD(a, p, k = 1){ const o = a.owner, ad = adAround(p, o), N = count(a); let lost = 0; if (!N) return {lost, jam:ad.jam, ad}; const tk = stackTakes(a).air;   // (a wing over its limit of 5 cards is hit harder: army efficiency, the air defence's kills × size ÷ 5)
@@ -432,7 +434,7 @@ function mslPools(m, bud, see){ const car = mslCar(m.k), to = m.to, P = G.P[to],
     for (const t in MSL_DEF){ const D = MSL_DEF[t], u = a.u[t] || 0; if (!u || !D.vs.includes(car) || !D.air !== !patrol) continue;
       const wt = w === 1 || (D.nbFull && a.owner >= 0 && has(a.owner, D.nbFull)) ? 1 : w, key = a.owner + ':' + t, id = a.id + ':' + t;
       let pl = pools.get(key); if (!pl){ pl = {owner:a.owner, t, dmg:D.dmg, p:Math.min(1, p0*(D.hit ?? 1)*rShield(a.owner)), src:[]}; pools.set(key, pl); }
-      if (!bud.has(id)) bud.set(id, u*sat*D.shots); pl.src.push({id, w:wt, a}); } }
+      if (!bud.has(id)) bud.set(id, u*sat*D.shots*stackEffs(a)[DOM_T[t]]); pl.src.push({id, w:wt, a}); } }   // (army efficiency: a force over its limit fires limit ÷ size of its shots)
   for (const pl of pools.values()) pl.src.sort((x, y) => y.w - x.w);
   return [...pools.values()].sort((x, y) => y.dmg - x.dmg || y.p - x.p || x.owner - y.owner || (x.t < y.t ? -1 : x.t > y.t ? 1 : 0)); }
 const mslAvail = (pl, bud) => pl.src.reduce((s0, x) => s0 + bud.get(x.id)*x.w, 0);
@@ -458,7 +460,7 @@ function mslOdds(viewer, from, to, k, n = viewer){ const vis = viewer >= 0 ? vis
   const list = mslShotList(m, see, new Map()), hp = mslHP0(k); return {p:mslPass(list, hp), hp, shots:list.length, seen}; }
 // a lone force's chance to stop a lone missile of body car at its own province (Army Info's missile row; sat: its saturation counted)
 function mslStopBy(a, car = 'cm', sat = true){ const C = MSL_CAR[car], list = [], f = sat ? 1 - (a.sat || 0) : 1;
-  for (const t in MSL_DEF){ const D = MSL_DEF[t], u = a.u[t] || 0; if (!u || D.air || !D.vs.includes(car)) continue; const n = Math.floor(u*f*D.shots + 1e-9), p = Math.min(1, C.hit[0]*(D.hit ?? 1)*rShield(a.owner));
+  for (const t in MSL_DEF){ const D = MSL_DEF[t], u = a.u[t] || 0; if (!u || D.air || !D.vs.includes(car)) continue; const n = Math.floor(u*f*D.shots*stackEffs(a)[DOM_T[t]] + 1e-9), p = Math.min(1, C.hit[0]*(D.hit ?? 1)*rShield(a.owner));
     for (let i = 0; i < n; i++) list.push([D.dmg, p]); }
   list.sort((x, y) => y[0] - x[0] || y[1] - x[1]); return 1 - mslPass(list.slice(0, C.max), C.hp); }
 // a chemical or nuclear missile arriving where its user is now at peace, or over its own land, self-destructs (M8): why, or '' (land nobody holds,
