@@ -46,12 +46,11 @@ REPLACED = ('army-base',)
 SHADOW_LINE, SHADOW_LINE_TOL, SHADOW_LINE_DEEP, SHADOW_LINE_GREY, SHADOW_LINE_BG = ("army-hq-",), 0.035, 0.25, 0.03, 20   # (DEEP: the darkest shadow taken, as a fraction of the background)
 # hand-marked boxes (source px: x0, y0, x1, y1) of building parts as pale and colourless as the ground or its shadow: there only the plain
 # background is ground (army-hq-5: the white radar dome, whose shaded side is shadow-grey, and the lattice mast beside it)
-KEEP = {'army-hq-5': [(372, 168, 470, 252), (474, 250, 522, 372)]}
+KEEP = {'army-hq-5': [(554, 168, 652, 252), (502, 250, 550, 372)]}   # (mirrored with the picture, 2026-12-03)
 # hand-marked outlines (source px polygons) where only the SHADOW_LINE rule is off: the older shadow rules still apply, and the outline
-# follows the wall's foot, so the cast shadow on the ground beside it stays ground. army-hq-5: the shaded concrete buttresses on the left
-# face of the rear-left wing (the rule took them as shadow: dark slivers with see-through shadow between them)
-KEEP_WALL = {'army-hq-5': [[(158, 358), (147, 373), (137, 447), (141, 460), (150, 462), (154, 478), (160, 489), (169, 491), (171, 502),
-                            (176, 513), (184, 512), (195, 500), (200, 380), (178, 356)]]}
+# follows the wall's foot, so the cast shadow on the ground beside it stays ground. army-hq-5: the shaded concrete buttresses on the right
+# face of the rear-right wing (the left face of the rear-left wing before the picture was mirrored) (the rule took them as shadow: dark slivers with see-through shadow between them)
+KEEP_WALL = {'army-hq-5': [[(865, 358), (876, 373), (886, 447), (882, 460), (873, 462), (869, 478), (863, 489), (854, 491), (852, 502), (847, 513), (839, 512), (828, 500), (823, 380), (845, 356)]]}   # (mirrored with the picture, 2026-12-03)
 # cast shadows reaching further from the building than the other levels' (source px: full strength out to reach - fade, gone at reach).
 # army-hq-3: the four-storey block's long shadow (about 195 px, the others' 80-100) more than doubled the picture's width beside the
 # building, so the picture was drawn larger than level IV and V's while its building was no wider than level II's
