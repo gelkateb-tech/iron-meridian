@@ -116,6 +116,7 @@ function playWars(seed, days){ const R = load(), api = R.IM.api, X = s => R.ev(s
   api.useScenario('world64'); api.newGame(seed, 0, []); const S = R.S, G = R.G; S.started = true;
   const has = s => { try { return R.ev(`typeof ${s} !== 'undefined'`); } catch (e){ return false; } }, MT = has('MERC_T') ? X('MERC_T') : [];
   const rnd = lcg(seed ^ 0x5bd1e995), nN = S.nations.length, everWar = new Array(nN).fill(false), short = new Array(nN).fill(0), shortMax = new Array(nN).fill(0);
+  const shareAt = new Array(nN).fill(null), hasOp = new Array(nN).fill(false), shortOp = new Array(nN).fill(0), shortOpMax = new Array(nN).fill(0);
   const shareMax = new Array(nN).fill(0), outpostFirst = new Array(nN).fill(null), snaps = {}, t0 = Date.now(); let left = 0, err = null; const atW = X('atWar');
   if (has('IM')) R.IM.on('mercLeft', () => left++);
   for (let h = 0; h < days*24 && !S.over; h++){
@@ -123,22 +124,25 @@ function playWars(seed, days){ const R = load(), api = R.IM.api, X = s => R.ev(s
     try { for (let q = 0; q < api.BATTLE_Q; q++) api.tickQ(); } catch (e){ err = String(e && e.stack || e).slice(0, 300); break; }
     if (S.hour % 24) continue; const day = S.hour/24;
     for (let n = 0; n < nN; n++){ const N = S.nations[n]; if (!N.alive) continue; if (S.nations.some(M => M.alive && M.id !== n && atW(n, M.id))) everWar[n] = true;
-      if (N.short && N.short.cash){ short[n]++; shareMax[n] = shareMax[n]; } else short[n] = 0; shortMax[n] = Math.max(shortMax[n], short[n]); }
+      if (N.short && N.short.cash){ short[n]++; shareMax[n] = shareMax[n]; } else short[n] = 0; shortMax[n] = Math.max(shortMax[n], short[n]);
+      hasOp[n] = MT.length > 0 && X('mercAt')(n) >= 0; shortOp[n] = hasOp[n] && N.short && N.short.cash ? shortOp[n] + 1 : 0; shortOpMax[n] = Math.max(shortOpMax[n], shortOp[n]); }   // (shortOp: while it holds an outpost)
     const units = new Array(nN).fill(0), merc = new Array(nN).fill(0); for (const a of S.armies) if (a.owner >= 0){ for (const t in a.u) units[a.owner] += a.u[t] || 0; for (const t of MT) merc[a.owner] += a.u[t] || 0; }
-    for (let n = 0; n < nN; n++) if (units[n] >= 10) shareMax[n] = Math.max(shareMax[n], merc[n]/units[n]);
+    for (let n = 0; n < nN; n++) if (units[n] >= 10 && merc[n]/units[n] > shareMax[n]){ shareMax[n] = merc[n]/units[n]; shareAt[n] = {m:merc[n], u:units[n], day}; }
     const lv = new Array(nN).fill(0); if (MT.length) for (let p = 0; p < G.P.length; p++){ const l = S.bld[p].merc || 0; if (l > 0 && S.owner[p] >= 0){ lv[S.owner[p]] = l; if (outpostFirst[S.owner[p]] == null) outpostFirst[S.owner[p]] = {day, wasAtWar:everWar[S.owner[p]]}; } }
     if (day % 30 === 0) snaps[day] = {outposts:lv.filter(x => x).length, levels:[1, 2, 3].map(l => lv.filter(x => x === l).length), mercs:merc.reduce((x, y) => x + y, 0), units:units.reduce((x, y) => x + y, 0),
       atWar:everWar.filter(x => x).length, medianMp:[...S.nations.filter(N => N.alive).map(N => N.mp)].sort((x, y) => x - y)[Math.floor(S.nations.filter(N => N.alive).length/2)]}; }
   const names = S.nations.map(N => N.name);
-  return {seed, days, hours:S.hour, err, captures:caps, left, snaps, ms:Date.now() - t0, mercRules:MT.length > 0,
+  const units = S.armies.reduce((s0, a) => s0 + Object.values(a.u).reduce((x, y) => x + (y || 0), 0), 0), cash = Math.round(S.nations.reduce((s0, N) => s0 + N.cash, 0));
+  return {seed, days, hours:S.hour, err, captures:caps, left, snaps, end:{rs:S.rs, units, cash}, ms:Date.now() - t0, mercRules:MT.length > 0,
     outposts:outpostFirst.map((o, n) => o && {n:names[n], tier:S.nations[n].tier, ...o, everWar:everWar[n]}).filter(Boolean),
-    shareMax:shareMax.map((v, n) => ({n:names[n], v:+v.toFixed(3)})).filter(x => x.v > 0).sort((a, b) => b.v - a.v),
+    shareMax:shareMax.map((v, n) => ({n:names[n], v:+v.toFixed(3), ...shareAt[n]})).filter(x => x.v > 0).sort((a, b) => b.v - a.v),
+    shortOp:shortOpMax.map((v, n) => ({n:names[n], v})).filter(x => x.v > 1),
     shortMax:shortMax.map((v, n) => ({n:names[n], v})).filter(x => x.v > 1)}; }
 if (MODE === 'wars'){ const days = +(process.argv[3] || 90), seeds = (process.argv[4] || '12345,7,99').split(',').map(Number), file = process.argv[5];
-  const reps = seeds.map(s => { const r = playWars(s, days); console.log(`seed ${s}: day ${(r.hours/24).toFixed(1)}${r.err ? ' EXCEPTION ' + r.err : ''}, ${r.captures} captures, ${(r.ms/1000/Math.max(1, r.hours/24)).toFixed(1)} s a day, rules ${r.mercRules ? 'with' : 'without'} mercenaries`);
+  const reps = seeds.map(s => { const r = playWars(s, days); console.log(`seed ${s}: day ${(r.hours/24).toFixed(1)}${r.err ? ' EXCEPTION ' + r.err : ''}, ${r.captures} captures, ${(r.ms/1000/Math.max(1, r.hours/24)).toFixed(1)} s a day, rules ${r.mercRules ? 'with' : 'without'} mercenaries; at the end: dice ${r.end.rs}, units ${r.end.units}, money ${r.end.cash}`);
     for (const d of Object.keys(r.snaps)){ const x = r.snaps[d]; console.log(`  day ${d}: nations ever at war ${x.atWar}, outposts ${x.outposts} (I ${x.levels[0]}, II ${x.levels[1]}, III ${x.levels[2]}), mercenaries ${x.mercs} of ${x.units} units, median manpower ${Math.round(x.medianMp)}k`); }
     console.log(`  outposts: ${r.outposts.map(o => `${o.n} (${o.tier}) day ${o.day}${o.wasAtWar ? '' : ' NOT AT WAR'}`).join(', ') || 'none'}; mercenaries who left unpaid ${r.left}`);
-    console.log(`  largest mercenary share: ${r.shareMax.slice(0, 5).map(x => `${x.n} ${(x.v*100).toFixed(1)}%`).join(', ') || 'none'}; money out 2+ days in a row: ${r.shortMax.map(x => `${x.n} ${x.v}`).join(', ') || 'none'}`);
+    console.log(`  largest mercenary share: ${r.shareMax.slice(0, 5).map(x => `${x.n} ${(x.v*100).toFixed(1)}% (${x.m} of ${x.u}, day ${x.day})`).join(', ') || 'none'}; money out 2+ days in a row: ${r.shortMax.map(x => `${x.n} ${x.v}`).join(', ') || 'none'}; of them while holding an outpost: ${(r.shortOp || []).map(x => `${x.n} ${x.v}`).join(', ') || 'none'}`);
     return r; });
   if (file) fs.writeFileSync(file, JSON.stringify(reps, null, 1)); process.exit(reps.some(r => r.err) ? 1 : 0); }
 if (MODE === 'marks'){ const A = JSON.parse(fs.readFileSync(process.argv[3], 'utf8')), B = JSON.parse(fs.readFileSync(process.argv[4], 'utf8')), out = [], chk = (name, c, d) => out.push({name, ok:!!c, d});
@@ -148,4 +152,8 @@ if (MODE === 'marks'){ const A = JSON.parse(fs.readFileSync(process.argv[3], 'ut
   const sa = A.flatMap(r => r.shortMax), sb = B.flatMap(r => r.shortMax); chk('no nation\'s money out for more than a day (more than without mercenaries)', sa.length <= sb.length, `with: ${sa.map(x => x.n + ' ' + x.v).join(', ') || 'none'}; without: ${sb.map(x => x.n + ' ' + x.v).join(', ') || 'none'}`);
   chk('no exception', !A.some(r => r.err), A.map(r => r.err).filter(Boolean).join('; ') || 'none');
   for (const c of out) console.log(`  ${c.ok ? 'PASS' : 'FAIL'}  ${c.name}   [${c.d}]`);
+  // for the reader (not marks): where the largest shares come from, and which money-out runs fell while the nation held an outpost
+  const hi = A.flatMap(r => r.shareMax.filter(x => x.v > 0.15).map(x => `${x.n} ${(x.v*100).toFixed(1)}% (${x.m} of ${x.u} units, day ${x.day}, seed ${r.seed})`));
+  console.log(`  info: shares over 15%: ${hi.join(', ') || 'none'}`);
+  console.log(`  info: money out 2+ days in a row while holding an outpost: ${A.flatMap(r => (r.shortOp || []).map(x => `${x.n} ${x.v} (seed ${r.seed})`)).join(', ') || 'none'}`);
   const nb = out.filter(c => !c.ok).length; console.log(nb ? `MERCENARY MARKS FAILED: ${nb}` : `MERCENARY MARKS OK: ${out.length}`); process.exit(nb ? 1 : 0); }

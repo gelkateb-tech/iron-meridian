@@ -769,12 +769,18 @@ function aiMercSite(n){ const wars = warsOf(n), sites = mercSites(n).filter(p =>
 function aiMerc(n, N){ if (!S.mc || S.hour < MERC.aiDay*24) return;
   const wars = warsOf(n); if (!wars.length || !wars.some(m => ownedBy(m).length)) return;   // (at war with a nation that holds land; in peace it keeps what it has)
   const op = mercAt(n), l = op >= 0 ? mercLv(op) : 0, cash = N.cash - aiReserve(n), mp = N.mp - aiReserve(n, 'mp'), day = S.hour/24;
-  if (op < 0){ if (mp >= MERC.aiMp && cash >= MERC.aiCash && !Object.keys(N.short || {}).length){ const p = aiMercSite(n); if (p >= 0) build(n, p, 'merc'); } return; }
+  let net = income(n).net.cash;   // (money a day after upkeep: no outpost, level or hire unless it stays above MERC.aiNet; headless runs, MERCENARIES "Built" E)
+  if (op < 0){ if (mp >= MERC.aiMp && cash >= MERC.aiCash && net > MERC.aiNet && !Object.keys(N.short || {}).length){ const p = aiMercSite(n); if (p >= 0) build(n, p, 'merc'); } return; }
   if (!S.cons[op] && l > 0 && l < BUILD.merc.max){ const alive = armiesOf(n).reduce((s0, a) => s0 + (a.u.mrif || 0) + (a.u.mgrd || 0) + (a.u.mmad || 0) + (a.u.mdrn || 0), 0);
-    if (l === 1 && alive >= mercCap(1) && mp >= MERC.aiMp2 && cash >= MERC.aiCash2 && S.diff !== 'recruit') build(n, op, 'merc');
-    else if (l === 2 && (N.tier === 'S' || N.tier === 'A') && day >= MERC.aiDay3 && mp >= MERC.aiMp3 && cash >= MERC.aiCash3 && S.diff !== 'recruit') build(n, op, 'merc'); }
+    if (l === 1 && alive >= mercCap(1) && mp >= MERC.aiMp2 && cash >= MERC.aiCash2 && net > MERC.aiNet && S.diff !== 'recruit') build(n, op, 'merc');
+    else if (l === 2 && (N.tier === 'S' || N.tier === 'A') && day >= MERC.aiDay3 && mp >= MERC.aiMp3 && cash >= MERC.aiCash3 && net > MERC.aiNet && S.diff !== 'recruit') build(n, op, 'merc'); }
+  // hiring: also keeps MERC.aiCushion money above its reserve, its money a day above MERC.aiNet after the new upkeep, and mercenaries at most
+  // MERC.aiShare of its units, at least one (a small nation's whole army is never mostly contractors)
+  let k = mercCount(n), tot = aiCountsOf(n).allU + ownedBy(n).reduce((s0, p) => s0 + S.queue[p].length, 0);
   if (l > 0) for (let i = 0; i < 2; i++){ const t = aiMercPick(n, l); if (!t || !canRecruit(n, op, t)) break; const c = ucost(n, t);
-    if (N.mp - c.mp < MERC.aiKeepMp + aiReserve(n, 'mp') || !aiSpare(n, t, false)) break; recruit(n, op, t); } }
+    if (N.mp - c.mp < MERC.aiKeepMp + aiReserve(n, 'mp') || !aiSpare(n, t, false)) break;
+    if (N.cash - c.cash < aiReserve(n) + MERC.aiCushion || net - UNITS[t].upk <= MERC.aiNet || k + 1 > Math.max(1, MERC.aiShare*(tot + 1))) break;
+    if (recruit(n, op, t)){ net -= UNITS[t].upk; k++; tot++; } else break; } }
 // which mercenary nation n hires next at an outpost of level l: Guards one in MERC.aiGrd (the first is the outpost's guard), Drone Teams (III)
 // while more than MERC.aiArm of the enemy's strength is armour and Air Defence (II+) while more than MERC.aiAir is aircraft, each up to half of
 // the rest; Riflemen otherwise

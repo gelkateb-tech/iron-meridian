@@ -300,7 +300,10 @@ const MERC_LV = [null,
    from day aiDay3, aiMp3 and aiCash3 (Recruit difficulty: level I only). It hires at war only, up to the cap, keeping aiKeepMp manpower and its
    reserve: a Drone Team where more than aiArm of the enemy's strength is armour, Air Defence where more than aiAir is aircraft, Guards one in
    aiGrd (the first stays at the outpost as its guard), Riflemen for the rest */
-const MERC = {aiDay:20, aiMp:250, aiCash:200, aiMp2:300, aiCash2:300, aiMp3:400, aiCash3:450, aiDay3:45, aiBack:3, aiFoeR:2, aiKeepMp:100, aiArm:0.3, aiAir:0.1, aiGrd:4};
+// (aiNet, aiCushion, aiShare: added at the build after the first headless runs, MERCENARIES "Built" E: money a day after upkeep that must stay above
+// aiNet for an outpost, a level or a hire; money kept above the reserve after a hire; the largest share of its units it hires as mercenaries)
+const MERC = {aiDay:20, aiMp:250, aiCash:200, aiMp2:300, aiCash2:300, aiMp3:400, aiCash3:450, aiDay3:45, aiBack:3, aiFoeR:2, aiKeepMp:100, aiArm:0.3, aiAir:0.1, aiGrd:4,
+  aiNet:0, aiCushion:100, aiShare:0.1};
 const BUILD = {
   fac:  {name:'Army Base',         max:5, cost:25, ecost:55, metal:12, iron:12, days:3, lv1:{cost:10, metal:2, iron:2, hours:0.5}, where:'city', desc:''},   // (desc: written from BASE_LV and BASE_SPD, baseDesc below the table)
   air:  {name:'Airbase',           max:5, cost:85, metal:22, elec:5, days:4, where:'city', desc:''},   // (desc: written from BASE_LV and BASE_SPD, baseDesc below the table)
