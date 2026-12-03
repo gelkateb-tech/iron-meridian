@@ -36,14 +36,22 @@ MAP_PX = 256          # long side of the cut-out (map at 2x screens, city panel 
 SHADOW_MAX = 0.5      # darkest a kept cast shadow gets (alpha of its dark layer)
 SHADOW_RGB = np.array([14, 18, 28], np.float32)   # the shadows' colour (the renders' shadows are slightly blue)
 # file name -> (key, level) of the game: keys as in the game's BUILD (air, rec, yard, fort, hq) plus hospital (not a game building yet)
-KEYS = {'missile-silo':'silo', 'arms-industry':'arms', 'fortifications-map':'fort', 'army-base':'fac', 'construction':'build', 'airbase':'air', 'recruiting-office':'rec', 'naval-yard':'yard', 'fortifications':'fort', 'hospital':'hospital'}
-BRIDGE = ('hq-', 'hospital-', 'recruiting-office-', 'fortifications-')   # pictures whose cast shadows' sharp edges are crossed (see cut)
+KEYS = {'missile-silo':'silo', 'arms-industry':'arms', 'fortifications-map':'fort', 'army-base':'fac', 'construction':'build', 'airbase':'air', 'recruiting-office':'rec', 'naval-yard':'yard', 'fortifications':'fort', 'hospital':'hospital', 'local-industry':'local'}
+BRIDGE = ('hq-', 'hospital-', 'recruiting-office-', 'fortifications-', 'local-industry-')   # pictures whose cast shadows' sharp edges are crossed (see cut)
 # hand corrections of the ground anchor (fractions of the cut-out), applied after the automatic one: (dx, dy)
 ANCHOR_FIX = {}
 # pictures rendered on a slab of ground with cut sides (a diorama base): the sides' height in source px. The cut-out drops them (and the
 # slab's own cast shadow under them): in each column everything lower than the building's lowest pixel minus that height goes, the new
 # front edge of the ground fading out over SLAB_FADE px, so the site sits flat on the map like a patch of dug earth
 SLAB = {'construction-1': 62}
+# pictures whose pale roofs and tank tops are the background's colour (the Local Industry): a ground-coloured pocket is cut out only where the
+# ground is round it (a lit spot inside a cast shadow), never where the building is (a pale roof)
+NO_POCKET = ('local-industry-',)
+# pictures whose lighter cast shadows are as sky-blue as their deep ones (the Local Industry): shadow, not building, up to 97% of the background
+BLUE_SHADOW = ('local-industry-',)
+# hand protection (the Art Bible's mask for pale parts at risk): boxes in source px (1024 x 1024) whose non-background pixels always stay building.
+# Local Industry II and III: the right tank's top and the right silo's shaded side lie in a cast shadow's sky-blue colour
+PROTECT = {'local-industry-2': [(797, 600, 845, 680)], 'local-industry-3': [(835, 290, 938, 505)]}
 SLAB_FADE = 14
 
 def unslab(rgba, obj, t):
@@ -94,6 +102,7 @@ def cut(a, name):
     blue = r[..., 2] - r[..., 0]; mid = np.abs(r[..., 1] - (r[..., 0] + r[..., 2])/2)
     neutral = (blue > -0.025) & (blue < 0.09) & (mid < 0.03)
     neutral |= (blue >= 0.09) & (blue < 0.2) & (mid < 0.035) & (k > 0.4) & (k < 0.8)   # (a deep cast shadow, lit by the sky alone, is clearly blue)
+    if name.startswith(BLUE_SHADOW): neutral |= (blue >= 0.09) & (blue < 0.24) & (mid < 0.04) & (k > 0.4) & (k < 0.97)   # (its lighter shadows are as blue)
     smooth = local_std(k, 5) < 0.03
     thin = (k < ndi.median_filter(k, 9) - 0.07) | (k > ndi.median_filter(k, 9) + 0.07)   # lines (poles, wires, fences): building
     bgish = (d < 7) & ~thin
@@ -105,11 +114,19 @@ def cut(a, name):
     # colour of a shadow (their shadows are soft and need no bridge)
     bridge = (blue >= 0.03) & (blue < 0.2) & (mid < 0.025) & (k > 0.45) & (k < 0.99) & ~thin
     if not name.startswith(BRIDGE): bridge[:] = False
+    if name in PROTECT:   # hand-protected parts (source px boxes): what in them is not the plain background stays building
+        keep = np.zeros_like(bgish)
+        for x0, y0, x1, y1 in PROTECT[name]: keep[y0:y1, x0:x1] = True
+        keep &= d >= 7; shadowish &= ~keep; lit &= ~keep; bridge &= ~keep
     ground = flood_from_border(bgish | shadowish | lit | bridge)
     # pockets: closed areas of the background colour (an empty courtyard): background when large, flat and close to it
     lab, n = ndi.label((bgish | shadowish | lit) & ~ground)
     pocket = np.zeros_like(ground)
-    if n:
+    if n and name.startswith(NO_POCKET):   # only the islands of ground colour lying in the ground around them (a lit spot inside a cast shadow)
+        idx = np.arange(1, n + 1); rl = ndi.grey_dilation(lab, size=5); ring = (rl > 0) & (lab == 0)
+        with np.errstate(invalid='ignore'): fr = np.nan_to_num(ndi.mean(ground.astype(np.float32), np.where(ring, rl, 0), idx))
+        pocket = np.isin(lab, idx[fr >= 0.6])
+    elif n:
         idx = np.arange(1, n + 1)
         area = ndi.sum(np.ones_like(d), lab, idx); dm = ndi.labeled_comprehension(d, lab, idx, np.median, np.float32, 0); sd = ndi.labeled_comprehension(local_std(a @ lw, 3), lab, idx, np.median, np.float32, 0)
         frac_bg = ndi.mean((bgish | lit).astype(np.float32), lab, idx)

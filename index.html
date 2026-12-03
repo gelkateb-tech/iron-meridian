@@ -8309,8 +8309,27 @@ const bnName = (k, lv, cut) => k === 'hq' ? 'bn-hq-' + lv : BN_ART[k] ? `bn-${cu
 // a picture's size factor: level I a little smaller than level V, the HQ a bit bigger; a single Recruiting Office building smaller than its compounds;
 // the Army Base grows less from level to level (its camp of tents at I, its walled hexagon of barracks at IV and V fills its picture: no bigger than
 // an Airbase III at V, so it never outweighs the city)
-const bnF = (k, lv) => { const l = Math.max(1, Math.min(5, lv)); return k === 'hq' ? 1.08 : k === 'rec' && lv <= 1 ? 0.66 : k === 'fort' ? 0.74 + 0.05*(l - 1) : k === 'fac' ? 0.76 + 0.04*(l - 1) : 0.8 + 0.065*(l - 1); };
-// A6 (owner 2026-11-25: "make the built buildings smaller to match the city's scale: only a little bigger than the biggest normal city buildings,
+const bnF = (k, lv) => { const l = Math.max(1, Math.min(5, lv)); return k === 'hq' ? 1.08 : k === 'rec' && lv <= 1 ? 0.66 : k === 'fort' ? 0.74 + 0.05*(l - 1) : k === 'fac' ? 0.76 + 0.04*(l - 1) : /*@TEST*/k === 'loc' ? 0.7 + 0.06*(l - 1) : /*@ENDTEST*/0.8 + 0.065*(l - 1); };
+/*@TEST*/// TEST SWITCH ONLY (owner's Local Industry, D18, Gemini batch of 3 December 2026; not in the game until the D18 build): ?li=1 puts a Local
+// Industry picture (bn-local-1..3, made like the other bn-* pictures by tools/cutout-angled.py) on every countryside province with an oil field,
+// ore or iron hills (P.oil, P.ore, P.iron), level I-III by province number, a little smaller than the Arms Industry of the same level (bnF 'loc'),
+// with a stand-in resource bubble above it: the good's top-bar icon (?opt14 sets too) on a dark disc and a small gold level badge. The real
+// bubble comes with the D18 build. The rules know nothing of it: no building, no output, no save.
+const LI_TEST = /[?&]li=1\b/.test(location.search), LI_Q = [];
+const LI_META = {"bn-local-1":{"ax":0.4458,"ay":0.758,"h":150,"top":0.0039,"w":256},"bn-local-2":{"ax":0.4786,"ay":0.6331,"h":248,"top":0.0038,"w":256},"bn-local-3":{"ax":0.4415,"ay":0.6034,"h":209,"top":0.0025,"w":256}}, LI_FOOT = {"bn-local-1":"0000000003800fc01fe03fe03ff83ff83ff87ff8f7804100","bn-local-2":"03800fc03fe07ff07ffc7fff0ffc1ffc140e0f0c0f000300","bn-local-3":"00803f80ff90fffc3ffe3ffc07f80ff067e037000e000200"};
+const LI_RES = p => { if (!LI_TEST || !G) return null; const P = G.P[p]; if (!P || P.sea || P.city) return null; const k = P.oil ? 'oil' : P.iron ? 'iron' : P.ore ? 'metal' : null; return k ? {k, lv:1 + p % 3} : null; };
+if (LI_TEST){ Object.assign(BNMETA, LI_META); Object.assign(BNFOOT, LI_FOOT); }
+const LI_IMG = {}, liIcon = k => { let im = LI_IMG[k]; if (!im){ im = LI_IMG[k] = new Image(); im.onload = () => animFast(); im.src = 'assets/art/res-' + RES_PIC[k] + '@2x.webp'; } return im.complete && im.naturalWidth ? im : null; };
+// the stand-in bubble over a Local Industry's picture (b: its box, css px): a round pin, 16-24 px by the picture's size, its tip on the roof line
+function liBubbles(){ const ga = ctx.globalAlpha;
+  for (const [b, k, lv, a] of LI_Q){ const w = b[2] - b[0], D = Math.max(16, Math.min(24, w*0.3)), R = D/2, cx = (b[0] + b[2])/2, cy = b[1] - R - 5;
+    ctx.globalAlpha = ga*Math.min(1, a); ctx.beginPath(); ctx.moveTo(cx - 4, cy + R - 1.5); ctx.lineTo(cx, cy + R + 4.5); ctx.lineTo(cx + 4, cy + R - 1.5); ctx.closePath(); ctx.fillStyle = 'rgba(240,236,222,.92)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2); ctx.fillStyle = 'rgba(18,22,26,.9)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(240,236,222,.92)'; ctx.stroke();
+    const im = liIcon(k); if (im){ const wr = RES_WIDE[k] || 1, iw = D*0.66*Math.min(1.3, wr), ih = iw/wr; ctx.drawImage(im, cx - iw/2, cy - ih/2, iw, ih); }   // (a wide icon a little wider, never taller)
+    const r = Math.max(4.5, D*0.24), bx = cx + R*0.78, by = cy - R*0.72; ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI*2); ctx.fillStyle = '#d9a640'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(30,22,8,.85)'; ctx.stroke();
+    ctx.fillStyle = '#1e1608'; ctx.font = `700 ${Math.round(r*1.25)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(lv), bx, by + 0.5); }
+  ctx.globalAlpha = ga; LI_Q.length = 0; }
+/*@ENDTEST*/// A6 (owner 2026-11-25: "make the built buildings smaller to match the city's scale: only a little bigger than the biggest normal city buildings,
 // like a landmark that stands out but fits in"): a town's pictures are drawn at bnTk times their old size, by the town's tier (the plan's own
 // size classes: under 0.4 million, under 1, under 3, bigger, a capital); BN_TKH the drawn height (km, foot to roof) of the tier's biggest
 // ordinary block building (the parts, not the towers or landmarks: the 75th percentile over its towns of each town's biggest, cityDbg.hNorm),
@@ -8330,6 +8349,7 @@ function bnItems(p){ const B = bldSeen(p, PLAYER), o = S.owner[p], c = o >= 0 ? 
   if (hq >= 0) out.push({k:'hq', lv:1, nm:bnName('hq', bnHqStyle(hq)), c:null, site:false});
   for (const k of BN_K){ const lv = Math.min(B[k] || 0, BUILD[k].max), cc = c && c.k === k ? c : null; if (lv > 0 && BN_ART[k]) out.push({k, lv, nm:bnName(k, lv), c:cc, site:false}); }
   if (c && BN_ART[c.k] && !(B[c.k] > 0)) out.push({k:c.k, lv:1, nm:bnName(c.k, 1), c, site:true, lay:c.k === 'yard' ? null : BN_STG});   // a new building: its construction site, after the finished ones (lay: the pictures it is laid out with)
+  /*@TEST*/{ const r = LI_RES(p); if (r) out.push({k:'loc', lv:r.lv, nm:'bn-local-' + r.lv, c:null, site:false, res:r.k}); }/*@ENDTEST*/
   return out; }
 // where the headquarters stand: each living nation's capital while it holds it. A captured capital's HQ is destroyed (gone from the map with its
 // flags); the loser's new capital (rules: checkNation) has its own HQ. Province -> the nation whose HQ it is, worked out every frame
@@ -8338,7 +8358,7 @@ const BNHQ = new Map(); let BNHQ_S = null;
 function bnHqScan(){ BNHQ.clear(); BNHQ_S = S; if (!S) return BNHQ; for (const N of S.nations) if (N.alive && S.owner[N.capital] === N.id) BNHQ.set(N.capital, N.id);
   return BNHQ; }
 const bnHqAt = p => { if (BNHQ_S !== S) bnHqScan(); const n = BNHQ.get(p); return n == null ? -1 : n; };
-const bnHas = (p, caps) => { if (caps.has(p)) return true; const B = bldSeen(p, PLAYER), c = consSeen(p, PLAYER); if (c && BN_ART[c.k]) return true; for (const k in BN_ART) if (B[k] > 0) return true; return false; };
+const bnHas = (p, caps) => { if (caps.has(p)) return true; /*@TEST*/if (LI_RES(p)) return true;/*@ENDTEST*/ const B = bldSeen(p, PLAYER), c = consSeen(p, PLAYER); if (c && BN_ART[c.k]) return true; for (const k in BN_ART) if (B[k] > 0) return true; return false; };
 // world half-distance to the nearest other city or capital (a picture never reaches it), once per map
 function bnNear(p, cheap){ if (BNL_G !== G) bnReset(); let d = BNND.get(p); if (d != null) return d; if (cheap && BN_NEW-- <= 0) return null; const P = G.P[p]; d = 1e9;
   for (const Q of G.P){ if (Q === P || Q.sea || !Q.city) continue; const dx = Q.x - P.x, dy = Q.y - P.y; if (Math.abs(dx) < d*2 && Math.abs(dy) < d*2) d = Math.min(d, Math.hypot(dx, dy)/2); }
@@ -9114,8 +9134,9 @@ function drawBuildings(hexPx, now, kl, boxes0){ BNHIT = []; /*@TEST*/BNDBG.lengt
       if (f >= 0 && !saverOn()){ animFast(); const cx = (b[0] + b[2])/2, cy = (b[1] + b[3])/2, R0 = Math.max(10, w*0.5), E0 = easeOut(f); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = q.a*0.7*(1 - f); ctx.drawImage(GLOW(), cx - R0*1.3, cy - R0*1.3, R0*2.6, R0*2.6);
         ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = q.a*(1 - f)*(1 - f); ctx.lineWidth = 1.2 + 1.6*(1 - f); ctx.strokeStyle = '#ffe6a6'; ctx.beginPath(); ctx.arc(cx, cy, R0*(0.5 + 0.8*E0), 0, Math.PI*2); ctx.stroke(); ctx.restore(); } }
     if (q.a > 0.3){ BNHIT.push({p, b, hq:e.k === 'hq'}); const bx = [b[0], b[1], b[2], b[3]]; bx.unit = true; bx.b3 = true; bx.bp = p; bx.fp = [q.pic || e.nm, !e.site && !!q.mir]; bx.at = -5; boxes0.push(bx); if (e.k === 'hq' && S.owner[p] === PLAYER) HQBOX = [b]; }
+    /*@TEST*/if (e.k === 'loc') LI_Q.push([b, e.res, e.lv, q.a]);/*@ENDTEST*/
     /*@TEST*/BNDBG.push({p, k:e.k, nm:e.nm, lv:e.lv, pf:+pf.toFixed(3), site:e.site ? 1 : 0, cons:e.c ? 1 : 0, hq:e.k === 'hq' ? 1 : 0, mir:q.mir ? 1 : 0, x:+q.x.toFixed(3), y:+q.y.toFixed(3), wx:q.wx, wy:q.wy, a:+q.a.toFixed(3), box:b.map(v => +v.toFixed(1)), L:+q.L.toFixed(2), px:c.width, pic:q.pic || e.nm, basin:q.basin ? 1 : 0, fl:e.k === 'hq' ? BNF_DBG.slice() : null});/*@ENDTEST*/ }
-  ctx.globalAlpha = ga0; ctx.imageSmoothingQuality = sm0; }
+  ctx.globalAlpha = ga0; ctx.imageSmoothingQuality = sm0; /*@TEST*/if (LI_Q.length) liBubbles();/*@ENDTEST*/ }
 /* ---- The HQ's flags: its nation's real flag on each of the HQ picture's 8 flagpoles (BNMETA flags: each pole's top and length), drawn in code
    from the flag atlas every frame from the province's owner (the political map's owner). Each flag is cloth: it hangs from its pole's top along
    its hoist, a third of the pole high and 4:3 like the atlas, and flies along the picture's other ground axis (the poles stand in rows along one

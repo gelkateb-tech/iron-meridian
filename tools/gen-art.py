@@ -318,6 +318,16 @@ GROWS = {
     'fortifications-5': ('fortifications-4',
         "turn it into a strong fortified line: more concrete bunkers along a longer line, more connecting trenches, and a "
         "long row of concrete anti-tank barriers (dragon's teeth) in front"),
+    'v2-local-industry-2': ('v2-local-industry-1',   # Local Industry II (see LOCAL INDUSTRY below)
+        "a second, larger processing hall clad in the same grey corrugated steel with the same teal-green doors, built beside the "
+        "first shed; a long covered conveyor gantry on steel trestles running from the hopper to the new hall; a row of three more "
+        "upright storage tanks of the same kind; one small two-storey office block of pale concrete with a flat roof; and a second "
+        "grey flatbed truck of the same kind"),
+    'v2-local-industry-3': ('v2-local-industry-2',   # Local Industry III
+        "turn it into a big processing plant: a tall, slim steel process tower with external pipework and small platforms, "
+        "standing between the halls; a third large hall of the same kind; a group of three tall round steel silos joined to the "
+        "halls by an overhead covered conveyor; pipe racks between the tanks; and a short straight rail siding along one edge of "
+        "the site with three plain grey covered hopper wagons on it"),
     'hospital-2': ('hospital-1',
         "a larger clinic: an extension wing built onto the side of the building, one white ambulance parked by the entrance, "
         "and a round concrete helipad with a plain painted circle marking beside the clinic"),
@@ -781,6 +791,35 @@ SUBJECTS['v2-fortifications-map-1'] = (
     "floating chunk of ground, no cutaway, no cross-section): a low reinforced-concrete bunker entrance set into a patch of "
     "green grass, surrounded by a ring of khaki sandbags, with a short earth trench running from it. Materials and colours "
     "like the attached cutaway bunker. The grass patch has natural irregular edges and fades into the plain background." + V2_SCALE)
+
+# ---- LOCAL INDUSTRY (owner, 2 December 2026: "one look for every resource. The bubble on top shows which resource it produces ... make one
+# building as good as any other building in the game, with Gemini, for all 3 levels"; go of 3 December, batch 3). Proposal D18
+# (docs/RESOURCE-PROVINCES.md): a province building that raises a resource province's output, levels I-III. One generic processing works
+# that shows no one good (the game draws the resource bubble above it). STYLE_V2 and its camera, like bn-arms-* (the owner's words set
+# aside the province rule's plainer look and camera for this building only); the province rule's "no ground of its own" stays.
+# Level 1 is drawn with two style anchors attached (LI_REFS, given as --ref); levels 2 and 3 GROW from the level before (GROWS), so
+# they share its pieces. Sources assets/art-src/ba-v2-local-industry-<1..3>; the map picture bn-local-<n> (tools/cutout-angled.py)
+# and the build-menu card b-local-industry-<n> (tools/prep-local.py) are both made from that one picture, at no cost.
+#   python3 -I tools/gen-art.py --batch --review --ref assets/art-src/ba-v2-arms-industry-1.webp --ref assets/art-src/ba-v2-hospital-1.webp v2-local-industry-1
+#   python3 -I tools/gen-art.py --batch --review v2-local-industry-2      (then the same for -3)
+LI_REFS = ['ba-v2-arms-industry-1.webp', 'ba-v2-hospital-1.webp']   # in assets/art-src/
+LI_NOGROUND = (" Every piece stands directly on the plain grey background with only its own soft shadow: no ground pad, no slab, no paved "
+               "yard, no patch of earth or grass, no outline around the site.")
+SUBJECTS['v2-local-industry-1'] = (
+    "A small generic industrial processing works in the countryside, level 1 of 3. It raises the output of a raw-material province "
+    "and stands for any kind of good, so it must not show any one resource: no oil derricks, no pumpjacks, no mine headframe, no "
+    "ore heaps, no logs, no visible goods or cargo. Pieces: one medium processing shed clad in pale grey corrugated steel with a "
+    "low pitched roof and a loading bay with a roller door; a short, inclined, covered conveyor running from the shed's side up "
+    "to a squat steel hopper on four legs; two small upright cylindrical storage tanks of pale grey metal beside the shed, joined "
+    "by a short pipe; one slim steel exhaust stack; and one plain grey flatbed truck at the loading bay. Neutral colours (grey "
+    "cladding, pale concrete, brushed steel) with one muted accent colour: dull teal-green doors and trim. Clean and compact, "
+    "a little plainer than a city factory: no crowd of vehicles, no fence, no office tower." + LI_NOGROUND + V2_SCALE)
+GROW_END['v2-local-industry'] = (": new pieces line up with the existing ones along the same diagonal axes, in the same clean, polished "
+    "3D game-model look and the same neutral colours (grey cladding, pale concrete, brushed steel, the same dull teal-green trim). "
+    "Still a generic works that shows no one resource: no oil derricks, no pumpjacks, no headframes, no ore heaps, no visible "
+    "goods. Every piece stands on the plain flat uniform light grey background with only its own soft shadow: no ground pad, "
+    "slab, paved yard, patch of earth or outline around the site. No text, no letters, no numbers, no flags, no emblems, no logos.")
+LI_NAMES = ('v2-local-industry-1', 'v2-local-industry-2', 'v2-local-industry-3')
 
 # ---- BUNKER MAP-VIEW OPTIONS (owner 2026-11-18: "flat and cartoonish next to the new buildings"; the green patch breaks the rule "no
 # ground patch, only a soft shadow"). OPTIONS ONLY: nothing here replaces assets/art/bn-fort-*. Level 1 of each option is a new picture
@@ -2435,7 +2474,7 @@ def review_refs(name):
     if name in REF_USED: return REF_USED[name]
     if name in UNIT_LOOKS: return [os.path.relpath(p, ROOT) for p in (ul_path(r) for r in UNIT_LOOKS[name]['refs']) if p]
     if name in GROWS:
-        q = os.path.join(OUT, f'ba-{GROWS[name][0]}.png'); return [os.path.relpath(q, ROOT)] if os.path.exists(q) else []
+        q = grow_src(GROWS[name][0]); return [os.path.relpath(q, ROOT)] if os.path.exists(q) else []
     if name in RES_ICONS: return [os.path.relpath(os.path.join(OUT, r), ROOT) for r in RES_REFS_BY.get(name, RES_REFS)]
     return []
 
@@ -2446,6 +2485,9 @@ def review(name, path):
     elif name in UNIT_LOOKS and UNIT_LOOKS[name]['kind'] != 'side': rtxt = ('Picture 2 is the reference it was made from: the master side view of the very same ' + ('tank' if 'cls' not in UNIT_LOOKS[name] else UNIT_LOOKS[name]['unit']) + '. It must be the same ' + ('tank' if 'cls' not in UNIT_LOOKS[name] else 'unit') + ': same shape, parts, details and paint' + (' (a top-down must keep the same layout of hatches, turrets, sensors, stowage and weapons as the side view, on the same side, not mirrored, with no part added or dropped).' if UNIT_LOOKS[name]['kind'] == 'top' else '.'))
     elif name in UNIT_LOOKS and UNIT_LOOKS[name]['fresh']: rtxt = 'Pictures 2 and 3 are the style anchors (buildings): compare style only, not the subject or the camera.'
     elif name in UNIT_LOOKS: rtxt = 'Pictures 2 and 3 are the style anchors (buildings): compare style only. Picture 4 is generation 1 of the same unit and group: the new one must keep the paint and family look but be a clearly different, newer model.'
+    elif name in LI_NAMES and name in GROWS: rtxt = ('Picture 2 is the level before, which the new picture was grown from: it must be the same site, with every piece of picture 2 '
+                                                     'kept in the same design, colours and layout, and new pieces added around it.')
+    elif name in LI_NAMES: rtxt = 'The other attached pictures are style anchors (other buildings of the same game): compare style, camera, light and finish only, not the subject.'
     elif name in RES_ICONS: rtxt = 'The other attached picture(s) are the style reference icon(s) it must match in style only (finish, light, angle, outline, detail, framing), not in subject or colour.'
     else: rtxt = 'The other attached picture(s) are the reference(s) it was made from.'
     p3, p4 = (review_kind(name) if name in UNIT_LOOKS else (REVIEW_P3, REVIEW_P4))
@@ -2453,6 +2495,11 @@ def review(name, path):
     if name in RES_STYLE_BY:   # a painted icon set (C14): point 2 is its own style, and a soldier's bust is the subject, not an extra
         for x, y in ((REVIEW_STYLE_3D, '2. STYLE: it matches the style described above (a painted icon, not a 3D model render), and the style of its set\'s reference icons when they are attached.\n'),
                      ('no people, no buildings', 'no other people or buildings than asked')):
+            assert x in text; text = text.replace(x, y)
+    if name in LI_NAMES:   # a building, not a unit: points 1 and 7 in a building's words
+        for x, y in (('1. SAME UNIT: it shows the kind of unit that was asked for.', '1. SAME BUILDING: it shows the building that was asked for, a generic processing works that shows no one resource (no oil derricks, pumpjacks, headframes, ore heaps or visible goods).'),
+                     ('exactly the one unit asked for (or the set asked for); no extra, duplicated, partial or background units, no people, no buildings.',
+                      'only the pieces of the one site asked for (its buildings, tanks, conveyors and vehicles); no people, no ground pad or slab, no second site.')):
             assert x in text; text = text.replace(x, y)
     parts = [{'text': text}, image_part(path)] + [image_part(os.path.join(ROOT, r)) for r in refs]
     body = {'contents': [{'parts': parts}], 'generationConfig': {'responseMimeType': 'application/json'}}
@@ -2616,13 +2663,18 @@ def image_part(r):
     mime = {'jpg': 'image/jpeg', 'jpeg': 'image/jpeg', 'webp': 'image/webp'}.get(os.path.splitext(r)[1].lower().lstrip('.'), 'image/png')
     return {'inlineData': {'mimeType': mime, 'data': base64.b64encode(open(r, 'rb').read()).decode()}}
 
+def grow_src(before):
+    """the picture a GROWS level is made from: ba-<before>.png, or its kept .webp once the PNG work file is gone"""
+    p = os.path.join(OUT, f'ba-{before}.png'); w = p[:-4] + '.webp'
+    return p if os.path.exists(p) or not os.path.exists(w) else w
+
 def request(name, refs, change=None):
     """the generateContent request body for a name (SUBJECTS or GROWS), or for an --edit (change set)"""
     if change is not None:
         REF_USED[name] = [os.path.relpath(x, ROOT) for x in refs if isinstance(x, str)]
     if change is not None: text, images = (EDIT_V2 if name.startswith('v2-') else EDIT).format(change), refs
     elif name in GROWS:
-        before, add = GROWS[name]; src = os.path.join(OUT, f'ba-{before}.png')
+        before, add = GROWS[name]; src = grow_src(before)
         if not os.path.exists(src): raise SystemExit(f'{name} grows from {os.path.relpath(src, ROOT)}, which is not there yet')
         text, images = GROW.format(add, GROW_END.get(building(name), GROW_END['recruiting-office'])), [shrunk(src)]
     elif name in REDRAWS:
@@ -2652,6 +2704,7 @@ def request(name, refs, change=None):
                 'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': '21:9' if ban else '1:1', 'imageSize': '2K' if ban else '1K'}}}
     else:
         text, images = prompt(name), refs
+        if name in LI_NAMES and refs: REF_USED[name] = [os.path.relpath(os.path.abspath(x), ROOT) for x in refs]   # (the check compares style with them)
         if refs and building(name) in STYLES:   # a detail reference only (e.g. a top-down crop of another base)
             text = ('The attached picture is a top-down detail crop of another military base. Match only its realistic level of '
                     'detail, its materials and textures; use the camera, background and layout described here, not the '

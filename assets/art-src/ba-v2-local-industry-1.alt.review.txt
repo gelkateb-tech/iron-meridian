@@ -1,0 +1,2 @@
+FLAG
+- Point 4: Subject is not cropped tightly and does not fill about 90 percent of the frame.

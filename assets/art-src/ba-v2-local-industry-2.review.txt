@@ -1,0 +1,3 @@
+FLAG
+- 1. Conveyor gantry does not connect the hopper to the new hall as requested.
+- 3. Background contains a visible rectangular patch artifact around the upper-left section.
