@@ -1,6 +1,6 @@
 // The polish job's last step (owner, 2026-11-30 and 2026-12-02): node .test/fp-final.js   (run bash tools/mkpage.sh first; prints PASS/FAIL lines; exit 1 on a failure or a page error)
 //   the war warning is the plain sheet it was before the picture version (its code is the pinned text, its sheet has no picture band and asks for no
-//   picture) and the red edge pulse with its drum stays; paused, no map name lies under the Paused tab; FORCE LOST and BATTLE WON are still drawn; a force that is hit flashes red and does not
+//   picture) and the red edge pulse with its drum stays; paused, no map name lies under the Paused tab, and on a phone held sideways wider than 820 px the whole tab stays inside the map, clear of the side panel, and on a phone it rises with the command sheet; FORCE LOST and BATTLE WON are still drawn; a force that is hit flashes red and does not
 //   shake (no unit moves on a damage tick), the firing recoil stays; a lost game opens round 2's Defeat screen (its picture, the flag, DEFEAT,
 //   eight number tiles, four buttons) and stops the clock, with no achievements on it; a save in which the player had already lost loads and opens
 //   the Defeat screen again; Victory is the screen it was, with no achievements on it and no achievement toast over it; the bottom bar lights Research and Cities teal while there
@@ -30,12 +30,32 @@ const WAR_SHA = 'e5f34b51e91551a94d59404a3c9541ab16ebd558';   // warWarning() as
   ok('Cities is lit teal while a city is idle', await p.evaluate(() => document.getElementById('citybtn').classList.contains('can') && !document.getElementById('citybadge').hidden));
   // the Paused tab: no map name under it, wherever the camera stands (round 2 left a name under it at the top of the map)
   await p.evaluate(() => { S.speed = 1; }); await p.waitForTimeout(300); await p.evaluate(() => document.getElementById('sp0').click()); await p.waitForTimeout(900);
-  const PZ = await p.evaluate(async () => { const out = [], v = window.__im.view, z = document.querySelector('#hint > .pz'); if (!z) return { tab: false };
+  const pzNames = () => p.evaluate(async () => { const out = [], v = window.__im.view, z = document.querySelector('#hint > .pz'); if (!z) return { tab: false };
     for (const [dx, dy] of [[0, 0], [0, 40], [0, 80], [0, 120], [-150, 60], [150, 60], [-300, 100], [300, 100], [0, 160]]){ v.x += dx; v.y += dy; window.__dbgBoxes = {}; window.__im.redraw(0); await new Promise(r => setTimeout(r, 350));
       const cv = document.getElementById('map').getBoundingClientRect(), a = document.getElementById('hint').getBoundingClientRect(), r = z.getBoundingClientRect(), P = [Math.min(a.left, r.left) - cv.left, Math.min(a.top, r.top) - cv.top, Math.max(a.right, r.right) - cv.left, Math.max(a.bottom, r.bottom) - cv.top], D = window.__dbgBoxes || {};
       const hit = q => q && q[0] < P[2] && q[2] > P[0] && q[1] < P[3] && q[3] > P[1]; for (const L of D.lab || []) if (hit(L.b)) out.push(L.t); for (const L of D.pn || []) if (hit(L.b)) out.push(L.n); for (const c of window.__im.nc.names()) if (hit(c.b)) out.push('city ' + c.p);
       v.x -= dx; v.y -= dy; } window.__dbgBoxes = null; return { tab: true, under: out }; });
+  const PZ = await pzNames();
   ok('paused, no map name lies under the Paused tab', PZ.tab && !PZ.under.length, PZ);
+  // a phone held sideways, wider than 820 px (iPhone 14 Pro, 852 x 393): the speed buttons stand over the side panel's edge, beside the map; the
+  // whole tab stays inside the map, clear of the panel, with no control over any part of it, before and after it folds (it ran under the panel)
+  const pzIn = () => p.evaluate(() => { const h = document.getElementById('hint'), z = h.querySelector(':scope > .pz'); if (!z) return { tab: false };
+    const a = h.getBoundingClientRect(), r = z.getBoundingClientRect(), B = [Math.min(a.left, r.left), Math.min(a.top, r.top), Math.max(a.right, r.right), Math.max(a.bottom, r.bottom)], w = document.getElementById('mapwrap').getBoundingClientRect(), sd = document.getElementById('side').getBoundingClientRect();
+    const inside = B[0] >= w.left && B[1] >= w.top && B[2] <= w.right && B[3] <= w.bottom && (B[2] <= sd.left || B[0] >= sd.right || B[3] <= sd.top || B[1] >= sd.bottom);
+    const els = [h, z, ...z.querySelectorAll('*')], pe = els.map(e => e.style.pointerEvents), over = new Set(); els.forEach(e => { e.style.pointerEvents = 'auto'; });   // (the tab lets taps through: made hittable while it is looked at)
+    for (let x = B[0] + 1; x < B[2]; x += 4) for (let y = B[1] + 1; y < B[3]; y += 4) for (const e of document.elementsFromPoint(x, y)){ if (h.contains(e)) break; over.add(e.id || e.tagName.toLowerCase() + '.' + e.className); }
+    els.forEach((e, i) => { e.style.pointerEvents = pe[i]; }); return { tab: true, text: z.textContent, words: Math.round(z.querySelector('small').getBoundingClientRect().width), box: B.map(Math.round), map: [w.left, w.top, w.right, w.bottom].map(Math.round), side: Math.round(sd.left), inside, over: [...over] }; });
+  await p.setViewportSize({ width: 852, height: 393 }); await p.evaluate(() => { S.speed = 1; }); await p.waitForTimeout(800); await p.evaluate(() => document.getElementById('sp0').click()); await p.waitForSelector('#hint > .pz'); await p.waitForTimeout(150);
+  const L0 = await pzIn(); await p.waitForFunction(() => { const q = document.querySelector('#hint > .pz small'); return q && q.getBoundingClientRect().width < 2; }, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(200); const L1 = await pzIn();
+  ok('sideways phone wider than 820 px: the whole Paused tab is inside the map, clear of the side panel, nothing over it, before it folds', L0.tab && L0.words > 40 && L0.inside && !L0.over.length, L0);
+  ok('and after it folds', L1.tab && L1.words < 10 && L1.inside && !L1.over.length, L1);
+  const PZL = await pzNames(); ok('sideways, no map name lies under the Paused tab', PZL.tab && !PZL.under.length, PZL);
+  // a phone (393 x 852), paused, the command sheet raised: the tab rises with it, as the zoom buttons do (it lay under the sheet)
+  await p.setViewportSize({ width: 393, height: 852 }); await p.evaluate(() => { S.speed = 1; }); await p.waitForTimeout(800); await p.evaluate(() => document.getElementById('sp0').click()); await p.waitForSelector('#hint > .pz');
+  await p.evaluate(() => document.querySelector('[data-act="side-open"]').click()); await p.waitForFunction(() => document.body.classList.contains('side-on'), null, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
+  const LS = await pzIn(); ok('phone, paused, with the command sheet up: the whole Paused tab is inside the map, clear of the sheet, nothing over it', LS.tab && LS.inside && !LS.over.length && await p.evaluate(() => document.body.classList.contains('side-on')), LS);
+  await p.evaluate(() => document.querySelector('[data-act="side-open"]').click()); await p.waitForTimeout(400);
+  await p.setViewportSize({ width: 1440, height: 900 }); await p.waitForTimeout(800);
   // war declared on the player: the pulse, the drum, and the old plain warning
   const n0 = (await heard()).length; await p.evaluate(() => { const fr = S.nations.find(n => n.name === 'Poland'); setRel(0, fr.id, 'war'); IM.emit('war', 0, fr.id); }); await p.waitForTimeout(500);
   let h = (await heard()).slice(n0), seen = await p.evaluate(() => window.__seen.splice(0));
