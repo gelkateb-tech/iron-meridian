@@ -22,6 +22,9 @@
 //      point on screen) is drawn within 3 px of master's spot, with its naval anchor where master has one; none added, none dropped. Master's
 //      places are in .test/fixtures/uc-names-master.json, captured from origin/master's page (440 x 956): to refresh it, build master's page and
 //      run UC_NAMES_SAVE=1 UC_PAGE=<master>/.test/page.html node .test/units-in-cities.js. The markers give way to the names, never the reverse
+//      (Both fixtures were captured again on 2026-12-03 from branch art-picks-1202: the owner's right rail C sits centred between the bars with
+//      bigger plates, and names give way to the rail. With the old rail put back by CSS, that branch's names matched the old fixtures but for one
+//      name beside the rail (1 of 1147), and the mid-zoom check passed: the name placement itself did not change.)
 //  (M) mid zoom (hex 12 and 20), a holder on the point and a second army of its side 4 km off it in 8 directions, at Berlin, Szczecin, Poznan, Munich
 //      and Hamburg: the second army's counter stands in its own city's area: its middle nearer its own city's point than any other city's, or (where the
 //      city has no room for a second counter: out at hex 12 its own ground is narrower than two counters) joined to the city's counter, its dot still

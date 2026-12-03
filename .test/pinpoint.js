@@ -194,7 +194,11 @@ async function phonePart(){ const pickNation = require('./pick-nation.js'), { ch
     const hp1 = await view([(sc.Ac[0] + sc.Bc[0])/2, (sc.Ac[1] + sc.Bc[1])/2], hp); await p.waitForTimeout(900);
     const h = await badge(id); if (h) await tap(h[0], h[1]); await p.waitForTimeout(250);
     const mv = await p.$('#cmdbar [data-act="cm-move"]'); if (mv) await mv.tap(); await p.waitForTimeout(100);
-    await still(); const T = (await scr(sc.edge)).map(Math.round); await tap(T[0], T[1]); await p.waitForTimeout(250);
+    await still(); const T = (await scr(sc.edge)).map(Math.round);
+    // (the cell's centre rounded to a whole pixel can land a fraction of a pixel over the province's meandering border: then the tap is moved a
+    // pixel at a time towards the province's city, at most 3, until the spot under it is that province; 2026-12-03, a dock 2 px taller moved the view)
+    { const Cb = await scr(sc.Bc); for (let k = 0; k < 3 && await p.evaluate(([x, y]) => window.__im.provAt(x, y), T) !== sc.B; k++){ const dx = Cb[0] - T[0], dy = Cb[1] - T[1], d = Math.hypot(dx, dy) || 1; T[0] = Math.round(T[0] + dx/d); T[1] = Math.round(T[1] + dy/d); } }
+    await tap(T[0], T[1]); await p.waitForTimeout(250);
     const w = await p.evaluate(([x, y]) => [(x - window.__im.view.x)/window.__im.view.s, (y - window.__im.view.y)/window.__im.view.s], T), o = await info(id), C = await scr(sc.Bc);
     ok(`phone, ${Math.round(hp1)} px a hex: Move, then a tap on the edge of the next province goes to that edge, not its centre (${Math.round(Math.hypot(T[0] - C[0], T[1] - C[1]))} px from the city)`, !!mv && o.dest && o.dest.p === sc.B && Math.hypot(o.dest.x - w[0], o.dest.y - w[1]) < 0.05, { dest: o.dest, w });
     await p.evaluate(() => { window.__im.S.speed = 5; }); for (let i = 0; i < 300; i++){ const v = await info(id); if (!v || v.idle) break; await p.waitForTimeout(80); } await p.evaluate(() => { window.__im.S.speed = 0; });
