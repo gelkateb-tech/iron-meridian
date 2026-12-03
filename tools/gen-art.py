@@ -282,6 +282,29 @@ RES_ICONS['icon-g2-gold-ingot'] = (RES_SET_LEAD +
     "edges, plain and unstamped) lying at a three-quarter angle, with one thick gold coin leaning against its front side, about 1.3 "
     "times as wide as it is tall. The coin has a raised rim, ridged edges and a plain raised globe with a few curved meridian lines "
     "on its face; no portrait, no letters, no numbers, no real currency. Only these two objects, touching, as one compact group." + GOLD_G2_TAIL)
+# GOLD, ITS OWN SHAPE (owner, 3 December 2026: "Gold icon: it can't be told from iron by colour alone. Keep the style, but give it its own
+# shape at phone size, like a small stack of gold bars or bars with a stamped face and a soft shine. Show me it next to the iron icon at
+# phone size."): the Style 2 iron icon is a wide 2+1 stack of flat bars, so each candidate gets a silhouette that is NOT a wide low stack.
+# Drawn with Style 2's money and oil attached (no bars among the references, so the iron shape does not leak in).
+GOLD_OWN = (" It must NOT look like a wide, low stack of three flat bars lying side by side (that is the iron icon): its outline at 24 "
+            "pixels must be clearly different.")
+RES_ICONS['icon-g2-gold-upright'] = (RES_SET_LEAD +
+    "A game resource icon for gold, the premium currency: one single thick gold bar standing UPRIGHT on its short end, slightly turned, "
+    "so the icon is taller than wide (about 0.8 times as wide as tall). On its large front face, a deep stamped recessed panel with a "
+    "plain raised globe of a few curved meridian and latitude lines inside it. One soft four-pointed white shine sparkle near its upper "
+    "corner. No letters, no numbers, no real hallmark." + GOLD_G2_TAIL + GOLD_OWN)
+RES_ICONS['icon-g2-gold-crossed'] = (RES_SET_LEAD +
+    "A game resource icon for gold, the premium currency: a small, chunky criss-cross stack of four short, thick gold bars, two lying "
+    "side by side at the bottom and two lying across them on top at a right angle, like a little log pile, so the whole stack is a compact "
+    "near-cube, about as wide as it is tall. Each top bar has a stamped recessed panel on its upper face with a tiny plain globe mark. "
+    "One soft four-pointed white shine sparkle on the top. No letters, no numbers, no real hallmark." + GOLD_G2_TAIL + GOLD_OWN)
+RES_ICONS['icon-g2-gold-stamped'] = (RES_SET_LEAD +
+    "A game resource icon for gold, the premium currency: one single big, thick gold bar seen from steeply above, so its broad top face "
+    "fills most of the icon, with a bold stamped recessed panel holding a large plain raised globe of a few curved meridian and latitude "
+    "lines, and a raised bevelled rim all round. A soft white shine across the top face and one four-pointed sparkle at its upper right "
+    "corner. Only this one bar. No letters, no numbers, no real hallmark." + GOLD_G2_TAIL + GOLD_OWN)
+for _k in ('icon-g2-gold-upright', 'icon-g2-gold-crossed', 'icon-g2-gold-stamped'):
+    RES_STYLE_BY[_k] = RES_SET_STYLE['g2']; RES_REFS_BY[_k] = ['icon-g2-money.png', 'icon-g2-oil.png']
 for _k in ('icon-g2-gold-coins', 'icon-g2-gold-ingot'):
     RES_STYLE_BY[_k] = RES_SET_STYLE['g2']; RES_REFS_BY[_k] = ['icon-g2-iron.png', 'icon-g2-money.png']
 

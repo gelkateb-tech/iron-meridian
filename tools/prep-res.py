@@ -25,6 +25,11 @@ SHADOW={'gold':16, 'gold-b':16}
 # icon-g2-gold-ingot -> res-gold.g2 and res-gold-b.g2 (shown by ?opt14=g2&gold=1|2). Run: python3 -I tools/prep-res.py gold.g2 gold-b.g2
 SRC.update({'gold.g2':'icon-g2-gold-coins.png', 'gold-b.g2':'icon-g2-gold-ingot.png'}); WIDE.update({'gold.g2','gold-b.g2'}); TH.update({'gold.g2':130,'gold-b.g2':130})
 if any(x in ('gold.g2','gold-b.g2') for x in sys.argv[1:]): names=[x for x in ('gold.g2','gold-b.g2') if x in sys.argv[1:]]
+# gold, its own shape (owner 3 December: "it can't be told from iron by colour alone ... give it its own shape at phone size"): three Style 2
+# candidates -> res-gold-up.g2 (one upright bar), res-gold-x.g2 (a 2x2 stack), res-gold-st.g2 (one stamped slab); ?opt14=g2&gold=3|4|5
+GOLD_NEW={'gold-up.g2':'icon-g2-gold-upright.png','gold-x.g2':'icon-g2-gold-crossed.png','gold-st.g2':'icon-g2-gold-stamped.png'}
+SRC.update(GOLD_NEW); WIDE.update(GOLD_NEW); TH.update({k:130 for k in GOLD_NEW})
+if any(x in GOLD_NEW for x in sys.argv[1:]): names=[x for x in GOLD_NEW if x in sys.argv[1:]]
 SETS=('g1','g2','g3'); SET_RES=('money','oil','materials','iron','electronics','rare-materials','manpower')
 if any(x in SETS for x in sys.argv[1:]): names=[f'{r}.{g}' for g in SETS if g in sys.argv[1:] for r in SET_RES]
 for g in SETS:
