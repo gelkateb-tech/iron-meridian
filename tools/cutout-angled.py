@@ -27,7 +27,7 @@ Metadata (tools/bn-meta.json with --meta=tools/bn-meta.json, else <out>/bn-meta.
 anchor (the footprint centre, fractions of the cut-out), the HQ flagpole tops and (Naval Yard) the side its piers face.
 """
 import sys, os, json, glob, numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 
 SRC, OUT = sys.argv[1], sys.argv[2]
@@ -47,6 +47,15 @@ SHADOW_LINE, SHADOW_LINE_TOL, SHADOW_LINE_DEEP, SHADOW_LINE_GREY, SHADOW_LINE_BG
 # hand-marked boxes (source px: x0, y0, x1, y1) of building parts as pale and colourless as the ground or its shadow: there only the plain
 # background is ground (army-hq-5: the white radar dome, whose shaded side is shadow-grey, and the lattice mast beside it)
 KEEP = {'army-hq-5': [(372, 168, 470, 252), (474, 250, 522, 372)]}
+# hand-marked outlines (source px polygons) where only the SHADOW_LINE rule is off: the older shadow rules still apply, and the outline
+# follows the wall's foot, so the cast shadow on the ground beside it stays ground. army-hq-5: the shaded concrete buttresses on the left
+# face of the rear-left wing (the rule took them as shadow: dark slivers with see-through shadow between them)
+KEEP_WALL = {'army-hq-5': [[(158, 358), (147, 373), (137, 447), (141, 460), (150, 462), (154, 478), (160, 489), (169, 491), (171, 502),
+                            (176, 513), (184, 512), (195, 500), (200, 380), (178, 356)]]}
+# cast shadows reaching further from the building than the other levels' (source px: full strength out to reach - fade, gone at reach).
+# army-hq-3: the four-storey block's long shadow (about 195 px, the others' 80-100) more than doubled the picture's width beside the
+# building, so the picture was drawn larger than level IV and V's while its building was no wider than level II's
+SHADOW_REACH = {'army-hq-3': (100, 45)}
 BRIDGE = ('hq-', 'hospital-', 'recruiting-office-', 'fortifications-')   # pictures whose cast shadows' sharp edges are crossed (see cut)
 # hand corrections of the ground anchor (fractions of the cut-out), applied after the automatic one: (dx, dy)
 ANCHOR_FIX = {}
@@ -128,6 +137,8 @@ def cut(a, name):
     for x0, y0, x1, y1 in KEEP.get(name, ()):   # hand-marked parts that look like the ground (a white radar dome): only plain background there
         for m in (shadowish, lit, bridge, sline): m[y0:y1, x0:x1] = False
         bgish[y0:y1, x0:x1] &= d[y0:y1, x0:x1] < 2.5
+    for poly in KEEP_WALL.get(name, ()):
+        pm = Image.new('L', (w, h), 0); ImageDraw.Draw(pm).polygon(poly, fill=1); sline &= ~np.asarray(pm, bool)
     ground = flood_from_border(bgish | shadowish | lit | bridge | sline)
     # pockets: closed areas of the background colour (an empty courtyard): background when large, flat and close to it
     lab, n = ndi.label((bgish | shadowish | lit | sline) & ~ground)
@@ -182,6 +193,9 @@ def cut(a, name):
     # cast shadow: a dark translucent layer where the ground is darker than the background
     s = np.clip((0.985 - k)*1.05, 0, SHADOW_MAX)*ground
     s = ndi.gaussian_filter(s, 0.8)*ground
+    if name in SHADOW_REACH:   # a long cast shadow fades out with the distance from the building
+        reach, fade = SHADOW_REACH[name]
+        s = s*np.clip((reach - ndi.distance_transform_edt(~obj))/fade, 0, 1)
     s = np.where(s < 0.035, 0, s)
     A = alpha + s*(1 - alpha)
     rgb = (C*alpha[..., None] + SHADOW_RGB*(s*(1 - alpha))[..., None])/np.maximum(A, 1e-4)[..., None]
