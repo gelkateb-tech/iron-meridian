@@ -1,4 +1,6 @@
-# D-note 2. Mercenaries and the Mercenary Outpost: a proposal (nothing built, waiting for your OK)
+# D-note 2. Mercenaries and the Mercenary Outpost: approved 2026-12-03, built
+
+**Status: approved by the owner on 3 December 2026 and built on the branch `merc-build`** (see "Built (3 December 2026)" at the end for what was built, the owner's answers to questions 12 and 13, and every change from this document). The rest of this note is the proposal as approved; where the build differs, the end section says so.
 
 Owner's note D2 (2 December 2026), verbatim:
 
@@ -8,7 +10,7 @@ Owner's note D2 (2 December 2026), verbatim:
 > - Propose the mercenary units, their stats and costs, where the outpost can be built (city or province), its levels, and how the computer uses it.
 > - It needs a Gemini design for the outpost and the units."
 
-This is a proposal only. The game is not changed. All prices and incomes below were measured on master 0a22d6b (Dev Build v78) with the rules run headless on in-memory copies.
+This was written as a proposal. All prices and incomes below were measured on master 0a22d6b (Dev Build v78) with the rules run headless on in-memory copies.
 
 **Conflict of Nations:** our docs record no CoN feature like this, and the CoN wiki is blocked from this session, so I did not look further. Nothing here copies CoN's names or art. The unit names are plain descriptive words.
 
@@ -283,6 +285,8 @@ Mercenaries then join its ordinary forces; the planner moves them like any unit.
 
 ## 6. What changes in the rules files and the page
 
+*(The table below is the proposal's plan. What was actually built, function by function, is in "Built (3 December 2026)", section B, checked against master da6def1.)*
+
 | File | Change |
 |---|---|
 | `rules/data.js` | 4 units in `UNITS` (`merc: 1`, `req: {b: 'merc', l}`, `upkMp`); `UNIT_NICK`; `BUILD.merc` with its own level table `MERC_LV` (money, goods, **manpower**, days, health, cap, training factor) and a new place kind `where: 'rural'` (countryside only); `mmad` joins `LO_AD` (its share against the Stealth Bomber) |
@@ -369,3 +373,153 @@ An independent balance review checked every number against `rules/data.js` and a
 - **Standing rules:** the three rules it sets aside are listed (2.4). The outpost's pictures now follow the province rule by default.
 - **"Strength" column:** the "attack against ..." figures are now labelled as attack, not strength.
 - **Pictures:** one Gemini picture per outpost level (card and map picture made from it at no cost): 17 pictures, not 20. Batch d now about $1.10, at most $1.75, counted the same way as every other batch.
+
+---
+
+## Built (3 December 2026)
+
+Approved by the owner on 3 December 2026. Built on the branch `merc-build`, from master da6def1. Not merged.
+
+### A. The owner's answers
+
+- **Question 12: (a).** The outpost has its own manpower upkeep: **5k / 10k / 15k a day** at levels I / II / III (`MERC_LV[l].upkMp`).
+  - It is paid every day, whether or not any mercenaries are alive.
+  - It is added to the mercenaries' own manpower upkeep.
+  - When money or manpower runs short at the day change, one mercenary leaves that day (the most wounded first), and the player is told. The outpost stays.
+  - It is shown on the outpost card, in the hire panel and in the manpower line of the resource breakdown.
+- **Question 13.** Contract Air Defence has **x4.0 against helicopters** today.
+  - It drops to **x3.0 by itself once `UNITS.maa` (the regular Mobile Anti-Air) exists**.
+  - This is one switch, `MERC_HELI` / `mercHeliX` in `rules/data.js`, commented with a pointer to 3.2. It is read through a getter, so adding the Mobile Anti-Air needs no change there.
+  - `tools/merc-check.js --scenarios` tests both cases.
+- **Everything else as this document says**, the defaults in brackets in section 8:
+  - The countryside of the nation's own homeland, one outpost per nation, not next to another nation's land.
+  - The price and levels of 2.2 and 2.3.
+  - The four units of 3.1 at the levels of question 3, and the contract cap of 4 / 8 / 12.
+  - No research is needed.
+  - Morale 90 on joining.
+  - Outpost III trains 20% faster.
+  - The outpost is wrecked when its province changes hands.
+  - The computer's habit of section 5.
+  - No Gunship.
+  - New nations-world games only.
+  - The province rule for the pictures (question 14).
+
+### B. What was built, file by file
+
+| File | What |
+|---|---|
+| `rules/data.js` | `UNITS.mrif / mgrd / mmad / mdrn` (`merc: 1`, `req: {b:'merc', l}`, `tech: null`, `upkMp`, `mrl0: 90`); `MERC_HELI` and `mercHeliX` (question 13); `MERC_T`, `isMerc`; `GVSU_T` (the ground targets of the Drone Team's counters); `MERC_AD`; `MERC_LV` (cash, goods, manpower, days, health, cap, `upkMp`); `MERC` (the computer's thresholds); `BUILD.merc` with `where: 'rural'`; `BASE_SPD.merc = [1, 1, 1, 0.8]` (the 20% at level III); `mmad` in `LO_AD`; `UNIT_NICK`; the resource scale pass covers `MERC_LV` |
+| `rules/state.js` | the unrolled sums and `UT_ROLL` learn the four keys; `KIND_NAME`; `NAME_T`; `newGame` sets `S.mc = 1` in a nations-world (tiered) game; a collapsing nation's outpost is wrecked (`mercWreck`) |
+| `rules/movement.js` | the unrolled `hasUnits`, `effHP` and `healW` learn the four keys |
+| `rules/production.js` | `mercOn`, `mercLv`, `mercAt`, `mercCap`, `mercCount`, `mercUpk`, `mercBorder`, `mercForeignHere`, `mercSites`, `mercSiteWhy` (where it may stand, with the reason shown on the card), `mercBlock` (hiring: outpost level, cap, not in a city); `mobBlock` sends the four units to `mercBlock`; `lvCost` and `build` charge manpower; `canBuildHere` accepts `rural`; the spawn uses `mrl0` (morale 90); `consHour` fills the new outpost's health (`mercFull`) |
+| `rules/combat.js` | `mercHpMax`, `mercHp`, `mercFull`, `mercHit` (the outpost's health on the Bunker's scale, through `bldHit`), `mercHour` (mending), `mercWreck` (the outpost and its works are lost); `capture` wrecks it first |
+| `rules/diplomacy.js`, `rules/territory.js`, `rules/economy.js` (`rebelFlip`) | every other way a province changes hands wrecks the outpost (`cedeTo`, the gift, `terrTransfer`, a rebel flip); `provValue` does not count it |
+| `rules/economy.js` | `income0`: each unit's `upkMp` and the outpost's `mercUpk` go into the manpower upkeep; `mercLeave(n)`: one mercenary leaves (the most wounded first), the seat is told, the outpost stays |
+| `rules/tick.js` | `mercHour` each hour; in `dailyG`, a nation short of money or manpower loses one mercenary (`mercLeave`); `battleStep` gains a ground counter channel (`GVSU_T`), used only while a Drone Team is in the battle |
+| `rules/air.js` | Contract Air Defence in the air-defence gauntlet (`adAround`: `MERC_AD` of a Mobile SAM in its province, 35% of that next door); it fires at loitering drones and saturates like the Mobile SAM; `BLD_VAL.merc = 2` (a strike target) |
+| `rules/ai.js` | `mercSteps`, `aiMercSite`, `aiMerc`, `aiMercPick`, `aiMercGuard` (section 5); the Guards force stays at the outpost; `enemyMix` counts Contract Air Defence as air defence |
+| `index.html` | the outpost card in a countryside province's BUILD panel (shown only where `mercSiteWhy` allows it, with manpower in the price chips), the "Hire mercenaries" button and the "Mercenaries k / cap" line in the province sheet, the hire panel with the cap, upkeep and leave rule, the map marker (`drawMercMarks`), the "C" badge in the army bar, a "Contract" tag in the unit detail and Army Info, the outpost upkeep in the manpower breakdown, "(one mercenary leaves a day)" in the shortage line, the manual entry, placeholder counter icons |
+| `fx.js` | battle effects for the four units (`weaponOf`, `BFX_WANT`) |
+| `tools/merc-check.js` | `--scenarios` (the scenario test, old-save load, classic world, the question 13 switch), `wars` and `marks` (the headless runs of section 5 and their pass marks) |
+| `tools/merc-wars.sh` | runs `wars` for 3 seeds with mercenaries, and once without them as the baseline (kept in `.test/merc-before.json`), then the marks |
+| `.test/merc-page.js` | the page test on desktop and phone, with screenshots |
+| `tools/checks.sh` | runs `merc`, `merc-page` and `merc-wars` |
+
+### C. Changes from this document, and why
+
+1. **The hire check is `mercBlock`**, not `mercWhy`. It sits beside the other `*Block` checks that `mobBlock` already calls.
+2. **The 20% faster training at level III is `BASE_SPD.merc`**, not a factor in `MERC_LV`. Training speed is already read from `BASE_SPD`, so the outpost reuses that path.
+3. **Outpost manpower upkeep (question 12 (a))** is new compared with the default (c).
+4. **The Drone Team's bonus against guns** (x1.4 against Mobile Artillery, MLRS and Mobile SAM, 3.1) needed a ground counter channel.
+   - Until now, ground units' `vsU` was read only for aircraft.
+   - `battleStep` now reads it between ground units, but only while a Drone Team is in the battle (`GVSU_T`).
+   - Every other battle runs exactly as before. The golden fingerprint did not move.
+5. **Contract Air Defence in the air-defence gauntlet counts as 0.75 of a Mobile SAM** (`MERC_AD`). That is its attack against drones over the SAM's: 4 x 3.0 = 12 against 5 x 3.2 = 16. Next door it counts 35% of that, as the SAM does.
+6. **The computer hires at most 2 mercenaries a turn.** The mix rule is applied as "up to half of the rest" for the Drone Team and for Air Defence, so one enemy type never takes the whole contract.
+7. **Three money and size limits for the computer, added after the first headless runs (E).** The first runs failed two pass marks: a few small nations' units were up to 35% mercenaries, and three nations that built an outpost then ran out of money for 14 to 24 days in a row. So, in `MERC` (`rules/data.js`) and `aiMerc`:
+   - **`aiNet: 0`.** No outpost, no level and no hire unless its money a day after upkeep stays above 0, counting the new unit's upkeep.
+   - **`aiCushion: 100`.** After a hire, it keeps $100M above its usual money reserve.
+   - **`aiShare: 0.1`.** It hires mercenaries only up to 10% of its units (at least one). This leaves room under the 15% mark for the regular units it loses in war.
+8. **Mercenaries are not in a city's Mobilize list.** They are hired only in the outpost's own panel ("Hire mercenaries").
+9. **Where the outpost card shows.**
+   - The province sheet offers it only where the outpost may stand, so it does not clutter every countryside province.
+   - The full BUILD panel lists it in every countryside province of yours. Where it may not stand, it is greyed, with the reason from `mercSiteWhy` (a city, one a nation, not your homeland, a foreign force there, next to another nation's land).
+10. **The outpost is worth 2 as a strike target** (`BLD_VAL.merc`), like a level of a small building.
+11. **Pictures: code-drawn placeholders, clearly marked.**
+    - The four counter icons and the map marker (a tent and radio mast on a dark disc, ringed in the owner's colour, dashed while building, with the level numeral) are drawn in code.
+    - The hire panel says so.
+    - The Gemini batch d (`docs/GEMINI-BATCHES-2026-12-02.md`) is not run in this step. `tools/gen-art.py` and `tools/bn-foot.py` are unchanged until it is.
+12. **Old saves** have no `S.mc`, so they never get an outpost, and they load as before (tested). The classic world is unchanged (tested). The golden fingerprint did not move, so nothing was re-recorded.
+
+### D. Tests
+
+- **`node tools/merc-check.js --scenarios`.** It covers:
+  - Price and placement.
+  - The cap.
+  - Morale 90.
+  - The 20% at level III.
+  - The outpost upkeep.
+  - One mercenary leaving a day.
+  - Wrecked on capture.
+  - The outpost's health (a hit on level II, then one more).
+  - The question 13 switch, both ways.
+  - The computer: no outpost at peace or without $200M to spare; at war from day 20, at least 3 provinces back; Guards hired first; no dice drawn.
+  - Old-save load.
+  - The classic world.
+- **`node .test/merc-page.js`**: the page, on desktop and phone.
+- **`bash tools/merc-wars.sh`**: the headless runs of section 5 against their pass marks. The numbers are in E.
+
+All three run in `tools/checks.sh`.
+
+### E. The headless runs (section 5) against the pass marks
+
+`bash tools/merc-wars.sh` (and `tools/checks.sh`) plays 3 nations-world games of 90 days, seeds 12345, 7 and 99, with the computer on every nation. Three pairs of neighbours are made to declare war every 10 days. It plays them on this build and on the build before mercenaries (da6def1); that second set is played once and kept in `.test/merc-before.json`.
+
+**The two builds play identically until the first outpost.** Checked with seed 12345 at day 1, day 5 and day 19: the same dice state, 1,219 / 1,903 / 3,492 units, the same money and the same captures. So every difference after that comes from mercenaries, but the games then branch, and one nation's outcome differs between the two builds for reasons that are partly chance.
+
+**Outposts and mercenaries (this build, the final AI):**
+
+| Day | Nations ever at war (3 games) | Outposts (I / II / III) | Mercenaries alive | All units | Median manpower |
+|---|---|---|---|---|---|
+| 30 | 31 | 9 (9 / 0 / 0) | 23 | 13,311 | 790k-820k |
+| 60 | 71 | 29 (29 / 0 / 0) | 87 | 17,304 | 820k-835k |
+| 90 | 103 | 53 (48 / 5 / 0) | 159 | 16,763 | 820k-880k |
+
+- **60 nations built an outpost at some point (16, 21 and 23 a game), all of them at war.** The document's estimate was 18 of 68 a game. The first outpost of each game came on day 22 or 23.
+- **No level III by day 90.** Level II was reached by 5 nations, and level III needs tier S or A, day 45, $450M and a full cap.
+- **Mercenaries who left unpaid:** 4, 3 and 10 across the three games.
+- **Speed:** 3.7-5.1 seconds a game day, on a shared machine.
+
+**The pass marks of section 5:**
+
+| Mark | Result | Numbers |
+|---|---|---|
+| Outposts only in nations that are or were at war | **PASS** | 60 outposts, none in a nation never at war |
+| Mercenaries at most 15% of any nation's units (counted for nations with 10 units or more, every day) | **FAIL** | 3 nations over 15%: Italy 21.1% (4 of 19 units, day 40), Egypt 18.8% (3 of 16, day 89), Brazil 23.5% (4 of 17, day 82). All the others are at most 14.3%. |
+| Provinces changing hands within 15% of today's runs | **PASS** | 2,513 against 2,516 (-0.1%) |
+| No nation's money below zero for more than a day | **FAIL** | See below. |
+| No exception | **PASS** | |
+
+**About the money mark.** The mark cannot be met as written, even without mercenaries.
+- The build before mercenaries already has **11 runs of 2 or more days** out of money in the same three games: Israel 11 and Syria 12, for example.
+- So the test compares the two builds. This build has **14 such runs against 11**.
+- **Only 5 of the 14 fell while the nation held an outpost:** Norway 3, Greece 3, Yemen 12, Ethiopia 6 and Bolivia 4 days.
+- The other 9 are in nations with no outpost. They come from the games branching, not from paying for mercenaries.
+
+**What was changed to get here.** The first runs, with the computer exactly as section 5 describes, were worse on both failing marks:
+- **12 nations went over 15%.** The worst were Nigeria at 34.8%, Israel 23.5% and Saudi Arabia 21.1%.
+- **Outpost nations had long money-out runs:** the United Kingdom 24 days, France 15 and Iran 14.
+- **Captures were +5.1%.**
+
+The computer's limits in C item 7 (`aiNet`, `aiCushion`, `aiShare`) brought this down to 3 nations over 15%, and to 12 days at most for a nation with an outpost.
+
+**What remains, and why:**
+- **The shares over 15%** are in nations that hired within the 10% limit and then lost half or more of their army in war. The mercenaries are partly kept back: the first Guards unit stays at the outpost.
+- No hiring limit can stop that short of hiring almost none. **This is question 16 below.**
+
+**Question 16 (new, for the owner).** The 15% mark fails only in nations whose army was later beaten down, and the money mark fails even without mercenaries. Which do you want?
+- **(a)** Accept the marks as they are, read this way. My suggestion: change the marks to "at most 15% at the moment of hiring" and "no more money-out runs while holding an outpost than 1 a game".
+- **(b)** A new rule: mercenaries leave a nation whose regular army falls below some size.
+- **(c)** A stricter computer: hire only up to 5% of its units.
+
+Until you decide, `merc-wars` in `tools/checks.sh` reports these two marks as FAIL.
