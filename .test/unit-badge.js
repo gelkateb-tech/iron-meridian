@@ -6,7 +6,8 @@
 //  figures the infantry, anti-tank and special forces squads (m-sol, m-sat, m-ssf) are 3D soldiers, not pictures: each sheet has a soft shadow
 //          (semi-transparent dark pixels round the figures) and is not a single-colour blob (the figures' colours vary); close in the map draws
 //          them as models (TM debug: no picture for a squad), and a squad on the march still bobs (its drawn spot moves up and down)
-//  wing    a flying wing carries the same badge above its plane (near and far), and a tap on the badge selects the wing
+//  wing    a flying wing carries the same badge above its plane (near and far), and a tap on the badge selects the wing; far off (hex 5 and 16)
+//          four wings flying close together over Germany (badges pushed up over cities): a tap inside each badge's box selects that wing
 //  shield  a dug-in force's badge carries the shield with its own small hit box; hovering it (desktop) or tapping it (touch) shows exactly the
 //          owner's sentence and selects nothing; a tap on the badge elsewhere still selects the force
 const pickNation = require('./pick-nation.js');
@@ -83,7 +84,18 @@ const TIP = 'Dug in: +10% defence in the open, +25% inside a city. The unit has 
     const r = await p.evaluate(id => (window.__wingBadge || {})[id] || null, wg.id);
     let sel = null; if (r){ await p.evaluate(([x, y]) => window.__im.tap(x, y), [r.x + r.w/2, r.y + r.h/2]); await p.waitForTimeout(250); sel = await p.evaluate(() => window.__im.sel.army); }
     checks['wing-badge-' + hp] = { ok: !!r && r.near === nearWant && r.y + r.h <= r.py && Math.abs(r.x + r.w/2 - r.px) < 22 && sel === wg.id, r, sel }; }
-  await p.evaluate(id => { const im = window.__im, a = im.S.armies.find(q => q.id === id); if (a) a.fly = null; im.sel.army = null; }, wg.id);
+  // far off (hex 5 and 16) four wings of yours flying close together over Germany: their badges are pushed up, over cities; a tap inside a badge's
+  // box selects that wing, never the province or city under it (the badge is drawn over them)
+  const wgs = await p.evaluate(id0 => { const im = window.__im, S = im.S, G = im.G, ber = G.P.find(P => P.cityName === 'Berlin'), T = ber.nbs.filter(q => !G.P[q].sea).sort((x, y) => x - y), ids = [id0];
+    for (let i = 1; i < 4; i++){ const a = im.addArmy(0, ber.id, { asf: 2 + i }); a.air = { base: ber.id, cd: 0 }; a.m = 80; a.fly = { tgt: T[i % T.length], kind: 'patrol', ph: 'patrol', t: 0, hrs: 12 }; ids.push(a.id); }
+    return { ids, x: ber.x, y: ber.y }; }, wg.id);
+  for (const hp of [5, 16]){ await view([wgs.x, wgs.y], hp); await p.waitForTimeout(1500); let ok = 0; const miss = [];
+    for (const id of wgs.ids){ await p.evaluate(() => { window.__im.sel.army = null; window.__im.sel.prov = null; window.__wingBadge = {}; window.__im.redraw && window.__im.redraw(); }); await p.waitForTimeout(400);
+      const r = await p.evaluate(id => (window.__wingBadge || {})[id] || null, id); if (!r){ miss.push({ id, none: 1 }); continue; }
+      await p.evaluate(([x, y]) => window.__im.tap(x, y), [r.x + r.w/2, r.y + r.h/2]); await p.waitForTimeout(250);
+      const got = await p.evaluate(() => ({ a: window.__im.sel.army, p: window.__im.sel.prov })); if (got.a === id) ok++; else miss.push({ id, ...got }); }
+    checks['wing-badge-far-' + hp] = { ok: ok === wgs.ids.length, hit: ok + '/' + wgs.ids.length, miss }; }
+  await p.evaluate(ids => { const im = window.__im; for (const id of ids){ const a = im.S.armies.find(q => q.id === id); if (a) a.fly = null; } im.sel.army = null; im.sel.prov = null; }, wgs.ids);
   // (3) the dug-in shield: its own hit box, the exact tooltip, a tap that selects nothing; the badge elsewhere still selects
   await p.evaluate(() => { window.__im.sel.army = null; }); await view(sc.ber, zs[2]); await p.waitForTimeout(1500);
   const dh = await p.evaluate(() => window.__im.uicon.dughit.map(r => ({ x: r.x, y: r.y, w: r.w, h: r.h, own: r.own })));

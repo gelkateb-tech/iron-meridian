@@ -38,7 +38,9 @@
 //  (C) country names (owner 2026-11-30, B4): zoomed out (hex 4.5, 6 and 7.5, round Baghdad, Ankara and Berlin) no capital's name is drawn; round
 //      Baghdad and Ankara the names of Turkey, Iraq and Saudi Arabia are, round Berlin Germany's (hex 6 and 7.5); every name drawn (country, city,
 //      province) clear of every other; round Baghdad and Ankara a bigger country's name never smaller than a smaller one's beside it (Saudi Arabia,
-//      Turkey and Iran against Iraq and Syria); from hex 8 in the capitals' names are back (Berlin, Ankara, Baghdad)
+//      Turkey and Iran against Iraq and Syria); from hex 8 in the capitals' names are back (Berlin, Ankara, Baghdad); far off (hex 5.26 and 6, round
+//      Mayotte, Martinique, Las Palmas and Puerto Rico, the main body at the screen's edge) a country's name stands on its main body of land or
+//      within 40 px of it, never far overseas
 //  (E) no console or page error
 const pickNation = require('./pick-nation.js'); const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
 const W = +(process.argv[2] || 440), H = +(process.argv[3] || 956), DPR = +(process.argv[4] || 2), PHONE = W <= 820;
@@ -273,6 +275,24 @@ async function midAll(p){ const out = [], KW = await p.evaluate(() => KM_W);
         if (miss.length) fail('C zoomed out: the country names drawn', {k, miss});
         if (at !== 'Berlin') for (const [big, small] of [['Saudi Arabia', 'Iraq'], ['Turkey', 'Syria'], ['Iran', 'Iraq']]){ const B = cn.get(big), S0 = cn.get(small); if (B && S0 && B.sz < S0.sz) fail('C a bigger country\'s name never smaller', {k, big, bsz:B.sz, small, ssz:S0.sz}); } }
       else if (!n.lab.some(l => l.k === 'cap' && l.t === at)) fail('C from hex 8 the capital\'s name is back', {k}); }
+    // (C) far off: a country's name stands on its main body of land (its biggest connected group of provinces) or close by it, never on a piece far
+    // overseas (France by Mayotte or Martinique, Spain on the Canaries, the United States by Puerto Rico): views round those pieces, each shifted
+    // east and west so the main body lies at the screen's edge
+    out.countries.far = {views:0, names:0};
+    for (const at of ['Mayotte', 'Martinique', 'Las Palmas', 'Puerto Rico']) for (const hp of [5.26, 6]) for (const dx of [-0.25, 0, 0.25]){
+      const fv = await q.evaluate(([at, hp, dx]) => { const im = window.__im, Q = im.G.P.find(q => q.name === at && !q.sea), r = document.getElementById('map').getBoundingClientRect(), v = im.view, s = hp/12; if (!Q) return null;
+        v.s = s; v.x = r.width/2 - Q.x*s + dx*r.width*2; v.y = r.height/2 - Q.y*s - r.height*0.2; im.redraw(); return true; }, [at, hp, dx]); if (!fv){ fail('C far: no province ' + at); continue; }
+      await q.waitForTimeout(450);
+      const r = await q.evaluate(() => new Promise(res => { window.__dbgBoxes = {}; window.__im.redraw(); requestAnimationFrame(() => requestAnimationFrame(() => { const im = window.__im, G = im.G, S = im.S, v = im.view, D = window.__dbgBoxes || {}; window.__dbgBoxes = null;
+        let mx = 0; for (const P of G.P) mx = Math.max(mx, P.x); const WD = window.WORLD.W*window.WORLD.GS*(mx > window.WORLD.W*1.5 ? 1 : 1/window.WORLD.GS), bad = []; let n = 0;
+        for (const c of D.pn || []){ if (c.none || c.ind) continue; const N = S.nations.findIndex(q => q.name === c.n); if (N < 0) continue; n++;
+          const seen = new Set(); let main = null, mc = 0; for (const P of G.P){ if (P.sea || S.owner[P.id] !== N || seen.has(P.id)) continue; const comp = [P.id]; seen.add(P.id); let k = 0;
+            for (let i = 0; i < comp.length; i++){ k += G.P[comp[i]].cells.length; for (const w of G.P[comp[i]].nbs) if (!seen.has(w) && S.owner[w] === N){ seen.add(w); comp.push(w); } } if (k > mc){ mc = k; main = new Set(comp); } }
+          const cx = ((c.b[0] + c.b[2])/2 - v.x)/v.s, cy = ((c.b[1] + c.b[3])/2 - v.y)/v.s; let best = -1, bd = Infinity, dm = Infinity;
+          for (const k of [-2, -1, 0, 1, 2]) for (const p of seen){ const P = G.P[p], d = Math.hypot(P.x - cx - k*WD, P.y - cy); if (d < bd){ bd = d; best = p; } if (main.has(p)) dm = Math.min(dm, d); }
+          if (!main.has(best) && dm*v.s > 40) bad.push({n:c.n, near:G.P[best].name, px:Math.round(dm*v.s)}); }
+        res({n, bad}); })); }));
+      out.countries.far.views++; out.countries.far.names += r.n; for (const x of r.bad) fail('C far: a country\'s name on its main body of land, not far overseas', {at, hp, dx, ...x}); }
     errors.push(...q.errs); await q.context().close(); }
   if (errors.length) fail('E errors', errors.slice(0, 5));
   console.log(JSON.stringify({fails, lines:out.lines, sheet:out.sheet, heart:out.heart, close:out.close, dirs:out.dirs, land:out.land, mid:out.mid, solo:out.solo, names:out.names, empty:out.empty, heldHamburg:out.heldHamburg, prov:out.prov, countries:out.countries}, null, 1)); console.log(fails.length ? 'FAIL' : 'PASS');
