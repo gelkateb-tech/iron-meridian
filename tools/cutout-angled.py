@@ -36,13 +36,16 @@ MAP_PX = 256          # long side of the cut-out (map at 2x screens, city panel 
 SHADOW_MAX = 0.5      # darkest a kept cast shadow gets (alpha of its dark layer)
 SHADOW_RGB = np.array([14, 18, 28], np.float32)   # the shadows' colour (the renders' shadows are slightly blue)
 # file name -> (key, level) of the game: keys as in the game's BUILD (air, rec, yard, fort, hq) plus hospital (not a game building yet)
-KEYS = {'missile-silo':'silo', 'arms-industry':'arms', 'fortifications-map':'fort', 'army-base':'fac', 'construction':'build', 'airbase':'air', 'recruiting-office':'rec', 'naval-yard':'yard', 'fortifications':'fort', 'hospital':'hospital'}
+KEYS = {'missile-silo':'silo', 'arms-industry':'arms', 'fortifications-map':'fort', 'army-base':'fac', 'construction':'build', 'airbase':'air', 'recruiting-office':'rec', 'naval-yard':'yard', 'fortifications':'fort', 'hospital':'hospital', 'merc':'merc'}   # (merc: the Mercenary Outpost, a countryside building: bn-merc-1..3)
 BRIDGE = ('hq-', 'hospital-', 'recruiting-office-', 'fortifications-')   # pictures whose cast shadows' sharp edges are crossed (see cut)
 # hand corrections of the ground anchor (fractions of the cut-out), applied after the automatic one: (dx, dy)
 ANCHOR_FIX = {}
 # pictures rendered on a slab of ground with cut sides (a diorama base): the sides' height in source px. The cut-out drops them (and the
 # slab's own cast shadow under them): in each column everything lower than the building's lowest pixel minus that height goes, the new
 # front edge of the ground fading out over SLAB_FADE px, so the site sits flat on the map like a patch of dug earth
+# a courtyard of the background colour whose share of clean background is a little under the usual 0.85 (its many small shadows): this picture's own floor
+# (the Mercenary Outpost III's yard: 0.84)
+POCKET_FBG = {'merc-3': 0.8}
 SLAB = {'construction-1': 62}
 SLAB_FADE = 14
 
@@ -116,7 +119,7 @@ def cut(a, name):
         fs = ndi.mean(shadowish.astype(np.float32), lab, idx)
         # the background colour, or the background partly in the shadow of the walls round it (a courtyard of a trench line); a building's
         # own shaded wall is shadow-coloured all over (no background colour in it) and stays
-        good = idx[(area >= 40) & (sd < 3.0) & (((dm < 6) & (frac_bg > 0.85)) | ((frac_bg >= 0.25) & (fs >= 0.4) & (dm < 40)))]
+        good = idx[(area >= 40) & (sd < 3.0) & (((dm < 6) & (frac_bg > POCKET_FBG.get(name, 0.85))) | ((frac_bg >= 0.25) & (fs >= 0.4) & (dm < 40)))]
         if os.environ.get('CUTDBG'):
             for i in np.argsort(-area)[:10]: print(name, int(area[i]), 'dm', round(float(dm[i]), 1), 'sd', round(float(sd[i]), 2), 'fbg', round(float(frac_bg[i]), 2), 'fs', round(float(fs[i]), 2), idx[i] in good)
         pocket = np.isin(lab, good)

@@ -1,0 +1,2 @@
+FLAG
+- 1. Perimeter wall did not expand, and original buildings were moved rather than preserved in place.

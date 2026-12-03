@@ -1,6 +1,6 @@
 # D-note 2. Mercenaries and the Mercenary Outpost: approved 2026-12-03, built
 
-**Status: approved by the owner on 3 December 2026 and built on the branch `merc-build`** (see "Built (3 December 2026)" at the end for what was built, the owner's answers to questions 12 and 13, and every change from this document). The rest of this note is the proposal as approved; where the build differs, the end section says so.
+**Status: approved by the owner on 3 December 2026 and built on the branch `merc-build`** (see "Built (3 December 2026)" at the end for what was built, the owner's answers to questions 12 and 13, and every change from this document; its section F covers the pictures, Gemini batch d, made the same day). The rest of this note is the proposal as approved; where the build differs, the end section says so.
 
 Owner's note D2 (2 December 2026), verbatim:
 
@@ -445,10 +445,9 @@ Approved by the owner on 3 December 2026. Built on the branch `merc-build`, from
    - The province sheet offers it only where the outpost may stand, so it does not clutter every countryside province.
    - The full BUILD panel lists it in every countryside province of yours. Where it may not stand, it is greyed, with the reason from `mercSiteWhy` (a city, one a nation, not your homeland, a foreign force there, next to another nation's land).
 10. **The outpost is worth 2 as a strike target** (`BLD_VAL.merc`), like a level of a small building.
-11. **Pictures: code-drawn placeholders, clearly marked.**
-    - The four counter icons and the map marker (a tent and radio mast on a dark disc, ringed in the owner's colour, dashed while building, with the level numeral) are drawn in code.
-    - The hire panel says so.
-    - The Gemini batch d (`docs/GEMINI-BATCHES-2026-12-02.md`) is not run in this step. `tools/gen-art.py` and `tools/bn-foot.py` are unchanged until it is.
+11. **Pictures.** First built with code-drawn placeholders; the Gemini pictures (batch d) followed the same day and replace them (section F). Still drawn in code:
+    - The four counter icons (the C11 B icon style, `UICON_D` in `index.html`), as section 7 planned.
+    - The map marker of `drawMercMarks` (a tent and radio mast on a dark disc) only until the outpost's picture has loaded.
 12. **Old saves** have no `S.mc`, so they never get an outpost, and they load as before (tested). The classic world is unchanged (tested). The golden fingerprint did not move, so nothing was re-recorded.
 
 ### D. Tests
@@ -523,3 +522,44 @@ The computer's limits in C item 7 (`aiNet`, `aiCushion`, `aiShare`) brought this
 - **(c)** A stricter computer: hire only up to 5% of its units.
 
 Until you decide, `merc-wars` in `tools/checks.sh` reports these two marks as FAIL.
+
+### F. The pictures (Gemini batch d, 3 December 2026)
+
+Made after the owner's go ("Start the mercenary build and its pictures"), inside the job's hard cap of $1.75 of new spending. Every picture was checked by Gemini (`--review`, flag only); the units also by the look checker (`--match`). A picture was redone only when its check flagged it **and** the look checker (for the outpost: my own look at it) confirmed it wrong, each redo a single picture with its check. 4 redos of the 5 allowed were used.
+
+**Spending** (the tool's estimates, `cost_line()`; the real bill is in Google AI Studio): 46 log rows, **about $1.21** (the log went from 3071 calls, about $66.05, to 3117 calls, about $67.26). Each step's cost line is in the job's spend log.
+
+**The outpost** (`STYLE_V2_PROV`, the city-block camera, no ground of its own; camera reference `assets/art-src/ref-city-blocks-cam.png`, a crop of the game's own city blocks):
+
+| Picture | Made | Check | Used |
+|---|---|---|---|
+| Style test A (camera reference + the Army Base anchor) | single | FLAG: turned into a diamond view | no: the anchor pulls the camera to the old 45-degree view (`ba-v2-merc-1.testa.webp`) |
+| Style test B (camera reference only) | single | FLAG: camera a little low | **yes, as level I** (`ba-v2-merc-1.webp`): square to the picture, the right camera family, everything of section 7 level I |
+| Level I, first try | single | FLAG: turned about 45 degrees (confirmed by eye: about 20 degrees) | no (`ba-v2-merc-1.try1.webp`) |
+| Level I, redo 1 (one sentence more: "NOT turned") | single | FLAG: still turned (confirmed) | no (`ba-v2-merc-1.try2.webp`); test B is level I instead, at no cost |
+| Level II (edit of level I) | batch | FLAG: the wall did not grow, one container moved | **yes** (`ba-v2-merc-2.webp`): by eye it has everything of section 7 level II (vehicle shelter, a row of container barracks, a fuel bladder) inside the same wall |
+| Level III (edit of level I) | batch | FLAG: no wider wall, the barracks row missing | no (`ba-v2-merc-3.try1.webp`): confirmed by eye, it had fewer buildings than level II |
+| Level III, redo 2 (the same edit, single) | single | PASS | **yes** (`ba-v2-merc-3.webp`): five containers, vehicle shelter, workshop tent, fuel bladder, a second gate, three more vehicles |
+
+The map pictures `bn-merc-1..3` are cut out of these with `tools/cutout-angled.py --v2` (the key `merc`; level III's yard needed its own floor threshold, `POCKET_FBG`), their anchors in `BNMETA` and footprints in `BNFOOT`. The build-menu cards `b-mercenary-outpost-1..3` are made from the same cut-outs by `tools/prep-merc.py` (320 x 320, as the other cards). Neither costs anything.
+
+**The units** (the unique-unit path of `tools/gen-art.py`, group `merc`, one look: `ul-<unit>-merc-1-side|scene|top`). The side views came first, in one batch of 4; the card scenes and top-downs in a second batch of 8.
+
+| Unit | Side view (batch) | Card scene (batch) | Top-down (batch) | Look checker (`--match`) |
+|---|---|---|---|---|
+| Contract Riflemen | FLAG: outlined, more illustrated than the anchors | PASS | FLAG: one man faces the bottom (confirmed by the look checker); redo 3 made **four** men (FLAG, confirmed by eye), so the batch picture is kept and the redo is not used (`ul-mrif-merc-1-top.redo.webp`) | FLAG: an emblem on one helmet (scene); the top-down layout |
+| Contract Guards | PASS | PASS | PASS | FLAG: the top-down lacks the antennas |
+| Contract Air Defence | FLAG: looks like a well-known British 4x4 (the look checker does not check that, so no redo) | PASS | FLAG: the load in the bed rearranged, the launcher case lying out past the tailgate (confirmed by the look checker); **redo 4** (one sentence more) is used: FLAG (a cast shadow, cut away by `prep-art.py`), the case now in the bed. First try kept as `ul-mmad-merc-1-top.try1.webp` | FLAG: doors in the scene, the steering wheel side, the bed load |
+| Contract Drone Team | PASS | PASS | FLAG: the roof rail centred (the look checker did not confirm it, so no redo) | FLAG: one drone flies in the scene (the prompt asked for that) |
+
+For the owner: the Air Defence 4x4 resembles a well-known British 4x4 in its side view and scene (the check's point 6). It was not redone because the look checker did not confirm it; a new side view with a different body would mean its scene and top-down again (3 pictures, about $0.20).
+
+**Where they are in the game** (new nations-world games only, like the outpost itself):
+- **Map, the outpost:** `drawMercMarks` draws `bn-merc-<level>` (size `MERC_F`, below a city building), with the night tone, faded to 45% with the building ring while it goes up; tap boxes in `BNHIT`.
+- **Build menu:** `BART.merc = 'mercenary-outpost'`, `BART_N.merc = 3`: the countryside BUILD panel's card shows `b-mercenary-outpost-<level>`.
+- **Hire cards:** each card in "Hire mercenaries" shows its card scene (`ul-<unit>-merc-1-scene`) instead of the small icon tile.
+- **Map figures:** the Guards, Air Defence and Drone Team draw their top-downs (`TMART.hmv`, through `ulTopName`, which uses the group `merc` for these units: `ulGroupT`); the Riflemen stay 3D squads, as the regular infantry do.
+- **Lookups:** `ulArt` and `unitLookArt` use the group `merc` for the four units; the atlases `ula-<unit>-pic/scene.webp` and their tables `assets/art-src/ul-atlas/<unit>.json` come from `python3 -I tools/prep-art.py assets/art-src assets/art ul merc`.
+
+**Files.** The sources, their check files (`*.review.txt`, `*.match.txt`) and the unused tries are in `assets/art-src`. The log `assets/art-src/gen-art-log.jsonl` was started from commit 75e6a2e's copy and names each picture's file as it was made: `ba-v2-merc-ta/tb.png` (now `ba-v2-merc-1.testa.webp` and `ba-v2-merc-1.webp`), `ba-v2-merc-1.png` and `.v2.png` (now `.try1` and `.try2`), `ba-v2-merc-3.png` and `.v2.png` (now `ba-v2-merc-3.try1.webp` and `ba-v2-merc-3.webp`), `ul-mrif-merc-1-top.v2.webp` (now `.redo`), `ul-mmad-merc-1-top.webp` and `.v2.webp` (now `.try1` and the used picture). The outpost sources were made as PNG and saved as webp (quality 92). **At merge time the log must be joined line by line** with the other branches' logs, never replaced.
+

@@ -1,0 +1,4 @@
+FLAG (flagged: scene, top)
+- Point 4, scene: Contractor on the right has an emblem or insignia displayed on the front of his helmet.
+- Point 1, top: Squad layout is rearranged and the contractor with the cap is oriented facing backward instead of forward.
+- Point 3, top: Not all figures in the top-down view face front/up.

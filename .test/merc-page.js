@@ -2,10 +2,10 @@
 //  (S) the city sheet of an allowed countryside province offers the Mercenary Outpost card; a border province does not
 //  (B) the BUILD panel lists it with its manpower price, its levels' cap and upkeep; building it starts the construction
 //  (H) a built outpost (level II): the sheet's HIRE MERCENARIES button opens the hire panel with "Mercenaries k / cap", the outpost's upkeep,
-//      the four contract units (Drone Team locked until level III) and the placeholder-pictures note; a hire queues a unit
+//      the four contract units (Drone Team locked until level III), each card with its card scene (Gemini batch d), and the one-look note; a hire queues a unit
 //  (C) a city's Mobilize panel lists no mercenaries
 //  (A) a force with mercenaries: the army bar's diamonds carry the contract "C"; Army Info says it holds contract units
-//  (M) the manpower tooltip names the outpost's upkeep; the map draws the outpost's placeholder marker; no console errors
+//  (M) the manpower tooltip names the outpost's upkeep; the map draws the outpost's picture (bn-merc-<level>); no console errors
 // Screenshots (deviceScaleFactor 2) for the owner.
 //   node .test/merc-page.js [W H out-dir]     (bash tools/mkpage.sh first) prints JSON {checks, fails, errors}, exit 1 on a failure
 const pickNation = require('./pick-nation.js');
@@ -56,10 +56,11 @@ const W = +(process.argv[2] || 1440), H = +(process.argv[3] || 900), OUT = proce
   await p.screenshot({ path: path.join(OUT, `merc-outpost-sheet-${TAG}.png`) });
   if (checks.hireBtn){ await p.click('#csheet [data-act="cs-mob"]'); await p.waitForTimeout(400);
     checks.hire = await p.evaluate(() => { const sh = document.querySelector('#sheet'), head = sh.querySelector('.merc-head');
-      return {title:(sh.querySelector('h1') || {}).textContent, head:head ? head.textContent.replace(/\s+/g, ' ').trim() : null, open:[...sh.querySelectorAll('.units')].map(u => [...u.querySelectorAll('[data-act="recruit"]')].map(x => x.dataset.t)), drn:(sh.querySelector('[data-t="mdrn"] .cost') || {}).textContent}; });
+      return {title:(sh.querySelector('h1') || {}).textContent, head:head ? head.textContent.replace(/\s+/g, ' ').trim() : null, open:[...sh.querySelectorAll('.units')].map(u => [...u.querySelectorAll('[data-act="recruit"]')].map(x => x.dataset.t)), drn:(sh.querySelector('[data-t="mdrn"] .cost') || {}).textContent, pics:[...sh.querySelectorAll('.mcard .mpic img[data-ul]')].map(i => i.dataset.ul)}; });
     const h = checks.hire, all = h.open.flat();
     if (h.title !== 'Hire mercenaries') fails.push('the hire panel title: ' + h.title);
-    if (!h.head || !/Mercenaries 0 \/ 8/.test(h.head) || !/10k manpower a day/.test(h.head) || !/placeholders/.test(h.head)) fails.push('the hire panel head: ' + h.head);
+    if (!h.head || !/Mercenaries 0 \/ 8/.test(h.head) || !/10k manpower a day/.test(h.head) || !/One look for every nation/.test(h.head)) fails.push('the hire panel head: ' + h.head);
+    if (h.pics.sort().join() !== 'ul-mdrn-merc-1-scene,ul-mgrd-merc-1-scene,ul-mmad-merc-1-scene,ul-mrif-merc-1-scene') fails.push('the hire cards do not show the four card scenes: ' + h.pics.join());
     if (all.sort().join() !== 'mdrn,mgrd,mmad,mrif') fails.push('the hire panel does not list exactly the four contract units: ' + all.join());
     if (!/Outpost III/.test(h.drn || '')) fails.push('the Drone Team is not marked as needing Outpost III: ' + h.drn);
     await p.screenshot({ path: path.join(OUT, `merc-hire-panel-${TAG}.png`) });
@@ -85,7 +86,9 @@ const W = +(process.argv[2] || 1440), H = +(process.argv[3] || 900), OUT = proce
   checks.mpTip = await p.evaluate(() => { const c = document.querySelector('#res .res-mp'); return c ? (c.dataset.tip || c.getAttribute('title') || '') : ''; });
   if (!/Mercenary Outpost 10k/.test(checks.mpTip)) fails.push('the manpower tooltip does not name the outpost upkeep: ' + checks.mpTip);
   await p.evaluate(() => { const s = window.__im.sel; s.prov = null; s.army = null; window.__im.redraw(); }); await look(C.siteXY[0], C.siteXY[1], PHONE ? 60 : 80); await settle(); await p.waitForTimeout(300);
-  checks.marker = await p.evaluate(([x, y]) => { const im = window.__im, [sx, sy] = im.toScreen(x, y), c = document.querySelector('canvas'); return {sx, sy}; }, C.siteXY);
+  await p.waitForFunction(() => window.__im.bn.dbg.some(e => e.k === 'merc'), null, {timeout:15000}).catch(() => {});
+  checks.marker = await p.evaluate(([x, y]) => { const im = window.__im, [sx, sy] = im.toScreen(x, y), e = im.bn.dbg.find(q => q.k === 'merc'); return {sx, sy, pic:e ? e.pic : null, box:e ? e.box : null}; }, C.siteXY);
+  if (!checks.marker.pic || !/^bn-merc-[123]$/.test(checks.marker.pic)) fails.push('the map does not draw the outpost picture: ' + JSON.stringify(checks.marker));
   await p.screenshot({ path: path.join(OUT, `merc-map-marker-${TAG}.png`) });
   checks.errors = errors; if (errors.length) fails.push('console errors: ' + errors.slice(0, 3).join(' | '));
   console.log(JSON.stringify({checks, fails, errors}, null, 1)); await b.close(); process.exit(fails.length ? 1 : 0);

@@ -1,0 +1,2 @@
+FLAG
+- Point 1: Cargo bed stowage layout is rearranged, swapping the positions of the crates and missile transport case.

@@ -1,0 +1,2 @@
+FLAG
+- Point 4: Compound is rotated at a 45-degree diagonal angle instead of being square to the frame.
