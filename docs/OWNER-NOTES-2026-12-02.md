@@ -75,3 +75,12 @@ How it was applied:
 - D19 city bubbles and D20 victory points: accepted as proposed; the final victory-point target comes from the owner's 30-day playtest.
 - Batch e (research cut-outs): one example picture first (about $0.05, at most $0.10), shown on the C16 B research screen, desktop and phone; the rest waits for the owner.
 - Anti-air, speeds and stacks: main questions 1-8 and 10 and addendum questions A1-A7 on their defaults. Main question 9 (refuse a drag-join past 10) is replaced by the addendum's answer A1: no hard cap for players, the Army Efficiency penalty is the limit, the Merge button still packs into 10s, and the computer never goes over a limit. Old saves: every Interceptor becomes an Air Superiority Fighter. The build is queued (three jobs: stacks and speeds, Interceptor removal and Mobile Anti-Air, Missile Defence).
+
+## Owner answers, 2026-12-03, third message (verbatim)
+
+> 1. Mercenary upkeep 5k / 10k / 15k a day: OK. Start the mercenary build and its pictures.
+> 2. Army Efficiency: too harsh. With these numbers, an army of 15 hits like 7.5 units and 20 hits like 3, so adding units makes an army weaker than 10. Change it so an army over the limit never hits harder than 10 units would (extra units add nothing), but never drops below that either: damage × 10/units (12 = −17%, 15 = −33%, 20 = −50%). Keep the speed loss as proposed. Same rule for ships and aircraft over 5. Send me the new table.
+
+How it was applied:
+- Mercenaries: the outpost manpower upkeep is 5k / 10k / 15k a day at level I / II / III. The mercenary build (docs/MERCENARIES.md defaults, question 12 = this upkeep, question 13 default) and Gemini batch d (at most $1.75, cost told before it runs) start in the next free job slot, after the running Gemini job, so the spending log stays in one place.
+- Army Efficiency (replaces the addendum's damage curve and its 15% floor): damage factor = limit ÷ size for any army over its limit (land 10; ships, aircraft and troops at sea 5), with no floor, so an army over the limit always hits exactly like a full army of the limit. Speed stays as proposed: 1 − (size − limit) ÷ limit ÷ 2, at least 50%. Everything else in the addendum and the main proposal stays (no hard cap for players, the Merge button packs into 10s, the computer never goes over a limit, old saves split, Interceptor to ASF).

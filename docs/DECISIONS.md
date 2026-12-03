@@ -65,7 +65,7 @@ work of LATER.md is settled as a plan (build nothing of it in this session); see
 | ECO-13 | Gifts of money and goods only between members of one alliance/coalition bloc (the "Gift $50M" button: allies and coalition partners only). | `rules/diplomacy.js` `sendGift` (`sameBloc`); `index.html` | QUEUE.md Done ("Gift $50M only for allies and coalition partners") |
 | ECO-14 | Storage cap: 400,000 + 15,000 per province per good. | `rules/economy.js` `stockCap` | docs/ECONOMY.md header (x1000 note) |
 | ECO-15 | (Approved 2026-12-03, to be built.) Gold uses: speed-ups (12 hours for 75 gold, at most 24 hours a day), a State Supplier for goods (one order a day, dearer under sanctions), healing in 10% steps (1 gold per $1M of value, never in battle, 3 taps a nation a day). No Command Pass or looks for gold. | docs/GOLD.md (proposals-1202) | owner 2026-12-03 |
-| ECO-16 | (Approved 2026-12-03, upkeep number waiting.) Mercenary Outpost and four mercenary units as in docs/MERCENARIES.md, plus an outpost manpower upkeep (proposed 5k / 10k / 15k a day by level). | docs/MERCENARIES.md (proposals-1202) | owner 2026-12-03 |
+| ECO-16 | (Approved 2026-12-03, to be built.) Mercenary Outpost and four mercenary units as in docs/MERCENARIES.md, plus an outpost manpower upkeep of 5k / 10k / 15k a day by level. | docs/MERCENARIES.md (proposals-1202) | owner 2026-12-03 |
 
 ## 4. Production and buildings
 
@@ -165,7 +165,7 @@ work of LATER.md is settled as a plan (build nothing of it in this session); see
 | CMB-7 | Dug in: +10% defence in the open, +25% in a city (amber shield). | `rules/combat.js` `DIG_DEF = 1/1.1`, `DIG_CITY = 1/1.25` | owner (BADGE-CON, Dev Build v54) |
 | CMB-8 | Healing a day: 10% in the field, 25% in an own city, ships 40% and more in an own shipyard city; aircraft by maintenance. | `rules/combat.js` `healPerDay` | in code (RELEASES.md Army bar row) |
 | CMB-9 | Rebels/independent forces never lose battle morale. | `rules/combat.js` | docs/REBELS-PLAN.md 9 question 8 (suggested answer approved) |
-| CMB-10 | (Approved 2026-12-03, to be built; replaces CMB-3's curve when merged.) Army Efficiency: over = (size - limit) / limit; damage 1 - over (at least 15%), speed 1 - over/2 (at least 50%); land limit 10, sea, air and troops at sea 5. No hard cap for players: a drag-join may go over 10; the Merge button packs into armies of 10 or fewer; the computer never goes over a limit. Old saves split armies over their limit (S.noBig). | `rules/combat.js`, `rules/data.js` | owner 2026-12-03 (docs/OWNER-NOTES-2026-12-02.md), docs/ANTIAIR-ADDENDUM.md |
+| CMB-10 | (Approved 2026-12-03, to be built; replaces CMB-3's curve when merged.) Army Efficiency: an army over its limit hits like a full army of the limit: damage x limit/size, no floor (land limit 10; ships, aircraft and troops at sea 5). Speed 1 - (size - limit)/limit/2, at least 50%. No hard cap for players: a drag-join may go over 10; the Merge button packs into armies of 10 or fewer; the computer never goes over a limit. Old saves split armies over their limit (S.noBig). | `rules/combat.js`, `rules/data.js` | owner 2026-12-03, third message (docs/OWNER-NOTES-2026-12-02.md); docs/ANTIAIR-ADDENDUM.md for the rest |
 
 ## 11. Air
 
