@@ -53,10 +53,10 @@ const T0 = Date.now();
   ck('layout: one column per line, the unlock on top; the day-1 upgrade beside the unlock takes the next row (one node per cell)', mbt.row === 0 && mbt.col === 1 && arm.row === 1 && arm.col === 1 && g2.col === 1 && fp.col === 1 && g2.row > fp.row, [mbt, arm, g2.row, fp.row]);
   ck('nodes carry no labels, locks or badges (the card names them)', [mbt, ifv, g2, fp, arm].every(x => !x.text && !x.badge), [mbt.text, fp.text]);
   // ---- the CoN grid: one straight line per column, white symbols by kind of upgrade (the same symbol everywhere), the today band and the dimmed rows
-  ck('lines: one straight vertical line per column, no horizontal or dashed connectors', await p.evaluate(() => document.querySelectorAll('.rk-vl').length === 2 && !document.querySelector('.rs-lines, .rk-grid > svg')), null);
+  ck('lines: one straight vertical line per column (in pieces coloured by what is researched, C16 B), no horizontal or dashed connectors', await p.evaluate(() => document.querySelectorAll('.rk-vs.s-end').length === 2 && !document.querySelector('.rk-vl, .rs-lines, .rk-grid > svg')), null);
   ck('symbols: Firepower a crosshair, Protection a shield, engines speed, Wide Tracks terrain, Composite Armour a defence upgrade; the IFV\'s Firepower the same symbol as the tank\'s; no picture in an upgrade', await p.evaluate(() => { const k = id => { const s = document.querySelector(`.rnode[data-id="${id}"] svg.rk-sym`); return s ? s.getAttribute('class') : ''; }; return /s-fire\b/.test(k('tank_fp')) && /s-fire\b/.test(k('ifv_fp')) && /s-shield\b/.test(k('tank_pr')) && /s-speed/.test(k('tank_eng')) && /s-terrain/.test(k('tank_terr')) && /s-shieldUp/.test(k('tank_armor')) && !document.querySelector('.rnode.k-kit img, .rnode.k-eng img, .rnode.k-kit .rk-scn, .rnode.k-eng .rk-scn'); }), null);
   ck('today: a glowing line under today\'s rows, a tinted band above it, the rows below dimmed, a DAY tag at its left end', await p.evaluate(() => { const n = document.querySelector('.rk-now'), b = document.querySelector('.rk-band'), d = document.querySelector('.rk-dim'), tg = document.querySelector('.rk-dtag'); if (!n || !b || !d || !tg) return false; const N = n.getBoundingClientRect(), B = b.getBoundingClientRect(), D = d.getBoundingClientRect(), T = tg.getBoundingClientRect(); return Math.abs(B.bottom - N.top - 2) < 2 && Math.abs(D.top - N.top - 2) < 2 && getComputedStyle(n).boxShadow !== 'none' && T.top >= N.top - 1 && T.right <= N.left + 1; }), null);
-  ck('grid: alternating column shading and + marks at the inner cell corners', await p.evaluate(() => /repeating-linear-gradient/.test(getComputedStyle(document.querySelector('.rk-colbg')).backgroundImage) && document.querySelectorAll('.rk-pl').length === +getComputedStyle(document.querySelector('.rk-tree')).getPropertyValue('--rows')), null);
+  ck('grid (owner 2026-12-02, C16 B): one calm background with a hairline between columns, no alternating shading, no + marks', await p.evaluate(() => !/repeating-linear-gradient/.test(getComputedStyle(document.querySelector('.rk-colbg')).backgroundImage) && !document.querySelector('.rk-pl')), null);
   // ---- detail card and the two slots
   await p.click('.rnode[data-id="u_ifv"]'); await p.waitForTimeout(250);
   let c = await card();
@@ -74,7 +74,7 @@ const T0 = Date.now();
   ck('card: with both slots busy the button gives the reason from the rules', c.dis && /Both slots busy/.test(c.btn), c.btn);
   const asf = await node('u_asf');
   ck('elite: the Air Superiority Fighter keeps its gold star badge in its column header, none on the diamond', !asf.badge && await p.evaluate(() => !!document.querySelectorAll('.rk-hd')[2].querySelector('.relite') && document.querySelectorAll('.rk-hd')[2].classList.contains('elite')), asf);
-  ck('connectors: no family or elbow lines, one straight line per column (three columns)', await p.evaluate(() => document.querySelectorAll('.rk-vl').length === 3 && !document.querySelector('.rs-lines')), null);
+  ck('connectors: no family or elbow lines, one straight line per column (three columns)', await p.evaluate(() => document.querySelectorAll('.rk-vs.s-end').length === 3 && !document.querySelector('.rs-lines')), null);
   await shut(); await p.waitForTimeout(150);
   await p.click('#rslot1'); await p.waitForTimeout(250);
   ck('tapping a running slot opens that node in its category', await p.evaluate(() => /Armoured Forces/i.test(document.querySelector('.rs-thead > b').innerText) && /sel/.test(document.querySelector('.rnode[data-id="u_ifv"]').className)), null);
@@ -164,6 +164,22 @@ const T0 = Date.now();
       let bad = 0, dup = 0; for (const n of document.querySelectorAll('.rnode')){ const r = n.querySelector('.dm').getBoundingClientRect(), k = getComputedStyle(n).getPropertyValue('--c') + ':' + getComputedStyle(n).getPropertyValue('--r'); if (cells.has(k)) dup++; cells.add(k); if (r.left < d.right - 2 || r.right > W) bad++; }
       return { c, bad, dup, side: sc.scrollWidth > sc.clientWidth + 1 }; }, c)); }
   ck('phone 390: in every category one node per cell, every diamond inside the screen and clear of the day column, no sideways scroll', lab.length === 10 && lab.every(x => !x.bad && !x.dup && !x.side), lab);
+  // every picture INSIDE its node's box (owner 2026-12-02, C16: "Keep every picture inside its box"): in every category, on desktops of 1440 and 1280, a 390 px
+  // and a 360 px phone, each node's picture or icon (also grown 4% as on hover) lies within the node's square box (the diamond's corners) with a margin of 1 px
+  const inside = async pg => { const out = []; await pg.evaluate(() => { const r = document.querySelector('[data-act="rbranch"]'); if (!document.querySelector('[data-act="rback"]') && !(r && r.offsetParent)) document.querySelector('[data-act="research-open"]').click(); }); await pg.waitForTimeout(400);
+    for (const c of ['inf', 'arm', 'sup', 'aas', 'tac', 'uns', 'str', 'nav', 'msl', 'cmd']){ await pg.evaluate(() => { const x = document.querySelector('[data-act="rback"]'); if (x) x.click(); }); await pg.waitForTimeout(120); await pg.click(`[data-act="rbranch"][data-b="${c}"]`); await pg.waitForTimeout(300);
+      out.push(await pg.evaluate(c => { const bad = []; let n = 0, big = 0;
+        for (const nd of document.querySelectorAll('.rnode')){ const B = nd.getBoundingClientRect();
+          for (const e of nd.querySelectorAll('.rk-cut, .rk-uic svg, .rk-face > svg, .rk-in')){ const r = e.getBoundingClientRect(); if (!r.width) continue; n++; const cx = (r.left + r.right)/2, cy = (r.top + r.bottom)/2, hw = r.width*1.04/2, hh = r.height*1.04/2;
+            if (r.width > B.width*0.8) big++;
+            if (cx - hw < B.left + 1 || cx + hw > B.right - 1 || cy - hh < B.top + 1 || cy + hh > B.bottom - 1) bad.push([nd.dataset.id, [r.left, r.top, r.right, r.bottom].map(Math.round), [B.left, B.top, B.right, B.bottom].map(Math.round)]); } }
+        return { c, n, big, bad: bad.slice(0, 4), nbad: bad.length }; }, c)); }
+    return out; };
+  const d14 = await boot({ viewport: { width: 1440, height: 900 } }), d12 = await boot({ viewport: { width: 1280, height: 720 } }), r36 = await boot({ viewport: { width: 360, height: 800 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  const ins = [['desktop 1440', d14], ['desktop 1280', d12], ['phone 390', r3], ['phone 360', r36]];
+  for (const [nm, pg] of ins){ await pg.evaluate(() => { const x = document.querySelector('.rs-card [data-act="rcard-x"]'); if (x) x.click(); });
+    const L = await inside(pg); ck(`pictures inside their boxes (${nm}): every node's picture or icon, grown as on hover, stays inside its node with a margin`, L.length === 10 && L.every(x => !x.nbad) && L.reduce((a, x) => a + x.n, 0) > 100, L.filter(x => x.nbad).concat([{ total: L.reduce((a, x) => a + x.n, 0), wide: L.reduce((a, x) => a + x.big, 0) }])); }
+  await r36.close(); await d14.close(); await d12.close();
   await r3.close();
   await q.close();
   const bad = checks.filter(c => !c.ok);
