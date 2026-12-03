@@ -42,3 +42,13 @@
 - C picks in code (art-picks-1202, from quick-fixes-1130): C11 aircraft and artillery B, C12 B, C13 C higher, C15 B (font unchanged until the owner picks one), C16 B with every picture inside its box, capital markers removed, province outline switch (D1). C9 tanks and C10 jets were not picked: asked again.
 - Gemini work waits for the owner's OK on each batch cost: C14 icons, the gold icon, Local Industry, the mercenary designs.
 - D17 gold and D18 resource provinces are accepted with the changes above; D19 city bubbles and D20 victory points are re-sent; the mercenary proposal comes with numbers first.
+
+## Owner answers, 2026-12-03 (verbatim)
+
+> Answers:
+> 1. Gemini: go on all three batches now (C14 resource and manpower icons, gold in the iron style, Local Industry 3 levels). The gold match to my C14 pick comes later.
+> 2. Tanks (C9) and jets in flight (C10): build option C for both.
+> 3. Market font: send me 3 font options side by side in a picture, on the market and top bar, so I can pick.
+> 4. Interceptor: it's being removed in the anti-air plan, so don't make an icon for it. If that job hasn't run yet, tell me where it stands.
+
+How it was applied: the art-picks job was re-briefed (C9 C and C10 C added from art-opt-mapart; no Interceptor icon and no Interceptor contrail; a font sheet with fonts 2, 3 and 4 on the market and top bar). The Gemini batches run as one job (gemini-batches-1203, branch art-gemini-1203) inside the approved caps: gold $0.25, C14 $1.80, Local Industry $0.90. The anti-air plan (docs/ANTIAIR-SPEEDS-STACKS-PROPOSAL.md, questions 1-10, and docs/ANTIAIR-ADDENDUM.md, questions A1-A7) is a proposal waiting for the owner since 2026-11-28; nothing of it is built, so the Interceptor is still in the game.
