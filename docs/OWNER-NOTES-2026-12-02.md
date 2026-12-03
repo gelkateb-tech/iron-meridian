@@ -125,3 +125,9 @@ How it was applied:
 2. Three Style 2 gold shapes on art-gold-g2 8f734dc (about $0.14): an upright bar with a stamped face (my pick), a 2x2 stack (flagged: asked for criss-cross, drawn parallel) and a stamped slab. Sheet: shots/2026-12-03/gold-shape/gold-shape-phone.jpg. ART-10 (the ingot) waits for the owner's new pick.
 3. Other buildings after the Army Base OK: no "all-buildings plan" was found in the repo, the shots branch or this session's notes; the owner was asked to point to it or paste it.
 
+## Owner answer, 2026-12-03 10:02 UTC (verbatim)
+
+> b
+
+How it was applied: the gold icon is shape B, the 2x2 stack of gold bars (res-gold-x.g2, ?opt14=g2&gold=4), as drawn. DECISIONS ART-10 updated. It goes in with C14 STYLE 2 INTO THE GAME, shown once gold is in the rules (D17).
+
