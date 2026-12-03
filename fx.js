@@ -729,7 +729,7 @@ function bfxFoes(c){ const M = BFX.pts.get(c.at); if (!M) return null; let T = n
 function bfxBattle(p){ const M = BFX.pts.get(p); if (!M || M.size < 2) return null; let a = 0; const sides = [];
   for (const [o, L] of M){ let x = 0, y = 0; for (const q of L){ x += q.wx; y += q.wy; a = Math.max(a, q.a); } sides.push({o, x:x/L.length, y:y/L.length, L}); }
   return {a, sides}; }
-const BFX_WANT = {inf:'rifle', at:'rifle', ifv:'cannon', tank:'barrel', art:'gun', sam:'sam'};
+const BFX_WANT = {inf:'rifle', at:'rifle', ifv:'cannon', tank:'barrel', art:'gun', sam:'sam', mrif:'rifle', mgrd:'rifle', mmad:'sam'};
 // one volley from a side's figures (at most one a cycle per force; Low effects / Battery saver: half as often, no gun smoke)
 function figVolley(c, main, now, F, T){
   if (!fxLv()) return false;
@@ -1082,7 +1082,7 @@ function drawWarn(now){ for (let i = WARN.length - 1; i >= 0; i--){ const W0 = W
 // sea (the target is at sea). Weapons: tank art mlrs inf ship cruise ballistic icbm fighter bomber drone swarm recon sam ----
 const CFX_W = ['tank', 'art', 'mlrs', 'inf', 'ship', 'cruise', 'ballistic', 'icbm', 'fighter', 'bomber', 'drone', 'swarm', 'recon', 'sam'];
 // the weapon of a unit type
-const weaponOf = t => ({tank:'tank', ifv:'tank', art:'art', mlrs:'mlrs', inf:'inf', at:'inf', spec:'inf', para:'inf', jam:'inf', sam:'sam', frig:'ship', crui:'ship', sub:'ship', carr:'ship', lst:'ship',
+const weaponOf = t => ({tank:'tank', ifv:'tank', art:'art', mlrs:'mlrs', inf:'inf', at:'inf', spec:'inf', para:'inf', jam:'inf', sam:'sam', mrif:'inf', mgrd:'inf', mmad:'sam', mdrn:'swarm', frig:'ship', crui:'ship', sub:'ship', carr:'ship', lst:'ship',
   jet:'fighter', int:'fighter', asf:'fighter', heli:'fighter', bomb:'bomber', stealth:'bomber', sdrone:'drone', swarm:'swarm', drone:'recon', awacs:'recon', mpa:'recon'})[t] || 'inf';
 // the picture of an aircraft type (assets/art), for its strafing pass or bomb run
 const AIR_IMG = {jet:'u-strike-fighter', int:'u-jet', asf:'u-air-superiority', heli:'u-attack-heli', bomb:'u-heavy-bomber', stealth:'u-stealth-bomber', sdrone:'u-strike-drone', swarm:'u-swarm-drone', drone:'u-uav-recon', mpa:'u-naval-patrol', awacs:'u-awacs'};

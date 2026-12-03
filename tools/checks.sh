@@ -31,6 +31,13 @@ run balance node tools/balance.js
 run natbal node tools/nations-balance.js
 run eco node tools/eco-check.js --scenarios
 run duel node tools/stack-duel.js --scenarios
+# mercenaries (docs/MERCENARIES.md 5): the scenario checks (outpost, cap, capture, unpaid mercenaries leaving, Q13 switch, old save, classic world),
+# the page (.test/merc-page.js), and the headless runs with wars forced against the build before mercenaries (da6def1, made once in .test/baseda6;
+# its 3 games are kept in .test/merc-before.json, they never change): the pass marks of MERCENARIES 5 (tools/merc-check.js marks)
+if [ ! -f "$ROOT/.test/baseda6/index.html" ]; then mkdir -p "$ROOT/.test/baseda6" && git -C "$ROOT" archive da6def1 | tar -x -C "$ROOT/.test/baseda6"; fi
+run merc node tools/merc-check.js --scenarios
+run merc-page node .test/merc-page.js
+run merc-wars bash tools/merc-wars.sh
 run build node tools/build.js
 rm -rf -- "$ROOT/dist"
 if awk '$2 != 0 { bad = 1 } END { exit bad }' "$L/summary.txt"; then echo "ALL PASSED ($L)"; else echo "FAILED: $(awk '$2 != 0 { printf "%s ", $1 }' "$L/summary.txt")($L)"; exit 1; fi
