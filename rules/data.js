@@ -44,16 +44,16 @@ const ASF_ATTACK = {atk:1, links:false};
 const AT_SEA = {alone:1.5, escort:0.75};
 const UNITS = {
   inf:  {name:'Motorized Infantry',short:'INF', cls:'soft',    cost:25, oil:0, metal:0, iron:0, elec:0, rare:0, mp:10, atk:3, def:3, hp:10, spd:4,  build:24, upk:1, fuel:0,   req:{b:'fac', l:1},          tech:null,  role:'Line infantry that holds ground and captures provinces.'},
-  art:  {name:'Mobile Artillery',  short:'ART', cls:'soft',    cost:36, oil:3, metal:4, iron:7, elec:0, rare:0, mp:10, atk:7, def:3, hp:9,  spd:3,  build:48, upk:2, fuel:0,   req:{b:'fac', l:1}, tech:null,  vs:{soft:1.4}, role:'Self-propelled howitzer that fires on enemy forces from a distance.'},
-  sam:  {name:'Mobile SAM',        short:'SAM', cls:'soft',    cost:44, oil:2, metal:6, iron:3, elec:7, rare:0, mp:8,  atk:5, def:2, hp:8,  spd:4,  build:48, upk:2, fuel:0,   req:{b:'fac', l:2}, tech:null,  vs:{air:3.0, soft:0.3, armored:0.3}, vsU:{swarm:1.4, sdrone:3.2, bomb:4.0}, role:'Mobile surface-to-air missile launcher that guards the sky over your forces.'},
+  art:  {name:'Mobile Artillery',  short:'ART', cls:'soft',    cost:36, oil:3, metal:4, iron:7, elec:0, rare:0, mp:10, atk:7, def:3, hp:9,  spd:2.5, build:48, upk:2, fuel:0,   req:{b:'fac', l:1}, tech:null,  vs:{soft:1.4}, role:'Self-propelled howitzer that fires on enemy forces from a distance.'},
+  sam:  {name:'Mobile SAM',        short:'SAM', cls:'soft',    cost:44, oil:2, metal:6, iron:3, elec:7, rare:0, mp:8,  atk:5, def:2, hp:8,  spd:2.5, build:48, upk:2, fuel:0,   req:{b:'fac', l:2}, tech:null,  vs:{air:3.0, soft:0.3, armored:0.3}, vsU:{swarm:1.4, sdrone:3.2, bomb:4.0}, role:'Mobile surface-to-air missile launcher that guards the sky over your forces.'},
   ifv:  {name:'Infantry Fighting Vehicle',short:'IFV', cls:'armored', cost:32, oil:4, metal:4, iron:7, elec:0, rare:0, mp:10, atk:4, def:4, hp:12, spd:7,  build:36, upk:2, fuel:0.5, req:{b:'fac', l:1}, tech:'inf2', role:'Fast armored infantry carrier.'},
-  tank: {name:'Main Battle Tank',  short:'MBT', cls:'armored', cost:40, oil:6, metal:5, iron:11, elec:0, rare:0, mp:12, atk:6, def:4, hp:14, spd:6,  build:48, upk:3, fuel:1,   req:{b:'fac', l:1}, tech:null,  role:'Heavily armoured tracked main battle tank.'},
+  tank: {name:'Main Battle Tank',  short:'MBT', cls:'armored', cost:40, oil:6, metal:5, iron:11, elec:0, rare:0, mp:12, atk:6, def:4, hp:14, spd:5,  build:48, upk:3, fuel:1,   req:{b:'fac', l:1}, tech:null,  role:'Heavily armoured tracked main battle tank.'},
   jet:  {name:'Strike Fighter',    short:'STK', cls:'air',     cost:70, oil:12, metal:10, iron:0, elec:10, rare:0, mp:6,  atk:8, def:3, hp:9,  spd:18, build:72, upk:6, fuel:2,   req:{b:'air', l:1}, tech:'air1', vs:{armored:1.6}, role:'Multirole jet that flies strike missions.'},
   int:  {name:'Interceptor',       short:'INT', cls:'air',     cost:62, oil:10, metal:8, iron:0, elec:8, rare:0, mp:5,  atk:6, def:4, hp:9,  spd:20, build:60, upk:5, fuel:2,   req:{b:'air', l:1}, tech:'air1', vs:{air:2.0, soft:0.4, armored:0.4, naval:0.6}, vsU:{swarm:3.5, sdrone:5.5, drone:5.0, bomb:6.0, awacs:5.0, mpa:5.0}, role:'Fast jet that guards your airspace.'},
   frig: {name:'Frigate',           short:'FRG', cls:'naval',   cost:52, oil:6, metal:6, iron:12, elec:4, rare:0, mp:6,  atk:4, def:5, hp:14, spd:6,  build:60, upk:3, fuel:1,   req:{b:'yard', l:1}, tech:null,  vs:{air:1.8, soft:0.5, armored:0.4}, vsU:{swarm:1.0, sdrone:1.8}, role:'Escort warship that protects convoys and fleets.'},
   sub:  {name:'Attack Submarine',  short:'SUB', cls:'naval',   cost:48, oil:4, metal:5, iron:10, elec:4, rare:0, mp:5,  atk:6, def:2, hp:9,  spd:5.4, build:60, upk:2, fuel:1,   req:{b:'yard', l:1}, tech:null,  vs:{naval:2.0, soft:0, armored:0, air:0}, role:'Submarine that hunts ships from below the surface.'},
   crui: {name:'Cruiser',           short:'CRU', cls:'naval',   cost:66, oil:10, metal:10, iron:20, elec:6, rare:0, mp:8,  atk:7, def:6, hp:20, spd:5.8, build:96, upk:5, fuel:2,   req:{b:'yard', l:2}, tech:null,  vs:{naval:1.3, soft:1.1, armored:0.8, air:0.6}, role:'Heavy warship with long-range guns.'},
-  mlrs: {name:'Rocket Artillery',  short:'MRL', cls:'armored', cost:52, oil:5, metal:5, iron:10, elec:3, rare:0, mp:8,  atk:8, def:2, hp:9,  spd:7,  build:54, upk:3, fuel:1, req:{b:'fac', l:2}, tech:'art2', vs:{soft:1.5, armored:0.9}, role:'Truck-mounted rocket launcher that fires from a distance.'},
+  mlrs: {name:'Rocket Artillery',  short:'MRL', cls:'armored', cost:52, oil:5, metal:5, iron:10, elec:3, rare:0, mp:8,  atk:8, def:2, hp:9,  spd:5,  build:54, upk:3, fuel:1, req:{b:'fac', l:2}, tech:'art2', vs:{soft:1.5, armored:0.9}, role:'Truck-mounted rocket launcher that fires from a distance.'},
   spec: {name:'Special Forces', short:'SOF', cls:'soft', cost:50, oil:0, metal:5, iron:0, elec:2, rare:0, mp:8,  atk:5, def:4, hp:10, spd:5,  build:42, upk:2, fuel:0,   req:{b:'fac', l:1}, tech:'inf3', role:'Elite raiders trained for rough terrain and covert missions.'},
   carr: {name:'Aircraft Carrier', short:'CVN', cls:'naval',   cost:124, oil:14, metal:15, iron:32, elec:10, rare:3, mp:10, atk:3, def:6, hp:26, spd:5, build:120, upk:7, fuel:2, req:{b:'yard', l:2}, tech:'nav2', vs:{air:1.4, soft:0.4, armored:0.3, naval:0.6}, role:'Floating airbase that carries air wings to sea.'},
   heli: {name:'Attack Helicopter', short:'GUN', cls:'air',     cost:56, oil:8, metal:8, iron:0, elec:7, rare:0, mp:6,  atk:7, def:4, hp:10, spd:12, build:54, upk:4, fuel:1.5, req:{b:'air', l:1}, tech:'heli1', vs:{armored:2.2, soft:1.3, air:0.3, naval:0.5}, role:'Armed helicopter that flies close support for the troops.'},
@@ -381,13 +381,13 @@ const R_LINES = [
     ['armor', 'Composite Armour', 'armor', [[1, {def:2}, 'defense +2']]],
     ['gun', 'Smoothbore Main Gun', 'cannon', [[7, {atk:3}, 'attack +3']]],
     ['terr', 'Wide Tracks', 'tracks', [[9, {}, 'half the speed penalty on rough ground']]],
-    ['eng', 'Turbine Engines', 'engine', [[11, {spd:2, atk:1}, 'speed +2, attack +1']]]],
+    ['eng', 'Turbine Engines', 'engine', [[11, {spd:1, atk:1}, 'speed +1, attack +1']]]],
    g:[[2, 14, 'Third-Generation MBT', {def:1, hp:4}, 'defense +1, health +4'], [3, 22, 'Next-Generation MBT', {atk:2, def:1, hp:3}, 'attack +2, defense +1, health +3']]},
 
   {u:'art', cat:'sup', day:1, std:1, k:[
     ['radar', 'Counter-Battery Radar', 'radar', [[1, {atk:2}, 'attack +2']]],
     ['shell', 'Extended-Range Shells', 'shell', [[8, {atk:3, def:2}, 'attack +3, defense +2']]],
-    ['guided', 'Guided Shells', 'guided', [[13, {atk:2, spd:1}, 'attack +2, speed +1']]]],
+    ['guided', 'Guided Shells', 'guided', [[13, {atk:2, spd:0.5}, 'attack +2, speed +0.5']]]],
    g:[[2, 15, 'Long-Barrel Howitzer', {atk:1, hp:3}, 'attack +1, health +3']]},
   {u:'mlrs', cat:'sup', day:5, ud:4, fam:'art', k:[
     ['reload', 'Rapid Reload', 'reload', [[9, {atk:2}, 'attack +2']]],
@@ -395,7 +395,7 @@ const R_LINES = [
    g:[[2, 16, 'Guided Rocket System', {atk:2, hp:2}, 'attack +2, health +2, damage to armor 0.9x to 1.2x']]},
   {u:'sam', cat:'sup', day:1, std:1, k:[
     ['seek', 'Improved Seekers', 'seeker', [[4, {atk:1}, 'attack +1'], [10, {atk:1}, 'attack +1 more']]],
-    ['spd', 'Shoot-and-Scoot', 'spd', [[7, {spd:1, def:1}, 'speed +1, defense +1']]]],
+    ['spd', 'Shoot-and-Scoot', 'spd', [[7, {spd:0.5, def:1}, 'speed +0.5, defense +1']]]],
    g:[[2, 13, 'Long-Range SAM', {atk:2, hp:2}, 'attack +2, health +2, covers neighbouring provinces at full strength']]},
   {u:'jam', cat:'sup', day:3, ud:3, k:[
     ['band', 'Wideband Jamming', 'jam', [[7, {}, 'downs and jams 20% more drones'], [13, {}, '40% more']]]],
@@ -677,10 +677,17 @@ const CHOKE_KM = 600;
 // ranged damage per game hour, as a share of what the same units deal fighting in a battle (the old artillery shelling factor, kept)
 const RANGED_F = 0.28;
 const K = 0.25;                       // combat damage per hour factor
-// Stack limits (stack efficiency, see rules/combat.js stackPenalty and docs/COMBAT.md): units of one domain in one force above its limit fight
-// worse and move slower. Damage: 1 − STACK_K·ln(n ÷ limit), never below STACK_FLOOR; speed: 1 − STACK_SPD_K·ln(n ÷ limit), never below STACK_SPD_FLOOR
+// ARMY EFFICIENCY (owner 2026-12-03, docs/ANTIAIR-ADDENDUM.md; rules/combat.js stackPenalty; the tables: docs/COMBAT.md section 1). Each force has a
+// limit per domain: 10 ground units, 5 ships, 5 aircraft (a card of swarm drones counts once); on the water its troops count with its ships towards
+// the sea limit of 5. Over a limit, that domain's units DEAL damage × limit ÷ size and TAKE damage × size ÷ limit (no floor: a force over the limit
+// hits and survives exactly like a full force of the limit), and the force moves at 1 − STACK_SPD_K × (size − limit) ÷ limit of its speed, never
+// below STACK_SPD_FLOOR (a ground unit over 10 costs 5%, a ship, aircraft or troop at sea over 5 costs 10%)
 const STACK_LIM = {land:10, air:5, sea:5};
-const STACK_K = 0.56, STACK_FLOOR = 0.25, STACK_SPD_K = 0.15, STACK_SPD_FLOOR = 0.5;
+const STACK_SPD_K = 0.5, STACK_SPD_FLOOR = 0.5;
+// CROWDING (main proposal 4B, owner 2026-12-03): over CROWD_LIM own land units standing, fighting or waiting in one land province, a force marching
+// INTO it is slowed on that leg by CROWD_K per unit over (at most CROWD_MAX); never a force leaving, a train or a retreat (rules/movement.js crowdF).
+// The computer keeps at most AI_ARMIES own armies standing in or heading to one province (rules/ai.js)
+const CROWD_LIM = 50, CROWD_K = 0.015, CROWD_MAX = 0.6, AI_ARMIES = 5;
 const DIFFS = [{k:'recruit', name:'Recruit', inc:0.75, war:0.6}, {k:'regular', name:'Regular', inc:1, war:1}, {k:'veteran', name:'Veteran', inc:1.2, war:1.3}, {k:'elite', name:'Elite', inc:1.45, war:1.6}];
 const diffOf = () => DIFFS.find(d => d.k === (S && S.diff)) || DIFFS[1];
 const GRACE_H = 24*8;                 // AI powers stay out of other powers' land for the first week

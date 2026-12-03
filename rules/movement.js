@@ -1,21 +1,35 @@
 // Iron Meridian rules: movement. No DOM, canvas, window, storage, audio or camera in this file (node tools/split-lint.js checks it).
 'use strict';
-const seaSpeed = a => ground(a) ? SEA_SPEED*rMoveF(a.owner)*(shipsN(a) ? 1.15 : 1)*stackSpd(a) : landSpeed(a);   // open water, no lane
+const seaSpeed = a => ground(a) ? SEA_SPEED*rMoveF(a.owner)*(escorted(a) ? 1.15 : 1)*stackSpd(a, 'water') : landSpeed(a);   // open water, no lane (troops at sea: the sea count, ships + troops)
+// a convoy sails 15% faster escorted (data.js "Escorted convoys"): warships in its own force, or (anti-air addendum question 7, rule B) a fleet of its
+// own as a separate force in the same sea zone, the one it stands in or the one its leg runs into
+const escorted = a => { if (shipsN(a)) return true; const z = G.P[a.at].sea ? a.at : a.to != null && G.P[a.to].sea ? a.to : -1; if (z < 0) return false;
+  for (const b of byAt(z) || S.armies) if (b !== a && b.at === z && b.owner === a.owner && !b.air && !b.fly && shipsOnly(b)) return true; return false; };
 const legSpeed = (a, from, to) => (G.P[from].sea || G.P[to].sea) ? seaSpeed(a)*(isLane(from, to) ? LANE_F : 1) : landSpeed(a);
 // one unit type's base speeds in km/day: [land or null, water] (land: plains, no road; water: open sea, no lane; ships on land only enter ports)
 function unitKmd(o, t){ const U = UNITS[t], v = st(o, t, 'spd')*rMoveF(o); if (U.cls === 'air') return [null, null];
   return U.cls === 'naval' ? [null, Math.round(v*KM_HEX/10)*10] : [Math.round(v*KM_HEX/10)*10, Math.round(SEA_SPEED*rMoveF(o)*KM_HEX/10)*10]; }
 const kmd = v => `${fmtK(v)} km/day`;
 const fmtK = v => v >= 1000 ? v.toLocaleString('en-US') : String(v);
-const MOVE_T = {inf:'foot', spec:'foot', para:'foot', mar:'foot', art:'track', tank:'track', ifv:'wheel', sam:'wheel', mlrs:'wheel'};
+// movement types (owner 2026-12-03, main proposal 3: the Mobile SAM is tracked, so a road does not undo its slowness; the Jammer marches on foot as
+// before, now written out). Anti-air plan jobs 2 and 3 add the Mobile Anti-Air gun (maa: 'track', speed 3) and Missile Defence (mdef: 'track', speed 2)
+const MOVE_T = {inf:'foot', spec:'foot', para:'foot', mar:'foot', jam:'foot', art:'track', tank:'track', sam:'track', ifv:'wheel', mlrs:'wheel'};
 const ROAD_F = {wheel:1.6, track:1.25, foot:1.15};
 // movement-type factors on top of TERRAIN.spd: wheels bog down off-road, tracks less so, infantry climbs and wades
 const TERR_F = {wheel:{forest:0.85, mountain:0.7, desert:1.1, tundra:0.85, hills:0.85, marsh:0.7, snow:0.7}, track:{forest:0.95, mountain:0.85, desert:1.1, tundra:0.95, hills:0.95, marsh:0.75, snow:0.8}, foot:{forest:1.1, mountain:1.3, urban:1.05, hills:1.15, marsh:0.95, snow:0.9}};
 function moveType(a){ let slow = null, sv = 1e9; for (const t of UT){ if (!a.u[t] || !MOVE_T[t]) continue; const v = st(a.owner, t, 'spd'); if (v < sv){ sv = v; slow = t; } } return slow ? MOVE_T[slow] : 'foot'; }
-// terrain and season part of a ground leg (the road or rail bonus is applied in legHours)
-function moveF(a, from, to){ const mt = moveType(a), P = G.P[to]; let f = (TERR_F[mt] && TERR_F[mt][P.terrain]) || 1; const sz = season(to); if (sz === 'mud' && mt === 'wheel') f *= 0.8; if (sz === 'snow' && mt === 'wheel') f *= 0.9; if (a.u.spec === count(a)) f = Math.max(f, 1);
-  { const b = terr(to).spd*f; if (b < 1 && rDrilled(a, P.terrain)) f *= (1 + b)/2/b; }   // trained for rough ground: half the terrain's speed penalty
-  return f; }
+// the terrain, season and road part of a ground leg into province `to` with road level lv (0: off-road), relative to the force's base speed (its
+// slowest unit, landSpeed). Each unit type moves with its own movement type and keeps its own road bonus, and the force goes at the pace of the
+// unit slowest on that ground (owner 2026-12-03, main proposal 3: before, the whole force took the road bonus of its slowest unit's type, so tanks
+// with rocket artillery took the wheels' bonus on a highway)
+function groundF(a, to, lv){ const P = G.P[to], sz = season(to), allSpec = a.u.spec > 0 && a.u.spec === count(a), dr = rDrilled(a, P.terrain), T = terr(to).spd; let vmin = Infinity, base = Infinity;
+  for (const t of UT){ const n = a.u[t]; if (!(n > 0)) continue; const v0 = st(a.owner, t, 'spd'); if (v0 < base) base = v0; const U = UNITS[t]; if (U.cls === 'air' || U.cls === 'naval') continue;
+    const mt = MOVE_T[t] || 'foot'; let f = (TERR_F[mt] && TERR_F[mt][P.terrain]) || 1; if (sz === 'mud' && mt === 'wheel') f *= 0.8; if (sz === 'snow' && mt === 'wheel') f *= 0.9; if (allSpec) f = Math.max(f, 1);
+    { const b = T*f; if (b < 1 && dr) f *= (1 + b)/2/b; }   // trained for rough ground: half the terrain's speed penalty
+    const v = v0*f*roadMul(mt, lv); if (v < vmin) vmin = v; }
+  return vmin < Infinity && base > 0 ? vmin/base : 1; }
+// the terrain and season part of a ground leg (no road): groundF off-road
+const moveF = (a, from, to) => groundF(a, to, 0);
 /* ---------------- Roads and railways ----------------
    Each linked pair of neighbouring land provinces has a road level (0 none, 1 track, 2 road, 3 highway) and a rail level (0 none, 1 railway, 2 high-speed).
    Static levels come from lines.js; S.links stores only the differences ("a,b" -> {road, rail, dmg, bld}), so saves stay small.
@@ -92,14 +106,14 @@ function linkHour(){ if (!S.links) return;
 function legHours(a, from, to){ const w = G.P[from].nb.get(to);
   if (G.P[to].sea || !ground(a)) return w*24/legSpeed(a, from, to);
   const r = linkOf(from, to), lv = roadLv(r), ws = weatherSpd(to);
-  let f = terr(to).spd*ws*moveF(a, from, to)*roadMul(moveType(a), lv);
+  let f = terr(to).spd*ws*groundF(a, to, lv);
   if (riverX(from, to)) f /= lv >= 2 ? RIVER_XB : RIVER_X;
   const rl = railLv(r); if (rl && railFriend(a.owner, from) && railFriend(a.owner, to)){ const fr = RAIL_SPD[rl]*Math.sqrt(ws); if (fr > f) f = fr; }   // trains ignore terrain and rivers
   return w*24/(legSpeed(a, from, to)*f); }
 // how a leg is travelled: 'rail', 'hw', 'road', 'track', 'off' (cross-country) or 'sea'
 function legMode(a, from, to){ if (G.P[to].sea || G.P[from].sea) return 'sea'; if (!ground(a)) return 'off';
   const r = linkOf(from, to), lv = roadLv(r), rl = railLv(r);
-  if (rl && railFriend(a.owner, from) && railFriend(a.owner, to)){ const ws = weatherSpd(to), f = terr(to).spd*ws*moveF(a, from, to)*roadMul(moveType(a), lv); if (RAIL_SPD[rl]*Math.sqrt(ws) > f) return 'rail'; }
+  if (rl && railFriend(a.owner, from) && railFriend(a.owner, to)){ const ws = weatherSpd(to), f = terr(to).spd*ws*groundF(a, to, lv); if (RAIL_SPD[rl]*Math.sqrt(ws) > f) return 'rail'; }
   return lv >= 3 ? 'hw' : lv === 2 ? 'road' : lv === 1 ? 'track' : 'off'; }
 // distance shares of a route by rail, roads (road + highway), tracks and cross-country
 function routeMix(a, path){ const m = {rail:0, road:0, track:0, off:0, sea:0}; let u = a.to ?? a.at, tot = 0;
@@ -143,7 +157,7 @@ function splitPlan(a, plan, spot = null){
   G0.forEach((g, i) => { const b = addArmy(a.owner, a.at, {});
     b.to = a.to; b.t = a.t; b.path = a.path.slice(); b.m = a.m; b.stance = a.stance; b.from = a.from; b.froms = a.froms ? a.froms.slice() : undefined; b.landed = a.landed;
     b.forced = a.forced; b.fire = a.fire; b.delay = a.delay; b.home = a.home; b.retreating = a.retreating; b.chase = a.chase; b.legFrom = a.legFrom; if (a.dest) b.dest = {...a.dest}; if (a.wp) b.wp = a.wp.map(q => ({...q}));
-    if (a.emb != null) b.emb = a.emb; if (a.land > 0) b.land = a.land; if (a.hrt != null) b.hrt = a.hrt;   // (embarking, landing, and the heart reached: rules below)
+    if (a.emb != null) b.emb = a.emb; if (a.land > 0) b.land = a.land; if (a.hrt != null) b.hrt = a.hrt; if (a.cw) b.cw = {...a.cw};   // (embarking, landing, the heart reached, crowding: rules below)
     if (a.to === null && isSeat(a.owner)) b.pos = splitSpot(a, i, spot);   // a seat's groups get places of their own (the AI's stay on the province centre)
     for (const k in g){ const r = R.get(k), v = g[k]; b.u[r.t] += v; b.w[r.t] += v*r.wu; a.u[r.t] -= v; a.w[r.t] = Math.max(0, a.w[r.t] - v*r.wu); if (!a.u[r.t]) a.w[r.t] = 0; }
     out.push(b); });
@@ -154,6 +168,31 @@ function splitPlan(a, plan, spot = null){
   // and plans its own route over the water (or none: it stays in port)
   for (const x of [a, ...out]) if (shipsOnly(x) && !G.P[x.at].sea && (x.to !== null ? !G.P[x.to].sea : x.path.length > 0 && !G.P[x.path[0]].sea)){
     const dest = x.path.length ? x.path[x.path.length - 1] : x.to; x.to = null; x.t = 0; x.legFrom = null; x.path = dest !== x.at ? pathFor(x, x.at, dest) : []; if (!x.path.length){ x.dest = null; if (x.wp) delete x.wp; } }
+  return out; }
+// the shares a force over its limit splits into, counted where it is (on the water its troops count to sea): max of ceil(size ÷ limit) by domain
+function limitShares(a, wet = onWater(a)){ const z = stackSizes(a, wet); return Math.max(1, Math.ceil(z.land/STACK_LIM.land), Math.ceil(z.sea/STACK_LIM.sea)); }
+// evenly into `need` shares, every unit type spread over them (as evenPlan, without its limit of SPLIT_MAX): the plan of need - 1 new groups
+function sharePlan(a, need){ const plan = Array.from({length:need - 1}, () => ({})); let off = 0;
+  for (const r of splitRows(a)){ const base = Math.floor(r.n/need), ex = r.n % need; for (let gi = 0; gi < need; gi++){ const v = base + (((gi - off) % need + need) % need < ex ? 1 : 0); if (gi > 0 && v) plan[gi - 1][r.k] = v; } off = (off + ex) % need; }
+  return plan; }
+// a force's own groups, in sizes given (sizes[0] stays, the rest leave): the units dealt out in turn by type, so every group gets a mix (the Merge
+// button's packing: 27 units as 10, 10, 7)
+function sizePlan(a, sizes){ const rows = splitRows(a), seq = [];
+  for (const r of rows) for (let i = 0; i < r.n; i++) seq.push([(i + 0.5)/r.n, r.k]);
+  seq.sort((x, y) => x[0] - y[0] || (x[1] < y[1] ? -1 : 1));
+  const plan = sizes.slice(1).map(() => ({})); let i = 0;
+  sizes.forEach((sz, gi) => { for (let k = 0; k < sz && i < seq.length; k++, i++) if (gi > 0){ const g = plan[gi - 1], key = seq[i][1]; g[key] = (g[key] || 0) + 1; } });
+  return plan; }
+// the orders and states splitPlan does not copy, copied to the new groups of an old save's split (S.noBig): the walk inside a province, the join,
+// Bombard and boarding orders, the time carried over from the last leg, the hours idle at sea, a fleet's blockade and raid orders, a trade escort,
+// the dug-in clock, and the state of the arrival join, rest and air-defence saturation
+const SPLIT_COPY = ['join', 'still', 'carry', 'carryH', 'seaIdle', 'escort', 'lastAt', 'arrH', 'oldLand', 'resting', 'sat', 'hold', 'lastFireLog'], SPLIT_DEEP = ['sail', 'tgt', 'blk', 'raid'];
+// a force over its limit split once into equal forces within it, in the same place, with the same orders (an old save, S.noBig: rules/state.js;
+// the computer's forces: rules/ai.js). Its name goes to the first share; the others are named after it, "(2)", "(3)". The new forces are returned
+function limitSplit(a, wet = onWater(a), copyAll = false){ if (!a || a.air || a.fly || count(a) < 2) return []; const need = limitShares(a, wet); if (need < 2) return [];
+  const nm = copyAll && a.owner >= 0 ? armyName(a) : null, out = splitPlan(a, sharePlan(a, need));
+  out.forEach((b, i) => { if (copyAll){ for (const k of SPLIT_COPY) if (a[k] != null) b[k] = a[k]; for (const k of SPLIT_DEEP) if (a[k] != null) b[k] = JSON.parse(JSON.stringify(a[k])); if (a.cvy != null) b.cvy = a.cvy; }
+    if (nm) b.nm = `${nm} (${i + 2})`; if (b.to === null && a.pos && !isSeat(a.owner)) b.pos = a.pos.slice(); });
   return out; }
 // the classic halving (also used by the AI): half of every unit type leaves, HP in proportion; one unit if nothing would move
 function halfPlan(a){ const g = {}; for (const r of splitRows(a)){ const k = Math.floor(r.n/2); if (k) g[r.k] = k; }
@@ -286,8 +325,20 @@ function nextLegEnds(a){ const A = G.P[a.at], n0 = a.path[0], B = G.P[n0]; retur
 function legRatio(from, to, p1, p2){ const A = G.P[from], B = G.P[to]; if (p1[0] === A.x && p1[1] === A.y && p2[0] === B.x && p2[1] === B.y) return 1;
   const D = Math.hypot(B.x - A.x, B.y - A.y); return D > 1e-9 ? Math.max(0.02, Math.min(3, Math.hypot(p2[0] - p1[0], p2[1] - p1[1])/D)) : 1; }
 // hours of force a's current leg / of the leg it starts next (the leg's speed, times its real length)
-const legH = a => { const [p1, p2] = legEnds(a); return legHours(a, a.at, a.to)*legRatio(a.at, a.to, p1, p2); };
+const legH = a => { const [p1, p2] = legEnds(a); return legHours(a, a.at, a.to)*legRatio(a.at, a.to, p1, p2)/(a.cw && a.cw.p === a.to ? a.cw.f : 1); };   // (a.cw: crowding on this leg, crowdSet)
 const nextLegH = a => { const [p1, p2] = nextLegEnds(a); return legHours(a, a.at, a.path[0])*legRatio(a.at, a.path[0], p1, p2); };
+/* CROWDING (main proposal 4B as changed by the anti-air addendum; owner 2026-12-03): a land province holding more than CROWD_LIM (50) land units of
+   one nation (standing, fighting or waiting there: its forces in it that are not on a leg out) slows that nation's forces marching INTO it, to stop
+   there or to pass through: CROWD_K (1.5%) per unit over, at most CROWD_MAX (60%: the leg takes 2.5 times as long). Leaving a crowded province is
+   never slowed, nor a leg by rail, nor a retreat. Worked out once, when the leg starts (crowdSet: a.cw), and left out of pathFor and etaHours'
+   later legs, so the path caches and the computer's timing stay steady. Shown only in the army panel and the route box (no mark on the map). */
+function crowdN(n, p, except = null){ let k = 0; for (const b of byAt(p) || S.armies){ if (b.at !== p || b.to !== null || b.owner !== n || b === except || b.air || b.fly) continue; k += groundN(b); } return k; }
+// the speed factor of force a on a leg from `from` into land province `to` (1: no crowding), and the count {f, n}
+function crowdOf(a, to, from = a.to ?? a.at){ if (!ground(a) || !G.P[to] || G.P[to].sea || to === from || a.retreating) return {f:1, n:0};
+  if (!G.P[from].sea && legMode(a, from, to) === 'rail') return {f:1, n:0};
+  const n = crowdN(a.owner, to, a); return {f:n > CROWD_LIM ? 1 - Math.min(CROWD_MAX, CROWD_K*(n - CROWD_LIM)) : 1, n}; }
+// at the start of a leg (rules/tick.js movement): the crowding of the province it goes into, kept for the leg
+function crowdSet(a){ const c = crowdOf(a, a.to, a.at); if (c.f < 1) a.cw = {p:a.to, f:c.f, n:c.n}; else if (a.cw) delete a.cw; }
 // where on its leg a moving force is now
 const legSpot = a => { const [p1, p2] = legEnds(a); return lerpPt(p1, p2, Math.max(0, Math.min(1, a.t))); };
 // pt: the exact point to go to ([x, y], or omitted for the province centre). A ship's point is water (in a sea zone); a ship sent to a port docks
@@ -399,7 +450,7 @@ function sailHour(a, hr = 1){ const s = a.sail; if (!s) return; if (a.to !== nul
 // the end of a leg (rules/tick.js movement): the force reaches the province it was heading for and stands at its exact point on the final leg
 // (troops coming ashore from the sea start their landing here: a.land, the time in hours, 0.75 = 45 minutes, before they can move on or capture)
 function legArrive(a, cross = false){ const f0 = legEnds(a)[0]; if (G.P[a.at].sea && !G.P[a.to].sea){ if (ground(a)){ a.landed = S.hour; a.m = Math.max(0, (a.m ?? 80) - 5); a.land = landH(a, a.to); } if (a.oldLand) delete a.oldLand; }   // (only troops come ashore: a fleet docking in a port takes no landing stamp, EMB-4)
-  a.from = a.at; a.froms = [a.at]; atMove(a, a.to); a.to = null; a.t = 0; a.legFrom = null; delete a.hrt;
+  a.from = a.at; a.froms = [a.at]; atMove(a, a.to); a.to = null; a.t = 0; a.legFrom = null; delete a.hrt; if (a.cw) delete a.cw;
   if (!a.path.length && a.dest && a.dest.p === a.at){ a.pos = shipsOnly(a) && !G.P[a.at].sea ? null : [a.dest.x, a.dest.y]; a.dest = null;
     if (!cross && a.pos && heartVia(a, a.at, f0, a.pos)) a.hrt = a.at; }   // (a leg done within the hour went by the heart on its way to the point beyond it; cross: legCross walks on)
   else a.pos = null; }   // (ships docking in a port take no pinpoint: they sit at the quay, never on land)
@@ -465,8 +516,34 @@ const embLeg = a => a.to === null && a.path.length > 0 && !G.P[a.at].sea && G.P[
 // the boarding in the port (rules/tick.js movement, once canProceed lets the force set off), out of hr, the part of this hour the force has:
 // the part of the hour left to sail once it is aboard, or -1 while it must still wait (a.emb: the time left, fractional hours)
 function embStep(a, hr = 1){ if (!embLeg(a)) return hr;
-  if (a.emb == null) a.emb = embarkH(a);
+  if (a.emb == null){ if (a.owner >= 0 && !isSeat(a.owner)){ if (aiWaveFull(a)) return -1; aiBoardSplit(a); } a.emb = embarkH(a); }
   const u = Math.min(hr, a.emb); a.emb -= u; if (a.emb > 1e-9) return -1; delete a.emb; return hr - u; }
+// THE COMPUTER'S CONVOYS (anti-air plan job 1, addendum section 5): on its first boarding hour a computer force is split into convoys of 5 or fewer,
+// troops and ships counted together (limitSplit on the water count), with the same route and orders; they board and sail together and join again
+// once ashore (a.cvy: convoyRejoin, below). This one place covers every reason the computer sails. The new convoys start boarding the same hour
+function aiBoardSplit(a){ const out = limitSplit(a, true); if (!out.length) return; a.cvy = a.id; for (const b of out){ b.cvy = a.id; b.emb = embarkH(b); } }
+// landing waves (proposal 4 C 7): the computer boards no more troops while 5 of its forces with troops already stand in, or sail into, the first
+// sea province of the route; the rest wait in port
+// (forces boarding for the same sea province in this port count too)
+function aiWaveFull(a){ const z = a.path[0]; let k = 0; for (const b of S.armies) if (b !== a && b.owner === a.owner && !b.air && !b.fly && groundN(b) && (b.at === z || (b.to === z && b.at !== z) || (b.at === a.at && b.emb != null && b.path[0] === z))) k++;
+  return k + limitShares(a, true) > AI_ARMIES && k >= 1; }
+// convoys join again after landing (the computer's, and a player's "Sail as convoys of 5"): the convoys of one force (a.cvy) ashore in the same
+// province, landed, with the same route and orders, merge back into armies of up to 10; until then (at most CVY_WAIT hours after the first landed)
+// a landed convoy waits for its partners still landing there or sailing in (canProceed)
+const CVY_WAIT = 6;
+const cvyMates = a => S.armies.filter(b => b !== a && b.cvy === a.cvy && b.owner === a.owner && count(b));
+const cvyKey = a => JSON.stringify([a.path, a.dest, a.wp || null]);
+function cvyWait(a){ if (a.cvy == null || G.P[a.at].sea || a.to !== null) return false; if (a.cvyH == null) a.cvyH = S.hour; if (S.hour - a.cvyH >= CVY_WAIT){ delete a.cvy; delete a.cvyH; return false; }
+  const k = cvyKey(a); return cvyMates(a).some(b => (b.at === a.at && b.to === null && cvyKey(b) === k) || (b.to === a.at && G.P[b.at].sea)); }
+// (rules/tick.js, before the hour's movement)
+function convoyRejoin(){ const seen = new Set();
+  for (const a of S.armies){ if (a.cvy == null || seen.has(a) || !count(a) || a.air || a.fly || G.P[a.at].sea || a.to !== null || a.land > 0) continue;
+    const key = cvyKey(a), grp = [a, ...cvyMates(a).filter(b => b.at === a.at && b.to === null && !(b.land > 0) && cvyKey(b) === key)]; for (const b of grp) seen.add(b);
+    const out = []; for (const b of grp.sort((x, y) => count(y) - count(x) || x.id - y.id)){ let into = null; for (const c of out) if (!stackPenaltyIf(c, b, false).over && (!into || count(c) > count(into))) into = c; if (into){ merge(into, b); IM.emit('merged', b.id, into.id, true); } else out.push(b); }
+    // (the convoy is done once none of it is still at sea or landing here)
+    const pend = cvyMates(a).some(b => count(b) && ((b.at === a.at && b.land > 0) || (b.to === a.at && G.P[b.at].sea)));
+    if (!pend) for (const b of out){ delete b.cvy; delete b.cvyH; } }
+  removeEmpty(); }
 // the landing (rules/tick.js movement, at the start of the hour): the part of this hour the force has left to walk, march on or capture once it is
 // ashore (0 while it is still landing, 1 with no landing)
 function landStep(a){ if (!(a.land > 0)) return 1; const u = Math.min(1, a.land); a.land -= u; if (a.land > 1e-9) return 0; delete a.land; return 1 - u; }
@@ -487,6 +564,7 @@ function embarkWhy(a, to){ if (!a || a.air || !G.P[to] || shipsOnly(a) || !groun
   return ''; }
 function canProceed(a){
   if (a.delay > 0 || a.land > 0) return false;   // (a force still landing from the sea stays where it came ashore)
+  if (a.cvy != null && cvyWait(a)) return false;   // (a landed convoy waits for the rest of its force: convoyRejoin)
   if (a.forced) return true;
   if ((byAt(a.at) || S.armies).some(b => b.at === a.at && b.to === null && atWar(a.owner, b.owner) && count(b) > 0)) return false;
   if (!G.P[a.at].sea && S.owner[a.at] !== a.owner && ground(a) && atWar(a.owner, S.owner[a.at])) return false;

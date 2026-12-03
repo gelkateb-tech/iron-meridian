@@ -147,6 +147,19 @@ function recallAir(a){ const f = a && a.air ? a.fly : null; if (!f || f.kind ===
 function splitWing(a){ if (!a || !a.air || a.fly || count(a) < 2) return null; const t = wingT(a), n = a.u[t], k = Math.floor(n/2); if (!k || k >= n) return null;
   const b = addArmy(a.owner, a.at, {}); b.air = {base:a.air.base, cd:a.air.cd || 0}; for (const f of ['wear', 'car', 'mnt']) if (a.air[f] != null) b.air[f] = a.air[f];
   b.u[t] = k; b.w[t] = (a.w[t] || 0)*k/n; a.u[t] -= k; a.w[t] = Math.max(0, (a.w[t] || 0) - b.w[t]); b.m = a.m; return b; }
+// a wing over its limit of 5 (aircraft in cards, a card of swarm drones counting once) split once into equal wings within it, at the same base or
+// carrier (an old save, S.noBig: rules/state.js). Each new wing copies the base, carrier, rearm time, wear and maintenance; the aircraft that join
+// when it lands (pend) stay with the first wing only (copied they would be doubled); morale is shared; wounds go with the aircraft. A wing in the air
+// is not split now: it is marked (air.spl) and split the hour it lands (rules/air.js airTick, the flight home). Returns the new wings
+function wingSplit(a){ if (!a || !a.air || !count(a)) return []; if (a.fly){ a.air.spl = 1; return []; } delete a.air.spl;
+  const cards = [], z = stackSizes(a).air, need = Math.ceil(z/STACK_LIM.air); if (need < 2) return [];
+  for (const t of AIR_T){ const n = a.u[t]; if (!n) continue; const k = rPack(a.owner >= 0 ? a.owner : 0, t); for (let i = 0; i < n; i += k) cards.push([t, Math.min(k, n - i)]); }
+  const share = cards.map((c, i) => i % need), nm = a.owner >= 0 ? armyName(a) : null, out = [];
+  for (let g = 1; g < need; g++){ const b = addArmy(a.owner, a.at, {}); b.air = {}; for (const f in a.air) if (f !== 'pend' && a.air[f] != null) b.air[f] = JSON.parse(JSON.stringify(a.air[f]));
+    b.m = a.m; if (a.pos) b.pos = a.pos.slice(); if (nm) b.nm = `${nm} (${g + 1})`;
+    cards.forEach(([t, k], i) => { if (share[i] !== g) return; const w = a.u[t] > 0 ? (a.w[t] || 0)*k/a.u[t] : 0; b.u[t] += k; b.w[t] += w; a.u[t] -= k; a.w[t] = Math.max(0, (a.w[t] || 0) - w); if (!a.u[t]) a.w[t] = 0; });
+    out.push(b); }
+  return out; }
 // the wings Merge would join to a: yours, of a's one type, parked where it is (same base or carrier, on the ground); the page's Merge button reads it too
 const mergeMates = a => !a || !a.air || a.fly ? [] : S.armies.filter(b => b !== a && b.owner === a.owner && b.air && !b.fly && b.at === a.at && (b.air.car ?? null) === (a.air.car ?? null) && count(b) && wingT(b) === wingT(a) && AIR_T.every(u => u === wingT(a) || !b.u[u]));
 // they join it: the longer rearm time, the wear averaged by aircraft
@@ -173,7 +186,7 @@ function dropTick(){ for (const a of S.armies){ const f = a.fly; if (!f || f.kin
     IM.emit('fxDrop', a, p);
     if (isSeat(a.owner)) tell(a.owner, `Paratroopers landed at ${G.P[p].cityName || G.P[p].name}${lossF > 0 ? `, losing ${Math.round(lossF*100)}% to air defences` : ''}.`, lossF > 0.3 ? 'bad' : 'good', p); }
   removeEmpty(); }
-function sideAV(armies, owner, scale){   // (se: stack efficiency per force: air wings over 5 cards, fleets over 5 ships, ground forces over 10 units)
+function sideAV(armies, owner, scale){   // (se: army efficiency per force, the damage dealt: air wings over 5 cards, fleets and troops at sea over 5, ground forces over 10 units)
   const av = {soft:0, armored:0, air:0, naval:0}; for (const u of VSU_T) av[UK[u]] = 0;
   for (const a of armies){ const mf = moraleF(a), se = stackEffs(a); for (const t of UT){ if (!a.u[t]) continue; const base = a.u[t]*st(owner, t, 'atk')*K*scale*mf*se[DOM_T[t]]; for (const k of CLASSES) av[k] += base*multO(owner, t, k); for (const u of VSU_T) av[UK[u]] += base*multUO(owner, t, u); } }
   return av;
@@ -194,12 +207,12 @@ function adAround(p, o){ const r = {jam:0, sam:0, ship:0, gun:0, armies:[]}, sea
     r.jam += (b.u.jam || 0)*0.6*f*rJamF(b.owner); r.sam += (b.u.sam || 0)*rSamNear(b.owner)*f; r.ship += ((b.u.frig || 0) + 0.6*(b.u.crui || 0))*sh*f; r.armies.push(b); }
   return r; }
 // drones of wing a over province p face the hostile air defence there; k = how much of a full pass (1 = strike run, ~0.08 = one hour loitering)
-function droneAD(a, p, k = 1){ const o = a.owner, ad = adAround(p, o), N = count(a); let lost = 0; if (!N) return {lost, jam:ad.jam, ad};
+function droneAD(a, p, k = 1){ const o = a.owner, ad = adAround(p, o), N = count(a); let lost = 0; if (!N) return {lost, jam:ad.jam, ad}; const tk = stackTakes(a).air;   // (a wing over its limit of 5 cards is hit harder: army efficiency, the air defence's kills × size ÷ 5)
   for (const t of UT){ const n = a.u[t], c = UNITS[t].dr; if (!n || !c) continue; const stl = t === 'drone' ? uavOf(o).stealth : rAdF(o, t), sh = n/N;
     let E = 0; for (const s0 of ['jam', 'sam', 'ship', 'gun']) E += ad[s0]*AD_CAP[s0]*AD_PK[s0][c];
     // E: kills the air defence scores on a small raid. A swarm loses more drones the bigger it is, but a falling share (the defence saturates):
     // n·(1 − e^(−E/max(6, 2.5√n))), so a swarm three times the size loses about 1.7× as many, not the same number. UAVs and strike drones: E itself.
-    E *= stl*sh*k; const kills = Math.min(n*0.95, (c === 'swarm' ? n*(1 - Math.exp(-E/Math.max(6, 2.5*Math.sqrt(n)))) : E)*(0.8 + rng()*0.4)); let whole = Math.floor(kills); if (rng() < kills - whole) whole++; whole = Math.min(n, whole);
+    E *= stl*sh*k*tk; const kills = Math.min(n*0.95, (c === 'swarm' ? n*(1 - Math.exp(-E/Math.max(6, 2.5*Math.sqrt(n)))) : E)*(0.8 + rng()*0.4)); let whole = Math.floor(kills); if (rng() < kills - whole) whole++; whole = Math.min(n, whole);
     a.u[t] -= whole; lost += whole; if (!a.u[t]) a.w[t] = 0; else a.w[t] = Math.min(a.w[t], a.u[t]*UNITS[t].hp*0.9); }
   return {lost, jam:ad.jam, ad}; }
 function saturate(ad, n){ if (n <= 0) return; for (const b of ad.armies){ const u = (b.u.sam || 0) + (b.u.jam || 0); if (!u) continue; b.sat = Math.min(0.75, (b.sat || 0) + 0.12*n/Math.max(1, u)); } }
@@ -358,7 +371,7 @@ function airTick(){
         if (f.kind === 'hunt' && ++f.nx >= 3){ f.nx = 0; mpaHunt(a, f.tgt); if (!count(a)) continue; }
         if (f.kind === 'recon' && f.salvo > 0 && f.hrs === Math.ceil((f.h0 || 12)/2)){ f.salvo--; uavSalvo(a, f.tgt); if (!count(a)) continue; } }
       if (--f.hrs <= 0){ f.ph = 'back'; f.t = 0; visCache = null; } }
-    else if (f.ph === 'back'){ f.t += dt; if (f.t >= 1){ a.fly = null; a.air.cd = 6; if (a.air.pend){ for (const t in a.air.pend) a.u[t] += a.air.pend[t]; a.air.pend = null; } if (a.air.car != null){ atMove(a, a.air.base); } else if (S.owner[a.air.base] !== a.owner && !(S.owner[a.air.base] >= 0 && friendly(a.owner, S.owner[a.air.base]))){ const nb = nearestAirbase(a.owner, a.air.base); if (nb < 0) for (const t of UT) a.u[t] = 0; else { a.air.base = nb; atMove(a, nb); } } else if (a.at !== a.air.base) atMove(a, a.air.base); } }   // (the last: a carrier wing whose carrier sank while it flew lands at the base it was given)
+    else if (f.ph === 'back'){ f.t += dt; if (f.t >= 1){ a.fly = null; a.air.cd = 6; if (a.air.pend){ for (const t in a.air.pend) a.u[t] += a.air.pend[t]; a.air.pend = null; }  if (a.air.car != null){ atMove(a, a.air.base); } else if (S.owner[a.air.base] !== a.owner && !(S.owner[a.air.base] >= 0 && friendly(a.owner, S.owner[a.air.base]))){ const nb = nearestAirbase(a.owner, a.air.base); if (nb < 0) for (const t of UT) a.u[t] = 0; else { a.air.base = nb; atMove(a, nb); } } else if (a.at !== a.air.base) atMove(a, a.air.base); if (a.air.spl && count(a)) wingSplit(a); } }   // (the last: a carrier wing whose carrier sank while it flew lands at the base it was given; air.spl: an old save's wing over its limit, split now it is down)
   }
   removeEmpty();
 }
