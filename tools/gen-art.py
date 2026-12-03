@@ -7,7 +7,8 @@ Two kinds of picture:
 - ICONS: map icons, a full prompt each (or ICON_EDITS: an edit of another icon), drawn on grey and saved as
   assets/art-src/<name>.grey.png plus a transparent cut-out <name>.png
 - RES_ICONS: resource icons for the top bar (assets/art-src/icon-<name>.png, raw on light grey: tools/prep-res.py cuts them
-  out), drawn in the style of the owner's icon-iron.png and icon-electronics.png, sent as references
+  out), drawn in the style of the owner's icon-iron.png and icon-electronics.png, sent as references (RES_REFS_BY: an icon
+  drawn from other references, e.g. the gold candidates icon-gold-coins and icon-gold-ingot from icon-iron.png alone)
 - RESEARCH: the research screen's art (R_BANNERS: one wide scene per category, 21:9 at 2K; R_ICONS: one square scene per
   category, unit unlock, unique upgrade and shared upgrade type (R_SHARE), 1K), every one with the same R_STYLE paragraph
   and each unit's R_LOOK; sources saved as webp q92; --prep-research crops and shrinks them into assets/art/ (banners
@@ -167,6 +168,7 @@ RES_STYLE = ("Match exactly the attached reference icons: the same realistic, gl
              "(one object, centred, filling most of the frame with a small even margin) and the same plain, flat, uniform light "
              "grey background with only a faint soft contact shadow under the object. One single object, cropped tight. No text, "
              "no letters, no numbers, no logos, no symbols, no portraits, no watermark. Square 1:1 image.")
+RES_REFS_BY = {}   # a resource icon drawn from other references than RES_REFS (name: [files in assets/art-src/])
 RES_ICONS = {
     'icon-cash': ("A game resource icon for money: one neat stack of green banknotes held together by a plain cream paper band "
                   "around the middle, seen at a three-quarter angle so the top and two sides of the stack show. The notes are "
@@ -175,6 +177,25 @@ RES_ICONS = {
                  "handle and a short spout cap on top, the embossed X-shaped stiffening ribs on its side, glossy red paint with "
                  "a few small worn edges, standing upright at a three-quarter angle."),
 }
+# GOLD (owner, 2 December 2026: "Gold: a Gemini icon similar in style to the iron icon"): the premium currency of the top bar, drawn
+# from the iron icon alone, so it shares its outline, light, angle and detail. Two candidates; prep-res.py makes res-gold (the pick)
+# and res-gold-b (the other) for the test switch ?gold=1|2. It must never look like the money icon (green banknotes).
+GOLD_TAIL = (" Warm, rich, polished yellow gold (deep honey-gold in the shadows, bright pale-gold highlights), clearly precious metal "
+             "and never green, never paper, never silver or grey. Draw it exactly like the attached iron-ingot icon: the same "
+             "product-render finish with the same crisp rounded edges and bevels, the same soft studio light from the upper left, "
+             "the same three-quarter view from slightly above, the same level of detail with only a few fine surface scratches, "
+             "and the same size in the frame. It must read clearly at 26 pixels in a game's top bar.")
+RES_ICONS['icon-gold-coins'] = (
+    "A game resource icon for gold, the premium currency: a short neat stack of three thick gold coins lying flat, slightly offset "
+    "from one another, seen at a three-quarter angle so the top face of the top coin and the reeded (finely ridged) edges of all "
+    "three show. Each coin face carries only a plain raised, simple pattern of a globe with a few curved meridian and latitude "
+    "lines and a raised rim; no portrait, no letters, no numbers, no real currency." + GOLD_TAIL)
+RES_ICONS['icon-gold-ingot'] = (
+    "A game resource icon for gold, the premium currency: one single thick gold ingot (a bar with a trapezoid section and bevelled "
+    "edges, plain and unstamped) lying at a three-quarter angle, with one thick gold coin leaning against its front side. The coin "
+    "has a raised rim, reeded (finely ridged) edges and a plain raised globe with a few curved meridian lines on its face; no "
+    "portrait, no letters, no numbers, no real currency. Only these two objects, touching, as one compact group." + GOLD_TAIL)
+RES_REFS_BY.update({'icon-gold-coins': ['icon-iron.png'], 'icon-gold-ingot': ['icon-iron.png']})
 
 ICON_EDITS = {
     'icon-infantry-motorized': ('icon-infantry',
@@ -2337,6 +2358,7 @@ def review_what(name):
     if name in SUBJECTS: return SUBJECTS[name]
     if name in BUNKER_EDITS: return 'an edit of the same bunker at level 1, grown to level 5: ' + BUNKER_EDITS[name][1]
     if name in GROWS: return 'a building level: ' + GROWS[name][1]
+    if name in RES_ICONS: return 'a resource icon for the top bar of a game (one object or one compact group, not a unit): ' + RES_ICONS[name]
     return name
 
 def review_refs(name):
@@ -2344,6 +2366,7 @@ def review_refs(name):
     if name in UNIT_LOOKS: return [os.path.relpath(p, ROOT) for p in (ul_path(r) for r in UNIT_LOOKS[name]['refs']) if p]
     if name in GROWS:
         q = os.path.join(OUT, f'ba-{GROWS[name][0]}.png'); return [os.path.relpath(q, ROOT)] if os.path.exists(q) else []
+    if name in RES_ICONS: return [os.path.relpath(os.path.join(OUT, r), ROOT) for r in RES_REFS_BY.get(name, RES_REFS)]
     return []
 
 def review(name, path):
@@ -2353,9 +2376,10 @@ def review(name, path):
     elif name in UNIT_LOOKS and UNIT_LOOKS[name]['kind'] != 'side': rtxt = ('Picture 2 is the reference it was made from: the master side view of the very same ' + ('tank' if 'cls' not in UNIT_LOOKS[name] else UNIT_LOOKS[name]['unit']) + '. It must be the same ' + ('tank' if 'cls' not in UNIT_LOOKS[name] else 'unit') + ': same shape, parts, details and paint' + (' (a top-down must keep the same layout of hatches, turrets, sensors, stowage and weapons as the side view, on the same side, not mirrored, with no part added or dropped).' if UNIT_LOOKS[name]['kind'] == 'top' else '.'))
     elif name in UNIT_LOOKS and UNIT_LOOKS[name]['fresh']: rtxt = 'Pictures 2 and 3 are the style anchors (buildings): compare style only, not the subject or the camera.'
     elif name in UNIT_LOOKS: rtxt = 'Pictures 2 and 3 are the style anchors (buildings): compare style only. Picture 4 is generation 1 of the same unit and group: the new one must keep the paint and family look but be a clearly different, newer model.'
+    elif name in RES_ICONS: rtxt = 'The other attached picture(s) are the style reference icon(s) it must match in style only (finish, light, angle, outline, detail, framing), not in subject or colour.'
     else: rtxt = 'The other attached picture(s) are the reference(s) it was made from.'
     p3, p4 = (review_kind(name) if name in UNIT_LOOKS else (REVIEW_P3, REVIEW_P4))
-    text = REVIEW_PROMPT.format(refs=rtxt, what=review_what(name), p3=p3, p4=p4, style=UNIT_LOOKS[name]['style'] if name in UNIT_LOOKS else STYLE_V2)
+    text = REVIEW_PROMPT.format(refs=rtxt, what=review_what(name), p3=p3, p4=p4, style=UNIT_LOOKS[name]['style'] if name in UNIT_LOOKS else RES_STYLE if name in RES_ICONS else STYLE_V2)
     parts = [{'text': text}, image_part(path)] + [image_part(os.path.join(ROOT, r)) for r in refs]
     body = {'contents': [{'parts': parts}], 'generationConfig': {'responseMimeType': 'application/json'}}
     verdict, reasons, usd, tok = 'FLAG', ['the check could not run or its answer was unreadable: look at the picture yourself'], 0.0, {}
@@ -2453,8 +2477,11 @@ def match(look):
 # merged into this log they would count again and lower the estimate by that much: the safe direction.)
 # RE-BASED 2026-11-29 on the owner's real figure for the Fable polish pass: "my real balance is $15.23 ... Set the tool's floor guard to $1
 # so a batch never runs the account dry" (owner, 2026-11-29). The log then stood at 3017 calls, $64.965 (unit-art-3's log, copied here).
-BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 64.965, 3017, 15.23, 0.0, 1.0
-BASELINE_NOTE = "the owner's $15.23 (2026-11-29)"
+# RE-BASED 2026-12-03 for the owner's three Gemini batches of 3 December (C14 icons, gold icon, Local Industry): the balance is about
+# $14.98 (the owner's $15.23 less about $0.25 that the polish job spent and logged on its own branch), at the same log point
+# (3017 calls, $64.965). The owner's floor is $5: a run that could take the estimated balance below $5 is refused.
+BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 64.965, 3017, 14.98, 0.0, 5.0
+BASELINE_NOTE = "about $14.98 (the owner's $15.23 of 2026-11-29 less the polish job's $0.25)"
 def spend_totals():
     rows = [json.loads(l) for l in open(LOG)] if os.path.exists(LOG) else []
     return sum(r.get('calls', 1) for r in rows), sum(r.get('usd_est', 0) for r in rows)
@@ -2540,7 +2567,7 @@ def request(name, refs, change=None):
         if not os.path.exists(src): raise SystemExit(f'{name} is made from {os.path.relpath(src, ROOT)}, which is not there yet')
         images = [src]
     elif name in ICONS: text, images = ICONS[name], []
-    elif name in RES_ICONS: text, images = RES_ICONS[name] + '\n\n' + RES_STYLE, [os.path.join(OUT, r) for r in RES_REFS]
+    elif name in RES_ICONS: text, images = RES_ICONS[name] + '\n\n' + RES_STYLE, [os.path.join(OUT, r) for r in RES_REFS_BY.get(name, RES_REFS)]
     elif name in R_BANNERS or name in R_ICONS:   # the research screen: no reference picture, the shared style
         ban = name in R_BANNERS
         return {'contents': [{'parts': [{'text': (R_BANNERS if ban else R_ICONS)[name] + '\n\n' + (R_BANNER if ban else R_ICON) + '\n\n' + R_STYLE}]}],

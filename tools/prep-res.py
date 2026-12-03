@@ -8,11 +8,14 @@ from scipy import ndimage as ndi
 import os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src=ROOT+'/assets/art-src/'
-names=['money','oil','iron','electronics','materials','rare-materials','manpower','storage']
+names=['money','oil','iron','electronics','materials','rare-materials','manpower','storage','gold','gold-b']
 if len(sys.argv)>1: names=[n for n in names if n in sys.argv[1:]]
 SRC={'electronics':'icon-electronics.png', 'iron':'icon-iron.png', 'money':'icon-cash.png', 'oil':'icon-oil.png'}   # owner's newer pictures (else res-<name>.png)
-WIDE={'electronics', 'iron', 'money', 'oil'}   # kept as wide as their shape when wider than tall
-TH={'electronics':130, 'money':130, 'oil':130}   # light grey background (not white): a lower threshold, also drops the soft drop shadow
+# gold (owner 2026-12-02, "a Gemini icon similar in style to the iron icon"; made 2026-12-03 from icon-iron.png): two candidates on light grey.
+# res-gold is the pick (the coin stack), res-gold-b the other (an ingot with a coin); only the test switch ?gold=1|2 shows them so far.
+SRC.update({'gold':'icon-gold-coins.png', 'gold-b':'icon-gold-ingot.png'})
+WIDE={'electronics', 'iron', 'money', 'oil', 'gold', 'gold-b'}   # kept as wide as their shape when wider than tall
+TH={'electronics':130, 'money':130, 'oil':130, 'gold':130, 'gold-b':130}   # light grey background (not white): a lower threshold, also drops the soft drop shadow
 out={}
 for n in names:
     im=Image.open(src+SRC.get(n,f'res-{n}.png')).convert('RGB'); a=np.asarray(im).astype(np.float32)
