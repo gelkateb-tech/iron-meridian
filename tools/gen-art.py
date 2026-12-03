@@ -91,6 +91,34 @@ SUBJECTS['army-base-1'] = (
     "A temporary army field camp, level 1 of 5: a few green canvas military tents in two short rows, low khaki sandbag walls "
     "around the tents and at the gate, a chain-link fence around the whole camp with one gate and a small sandbagged guard "
     "post beside it, bare packed earth inside the fence, and two olive-green army trucks parked beside the tents.")
+# ---- ARMY BASE AS ONE BUILDING: owner's Gemini test of 2026-12-03 (one round, nothing in the game). Reference: the owner's Blender
+# test 3 (assets/art-src/ref-army-base-test-3-single.png, flattened on grey) for layout and camera; ba-hospital-2.png for the look.
+STYLES['army-single'] = STYLE_REAL.replace("No text, no letters, no numbers, no emblems, no logos, no watermark.",
+    "One single building with its few props, not a compound: no fence, no wall around it, no lawn, no trees, no paved yard, no "
+    "ground patch, no road. A plain flag without any emblem is allowed. No text, no letters, no numbers, no emblems, no logos, "
+    "no watermark.").replace("the facility fills about 85 percent", "the building and its props fill about 85 percent").replace(
+    "; paved areas such as yards and parade grounds are separate flat pieces lying on the grey", "")
+REF_INTRO = {'army-single': ("Two reference pictures are attached. The FIRST is a simple 3D mock-up: copy its layout, proportions and camera "
+    "angle (one chunky flat-roofed military headquarters block with a lower side wing, an entrance canopy at the front, sandbags at "
+    "the entrance and a tank parked in front, seen from its front-left corner from above). Do NOT copy its clean, flat toy look. "
+    "The SECOND is one of this game's building pictures: match its realistic rendering, materials, weathering, lighting direction, "
+    "soft shadows, camera height and plain light grey background.\n\n")}
+ARMY_SINGLE = ("Army Base, level 1 of 5, as ONE realistic military headquarters building: a chunky two-storey block of weathered "
+    "concrete painted dark olive green with sand-coloured trim, a flat roof with a low parapet, rows of dark windows, and a lower "
+    "one-storey side wing on its left with a closed vehicle garage door. On the roof: a small radar dish and a tall thin radio "
+    "antenna, and a roof hatch housing. ")
+SUBJECTS['army-single-a'] = ARMY_SINGLE + ("At the front, a concrete entrance canopy over short steps, guarded by a clearly visible "
+    "L-shaped wall of stacked khaki sandbags about waist high. A tall flagpole beside the entrance with a large plain olive-and-sand "
+    "flag. An olive-green main battle tank parked in front of the building to the right of the entrance, its gun pointing to the "
+    "right; the tank is large and easy to see. Dark olive and sand colours, strongly military even when shown very small.")
+SUBJECTS['army-single-b'] = ARMY_SINGLE + ("At the front, an entrance canopy with a curved wall of stacked khaki sandbags in front "
+    "of it, and a second small sandbag ring with a machine-gun position at the front corner. A big plain olive flag on a pole on the "
+    "roof, clearly visible. An olive-green main battle tank parked diagonally in front of the right half of the building, large in "
+    "the frame. Darker olive walls, sand trim, a little dust and weathering. Strongly military even when shown very small.")
+SUBJECTS['army-single-c'] = ARMY_SINGLE + ("The building is a little wider and blockier, with a sand-coloured ground floor and dark "
+    "olive upper floor. At the entrance, a thick double row of khaki sandbags in a U shape around the steps. A tall flagpole at the "
+    "front corner with a large plain sand-coloured flag with an olive stripe. A sand-and-olive main battle tank parked in front, "
+    "turret turned toward the viewer, large and easy to see. Strongly military even when shown very small.")
 SUBJECTS['construction-1'] = (
     "A building site, generic and for any kind of building: a rectangular excavated pad of bare brown earth with a shallow "
     "pit and a ramp, a yellow tower crane standing beside it with its jib reaching over the pad, a small white site cabin "
@@ -2453,7 +2481,7 @@ def match(look):
 # merged into this log they would count again and lower the estimate by that much: the safe direction.)
 # RE-BASED 2026-11-29 on the owner's real figure for the Fable polish pass: "my real balance is $15.23 ... Set the tool's floor guard to $1
 # so a batch never runs the account dry" (owner, 2026-11-29). The log then stood at 3017 calls, $64.965 (unit-art-3's log, copied here).
-BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 64.965, 3017, 15.23, 0.0, 1.0
+BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 64.965, 3017, 14.98, 0.0, 5.0
 BASELINE_NOTE = "the owner's $15.23 (2026-11-29)"
 def spend_totals():
     rows = [json.loads(l) for l in open(LOG)] if os.path.exists(LOG) else []
@@ -2547,7 +2575,8 @@ def request(name, refs, change=None):
                 'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': '21:9' if ban else '1:1', 'imageSize': '2K' if ban else '1K'}}}
     else:
         text, images = prompt(name), refs
-        if refs and building(name) in STYLES:   # a detail reference only (e.g. a top-down crop of another base)
+        if refs and building(name) in REF_INTRO: text = REF_INTRO[building(name)] + text
+        elif refs and building(name) in STYLES:   # a detail reference only (e.g. a top-down crop of another base)
             text = ('The attached picture is a top-down detail crop of another military base. Match only its realistic level of '
                     'detail, its materials and textures; use the camera, background and layout described here, not the '
                     "picture's.\n\n") + text
