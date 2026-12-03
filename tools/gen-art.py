@@ -288,6 +288,42 @@ GROWS = {
         "fuel tank"),
 }
 
+# ---- ARMY BASE AS ONE BUILDING, LEVELS 1-5 ('army-hq'; the owner picked variation B on 2026-12-03: "army base use B"). Level 1 is
+# ba-army-hq-1.png, a copy of ba-army-single-b.png (SUBJECTS['army-single-b'], STYLES['army-single']); levels 2-5 grow one from the
+# other with GROW_TEXT['army-hq'] and GROW_END['army-hq'], which carry the 'army-single' rules (one building, no compound). The old tent
+# camp pictures (ba-army-base-*) stay on file.
+STYLES['army-hq'] = STYLES['army-single']
+GROWS.update({
+    'army-hq-2': ('army-hq-1',
+        "a single-storey vehicle shed built onto the right-hand end of the main block, continuing its front wall, in the same "
+        "weathered dark olive concrete with sand-coloured trim and a flat roof with a low parapet; the shed has two wide open "
+        "vehicle bays facing the front, and an olive-green army truck stands inside one of them. An olive-green eight-wheeled "
+        "armoured personnel carrier parked beside the existing tank, at the same scale as the tank. The curved sandbag wall in "
+        "front of the entrance made longer, continuing along the front of the building in the same stacked khaki sandbags"),
+    'army-hq-3': ('army-hq-2',
+        "a third storey built on top of the main two-storey block, with the same rows of dark windows, sand-coloured trim and "
+        "flat roof with a low parapet, so the main block is clearly taller; the roof flag, the roof hatch housing with its "
+        "small dish and the round sandbag ring that were on the old roof now stand on the new, higher roof (the machine-gun "
+        "sandbag ring on the ground stays where it is). On that roof, a tall steel lattice radio mast and a bigger "
+        "radar dish on a short base. A second olive-green main battle tank, the same kind as the first tank, parked beside the first tank. A "
+        "small square guard tower of the same olive concrete, two storeys high with a sandbagged lookout on its top, attached "
+        "to the front corner of the low left wing"),
+    'army-hq-4': ('army-hq-3',
+        "a second long wing: a two-storey barracks block of the same weathered dark olive concrete with sand-coloured trim, "
+        "rows of dark windows and a flat roof with a low parapet, joined to the back of the right-hand end of the building and "
+        "running back from it, so that seen from above the whole building forms an L shape. On the flat roof of the low left "
+        "wing, an olive-green anti-aircraft gun with its twin barrels raised, inside a ring of stacked khaki sandbags. The "
+        "armoured vehicles already parked in front (three tanks and the armoured personnel carrier) and the truck stay exactly "
+        "where they are; no more vehicles"),
+    'army-hq-5': ('army-hq-4',
+        "the finished, fortified headquarters: a row of tall grey precast concrete blast-wall segments (T-walls) standing "
+        "side by side along the front of the building in place of part of the sandbag wall, with a gap left at the entrance. "
+        "A large white radar dome on a short square base on the main roof. A helipad on the flat roof of the barracks wing: "
+        "a large plain white painted circle, with no letter inside it and no helicopter. The flag on the roof made bigger: a "
+        "larger plain olive flag on a taller pole. The four armoured vehicles already parked in front and the truck stay "
+        "exactly where they are; no more vehicles. Still one building: no fence, no lawn, no ground patch"),
+})
+
 # ---- the research screen: one shared style for every banner and icon (owner: realistic, same style and lighting for all)
 R_STYLE = ("Style: a realistic, cinematic but clean photograph-like render of modern military equipment, like a still from a "
            "high-quality war film or a strategy game's key art: true-to-life materials and scale, crisp detail on the subject, "
@@ -650,6 +686,23 @@ GROW_END = {   # per building, after "layout direction"
     'recruiting-office': (", with the same realistic level of detail: new buildings line up with the existing ones along the "
                    "same diagonal axes. The background stays a plain flat uniform light grey. No ground slab, base platform "
                    "or outline around the whole base, no text, no letters, no emblems."),
+    'army-hq': (": new wings are joined to the existing building along the same diagonal axes, so it stays one compact building "
+                "with its few props. One single building, not a compound: no fence, no perimeter wall around it (short sandbag "
+                "walls and blast walls at its front are fine), no lawn, no trees, no paved yard, no ground patch, no road. The "
+                "background stays a plain flat uniform light grey with only the soft shadows: no ground slab, base platform or "
+                "outline around the building. A plain flag without any emblem is allowed. No text, no letters, no numbers, no "
+                "emblems, no logos, no watermark."),
+}
+GROW_TEXT = {   # per building, instead of GROW
+    'army-hq': ("The attached picture shows one realistic military headquarters building with its few props, drawn small in the "
+                "middle of the frame, with empty light grey space around it. Turn it into the next, clearly larger and more "
+                "fortified level of the same building: keep everything already there exactly as it is, where it is and at "
+                "exactly its current size, shape and colour (the building, its roof details, the curved sandbag wall, the "
+                "machine-gun sandbag ring, the roof flag and the vehicles), and build the additions onto it and in the empty "
+                "space close around it, so the larger building fills the frame with a small margin; every piece stays fully "
+                "inside the frame, none touching or crossing its edge. Add: {}. New parts have the same scale as the existing "
+                "ones and the same realistic rendering, weathered materials, dark olive and sand colours, camera angle and "
+                "height, lighting, shadow direction and layout direction{}"),
 }
 SHRINK = 0.8   # a GROWS picture: the level before is shrunk to this in the middle of the frame, leaving room for the additions
 
@@ -2551,7 +2604,7 @@ def request(name, refs, change=None):
     elif name in GROWS:
         before, add = GROWS[name]; src = os.path.join(OUT, f'ba-{before}.png')
         if not os.path.exists(src): raise SystemExit(f'{name} grows from {os.path.relpath(src, ROOT)}, which is not there yet')
-        text, images = GROW.format(add, GROW_END.get(building(name), GROW_END['recruiting-office'])), [shrunk(src)]
+        text, images = GROW_TEXT.get(building(name), GROW).format(add, GROW_END.get(building(name), GROW_END['recruiting-office'])), [shrunk(src)]
     elif name in REDRAWS:
         src, desc = REDRAWS[name]; src = os.path.join(OUT, src)
         if not os.path.exists(src): raise SystemExit(f'{name} is redrawn from {os.path.relpath(src, ROOT)}, which is not there')
