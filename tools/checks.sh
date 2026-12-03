@@ -21,6 +21,9 @@ run d10 node .test/d10.js
 run dealings node .test/dealings.js
 run anchor node .test/anchor-check.js 1440 900 1
 run patrol-loop node .test/patrol-loop.js   # (PATROL LOOP: the patrols' small, slow orbit, easy to tap; the sight ranges the same)
+run feel node .test/feel.js                  # (the polish job: taps, orders and building marks and sounds)
+run fp-battle node .test/fp-battle.js         # (the polish job, round 2: battle embers, first contact, won and lost, war breaks out)
+run fp-final node .test/fp-final.js           # (the polish job's last step: the old war warning, the Defeat and Victory screens without achievements, no shake on hit, the Paused tab, the teal bar buttons)
 # nat-oldsave loads a save of the old build (master 8d9051c) into this one: that build is made once in .test/base8d9 (not kept in git)
 if [ ! -f "$ROOT/.test/base8d9/.test/page.html" ]; then echo "making .test/base8d9 (the old build nat-oldsave needs)"
   rm -rf -- "$ROOT/.test/base8d9"; mkdir -p "$ROOT/.test/base8d9" && git -C "$ROOT" archive 8d9051c | tar -x -C "$ROOT/.test/base8d9" && bash "$ROOT/.test/base8d9/tools/mkpage.sh" > "$L/base8d9.log" 2>&1; fi
