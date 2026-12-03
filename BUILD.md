@@ -229,6 +229,7 @@ Run all of them before a merge: `bash tools/checks.sh [log folder]` runs them in
 | `node .test/anchor-check.js 1440 900 1` | counters and models anchored to the map |
 | `node .test/patrol-loop.js` | the patrolling planes' small, slow orbit, easy to tap, with the sight ranges unchanged (PATROL LOOP) |
 | `node .test/nat-oldsave.js` | an old save plays on to the same state |
+| `node .test/prov-lines.js [W H dpr]` | the Settings switch "Province outlines" (D1): On by default and for an old settings store, saved when Off; Off hides the province outlines and keeps the country borders |
 | `node tools/balance.js`, `node tools/nations-balance.js` | balance of both worlds |
 | `node tools/eco-check.js --scenarios`, `node tools/stack-duel.js --scenarios` | the economy, stack fights |
 | `node tools/build.js` | the test and public builds (then `rm -rf -- ./dist`) |
