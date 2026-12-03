@@ -14573,7 +14573,8 @@ const ACH = {
   missile:['Long Arm', 'Hit a target with a missile.'], capital:['Decapitation', 'Capture an enemy capital.'], survivor:['Still Standing', 'Survive 120 days of war.'], victory:['Victor', 'Win a campaign.'], mark4:['Honed Edge', 'Research Firepower 3 or Protection 3 for a unit type.'],
 };
 let ACHS = (() => { try { return JSON.parse(localStorage.getItem('iron-meridian-ach') || '{}'); } catch (e) { return {}; } })();
-function unlock(k){ if (ACHS[k] || !ACH[k]) return; ACHS[k] = Date.now(); try { localStorage.setItem('iron-meridian-ach', JSON.stringify(ACHS)); } catch (e) {} if (booted){ toast(`Achievement unlocked: ${ACH[k][0]}. ${ACH[k][1]}`, 'good', null); sfx('research'); } }
+// once the game is decided an achievement is still recorded (World statistics lists it) but no toast pops up over the Victory or Defeat screen (owner, 2026-12-02)
+function unlock(k){ if (ACHS[k] || !ACH[k]) return; ACHS[k] = Date.now(); try { localStorage.setItem('iron-meridian-ach', JSON.stringify(ACHS)); } catch (e) {} if (booted && !gOver()){ toast(`Achievement unlocked: ${ACH[k][0]}. ${ACH[k][1]}`, 'good', null); sfx('research'); } }
 function achLog(text){ if (/^Battle of .* won/.test(text)) unlock('firstblood'); if (/promoted to Marshal/.test(text) && text.length) unlock('marshal'); if (/Paratroopers landed/.test(text)) unlock('airborne'); if (/^UAV over/.test(text)) unlock('eyes');
   if (/landed on .*Carrier|landed on .*: it now strikes/.test(text)) unlock('carrier'); if (/^Peace conference.* to you/.test(text)) unlock('peace'); if (/^You captured .*, capital of/.test(text)) unlock('capital'); if (/Missile hit/.test(text)) unlock('missile'); if (/^Research complete: (Firepower|Protection) 3 /.test(text)) unlock('mark4'); }
 function achDaily(){ if (!S.nations[PLAYER].alive) return; if (S.nations[PLAYER].cash >= 3000) unlock('tycoon'); if (typeof blocOfView === 'function' && blocOfView(PLAYER)) unlock('coalition');
@@ -15791,6 +15792,7 @@ function showEnd(quiet){
     ${(() => { const st0 = S.stats || {}; return `<div class="statgrid">${[['Days', dayOf(S.hour)], ['Provinces taken', st0.taken || 0], ['Enemy units destroyed', st0.unitsKilled || 0], ['Units lost', st0.unitsLost || 0], ['Peak army', st0.peakArmy || 0], ['Technologies', Object.keys(S.nations[PLAYER].tech).length], ['Rare materials into research', fmt(st0.rareRes || 0)], ['Best rank', st0.bestRank ? '#' + st0.bestRank : '—']].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>${st0.bigBattle ? `<p class="small muted">Biggest battle: ${st0.bigBattle} units at ${st0.bigBattleAt} on day ${st0.bigBattleDay}.</p>` : ''}${chartSVG(0, 'Score over the campaign')}`; })()}
     <div class="row mo-btns"><button class="btn primary" data-act="newgame">New campaign</button><button class="btn" data-act="stats-open">Full statistics</button><button class="btn" data-act="replay-open">Watch replay</button><button class="btn" data-act="resume">View the map</button></div></div>`, 'end');
   if (win) unlock('victory'); if (Math.floor(S.hour/24) >= SURVIVOR_DAY - 1 && S.nations[PLAYER].alive) unlock('survivor');
+  document.querySelectorAll('#toasts .toast').forEach(t => { if (/^Achievement unlocked:/.test(t.textContent)) toastOut(t); });   /* one earned in the deciding hour goes too */
   if (!quiet) sfx(win ? 'win' : 'lose');
 }
 

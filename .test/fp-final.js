@@ -3,7 +3,7 @@
 //   picture) and the red edge pulse with its drum stays; paused, no map name lies under the Paused tab; FORCE LOST and BATTLE WON are still drawn; a force that is hit flashes red and does not
 //   shake (no unit moves on a damage tick), the firing recoil stays; a lost game opens round 2's Defeat screen (its picture, the flag, DEFEAT,
 //   eight number tiles, four buttons) and stops the clock, with no achievements on it; a save in which the player had already lost loads and opens
-//   the Defeat screen again; Victory is the screen it was, with no achievements on it; the bottom bar lights Research and Cities teal while there
+//   the Defeat screen again; Victory is the screen it was, with no achievements on it and no achievement toast over it; the bottom bar lights Research and Cities teal while there
 //   is something to start.
 const pickNation = require('./pick-nation.js'), fs = require('fs'), crypto = require('crypto');
 const { chromium } = require('playwright');
@@ -80,11 +80,12 @@ const WAR_SHA = 'e5f34b51e91551a94d59404a3c9541ab16ebd558';   // warWarning() as
   ok('a save of a lost game loads', D2.over === 'lose' && TL.some(t => /^Loaded slot 1/.test(t)) && !TL.some(t => /could not/.test(t)), [D2.over, TL]); ok('and opens the Defeat screen again, with no achievements', D2.open && D2.lose && D2.h1 === 'Defeat' && D2.tiles === 8 && D2.achs === 0, D2);
   await p.click('.mo-btns [data-act="resume"]'); await p.waitForTimeout(300); await p.evaluate(() => window.__im.redraw(0)); await p.waitForTimeout(500); ok('the lost game draws its map without an error', !errors.length, errors);
   // Victory is the screen it was, with no achievements on it
-  await p.evaluate(() => { localStorage.removeItem('iron-meridian-ach'); document.querySelectorAll('.toast').forEach(t => t.remove()); delete S.over; delete S.overReason; S.nations[0].alive = true; for (const n of S.nations) if (n.id !== 0) n.alive = false; checkEnd(); }); await p.waitForTimeout(900);
+  await p.evaluate(() => { localStorage.removeItem('iron-meridian-ach'); document.querySelectorAll('.toast').forEach(t => t.remove()); delete S.over; delete S.overReason; S.nations[0].alive = true; for (const n of S.nations) if (n.id !== 0) n.alive = false; { const t = document.createElement('button'); t.className = 'toast good'; t.textContent = 'Achievement unlocked: Flanker. Win a battle from three sides.'; document.getElementById('toasts').prepend(t); } checkEnd(); }); await p.waitForTimeout(900);
   const V = await endOf();
   ok('a won game opens the Victory screen and stops the clock', V.over === 'win' && V.open && V.h1 === 'Victory' && V.win && V.speed === 0, V);
   ok('its eight number tiles and four buttons are there', V.tiles === 8 && JSON.stringify(V.btns) === JSON.stringify(['newgame', 'stats-open', 'replay-open', 'resume']), V.btns);
   ok('it shows no achievements', V.achs === 0 && !V.achTxt, V); ok('its line above VICTORY is one row', V.lbRows === 1, V);
+  ok('no achievement toast over it (Victor is recorded quietly; one shown in the deciding hour goes)', !V.toasts.some(t => /^Achievement unlocked/.test(t)), V.toasts);
   await p.click('.mo-btns [data-act="stats-open"]'); await p.waitForTimeout(500);
   const ST = await p.evaluate(() => [...document.querySelectorAll('#sheet .ach.on b')].map(q => q.textContent.trim()));
   ok('the achievements stay on World statistics (Victor earned)', ST.some(t => /Victor/.test(t)), ST);
