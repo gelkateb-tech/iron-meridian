@@ -268,7 +268,7 @@ work of LATER.md is settled as a plan (build nothing of it in this session); see
 | ART-7 | This playtest session does not redo art or images. | owner's request 2026-11-21 | owner, 2026-11-21: "Don't redo art or images" |
 | ART-8 | C14 resource and manpower icons: Style 2 (glossy: shine, light rim, thin navy outline, 3/4 view), the `g2` set made on art-gemini-1203, becomes the default top-bar look. Styles 1 and 3 stay on file only. | `assets/art/res-*.g2.webp`; `index.html` icon() | owner, 2026-12-03: "c14 go with style 2 (glossy)" |
 | ART-9 | Army Base becomes ONE realistic building (the owner's Blender test 3 layout): Gemini variation B (curved sandbags, MG ring, roof flag, tank on the right) is level 1; levels 2-5 grow from it in the same style (ART-3). No compound, fence, lawn or ground patch. The tent-camp pictures stay on file only. | art-army-base-test; `assets/art-src/ba-army-single-b.png` | owner, 2026-12-03: "army base use B" |
-| ART-10 | Gold icon: the ingot in Style 2 (`res-gold-b.g2`, made on art-gold-g2) goes in with the C14 Style 2 icons once gold is in the rules (D17). | art-gold-g2 | owner, 2026-12-03: "gold ingot" |
+| ART-10 | Gold icon: the ingot in Style 2 (`res-gold-b.g2`, made on art-gold-g2) was picked, then the owner asked for a shape of its own at phone size (09:54); a new pick among res-gold-up/-x/-st.g2 replaces it. It goes in with the C14 Style 2 icons once gold is in the rules (D17). | art-gold-g2 | owner, 2026-12-03: "gold ingot" |
 
 ## 20. Release process
 

@@ -113,3 +113,15 @@ How it was applied:
 - The shadow direction (B is lit from the right, the city from the left) was not answered: B is kept as it is; mirroring all five levels stays a free option at cut-out time.
 - DECISIONS ART-10: the Style 2 ingot is the gold icon; it goes in with the C14 Style 2 switch once gold is in the rules (D17). My note that the ingot shares the iron bar's shape at phone size was sent with the sheets.
 
+## Owner answers, 2026-12-03 09:54 UTC (verbatim)
+
+> Two changes:
+> 1. Shadows: mirror B now, before levels 2 to 5 are built from it, so its light comes from the same side as the city buildings (top left). Every level then matches the city. If the job has already started, mirror all five at the end.
+> 2. Gold icon: it can't be told from iron by colour alone. Keep the style, but give it its own shape at phone size, like a small stack of gold bars or bars with a stamped face and a soft shine. Show me it next to the iron icon at phone size.
+> After I OK the Army Base levels, go on to the other buildings as in my all-buildings plan.
+
+How it was applied:
+1. The levels job had already started: level 2 was being drawn from the unmirrored B when the message came. So, as the owner allowed, all five levels are mirrored at the end (sources and cut-outs), then the sheets are made again.
+2. Three Style 2 gold shapes on art-gold-g2 8f734dc (about $0.14): an upright bar with a stamped face (my pick), a 2x2 stack (flagged: asked for criss-cross, drawn parallel) and a stamped slab. Sheet: shots/2026-12-03/gold-shape/gold-shape-phone.jpg. ART-10 (the ingot) waits for the owner's new pick.
+3. Other buildings after the Army Base OK: no "all-buildings plan" was found in the repo, the shots branch or this session's notes; the owner was asked to point to it or paste it.
+
