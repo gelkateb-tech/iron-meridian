@@ -96,7 +96,7 @@ How it was applied: Army Efficiency now cuts both ways. Over its limit a force d
 > c14 go with style 2 (glossy)
 
 How it was applied:
-- DECISIONS ART-8: the glossy `g2` icon set (iron, oil, money, food, steel, electronics, manpower) becomes the default top-bar look.
+- DECISIONS ART-8: the glossy `g2` icon set (money, iron, oil, materials, rare materials, electronics, manpower) becomes the default top-bar look.
 - Queued as **C14 STYLE 2 INTO THE GAME**. The art-picks job (still running) rewrites the same icon code for the C12 bar B, so this job starts from the art-picks branch when that job ends and takes only the `g2` pictures from art-gemini-1203 (no gold, no Local Industry: those still wait for the owner).
 - No new Gemini pictures. The gold icon re-match in Style 2 (batch b2, about $0.20, at most $0.30) still needs the gold pick (coins or ingot) and a go.
 
