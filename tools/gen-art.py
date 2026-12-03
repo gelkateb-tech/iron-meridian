@@ -419,8 +419,9 @@ R_FOCUS = {'rbs-inf': 0.385}   # a banner's vertical centre for its strip crop, 
 # war room (send assets/art/menu-background.webp with --ref: it is attached as the room to keep). 21:9 at 2K, sources saved as
 # assets/art-src/moment-<name>.webp (q92); --prep-moments crops the middle 3:1 strip and shrinks it to assets/art/moment-<name>.webp
 # (M_OUT, at most about 120 KB). The game loads a picture only when its screen opens.
-# Of the three only moment-victory is in the game: the war warning is the plain sheet again and a lost game has no screen (owner, 2026-11-30;
-# docs/DECISIONS.md UI-8, UI-9), so moment-war and moment-defeat were taken out of assets/ (their cost stays in the log).
+# moment-victory and moment-defeat are in the game; moment-war is not: the war warning is the plain sheet again (owner, 2026-11-30;
+# docs/DECISIONS.md UI-8), so it was taken out of assets/ (its cost stays in the log). The Defeat screen came back as round 2 had it (owner,
+# 2026-12-02; UI-9), with its picture from git history: no new picture was made.
 M_STYLE = ("The attached picture is the room: a dark, modern, fictional military command centre with curved rows of operator desks, "
            "steel gantries and a domed concrete ceiling, lit mostly by teal-cyan monitor light. Draw the SAME room and the same world "
            "(same architecture, materials, desks and screens, same photographic, cinematic look, same film grain and shallow haze), "
