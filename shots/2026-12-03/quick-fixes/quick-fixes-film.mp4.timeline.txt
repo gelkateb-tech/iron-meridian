@@ -1,0 +1,13 @@
+   0.00 -    2.00  TITLE  Quick fixes of 30 November (B2 to B8)
+   2.00 -   13.00  Desktop, Middle East, zooming out step by step: at mid zoom both sides show capital names (Ankara, Baghdad, Riyadh) / Desktop: below hex 8 the right side names each country (Turkey, Iraq, Saudi Arabia); forces show as a white diamond in a coloured square
+  13.00 -   24.00  Phone, Middle East, zooming out step by step: at mid zoom both sides show capital names (Ankara, Baghdad, Riyadh) / Phone: below hex 8 the right side names each country (Turkey, Iraq, Saudi Arabia); forces show as a white diamond in a coloured square
+  24.00 -   31.00  Desktop, Germany up close: plain province names (Mecklenburg-Vorpommern, Lubusz...) are gone on the right; city names keep their rules / A click on a province (Thüringen) shows its name, and it stays while it is selected
+  31.00 -   38.00  Phone, Europe at mid zoom: far fewer names on the right / A tap on a province (Midtjylland, Denmark) shows its name
+  38.00 -   45.00  Desktop, Ankara close: the badge (flag and box) is now Conflict of Nations' size, about 30 x 32 points, and the flag keeps its real shape / The parked Air Superiority Fighter now uses its flying picture
+  45.00 -   52.00  Phone, Ankara close (like your picture 1): smaller badge, real-shape flag / The parked Air Superiority Fighter: one picture, the flying one
+  52.00 -   60.00  Desktop, the fighter wing on patrol: the count under the plane is gone; it carries the same badge as every force, flag on top, then the count
+  60.00 -   68.00  Phone, the fighter wing on patrol with the same badge as every other force
+  68.00 -   79.00  Desktop, Market, Materials / Buy from an offer: the 10K, 50K and Max buttons are gone (the 1,000 stepper and typing stay); prices have one decimal / Create Offer: no 10K, 50K, 100K or Max; the price moves in steps of 0.1 (two taps on +)
+  79.00 -   90.00  Phone, Market, Materials (your picture 4) / Buy from an offer: no 10K, 50K or Max; one-decimal prices / Create Offer: no amount buttons; the price steps by 0.1
+  90.00 -   97.00  Desktop, Diplomacy: flags at their real proportions, larger, with a thin edge
+  97.00 -  102.00  Phone, Diplomacy: real-shape flags, never square
