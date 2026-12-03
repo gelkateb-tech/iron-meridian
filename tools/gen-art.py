@@ -266,6 +266,25 @@ for _g in RES_SETS:
         RES_ICONS[_k] = _t if _n in RES_SET_TEST else RES_SET_LEAD + _t
         RES_REFS_BY[_k] = [] if _n in RES_SET_TEST else [f'icon-{_g}-{t}.png' for t in RES_SET_TEST]
 
+# GOLD IN STYLE 2 (owner, 3 December 2026: "c14 go with style 2 (glossy)", then "make a new gold icon matching my decision and show me"):
+# the two gold candidates (coin stack, ingot with a coin) redrawn in the glossy C14 set, with that set's iron and money icons attached so
+# gold sits in the same family (outline, shine, angle, fill). prep-res.py makes res-gold.g2 and res-gold-b.g2; ?opt14=g2&gold=1|2 shows them.
+GOLD_G2_TAIL = (" Warm, rich, glossy yellow gold (deep honey-gold in the shadows, a bright pale-gold shine), clearly precious metal: never "
+                "green, never paper, never silver, grey or blue, so it can never be mistaken for the money icon (green banknotes) or the "
+                "iron icon (pale blue steel ingots).")
+RES_ICONS['icon-g2-gold-coins'] = (RES_SET_LEAD +
+    "A game resource icon for gold, the premium currency: a short neat stack of three thick gold coins lying flat, slightly offset "
+    "from one another, seen at a three-quarter angle so the top face of the top coin and the ridged edges of all three show, about "
+    "1.2 times as wide as it is tall. Each coin face carries only a plain raised globe with a few curved meridian and latitude lines "
+    "and a raised rim; no portrait, no letters, no numbers, no real currency." + GOLD_G2_TAIL)
+RES_ICONS['icon-g2-gold-ingot'] = (RES_SET_LEAD +
+    "A game resource icon for gold, the premium currency: one single thick gold ingot (a bar with a trapezoid section and bevelled "
+    "edges, plain and unstamped) lying at a three-quarter angle, with one thick gold coin leaning against its front side, about 1.3 "
+    "times as wide as it is tall. The coin has a raised rim, ridged edges and a plain raised globe with a few curved meridian lines "
+    "on its face; no portrait, no letters, no numbers, no real currency. Only these two objects, touching, as one compact group." + GOLD_G2_TAIL)
+for _k in ('icon-g2-gold-coins', 'icon-g2-gold-ingot'):
+    RES_STYLE_BY[_k] = RES_SET_STYLE['g2']; RES_REFS_BY[_k] = ['icon-g2-iron.png', 'icon-g2-money.png']
+
 ICON_EDITS = {
     'icon-infantry-motorized': ('icon-infantry',
         "Edit the attached picture. Add only one small wheel directly under the middle of the helmet: a simple dark grey tyre "

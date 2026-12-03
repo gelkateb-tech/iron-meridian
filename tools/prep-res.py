@@ -21,6 +21,10 @@ TH={'electronics':130, 'money':130, 'oil':130, 'gold':130, 'gold-b':130}   # lig
 SHADOW={'gold':16, 'gold-b':16}
 # C14 painted sets (owner 2026-12-02/03; gen-art RES_SETS): icon-<set>-<name>.png on light grey with a dark outline -> res-<name>.<set>.webp
 # (64 px, @2x 128 px), e.g. res-oil.g2.webp; only the test switch ?opt14=g1|g2|g3 shows them. Run: python3 -I tools/prep-res.py g1 g2 g3
+# gold in Style 2 (owner 3 December: "c14 go with style 2 (glossy)" then "make a new gold icon matching my decision"): icon-g2-gold-coins and
+# icon-g2-gold-ingot -> res-gold.g2 and res-gold-b.g2 (shown by ?opt14=g2&gold=1|2). Run: python3 -I tools/prep-res.py gold.g2 gold-b.g2
+SRC.update({'gold.g2':'icon-g2-gold-coins.png', 'gold-b.g2':'icon-g2-gold-ingot.png'}); WIDE.update({'gold.g2','gold-b.g2'}); TH.update({'gold.g2':130,'gold-b.g2':130})
+if any(x in ('gold.g2','gold-b.g2') for x in sys.argv[1:]): names=[x for x in ('gold.g2','gold-b.g2') if x in sys.argv[1:]]
 SETS=('g1','g2','g3'); SET_RES=('money','oil','materials','iron','electronics','rare-materials','manpower')
 if any(x in SETS for x in sys.argv[1:]): names=[f'{r}.{g}' for g in SETS if g in sys.argv[1:] for r in SET_RES]
 for g in SETS:
