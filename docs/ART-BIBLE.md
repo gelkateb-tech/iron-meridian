@@ -88,6 +88,7 @@ The rule itself is the owner's and holds now. The details below (picture names, 
 | Hospital (hosp) | bn-hospital-1..5 | none: city-only |
 | Field Hospital (fhosp) | none: countryside only | a small tent with a red cross, bn-fhosp-1..3 |
 | Any building going up | crane and scaffolding (bn-crane, bn-build-1..3) | its province level-1 picture, faded |
+| Mercenary Outpost (levels I-III) | none (countryside only) | **placeholder:** a code-drawn marker (a tent and radio mast on a dark disc, ringed in the owner's colour, dashed while building, with the level numeral; `drawMercMarks` in `index.html`). The real pictures follow the province rule: `ba-v2-merc-1..3`, one Gemini picture a level, card and map picture cut from it (docs/MERCENARIES.md 7, batch d, not yet run) |
 
 ## Unit pictures (owner's decisions 2026-11-18; prompts in docs/UNIT-LOOKS-PROMPTS.md)
 
@@ -95,6 +96,7 @@ The rule itself is the owner's and holds now. The details below (picture names, 
 - Each of the 5 nation groups (US/NATO, Eastern, China, Europe, Export) has its own design for every unit. Each unit has 3 looks:
   look 1 = levels 1-3, look 2 = levels 4-6, look 3 = levels 7-8. Each look is a NEW generation, drawn fresh, not an edit of the one
   before; it replaces the old model. (Paratroopers share the infantry pictures. Missiles have names only.)
+- **Contract (mercenary) units: one look for every nation** (owner D2, approved 2026-12-03; an exception to the 5 groups x 3 looks above, DECISIONS UNI-13). Contract Riflemen, Contract Guards (a closed, boxy armoured 4x4, never an open pickup), Contract Air Defence and Contract Drone Team (a van, not a pickup) each get the three pictures below, once, with no later looks (docs/MERCENARIES.md 7, Gemini batch d, not yet run). **Until then they are code-drawn placeholders**: counter icons in the C11 style (`UICON_D` after `// @UICON-END` in `index.html`: a boonie hat, the 4x4, a launcher, a drone), with no side view, card scene or top-down (the cards fall back to the icon).
 - **Three pictures per look (owner, 18 November 2026, second set), all of the same vehicle.** (1) The side view: a front three-quarter side view from slightly above (the angle family of the anchor buildings) on the plain #D9D9D9 background, fully in frame, centred, cut out for the research tree's diamond; it is the master, made fresh (STYLE_V2_SIDE). (2) The card scene: made from the side view, the same unit in action in its natural setting (a tank on a dirt road, a helicopter over the sea, a jet in the sky), filling the whole card picture edge to edge, 3:2, full colour, no text or markings, no close faces; the blue monitor tint and scanlines are drawn in code on these scenes only, never in the picture. (3) The top-down: made from the side view, the camera below. Gemini checks that the three match (`--match`); it only flags.
 - Camera for the top-down (map, army bar): exactly straight down, nose up, the whole unit centred, its length about 90 percent of the picture's height.
   The map turns each figure to its heading, which a tilted view cannot do. Everything else in STYLE_V2 stays: soft studio light

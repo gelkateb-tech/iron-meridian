@@ -37,10 +37,11 @@ if (MODE === '--scenarios'){ const out = [], chk = (name, c, d) => out.push({nam
   // 1. where: a game with mercenaries; a city, another nation's border and occupied land refused; the price in money and manpower; level I upkeep
   { rich(PL); const p = site(PL), N = S.nations[PL], city = G.P.find(P => P.city && S.owner[P.id] === PL).id;
     const border = G.P.find(P => !P.sea && !P.city && S.owner[P.id] === PL && S.home[P.id] === PL && X('mercBorder')(PL, P.id) && !X('mercSites')(PL).includes(P.id));
+    const wCity = X('mercSiteWhy')(PL, city), wBorder = border ? X('mercSiteWhy')(PL, border.id) : '';   // (the reasons before anything is built)
     const c0 = N.cash, m0 = N.mp, okCity = api.build(PL, city, 'merc'), okBorder = border ? api.build(PL, border.id, 'merc') : false, ok = api.build(PL, p, 'merc');
     chk('a game in the nations world has mercenaries (S.mc); the classic world and old saves do not', S.mc === 1, `S.mc ${S.mc}`);
-    chk('the outpost: not in a city, not next to another nation\'s land, yes in a homeland countryside province', okCity === false && okBorder === false && ok === true,
-      `city ${okCity} (${X('mercSiteWhy')(PL, city)}), border ${border ? G.P[border.id].name + ' ' + okBorder + ' (' + X('mercSiteWhy')(PL, border.id) + ')' : 'none'}, site ${G.P[p].name} ${ok}`);
+    chk('the outpost: not in a city, not next to another nation\'s land, yes in a homeland countryside province', okCity === false && okBorder === false && /Not next to/.test(wBorder) && ok === true,
+      `city ${okCity} (${wCity}), border ${border ? G.P[border.id].name + ' ' + okBorder + ' (' + wBorder + ')' : 'none'}, site ${G.P[p].name} ${ok}`);
     chk('level I costs $120M and 80k manpower (and goods)', c0 - N.cash === 120 && m0 - N.mp === 80, `cash -${c0 - N.cash}, manpower -${m0 - N.mp}`);
     const p2 = X('mercSites')(PL).find(q => q !== p); if (p2 != null){ S.cons[p2] = null; chk('one outpost a nation', api.build(PL, p2, 'merc') === false && /One Mercenary Outpost/.test(X('mercSiteWhy')(PL, p2)), X('mercSiteWhy')(PL, p2)); }
     const u0 = X('income')(PL).upkeep.mp; finish(p); X('INCC').v = -1; const u1 = X('income')(PL).upkeep.mp;

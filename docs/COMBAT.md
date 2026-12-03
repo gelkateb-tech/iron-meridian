@@ -471,3 +471,23 @@ too, but that only spots: identification is your own (and your allies') recon.
 
 Tests: `node .test/intel.js` (and `node .test/intel.js 440 900` on a phone); `node .test/vision.js`, `node .test/fog-outside.js` (the owner's
 2026-11-25 rule).
+
+## 9. Mercenaries in battle (owner D2, approved 2026-12-03; docs/MERCENARIES.md)
+
+Four contract units, hired at a Mercenary Outpost in new nations-world games only (DECISIONS BLD-15, UNI-13). In battle they are ordinary
+ground units (class `soft`, stack limit and frontage as above), with these differences:
+
+| unit | attack / defence / health | in battle |
+|---|---|---|
+| Contract Riflemen | 4 / 3.5 / 10 | line infantry |
+| Contract Guards | 2 / 4.5 / 10 | holds ground; x0.4 against armour |
+| Contract Air Defence | 4 / 2 / 7 | x2.5 against aircraft, x3.0 against drones, x4.0 against helicopters (x3.0 once the regular Mobile Anti-Air exists, `MERC_HELI`); in the air-defence gauntlet it counts 0.75 of a Mobile SAM in its province and 35% of that next door (`MERC_AD`, `adAround`); it cannot shoot down missiles |
+| Contract Drone Team | 5 / 1.5 / 6 | x1.6 against armour, x1.4 against Mobile Artillery, MLRS and Mobile SAM; fights only in its own province's battles |
+
+- **The ground counter channel.** Before this, a ground unit's `vsU` counters were read only against aircraft. `battleStep` (rules/tick.js)
+  now reads them between ground units too (`GVSU_T`: artillery, MLRS, SAM), but only while a Drone Team is in the battle, so every other
+  battle runs exactly as before (the golden fingerprint did not move).
+- **Morale 90 on joining**, no research upgrades (the army bar shows a "C" badge where other units show their Mark).
+- **One leaves a day** while its nation is short of money or manpower at the day change, the most wounded first (`mercLeave`, rules/economy.js).
+
+Tests: `node tools/merc-check.js --scenarios`; `node .test/merc-page.js`.
