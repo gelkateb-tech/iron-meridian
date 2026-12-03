@@ -50,3 +50,13 @@ Map pictures, one realistic building each, the Army Base (B, mirrored) attached 
 - **All: about $2.75; at most $3.25** with room for a few owner-approved redos. Balance now about $13.5 in the log, less the mercenary job (about $1.10) and the Army Base levels (about $0.19): about $12.2 before, about $9.4 after. Above the $5 floor, under ART-5's $12 a job.
 - Not counted (owner's call): the Bunker's cutaway panel pictures (bn-fortcut-1..5, shown in its panel, 5 pictures, about $0.23); the build-menu cards (b-*.webp, today top-down scenes): keep them, or use each new map picture on the card ($0), or new top-down cards (about $2.75 more); the construction pictures (site, scaffolding, crane): keep.
 - City buildings (after the level 1 sheet): A textures, 10-20 pictures, about $0.45-0.90; B picture kit, 20-30 pictures plus regional churches and mosques, about $1.10-1.60. Phone speed, night lights and repetition are measured in the one-city test.
+
+## Owner answer, 2026-12-03 10:08 UTC (verbatim)
+
+> All-buildings plan: OK as costed (about $2.75, at most $3.25). My calls:
+> 1. Build-menu cards: use each new map picture as its card (free), so the card shows exactly what you'll build. Drop the old top-down scenes.
+> 2. Bunker cutaways: keep them for now.
+> 3. Construction pictures: keep them for now. Tell me if they clash next to the new buildings on the sheets.
+> Start step 1 (level 1 of everything) once I OK the Army Base levels.
+
+How it was applied: cost OK (about $2.75, at most $3.25). Build-menu cards = the new map picture of that building and level (free); the old top-down scenes are dropped when the new pictures go in. Bunker cutaways and construction pictures kept; the sheets say whether the construction pictures clash. Step 1 starts after the owner's Army Base levels OK.
