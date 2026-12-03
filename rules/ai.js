@@ -1109,9 +1109,9 @@ function aiGuns(n){ if (!warsOf(n).length) return;
     const seen = new Map([[a.at, 0]]), q = [a.at]; let dst = -1, guarded = false;
     for (let h = 0; h < q.length && !guarded; h++){ const u = q[h], du = seen.get(u); if (du >= 4) continue;
       for (const v of G.P[u].nbs){ if (seen.has(v) || G.P[v].sea || S.owner[v] !== n) continue; seen.set(v, du + 1); q.push(v);
-        if (!front(v) || S.battles.includes(v)) continue; const g0 = armiesOf(n).some(b => b.at === v && b.to === null && !b.air && !gunsOnly(b) && groundN(b) >= 3);
+        if (!front(v) || S.battles.includes(v) || !aiStkRoom(v)) continue; const g0 = armiesOf(n).some(b => b.at === v && b.to === null && !b.air && !gunsOnly(b) && groundN(b) >= 3);
         if (dst < 0 || (g0 && !guarded)){ dst = v; guarded = g0; if (g0) break; } } }
-    if (dst >= 0){ const pth = pathFor(a, a.at, dst); if (pth.length && pth.length <= 5) a.path = pth; } } }
+    if (dst >= 0){ const pth = pathFor(a, a.at, dst); if (pth.length && pth.length <= 5){ aiStkGo(a, a.at, dst); a.path = pth; } } } }   // (front provinces with 5 own armies in or heading to them are skipped: aiStkRoom)
 // (AI_STARTS_WARS false) a border with a nation at peace is no front: the computer stages nothing there and moves no reserves up to it (Canada
 // massed on the United States border by day 5 with the old rule). It may defend its borders: an own province next to a foreign force (not an ally's)
 // stronger than its own there, 1.2 times and over 20, counts as a front for its spare stacks

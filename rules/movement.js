@@ -526,6 +526,7 @@ const embLeg = a => a.to === null && a.path.length > 0 && !G.P[a.at].sea && G.P[
 // the part of the hour left to sail once it is aboard, or -1 while it must still wait (a.emb: the time left, fractional hours)
 function embStep(a, hr = 1){ if (!embLeg(a)) return hr;
   if (a.emb == null){ if (a.owner >= 0 && !isSeat(a.owner)){ if (aiWaveFull(a)) return -1; aiBoardSplit(a); } a.emb = embarkH(a); }
+  else if (a.owner >= 0 && !isSeat(a.owner) && limitShares(a, true) > 1) aiBoardSplit(a);   // (a force that grew while boarding is split again before it sails)
   const u = Math.min(hr, a.emb); a.emb -= u; if (a.emb > 1e-9) return -1; delete a.emb; return hr - u; }
 // THE COMPUTER'S CONVOYS (anti-air plan job 1, addendum section 5): on its first boarding hour a computer force is split into convoys of 5 or fewer,
 // troops and ships counted together (limitSplit on the water count), with the same route and orders; they board and sail together and join again
@@ -533,7 +534,7 @@ function embStep(a, hr = 1){ if (!embLeg(a)) return hr;
 function aiBoardSplit(a){ for (const b of convoySplit(a)) b.emb = embarkH(b); }
 // a force split into convoys within the sea limit (5, troops and ships together), the same route and orders, tagged to join again after landing
 // (a.cvy): the computer's boarding above, and a player's "Sail as convoys of 5" (index.html route box). The new convoys are returned
-function convoySplit(a){ if (!a || a.air || a.fly || !ground(a) || a.to !== null) return []; const out = limitSplit(a, true); if (!out.length) return []; a.cvy = a.id; for (const b of out) b.cvy = a.id; return out; }
+function convoySplit(a){ if (!a || a.air || a.fly || !ground(a) || a.to !== null) return []; const out = limitSplit(a, true); if (!out.length) return []; const k = a.cvy ?? a.id; a.cvy = k; for (const b of out) b.cvy = k; return out; }
 // landing waves (proposal 4 C 7): the computer boards no more troops while 5 of its forces with troops already stand in, or sail into, the first
 // sea province of the route; the rest wait in port
 // (forces boarding for the same sea province in this port count too)
@@ -547,10 +548,10 @@ const cvyMates = a => S.armies.filter(b => b !== a && b.cvy === a.cvy && b.owner
 const cvyKey = a => JSON.stringify([a.path, a.dest, a.wp || null]);
 function cvyWait(a){ if (a.cvy == null || G.P[a.at].sea || a.to !== null) return false; if (a.cvyH == null) a.cvyH = S.hour; if (S.hour - a.cvyH >= CVY_WAIT){ delete a.cvy; delete a.cvyH; return false; }
   const k = cvyKey(a); return cvyMates(a).some(b => (b.at === a.at && b.to === null && cvyKey(b) === k) || (b.to === a.at && G.P[b.at].sea)); }
-// (rules/tick.js, before the hour's movement)
+// (rules/tick.js, before the hour's movement; convoys still in their port of departure, about to board, are not convoys that landed: they stay apart)
 function convoyRejoin(){ const seen = new Set();
-  for (const a of S.armies){ if (a.cvy == null || seen.has(a) || !count(a) || a.air || a.fly || G.P[a.at].sea || a.to !== null || a.land > 0) continue;
-    const key = cvyKey(a), grp = [a, ...cvyMates(a).filter(b => b.at === a.at && b.to === null && !(b.land > 0) && cvyKey(b) === key)]; for (const b of grp) seen.add(b);
+  for (const a of S.armies){ if (a.cvy == null || seen.has(a) || !count(a) || a.air || a.fly || G.P[a.at].sea || a.to !== null || a.land > 0 || embLeg(a)) continue;
+    const key = cvyKey(a), grp = [a, ...cvyMates(a).filter(b => b.at === a.at && b.to === null && !(b.land > 0) && !embLeg(b) && cvyKey(b) === key)]; for (const b of grp) seen.add(b);
     const out = []; for (const b of grp.sort((x, y) => count(y) - count(x) || x.id - y.id)){ let into = null; for (const c of out) if (!stackPenaltyIf(c, b, false).over && (!into || count(c) > count(into))) into = c; if (into){ merge(into, b); IM.emit('merged', b.id, into.id, true); } else out.push(b); }
     // (the convoy is done once none of it is still at sea or landing here)
     const pend = cvyMates(a).some(b => count(b) && ((b.at === a.at && b.land > 0) || (b.to === a.at && G.P[b.at].sea)));
