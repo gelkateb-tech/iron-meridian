@@ -2638,7 +2638,7 @@ html.reduced .dp-msg.fresh{animation:none}
 .rk-face .rk-sym{width:calc(var(--ds)*.66); height:calc(var(--ds)*.66); filter:drop-shadow(0 1px 1px rgba(0,0,0,.55)) drop-shadow(0 0 3px rgba(0,0,0,.25))}
 .rk-sym .bd{stroke:rgba(22,32,38,.92); stroke-width:1.7; paint-order:stroke; stroke-linejoin:round}
 .ulp{background-repeat:no-repeat}
-.rk-cut{display:block; max-width:96%; max-height:calc(var(--ds)*.823); object-fit:contain; filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.rk-cut{display:block; max-width:min(96%, calc((var(--ds)*.7 - 2px)/var(--q, .8))); max-height:calc(var(--ds)*.823); object-fit:contain; filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
 .rk-sdm{position:relative; flex:none; display:grid; place-items:center; width:54px; height:54px; --ds:36px}
 .rk-sdm .dm{background:radial-gradient(circle, #93deee 0, #3f9cb4 52%, #226277 100%); border-color:#e3f8fc}
 /* a category */
@@ -2684,7 +2684,7 @@ html.reduced .dp-msg.fresh{animation:none}
 .rk-ch .rk-x{width:36px; height:36px; box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 2px 4px rgba(0,0,0,.35)}
 .rk-cs{position:relative; flex:none; display:grid; grid-template-columns:76px minmax(0, 1fr); align-items:center; column-gap:8px; padding:12px 14px 0 10px; background:linear-gradient(180deg, #3f5763, #34495a 70%, #3d5665)}
 .rk-cs .rk-sdm{width:76px; height:76px; --ds:52px} .rk-cs .rk-rank{position:absolute; z-index:3; right:6px; top:2px}
-.rk-cs .rk-sdm .rk-cut{max-width:100%}
+.rk-cs .rk-sdm .rk-cut{max-width:min(100%, calc((var(--ds)*.7 - 2px)/var(--q, .8)))}
 .rk-note{margin:0; font:500 14.5px/1.3 var(--body); color:#fff; text-align:center; text-shadow:0 1px 1px rgba(0,0,0,.45)} .rk-note b{font-weight:700}
 .rk-unl{grid-column:1 / -1; display:flex; align-items:center; justify-content:center; gap:6px; padding:6px 0 9px; font:800 16px/1 var(--display); letter-spacing:.02em; text-transform:uppercase; color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.45)}
 .rk-unl svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
@@ -2747,8 +2747,9 @@ html.reduced .dp-msg.fresh{animation:none}
 /* ---- the research screen's look (owner 2026-12-02: C16 option B; html.rkb). CoN's layout and more: one calm background for every column (a hairline between
    columns, faint day rows, no + marks), the columns share the full width, slim column names, the line coloured by what is researched, the levels as pips, unit
    nodes on a soft spotlight, one icon family for the categories (the unit icon on a white diamond), the missile lines' clean white icons in their diamonds.
-   Every picture stays INSIDE its node's box (owner 2026-12-02: "Keep every picture inside its box"): at most 1.24 x the diamond wide (and 86% of a narrow column) and 1 x tall, centred,
-   so even the widest (maritime patrol aircraft, AWACS, heavy bomber) keep a small margin, also when a node grows on hover. */
+   Every picture stays INSIDE its diamond (owner 2026-12-02: "Keep every picture inside its box"): centred, and no wider than its own shape allows (--q from UL_FIT,
+   tools/rk-fit.py: a shape whose largest |dx| + |dy| is q x its width fits a diamond of half-diagonal R when drawn R / q wide), with 2 px to spare when a node grows on hover
+   (R = .68 x the diamond's side: its half-diagonal .707, over the 4% hover growth). Also at most 1.24 x the diamond wide, 86% of a narrow column and 1 x tall. */
 .rkb .rk-scroll{container-type:inline-size; background:#2e424a}
 .rkb .rk-tree{--cw:clamp(76px, calc((100cqw - var(--dw)) / var(--cols)), 200px); justify-content:center}
 .rkb .rk-tree.rk-wide{--cw:clamp(54px, calc((100cqw - var(--dw)) / var(--cols)), 200px)}
@@ -2756,7 +2757,7 @@ html.reduced .dp-msg.fresh{animation:none}
 .rk-uic svg{width:calc(var(--ds)*.8); height:calc(var(--ds)*.8); filter:drop-shadow(0 1px 1px rgba(0,0,0,.55)) drop-shadow(0 0 3px rgba(0,0,0,.25))}
 @media (min-width: 821px){ .rkb .rk-tree{--ds:60px; --rh:92px; --cw:clamp(96px, calc((100cqw - var(--dw)) / var(--cols)), 300px)} .rkb .rk-tree.rk-wide{--ds:52px; --cw:clamp(90px, calc((100cqw - var(--dw)) / var(--cols)), 300px)} .rkb .rk-scroll{background:#22323a} }
 .rkb .rk-tree .rnode{z-index:4}
-.rkb .rnode .rk-cut{max-width:min(calc(var(--ds)*1.24), calc(var(--cw)*.86)); max-height:var(--ds); filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
+.rkb .rnode .rk-cut{max-width:min(calc(var(--ds)*1.24), calc(var(--cw)*.86), calc((var(--ds)*.68 - 2px)/var(--q, .8))); max-height:var(--ds); filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
 .rkb .rnode:hover .rk-cut{transform:scale(1.04)}
 .rkb .rk-cut{transition:transform .15s var(--ease)}
 /* the state colour stays readable where a picture covers much of the diamond: a thin rim in the node's colour round the picture itself */
@@ -3403,13 +3404,16 @@ html.mkg #sheet .mk-n{background:rgba(79,208,222,.2); color:#dff8fb; font:700 11
    bars, the rail's box is its shields (fit-content: the label pass keeps names clear of that box), its auto margins centre it, and the 8% left free at the
    bottom lifts it a little above the true middle (it never goes above the top: with no room the auto margins are 0). The pressed state (the relations overlay
    on) keeps its teal plate over the shine. Short landscape phones: no minimap, the zoom buttons in a row at the bottom right, under the rail: the rail
-   stays clear of them (44px) with smaller shields, so it fits between the bars on the shortest (360 px high) */
+   stays clear of them (44px); up to 500 px high with smaller shields, 400 px high or less in two columns of full-size shields */
 #app .rail{top:0; bottom:8%; margin:auto 0; height:-webkit-fit-content; height:fit-content}
 #app .shd[aria-pressed="true"] .shp .i{fill:#2a7d89}
 @media (max-height: 500px){ #app .rail{bottom:44px; gap:2px} #app .shd{width:42px; height:47px}
   #app .shd .si{width:22px; height:22px; margin-top:7px} #app .shd.adv .si{width:30px; height:30px; margin-top:3px} }
-@media (max-height: 400px){ #app .shd{width:34px; height:38px} #app .shd .si{width:18px; height:18px; margin-top:6px} #app .shd.adv .si{width:24px; height:24px; margin-top:3px}
-  #app .shd .badge{top:-5px; left:-8px; transform:scale(.85)} }
+/* (phones turned sideways, 400 px high or less: the shields in two columns, so they keep a full tap size (46 x 51) and still clear the zoom buttons below;
+   the count on the dispatches shield, in the right column, sits at its right corner, off the shield beside it) */
+@media (max-height: 400px){ #app .rail{display:grid; grid-template-columns:repeat(2, auto); gap:3px} #app .shd{width:46px; height:51px}
+  #app .shd .si{width:24px; height:24px; margin-top:7px} #app .shd.adv .si{width:32px; height:32px; margin-top:3px}
+  #app #railnotif .badge{left:auto; right:-6px} }
 /* (short landscape phones: a first-time tip is set at the left of the map, short of the rail; with the command panel open beside the map, short of the panel too) */
 @media (max-height: 500px){ #ftip{left:8px; transform:none; width:min(440px, calc(100vw - 76px))} }
 @media (max-height: 500px) and (min-width: 821px){ #ftip{width:min(440px, calc(100vw - 430px))} }
@@ -3525,6 +3529,7 @@ const UL_MAN = (() => { try { return JSON.parse('/*ul-atlas*/'); } catch (e) { r
 // used only in the research tree and its card: the map, the unit cards and the army bar keep today's pictures for those units (ulArt's rk, ulTop).
 const UL_RK = new Set(['spec', 'para', 'jam', 'bomb', 'mpa', 'awacs', 'stealth', 'mar']);
 document.documentElement.classList.add('rkb');   // (the research screen's look: the .rkb rules)
+const UL_FIT = {"art":{"china-1":0.584,"china-2":0.609,"china-3":0.594,"east-1":0.611,"east-2":0.614,"east-3":0.622,"europe-1":0.573,"europe-2":0.601,"europe-3":0.569,"export-1":0.6,"export-2":0.589,"export-3":0.77,"nato-1":0.611,"nato-2":0.632,"nato-3":0.622},"asf":{"china-1":0.773,"china-2":0.775,"china-3":0.728,"east-1":0.788,"east-2":0.792,"east-3":0.779,"europe-1":0.761,"europe-2":0.789,"europe-3":0.724,"export-1":0.846,"export-2":0.855,"export-3":0.839,"nato-1":0.812,"nato-2":0.798,"nato-3":0.745},"at":{"china-1":0.72,"china-2":0.742,"china-3":0.764,"east-1":0.598,"east-2":0.611,"east-3":0.625,"europe-1":0.645,"europe-2":0.784,"europe-3":0.671,"export-1":0.698,"export-2":0.737,"export-3":0.736,"nato-1":0.763,"nato-2":0.77,"nato-3":0.775},"awacs":{"china-1":0.701,"china-2":0.716,"china-3":0.756,"east-1":0.681,"east-2":0.769,"east-3":0.792,"europe-1":0.762,"europe-2":0.785,"europe-3":0.789,"export-1":0.721,"export-2":0.712,"export-3":0.792,"nato-1":0.778,"nato-2":0.829,"nato-3":0.731},"bomb":{"china-1":0.763,"china-2":0.749,"china-3":0.777,"east-1":0.809,"east-2":0.801,"east-3":0.797,"europe-1":0.765,"europe-2":0.774,"europe-3":0.774,"export-1":0.754,"export-2":0.823,"export-3":0.747,"nato-1":0.75,"nato-2":0.795,"nato-3":0.731},"carr":{"china-1":0.626,"china-2":0.665,"china-3":0.645,"east-1":0.665,"east-2":0.651,"east-3":0.667,"europe-1":0.771,"europe-2":0.679,"europe-3":0.656,"export-1":0.72,"export-2":0.7,"export-3":0.679,"nato-1":0.676,"nato-2":0.666,"nato-3":0.684},"crui":{"china-1":0.753,"china-2":0.737,"china-3":0.743,"east-1":0.758,"east-2":0.767,"east-3":0.751,"europe-1":0.756,"europe-2":0.756,"europe-3":0.756,"export-1":0.747,"export-2":0.71,"export-3":0.737,"nato-1":0.744,"nato-2":0.73,"nato-3":0.709},"drone":{"china-1":0.728,"china-2":0.749,"china-3":0.738,"east-1":0.739,"east-2":0.718,"east-3":0.728,"europe-1":0.688,"europe-2":0.695,"europe-3":0.674,"export-1":0.763,"export-2":0.764,"export-3":0.714,"nato-1":0.785,"nato-2":0.751,"nato-3":0.782},"frig":{"china-1":0.721,"china-2":0.664,"china-3":0.728,"east-1":0.719,"east-2":0.707,"east-3":0.75,"europe-1":0.752,"europe-2":0.739,"europe-3":0.75,"export-1":0.7,"export-2":0.754,"export-3":0.732,"nato-1":0.732,"nato-2":0.732,"nato-3":0.722},"heli":{"china-1":0.756,"china-2":0.696,"china-3":0.722,"east-1":0.742,"east-2":0.747,"east-3":0.76,"europe-1":0.807,"europe-2":0.747,"europe-3":0.708,"export-1":0.709,"export-2":0.766,"export-3":0.727,"nato-1":0.788,"nato-2":0.728,"nato-3":0.688},"ifv":{"china-1":0.676,"china-2":0.718,"china-3":0.679,"east-1":0.702,"east-2":0.702,"east-3":0.685,"europe-1":0.584,"europe-2":0.585,"europe-3":0.587,"export-1":0.557,"export-2":0.637,"export-3":0.581,"nato-1":0.592,"nato-2":0.619,"nato-3":0.632},"inf":{"china-1":1.321,"china-2":1.408,"china-3":1.346,"east-1":1.224,"east-2":1.147,"east-3":1.277,"europe-1":1.267,"europe-2":1.271,"europe-3":1.336,"export-1":1.206,"export-2":1.208,"export-3":1.274,"nato-1":1.036,"nato-2":1.162,"nato-3":1.208},"int":{"china-1":0.73,"china-2":0.792,"china-3":0.722,"east-1":0.77,"east-2":0.775,"east-3":0.73,"europe-1":0.755,"europe-2":0.757,"europe-3":0.719,"export-1":0.768,"export-2":0.817,"export-3":0.812,"nato-1":0.759,"nato-2":0.82,"nato-3":0.717},"jam":{"china-1":0.743,"china-2":0.806,"china-3":0.7,"east-1":0.91,"east-2":0.886,"east-3":0.755,"europe-1":0.792,"europe-2":0.802,"europe-3":0.709,"export-1":0.816,"export-2":0.856,"export-3":0.83,"nato-1":0.848,"nato-2":0.938,"nato-3":0.69},"jet":{"china-1":0.841,"china-2":0.807,"china-3":0.737,"east-1":0.763,"east-2":0.817,"east-3":0.725,"europe-1":0.818,"europe-2":0.803,"europe-3":0.761,"export-1":0.744,"export-2":0.771,"export-3":0.773,"nato-1":0.819,"nato-2":0.783,"nato-3":0.735},"mar":{"china-1":0.895,"china-2":0.909,"china-3":0.944,"east-1":1.346,"east-2":1.316,"east-3":1.342,"europe-1":1.25,"europe-2":1.284,"europe-3":1.292,"export-1":1.157,"export-2":1.241,"export-3":1.351,"nato-1":0.889,"nato-2":0.902,"nato-3":0.92},"mlrs":{"china-1":0.644,"china-2":0.702,"china-3":0.656,"east-1":0.742,"east-2":0.744,"east-3":0.757,"europe-1":0.703,"europe-2":0.72,"europe-3":0.775,"export-1":0.735,"export-2":0.688,"export-3":0.685,"nato-1":0.698,"nato-2":0.696,"nato-3":0.685},"mpa":{"china-1":0.641,"china-2":0.717,"china-3":0.689,"east-1":0.662,"east-2":0.73,"east-3":0.693,"europe-1":0.699,"europe-2":0.741,"europe-3":0.761,"export-1":0.643,"export-2":0.686,"export-3":0.708,"nato-1":0.69,"nato-2":0.8,"nato-3":0.774},"para":{"china-1":1.224,"china-2":1.232,"china-3":1.206,"east-1":1.044,"east-2":1.061,"east-3":1.112,"europe-1":1.42,"europe-2":1.3,"europe-3":1.407,"export-1":1.477,"export-2":1.472,"export-3":1.427,"nato-1":0.909,"nato-2":0.911,"nato-3":0.923},"sam":{"china-1":0.663,"china-2":0.677,"china-3":0.674,"east-1":0.792,"east-2":0.79,"east-3":0.782,"europe-1":0.644,"europe-2":0.716,"europe-3":0.749,"export-1":0.705,"export-2":0.715,"export-3":0.75,"nato-1":0.648,"nato-2":0.692,"nato-3":0.682},"sdrone":{"china-1":0.763,"china-2":0.713,"china-3":0.704,"east-1":0.731,"east-2":0.77,"east-3":0.739,"europe-1":0.731,"europe-2":0.714,"europe-3":0.755,"export-1":0.724,"export-2":0.726,"export-3":0.75,"nato-1":0.735,"nato-2":0.747,"nato-3":0.702},"spec":{"china-1":1.18,"china-2":1.224,"china-3":1.303,"east-1":1.217,"east-2":1.235,"east-3":1.245,"europe-1":1.54,"europe-2":1.362,"europe-3":1.5,"export-1":1.238,"export-2":1.259,"export-3":1.331,"nato-1":1.293,"nato-2":1.329,"nato-3":1.278},"stealth":{"china-1":0.745,"china-2":0.705,"china-3":0.732,"east-1":0.824,"east-2":0.829,"east-3":0.697,"europe-1":0.777,"europe-2":0.768,"europe-3":0.721,"export-1":0.719,"export-2":0.75,"export-3":0.731,"nato-1":0.766,"nato-2":0.759,"nato-3":0.768},"sub":{"china-1":0.721,"china-2":0.725,"china-3":0.721,"east-1":0.746,"east-2":0.754,"east-3":0.751,"europe-1":0.757,"europe-2":0.754,"europe-3":0.755,"export-1":0.733,"export-2":0.75,"export-3":0.749,"nato-1":0.734,"nato-2":0.743,"nato-3":0.739},"swarm":{"china-1":0.587,"china-2":0.711,"china-3":0.666,"east-1":0.567,"east-2":0.71,"east-3":0.665,"europe-1":0.542,"europe-2":0.71,"europe-3":0.709,"export-1":0.521,"export-2":0.717,"export-3":0.744,"nato-1":0.523,"nato-2":0.735,"nato-3":0.681},"tank":{"china-1":0.646,"china-2":0.646,"china-3":0.643,"east-1":0.664,"east-2":0.665,"east-3":0.664,"europe-1":0.606,"europe-2":0.621,"europe-3":0.659,"export-1":0.643,"export-2":0.682,"export-3":0.642,"nato-1":0.613,"nato-2":0.604,"nato-3":0.614}};   // (tools/rk-fit.py: each side view's shape, the largest |dx| + |dy| from its centre as a share of its width)
 const UL_CELL = new Map(), UL_AT = new Map();
 for (const [u, A] of Object.entries(UL_MAN)) for (const [k, [W, H, C]] of Object.entries(A)) for (const [s, [x, y, w, h]] of Object.entries(C)){ const n = `ul-${u}-${s}`, f = `ula-${u}-${k}`; UL_CELL.set(n, {f, x, y, w, h, W, H}); if (!UL_AT.has(f)) UL_AT.set(f, []); UL_AT.get(f).push(n); }
 const UL_G = {}; for (const [g, s] of Object.entries({"nato": "United States|Canada|Turkey|Japan|Australia|Poland|Egypt|Saudi Arabia|South Korea|Philippines|Romania|Israel|Morocco|New Zealand", "europe": "United Kingdom|France|Germany|Brazil|Italy|Spain|Ukraine|Sweden|Norway|Finland|Greece|Chile", "east": "Russia|India|Iran|Kazakhstan|Algeria|Vietnam|Ethiopia|Belarus|Uzbekistan|Mongolia|Syria|North Korea|Angola|Venezuela|Cuba", "china": "China|Pakistan|Myanmar|Tanzania|Sudan|Bangladesh", "export": "Nigeria|Indonesia|Mexico|Iraq|DR Congo|South Africa|Thailand|Afghanistan|Argentina|Colombia|Peru|Yemen|Libya|Kenya|Mali|Chad|Mozambique|Cameroon|Malaysia|Ecuador|Bolivia"})) s.split('|').forEach(n => UL_G[n] = g);   // docs/DOCTRINES.md section 2
@@ -8066,7 +8071,8 @@ function satPlace(shown, near, now){ const placed = [];
       const D0 = plateDims(L.n + (L.mn || 0), 1, clQuiet(L), true), D1 = plateDims(q.n, 1, mq, true), step = D1.w + D1.ox + 8, j = i >> 1, sd = i & 1 ? 1 : -1;   // (a row: left, right, further left...)
       return [L.x + sd*((D0.w + D0.ox)/2 + 6 + (D1.w + D1.ox)/2 + j*step), L.y, mq]; };
     const boxOf = (x, y, n, mq) => { const r = plateRect(x, y, n, 1, mq, tagM); return [r.x, r.y, r.x + r.w, r.y + r.h]; };
-    const blocked = (b, self) => { let f = 0; const A = Math.max(1, (b[2] - b[0])*(b[3] - b[1])); if (L.hp == null && heartBlocks(b)) return 1; for (const z of near(b)){ if (z.c === self) continue; const q = z.b, ox = Math.min(b[2], q[2]) - Math.max(b[0], q[0]), oy = Math.min(b[3], q[3]) - Math.max(b[1], q[1]); if (ox > 0 && oy > 0) f = Math.max(f, ox*oy/A); }
+    const blocked = (b, self, cover = false) => { let f = 0; const A = Math.max(1, (b[2] - b[0])*(b[3] - b[1])); if (!cover && L.hp == null && heartBlocks(b)) return 1;   // (cover: only how much of it other counters cover)
+      for (const z of near(b)){ if (z.c === self) continue; const q = z.b, ox = Math.min(b[2], q[2]) - Math.max(b[0], q[0]), oy = Math.min(b[3], q[3]) - Math.max(b[1], q[1]); if (ox > 0 && oy > 0) f = Math.max(f, ox*oy/A); }
       for (const q of placed){ const ox = Math.min(b[2], q[2]) - Math.max(b[0], q[0]), oy = Math.min(b[3], q[3]) - Math.max(b[1], q[1]); if (ox > 0 && oy > 0) f = Math.max(f, ox*oy/A); } return f; };
     const offLand = (q, x, y) => { const z = q.cl[0]; if (!z || z.hk !== 'O' || z.moving || z.air) return false; const P = G.P[z.at], [mx, my] = toScreen(P.x, P.y); return heartGnd(z.at, x - mx, y - my) === 2; };   // (units in cities: a force pushed off a city's point never stacks onto the sea or another country)
     const N = tagM ? 8 : STK_R1.length, ord = L.sats.slice().sort((p, q) => (mem(p) ? 0 : 1) - (mem(q) ? 0 : 1));
@@ -8076,7 +8082,9 @@ function satPlace(shown, near, now){ const placed = [];
       const ks = [...Array(N).keys()].sort((k1, k3) => { const p1 = at(q, k1), p3 = at(q, k3); return Math.hypot(p1[0] - ox, p1[1] - oy) - Math.hypot(p3[0] - ox, p3[1] - oy) || k1 - k3; });
       if (E && !used.has(E.i) && E.i < N){ const [x, y, mq] = at(q, E.i); if ((offLand(q, x, y) ? 1 : blocked(boxOf(x, y, q.n, mq), L)) < 0.5) i = E.i; }   // (it keeps its place unless another counter now stands there)
       if (i < 0) for (const k2 of ks){ if (used.has(k2)) continue; const [x, y, mq] = at(q, k2); if ((offLand(q, x, y) ? 1 : blocked(boxOf(x, y, q.n, mq), L)) < 0.15){ i = k2; break; } }
-      if (i < 0) for (const k2 of ks) if (!used.has(k2)){ i = k2; break; }
+      // (every side taken, e.g. all on a city's ring: the side other counters cover least (a city's ring counts less), so a stacked counter never stands on another
+      // counter, and a tap on it never lands on that one, while a freer side is left; near its own forces first)
+      if (i < 0){ let bf = Infinity; for (const k2 of ks){ if (used.has(k2)) continue; const [x, y, mq] = at(q, k2), b = boxOf(x, y, q.n, mq), f = offLand(q, x, y) ? 2 : blocked(b, L, true) + (L.hp == null && heartBlocks(b) ? 0.1 : 0); if (f < bf - 0.05){ bf = f; i = k2; } } }
       if (i < 0) continue; used.add(i); const [x, y, mq] = at(q, i); q.x = x; q.y = y; q.quiet = mq; q.tag = tagM; placed.push(boxOf(x, y, q.n, mq));
       q.pa = Math.min(...q.cl.map(z => { const e = PF.get(z.list[0].id); return e ? e.a : 0; }));   // (its own counter's fade at its own spot: the two cross-fade)
       const key = lid + '|' + q.key + (tagM ? 't' : 'd'); STKSLOT.set(key, {i, t:now}); } }
@@ -11421,7 +11429,7 @@ function airPic(kind, x, y, L, ang, sh){ const n = UART[kind] && UART[kind][0]; 
 // such picture, or it is not loaded: the old flight picture (airPic) or the flat icon stands in. Drawn inside the bank of the caller (bank: -1 to 1)
 function airLook(a, x, y, L, ang, alt, bank){ const ut = wingT(a); if (!TMG[ut]) return false;
   const n0 = ut === 'asf' ? (ART.ready(UART.asf[0]) && !ART.standIn(UART.asf[0]) ? UART.asf[0] : null) : ulTopName(ut, a.owner); if (!n0) return false;
-  const Ag = tmArtGeom(ut, n0), Lp = Math.min(Math.max(L*1.6, Ag.k*view.s), L*1.6*2.4), px = Math.max(8, Math.round(Lp*dpr)), im = ART.sprite(n0, px, {clean:1}); if (!im) return false;
+  const Ag = tmArtGeom(ut, n0), Lp = Math.min(Math.max(L*1.6, Ag.k*view.s), L*1.6*2.4), px = Math.max(8, Math.round(2**(Math.round(Math.log2(Lp*dpr)*10)/10))), im = ART.sprite(n0, px, {clean:1}); if (!im) return false;   // (the picture and its blurred shadow are made in sizes 7% apart and drawn at the exact size: a plane that climbs, or a zoom, reuses them instead of making new ones each frame)
   const ga = ctx.globalAlpha, rot = ang + Math.PI/2, sh = figShadow(n0, px);
   if (sh){ const S2 = Lp*(1 + 2*sh.pad), o = Lp*(0.18 + 0.42*alt); ctx.save(); ctx.globalAlpha = ga*0.32; ctx.translate(x + o*0.7, y + o); ctx.rotate(rot); ctx.scale(1 - 0.3*Math.abs(bank), 1); ctx.drawImage(sh, -S2/2, -S2/2, S2, S2); ctx.restore(); }
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot); if (bank) ctx.scale(1 - 0.18*Math.abs(bank), 1); ctx.drawImage(im, -Lp/2, -Lp/2, Lp, Lp); ctx.restore(); return true; }
@@ -12902,7 +12910,7 @@ function localXY(e){ const r = cv.getBoundingClientRect(); return [e.clientX - r
 cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId); const [x, y] = localXY(e); pointers.set(e.pointerId, {x, y}); lastPT = e.pointerType || 'mouse';
   if (pointers.size === 1 && e.shiftKey && e.pointerType === 'mouse'){ boxSel = {x0:x, y0:y, x1:x, y1:y}; drag = null; return; }
-  if (pointers.size === 1){ drag = {x, y, vx:view.x, vy:view.y, moved:false, t0:performance.now(), slop:TAP_SLOP[e.pointerType] || 8}; ZTW = null;
+  if (pointers.size === 1){ drag = {x, y, vx:view.x, vy:view.y, moved:false, t0:e.timeStamp || performance.now(), slop:TAP_SLOP[e.pointerType] || 8}; ZTW = null;
     { const fw = S && S.started ? flyingWingAt(x, y) : null; downWing = fw ? {id:fw.a.id, x, y, ds:fw.ds, inB:fw.inB} : null; }   // (your aircraft under the finger as it touches down: flyingWingAt)
     // pressing on your own force's counter (with a mouse, or a selected one by touch) drags that force: drop it on another force to merge
     const h = hitAt(x, y, true), own = h && !h.spread && !h.unk ? h.ids.map(armyById).filter(b => b && b.owner === PLAYER && !b.air && !b.fly && count(b)) : [];
@@ -12923,7 +12931,7 @@ function endPointer(e){
   const [x, y] = localXY(e);
   if (boxSel){ finishBox(); }
   else if (drag && drag.moved && udrag && pointers.size === 1) dropUnit(x, y);
-  else if (drag && !drag.moved && pointers.size === 1 && e.button !== 2) tap(x, y, e.shiftKey, performance.now() - drag.t0 > TAP_LONG);   // a right-click is an order (contextmenu), not a tap
+  else if (drag && !drag.moved && pointers.size === 1 && e.button !== 2) tap(x, y, e.shiftKey, (e.timeStamp || performance.now()) - drag.t0 > TAP_LONG);   // a right-click is an order (contextmenu), not a tap. (A press is timed by its events' own times: a busy page that handles them late never turns a quick tap into a long press)
   udrag = null;
   pointers.delete(e.pointerId); if (pointers.size < 2) pinch = null; if (!pointers.size) drag = null;
 }
@@ -14386,8 +14394,11 @@ const rkSymOf = nd => { if (RK_SYM_ID[nd.id]) return RK_SYM_ID[nd.id]; if (nd.ki
 // filling the diamond; the missile lines' unlocks their scene; every other node its white symbol. {in: inside the turned square, over: on top of it}
 // unlocks with no research scene (names only, no pictures: AIR-6, owner point 12): their sign, as an upgrade's symbol
 const RK_NOPIC = {msl_chem:1, msl_nuc:1};
+// a unit's side view for the research tree and card, its width capped so its own shape stays inside the diamond (UL_FIT, tools/rk-fit.py; the .rk-cut rules)
+function rkCut(ref){ const m = /^ul-([a-z0-9]+)-(.+)-side$/.exec(ref), q = m && UL_FIT[m[1]] && UL_FIT[m[1]][m[2]];
+  return ulImg(ref, 'rk-cut').replace(' style="', ` style="--q:${q || .8};`); }
 function rkFace(nd, K){ const scn = k => ({in:`<span class="rk-in"><span class="dmi"><i class="rk-scn" style="background-image:url('assets/art/ri-${k}.webp')"></i></span></span>`, over:''});   // (inset: the state colour shows round it)
-  if (nd.u && rkSpine(nd)){ const A = (K || rkLook(nd)).art; return A.side ? {in:'', over:`<span class="rk-face">${ulImg(A.side, 'rk-cut')}</span>`} : scn('u_' + riUnit(nd.u)); }
+  if (nd.u && rkSpine(nd)){ const A = (K || rkLook(nd)).art; return A.side ? {in:'', over:`<span class="rk-face">${rkCut(A.side)}</span>`} : scn('u_' + riUnit(nd.u)); }
   if (nd.kind === 'unlock' && !RK_NOPIC[nd.id] && RK_MSL[nd.line]) return {in:'', over:`<span class="rk-face rk-uic">${uiconSVG(RK_MSL[nd.line], 30)}</span>`};   // no photo in a diamond: the missile's own white icon until a cut-out is drawn
   if (nd.kind === 'unlock' && !RK_NOPIC[nd.id]) return scn(rKey(nd));
   return {in:'', over:`<span class="rk-face">${rkSym(rkSymOf(nd), 28)}</span>`}; }
