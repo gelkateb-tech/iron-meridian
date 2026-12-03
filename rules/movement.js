@@ -194,6 +194,15 @@ function limitSplit(a, wet = onWater(a), copyAll = false){ if (!a || a.air || a.
   out.forEach((b, i) => { if (copyAll){ for (const k of SPLIT_COPY) if (a[k] != null) b[k] = a[k]; for (const k of SPLIT_DEEP) if (a[k] != null) b[k] = JSON.parse(JSON.stringify(a[k])); if (a.cvy != null) b.cvy = a.cvy; }
     if (nm) b.nm = `${nm} (${i + 2})`; if (b.to === null && a.pos && !isSeat(a.owner)) b.pos = a.pos.slice(); });
   return out; }
+// the Merge button (index.html): every idle force of the owner here of the same kind (ground forces and fleets, or wings) joins force a, packed into
+// as few forces within their limits as possible, a first: 27 ground units as 10, 10, 7 (sizePlan); a mix over two limits in equal shares (sharePlan)
+function mergePack(a){ if (!a || a.to !== null || a.fly) return a ? [a] : [];
+  for (const b of S.armies) if (b !== a && b.owner === a.owner && b.at === a.at && b.to === null && !b.fly && !!b.air === !!a.air && count(b)) merge(a, b); removeEmpty();
+  if (a.air) return [a, ...wingSplit(a)];
+  const z = stackSizes(a, false), L = STACK_LIM; if (z.land <= L.land && z.sea <= L.sea) return [a];
+  let plan; if (!(z.land && z.sea)){ const d = z.land ? 'land' : 'sea', n = z[d], k = Math.ceil(n/L[d]); plan = sizePlan(a, Array.from({length:k}, (_, i) => Math.min(L[d], n - i*L[d]))); }
+  else plan = sharePlan(a, limitShares(a, false));
+  return [a, ...splitPlan(a, plan)]; }
 // the classic halving (also used by the AI): half of every unit type leaves, HP in proportion; one unit if nothing would move
 function halfPlan(a){ const g = {}; for (const r of splitRows(a)){ const k = Math.floor(r.n/2); if (k) g[r.k] = k; }
   if (!Object.keys(g).length){ const r = splitRows(a).find(r0 => r0.n > 1) || splitRows(a)[1]; if (r) g[r.k] = 1; } return [g]; }
@@ -521,7 +530,10 @@ function embStep(a, hr = 1){ if (!embLeg(a)) return hr;
 // THE COMPUTER'S CONVOYS (anti-air plan job 1, addendum section 5): on its first boarding hour a computer force is split into convoys of 5 or fewer,
 // troops and ships counted together (limitSplit on the water count), with the same route and orders; they board and sail together and join again
 // once ashore (a.cvy: convoyRejoin, below). This one place covers every reason the computer sails. The new convoys start boarding the same hour
-function aiBoardSplit(a){ const out = limitSplit(a, true); if (!out.length) return; a.cvy = a.id; for (const b of out){ b.cvy = a.id; b.emb = embarkH(b); } }
+function aiBoardSplit(a){ for (const b of convoySplit(a)) b.emb = embarkH(b); }
+// a force split into convoys within the sea limit (5, troops and ships together), the same route and orders, tagged to join again after landing
+// (a.cvy): the computer's boarding above, and a player's "Sail as convoys of 5" (index.html route box). The new convoys are returned
+function convoySplit(a){ if (!a || a.air || a.fly || !ground(a) || a.to !== null) return []; const out = limitSplit(a, true); if (!out.length) return []; a.cvy = a.id; for (const b of out) b.cvy = a.id; return out; }
 // landing waves (proposal 4 C 7): the computer boards no more troops while 5 of its forces with troops already stand in, or sail into, the first
 // sea province of the route; the rest wait in port
 // (forces boarding for the same sea province in this port count too)
