@@ -37,7 +37,7 @@ function terrYield(p){ const P = G.P[p], pp = Math.pow(Math.max(0, popOf(p)), 0.
 function provValue(p){ const P = G.P[p]; if (!P || P.sea) return 0; const pp = Math.pow(Math.max(0, popOf(p)), 0.75), y = terrYield(p), b = S.bld[p] || {};
   let v = TERR.vLand + P.cells.length*2/(GS*GS) + (P.city ? TERR.vCity : 0) + TERR.vPop*pp + (P.oil ? TERR.vOil : 0);
   v += TERR.vDays*(y.cash + MKT_K.reduce((s0, k) => s0 + y[k]/MKT_LOT*MKT_BASE[k], 0));
-  for (const k of BK) if (k !== 'fort') for (let l = 1; l <= (b[k] || 0); l++) v += TERR.vBld*bldWorth(k, l);   // (not the Bunker: hidden, nobody but its owner knows it is there; it goes with the land)
+  for (const k of BK) if (k !== 'fort' && k !== 'merc') for (let l = 1; l <= (b[k] || 0); l++) v += TERR.vBld*bldWorth(k, l);   // (not the Bunker: hidden, nobody but its owner knows it is there; it goes with the land. Not the Mercenary Outpost: it is wrecked when the land changes hands)
   return Math.max(10, Math.round(v/5)*5); }
 // since when nations a and b have been in the same coalition (linked by alliances), from the hour each alliance was signed (S.rel since):
 // the chain of alliances between them whose newest link is oldest. null when they are not in one coalition
@@ -144,7 +144,7 @@ function terrSell(seller, buyer, p, price){ const A = S.nations[seller], B = S.n
 // out, the 3-day resale lock, the province's other offers dropped, the log at price, goodwill and a card in both threads. Returns where the
 // seller's troops went (-1: none moved)
 function terrTransfer(seller, buyer, p, price, value = provValue(p)){ const A = S.nations[seller], B = S.nations[buyer], back = origOwner(p) === buyer, T = terrS();
-  S.owner[p] = buyer; ownChanged(); S.cap[p] = null; S.queue[p] = []; S.cons[p] = null;
+  mercWreck(p, S.owner[p]); S.owner[p] = buyer; ownChanged(); S.cap[p] = null; S.queue[p] = []; S.cons[p] = null;
   // land bought arrives annexed (50% output, morale base 75); land sold back to the country it was taken from is its homeland again, handed back
   // (morale 55): rules/economy.js landGiven, owner question 5
   if (back) S.home[p] = buyer;

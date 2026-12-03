@@ -59,6 +59,15 @@ function convoyDay(){ CONVOY_LOST = new Set(); S.convoys = (S.convoys || []).fil
   if (S.convoys.length > 60) S.convoys.splice(0, S.convoys.length - 60); }
 // storage: goods RES_K times 400 + 15 per province; manpower (k = 'mp', in thousands of people, not scaled) 400 + 15 per province
 const stockCap = (n, k) => (k === 'mp' ? 1 : RES_K)*(400 + 15*ownedBy(n).length);
+/* Money or manpower ran short at the day change (MERCENARIES question 12 (a), owner 2026-12-03): one mercenary leaves that day, the most wounded
+   first (the force and kind whose wounds are the largest share of their health; ties: the older force, then MERC_T order), taking the worst of
+   the kind's pooled wounds with it. The outpost stays. Only in a mercenary game (S.mc): no dice drawn */
+function mercLeave(n){ if (!mercOn()) return null; let best = null, bw = -1;
+  for (const a of armiesOf(n)) for (const t of MERC_T){ const q = a.u[t]; if (!q) continue; const w = (a.w[t] || 0)/(q*UNITS[t].hp); if (w > bw){ bw = w; best = {a, t}; } }
+  if (!best) return null; const {a, t} = best, hp = UNITS[t].hp;
+  a.u[t]--; a.w[t] = a.u[t] ? Math.max(0, (a.w[t] || 0) - Math.min(a.w[t] || 0, hp*0.99)) : 0;
+  const N = S.nations[n]; tell(n, `A ${UNITS[t].name} unit left your service: ${N.short && N.short.cash ? 'the treasury could not pay it' : 'not enough manpower for the mercenaries’ upkeep'}. Your ${BUILD.merc.name} stays.`, 'bad', a.at);
+  removeEmpty(); IM.emit('mercLeft', n, t); return t; }
 const SHORT_MSG = {oil:'Oil shortage: Armor and Strike Jets are slowed and weakened.', iron:'Iron shortage: armor, artillery and warships go without spare parts (-20% attack, -15% defence). Buy iron on the Market (T) or build an Arms Industry in an iron city.', elec:'Electronics shortage: aircraft, drones, air defence and warships go without spares (-20% attack, -10% defence). Buy electronics on the Market (T) or build an Arms Industry in an electronics city.', cash:'Treasury empty: upkeep is unpaid.'};
 let INCC = {v:-1, S:null, m:[]};
 function income(n){ if (!keep()) return (INCC.v === tickVer && INCC.S === S && INCC.m[n]) || income0(n); if (INCC.v !== tickVer || INCC.S !== S) INCC = {v:tickVer, S, m:[]}; return INCC.m[n] || (INCC.m[n] = income0(n)); }
@@ -77,8 +86,8 @@ function income0(n){
   if (!isSeat(n) && S.diff){ const dm = diffOf().inc; for (const k in g) g[k] *= dm; }
   if (S.rel){ const tired = warsOf(n).filter(m => S.hour - rel(n, m).since > 240).length; g.cash *= 1 - Math.min(0.2, 0.05*tired); }
   const trade = tradeIncome(n); for (const k of DEAL_K) g[k] += trade[k];   // trade routes (after the administration and difficulty factors)
-  for (const a of armiesOf(n)) for (const t of UT){ const q = a.u[t]; if (!q) continue; u.cash += q*UNITS[t].upk; u.oil += q*UNITS[t].fuel; u.iron += q*MAINT[t].iron; u.elec += q*MAINT[t].elec; }
-  for (const p of ownedBy(n)){ const l = S.bld[p].fort; if (l > 0) u.cash += BUNKER_LV[Math.min(BUNKER_LV.length - 1, l)].upk; }   // the Bunker's upkeep (money a day; the only building with one)
+  for (const a of armiesOf(n)) for (const t of UT){ const q = a.u[t]; if (!q) continue; u.cash += q*UNITS[t].upk; u.oil += q*UNITS[t].fuel; u.iron += q*MAINT[t].iron; u.elec += q*MAINT[t].elec; const um = UNITS[t].upkMp; if (um) u.mp += q*um; }   // (upkMp: the mercenaries' manpower a day)
+  for (const p of ownedBy(n)){ const l = S.bld[p].fort; if (l > 0) u.cash += BUNKER_LV[Math.min(BUNKER_LV.length - 1, l)].upk; const m = S.bld[p].merc; if (m > 0) u.mp += mercUpk(m); }   // the Bunker's upkeep (money a day); the Mercenary Outpost's (manpower a day, MERC_LV upkMp: paid whether or not mercenaries are alive)
   { const dd = n >= 0 && S.nations[n] ? DOCTRINES[S.nations[n].doc] : null; if (dd && dd.upk) u.cash *= dd.upk; }
   const net = {}; for (const k in g) net[k] = g[k] - u[k];
   return {gross:g, upkeep:u, net, eff, cash:g.cash, upk:u.cash, trade};
@@ -449,7 +458,7 @@ function rebelRise(p, o){ const n = rebelSize(p), g = garrisonOf(p, o), nm = pla
 // its troops, at least 2 infantry; its morale is that of land liberated), otherwise independent (the rebels stay as its garrison). As on a
 // capture: the production queue and any construction are lost (an annexing too, with its cost), the Bunker loses a level, air wings escape
 function rebelFlip(p, o, n, how){ const nm = placeNm(p), home = S.home[p], to = home >= 0 && home !== o && S.nations[home] && S.nations[home].alive ? home : NEUTRAL, c = S.cons[p];
-  S.owner[p] = to; ownChanged(); S.cap[p] = null; S.queue[p] = []; S.cons[p] = null; S.bld[p].fort = Math.max(0, (S.bld[p].fort || 0) - 1); bunkerFull(p);
+  mercWreck(p, S.owner[p]); S.owner[p] = to; ownChanged(); S.cap[p] = null; S.queue[p] = []; S.cons[p] = null; S.bld[p].fort = Math.max(0, (S.bld[p].fort || 0) - 1); bunkerFull(p);
   if (S.occ) S.occ[p] = null; if (S.anx) delete S.anx[p]; if (to >= 0) setMor(p, MOR.lib);
   let left = false; for (const a of S.armies) if (a.rebel && a.at === p && count(a) > 0){ if (to >= 0){ for (const t of UT){ a.u[t] = 0; a.w[t] = 0; } } else { delete a.rebel; left = true; } }
   if (to >= 0) addArmy(to, p, {inf:Math.max(2, n)}); else if (!left) addArmy(NEUTRAL, p, {inf:n});
