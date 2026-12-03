@@ -1,6 +1,11 @@
 # D20. Victory points: a proposal (nothing built, waiting for your OK)
 
-> **Re-sent 2 December 2026, unchanged.** You asked for D20 again ("Still open from the proposals: city bubbles and victory points. Send those again for my answer"). Nothing below has changed. Your note "take out the capital markers" does not change it either: a starting capital's +5 VP is a number in the count, not a marker on the map. The short version and the 13 questions are as on 30 November.
+> **Re-sent 2 December 2026.** You asked for D20 again ("Still open from the proposals: city bubbles and victory points. Send those again for my answer"). **The proposal itself is unchanged:** the VP per province, city and capital, the targets and the 13 questions are as on 30 November. Your note "take out the capital markers" does not change it: a starting capital's +5 VP is a number in the count, not a marker on the map.
+>
+> **Links updated (3 December), because the other proposals moved:**
+> - **Gold (D17) as you answered it** buys speed-ups, goods from a State Supplier and healing in 10% steps. The daily supply pack is replaced, and (if you agree) the Command Pass is no longer bought with gold. Membership (2 units at a time per city) stays, sold some other way later. So the playtest in question 1 compares a game **without and with gold**, not "without and with the pass".
+> - **City VP on the map** is now D19's **question 4** (it was question 14 in the first D19 list).
+> - **A correction for you:** the 30 November message gave the example "Kabul (6)". That is CoN's number from your picture 3. **In our game Kabul would show "Kabul (10)":** 5 for a city of 1.5 to 8 million people (Kabul has 7.8 million on our map) plus 5 as Afghanistan's starting capital.
 
 Owner's note 20 (2026-11-30): "Victory points are far too low. Brazil starts at 119 of 209, so it needs under 100 to win. You can win before anyone can step in, and late-game units never matter. CoN solo needs 1,850 (Afghanistan had 73 on day 19, about 4%). Look up how CoN counts VP, then propose a new target and VP per province and city, so a start is a small share like CoN and a win takes a full game."
 
@@ -29,7 +34,7 @@ Please read this before the rest.
 - **D17 (Gold) plans server games at 1 game day = 1 real day.** At that speed, every game day in this document is a real day.
 - **At that speed, 1,800 VP means a game of about 3 to 6 months** for a strong player who takes 10 to 20 VP a day. CoN's big maps usually last 40 to 60 days.
 - **We do not know a human's pace.** The only measured pace is the computer's: at best about **2 VP a day** over 100 days (section 2.3). At that pace 1,800 takes about **850 days**. So the real risk is not "a slow game". **It is "nobody ever wins".**
-- A human without the Command Pass also trains only **1 unit at a time per city**; computer nations train 2.
+- A human without membership also trains only **1 unit at a time per city**; computer nations train 2.
 - So the target and the server speed are one decision. **Question 1 asks them together, with D17.** A lower target (1,200 or 1,500) and a faster server speed (2 or 4 game days per real day) are real options there, not only fallbacks.
 - My default: build with 1,800, then **your 30-day playtest sets the final number by a fixed rule** (section 3.8): 20 VP a day or more keeps 1,800; 12 to 20 switches to 1,500; under 12 switches to 1,200.
 
@@ -128,7 +133,7 @@ What this tells us:
 | Starting capital (any of the 68, whoever holds it) | **+5** on top of its city VP | 68 | Replaces the 11-capitals win. |
 | **Whole world** | **6,164** | | |
 
-- "People" is the province's population on our map, which never changes in a game. So **a city's VP is fixed for the whole game** and can be printed after its name, like CoN's "Kabul (6)" (D19 offers this, question 12).
+- "People" is the province's population on our map, which never changes in a game. So **a city's VP is fixed for the whole game** and can be printed after its name, as CoN prints "Kabul (6)". In our game that would read "Kabul (10)" (D19 offers this, question 4).
 - This is **not** a return of city levels (removed, MAP-6): nothing is built, nothing is drawn, a city simply has a number.
 - Buildings do not change VP (CoN's sources disagree on this; keeping it out is simpler, and D18's Local Industry would otherwise change the target's meaning).
 - Occupied and home land count the same (CoN's sources say nothing clear; ours stays simple).
@@ -242,8 +247,8 @@ At a target of 1,200, "keep" means one collapse of Russia or China is more than 
 - Computer nations, even at war constantly, reach at most about a fifth of 1,800 in 300 days, at about 2 VP a day (section 2.3). They will not win before you. **But at that pace nobody would ever win.**
 - A country's collapse was worth +113 to +185 VP in one day in the test games.
 - The research tree opens its last steps on day 30, and a nation has about 12 to 15% of it by day 60. "Late-game units" exist from about day 30 to 60 on.
-- **A human is slower than the computer in one way:** without the Command Pass, a player's city trains 1 unit at a time; a computer nation trains 2.
-- **And faster in others:** a human picks targets and concentrates forces; Local Industry (D18) adds about 2 to 11% of goods by day 30 to 60; a paying player can add speed-ups, supply packs and the second queue slot (D17). Each speeds conquest a little.
+- **A human is slower than the computer in one way:** without membership, a player's city trains 1 unit at a time; a computer nation trains 2.
+- **And faster in others:** a human picks targets and concentrates forces; Local Industry (D18) adds about 2 to 11% of goods by day 30 to 60; a paying player can add speed-ups, State Supplier goods and healing in 10% steps (D17 as answered on 2 December). Each speeds conquest a little.
 
 **What we do not know: a human's pace.** It cannot be measured headless. So the target is set by a measured number.
 
@@ -323,7 +328,7 @@ The three proposals of 30 November (D17 Gold, D18 + D19 Resource provinces and c
 |---|---|---|---|
 | **Game speed** | Server games at 1 game day = 1 real day | Payback days are game days | All days are game days; at 1x they are real days |
 | **Game length** | Prices are given per game day and for games of 40, 90 and 170 days (no longer only "40 days") | Local Industry III pays back in about a month (with the raised prices of D18), so it is a mid-game item in a game of 90 days or more | About 60 to 170 days for a strong player, set by your playtest (3.8). At the computer's pace: never |
-| **Incomes** | A payer's edge: speed-ups, one supply pack a day, a second queue slot | Local Industry adds about 2 to 11% of goods by day 30 to 60 | Both speed conquest up a little; the playtest measures it (play once without the pass, once with it) |
+| **Incomes** | A payer's edge (as answered 2 December): speed-ups, one State Supplier order a day, healing in 10% steps | Local Industry adds about 2 to 11% of goods by day 30 to 60 | Both speed conquest up a little; the playtest measures it (play once without gold, once with it) |
 | **"Big city"** | | 8 million (the map's own size; city bubbles at the world view) | 8 million (the 6-VP band) |
 | **Sources** | None of the three could open a CoN page (blocked here, and for the reviewer too). Every CoN number not in your pictures is marked "from search summaries, not checked". | | |
 
@@ -333,7 +338,7 @@ Other links:
 
 - **D17 Gold.** CoN pays your VP as gold at the end of a game. D17 suggests fixed gold amounts instead, so this proposal can set its numbers freely. Gold is LATER.md work (JOB-11). There is no launch-plan document; LATER.md's Gold, Premium pass and Daily rewards sections are the nearest thing.
 - **D18 Resource provinces.** Local Industry does not change a province's VP (3.1).
-- **D19 City bubbles.** D19 now offers to show the city's VP, like CoN's "Kabul (6)" (its question 14). City bubbles bring back a kind of city marker, which LATER.md lists under "Removed features (do not bring back): city markers" (and MAP-6). It needs your explicit OK in D19; this proposal works without it.
+- **D19 City bubbles.** D19 offers to show the city's VP in its name label, as CoN shows "Kabul (6)"; ours would read "Kabul (10)" (D19's question 4). City bubbles bring back a kind of city marker, which LATER.md lists under "Removed features (do not bring back): city markers" (and MAP-6). It needs your explicit OK in D19; this proposal works without it.
 
 ---
 
@@ -356,7 +361,7 @@ Other links:
 10. After a nation reaches the target, end at once (as now) or at the end of that game day like CoN? **(At the end of that game day: the other players get a last few hours.)**
 11. Old saves: keep their old target, or move them to the new VP? **(Keep their old target; new games only.)**
 12. The classic world (old saves only): leave it as it is? **(Yes; the golden fingerprint stays the same.)**
-13. Show a city's VP after its name on the map, "Ankara (5)"? **(Decide with D19's question 14; my default there is yes, in the name label, like CoN.)**
+13. Show a city's VP after its name on the map, "Ankara (5)"? **(Decide with D19's question 4; my default there is yes, in the name label, like CoN.)**
 
 ---
 
@@ -442,3 +447,14 @@ Region totals at the start (new VP): Asia 1,514, Americas 1,245, Europe 1,120, A
 - Scratch scripts in `/tmp/claude-0/-home-user-iron-meridian/7fd07611-91e4-5b00-ba43-06c622a65904/scratchpad/d30/`: `sim.js` (loads the rules exactly as `tools/headless.js` does, starts `world64`, switches `checkEnd` off in memory only, records each day's land, cities and starting capitals per nation; `--provoke K` makes K pairs of neighbours declare war every 10 days, the method of `tools/headless.js --provoke`). Raw daily data: `run-*.json`.
 - The tables with the 8-million band: `r2/vp.js` (start tables, the power-score comparison, the appendix), `r2/an-run.js` (when each rule would have ended each game; 30, 60 and 100-day gains), `r2/an2.js` (highest VP, biggest one-day jump, independent land by day), `r2/an3.js` (best coalition share of the new target).
 - Master c1f6c3a. Nothing in the repository was changed.
+
+---
+
+## Review (3 December 2026)
+
+An independent review of the re-sent proposals found that D20 itself is unchanged but some of its links had gone stale. What changed:
+
+- **Gold links:** section 6, section 3.8 and "The big catch" no longer mention the supply pack or a gold Command Pass. Gold now buys speed-ups, State Supplier goods and healing (D17 as answered). The playtest in question 1 compares a game without and with gold. "Command Pass" is now "membership" where it means the second unit at a time.
+- **D19 links:** city VP on the map is D19's question 4 now (it was 14, and 12 in one place).
+- **Kabul:** our Kabul would show "Kabul (10)" (5 for the city, 5 as a capital), not CoN's "Kabul (6)", which the 30 November message used as the example.
+- Nothing else in the proposal, its numbers or its 13 questions changed.

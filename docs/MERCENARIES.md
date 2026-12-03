@@ -17,19 +17,21 @@ This is a proposal only. The game is not changed. All prices and incomes below w
 ## The short version
 
 - **Why mercenaries make sense in our game:** manpower piles up unused. In a 60-day all-computer test, **65 of the 68 nations sat at their manpower storage cap** (median 790k) while money was the thing they ran short of. Mercenaries turn that idle manpower into units.
-- **The Mercenary Outpost:** a **countryside** building (not a city), on your own homeland, **one per nation**, 3 levels. Expensive: **$640M, 95k materials, 60k iron, 10k electronics and 380k manpower** for all three levels, about **3 times** the first three levels of the Army Base, Arms Industry or Recruiting Office, plus the manpower.
+- **The Mercenary Outpost:** a **countryside** building (not a city), on your own homeland, **one per nation**, 3 levels, and not next to any other nation's land. Expensive: **$640M, 95k materials, 60k iron, 10k electronics and 380k manpower** for all three levels, about **3 times** the first three levels of the Army Base, Arms Industry or Recruiting Office, plus the manpower.
+- **Plainly: the cash price bites all game; the manpower price bites only before about day 20.** After that most nations' manpower sits at its storage limit and extra is lost, so 380k costs them little. If you want manpower to bite later too, question 12 offers a lever.
 - **4 mercenary units**, one look for every nation, no research needed:
 
 | Unit | Outpost level | Role | Cost | Upkeep a day |
 |---|---|---|---|---|
 | Contract Riflemen | I | veteran line infantry, a little better than Motorized Infantry | $12M, 2k materials, **30k manpower** | $1M + 1.5k manpower |
-| Technicals | I | fast raiders in armed pickups: weak in a fight, good against artillery and SAMs | $10M, 1k oil, 1k materials, **20k manpower** | $1M + 1k manpower, 250 oil |
+| Contract Guards | I | a guard detail in an armoured 4x4: holds rear provinces, weak in attack | $12M, 2k materials, 1k iron, **25k manpower** | $1M + 1k manpower |
 | Contract Air Defence | II | a shoulder-launcher team: cheap cover against helicopters and drones | $16M, 2k materials, 3k electronics, **25k manpower** | $1.5M + 1k manpower |
 | Contract Drone Team | III | a ground team with small attack drones: good against armour | $20M, 3k materials, 4k electronics, **30k manpower** | $2M + 1.5k manpower |
 
 - **Limits:** a contract cap of **4 / 8 / 12** mercenaries alive at once by outpost level. They get no research upgrades, so they fade in the late game. If your money or manpower runs out at the day change, **one mercenary unit leaves each day**.
-- **The computer** builds an outpost only **at war**, from day 20, with 250k manpower and $200M to spare. Today computer nations start no wars by themselves, so in practice it is **a defence against you**: a nation you attack hires mercenaries with the manpower it has been storing. With wars forced in a test, 18 of 68 nations would have built one by day 90.
-- **Gemini:** 20 pictures (outpost card and map picture for 3 levels, a style test, and 3 pictures for each unit): about **$1.10**, at most **$1.60** (batch d in `docs/GEMINI-BATCHES-2026-12-02.md`). Only after your OK on this proposal.
+- **The computer** builds an outpost only **at war**, from day 20, with 250k manpower and $200M to spare, at least 3 provinces back from the front. Today computer nations start no wars by themselves, so in practice it is **a defence against you**: a nation you attack hires mercenaries with the manpower it has been storing. With wars forced in a test, 18 of 68 nations would have built one by day 90.
+- **It sets aside three standing rules** (section 2.4): one look for every nation instead of 5 groups x 3 looks (ART-4, RES-12); ground units hired outside an Army Base (BLD-1); and, only if you choose it, the full city-building picture style in the countryside (ART-BIBLE). Each needs your OK.
+- **Gemini:** 17 pictures (one picture per outpost level, which gives both its card and its map picture, a style test, and 3 pictures for each unit): about **$1.10**, at most **$1.75** (batch d in `docs/GEMINI-BATCHES-2026-12-02.md`). Only after your OK on this proposal.
 
 ---
 
@@ -63,7 +65,7 @@ Headless, nations world, all 68 nations computer-run, no rules changed (2 seeds,
 
 **Rules for the place:**
 - **Your own homeland** only (not occupied or annexed land).
-- **Not next to a nation you are at war with** when you start it (no province that borders one of its provinces), and not where enemy forces stand. Once built, it stays even if the front comes near.
+- **Not next to any other nation's land** when you start it, at war or at peace (no province that borders a province of another nation, independent land included), and not where foreign forces stand. Once built, it stays even if the front comes near. *(Changed after review: the first draft only kept it away from nations already at war with you. Then a player could build it at peace right beside a nation they plan to attack, as a forward base.)* If a nation has no such province (a very small nation), it may use the countryside province farthest from a foreign border.
 - **One per nation.**
 - **One construction at a time in a province**, shared with a Bunker, Local Industry (D18) or Field Hospital there.
 - **Visible to everyone**, like every building except the Bunker (BLD-10).
@@ -73,7 +75,7 @@ Headless, nations world, all 68 nations computer-run, no rules changed (2 seeds,
 
 | Level | Unlocks | Contract cap (alive at once) | Training | Health | Build time |
 |---|---|---|---|---|---|
-| I | Contract Riflemen, Technicals | 4 | normal | 20 | 2 days |
+| I | Contract Riflemen, Contract Guards | 4 | normal | 20 | 2 days |
 | II | + Contract Air Defence | 8 | normal | 30 | 3 days |
 | III | + Contract Drone Team | 12 | 20% faster | 40 | 4 days |
 
@@ -101,8 +103,31 @@ Set against the buildings you named (`rules/production.js` `buildCost`, base pri
 - **Level I alone costs about as much as level III of any of the three** ($190M against $200M-209M), and needs 80k manpower besides.
 - **The three levels cost about 3 times** the first three levels of each, and about three quarters of all five of their levels.
 - **No other building costs manpower** today; only Annex City does (10k to 40k). 380k is about 7 days of a nation's manpower income.
-- In days of money: level I is about 1 day of a nation's net money on day 1, about 2 days by day 30.
+- In days of money: level I is about 1 day of a nation's net money on day 1. On day 30 it is about 1.7 days of the median nation's spare money ($112M a day) and about 4 days of the poorest nation's ($48M a day; reviewer's 30-day run, seed 2468).
+
+**When the manpower price really bites.** Only early. In a 30-day all-computer run (the reviewer's, seed 2468), the number of nations at their manpower storage limit was:
+
+| Day | 10 | 15 | 20 | 25 | 30 | 60 (section 1) |
+|---|---|---|---|---|---|---|
+| Nations at their manpower limit (of 68) | 0 | 5 | 22 | 39 | 57 | 65 |
+
+- At the limit, extra manpower is simply lost. So for a nation with full stores, 380k is manpower it would have thrown away: a price on paper only.
+- The computer may build an outpost only from day 20, when about a third of nations already have full stores.
+- Even the smallest storage limit, 520k (`stockCap`: 400k + 15k per province), holds the whole 380k, so no nation is locked out by its store size.
+- **So: the cash price is the real gate. The manpower price bites only before about day 20,** and for a nation that spends its manpower on a big army.
+- **If you want manpower to bite later too** (question 12), two levers:
+  - (a) **A daily manpower upkeep for the outpost itself:** 5k / 10k / 15k a day at level I / II / III. With 12 mercenaries (15.5k a day) that is about 30k a day, about half of a nation's manpower income (48k to 60k a day), so mercenaries then compete with regular units for manpower.
+  - (b) **A manpower price that scales with the nation's storage limit:** for example 15% / 25% / 35% of the limit per level instead of 80k / 120k / 180k. A one-time price still only empties a full store that refills in days, so (a) bites more.
+  - My default: neither (the price as in the table). The owner's words were "expensive to build in cash and manpower", and before day 20 it is.
 - It does **not** rise in price for other provinces (there is only one).
+
+### 2.4 Standing rules this sets aside (each needs your OK)
+
+| Standing rule | What it says | What this proposal does | Why |
+|---|---|---|---|
+| **ART-4, RES-12** and LATER.md ("3 unit looks per unit ... every nation group its own design") | Every unit has 5 groups x 3 looks | **One look for every nation**, no later looks | Contractors are the same people whoever hires them, and they get no research, so there are no generations to show. 12 pictures instead of 180 (4 units x 45). |
+| **BLD-1** | Ground units come from an Army Base | Mercenaries are **hired at the outpost**, in its own queue | That is the point of the building: you hire contractors, you do not train them. |
+| **ART-BIBLE "Province buildings"** (27 November) | A province building is plainer, uses the city-block camera and `STYLE_V2_PROV` | **My default now keeps this rule** for the outpost. *(Changed after review: the first draft gave the outpost the full city-building style, "as good as any other building". You said those words about Local Industry only.)* Question 14 offers the full style if you want it. | |
 
 ## 3. The mercenary units
 
@@ -111,7 +136,7 @@ Set against the buildings you named (`rules/production.js` `buildCost`, base pri
 | Key | Name | Short | Class | Money | Oil | Materials | Iron | Elec. | Rare | **Manpower** | Attack | Defence | Health | Speed | Training | Upkeep | Fuel a day | Needs | Research |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `mrif` | Contract Riflemen | CRF | soft | $12M | | 2k | | | | **30k** | 4 | 3.5 | 10 | 4 | 16 h | $1M + 1.5k mp | | Outpost I | none |
-| `mtec` | Technicals | TEC | soft | $10M | 1k | 1k | | | | **20k** | 3 | 1.5 | 7 | 8 | 12 h | $1M + 1k mp | 250 oil | Outpost I | none |
+| `mgrd` | Contract Guards | CGD | soft | $12M | | 2k | 1k | | | **25k** | 2 | 4.5 | 10 | 4 | 16 h | $1M + 1k mp | | Outpost I | none |
 | `mmad` | Contract Air Defence | CAD | soft | $16M | | 2k | | 3k | | **25k** | 4 | 2 | 7 | 4 | 24 h | $1.5M + 1k mp | | Outpost II | none |
 | `mdrn` | Contract Drone Team | CDT | soft | $20M | | 3k | | 4k | | **30k** | 5 | 1.5 | 6 | 4 | 30 h | $2M + 1.5k mp | | Outpost III | none |
 
@@ -120,7 +145,7 @@ Set against the buildings you named (`rules/production.js` `buildCost`, base pri
 | Unit | vs soft | vs armoured | vs air | vs ships | Extra (`vsU`) |
 |---|---|---|---|---|---|
 | Contract Riflemen | 1.0 | 0.5 | 0.2 | 0.2 | |
-| Technicals | 1.2 | 0.4 | 0.2 | 0.2 | x1.6 against Mobile Artillery, Rocket Artillery, Mobile SAM, Mobile Jammer |
+| Contract Guards | 1.0 | 0.4 | 0.2 | 0.2 | |
 | Contract Air Defence | 0.3 | 0.2 | **2.5** | 0 | x4.0 against Attack Helicopters; x3.0 against Recon UAVs and Strike Drones; x1.4 against Swarm Drones; x1.0 against Heavy Bombers; x0.35 against the Stealth Bomber (35% of what it does to a Heavy Bomber, the same rule as for the Mobile SAM) |
 | Contract Drone Team | 1.0 | **1.6** | 0 | 0.2 | x1.4 against Mobile Artillery, Rocket Artillery, Mobile SAM |
 
@@ -132,28 +157,54 @@ Set against the buildings you named (`rules/production.js` `buildCost`, base pri
 - **Upkeep is paid in money and manpower** (a "contract fee"). Manpower upkeep is new: no unit has it today.
 - **When money or manpower runs out** at the day change (the game's "short" mark), **one mercenary unit leaves that day**, the most wounded one first. You are told.
 - They board ships like any ground unit (not amphibious, no paradrops). They cannot be given or sold in deals.
-- **One look for every nation:** contractors in mixed kit, not the five nation-group looks.
+- **One look for every nation:** contractors in mixed kit, not the five nation-group looks (this sets aside ART-4 and RES-12: section 2.4).
 
 ### 3.2 Each against the nearest regular unit
 
-"Strength" is the game's own power score per unit: (attack + defence) x health / 10.
+"Strength" is the game's own power score per unit: (attack + defence) x health / 10. "Attack against ..." is a different measure: attack x the multiplier against that target (for example the Mobile SAM's 5 x 3.0 = 15 against aircraft). *(Relabelled after review: the first draft put both in one "Strength" column.)*
 
 | Mercenary | Nearest regular unit | Strength | Money and goods (value) | Manpower | Upkeep | Training | Needs |
 |---|---|---|---|---|---|---|---|
-| **Contract Riflemen** | Motorized Infantry | **7.5** against 6.0 | **$17M** against $25M | **30k** against 10k | $1M + 1.5k mp against $1M | 16 h against 24 h | Outpost I against Army Base I |
-| | Special Forces | 7.5 against 9.0 | $17M against $70M | 30k against 8k | against $2M | against 42 h | against Army Base III and Special Forces research |
-| **Technicals** | Infantry Fighting Vehicle | **3.2** against 9.6 | **$16M** against $70M | **20k** against 10k | $1M + 1k mp, 250 oil against $2M, 500 oil | 12 h against 36 h | Outpost I against Army Base II and IFV research |
-| | (speed) | **8**, the fastest ground unit, against the IFV's 7 | | | | | |
-| **Contract Air Defence** | Mobile SAM | **4.2** against 5.6; against aircraft **10** against 15; against helicopters **16** against 15 | **$33M** against $101M | **25k** against 8k | $1.5M + 1k mp against $2M | 24 h against 48 h | Outpost II against Army Base III |
+| **Contract Riflemen** | Motorized Infantry | **7.5** against 6.0 | **$16.8M** against $25M | **30k** against 10k | $1M + 1.5k mp against $1M | 16 h against 24 h | Outpost I against Army Base I |
+| | Special Forces | 7.5 against 9.0 | $16.8M against $70M | 30k against 8k | against $2M | against 42 h | against Army Base III and Special Forces research |
+| **Contract Guards** | Motorized Infantry | **6.5** against 6.0; defence **4.5** against 3; attack 2 against 3 | **$19.0M** against $25M | **25k** against 10k | $1M + 1k mp against $1M | 16 h against 24 h | Outpost I against Army Base I |
+| **Contract Air Defence** | Mobile SAM | **4.2** against 5.6. Attack against aircraft **10** against 15; against helicopters **16** against 15 | **$33.4M** against $100.8M | **25k** against 8k | $1.5M + 1k mp against $2M | 24 h against 48 h | Outpost II against Army Base III |
 | | | It **cannot shoot down missiles** (the Mobile SAM can). | | | | | |
-| **Contract Drone Team** | Strike Drone (air) | **3.9** against 3.0; against armour **8** against 7 | **$44M** against $108M | **30k** against 2k | $2M + 1.5k mp against $1.5M | 30 h against 42 h | Outpost III against Airbase II and research |
+| **Contract Drone Team** | Strike Drone (air) | **3.9** against 3.0. Attack against armour **8** against 7 | **$44M** against $107.9M | **30k** against 2k | $2M + 1.5k mp against $1.5M | 30 h against 42 h | Outpost III against Airbase II and research |
 | | | A ground team: it fights only in its own province's battles, with no strike missions and no range. | | | | | |
 
+On the strength scale (attack x multiplier + defence, x health / 10) the two "attack against" lines read: Air Defence 10.5 against the SAM's 16.8 against aircraft; Drone Team 6.2 against the Strike Drone's 4.2 against armour.
+
 **Why each, and why it is not a copy:**
-- **Contract Riflemen:** the simplest way to turn idle manpower into line troops. A bit better than Motorized Infantry, weaker than Special Forces, and dearer to keep (manpower upkeep). With the cap, at most 12.
-- **Technicals:** we have no light raider. Faster than anything on the ground but fragile, they hunt guns and SAMs behind the line and grab empty provinces. Not the planned recon vehicle (the `rcn` slot): no extra vision.
-- **Contract Air Defence:** the Army Base II "Mobile Anti-Air" slot (`maa`) is still empty, so today a nation without Army Base III has no ground air defence. This is a cheaper, weaker answer to helicopters and drones. It shoots no missiles, so it does not replace the Mobile SAM.
-- **Contract Drone Team:** a ground counter to armour. **Note:** you removed Anti-Tank Infantry on 27 November. This team is not infantry with a launcher, but it does take an anti-armour role on the ground. If you would rather not, it can be a general team (vs armour 1.0) instead (question 6).
+
+- **Contract Riflemen:** the simplest way to turn idle manpower into line troops.
+  - **Early on they beat Motorized Infantry on every count:** strength 7.5 against 6.0, $16.8M against $25M of money and goods, 16 h against 24 h of training, and they join at morale 90 against 80. Their money upkeep is the same ($1M). Their manpower upkeep (1.5k a day) hardly matters once a nation's stores are full (section 2.3). *(Corrected after review: the first draft called them "dearer to keep".)*
+  - **The edge is short.** Infantry Gen 2 can be researched from day 9 and gives (5 + 3) x 12 / 10 = **9.6**, stronger than the Riflemen. In the reviewer's run, 29 of 68 computer nations had it by day 20 (when the computer may first build an outpost), 48 by day 30 and 62 by day 40; all 68 had Infantry Firepower by day 25. So the computer's mercenaries will usually be weaker than its own infantry.
+  - **An early rush does not pay:** outpost I plus 4 Riflemen is about $257M of value for 30 strength; 5 Motorized Infantry give the same 30 for $125M.
+- **Contract Guards:** a defensive guard detail that holds rear provinces, the outpost and Local Industry, so regular troops can go to the front. Strong in defence (4.5), weak in attack (2), slow (4).
+  - **Why not Technicals any more:** the first draft had "Technicals", fast raiders in armed pickups. **The Export group's unique unit "Technical" is already approved** (decision NAT-8; `docs/DOCTRINES.md` section 4: a pickup with a machine gun, cost 14, mp 4, attack 3, defence 1, health 6, **speed 9**, for raids and empty land; not built yet). The mercenary version had the same name, look and role, and the draft was wrong to call it "the fastest ground unit": the approved Technical is faster. You also asked for pictures "clearly different from ... the Export armed pickup". So it is replaced. *(Must-fix from the review.)*
+  - **How the Guards differ:** a closed armoured 4x4 with a small roof turret, not an open pickup; defence, not raids; speed 4, not 9; every nation can hire them, but only through the outpost.
+- **Contract Air Defence:** fills a gap: the Army Base II "Mobile Anti-Air" slot (`maa`) has no unit yet, so today a nation without Army Base III has no ground air defence. It shoots no missiles, so it does not replace the Mobile SAM.
+  - **It is a much better buy per dollar than the Mobile SAM:**
+
+| Per $1M of value | Contract Air Defence ($33.4M) | Mobile SAM ($100.8M) | Mobile SAM with Gen 2 (from game day 13) |
+|---|---|---|---|
+| Attack against aircraft | 10 → **0.30** | 15 → 0.15 | |
+| Attack against helicopters | 16 → **0.48** | 15 → 0.15 | 21 → 0.21 |
+
+  - So it stays about 2.3 times as good per $1M against helicopters even after the SAM's research. **That raises a question for you (question 13):** you listed "Mobile Anti-Air" at Army Base II on 27 November (`docs/QUEUE.md` BUILD-REQS). If that regular unit is still planned, this unit either makes the outpost a must-buy for early air defence (until it exists) or becomes a near-copy of it (once it does). My default: **the regular Mobile Anti-Air stays planned; when it is built, Contract Air Defence loses its helicopter bonus (x4.0 becomes x3.0)** so it is the cheaper, weaker, no-research option, not a better one.
+- **Contract Drone Team:** a ground counter to armour. **Note:** you removed Anti-Tank Infantry on 27 November. This team is not infantry with a launcher, but it does bring back an anti-armour role on the ground. The 27 November BUILD-REQS record also lists "no anti-armour answer in cities" as still open, which this unit would answer.
+  - **It is very cheap per dollar against armour,** though fragile (defence 1.5, health 6):
+
+| Against armour | Attack | Value | Per $1M |
+|---|---|---|---|
+| **Contract Drone Team** | 8 | $44M | **0.18** |
+| Main Battle Tank | 6 | $95.4M | 0.063 |
+| Main Battle Tank, fully researched | 16.8 | $95M | 0.18 |
+| Strike Drone | 7 | $107.9M | 0.065 |
+| Attack Helicopter | 15.4 | $130.2M | 0.118 |
+
+  - About 2.8 times a tank per $1M at base research, and level with a fully researched tank. If you would rather not have that, it can be a general team (vs armour 1.0, 5 per $44M = 0.11) instead (question 6).
 
 ### 3.3 Optional fifth unit (not in my default): Contract Gunship
 
@@ -165,16 +216,16 @@ An older attack helicopter flown by contractors (the Attack Helicopter: attack 7
 
 ### 3.4 What a full outpost means in numbers
 
-A full level III outpost with its cap of 12 (for example 5 Riflemen, 3 Technicals, 2 Air Defence, 2 Drone Teams):
+A full level III outpost with its cap of 12 (for example 5 Riflemen, 3 Guards, 2 Air Defence, 2 Drone Teams):
 
 | | Outpost I-III | 12 mercenaries | Together |
 |---|---|---|---|
-| Money | $640M | $162M | $802M |
-| Goods value | $402M | $124M | $526M |
-| **Manpower** | **380k** | **320k** | **700k** |
-| Upkeep a day | none | about $15M + 15.5k manpower | |
+| Money | $640M | $168M | $808M |
+| Goods value | $402M | $128M | $530M |
+| **Manpower** | **380k** | **335k** | **715k** |
+| Upkeep a day | none (5k / 10k / 15k manpower with lever 2.3 a) | about $15M + 15.5k manpower | |
 
-700k manpower is about what a computer nation has stored, unused, by day 30. 12 mercenaries would add about 12% to a computer nation's army on day 60 (95-98 units).
+715k manpower is about what a computer nation has stored, unused, by day 30 (median 790k). 12 mercenaries would add about 12% to a computer nation's army on day 60 (95-98 units).
 
 ## 4. Research
 
@@ -189,7 +240,7 @@ A full level III outpost with its cap of 12 (for example 5 Riflemen, 3 Technical
 - money **$200M** or more above its usual reserve (`aiReserve`);
 - not short of any good, and no outpost yet.
 
-**Where:** a homeland countryside province that borders no province of a nation it is at war with, with no enemy force within 2 provinces. Among those, the one closest to its main front (the war with the strongest enemy), so the mercenaries arrive near the fighting but not on it.
+**Where:** a homeland countryside province that follows the rule for everyone (2.1: no border with any other nation), with no enemy force within 2 provinces, and **at least 3 provinces back from the nearest province of a nation it is at war with**. Among those, the one closest to its main front (the war with the strongest enemy). If none is 3 back, the one farthest from the front. *(Changed after review: the first draft put it as close to the front as allowed. Since the outpost is wrecked when its province is captured, one raid could then destroy $1,042M of investment.)*
 
 **Levels II and III:**
 - **II:** when its 4 mercenaries are alive (cap full), still at war, with 300k manpower and $300M to spare.
@@ -198,7 +249,7 @@ A full level III outpost with its cap of 12 (for example 5 Riflemen, 3 Technical
 **Hiring:** only at war, up to the cap, keeping 100k manpower and its usual money reserve. The mix follows what it faces (`enemyMix`):
 - a Drone Team when more than 30% of the enemy's strength is armour (level III);
 - Air Defence when more than 10% is aircraft (level II);
-- Technicals when the enemy has many guns and SAMs, else one in four;
+- Guards: one in four, and the first one stays in the outpost's province as its guard;
 - Riflemen for the rest.
 
 Mercenaries then join its ordinary forces; the planner moves them like any unit. In peace it hires no more but keeps the ones it has.
@@ -242,7 +293,7 @@ Mercenaries then join its ordinary forces; the planner moves them like any unit.
 | `rules/ai.js` | the habit of section 5 (`aiMerc`), in the turn after the capital's Army Base |
 | `index.html` | the countryside build menu (outpost card), the outpost's "Hire" list with "Mercenaries 3 / 8", hire cards, Army Info and the army bar (a small "contract" tag), counter glyphs drawn in code in the C11 style, the map picture, the "a mercenary unit left" message, the manual |
 | `tools/gen-art.py`, `tools/bn-foot.py` | the outpost and unit prompts; the map footprint |
-| `docs/DECISIONS.md`, `docs/ART-BIBLE.md` | a BLD line and a unit line; the art table |
+| `docs/DECISIONS.md`, `docs/ART-BIBLE.md` | a BLD line (with the BLD-1 exception), a unit line (with the one-look exception to ART-4 and RES-12); the art table |
 
 **Old saves and the classic world:**
 - **New nations-world games only** (my default). `S.mc` is set by a new game. The classic world and every old save have no outpost, so they play on exactly as before.
@@ -251,42 +302,70 @@ Mercenaries then join its ordinary forces; the planner moves them like any unit.
 
 ## 7. The Gemini design
 
-**The outpost:** a walled contractors' compound. Original design, neutral sand, grey and khaki colours, no flags, logos or text.
-- **Level I:** a square of earth-filled wire-mesh barrier walls, a gate with a lift barrier, two prefab container offices, a radio mast, two pickup trucks.
-- **Level II:** the compound grows: a vehicle shed, a row of container barracks, a fuel bladder.
-- **Level III:** a bigger compound: a workshop tent with drone racks, a second gate, a small parade yard, more vehicles.
-- **Style and camera:** the same as the other `bn-*` buildings, at the same level of detail ("as good as any other building", as for Local Industry). No ground of its own (the province rule against the pasted-on look). Level I first, II and III as edits of level I.
-- **Pictures:** build-menu card `b-mercenary-outpost-1..3`, map picture `bn-merc-1..3`, plus a style test.
+**The outpost:** a walled contractors' compound. Original design, neutral sand, grey and khaki colours, no flags, logos or text. Plain materials (earth-filled barrier walls, canvas, containers, sandbags), as the province rule asks.
+- **Level I:** a small square of earth-filled wire-mesh barrier walls, a gate with a lift barrier, two prefab container offices with a short antenna on one roof, one pickup truck.
+- **Level II:** the compound grows: a canvas vehicle shelter, a row of container barracks, a fuel bladder.
+- **Level III:** a bigger compound: a workshop tent with drone racks, a second gate, a small open yard, a few more vehicles.
+- **Style and camera (my default):** the province rule (ART-BIBLE "Province buildings"): plainer, the city-block camera, `STYLE_V2_PROV`, no ground of its own. Level I first, II and III as edits of level I. (Question 14: or the full city-building style, as for Local Industry.)
+- **Pictures:** **one picture per level**, `ba-v2-merc-1..3`, as for the Field Hospital (`ba-v2-hospital-1..5`). The map picture `bn-merc-1..3` is cut out of it with `tools/cutout-angled.py` at no cost, and the build-menu card `b-mercenary-outpost-1..3` is a resized copy of the same picture, also at no cost. *(Changed after review: the first draft counted the card and the map picture as two Gemini pictures per level.)*
 
 **The units:** one look each, in our unit-picture style (the "unique unit" path of `tools/gen-art.py`: one group, one look):
 - **Contract Riflemen:** a small squad of armed contractors in mixed tan and grey kit, plate carriers, no insignia.
-- **Technicals:** a dusty civilian pickup with a heavy machine gun on a mount in the back.
+- **Contract Guards:** a closed, boxy armoured 4x4 patrol vehicle with a small roof turret, two guards beside it. Not an open pickup, so it is clearly different from the Export Technical's armed pickup, as you asked in your rebels-picture note.
 - **Contract Air Defence:** a two-person team with a shoulder-fired launcher beside a light 4x4.
-- **Contract Drone Team:** a pickup with a ground-control case, a launch rail and small quadcopter drones.
-- Each: **side view** (the master), **card scene** (the hire card) and **top-down** (the map figure). The counter glyph on the map is drawn in code ($0).
+- **Contract Drone Team:** a small van with a ground-control case, a launch rail and small quadcopter drones (a van, not a pickup, for the same reason).
+- Each: **side view** (the master), **card scene** (the hire card) and **top-down** (the map figure). The side views come first, in one batch; the 8 pictures made from them in a second batch (a side view and the pictures made from it cannot share a batch). The counter glyph on the map is drawn in code ($0).
 
-**Count and cost:**
+**Count and cost** (the tool's cautious prices: $0.09 a single picture, $0.045 in a batch, $0.01 a check; every redo counted as a single picture with its check, $0.10):
 
-| Part | Pictures |
-|---|---|
-| Outpost style test (singles) | 2 |
-| Outpost level I: card and map picture | 2 |
-| Outpost levels II and III: card and map picture | 4 |
-| 4 units x 3 pictures | 12 |
-| **Total** | **20** (plus up to 5 redos; 20 checks) |
+| Part | Pictures | About |
+|---|---|---|
+| Outpost style test (singles) | 2 | $0.18 |
+| Outpost level I (single) | 1 | $0.09 |
+| Outpost levels II and III (one batch) | 2 | $0.09 |
+| 4 unit side views (one batch) | 4 | $0.18 |
+| 8 card scenes and top-downs (one batch) | 8 | $0.36 |
+| Checks | 17 | $0.17 |
+| **Total** | **17** | **about $1.07** |
+| At most: the 4 side views made singly (+$0.18) and up to 5 redos (+$0.50) | | **$1.75** |
 
-**About $1.10, at most $1.60.** With the optional Contract Gunship: 23 pictures, about $1.25, at most $1.85. Batch d in `docs/GEMINI-BATCHES-2026-12-02.md`, run only after your OK.
+**About $1.10, at most $1.75.** With the optional Contract Gunship: 20 pictures, about +$0.17, at most +$0.35. Batch d in `docs/GEMINI-BATCHES-2026-12-02.md`, run only after your OK.
 
 ## 8. Questions (my default in brackets)
 
-1. The outpost in a **countryside province** of your homeland, one per nation, not next to an enemy at war; wrecked when its province changes hands? Or a city building? [Countryside]
-2. Price: $120M / $200M / $320M, goods as in 2.3, and **80k / 120k / 180k manpower** (380k in all)? [Yes]
-3. Levels: I Riflemen and Technicals, II Air Defence, III Drone Team and 20% faster; contract cap 4 / 8 / 12; health 20 / 30 / 40? [Yes]
-4. The four units with the stats in 3.1, costs mostly in manpower (20k-30k each)? [Yes]
-5. Upkeep in money **and manpower** (a new kind of upkeep), and one mercenary leaving a day when either runs out? [Yes]
-6. The Drone Team is good against armour, a role the removed Anti-Tank Infantry had. Keep it, or make it a general team (vs armour 1.0)? [Keep]
-7. No research needed and no research upgrades? [Yes]
-8. The computer: only at war, from day 20, with 250k manpower and $200M to spare (in the estimate, 18 of 68 nations by day 90 with wars forced); level III only for tier S and A? Or $300M, for fewer outposts? [$200M]
-9. Add the optional Contract Gunship (air, outpost III, based at an Airbase), +3 pictures? [No]
-10. New nations-world games only; the classic world and old saves unchanged? [Yes]
-11. Gemini batch d (20 pictures, about $1.10, at most $1.60) after this OK? [Yes, when you say go]
+**The four that matter most:**
+
+- **1.** The outpost in a **countryside province** of your homeland, one per nation, **not next to any other nation's land** (at war or not), at least 3 provinces back from the front for the computer; wrecked when its province changes hands? Or a city building? [Countryside, as described]
+- **2.** Price: $120M / $200M / $320M, goods as in 2.3, and **80k / 120k / 180k manpower** (380k in all), knowing the manpower bites only before about day 20? [Yes]
+- **4.** The four units with the stats in 3.1 (Contract Riflemen, **Contract Guards** in place of the first draft's Technicals, Contract Air Defence, Contract Drone Team), costs mostly in manpower (25k-30k each)? [Yes]
+- **13.** **Mobile Anti-Air:** is the regular Mobile Anti-Air of your 27 November Army Base II list still planned? If yes, Contract Air Defence loses its helicopter bonus when it is built, so it stays the cheaper, weaker option (3.2). [Still planned; bonus cut then]
+
+**The rest:**
+
+- **3.** Levels: I Riflemen and Guards, II Air Defence, III Drone Team and 20% faster; contract cap 4 / 8 / 12; health 20 / 30 / 40? [Yes]
+- **5.** Upkeep in money **and manpower** (a new kind of upkeep), and one mercenary leaving a day when either runs out? [Yes]
+- **6.** The Drone Team is good against armour, a role the removed Anti-Tank Infantry had: about 2.8 times a tank's attack per $1M at base research (3.2), and an answer to "no anti-armour answer in cities". Keep it, or make it a general team (vs armour 1.0)? [Keep]
+- **7.** No research needed and no research upgrades? [Yes]
+- **8.** The computer: only at war, from day 20, with 250k manpower and $200M to spare (in the estimate, 18 of 68 nations by day 90 with wars forced); level III only for tier S and A? Or $300M, for fewer outposts? [$200M]
+- **9.** Add the optional Contract Gunship (air, outpost III, based at an Airbase), +3 pictures? [No]
+- **10.** New nations-world games only; the classic world and old saves unchanged? [Yes]
+- **11.** Gemini batch d (17 pictures, about $1.10, at most $1.75) after this OK? [Yes, when you say go]
+- **12.** Make manpower bite later too: (a) a manpower upkeep for the outpost (5k / 10k / 15k a day by level), (b) a manpower price that scales with the storage limit, or (c) neither? [(c) neither]
+- **14.** The outpost's pictures: the province rule (plainer, city-block camera), or the full city-building style as for Local Industry? [Province rule]
+- **15.** One look for every nation (sets aside ART-4 and RES-12) and hiring at the outpost (sets aside BLD-1), as in 2.4? [Yes]
+
+---
+
+## Review (3 December 2026)
+
+An independent balance review checked every number against `rules/data.js` and a 30-day headless run (seed 2468). It found nothing missing from your request, every checked number right, and no way for a small nation to abuse mercenaries. What changed after it:
+
+- **Technicals replaced by Contract Guards** (must-fix). The Export group's approved unique unit "Technical" (NAT-8) had the same name, look and role, and is faster (speed 9) than the draft's "fastest ground unit". The Guards are a defensive armoured 4x4 detail. The totals in 3.4 are updated ($168M, $128M of goods, 335k manpower for 12).
+- **Manpower price, said plainly:** it bites only before about day 20, when nations' stores fill up (2.3, with the day-by-day count). Two levers offered (question 12).
+- **Contract Air Defence:** per-dollar comparison with the Mobile SAM added, and a question on the planned regular Mobile Anti-Air (question 13).
+- **Contract Riflemen:** described accurately (better than Motorized Infantry on every count early, same money upkeep; the edge ends with Infantry Gen 2).
+- **Contract Drone Team:** price comparison added to question 6.
+- **Placement:** no outpost next to any foreign nation's land (no peace-time forward base); the computer keeps it at least 3 provinces back from the front.
+- **Standing rules:** the three rules it sets aside are listed (2.4). The outpost's pictures now follow the province rule by default.
+- **"Strength" column:** the "attack against ..." figures are now labelled as attack, not strength.
+- **Pictures:** one Gemini picture per outpost level (card and map picture made from it at no cost): 17 pictures, not 20. Batch d now about $1.10, at most $1.75, counted the same way as every other batch.

@@ -6,7 +6,7 @@
 > "3. Take out the capital markers."
 > "Still open from the proposals: city bubbles and victory points. Send those again for my answer."
 
-**D18 is accepted.** The 275 resource provinces, the output (10% before building; Local Industry I / II / III 50 / 100 / 200%), the new prices ($58M / $245M / $830M), health 20 / 30 / 40, the capital make-up, the computer's rule and the nations-world-only scope all stand as proposed (questions 1-10 and 12-18 at my defaults, except where D19 below changes them). **Only the look changes (question 11).** Nothing is built yet.
+**D18 is accepted.** The 275 resource provinces, the output (10% before building; Local Industry I / II / III 50 / 100 / 200%), the new prices ($58M / $245M / $830M), health 20 / 30 / 40, the capital make-up, the computer's rule and the nations-world-only scope all stand as proposed (the first proposal's questions 1-10, 12 and 18 at my defaults). **Only the look changes (question 11).** Questions 13-17 were the D19 city-bubble questions: those are still open and asked again below. *(Corrected after review: the first version of this note said "12-18", which wrongly counted the open D19 questions as accepted.)* Nothing is built yet.
 
 ### The look of Local Industry: one building, made with Gemini
 
@@ -16,17 +16,17 @@
 | How you see the good | from the building | **from the resource bubble on top of it** (oil drop, iron bars and so on: today's resource icons, or the C14 ones once you pick) |
 | Made how | drawn in code, option B, "plainer than city buildings" | **Gemini pictures, as good as any other building in the game** |
 | Levels | 3 | **3**, each a clear step up |
-| Cost | $0 | batch (c) in `docs/GEMINI-BATCHES-2026-12-02.md`: about $0.55, at most $0.90 |
+| Cost | $0 | batch (c) in `docs/GEMINI-BATCHES-2026-12-02.md`: about $0.41, at most $0.71 |
 
 **The code-drawn designs are dropped** (the five looks in `d18-local-industry-look.jpg`).
 
-**Pictures, in the same pairs as every other building:**
+**Pictures: one Gemini picture per level, giving both the card and the map picture.** As for the Field Hospital (`ba-v2-hospital-1..5`, cut out as `bn-hospital-1..5`), each level is **one** Gemini picture. The map picture is cut out of it with `tools/cutout-angled.py`, and the build-menu card is a resized copy of the same picture. Both cost nothing. *(Corrected after review: the first version counted the card and the map picture as two Gemini pictures per level.)*
 
-| Level | Build-menu card | Map picture |
-|---|---|---|
-| I | `assets/art/b-local-industry-1.webp` | `assets/art/bn-local-1.webp` |
-| II | `b-local-industry-2.webp` | `bn-local-2.webp` |
-| III | `b-local-industry-3.webp` | `bn-local-3.webp` |
+| Level | Gemini picture | Build-menu card (copy, $0) | Map picture (cut-out, $0) |
+|---|---|---|---|
+| I | `assets/art-src/ba-v2-local-industry-1` | `assets/art/b-local-industry-1.webp` | `assets/art/bn-local-1.webp` |
+| II | `ba-v2-local-industry-2` | `b-local-industry-2.webp` | `bn-local-2.webp` |
+| III | `ba-v2-local-industry-3` | `b-local-industry-3.webp` | `bn-local-3.webp` |
 
 **The design brief** (one generic processing works, so it fits oil, ore, iron, electronics and rare earths alike):
 - **Level I:** a small processing works: one steel-clad shed with a loading bay, a short conveyor to a hopper, two small storage tanks, one truck.
@@ -65,14 +65,14 @@ Your note "take out the capital markers" changes one thing here: **capitals get 
 | City VP (with D20) | In the name label, "Kabul (10)". No extra marker. |
 | Old record | Bubbles are a kind of city marker, which MAP-6 and LATER.md list as removed. Your D19 request overrides that; the record is updated when it is built. |
 
-The mockups in `shots/2026-11-30/proposals-d/` still show the old gold star on capitals. New pictures come with the build.
+**New mockups without any capital marker** (3 December, drawn in code at no cost): `shots/2026-12-03/proposals-1202/` on the shots branch, desktop and phone. They use the 30 November page copy with the bubbles drawn on a see-through layer over the map, and its capital point drawn like any city's. Every city bubble looks the same: the world view with your cities, cities of 8 million or more and capitals; hexPx 7 with cities of 2.5 million or more; resource bubbles at hexPx 11 with made-up Local Industry levels. They are pictures only; the game is not changed. The 30 November mockups in `shots/2026-11-30/proposals-d/` still show the old gold star.
 
 **D19 questions (my default in brackets):**
 1. Bubbles below hexPx 14, fading 10-14; world view: your cities, cities of 8 million or more and capitals; hexPx 6-10 also 2.5 million or more; none on the globe? [Yes]
 2. Every city the same: resource icon and side-colour rim, **no capital marker**? [Yes]
 3. Should capitals still be picked for the world view (same look), or only by size and ownership? [Still picked]
 4. City VP in the name label, "Kabul (10)", once D20 is built? [Yes]
-5. Resource bubbles from hexPx 10, and kept on top of every Local Industry at closer zooms? [Yes]
+5. Resource bubbles: you already decided the bubble stays on top of every Local Industry ("The bubble on top shows which resource it produces"). Only the zoom range is open: resource bubbles from hexPx 10, fading out from 40 to 60 where nothing is built? [Yes]
 6. Replace today's small oil-drop marker with the resource bubble? [Yes]
 7. Record that D19 overrides "City markers ... do not bring back" (MAP-6 and LATER.md) when it is built? [Yes]
 
@@ -580,3 +580,14 @@ The test scripts are in `/tmp/claude-0/-home-user-iron-meridian/7fd07611-91e4-5b
 16. Replace today's small oil-drop marker with the resource bubble? [Yes]
 17. Record that D19 overrides "City markers ... do not bring back" (MAP-6 and LATER.md) when it is built? [Yes]
 18. Fix the deposit list in `tools/build-nations.js`: Navassa Island out (the Moa box tightened to Cuba), Kermadec Islands replaced by New Zealand's busiest countryside province (Southland or West Coast)? [Yes]
+
+---
+
+## Review (3 December 2026)
+
+An independent review of the 2 December answer section. What changed after it:
+
+- **Accepted questions corrected:** D18's accepted questions are 1-10, 12 and 18. Questions 13-17 were the D19 city-bubble questions, which are still open; the note had wrongly said "12-18".
+- **D19 question 5:** no longer asks again whether the resource bubble stays on top of every Local Industry. You decided that. Only the zoom range is asked.
+- **New D19 mockups without any capital marker**, desktop and phone, drawn in code at no cost: `shots/2026-12-03/proposals-1202/`.
+- **Pictures:** one Gemini picture per Local Industry level, with the card and the map picture made from it at no cost. Batch (c) is 5 pictures, about $0.41, at most $0.71 (was 8 pictures, $0.55 / $0.90).

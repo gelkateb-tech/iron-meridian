@@ -10,7 +10,7 @@
 
 - Your answer overrides one line of the first proposal: it said gold "never buys healing". **Gold now heals.**
 - Everything else in the first proposal that you did not change stands as proposed: the speed-up price curve and its limits, the gold packs, the free gold, the "no-gold game" option, privacy, and the plan to build a test-build version first.
-- **Taken out of what gold buys:** the daily supply pack (replaced by the supplier, b below), the Command Pass bought with gold, and looks (cosmetics). See "What is removed".
+- **My reading, waiting for your OK:** you listed three uses and did not mention the rest of the first list. I read that as: the daily supply pack is replaced by the supplier (b below), and the Command Pass bought with gold and looks (cosmetics) leave gold for now. **You did not say this; questions 3 and 4 ask.** If you agree, it also overrides LATER.md's Gold line ("Buys speed-ups, resource packs, a monthly premium pass and cosmetics"), and that line is updated. See "What I suggest removing".
 - Nothing is built yet. Gold still needs the multiplayer server for real purchases (LATER.md, DECISIONS JOB-11). The test-build plan below can be built now, after your OK.
 
 ### What we already have (checked on master 0a22d6b, 3 December)
@@ -35,7 +35,7 @@
 
 #### (a) Speed-ups (stopwatch buttons)
 
-Kept as proposed: **gold = 10 x hours^0.8**, rounded to the nearest 5, at least 5. One tap skips **at most 12 hours**: 1 h 10 gold, 4 h 30, 8 h 55, 12 h 75. One tap per job per game day, **24 hours a game day in all**. Research, training and construction.
+Kept as proposed: **gold = 10 x hours^0.8**, rounded to the nearest 5, at least 5. One tap skips **at most 12 hours**: 1 h 10 gold, 4 h 30, 8 h 55, 12 h 75. One tap per job per game day, **24 hours a game day in all**. Research, training and construction. **Also the Mercenary Outpost's hiring queue** (`docs/MERCENARIES.md`, if you OK it): its first unit gets a stopwatch like the first unit of a city's queue. (Added after review: the outpost is in a countryside province, not a city, so "each city's queue" did not cover it.)
 
 The review of the curve found no problem with the prices. It found two gaps in the first list, now closed:
 - **Missiles:** a missile in a city's queue shows no stopwatch (the first proposal said gold never buys missile production, but did not say it for the queue).
@@ -58,6 +58,7 @@ The review of the curve found no problem with the prices. It found two gaps in t
 | Rare materials | 10 | 2,000 | 20 | $13.0M | $7.15M | 1.5 | $0.17 |
 
 - **One order a game day**, of one good, in whole 1,000 lots, up to the "most a day". The goods arrive at once. Your storage cap still applies.
+- **Sanctions still count (my default, added after review):** under sanctions the supplier's gold price rises by the same share as your Market buy price: +15% per embargo, up to +45% (`rules/economy.js` `sanctionF`). Without this, in multiplayer a payer could simply buy around an embargo and blunt a diplomatic weapon. Question 7.
 - The sizes are the first proposal's supply pack sizes (electronics and rare a bit smaller): about a third of the smallest nation's daily income of that good (oil 31%, materials 33%, iron 35%, electronics 43%, rare 32%; `node tools/eco-check.js`, run 3 December).
 - **The gold-to-dollar rate:** packs sell 100 to 140 gold a dollar. Inside the game, gold is set at about **1.5 to 1.8 gold per $1M of goods** here, and **1 gold per $1M** for healing (c). Goods are dearer in gold than healing on purpose: goods can be sold on the Market for money, healing cannot.
 - **In a no-gold game** there is no supplier.
@@ -65,7 +66,7 @@ The review of the curve found no problem with the prices. It found two gaps in t
 **Why it does not wreck the Market:**
 1. The goods come from outside the world. The Market's world price and order book are not touched by the purchase itself.
 2. It is small. One order a day per player is at most about $16M of goods. Ten people buying every day add about $160M a day, **under 1% of the world's goods** (about $24,800M a day; D18's measure).
-3. It is not a bargain. In gold it costs more per $1M than healing or speed-ups. Its value is that it works **when the Market cannot help**: a price spike in a war, sanctions (they raise your Market price), or a good nobody is selling.
+3. It is not a bargain. In gold it costs more per $1M than healing or speed-ups. Its value is that it works **when the Market cannot help**: a price spike in a war, or a good nobody is selling. (Under sanctions it costs more too, as on the Market: above.)
 4. Turning it into money is capped: sold on the Market at once, an order brings at most about $14M (sell price is 0.9 x the price). That is the first proposal's money pack, which you did not object to.
 5. The computer never uses it, so the world's trade between computer nations is unchanged.
 
@@ -98,20 +99,39 @@ Example: a typical army of 4 infantry, 3 tanks, 2 artillery and 1 SAM is worth $
 |---|---|
 | In battle? | **No.** The heal button is greyed while the force is fighting ("In battle"). Paying to win a battle that is going on is the strongest pay-to-win there is. |
 | Cut off from supply, or in gas or radiation? | **No**, the same as free healing there. |
-| How often? | At most **2 taps (20%) per force per game day**, and **5 taps a game day in all** for the nation. Splitting a force does not give more taps, because of the nation's 5. |
+| How often? | At most **2 taps (20%) per force per game day**, and **3 taps a game day in all** for the nation (changed after review from 5; see "What healing is worth in money" below). Splitting a force does not give more taps, because of the nation's 3. |
 | At sea? | **Yes:** ships, and troops on board, outside a battle. |
 | In the air? | **Parked air wings, yes. Wings in flight, no.** |
 | Moving? | **Yes**, while not in battle. |
 | Missiles, buildings, the Bunker's health? | No. Units only. |
 | Computer nations? | Never. |
 
-#### What is removed from the first list
+#### What healing is worth in money (added after review)
+
+Healing is by far the biggest thing gold buys. In money:
+
+| | 5 taps a day (first default) | **3 taps a day (new default)** |
+|---|---|---|
+| Unit value restored a day, typical army of $628M (4 infantry, 3 tanks, 2 artillery, 1 SAM) | up to **$314M** | up to **$188M** |
+| Gold a day | about 325 | about 195 |
+| Real money a day (100 to 140 gold a dollar) | $2.30 to $3.25 | $1.40 to $1.95 |
+| In days of the median nation's spare money on day 30 ($112M a day) | 2.8 days | 1.7 days |
+| In days of spare money on day 60 ($64M a day, this doc's figure) | 4.9 days | 2.9 days |
+| In days of the poorest nation's spare money on day 30 ($48M a day) | 6.5 days | 3.9 days |
+
+(Spare money = net income after upkeep, from the reviewer's 30-day all-computer run, seed 2468.)
+
+- **Against free healing:** in the field units heal 10% a day (`rules/combat.js` `healPerDay`); two taps on one force make that 30%, three times as fast. In your own city it goes from 25% to 45%.
+- **One limit that helps:** damage is pooled per unit type, and a unit dies each time the pool reaches one unit's health. So a tap never restores more than the force is actually missing, and the figures above are upper bounds.
+- **So I lowered the default from 5 taps a nation to 3.** Question 2 also offers a cap on the value healed a day instead (for example $150M of units a day, whatever the number of taps).
+
+#### What I suggest removing from the first list (my reading; questions 3 and 4)
 
 | First proposal | Now |
 |---|---|
 | Supply pack, 1 a day, 25 gold | **Replaced** by the State Supplier (b): the same sizes, priced per good, and no money pack |
-| Command Pass, 900 gold for 30 days | **Not a gold item.** The membership flag and its dev toggle stay. How membership is sold is decided with the server job (question 3). |
-| Looks (cosmetics) | **Not a gold item now.** Can come back later as its own proposal. |
+| Command Pass, 900 gold for 30 days | **Not a gold item, if you agree (question 3).** The membership flag and its dev toggle stay. How membership is sold is decided with the server job (question 3). |
+| Looks (cosmetics) | **Not a gold item now, if you agree (question 4).** Can come back later as its own proposal. |
 | "Never sold: healing" | **Removed from the never-sold list.** The list now also says: no money and no manpower from the supplier. |
 
 ### What a payer can gain now, and what it costs
@@ -120,11 +140,11 @@ Example: a typical army of 4 infantry, 3 tanks, 2 artillery and 1 SAM is worth $
 |---|---|---|
 | Speed-ups | 24 skipped hours a day, 150 gold | +6% to +11% more output from a nation's queues (first proposal, 3.4) |
 | State Supplier | one order, 14 to 25 gold | about +5% of a small nation's daily income |
-| Healing | 5 taps, about 65 gold each for a typical army: about 325 gold | about half a day of city healing for 5 armies, outside battle |
-| **All three** | **about 500 gold a game day = $3.60 to $5.00** | in a war, more than the first proposal's +25-40%; in peace, less (no Command Pass) |
+| Healing | 3 taps, about 65 gold each for a typical army: about 195 gold | up to $188M of unit value a day (1.7 days of a median nation's spare money on day 30), outside battle |
+| **All three** | **about 370 gold a game day = $2.60 to $3.70** | in a war, more than the first proposal's +25-40%; in peace, less (no Command Pass) |
 
 - The Command Pass was the biggest part of the old edge (+15-25%). It is no longer bought with gold.
-- **Healing at the cap is the dearest part.** If 500 gold a day feels too steep a ceiling, lower the nation's taps from 5 to 3 (question 2).
+- **Healing at the cap is the dearest part, and the biggest edge.** At the old default of 5 taps it was 500 gold a day in all ($3.60 to $5.00) and up to $314M of units a day. Question 2 lets you go back to 5, or cap the value instead.
 - Free gold (about 400 a week, first proposal 3.5) pays for about one 12-hour tap or one heal a day.
 
 ### The test-build plan (built after your OK, as its own job)
@@ -139,14 +159,14 @@ Example: a typical army of 4 infantry, 3 tanks, 2 artillery and 1 SAM is worth $
 |---|---|
 | Top bar | The **gold block**: the new gold icon, the amount and a green +. On the top row, left of the victory meter (first proposal, question 13). Tapping it opens a small menu: State Supplier, and (later) Shop. |
 | Research slots, the first unit of each city's queue, each construction | The **stopwatch button**: a gold square with a white stopwatch and its price. Greyed, with the reason, when today's limit is used, for missiles and for Annex City. |
-| Army bar and Army Info | The **heal button**: "Heal 10% · 65". Greyed with the reason: "In battle", "Cut off", "In gas", "In flight", "2 of 2 today", "5 of 5 today". |
+| Army bar and Army Info | The **heal button**: "Heal 10% · 65". Greyed with the reason: "In battle", "Cut off", "In gas", "In flight", "2 of 2 today", "3 of 3 today". |
 | State Supplier sheet | One row per good: price per 1,000, the most a day, a 1-5 lot stepper, the gold total, "Today: 0 of 1 orders". Also opened from a "Buy without the Market" link at the top of the Market screen. |
 | Every gold tap | A **confirm sheet** first: what it buys, gold before and after, today's use. |
 
 **Rules** (test build first; nothing else changes):
-- `rules/data.js`: `SPD_TAP = 12`, `SPD_DAY = 24`, `speedCost(h)`; `SUPPLY` (price per 1,000 and the most a day per good); `HEAL` (2 taps a force, 5 a nation, 1 gold per $1M).
+- `rules/data.js`: `SPD_TAP = 12`, `SPD_DAY = 24`, `speedCost(h)`; `SUPPLY` (price per 1,000 and the most a day per good); `HEAL` (2 taps a force, 3 a nation, 1 gold per $1M).
 - `rules/production.js`: `speedWhy` / `speedUp` (research, training, construction; never a missile or Annex City).
-- `rules/economy.js`: `supplyWhy` / `supplyBuy`.
+- `rules/economy.js`: `supplyWhy` / `supplyBuy` (with the sanctions rise from `sanctionF`).
 - `rules/combat.js`: `healWhy` / `healTap` (uses `healInfo` for "in battle", "cut off" and "in gas").
 - The day's counts live in `N.gd` (speed-up hours, heals per force, the supplier order), added only when first used and cleared at the day change. Old saves load unchanged.
 - **The rules never hold gold.** Each function returns its price, and the page pays it from the wallet. Later the server pays it.
@@ -166,11 +186,12 @@ Example: a typical army of 4 infantry, 3 tanks, 2 artillery and 1 SAM is worth $
 ### Questions on the answer (my default in brackets)
 
 1. State Supplier: one order a game day; oil, materials and iron up to 5,000, electronics and rare up to 2,000; 5 / 4 / 4 / 7 / 10 gold per 1,000; no money and no manpower? [Yes]
-2. Healing: 1 gold per $1M of the force's value per 10%; never in battle, cut off, in gas or in flight; 2 taps per force and 5 per nation a game day? Or 3 per nation, for a lower ceiling? [5]
-3. The Command Pass is no longer bought with gold. Decide how membership is sold with the server job (LATER.md "Premium pass"), and keep the dev toggle until then? [Yes]
-4. Looks (cosmetics) out of gold for now? [Yes]
+2. Healing: 1 gold per $1M of the force's value per 10%; never in battle, cut off, in gas or in flight; 2 taps per force a game day, and for the nation: (a) 3 taps a day (up to about $188M of units for a typical army), (b) 5 taps (up to $314M), or (c) no tap count but a cap of $150M of units healed a day? [(a) 3]
+3. Your answer named three uses. I read it as: the Command Pass is no longer bought with gold, and how membership is sold is decided with the server job (LATER.md "Premium pass"), with the dev toggle kept until then. Is that right? [Yes]
+4. And looks (cosmetics) out of gold for now, with LATER.md's Gold line updated to the three uses? [Yes]
 5. Build the test-build version (dev wallet, gold block, stopwatch buttons, heal button, State Supplier sheet, confirm sheet, no-gold switch) as its own job after this OK? [Yes]
 6. Gold icon: a stack of three gold coins with a globe-and-meridian pattern, in the iron icon's style, then re-matched to your C14 pick? [Yes]
+7. State Supplier under sanctions: its gold price rises like your Market buy price (+15% per embargo, up to +45%), so gold cannot buy around an embargo? Or a fixed price whatever the sanctions? [Rises with sanctions]
 
 ---
 
@@ -432,3 +453,15 @@ CoN's pass is about $5 a month by the pack listings (search summaries). Ours is 
 16. Server game speed and game length: asked together with the victory target in **D20's question 1**. (My default there: 1 game day = 1 real day, and your 30-day playtest sets the target.)
 17. Web players (in a browser, not the app): can they buy gold? (They can earn and spend gold, but buy only in the App Store and Google Play apps at launch, as LATER.md says.)
 18. Build the dev-mode stub now (rules functions, dev wallet, gold block, stopwatch buttons, confirm sheet, Shop with free dev gold, no-gold toggle) before the server exists? (Yes, as its own job after your OK. DECISIONS JOB-11 then needs a line saying the stub is allowed.)
+
+---
+
+## Review (3 December 2026)
+
+An independent balance review checked every supplier number against the Market's base prices (all right: 1.5 to 1.8 gold per $1M) and found nothing missing from your three uses. What changed after it:
+
+- **Healing in money:** a new table. At 5 taps a nation it restored up to $314M of units a day for about $2.30 to $3.25, worth 3 to 5 days of a nation's spare money every game day. **The default is now 3 taps** (up to $188M); question 2 also offers 5, or a daily value cap.
+- **The Command Pass and looks** are no longer written as removed. They are my reading of your answer, waiting for your OK (questions 3 and 4), and LATER.md's Gold line is named as the line that would change.
+- **Sanctions:** the State Supplier's price now rises under sanctions like the Market's, so a payer cannot blunt an embargo (question 7). Its effect on the Market itself stays small: ten payers buying every day add at most about $160M a day, under 1% of the world's goods.
+- **Stopwatch:** the Mercenary Outpost's hiring queue is now covered.
+- Manpower stays out of the supplier: otherwise gold would buy mercenaries.
