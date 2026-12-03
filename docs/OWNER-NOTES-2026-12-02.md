@@ -52,3 +52,26 @@
 > 4. Interceptor: it's being removed in the anti-air plan, so don't make an icon for it. If that job hasn't run yet, tell me where it stands.
 
 How it was applied: the art-picks job was re-briefed (C9 C and C10 C added from art-opt-mapart; no Interceptor icon and no Interceptor contrail; a font sheet with fonts 2, 3 and 4 on the market and top bar). The Gemini batches run as one job (gemini-batches-1203, branch art-gemini-1203) inside the approved caps: gold $0.25, C14 $1.80, Local Industry $0.90. The anti-air plan (docs/ANTIAIR-SPEEDS-STACKS-PROPOSAL.md, questions 1-10, and docs/ANTIAIR-ADDENDUM.md, questions A1-A7) is a proposal waiting for the owner since 2026-11-28; nothing of it is built, so the Interceptor is still in the game.
+
+## Owner answers, 2026-12-03, second message (verbatim)
+
+> Answers to the 2 December proposals and the anti-air plan:
+>
+> PROPOSALS (your defaults, plus one change):
+> 1. Mercenaries as proposed: yes. Also add a daily manpower upkeep for the outpost, so manpower still matters after day 20. Propose the number. And yes, the regular Mobile Anti-Air is still planned.
+> 2. Gold healing: 3 taps a nation a day.
+> 3. Command Pass and looks not bought with gold: right.
+> 4. City bubbles: every city the same, no capital marker, victory points in the name: yes.
+> 5. Victory points as proposed, with my 30-day playtest setting the final target: yes.
+> 6. Gemini: yes to the mercenary pictures once the proposal is OK'd (at most $1.75). Send me one example of the optional research pictures before I decide on those.
+>
+> ANTI-AIR, SPEEDS AND STACKS (docs/ANTIAIR-SPEEDS-STACKS-PROPOSAL.md and docs/ANTIAIR-ADDENDUM.md): defaults on everything, with one change:
+> - Don't refuse joining armies past 10. Allow it, with the Army Efficiency penalty from the addendum (A1), so going over 10 is possible but costly, as I asked. Show me in a table what 12, 15 and 20 units lose in damage and speed.
+> Then queue the build. Interceptors become Air Superiority Fighters in old saves.
+
+How it was applied:
+- Mercenaries (docs/MERCENARIES.md on proposals-1202): questions 1-11 and 13-14 on their defaults; question 13 means Contract Air Defence's helicopter bonus drops from x4.0 to x3.0 once the regular Mobile Anti-Air exists. Question 12 becomes lever (a): an outpost manpower upkeep, proposed as 5k / 10k / 15k a day at level I / II / III (waiting for the owner's OK on the number). The mercenary build and its pictures (batch d, at most $1.75) start after that OK.
+- Gold (docs/GOLD.md): healing 3 taps a nation a day; no Command Pass or looks for gold. D17 is accepted as proposed.
+- D19 city bubbles and D20 victory points: accepted as proposed; the final victory-point target comes from the owner's 30-day playtest.
+- Batch e (research cut-outs): one example picture first (about $0.05, at most $0.10), shown on the C16 B research screen, desktop and phone; the rest waits for the owner.
+- Anti-air, speeds and stacks: main questions 1-8 and 10 and addendum questions A1-A7 on their defaults. Main question 9 (refuse a drag-join past 10) is replaced by the addendum's answer A1: no hard cap for players, the Army Efficiency penalty is the limit, the Merge button still packs into 10s, and the computer never goes over a limit. Old saves: every Interceptor becomes an Air Superiority Fighter. The build is queued (three jobs: stacks and speeds, Interceptor removal and Mobile Anti-Air, Missile Defence).
