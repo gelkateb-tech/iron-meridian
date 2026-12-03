@@ -100,3 +100,16 @@ How it was applied:
 - Queued as **C14 STYLE 2 INTO THE GAME**. The art-picks job (still running) rewrites the same icon code for the C12 bar B, so this job starts from the art-picks branch when that job ends and takes only the `g2` pictures from art-gemini-1203 (no gold, no Local Industry: those still wait for the owner).
 - No new Gemini pictures. The gold icon re-match in Style 2 (batch b2, about $0.20, at most $0.30) still needs the gold pick (coins or ingot) and a go.
 
+## Owner answers, 2026-12-03 09:48 UTC (verbatim)
+
+> make a new gold icon matching my decision and show me
+
+(09:17 UTC.) Applied: the coins and the ingot redrawn in Style 2 on art-gold-g2 (about $0.07); sheets on shots/2026-12-03/gold-g2.
+
+> army base use B , gold ingot
+
+How it was applied:
+- DECISIONS ART-9: Army Base variation B is level 1; levels 2-5 are made from it next (job ARMY BASE LEVELS 2-5, about $0.19, at most $0.30), each grown from the level before, then shown on the Ankara map. Nothing merges without the owner's OK.
+- The shadow direction (B is lit from the right, the city from the left) was not answered: B is kept as it is; mirroring all five levels stays a free option at cut-out time.
+- DECISIONS ART-10: the Style 2 ingot is the gold icon; it goes in with the C14 Style 2 switch once gold is in the rules (D17). My note that the ingot shares the iron bar's shape at phone size was sent with the sheets.
+
