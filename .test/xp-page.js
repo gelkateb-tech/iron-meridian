@@ -58,9 +58,17 @@ const log = [], errors = []; let bad = 0; const ok = (k, v, info) => { if (!v) b
       if (o.lose){ S.nations[0].alive = false; } else { S.nations[0].alive = true; for (const n of S.nations) if (n.id !== 0) n.alive = false; } window.__t0 = performance.now(); checkEnd(); }, o); };
   const doneAt = () => p.waitForFunction(() => document.getElementById('rw') && document.getElementById('rw').dataset.done === '1' && performance.now() - window.__t0, null, { timeout: 20000, polling: 'raf' }).then(h => h.jsonValue());
   const st = () => p.evaluate(() => { const r = document.getElementById('rw'); return r && { want: '+' + Math.floor(window.__xp.rec().xp).toLocaleString('en-US'), done: r.dataset.done, light: r.dataset.light, up: r.dataset.up, num: r.querySelector('.rw-num').textContent, name: r.querySelector('.rw-name').textContent, gold: !!r.querySelector('.rw-gold'), stamp: !!r.querySelector('.rw-rank.stamp, .rw-rank.stamped'), upShown: !r.querySelector('.rw-up').hidden, fx: window.__fx, shine: !!document.querySelector('#sheet h1.rw-shine'), t: performance.now() - window.__t0 }; });
+  // the stray focus ring: a control left holding keyboard focus (here a helper button in the top-left corner) lost it when the end screen opened;
+  // the end screen itself (a container) takes the focus with no ring, and Tab starts at its first button, which shows its ring
+  const stale = () => p.evaluate(() => { let x = document.getElementById('tfoc'); if (!x){ x = document.createElement('button'); x.id = 'tfoc'; x.textContent = '.'; x.style.cssText = 'position:fixed;left:0;top:0;z-index:99999'; document.body.append(x); } x.focus(); }).then(() => p.keyboard.press('Shift'));
+  const foc = () => p.evaluate(() => { const a = document.activeElement, f = [...document.querySelectorAll(':focus-visible')]; return { on: a && (a.id || a.tagName), fv: f.map(e => e.id || e.dataset.act || e.tagName), ring: a ? getComputedStyle(a).outlineStyle : '' }; });
+  const tab = () => p.keyboard.press('Tab').then(() => p.evaluate(() => { const a = document.activeElement; return { act: a && a.dataset.act, fv: !!(a && a.matches(':focus-visible')), ring: a ? getComputedStyle(a).outlineStyle : '' }; }));
+  await stale(); const F0 = await foc();
   await win({}); await p.waitForTimeout(600); const V0 = await st();
   ok('Victory: the reward panel plays (XP counting, not done yet), no gold reel while it is off', V0 && V0.done === '0' && !V0.gold && V0.light === '0', V0);
   const tFull = await doneAt(); const V1 = await st();
+  { const F1 = await foc(), T1 = await tab();
+    ok('Victory: the focus left the corner button for the end screen (no ring anywhere), and Tab goes to New game with its ring', F0.on === 'tfoc' && F0.fv.includes('tfoc') && F1.on === 'sheet' && F1.fv.every(x => x === 'sheet') && F1.ring === 'none' && T1.act === 'newgame' && T1.fv && T1.ring === 'solid', [F0, F1, T1]); }
   ok('it ends with the full XP, the rank-up stamp and "Rank up!", the shimmer and the confetti', V1.up === '1' && V1.stamp && V1.upShown && V1.shine && V1.fx >= 1 && V1.num === V1.want && V1.name !== 'Recruit', [V1, tFull]);
   await win({}); await p.waitForTimeout(500); await p.mouse.click(720, 400); await p.waitForTimeout(100); const K = await st();
   ok('a tap skips to the end state at once (the same figures, the stamp, no confetti)', K.done === '1' && K.num === K.want && K.stamp && K.upShown && K.t < tFull*0.6 && K.fx === 0, [K, tFull]);
@@ -69,7 +77,8 @@ const log = [], errors = []; let bad = 0; const ok = (k, v, info) => { if (!v) b
   await win({ gold: true }); await p.waitForTimeout(400); const GR = await st(); const gtxt = await p.evaluate(() => document.querySelector('.rw-reels') && document.querySelector('.rw-reels').getAttribute('aria-label'));
   ok('the Dev Build switch shows the gold reel with its placeholder amount', GR.gold && gtxt === '1,250 gold', [GR, gtxt]);
   await p.mouse.click(720, 400); await p.waitForTimeout(100);
-  await win({ lose: true }); await doneAt(); const D = await st();
+  await stale(); await win({ lose: true }); await doneAt(); const D = await st();
+  { const F2 = await foc(); ok('Defeat: the same (the end screen holds the focus, no ring)', F2.on === 'sheet' && F2.fv.every(x => x === 'sheet') && F2.ring === 'none', F2); }
   ok('Defeat: the XP and the rank bar only, quieter (no gold, no stamp, no shimmer, no confetti)', D && !D.gold && !D.stamp && !D.shine && D.fx === 0 && /^\+\d/.test(D.num) && await p.evaluate(() => !!document.querySelector('.rw.rw-lose .rw-bar')), D);
   await p.evaluate(() => localStorage.removeItem('im-dev-goldreel'));
   console.log(log.join('\n')); if (errors.length) console.log('PAGE ERRORS:\n' + errors.join('\n')); console.log(bad || errors.length ? 'FAILED' : 'ALL PASS'); await b.close(); process.exit(bad || errors.length ? 1 : 0); })();
