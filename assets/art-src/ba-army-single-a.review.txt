@@ -1,0 +1,4 @@
+FLAG
+- Point 1: Flagpole is placed on the roof rather than beside the ground entrance as requested.
+- Point 4: Asset fills roughly 70 percent of the frame instead of the required 90 percent.
+- Point 5: Contains a flag, violating the strict rule against flags and markings.

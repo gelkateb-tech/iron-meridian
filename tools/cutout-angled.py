@@ -27,7 +27,7 @@ Metadata (tools/bn-meta.json with --meta=tools/bn-meta.json, else <out>/bn-meta.
 anchor (the footprint centre, fractions of the cut-out), the HQ flagpole tops and (Naval Yard) the side its piers face.
 """
 import sys, os, json, glob, numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 
 SRC, OUT = sys.argv[1], sys.argv[2]
@@ -36,7 +36,26 @@ MAP_PX = 256          # long side of the cut-out (map at 2x screens, city panel 
 SHADOW_MAX = 0.5      # darkest a kept cast shadow gets (alpha of its dark layer)
 SHADOW_RGB = np.array([14, 18, 28], np.float32)   # the shadows' colour (the renders' shadows are slightly blue)
 # file name -> (key, level) of the game: keys as in the game's BUILD (air, rec, yard, fort, hq) plus hospital (not a game building yet)
-KEYS = {'missile-silo':'silo', 'arms-industry':'arms', 'fortifications-map':'fort', 'army-base':'fac', 'construction':'build', 'airbase':'air', 'recruiting-office':'rec', 'naval-yard':'yard', 'fortifications':'fort', 'hospital':'hospital'}
+KEYS = {'missile-silo':'silo', 'arms-industry':'arms', 'fortifications-map':'fort', 'army-hq':'fac', 'construction':'build', 'airbase':'air', 'recruiting-office':'rec', 'naval-yard':'yard', 'fortifications':'fort', 'hospital':'hospital'}
+# The Army Base (key 'fac') is the one-building HQ since 2026-12-03 (owner: "army base use B"): bn-fac-N come from ba-army-hq-N.png.
+# The older Army Base pictures stay on file but are no longer cut: the tent camp (ba-army-base-N.png, not in KEYS) and, with --v2,
+# ba-v2-army-base-N.webp (REPLACED). Pictures not named ba-<KEYS name>-<level> (e.g. the test variations ba-army-single-b) are skipped.
+REPLACED = ('army-base',)
+# pictures whose soft, colourless (grey to sky-blue) cast shadow, sharp edge included, is cut by colour (see cut): without it the shadow's
+# pale edge stayed as an opaque grey-blue fringe along the building on a green map
+SHADOW_LINE, SHADOW_LINE_TOL, SHADOW_LINE_DEEP, SHADOW_LINE_GREY, SHADOW_LINE_BG = ("army-hq-",), 0.035, 0.25, 0.03, 20   # (DEEP: the darkest shadow taken, as a fraction of the background)
+# hand-marked boxes (source px: x0, y0, x1, y1) of building parts as pale and colourless as the ground or its shadow: there only the plain
+# background is ground. (The marks of the old level 5, 2026-12-03, went with its picture on 2026-12-04.) army-hq-5 (2026-12-04): the white
+# radar dome on the main roof, whose shaded side is shadow-grey
+KEEP = {'army-hq-5': [(540, 266, 636, 362)]}
+# hand-marked outlines (source px polygons) where only the SHADOW_LINE rule is off: the older shadow rules still apply, and the outline
+# follows the wall's foot, so the cast shadow on the ground beside it stays ground
+KEEP_WALL = {}
+# cast shadows reaching further from the building than the other levels' (source px: full strength out to reach - fade, gone at reach).
+# army-hq-3: the four-storey block's long shadow (about 195 px, the others' 80-100) more than doubled the picture's width beside the
+# building, so the picture was drawn larger than level IV and V's while its building was no wider than level II's
+# army-hq-5 (2026-12-04): the tall flag's soft shadow lies apart on the ground at the right edge of the picture and widened it by about 70 px
+SHADOW_REACH = {'army-hq-3': (100, 45), 'army-hq-5': (90, 40)}
 BRIDGE = ('hq-', 'hospital-', 'recruiting-office-', 'fortifications-')   # pictures whose cast shadows' sharp edges are crossed (see cut)
 # hand corrections of the ground anchor (fractions of the cut-out), applied after the automatic one: (dx, dy)
 ANCHOR_FIX = {}
@@ -105,9 +124,24 @@ def cut(a, name):
     # colour of a shadow (their shadows are soft and need no bridge)
     bridge = (blue >= 0.03) & (blue < 0.2) & (mid < 0.025) & (k > 0.45) & (k < 0.99) & ~thin
     if not name.startswith(BRIDGE): bridge[:] = False
-    ground = flood_from_border(bgish | shadowish | lit | bridge)
+    # SHADOW_LINE pictures (olive, sand and khaki buildings: every material is warm or green): the colourless cast shadow, sharp edges and
+    # the dark contact shadows under walls and vehicles included, is ground wherever it is cool (blue >= green >= red, as the sky lights a
+    # shadow) and only a little coloured, the darker the more, or plain grey (soft shadow edges beside the warm props: the bounce light
+    # takes the blue out of them)
+    sline = np.zeros_like(bridge)
+    if name.startswith(SHADOW_LINE):
+        spread = r.max(-1) - r.min(-1)
+        cool = (r[..., 2] >= r[..., 1] - 0.012) & (r[..., 1] >= r[..., 0] - 0.012)
+        sline = ((cool & (spread < SHADOW_LINE_TOL + 0.3*(1 - k)) & (k > SHADOW_LINE_DEEP)) | ((spread < SHADOW_LINE_GREY) & (k > 0.55))) & (k < 0.99) & ~thin
+        sline |= (d < SHADOW_LINE_BG) & (spread < 0.07) & ~thin   # and a looser background: the ground lit warm by the props next to it
+    for x0, y0, x1, y1 in KEEP.get(name, ()):   # hand-marked parts that look like the ground (a white radar dome): only plain background there
+        for m in (shadowish, lit, bridge, sline): m[y0:y1, x0:x1] = False
+        bgish[y0:y1, x0:x1] &= d[y0:y1, x0:x1] < 2.5
+    for poly in KEEP_WALL.get(name, ()):
+        pm = Image.new('L', (w, h), 0); ImageDraw.Draw(pm).polygon(poly, fill=1); sline &= ~np.asarray(pm, bool)
+    ground = flood_from_border(bgish | shadowish | lit | bridge | sline)
     # pockets: closed areas of the background colour (an empty courtyard): background when large, flat and close to it
-    lab, n = ndi.label((bgish | shadowish | lit) & ~ground)
+    lab, n = ndi.label((bgish | shadowish | lit | sline) & ~ground)
     pocket = np.zeros_like(ground)
     if n:
         idx = np.arange(1, n + 1)
@@ -154,9 +188,14 @@ def cut(a, name):
     alpha = np.where(out1 & (den > 120) & (d > 4), al1, alpha)
     C = B + (a - B)/np.maximum(alpha, 1e-3)[..., None]
     C = np.where((alpha > 0.02)[..., None], np.clip(C, 0, 255), a)
+    if name.startswith(SHADOW_LINE):   # edge pixels over a dark, blue contact shadow un-mix to pale specks: they take the nearest solid colour
+        C = np.where(((edge | out1) & (alpha < 0.95))[..., None], Fg, C)
     # cast shadow: a dark translucent layer where the ground is darker than the background
     s = np.clip((0.985 - k)*1.05, 0, SHADOW_MAX)*ground
     s = ndi.gaussian_filter(s, 0.8)*ground
+    if name in SHADOW_REACH:   # a long cast shadow fades out with the distance from the building
+        reach, fade = SHADOW_REACH[name]
+        s = s*np.clip((reach - ndi.distance_transform_edt(~obj))/fade, 0, 1)
     s = np.where(s < 0.035, 0, s)
     A = alpha + s*(1 - alpha)
     rgb = (C*alpha[..., None] + SHADOW_RGB*(s*(1 - alpha))[..., None])/np.maximum(A, 1e-4)[..., None]
@@ -200,7 +239,9 @@ def main():
         if base.startswith('v2-'): base = base[3:]
         if base.startswith('hq-'): key, lvl, out_name = 'hq', base[3:], 'bn-' + base
         else:
-            nm, lv = base.rsplit('-', 1); key, lvl = KEYS[nm], int(lv); out_name = f'bn-{key}-{lvl}'
+            nm, lv = base.rsplit('-', 1)
+            if nm not in KEYS or not lv.isdigit() or ('--v2' in sys.argv and nm in REPLACED): print('skipped', os.path.basename(f)); continue
+            key, lvl = KEYS[nm], int(lv); out_name = f'bn-{key}-{lvl}'
             if nm == 'fortifications' and '--v2' in sys.argv: key, out_name = 'fortcut', f'bn-fortcut-{lvl}'
         a = np.asarray(Image.open(f).convert('RGB')).astype(np.float32)
         rgba, obj, thin, k = cut(a, base)

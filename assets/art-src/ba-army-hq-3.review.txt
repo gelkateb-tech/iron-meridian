@@ -1,0 +1,4 @@
+FLAG
+- 1: Added two storeys instead of one; guard tower lacks requested sandbagged lookout.
+- 4: Subject occupies much less than 90 percent of the frame.
+- 7: Three tanks appear instead of two; contains extra miniature human figures.
