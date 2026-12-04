@@ -1,3 +1,3 @@
+(level 5 since 2026-12-04 = ba-army-hq-5b.png, an edit of level 4: low blast walls, bigger flag, radar dome, helipad, no new wings)
 FLAG
-- 1. Blast walls sit detached in front instead of replacing the sandbag wall; unrequested rear building wings added.
-- 4. Composition is too zoomed out and does not fill 90 percent of the frame.
+- 5: contains a flag on the roof, violating the rule prohibiting flags and markings.

@@ -45,16 +45,17 @@ REPLACED = ('army-base',)
 # pale edge stayed as an opaque grey-blue fringe along the building on a green map
 SHADOW_LINE, SHADOW_LINE_TOL, SHADOW_LINE_DEEP, SHADOW_LINE_GREY, SHADOW_LINE_BG = ("army-hq-",), 0.035, 0.25, 0.03, 20   # (DEEP: the darkest shadow taken, as a fraction of the background)
 # hand-marked boxes (source px: x0, y0, x1, y1) of building parts as pale and colourless as the ground or its shadow: there only the plain
-# background is ground (army-hq-5: the white radar dome, whose shaded side is shadow-grey, and the lattice mast beside it)
-KEEP = {'army-hq-5': [(554, 168, 652, 252), (502, 250, 550, 372)]}   # (mirrored with the picture, 2026-12-03)
+# background is ground. (The marks of the old level 5, 2026-12-03, went with its picture on 2026-12-04.) army-hq-5 (2026-12-04): the white
+# radar dome on the main roof, whose shaded side is shadow-grey
+KEEP = {'army-hq-5': [(540, 266, 636, 362)]}
 # hand-marked outlines (source px polygons) where only the SHADOW_LINE rule is off: the older shadow rules still apply, and the outline
-# follows the wall's foot, so the cast shadow on the ground beside it stays ground. army-hq-5: the shaded concrete buttresses on the right
-# face of the rear-right wing (the left face of the rear-left wing before the picture was mirrored) (the rule took them as shadow: dark slivers with see-through shadow between them)
-KEEP_WALL = {'army-hq-5': [[(865, 358), (876, 373), (886, 447), (882, 460), (873, 462), (869, 478), (863, 489), (854, 491), (852, 502), (847, 513), (839, 512), (828, 500), (823, 380), (845, 356)]]}   # (mirrored with the picture, 2026-12-03)
+# follows the wall's foot, so the cast shadow on the ground beside it stays ground
+KEEP_WALL = {}
 # cast shadows reaching further from the building than the other levels' (source px: full strength out to reach - fade, gone at reach).
 # army-hq-3: the four-storey block's long shadow (about 195 px, the others' 80-100) more than doubled the picture's width beside the
 # building, so the picture was drawn larger than level IV and V's while its building was no wider than level II's
-SHADOW_REACH = {'army-hq-3': (100, 45)}
+# army-hq-5 (2026-12-04): the tall flag's soft shadow lies apart on the ground at the right edge of the picture and widened it by about 70 px
+SHADOW_REACH = {'army-hq-3': (100, 45), 'army-hq-5': (90, 40)}
 BRIDGE = ('hq-', 'hospital-', 'recruiting-office-', 'fortifications-')   # pictures whose cast shadows' sharp edges are crossed (see cut)
 # hand corrections of the ground anchor (fractions of the cut-out), applied after the automatic one: (dx, dy)
 ANCHOR_FIX = {}
