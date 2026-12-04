@@ -55,6 +55,12 @@ KEEP = {'army-hq-5': [(554, 168, 652, 252), (502, 250, 550, 372)]}   # (mirrored
 # are the colour of a cast shadow and went see-through in holes; the outline follows the building's silhouette a few px inside, off its cast shadow)
 KEEP['ab-hospital-1'] = [[(238, 416), (378, 199), (838, 376), (836, 597), (712, 715), (546, 660), (387, 582), (240, 563)],
     [(182, 690), (250, 580), (318, 602), (316, 680), (240, 740), (178, 712)], [(302, 690), (386, 586), (508, 612), (504, 688), (440, 740)], (300, 700, 321, 772), (426, 742, 447, 818)]   # (the building, the ambulance, the canopy and its two pillars)
+# (the three redos, 2026-12-04: ab-field-hospital-1's white ambulance is paler than the ground and went see-through in patches, in step 1 too;
+# the outline follows its body a few px inside, off its shadow. Its white square: KEEP_ALL below)
+KEEP['ab-field-hospital-1'] = [[(428, 755), (452, 714), (518, 704), (650, 733), (648, 798), (612, 836), (568, 838), (450, 790)]]   # (the ambulance)
+# hand-marked outlines (source px polygons) lying wholly inside a building, with no ground in them at all: nothing there is ground, not even
+# the plain background colour. ab-field-hospital-1: the white square behind the cross, whose shaded half is exactly the background grey
+KEEP_ALL = {'ab-field-hospital-1': [[(438, 406), (517, 318), (618, 412), (546, 503)]]}
 KEEP['ab-bunker-1'] = [[(452, 196), (826, 346), (885, 430), (889, 580), (586, 792), (398, 750), (274, 682), (132, 575), (146, 455), (170, 396)]]   # (its shaded grey concrete wall)
 KEEP['ab-hq-latin-america-1'] = [[(140, 326), (300, 151), (422, 203), (388, 238), (470, 268), (535, 203), (613, 284), (696, 324), (692, 378), (840, 390),
     (965, 444), (962, 628), (808, 785), (688, 740), (686, 690), (578, 662), (560, 690), (508, 707), (340, 639), (342, 611), (370, 592), (370, 530), (262, 554), (140, 494)]]
@@ -170,6 +176,8 @@ def cut(a, name):
             for i in np.argsort(-area)[:10]: print(name, int(area[i]), 'dm', round(float(dm[i]), 1), 'sd', round(float(sd[i]), 2), 'fbg', round(float(frac_bg[i]), 2), 'fs', round(float(fs[i]), 2), idx[i] in good)
         pocket = np.isin(lab, good)
     ground |= pocket
+    for poly in KEEP_ALL.get(name, ()):   # hand-marked parts wholly inside a building: no ground there at all
+        pm = Image.new('L', (w, h), 0); ImageDraw.Draw(pm).polygon(poly, fill=1); ground &= ~np.asarray(pm, bool)
     obj = ~ground
     # ragged low-contrast fringes (where a building fades into its lit ground): opened away; thin lines are kept
     weak = obj & (d < 14) & ~thin

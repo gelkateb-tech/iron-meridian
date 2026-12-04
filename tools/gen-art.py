@@ -25,6 +25,7 @@ generativelanguage.googleapis.com (header x-goog-api-key). Run elsewhere, set GE
 usage: python3 -I tools/gen-art.py [options] <name> [<name> ...]     e.g. naval-yard-1
        python3 -I tools/gen-art.py --list | --cost
        python3 -I tools/gen-art.py [--batch] --edit <picture> <name> "<change>"   a small change, everything else kept
+       python3 -I tools/gen-art.py --batch --review --force --redo <picture> <name>   one of the step 1 redos (AB_REDOS), an edit of <picture>
 options: --batch         send the pictures as one batch job (half price, slower; waits for it; --collect if interrupted)
          --collect <job> save the pictures of a batch job sent earlier (batches/...)
          --force         overwrite an existing picture (otherwise the new one is saved as ba-<name>.v2.png, .v3 ...)
@@ -112,8 +113,8 @@ SUBJECTS['fortifications-1'] = (
     "A small military defensive position, level 1 of 5: one short straight line of stacked khaki sandbag walls, about chest "
     "high, and at one end of it one small square bunker of sandbags and timber with a low roof and a narrow firing slit.")
 SUBJECTS['hospital-1'] = (
-    "A small military clinic, level 1 of 5: one single-storey building of pale concrete with a flat roof, a red cross on a "
-    "white square painted on the roof, a covered entrance with double doors, and a short paved path in front.")
+    "A small military clinic, level 1 of 5: one single-storey building of pale concrete with a flat roof, a GREEN cross on a "
+    "white square painted on the roof (never a red cross: a red cross on white is a protected emblem, owner 2026-12-04), a covered entrance with double doors, and a short paved path in front.")
 SUBJECTS['recruiting-office-1'] = (
     "A small military recruiting office, level 1 of 5: one single-storey office building of pale concrete with a flat roof, "
     "a glass front entrance with a short canopy and a blank sign board above the door (no lettering), a few steps and a "
@@ -234,10 +235,10 @@ GROWS = {
         "a larger clinic: an extension wing built onto the side of the building, one white ambulance parked by the entrance, "
         "and a round concrete helipad with a plain painted circle marking beside the clinic"),
     'hospital-3': ('hospital-2',
-        "replace the clinic with a two-storey military hospital building of pale concrete in the same place, with the red "
-        "cross on its roof, keeping the helipad, and two more white ambulances parked by the entrance"),
+        "replace the clinic with a two-storey military hospital building of pale concrete in the same place, with the green "
+        "cross on its roof (never a red cross), keeping the helipad, and two more white ambulances parked by the entrance"),
     'hospital-4': ('hospital-3',
-        "an extra two-storey wing joined to the hospital, and a medical helicopter, painted olive green with a red cross, "
+        "an extra two-storey wing joined to the hospital, and a medical helicopter, painted olive green with a small green cross (never red), "
         "standing on the helipad"),
     'hospital-5': ('hospital-4',
         "turn it into a big military medical centre: two more wings joined around a small courtyard, a second helipad, and a "
@@ -748,9 +749,9 @@ SUBJECTS['v2-recruiting-office-1'] = (
     "and a large glass front, a covered entrance, a flagpole without a flag, a short paved path in front with a small "
     "green lawn strip, and one parked olive-green jeep." + V2_SCALE)
 SUBJECTS['v2-hospital-1'] = (
-    "A small military field hospital, level 1 of 5: one single-storey white building with a flat roof and a large RED "
-    "cross on a white square on the roof (owner's choice, 2026-11-16), a covered ambulance entrance, one white ambulance with a red "
-    "stripe parked in front, and a short paved path." + V2_SCALE)
+    "A small military field hospital, level 1 of 5: one single-storey white building with a flat roof and a large GREEN "
+    "cross on a white square on the roof (owner's choice: never a red cross, a red cross on white is a protected emblem, 2026-12-04), "
+    "a covered ambulance entrance, one white ambulance with a green stripe parked in front, and a short paved path." + V2_SCALE)
 SUBJECTS['v2-fortifications-1'] = (
     "A defensive fortification as a cutaway, level 1 of 5: a rounded chunk of ground lifted out and cut open on its front "
     "faces to show the underground concrete bunker inside (a corridor, a command room with a table and a small ammunition "
@@ -878,13 +879,22 @@ AB_INTRO = ("The attached picture is this game's Army Base, level 1: the STYLE A
     "building at exactly the same scale as the Army Base: storeys, doors, windows and soldiers the same size, and every road vehicle the same "
     "size as its tank (a truck, jeep, car or ambulance about as long as the tank's hull, about a fifth of the picture's width). Do NOT copy the "
     "Army Base itself: no olive headquarters block, no tank, no sandbag walls, no roof flag, unless they are asked for below.\n\n")
+# the Airbase's jet (owner 2026-12-04: "redo it once with a generic, made-up twin-tail jet that doesn't look like any real plane"; the step 1
+# jet looked like a real F-16). Kept made-up by an unusual mix no real fighter has (twin engines and two fins standing straight up, but ONE
+# chin intake under the cockpit and no side intakes, a plain trapezoid wing, no canards, no weapons) and by naming the planes it must not be.
+AB_JET = ("a generic, made-up twin-tail fighter jet of this game's own design that does not look like any real aircraft, in plain matte "
+    "grey with no markings: a broad, flat body with two engines side by side ending in two round exhausts; a short, blunt, rounded nose "
+    "with a small cockpit canopy; ONE wide, flat rectangular air intake under the cockpit (a chin intake) and no intakes on the sides; a "
+    "plain, straight-edged trapezoid wing with square-cut tips, swept back only a little; TWO small tail fins standing straight up (not "
+    "tilted), set far apart at the two rear corners of the body, and two small flat tailplanes; no canards; no missiles, bombs or fuel "
+    "tanks under the wings. It must NOT look like an F-16, F-15, F/A-18, F-22, F-35, Su-27, MiG-29, J-20, Rafale or any other real plane")
 AB_SUBJECTS = {
     'ab-airbase-1': (
         "Airbase, level 1 of 5, as ONE chunky realistic military aircraft hangar: a large arched hangar of weathered grey corrugated metal on "
         "low concrete side walls, its big front doors wide open, facing the lower left; built onto the hangar's left side, a small flat-roofed "
-        "two-storey operations block of pale concrete with a glass-walled control cab on its roof and a short radio mast. One grey single-seat "
-        "fighter jet (a generic, original design with no markings) parked in front of the open doors, nose toward the lower left, the jet about "
-        "twice as long as the tank and clearly visible; one small olive fuel bowser truck beside it."),
+        "two-storey operations block of pale concrete with a glass-walled control cab on its roof and a short radio mast. One grey fighter jet "
+        "parked in front of the open doors, nose toward the lower left, the jet about twice as long as the tank and clearly visible: " + AB_JET + "; "
+        "one small olive fuel bowser truck beside it."),
     'ab-arms-industry-1': (
         "Arms Industry, level 1 of 5, as ONE chunky realistic arms factory: a large industrial hall of weathered pale concrete and grey "
         "corrugated metal with a sawtooth roof of north-light windows, and ONE tall round smokestack of dark red brick with a steel band at its "
@@ -910,9 +920,10 @@ AB_SUBJECTS = {
         "missile out of its canister."),
     'ab-hospital-1': (
         "Hospital, level 1 of 5, as ONE chunky realistic military hospital: a compact two-storey building of clean white-painted concrete with "
-        "pale grey trim, rows of windows and a flat roof with a low parapet; on the roof a large RED cross on a white square (the owner's choice: "
-        "this plain red cross is the one allowed emblem). At the front, a covered ambulance entrance under a concrete canopy, and one white "
-        "military ambulance with a small red cross on its side parked at the entrance."),
+        "pale grey trim, rows of windows and a flat roof with a low parapet; on the roof a large GREEN cross on a white square (the owner's choice: "
+        "this plain green cross is the one allowed emblem; never a red cross, which is a protected emblem). At the front, a covered ambulance "
+        "entrance under a concrete canopy, and one white military ambulance with a small green cross on its side parked at the entrance. No red "
+        "cross anywhere."),
     'ab-naval-yard-1': (
         "Naval Yard, level 1 of 5, as ONE chunky realistic naval dockyard building with its pier: a large shipbuilding shed of grey corrugated "
         "metal on concrete walls with a pitched roof, standing at the UPPER LEFT of the picture, and ONE long, straight, wide concrete pier "
@@ -982,9 +993,10 @@ AB_SUBJECTS.update({
         "sandbags with a flat roof of logs covered in sandbags, one dark firing slit in its front face, a narrow entrance at its right side "
         "and a short curved sandbag wall in front of it. No vehicle." + AB_PROV_TAIL),
     'ab-field-hospital-1': (
-        "A countryside Field Hospital, level 1 of 3, as ONE plain field hospital tent: a long olive-green canvas ridge tent with a large RED "
-        "cross on a white square on its roof (the owner's choice: this plain red cross is the one allowed emblem), its front flap rolled up, a "
-        "small canvas supply tent joined to its side, and one white military ambulance with a small red cross on its side parked in front."
+        "A countryside Field Hospital, level 1 of 3, as ONE plain field hospital tent: a long olive-green canvas ridge tent with a large GREEN "
+        "cross on a white square on its roof (the owner's choice: this plain green cross is the one allowed emblem; never a red cross, which is a "
+        "protected emblem), its front flap rolled up, a small canvas supply tent joined to its side, and one white military ambulance with a "
+        "small green cross on its side parked in front. No red cross anywhere."
         + AB_PROV_TAIL),
     'ab-local-industry-1': (
         "A countryside Local Industry, level 1 of 3, as ONE plain small processing works that stands for any raw material, so it shows no one "
@@ -1001,6 +1013,28 @@ AB_PROV = ('ab-bunker-prov-1', 'ab-field-hospital-1', 'ab-local-industry-1', 'ab
 for _n in AB_SUBJECTS: STYLES[_n.rsplit('-', 1)[0]] = STYLE_V2_PROV if _n in AB_PROV else STYLES['ab']
 SUBJECTS.update(AB_SUBJECTS)
 AB_REFS = {n: ([PROV_CAM_REF] if n in AB_PROV else []) + [AB_ANCHOR] for n in AB_SUBJECTS}   # the pictures attached to each, in assets/art-src
+# ---- THE THREE REDOS OF STEP 1 (owner 2026-12-04, answers 2 and 3: "Airbase: redo it once with a generic, made-up twin-tail jet that doesn't
+# look like any real plane"; "no red cross on white anywhere. It's a protected emblem. Redo the Hospital and Field Hospital with a green cross
+# instead, same design otherwise"). Each is ONE edit of its step 1 picture (attached), so the building, its design, size and place in the frame
+# stay and the cut-out's hand marks still fit; only the change below is made. The step 1 picture is passed as a copy (it is overwritten with
+# --force, and the check compares the new picture with that copy):
+#   python3 -I tools/gen-art.py --batch --review --force --redo <copy of ba-ab-airbase-1.png> ab-airbase-1 --redo ... ab-hospital-1 ...
+AB_EDIT = ("Edit the attached picture of a building. Change only this: {}. Keep everything else exactly as it is: the same building, vehicles "
+    "and props with the same designs, shapes, positions, sizes and colours, the same camera angle, framing and scale, the same lighting and "
+    "shadows, the same realistic rendering style and the same plain flat light grey background. Do not add, move or remove anything else. "
+    "No text, no letters, no numbers, no flags, no logos and no other emblems.")
+_GREEN = ("a medium green, like a first-aid sign, instead of red. Nothing red is left on the white square or on the ambulance: no red cross and "
+    "no red on white anywhere (a red cross on white is a protected emblem)")
+AB_REDOS = {
+    'ab-airbase-1': ("replace ONLY the fighter jet parked in front of the hangar with " + AB_JET + ". The new jet stands in the same place, at "
+        "the same size, nose toward the lower left, with its own soft shadow falling to the lower right like the rest of the picture"),
+    'ab-hospital-1': ("repaint ONLY the crosses. The large cross on the white square on the roof stays the same cross, the same size, in the "
+        "same place on the same white square, but GREEN; the small crosses on the white ambulance (on its roof and its side) become the same "
+        "small crosses in green. The green is " + _GREEN),
+    'ab-field-hospital-1': ("repaint ONLY the crosses. The large cross on the white square on the big tent's roof stays the same cross, the "
+        "same size, in the same place on the same white square, but GREEN; the small crosses on the white ambulance (on its roof and its side) "
+        "become the same small crosses in green. The green is " + _GREEN),
+}
 
 UNIT_ANCHORS = ['ba-v2-army-base-1.webp', 'ba-v2-naval-yard-1.webp']   # style references for a group's first look
 # ---- THREE PICTURES PER LOOK (owner's decisions 2026-11-18, second set): every look has
@@ -2558,6 +2592,7 @@ def review_kind(name):
 
 def review_what(name):
     if name in UNIT_LOOKS: return UNIT_LOOKS[name]['prefix'] + ' ' + UNIT_LOOKS[name]['subject']
+    if name in AB_REDOS and name in REF_USED: return ('An edit of picture 2 (the same building, everything kept) with only this change: ' + AB_REDOS[name] + '.\n\nThe building as a whole: ' + SUBJECTS[name])
     if name in SUBJECTS: return SUBJECTS[name]
     if name in MOMENTS: return MOMENTS[name]
     if name in BUNKER_EDITS: return 'an edit of the same bunker at level 1, grown to level 5: ' + BUNKER_EDITS[name][1]
@@ -2745,7 +2780,7 @@ def request(name, refs, change=None):
     """the generateContent request body for a name (SUBJECTS or GROWS), or for an --edit (change set)"""
     if change is not None:
         REF_USED[name] = [os.path.relpath(x, ROOT) for x in refs if isinstance(x, str)]
-    if change is not None: text, images = (EDIT_V2 if name.startswith('v2-') else EDIT).format(change), refs
+    if change is not None: text, images = (AB_EDIT if name in AB_REDOS else EDIT_V2 if name.startswith('v2-') else EDIT).format(change), refs
     elif name in GROWS:
         before, add = GROWS[name]; src = os.path.join(OUT, f'ba-{before}.png')
         if not os.path.exists(src): raise SystemExit(f'{name} grows from {os.path.relpath(src, ROOT)}, which is not there yet')
@@ -2932,6 +2967,9 @@ def main(a):
         elif a[i] == '--prep-research': prep_research(a[i + 1:]); return
         elif a[i] == '--prep-moments': prep_moments(a[i + 1:]); return
         elif a[i] == '--edit': edits.append((a[i + 2], [a[i + 1]], a[i + 3])); i += 3
+        elif a[i] == '--redo':   # one of the three redos of step 1: --redo <the step 1 picture (a copy)> <name>
+            if a[i + 2] not in AB_REDOS: raise SystemExit(f'--redo: {a[i + 2]} is not in AB_REDOS')
+            edits.append((a[i + 2], [a[i + 1]], AB_REDOS[a[i + 2]])); i += 2
         elif a[i] in BUNKER_EDITS: edits.append((a[i], [os.path.join(OUT, f'ba-{BUNKER_EDITS[a[i]][0]}.png')], BUNKER_EDITS[a[i]][1]))
         elif a[i] in SUBJECTS or a[i] in UNIT_LOOKS or a[i] in GROWS or a[i] in ICONS or a[i] in REDRAWS or a[i] in RES_ICONS or a[i] in R_BANNERS or a[i] in R_ICONS or a[i] in MOMENTS: names.append(a[i])   # repeat a name for more tries
         else: raise SystemExit(f'unknown name or option: {a[i]} (see --list)')
