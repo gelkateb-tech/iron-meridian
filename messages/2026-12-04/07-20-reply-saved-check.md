@@ -12,7 +12,7 @@ All my replies and both of your answers messages are on GitHub now. I checked th
 
 They were pushed between about 07:10 and 07:20, so if you looked before that, they weren't there yet. Your second answers went up first, then the four reports, then my reply. The four reports are word for word, copied from this conversation's record, not rewritten.
 
-From now on I push each reply to the shots branch before I send it to you, and check that it's on the remote. This message is saved as messages/2026-12-04/07-27-reply-saved-check.md.
+From now on I push each reply to the shots branch before I send it to you, and check that it's on the remote. This message is saved as messages/2026-12-04/07-20-reply-saved-check.md.
 
 **Army size limit, job 1:** the fix for Merge at sea is committed, master is merged in, and the test game is unchanged (golden same). The full checks are running now. Then I merge job 1 into the Dev Build, publish v80, and tell you.
 
