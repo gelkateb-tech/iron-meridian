@@ -476,7 +476,7 @@ There is one live game (the autosave `iron-meridian-save-v5`), three manual snap
 | `iron-meridian-archive` (new) | **Finished games:** `{v:1, list:[record]}` (10.5), newest first | about 3 KB a game |
 | `iron-meridian-lobby` (new) | The lobby's own device record: `{v:1, name, firstVisit, tipsDone, deals:{id:{first, dismissed}}, lastTab}` | under 1 KB |
 | `iron-meridian-profile` | Owned by the XP plan (rank, XP, games' best XP). The lobby only reads it through `rankOf()` | small |
-| `iron-meridian-replay-<id>` (new) | **The replay record of one finished game** (section 10.8), `<id>` its Archives id | about 11 to 15 KB a game |
+| `iron-meridian-replay-<id>` (new) | **The replay record of one finished game** (section 10.8), `<id>` its Archives id | about 11 KB (30 days) to 21 KB (120 days) a game |
 | `iron-meridian-replays` (new) | **The replay index:** `{v:1, list:[{id, key, at, days, h, size, dropped}], drop, told}`, newest first | under 1 KB for 10 games |
 
 The game id: `'L' + Date.now().toString(36) + 4 random characters` (local games start with L; server games get the server's ids). **As built: the id is not written into the game.** Writing `S.gid` into the state changed the golden fingerprint from day 1 (the golden run hashes the whole saved state), so the page keeps the id beside the game it opened (`LB.cur`: id and key) and the save stays exactly as before. The XP plan's id (its section h) is `LB.cur.id`; if the XP plan needs the id inside the save, it must come with a new golden file, agreed with the owner.
@@ -498,7 +498,7 @@ From then on each game saves to **its own key**: `save()` writes to the current 
 - **A failed save never deletes anything.** If a write fails (storage full), the game shows today's toast ("Could not save: browser storage is full or blocked") and the lobby shows a red line on that game: "Not saved since day 14: free some space".
 - **Archives:** up to 300 records (about 1 MB at most). Beyond that the oldest record keeps only its summary line (date, nation, result, VP, placing, XP) and drops its stats and chart; records are never removed.
 - **The last finished game's full save** is kept for World statistics. When another game finishes, the older full save is deleted and its archive record stays.
-- **Replay records** (section 10.8): all together at most about 1 MB (about 70 games). When space is short, the oldest records go first; a game or an Archives entry is never removed for them.
+- **Replay records** (section 10.8): all together at most about 1 MB (about 50 to 90 games). When space is short, the oldest records go first; a game or an Archives entry is never removed for them.
 
 ### 10.5 What is recorded when a game ends
 
@@ -543,7 +543,7 @@ The owner (4 December): "when a game ends, keep its replay record (who held whic
 
 Numbers are written in base 45 with 90 printable characters (none that JSON escapes), owners as owner + 2 (sea -2, independent land -1, nation k); a change is (provinces skipped since the last change that day, new owner). `LOBBY.replayFrames(record)` unpacks it; `LOBBY.replayOwners(frames, k)` gives the owners of frame k. A record this build cannot read is refused, never drawn wrong.
 
-**Size per game** (real headless games of the nations world, 68 nations, 3486 provinces; `.test/replay-size.js`): about 5 KB is fixed (start owners 2.5 KB, nation list 1.5 KB) plus 10 to 50 bytes a day. 30 days: 5.2 to 5.9 KB packed, 10.6 to 11.9 KB on the device. 60 days: 5.5 to 7.2 KB, 11.1 to 14.5 KB on the device. The same days in the save as plain JSON take 22 to 27 KB. (A browser counts 2 bytes a character, so "on the device" is twice the packed size.)
+**Size per game** (real headless games of the nations world, 68 nations, 3486 provinces; `.test/replay-size.js`): about 5 KB is fixed (start owners 2.5 KB, nation list 1.5 KB) plus 10 to 50 bytes a day. 30 days: 5.2 to 5.9 KB packed, 10.6 to 11.9 KB on the device. 60 days: 5.5 to 7.2 KB, 11.1 to 14.5 KB on the device. 120 days (the busy game): 10.5 KB, 21 KB on the device; 200 days would be about 15 KB, 29 KB on the device. The same days in the save as plain JSON take 22 to 27 KB. (A browser counts 2 bytes a character, so "on the device" is twice the packed size.)
 
 **Where it is kept.** In `localStorage` (the store the page hands to `LOBBY.init`), one key per game (`iron-meridian-replay-<id>`) and an index (`iron-meridian-replays`), beside the Archives entry with the same id. A separate key keeps the Archives list small to read (the list is read on every lobby screen).
 
