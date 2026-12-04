@@ -13,6 +13,7 @@ const KEYS = {save:'iron-meridian-save-v5', slot:i => 'iron-meridian-slot-' + i,
   index:'iron-meridian-games', archive:'iron-meridian-archive', lobby:'iron-meridian-lobby', profile:'iron-meridian-profile',
   ach:'iron-meridian-ach', settings:'iron-meridian-settings', tut:'iron-meridian-tutorial'};
 const LIMIT_GAMES = 3, SPACE_MAX = 4.5e6, GAME_ROOM = 1e6, ARCH_MAX = 300, DAY_MS = 864e5;
+const RP_KEYS = {index:'iron-meridian-replays', rec:id => 'iron-meridian-replay-' + id}, RP_MAX = 1e6;   // the replay records (docs/LOBBY.md 10.8): at most about 1 MB together
 const TEXT = {
   offline:'Multiplayer coming soon.',
   server:'Needs the server.',
@@ -132,6 +133,46 @@ const PAY_OFF = {
   manageSubscription:() => refuse('payments-off'),
 };
 
+// ---- the replay record of a finished game (docs/LOBBY.md 10.8, docs/ONLINE-SERVER.md 9.1): who held which province at the start, after each
+// game day and at the end, packed small. Made from a save object (the live state or a parsed save: own0, rec.d, owner, nations), so the
+// rules are not touched. The packed form:
+//   {v:1, map, scn, p (provinces), h (the hour it ended), days (daily frames), n:[[name, colour], ...] (the nations by id),
+//    o: the start owners, run-length coded; d: the changes of each day, days split by ','; e: the changes after the last full day (or '')}
+// A number is written in base 45 with the 90 characters below (no " \ , ` or space, so JSON keeps each as one byte): a digit from the first 45
+// ends the number, one from the last 45 carries on. An owner is written as owner + 2 (sea -2, independent -1, nation k), so nations 0 to 42 take
+// one character; a change is (provinces skipped since the last change that day, new owner).
+const RP_ABC = (() => { let s = ''; for (let c = 33; c < 127; c++){ const ch = String.fromCharCode(c); if (!'"\\,`'.includes(ch)) s += ch; } return s; })(), RP_B = 45;
+const RP_IX = (() => { const m = {}; for (let i = 0; i < RP_ABC.length; i++) m[RP_ABC[i]] = i; return m; })();
+function rpNum(n){ let s = ''; n = Math.max(0, Math.floor(n)); while (n >= RP_B){ s += RP_ABC[RP_B + n % RP_B]; n = Math.floor(n/RP_B); } return s + RP_ABC[n]; }
+function rpRead(str){ let i = 0; return {more:() => i < str.length, next(){ let v = 0, mul = 1; while (i < str.length){ const k = RP_IX[str[i++]]; if (k == null) return NaN; if (k < RP_B) return v + k*mul; v += (k - RP_B)*mul; mul *= RP_B; } return NaN; }}; }
+const rpDiff = (a, b) => { let s = '', prev = -1; for (let p = 0; p < b.length; p++) if (a[p] !== b[p]){ s += rpNum(p - prev - 1) + rpNum(b[p] + 2); prev = p; } return s; };
+function replayOf(s){
+  if (!s || !Array.isArray(s.nations) || !Array.isArray(s.owner) || !s.rec || !Array.isArray(s.rec.d)) return null;
+  const own0 = Array.isArray(s.own0) && s.own0.length === s.owner.length ? s.own0 : null; if (!own0) return null;
+  let o = ''; for (let p = 0; p < own0.length;){ let q = p; while (q + 1 < own0.length && own0[q + 1] === own0[p]) q++; o += rpNum(own0[p] + 2) + rpNum(q - p); p = q + 1; }
+  const cur = own0.slice(), days = [];
+  for (const df of s.rec.d){ const nx = cur.slice(); if (Array.isArray(df)) for (let j = 0; j + 1 < df.length; j += 2) if (df[j] >= 0 && df[j] < nx.length) nx[df[j]] = df[j + 1];
+    days.push(rpDiff(cur, nx)); for (let p = 0; p < nx.length; p++) cur[p] = nx[p]; }
+  return {v:1, map:s.map || 0, scn:s.scn || 'world', p:own0.length, h:s.hour || 0, days:days.length, n:s.nations.map(N => [String(N.name || ''), String(N.color || '#777')]), o, d:days.join(','), e:rpDiff(cur, s.owner)};
+}
+// the frames of a packed record, for the replay view: {map, scn, h, days, end, nations:[{id, name, color}], own0, frames}; frames[k] is
+// [p, owner, p, owner, ...] of the changes into frame k + 1 (frame 0 is the start; with end, the last frame is the part-day at the end).
+// null for a record this build cannot read.
+function replayFrames(r){
+  if (!r || r.v !== 1 || typeof r.o !== 'string' || typeof r.d !== 'string' || !(r.p > 0)) return null;
+  const own0 = new Array(r.p), rd = rpRead(r.o); let p = 0;
+  while (rd.more() && p < r.p){ const c = rd.next(), n = rd.next(); if (!(c >= 0) || !(n >= 0)) return null; for (let k = 0; k <= n && p < r.p; k++) own0[p++] = c - 2; }
+  if (p !== r.p) return null;
+  const one = str => { const out = [], q = rpRead(str); let at = -1; while (q.more()){ const sk = q.next(), c = q.next(); if (!(sk >= 0) || !(c >= 0)) return null; at += sk + 1; if (at >= r.p) return null; out.push(at, c - 2); } return out; };
+  const frames = (r.days ? r.d.split(',') : []).map(one); if (frames.length !== (r.days || 0) || frames.some(f => !f)) return null;
+  const end = typeof r.e === 'string' && r.e.length > 0; if (end){ const f = one(r.e); if (!f) return null; frames.push(f); }
+  return {map:r.map || 0, scn:r.scn || 'world', h:r.h || 0, days:r.days || 0, end, nations:(r.n || []).map(([name, color], id) => ({id, name, color})), own0, frames};
+}
+// who held each province after frame k (0 = the start)
+function replayOwners(F, k){ const own = F.own0.slice(); for (let i = 0; i < k && i < F.frames.length; i++){ const f = F.frames[i]; for (let j = 0; j < f.length; j += 2) own[f[j]] = f[j + 1]; } return own; }
+const RP_TEXT = {none:'No replay for this game.', dropped:'Replay removed to make room on this device. The newest games keep theirs.',
+  notice:'This device was running short of space, so the replays of your oldest finished games were removed. The games stay in Archives.'};
+
 // ---- the local data adapter: this device's storage (handed in by the page: LOBBY.init({store}))
 function makeLocal(){
   let store = null, now = () => Date.now();
@@ -189,6 +230,23 @@ function makeLocal(){
     return ix;
   }
   const writeIndex = () => put(KEYS.index, IDX);
+  // the replay records (docs/LOBBY.md 10.8): one key each (RP_KEYS.rec), and their index {v:1, list:[{id, key, at, days, h, size, dropped}], drop, told},
+  // newest first. All records together stay under RP_MAX; when space is short the oldest records go first, never a game or an archive entry.
+  const rpIndex = () => { const r = getJ(RP_KEYS.index); return r && Array.isArray(r.list) ? r : {v:1, list:[], drop:0, told:false}; };
+  const rpLive = R => R.list.filter(e => !e.dropped);
+  function rpDropOldest(R){ const L = rpLive(R); if (!L.length) return false; const x = L.reduce((a, b) => (b.at || 0) < (a.at || 0) ? b : a);
+    del(x.key); x.dropped = true; x.size = 0; R.drop = (R.drop || 0) + 1; return true; }
+  function rpKeep(id, rec, at){ const R = rpIndex(), key = RP_KEYS.rec(id), str = JSON.stringify(rec), size = (key.length + str.length)*2;
+    R.list = R.list.filter(e => e.id !== id); del(key);
+    const x = {id, key, at:at || now(), days:rec.days, h:rec.h, size};
+    while (rpLive(R).reduce((n, e) => n + (e.size || 0), 0) + size > RP_MAX && rpDropOldest(R)){}
+    let ok = size <= RP_MAX && put(key, str);
+    while (!ok && size <= RP_MAX && rpDropOldest(R)) ok = put(key, str);   // (the device is full: the oldest records make room)
+    if (!ok){ x.dropped = true; x.size = 0; R.drop = (R.drop || 0) + 1; }
+    R.list.push(x); R.list.sort((a, b) => (b.at || 0) - (a.at || 0)); put(RP_KEYS.index, R); return {ok, size:ok ? size : 0, dropped:R.drop || 0}; }
+  // room for a game (a new game, or a save that failed): the oldest replay records go until `need` more bytes fit; true if it fits now
+  function rpRoom(need){ if (used() + need <= SPACE_MAX) return true; const R = rpIndex(); let n = 0;
+    while (used() + need > SPACE_MAX && rpDropOldest(R)) n++; if (n) put(RP_KEYS.index, R); return used() + need <= SPACE_MAX; }
   const entry = id => index().list.find(e => e.id === id) || null;
   const visible = e => !e.deleted && !(e.over && e.endSeen);
   const gameItem = e => { const need = e.bad ? {level:0, count:0, reason:'Cannot be read'} : needOf(e);
@@ -240,7 +298,7 @@ function makeLocal(){
     startGame(){
       const open = index().list.filter(e => visible(e) && lobbyMade(e) && !e.over && !e.bad).length;
       if (open >= LIMIT_GAMES) return refuse('limit');
-      if (used() + GAME_ROOM > SPACE_MAX) return refuse('storage-full');
+      if (used() + GAME_ROOM > SPACE_MAX && !rpRoom(GAME_ROOM)) return refuse('storage-full');   // (the oldest replay records make room first)
       const id = 'L' + now().toString(36) + Math.random().toString(36).slice(2, 6);
       return {ok:true, gameId:id, key:KEYS.game(id), local:true}; },
     createGame:() => refuse('sub-needed'),
@@ -277,6 +335,17 @@ function makeLocal(){
     dealSeen(id, what){ setLobby(r => { const d = r.deals[id] || (r.deals[id] = {}); if (what === 'shown' && !d.first) d.first = now(); if (what === 'dismissed') d.dismissed = now(); }); return {ok:true}; },
     signIn:() => refuse('offline', TEXT.accounts),
     signOut:() => refuse('offline', TEXT.accounts),
+    // ---- replays (docs/LOBBY.md 10.8): the record of one finished game, and which Archives entries have one
+    replay(id){ index(); const R = rpIndex(), x = R.list.find(e => e.id === id);
+      if (x && !x.dropped){ const raw = get(x.key); if (raw) try { return {ok:true, id, replay:JSON.parse(raw)}; } catch (e) {} }
+      if (!x){ const r = archive().list.find(a => a.id === id), raw = r && r.keptSave ? get(r.keptSave) : null; let d = null; try { d = raw ? JSON.parse(raw) : null; } catch (e) {}
+        const rec = d && d.over ? replayOf(d) : null;   // (a game finished before replays were kept: made once from its kept full save)
+        if (rec){ rpKeep(id, rec, r.ended); return {ok:true, id, replay:rec}; } }
+      return x && x.dropped ? refuse('replay-dropped', RP_TEXT.dropped) : refuse('no-replay', RP_TEXT.none); },
+    replayList(){ index(); const R = rpIndex(), by = new Map(R.list.map(e => [e.id, e]));
+      return {notice:R.drop && !R.told ? RP_TEXT.notice : null, list:archive().list.map(r => { const x = by.get(r.id), on = x ? !x.dropped : !!r.keptSave;
+        return {id:r.id, enabled:on, why:on ? null : x ? 'replay-dropped' : 'no-replay', text:on ? null : x ? RP_TEXT.dropped : RP_TEXT.none, days:x ? x.days : null, bytes:x && !x.dropped ? x.size : null}; })}; },
+    replayTold(){ const R = rpIndex(); R.told = true; put(RP_KEYS.index, R); return {ok:true}; },
     // ---- the page's three hooks (docs/LOBBY.md 9.3); online these are not called: the server knows
     local:{
       saved(id, key, meta, ok = true){ const ix = index(); let e = ix.list.find(x => x.id === id);
@@ -297,6 +366,9 @@ function makeLocal(){
       seen(id, hour){ const e = entry(id); if (e){ e.seenHour = hour; writeIndex(); } },
       cur(){ return index().cur; },
       entry(id){ const e = entry(id); return e ? Object.assign({}, e) : null; },
+      // the replay record of the game that just ended (after ended); and room for a game's save that failed (the oldest replay record goes)
+      replayKeep(id, rec){ if (!rec) return {ok:false}; const a = archive().list.find(r => r.id === id); return rpKeep(id, rec, a ? a.ended : now()); },
+      replayFree(){ const R = rpIndex(), k = rpDropOldest(R); if (k) put(RP_KEYS.index, R); return k; },
     },
   };
   return A;
@@ -342,6 +414,11 @@ const LOBBY = {
   manageSubscription:() => P(PAY.manageSubscription()),
   deals:where => P(DATA.deals(where)),
   dealSeen:(id, what) => P(DATA.dealSeen(id, what)),
+  // replays (docs/LOBBY.md 10.8): {ok, replay} or a refusal (no-replay, replay-dropped); the Archives list's Replay buttons; the space notice, told once
+  replay:id => P(DATA.replay ? DATA.replay(id) : refuse('server')),
+  replayList:() => P(DATA.replayList ? DATA.replayList() : {notice:null, list:[]}),
+  replayTold:() => P(DATA.replayTold ? DATA.replayTold() : {ok:true}),
+  replayOf, replayFrames, replayOwners, RP_TEXT,
   signIn:m => P(DATA.signIn(m)),
   signOut:() => P(DATA.signOut()),
   on(ev, fn){ (L[ev] || (L[ev] = [])).push(fn); return () => { L[ev] = L[ev].filter(f => f !== fn); }; },

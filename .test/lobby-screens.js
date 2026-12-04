@@ -160,7 +160,7 @@ function oldBuild(){
       ok(`${TAG} Archives: the finished game, Won, VP, placing, XP "—"`, ar.length === 1 && /Germany/.test(ar[0]) && /Won/.test(ar[0]) && /VP \d+/.test(ar[0]) && /XP —/.test(ar[0]), ar);
       await shot(p, '15-archives');
       await tapSel(p, '#lbArch .lb-row'); ok(`${TAG} tapping it opens its end-of-game stats: the band and 8 tiles`, await p.evaluate(() => document.querySelectorAll('#lbTiles > div').length === 8 && /Victory/.test(document.querySelector('.lb-endband').textContent)));
-      ok(`${TAG} World statistics and Replay work for the last finished game`, await p.evaluate(() => [...document.querySelectorAll('#lbSheet [data-lb="kept"]')].length === 2));
+      ok(`${TAG} World statistics works for the last finished game, and Replay for every game with a replay record (REPLAYS IN ARCHIVES)`, await p.evaluate(() => [...document.querySelectorAll('#lbSheet [data-lb="kept"]')].length === 1 && document.querySelectorAll('#lbSheet [data-lb="rp"]').length === 1));
       overflowAll.archStats = await noOverflow(p); await shot(p, '16-archive-stats');
       await tapSel(p, '#lbSheet [data-lb="kept"][data-k="stats-open"]'); await settle(p, 500); ok(`${TAG} World statistics opens the game's statistics`, await p.evaluate(() => !document.getElementById('modal').hidden && document.getElementById('modal').querySelector('.sheet') && !window.__lobby.LB.on));
       await p.evaluate(() => { window.__lobby.closeModal(); }); await p.evaluate(() => window.__lobby.help()); await tapSel(p, '#sheet [data-act="lb-menu"]'); await tapSel(p, '#lbt-games'); await tapSel(p, '#lbs-my');
