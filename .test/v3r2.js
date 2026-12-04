@@ -41,7 +41,7 @@ const { chromium } = require('playwright');
     const foe = (() => { for (const P of G.P) if (S.owner[P.id] === n) for (const v of P.nbs){ const o = S.owner[v]; if (o >= 0 && o !== n && o !== ME) return o; } return -1; })();
     const N = S.nations[n], keep = {cash:N.cash, metal:N.metal, oil:N.oil, mp:N.mp, tech:{...N.tech}};
     const C2 = cities(n).find(P => P.id !== N.capital) || cities(n)[0];
-    const setup = () => { for (const k of ['u_jet', 'u_int', 'jet_pgm', 'int_msl', 'u_bomb']) N.tech[k] = 1; S.bld[C2.id].air = 3; S.bld[C2.id].fac = Math.max(1, S.bld[C2.id].fac); S.bld[C2.id].rec = 1; N.cash = 3000; N.metal = 600*RES_K; N.oil = 400*RES_K; N.mp = 600; N.uSave = null; N.research = N.research || {id:'eco1', h:999, h0:999}; clearQ(n); };
+    const setup = () => { for (const k of ['u_jet', 'jet_pgm', 'asf_msl', 'u_bomb']) N.tech[k] = 1; S.bld[C2.id].air = 3; S.bld[C2.id].fac = Math.max(1, S.bld[C2.id].fac); S.bld[C2.id].rec = 1; N.cash = 3000; N.metal = 600*RES_K; N.oil = 400*RES_K; N.mp = 600; N.uSave = null; N.research = N.research || {id:'eco1', h:999, h0:999}; clearQ(n); };
     // 3. bomber doctrine: at war, Strategic Bombers and an Airbase III (the Heavy Bomber's level since BUILD-REQS) -> the AI wants bombers and queues one
     setup(); war(n, foe); out.want = im.r2.bomberWant(n);
     let turns = 0; for (; turns < 72 && !qOf(n, 'bomb'); turns++) im.tick();   // three days of play (its turns come every 4 h)
@@ -61,19 +61,19 @@ const { chromium } = require('playwright');
       S.storms = []; if (S.bdis && S.bdis[C2.id]) delete S.bdis[C2.id];   // weather and a knocked-out airbase ground any raid (airCheck): keep this check about the AI's choice   // a controlled raid: the nearest enemy city, no enemy fighter patrol up yet (the foe's own AI may have launched one during the earlier ticks)
       let flew = false; for (let i = 0; i < 8 && !flew; i++){ F.aiAir(n); flew = !!W.fly; if (!flew){ W.air.cd = 0; } }
       out.bombFly = {flew, to:W.fly ? (G.P[W.fly.tgt] || {}).name : null, tgt:tgt.name, ready:im.r2.bombDbg ? im.r2.bombDbg(W, tgt.id) : null}; ck('the AI sends its bombers on a raid', flew, out.bombFly); W.u.bomb = 0; delete W.fly; im.v3c.removeEmpty(); }
-    { const pick = (m, k) => { const c = {}; const cp = cities(m).find(P => S.bld[P.id].air >= 2) || cities(m)[0]; for (const kk of ['u_jet', 'u_int', 'jet_pgm', 'int_msl', 'u_asf']) S.nations[m].tech[kk] = 1; S.bld[cp.id].air = 2; S.bld[cp.id].fac = Math.max(2, S.bld[cp.id].fac);
+    { const pick = (m, k) => { const c = {}; const cp = cities(m).find(P => S.bld[P.id].air >= 2) || cities(m)[0]; for (const kk of ['u_jet', 'jet_pgm', 'asf_msl', 'u_asf']) S.nations[m].tech[kk] = 1; S.bld[cp.id].air = 2; S.bld[cp.id].fac = Math.max(2, S.bld[cp.id].fac);
         for (let i = 0; i < k; i++){ const t = A.aiPickUnit(m, cp.id); c[t] = (c[t] || 0) + 1; } return c; };
       const H = (S.airHit || (S.airHit = {})); const h0 = H[foe]; H[foe] = {drone:0, bomb:0, air:0}; const base = pick(foe, 600); H[foe] = {drone:0, bomb:3, air:0}; const hit = pick(foe, 600); H[foe] = h0 || {drone:0, bomb:0, air:0};
-      const share = c => ['int', 'asf', 'sam'].reduce((s0, t) => s0 + (c[t] || 0), 0)/600; out.counter = {base:+share(base).toFixed(3), bombed:+share(hit).toFixed(3)};
+      const share = c => ['asf', 'sam'].reduce((s0, t) => s0 + (c[t] || 0), 0)/600; out.counter = {base:+share(base).toFixed(3), bombed:+share(hit).toFixed(3)};
       ck('a power being bombed picks clearly more fighters, ASF and SAMs', out.counter.bombed > out.counter.base*1.4 && out.counter.bombed > 0.15, out.counter); }
     // 6. surplus sale: a cash-poor AI sitting on metal sells some of it
     setup(); N.cash = 80; N.metal = 2000*RES_K; N.uSave = null; const m0 = N.metal, c0 = N.cash; F.aiTurn(n); out.sale = {metalSold:Math.round((m0 - N.metal)/RES_K), cashGot:Math.round(N.cash - c0)};
     ck('a cash-poor AI sells surplus metal on the world market', m0 - N.metal >= 20*RES_K, out.sale);
     // 7. manned aircraft cap: a force already 30% fighters stops picking more of them (repair 3: the specialists keep a small quota of their own,
     //    a few ASF and one AWACS, so the wing here already holds that quota; v3mkt.js checks the quota itself)
-    { const cp = C2.id; setup(); const g = im.addArmy(n, N.capital, {inf:20}); const f = im.addArmy(n, cp, {int:12, asf:4, awacs:1}); f.air = {base:cp, cd:0}; S.bld[cp].air = 2; N.tech.u_asf = 1;
-      const cnt = () => { const c = {}; for (let i = 0; i < 600; i++){ const t = A.aiPickUnit(n, cp); c[t] = (c[t] || 0) + 1; } return ['int', 'asf', 'jet', 'awacs'].reduce((s0, t) => s0 + (c[t] || 0), 0)/600; };
-      im.tick(); const capped = cnt(); f.u.int = 0; f.u.asf = 0; f.u.awacs = 0; im.v3c.removeEmpty(); im.tick(); const free = cnt(); g.u.inf = 0; im.v3c.removeEmpty();
+    { const cp = C2.id; setup(); const g = im.addArmy(n, N.capital, {inf:20}); const f = im.addArmy(n, cp, {jet:12, asf:4, awacs:1}); f.air = {base:cp, cd:0}; S.bld[cp].air = 2; N.tech.u_asf = 1;
+      const cnt = () => { const c = {}; for (let i = 0; i < 600; i++){ const t = A.aiPickUnit(n, cp); c[t] = (c[t] || 0) + 1; } return ['asf', 'jet', 'awacs'].reduce((s0, t) => s0 + (c[t] || 0), 0)/600; };
+      im.tick(); const capped = cnt(); f.u.jet = 0; f.u.asf = 0; f.u.awacs = 0; im.v3c.removeEmpty(); im.tick(); const free = cnt(); g.u.inf = 0; im.v3c.removeEmpty();
       out.mannedCap = {capped:+capped.toFixed(3), free:+free.toFixed(3)}; ck('manned-aircraft picks drop once fighters are a large share of the force', capped < free*0.5, out.mannedCap); }
     // 8. capital garrison: at war a small mixed stack at the capital does not march out and leave it empty
     { setup(); war(n, foe); const cap = N.capital; for (const a of S.armies) if (a.owner === n && a.at === cap && !a.air) for (const t in a.u) a.u[t] = 0; im.v3c.removeEmpty();

@@ -202,6 +202,8 @@ pixel ratio 1.5 instead of 2" (QUEUE "Speed options that change play"): native r
 
 ## IMP-7. Interceptors sit on the ground: about 6% of wing-hours on patrol, 3 of 55 strikes met a fighter   (round 1; area: air / AI)
 
+*(Since anti-air job 2 the Interceptor is gone; the Air Superiority Fighter does its job and the same question now applies to it.)*
+
 **Problem.** The AI fields 125-140 interceptors per game by day 40 ($62M each). They rarely fly, so a strike is almost never intercepted; a
 player sees fighters that do nothing, and air defence is all SAMs.
 **Evidence.**

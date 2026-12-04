@@ -36,6 +36,7 @@ run natbal node tools/nations-balance.js
 run eco node tools/eco-check.js --scenarios
 run duel node tools/stack-duel.js --scenarios
 run stacks node .test/stacks.js   # (army efficiency rules, old-save split, the computer's convoys, the duel on 3 seeds)
+run intmig node .test/int-migrate.js   # (anti-air job 2: the numbers, the old-save conversion of the Interceptor, the air duel, the old report)
 run stack-probe node tools/stack-probe.js --seeds 12345 --days 30 --check   # (no computer force over a limit)
 run build node tools/build.js
 rm -rf -- "$ROOT/dist"

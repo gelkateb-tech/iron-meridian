@@ -39,8 +39,8 @@ const HPMIN = 6, HPMAX = 240;
 const LIM = { worldPx: 1, scrPx: 2, gap: [4, 16], tankLen: 75, solTall: 40, solMin: 15, tankMin: 27, depart: 3, battleGap: 8, jitter: 0.5, grow: 1,
   plateOv: 0.03, barGap: 2, groupOv: 0.12, coverOv: 0.10, hudA: 0.3, togetherA: 0.06, departOv: 0.25, ownTol: 10 };   // (ownTol: a model is misread only when another counter is clearly nearer: by more than ~a third of a plate)
 const SQUAD = new Set(['sol', 'sat', 'ssf']);   // (the infantry squads: 3D soldiers, measured by their height)
-const ALLOW = { inf: ['sol', 'hmv'], para: ['sol'], spec: ['ssf'], at: ['sat'], jam: ['hmv', 'truck'], ifv: ['ifv'], tank: ['tank'], art: ['art'], mlrs: ['mlrs'], sam: ['sam'],
-  frig: ['frig'], sub: ['sub'], crui: ['crui'], carr: ['carr'], jet: ['jet'], bomb: ['bomb'], stealth: ['stealth'], mpa: ['mpa'], awacs: ['awacs'], int: ['int'], asf: ['asf'], heli: ['heli'],
+const ALLOW = { inf: ['sol', 'hmv'], para: ['sol'], spec: ['ssf'], at: ['sat'], jam: ['hmv', 'truck'], ifv: ['ifv'], tank: ['tank'], art: ['art'], mlrs: ['mlrs'], sam: ['sam'], maa: ['sam'],
+  frig: ['frig'], sub: ['sub'], crui: ['crui'], carr: ['carr'], jet: ['jet'], bomb: ['bomb'], stealth: ['stealth'], mpa: ['mpa'], awacs: ['awacs'], asf: ['asf'], heli: ['heli'],
   drone: ['drone'], sdrone: ['sdrone'], swarm: ['swarm'] };
 const r2 = v => Math.round(v*100)/100, r1 = v => Math.round(v*10)/10;
 const area = b => Math.max(0, b[2] - b[0])*Math.max(0, b[3] - b[1]);

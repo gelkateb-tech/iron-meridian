@@ -11,7 +11,7 @@ const out = n => __dirname + '/v3-air-' + n + '.png';
   const R = await p.evaluate(() => { const im = window.__im, S = im.S, G = im.G, A = im.air, checks = [];
     const ck = (name, ok, info) => checks.push({name, ok:!!ok, info});
     const E = S.nations.findIndex(n => n.name === 'Germany'); S.hour = 24*12 + 12; S.rel['0,' + E] = {st:'war', since:S.hour, until:null};
-    for (const id of ['u_jet', 'u_int', 'jet_pgm', 'int_msl', 'u_drone', 'drone_g2', 'u_jam', 'u_swarm', 'u_sdrone', 'u_asf', 'u_bomb', 'u_mpa', 'u_awacs']){ S.nations[0].tech[id] = 1; S.nations[E].tech[id] = 1; }
+    for (const id of ['u_jet', 'jet_pgm', 'asf_msl', 'u_drone', 'drone_g2', 'u_jam', 'u_swarm', 'u_sdrone', 'u_asf', 'u_bomb', 'u_mpa', 'u_awacs']){ S.nations[0].tech[id] = 1; S.nations[E].tech[id] = 1; }
     S.nations[0].tv = (S.nations[0].tv || 0) + 50; S.nations[E].tv = (S.nations[E].tv || 0) + 50;
     const cnt = a => Object.values(a.u).reduce((x, y) => x + y, 0);
     const clear = ids => { S.armies = S.armies.filter(a => !ids.includes(a.id)); };

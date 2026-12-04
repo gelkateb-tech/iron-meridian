@@ -12,7 +12,7 @@ const OUT = process.argv[2] || __dirname + '/uicon-sheet.png', DPR = +(process.a
     const UI = window.__im.uicon, NM = Object.assign({}, ...Object.keys(UNITS).map(t => ({[t]: UNITS[t].name})));
     // the icons in sheet order, each with what uses it
     const L = [['inf', 'Infantry (plain helmet), default for Motorized Infantry'], ['mot', 'Motorized infantry (option for inf)'], ['at'], ['spec'], ['para'], ['ifv'], ['tank'], ['art'], ['mlrs'], ['sam'], ['jam'],
-      ['heli'], ['jet'], ['int'], ['asf'], ['bomb'], ['stealth'], ['mpa'], ['awacs'], ['drone', 'Recon UAV (UAV I-III)'], ['drone4', 'Armed UAV (UAV IV+)'], ['sdrone'], ['swarm'],
+      ['heli'], ['jet'], ['asf'], ['bomb'], ['stealth'], ['mpa'], ['awacs'], ['drone', 'Recon UAV (UAV I-III)'], ['drone4', 'Armed UAV (UAV IV+)'], ['sdrone'], ['swarm'],
       ['frig'], ['crui'], ['carr'], ['sub'], ['cargo', 'Cargo ship (convoys)'], ['cm', 'Cruise Missile'], ['bm', 'Ballistic Missile'], ['icbm', 'ICBM'], ['stack', 'Mixed stack'], ['truck', 'Supply truck']];
     const SIDES = ['own', 'ally', 'war', 'other'];
     const wrap = document.createElement('div'); wrap.id = 'sheet0'; wrap.style.cssText = 'position:absolute;left:0;top:0;z-index:2147483647;background:#1b2327;font:12px system-ui,sans-serif;padding:10px 12px;width:980px;box-sizing:border-box;display:grid;grid-template-columns:repeat(2, 1fr);gap:6px';

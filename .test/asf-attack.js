@@ -4,8 +4,8 @@
 //    reads it against soft, armoured and naval targets (atk / 9), Army Info (unitStrength) shows 1 against infantry, armour, ships and
 //    submarines, the air rows and air-to-air (attack 9 x vs air 3.0, vsU) unchanged
 // 2. the order (rules/air.js airCheck / orderAir with want 'strike'): an ASF wing may Attack enemy forces (kind 'strike'), the same tap without
-//    want is still a patrol; refused on its own land with no enemy there, on a nation it is not at war with, out of range; an Interceptor or an
-//    AWACS cannot Attack; a Strike Fighter's own strike is unchanged
+//    want is still a patrol; refused on its own land with no enemy there, on a nation it is not at war with, out of range; an AWACS or a
+//    Maritime Patrol wing cannot Attack (the Interceptor left the game: anti-air job 2); a Strike Fighter's own strike is unchanged
 // 3. the damage (the real resolveStrike, 400 sorties of one aircraft each): about 1 HP a sortie on one infantry, one tank, one artillery in the
 //    open and on a frigate (0.75 to 1.25), troops at sea 1.5x that without warships (AT_SEA; escorted: 10), and it never cuts road or
 //    rail links nor adds war damage (ASF_ATTACK.links);
@@ -59,7 +59,7 @@ const wingAt = (R, base, t, k = 1) => { const w = R.addArmy(0, base, {[t]:k}); w
 { const R = load(), A = R.ASF_ATTACK, vs = R.UNITS.asf.vs, E = setup(R);
   ok(A && A.atk === 1 && A.links === false && Object.keys(A).length === 2, 'ASF_ATTACK is one plain attack number, 1, and no links', A);
   ok([vs.soft, vs.armored, vs.naval].every(v => Math.abs(v*R.UNITS.asf.atk - A.atk) < 1e-12), 'UNITS.asf uses it against the ground and the sea (atk / 9 each)', vs);
-  ok(vs.air === 3.0 && R.UNITS.asf.atk === 9 && R.UNITS.asf.vsU.bomb === 3.0 && R.UNITS.asf.vsU.awacs === 3.0, 'air-to-air unchanged (vs air 3.0, attack 9, vs bombers and AWACS 3.0)', vs);
+  ok(vs.air === 3.0 && R.UNITS.asf.atk === 9 && R.UNITS.asf.vsU.bomb === 4.0 && R.UNITS.asf.vsU.awacs === 3.0, 'air-to-air as set (vs air 3.0, attack 9, vs AWACS 3.0; vs bombers 4.0 since anti-air job 2)', vs);
   const rows = R.unitStrength(0, 'asf', {u_asf:1}).rows, at = k => rows.find(r => r.k === k).atk;
   console.log('Army Info, ASF attack by row:', JSON.stringify(Object.fromEntries(rows.map(r => [r.k, r.atk == null ? null : +r.atk.toFixed(2)]))));
   ok(['inf', 'armor', 'ship', 'sub'].every(k => Math.abs(at(k) - 1) < 1e-9), 'Army Info shows attack 1 against infantry, armour, ships and submarines', rows.map(r => [r.k, r.atk]));
@@ -81,8 +81,8 @@ const wingAt = (R, base, t, k = 1) => { const w = R.addArmy(0, base, {[t]:k}); w
   ok(c3s.ok && c3s.kind === 'strike', 'unless the player confirms a surprise attack on it (surprise list)', c3s);
   const far = E.G.P.find(q => !q.sea && R.hexDist(E.G.P[E.base].cc, q.cc) > R.wingRange(w) + 1 && R.stationaryAt(q.id).length);
   if (far){ const c4 = R.airCheck(w, far.id, null, 'strike'); ok(!c4.ok && /Out of range/.test(c4.why), 'Attack out of range is refused', c4); }
-  const wi = wingAt(R, E.base, 'int'), ci = R.airCheck(wi, E.foeP, null, 'strike'), wa = wingAt(R, E.base, 'awacs'), ca = R.airCheck(wa, E.foeP, null, 'strike');
-  ok(!ci.ok && !ca.ok, 'an Interceptor or an AWACS cannot Attack', [ci, ca]);
+  const wi = wingAt(R, E.base, 'mpa'), ci = R.airCheck(wi, E.foeP, null, 'strike'), wa = wingAt(R, E.base, 'awacs'), ca = R.airCheck(wa, E.foeP, null, 'strike');
+  ok(!ci.ok && !ca.ok, 'a Maritime Patrol or an AWACS wing cannot Attack', [ci, ca]);
   const wj = wingAt(R, E.base, 'jet'), cj = R.airCheck(wj, E.foeP), cj2 = R.airCheck(wj, E.foeP, null, 'strike');
   ok(cj.ok && cj.kind === 'strike' && cj2.ok && cj2.kind === 'strike', 'a Strike Fighter strikes as before, with or without Attack', [cj, cj2]);
   ok(R.orderAir(w, E.foeP, 'strike') && w.fly.kind === 'strike' && w.fly.ph === 'out', 'orderAir(wing, p, "strike") sends the ASF on a strike', w.fly);

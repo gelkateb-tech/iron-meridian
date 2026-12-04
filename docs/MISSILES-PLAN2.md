@@ -207,7 +207,7 @@ Sizes in km:
    | Mobile SAM | 2 | 6 |
    | Cruiser | 3 | 6 |
    | Frigate | 2 | 4 |
-   | Fighter on patrol (Interceptor or Air Superiority Fighter) | 1 | 6 |
+   | Fighter on patrol (Air Superiority Fighter; the Interceptor left the game in anti-air job 2) | 1 | 6 |
 
    Tanks, infantry, jammers, AWACS and carriers cannot shoot missiles. A carrier's fighters count if they are on patrol.
 5. **The best shots go first.** Shots that take off the most HP are fired first. The "most shots" limit then stops the rest.

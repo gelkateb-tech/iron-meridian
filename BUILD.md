@@ -11,7 +11,7 @@ node tools/build.js
 | Test | `dist/test/` | the game, developer mode, and the test hooks (`window.__im` on `file://`) | playtesting and the automated tests |
 | Public | `dist/public/` | the game only. Every developer and test block is removed at build time. | **publishing** |
 
-Each folder is a complete copy: `index.html` (the page to publish), `play.html` (the same page in a full HTML document, so you can open it locally), `world.js nations.js lines.js coast.js coast-hi.js borders.js borders-hi.js units3d.js fx.js`, the rules files `rules/*.js`, and `assets/` (without `assets/art-src`, the source art the game never loads). The assets are hard-linked to the source files where the file system allows, so they take no extra disk space. Do not edit files inside `dist/`, because a hard-linked file is the source file. `dist/` is in `.gitignore`.
+Each folder is a complete copy: `index.html` (the page to publish), `play.html` (the same page in a full HTML document, so you can open it locally), `world.js nations.js lines.js coast.js coast-hi.js borders.js borders-hi.js units3d.js fx.js`, the rules files `rules/*.js`, and `assets/` (without `assets/art-src`, the source art the game never loads, and without the pictures of the Interceptor, a unit that left the game: `ula-int-pic.webp`, `ula-int-scene.webp`, `ri-u_int.webp`). The assets are hard-linked to the source files where the file system allows, so they take no extra disk space. Do not edit files inside `dist/`, because a hard-linked file is the source file. `dist/` is in `.gitignore`.
 
 **To publish, use `dist/public`:** publish `index.html` as the page, plus these files at the same relative paths. Do not publish `play.html`.
 

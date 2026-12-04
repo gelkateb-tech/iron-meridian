@@ -1,7 +1,7 @@
 // Iron Meridian rules: air. No DOM, canvas, window, storage, audio or camera in this file (node tools/split-lint.js checks it).
 'use strict';
 const AIR_SPEED = 2.5;                // hexes per hour for aircraft on missions
-const AIR_RANGE = {jet:16, int:12, heli:6, drone:18, swarm:6, sdrone:20, bomb:34, mpa:22, awacs:18, asf:14, stealth:34};   // mission radius in hexes from the home airbase
+const AIR_RANGE = {jet:16, heli:6, drone:18, swarm:6, sdrone:20, bomb:34, mpa:22, awacs:18, asf:14, stealth:34};   // mission radius in hexes from the home airbase
 const AIR_SPF = {bomb:0.6, stealth:0.67, mpa:0.85, awacs:0.85, sdrone:0.75, swarm:0.8};   // slower aircraft: share of AIR_SPEED
 // UAV levels (research UAV I..V): vision radius on station (km, around the target point), loiter hours, range (hexes), stealth (share of air-defence hits that land), missile salvos per sortie
 const UAV_LV = [null, {vis:250, loiter:12, range:18, stealth:1.0, salvos:0}, {vis:300, loiter:16, range:20, stealth:0.8, salvos:0}, {vis:350, loiter:20, range:22, stealth:0.6, salvos:0},
@@ -59,10 +59,10 @@ function asfHome(a, near = false){ const f = a.fly, b = trailOf(a); if (!b) retu
 // province of any owner like an Air Superiority Fighter's, and fights the enemy aircraft there (capOver) with its own air-to-air numbers
 const jetPatrol = a => a.u.jet > 0 && AIR_T.every(t => t === 'jet' || !a.u[t]);
 // a wing's flight speed (hexes an hour): the slowest of its types, each AIR_SPEED times its share (AIR_SPF) times its research speed bonus (rAirSpdF:
-// Fourth-Generation Interceptor +10%, Supersonic Bomber +33%), read every hour, so a wing in flight speeds up the hour the step is done
+// Supersonic Bomber +33%), read every hour, so a wing in flight speeds up the hour the step is done
 const airSpdT = (n, t) => AIR_SPEED*(AIR_SPF[t] || 1)*rAirSpdF(n, t);
 const wingSpd = a => { let v = Infinity; for (const t of AIR_T) if (a.u[t]){ const x = airSpdT(a.owner, t); if (x < v) v = x; } return (v < Infinity ? v : AIR_SPEED)*stackSpd(a); };   // (a wing over its stack limit flies slower)
-const isFighterWing = b => b.u.int > 0 || b.u.asf > 0;
+const isFighterWing = b => b.u.asf > 0;   // (the Air Superiority Fighter; the Interceptor is gone, anti-air job 2)
 // a wing that fights enemy aircraft from a patrol: the fighters, and a Strike Fighter wing on its Patrol order (jetPatrol)
 const patrolFighter = b => isFighterWing(b) || (jetPatrol(b) && b.fly && b.fly.kind === 'patrol');
 /* Strike wear and maintenance: every mission wears a wing's airframes, even unopposed: 3–6% per strike (more the farther it flies), patrols,
@@ -180,7 +180,8 @@ function orderDrop(a, p){ const c = canDrop(a, p); if (!c.ok){ refuse(a.owner, c
 function dropTick(){ for (const a of S.armies){ const f = a.fly; if (!f || f.kind !== 'drop') continue; f.t += f.dt; if (f.t < 1) continue;
     // peace made while they flew (the same test as canDrop): the drop is called off, the force never left its airbase (MOV-6; Q8 answer A)
     { const o = S.owner[f.tgt]; if (o >= 0 && o !== a.owner && !atWar(a.owner, o)){ a.fly = null; if (a.spl){ delete a.spl; limitSplit(a, onWater(a), true); } if (isSeat(a.owner)) tell(a.owner, `Drop on ${G.P[f.tgt].cityName || G.P[f.tgt].name} called off: no longer at war with ${nationName(o)}. The paratroopers stay at ${G.P[a.at].cityName || G.P[a.at].name}.`, 'info', a.at); continue; } }
-    const p = f.tgt, sams = stationaryAt(p).filter(b => atWar(a.owner, b.owner)).reduce((s0, b) => s0 + (b.u.sam ? b.u.sam*stackEffs(b).land : 0), 0), lossF = Math.min(0.6, sams*0.15);
+    // (the air defence below: each Mobile SAM takes 15% of the drop, each Mobile Anti-Air gun 8%, together at most 60%)
+    const p = f.tgt, lossF = Math.min(0.6, stationaryAt(p).filter(b => atWar(a.owner, b.owner)).reduce((s0, b) => s0 + ((b.u.sam || 0)*0.15 + (b.u.maa || 0)*0.08)*(b.u.sam || b.u.maa ? stackEffs(b).land : 0), 0));
     if (lossF > 0) for (const t of UT) if (a.u[t]){ const k = Math.round(a.u[t]*lossF); a.u[t] -= k; if (!a.u[t]) a.w[t] = 0; else a.w[t] = Math.min(a.w[t], a.u[t]*UNITS[t].hp*0.9); }   // (the wounds go with the units lost, as on every other loss)
     a.fly = null; a.from = f.from; a.froms = [f.from]; atMove(a, p); a.to = null; a.t = 0; a.path = []; a.legFrom = null; a.dest = null; a.pos = null; if (a.wp) delete a.wp; delete a.sail; a.m = Math.max(0, (a.m ?? 80) - 10); a.lastAt = null;
     if (a.spl){ delete a.spl; limitSplit(a, false, true); }   // (an old save's drop over 10 paratroopers, marked by rules/state.js noBigMigrate: split now they are down)
@@ -195,16 +196,18 @@ function sideAV(armies, owner, scale){   // (se: army efficiency per force, the 
 const avScale = (av, f) => { const r = {}; for (const k in av) r[k] = av[k]*f; return r; };
 /* ---------------- V3 air: drones, air defence, fighter cover, AWACS, precision and bomber effects ----------------
    Drones (swarm, UAV, strike drone) run a gauntlet before they reach a target: hostile jammers (own province full, neighbours 60%), SAMs
-   (neighbours 35%), warships and, against swarms, ordinary guns get shots; each kind has a kill chance per drone kind (AD_PK) and a number of
+   (neighbours 35%), Mobile Anti-Air guns (own province only), warships and, against swarms, ordinary guns get shots; each kind has a kill chance per drone kind (AD_PK) and a number of
    engagements per unit (AD_CAP). Jammers also blunt the damage of the drones that get through. Swarm survivors saturate the air defence
    (army.sat, 0..0.75, decays 4%/h): saturated SAMs and jammers fire that much less at everything that follows, manned jets included. */
-const AD_PK = {jam:{swarm:0.5, uav:0.35, sdrone:0.18}, sam:{swarm:0.6, uav:0.22, sdrone:0.32}, ship:{swarm:0.12, uav:0.15, sdrone:0.2}, gun:{swarm:0.04, uav:0.02, sdrone:0}};
-const AD_CAP = {jam:3, sam:2, ship:1.5, gun:1};
+const AD_PK = {jam:{swarm:0.5, uav:0.35, sdrone:0.18}, sam:{swarm:0.6, uav:0.22, sdrone:0.32}, maa:{swarm:0.35, uav:0.12, sdrone:0.2}, ship:{swarm:0.12, uav:0.15, sdrone:0.2}, gun:{swarm:0.04, uav:0.02, sdrone:0}};
+const AD_CAP = {jam:3, sam:2, maa:2, ship:1.5, gun:1};
+const AD_K = ['jam', 'sam', 'maa', 'ship', 'gun'];   // (the kinds of air defence in the gauntlet)
 // (army efficiency: each force's guns, jammers, SAMs and warships shoot at limit ÷ size of their count when it is over its limit, stackEffs: an army of
 // 20 SAMs fires like 10, the same as everywhere else the force deals damage)
-function adAround(p, o){ const r = {jam:0, sam:0, ship:0, gun:0, armies:[]}, sea = G.P[p].sea;
+// (the Mobile Anti-Air gun covers its own province only, Gun-Missile System x1.25: rMaaF)
+function adAround(p, o){ const r = {jam:0, sam:0, maa:0, ship:0, gun:0, armies:[]}, sea = G.P[p].sea;
   for (const b of stationaryAt(p)){ if (!atWar(o, b.owner) || !count(b)) continue; const se = stackEffs(b), f = 1 - (b.sat || 0), fl = f*se.land, fs = f*se.sea;
-    r.jam += (b.u.jam || 0)*fl*rJamF(b.owner); r.sam += (b.u.sam || 0)*fl; r.ship += ((b.u.frig || 0) + 0.6*(b.u.crui || 0) + 0.6*(b.u.carr || 0))*fs; r.gun += Math.max(0, groundN(b) - (b.u.jam || 0) - (b.u.sam || 0))*0.15*se.land; r.armies.push(b); }
+    r.jam += (b.u.jam || 0)*fl*rJamF(b.owner); r.sam += (b.u.sam || 0)*fl; r.maa += (b.u.maa || 0)*fl*rMaaF(b.owner); r.ship += ((b.u.frig || 0) + 0.6*(b.u.crui || 0) + 0.6*(b.u.carr || 0))*fs; r.gun += Math.max(0, groundN(b) - (b.u.jam || 0) - (b.u.sam || 0) - (b.u.maa || 0))*0.15*se.land; r.armies.push(b); }
   for (const v of G.P[p].nbs) for (const b of stationaryAt(v)){ if (!atWar(o, b.owner) || !count(b)) continue; const f = 1 - (b.sat || 0), sh = G.P[v].sea && !sea ? 0.5 : sea && G.P[v].sea ? 0.35 : 0;
     if (!b.u.jam && !b.u.sam && !(sh && shipsN(b))) continue; const se = stackEffs(b), fl = f*se.land, fs = f*se.sea;
     r.jam += (b.u.jam || 0)*0.6*fl*rJamF(b.owner); r.sam += (b.u.sam || 0)*rSamNear(b.owner)*fl; r.ship += ((b.u.frig || 0) + 0.6*(b.u.crui || 0))*sh*fs; r.armies.push(b); }
@@ -212,21 +215,21 @@ function adAround(p, o){ const r = {jam:0, sam:0, ship:0, gun:0, armies:[]}, sea
 // drones of wing a over province p face the hostile air defence there; k = how much of a full pass (1 = strike run, ~0.08 = one hour loitering)
 function droneAD(a, p, k = 1){ const o = a.owner, ad = adAround(p, o), N = count(a); let lost = 0; if (!N) return {lost, jam:ad.jam, ad}; const tk = stackTakes(a).air;   // (a wing over its limit of 5 cards is hit harder: army efficiency, the air defence's kills × size ÷ 5)
   for (const t of UT){ const n = a.u[t], c = UNITS[t].dr; if (!n || !c) continue; const stl = t === 'drone' ? uavOf(o).stealth : rAdF(o, t), sh = n/N;
-    let E = 0; for (const s0 of ['jam', 'sam', 'ship', 'gun']) E += ad[s0]*AD_CAP[s0]*AD_PK[s0][c];
+    let E = 0; for (const s0 of AD_K) E += ad[s0]*AD_CAP[s0]*AD_PK[s0][c];
     // E: kills the air defence scores on a small raid. A swarm loses more drones the bigger it is, but a falling share (the defence saturates):
     // n·(1 − e^(−E/max(6, 2.5√n))), so a swarm three times the size loses about 1.7× as many, not the same number. UAVs and strike drones: E itself.
     E *= stl*sh*k*tk; const kills = Math.min(n*0.95, (c === 'swarm' ? n*(1 - Math.exp(-E/Math.max(6, 2.5*Math.sqrt(n)))) : E)*(0.8 + rng()*0.4)); let whole = Math.floor(kills); if (rng() < kills - whole) whole++; whole = Math.min(n, whole);
     a.u[t] -= whole; lost += whole; if (!a.u[t]) a.w[t] = 0; else a.w[t] = Math.min(a.w[t], a.u[t]*UNITS[t].hp*0.9); }
   return {lost, jam:ad.jam, ad}; }
-function saturate(ad, n){ if (n <= 0) return; for (const b of ad.armies){ const u = (b.u.sam || 0) + (b.u.jam || 0); if (!u) continue; b.sat = Math.min(0.75, (b.sat || 0) + 0.12*n/Math.max(1, u)); } }
+function saturate(ad, n){ if (n <= 0) return; for (const b of ad.armies){ const u = (b.u.sam || 0) + (b.u.jam || 0) + (b.u.maa || 0); if (!u) continue; b.sat = Math.min(0.75, (b.sat || 0) + 0.12*n/Math.max(1, u)); } }
 // AWACS coverage of nation n and its allies (provinces under an orbiting early-warning aircraft), cached per hour
 let AEWC = {h:-1, S:null, m:new Map()};
 function aewCover(n){ const kp = keep(); if (kp && (AEWC.h !== S.hour || AEWC.S !== S)){ AEWC = {h:S.hour, S, m:new Map()}; } let c = AEWC.h === S.hour && AEWC.S === S ? AEWC.m.get(n) : undefined; if (c) return c; c = new Set();
   for (const b of S.armies) if (b.fly && b.fly.kind === 'orbit' && b.fly.ph === 'over' && b.u.awacs && (b.owner === n || (b.owner >= 0 && n >= 0 && rel(n, b.owner).st === 'ally'))) for (const q of nearList(b.fly.tgt, rAewR(b.owner))) c.add(q);
   if (kp) AEWC.m.set(n, c); return c; }
-// hostile fighter patrols able to engage over p: Interceptors over p itself; Air Superiority Fighters, Strike Fighters on patrol (jetPatrol), and any
-// fighters under their side's AWACS, over its neighbours too
-function capOver(p, o){ return S.armies.filter(b => b.fly && b.fly.ph === 'patrol' && b.owner !== o && atWar(o, b.owner) && patrolFighter(b) && count(b) && (b.fly.tgt === p || ((b.u.asf > 0 || b.u.jet > 0 || aewCover(b.owner).has(p)) && G.P[b.fly.tgt].nbs.includes(p)))); }
+// hostile fighter patrols able to engage over p: Air Superiority Fighters and Strike Fighters on patrol (jetPatrol), over the province they patrol
+// and its neighbours (the Interceptor's own-province-only patrol went with it, anti-air job 2)
+function capOver(p, o){ return S.armies.filter(b => b.fly && b.fly.ph === 'patrol' && b.owner !== o && atWar(o, b.owner) && patrolFighter(b) && count(b) && (b.fly.tgt === p || G.P[b.fly.tgt].nbs.includes(p))); }
 function dogfight(a, cap, p, scale){ const o = a.owner, mine = effHP(a), theirs = cap.reduce((s0, b) => s0 + effHP(b), 0), aw = n => aewCover(n).has(p) ? rAewF(n) : 1;
   const va = sideAV([a], o, scale*(0.8 + rng()*0.4)*aw(o)), vb = {};
   for (const b of cap){ const v = sideAV([b], b.owner, scale*(0.8 + rng()*0.4)*aw(b.owner)); for (const k in v) vb[k] = (vb[k] || 0) + v[k]; }
@@ -253,6 +256,8 @@ function bombBuildings(p, n, f = 1){ let lv = Math.min(4, Math.floor(n*0.75*f + 
   return hit.length ? `wrecked ${hit.join(', ')}` : ''; }
 // how much harder a bomber hits the troops sheltering in a city: +50% for the Heavy Bomber, +25% for the Stealth Bomber
 const bombCityF = t => t === 'stealth' ? 1.25 : 1.5;
+// a force whose air defence fires at loitering wings and at bombers before they drop: Mobile SAMs, Mobile Anti-Air guns, frigates, cruisers
+const aaFirer = b => (b.u.sam || 0) + (b.u.maa || 0) + (b.u.frig || 0) + (b.u.crui || 0) > 0;
 // return fire of the defenders' air defence at a manned wing (saturated SAMs fire less)
 function aaFire(a, defs, scale){ const aa = {}; for (const b of defs){ const v = sideAV([b], b.owner, scale*(0.8 + rng()*0.4)*(1 - (b.sat || 0))); for (const k in v) aa[k] = (aa[k] || 0) + v[k]; }
   aa.soft = aa.armored = aa.naval = 0; hurt(a, aa, 1/Math.max(1, effHP(a))); }
@@ -282,7 +287,7 @@ function mpaHunt(a, p){ const o = a.owner, zones = G.P[p].sea ? [p, ...G.P[p].nb
 // one hour of loitering (UAV over its target, AWACS orbit, maritime patrol): exposed to the air defence below and to hostile fighter patrols
 function loiterHour(a){ const f = a.fly, p = f.tgt, o = a.owner, n0 = count(a);
   if (a.u.drone) droneAD(a, p, 0.08);
-  else { const defs = stationaryAt(p).filter(b => atWar(o, b.owner) && count(b) && ((b.u.sam || 0) + (b.u.frig || 0) + (b.u.crui || 0) > 0)); if (defs.length) aaFire(a, defs, 0.3); }
+  else { const defs = stationaryAt(p).filter(b => atWar(o, b.owner) && count(b) && aaFirer(b)); if (defs.length) aaFire(a, defs, 0.3); }
   const cap = count(a) ? capOver(p, o) : []; if (cap.length) dogfight(a, cap, p, 1);
   const lost = n0 - count(a);
   if (lost > 0){ if (isSeat(o)) tell(o, `${armyName(a)} lost ${lost} aircraft over ${G.P[p].cityName || G.P[p].name}${cap.length ? ' to enemy fighters' : ' to air defence'}.`, 'bad', p);
@@ -314,7 +319,7 @@ function resolveStrike(a, p){
   const fb0 = asfK && a.fly.foe != null ? armyById(a.fly.foe) : null, missed = asfK && a.fly.foe != null && !tgtHere ? (fb0 && count(fb0) ? (!fb0.air && !fb0.fly && provNow(fb0) === p && fb0.owner !== o && !atWar(o, fb0.owner) ? 'the contact it was sent at was not hostile' : 'the force it was sent at had moved out of reach') : 'the force it was sent at was gone') : '';
   // bombers run the target's air defence on the way in: only the survivors drop (the rest of the fire comes after the drop)
   const BF = rBombF(a.owner, T);   // bomb load: 1 Heavy Bomber, 0.6 Stealth Bomber, 0 anything else
-  let preLost = 0; if (BF){ const aaD = defs.filter(b => (b.u.sam || 0) + (b.u.frig || 0) + (b.u.crui || 0) > 0); if (aaD.length){ const b0 = count(a); aaFire(a, aaD, 1.2); preLost = b0 - count(a);
+  let preLost = 0; if (BF){ const aaD = defs.filter(aaFirer); if (aaD.length){ const b0 = count(a); aaFire(a, aaD, 1.2); preLost = b0 - count(a);
       if (!count(a)){ if (isSeat(o)) tell(o, `Your bombers were all shot down over ${where} before they could drop.`, 'bad', p); if (S.owner[p] !== o && isSeat(S.owner[p])) tell(S.owner[p], `Your air defence shot down ${artA(nationName(o))} bomber raid on ${where} before it could drop.`, 'good', p); removeEmpty(); return; } } }
   // (checked again over the target: the land is hurt only where it is hostile, an enemy's or nobody's, or where enemy forces stand)
   const landHit = S.owner[p] < 0 || (S.owner[p] !== o && atWar(o, S.owner[p])) || defs.length > 0;
@@ -339,7 +344,7 @@ function resolveStrike(a, p){
   const dealt = Math.round(hpBefore.reduce((s0, h, i) => s0 + h - effHP(defs[i]), 0)), killed = unitsBefore - defs.reduce((s0, b) => s0 + count(b), 0), lost = myBefore - count(a);
   IM.emit('fxStrike', {a, p, T, by:o, bnote:!!bnote, dealt, killed, owner:defs[0] ? defs[0].owner : null, ids:defs.map(b => b.id)});   // the client shows it where its seat struck or can see
   if (isSeat(o)){ const kn = !asfK || (v => defs.every(b => armyKnown(b, v)))(visibleSet(o)); tell(o, `${asfK ? `Attack on ${asfWhat(defs, p, kn)} ${G.P[p].sea ? 'in' : 'at'} ` : label + ' on '}${where}${missed ? ` (${missed})` : ''}: ${dealt} damage${killed ? `, ${killed} enemy unit${killed > 1 ? 's' : ''} destroyed` : ''}${bnote ? ', ' + bnote : ''}${lost ? `, ${lost} ${UNITS[T].dr ? 'drone' : 'aircraft'}${lost > 1 && UNITS[T].dr ? 's' : ''} lost` : ''}.`, killed || dealt > 20 || bnote ? 'good' : 'info', p); cue(o, 'battle'); bump(o, 'unitsKilled', killed); bump(o, 'unitsLost', lost); }
-  for (const me of seatsBut(o)) if (defs.some(b => b.owner === me)){ tell(me, `${nationName(o)} ${label.toLowerCase()} hit your forces at ${where} (${dealt} damage${killed ? `, ${pluN(killed, 'unit')} lost` : ''}${bnote ? ', ' + bnote : ''}${adLost ? `; ${adLost} drones downed` : ''}).`, 'bad', p); bump(me, 'unitsLost', killed); }
+  for (const me of seatsBut(o)) if (defs.some(b => b.owner === me)){ tell(me, `${nationName(o)} ${label.toLowerCase()} hit your forces at ${where} (${dealt} damage${killed ? `, ${pluN(killed, 'unit')} lost` : ''}${bnote ? ', ' + bnote : ''}${adLost ? `; ${adLost} drone${adLost > 1 ? 's' : ''} downed` : ''}${lost && !UNITS[T].dr ? `; ${lost} aircraft shot down` : ''}).`, 'bad', p); bump(me, 'unitsLost', killed); }   // (the aircraft shot down: what the air defence there did, anti-air job 2)
   removeEmpty();
 }
 function airTick(){
