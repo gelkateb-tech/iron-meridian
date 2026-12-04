@@ -9,7 +9,8 @@
 //  (f) stuck-work checks (repair 1): wheel 6 notches in, 0.7 s, 10 notches out (detail tiles come back after the view left the detail zoom),
 //      pause, no input: draws per second must fall to ~0; the pointer leaving the map straight out of the window must clear the hover (a frame)
 //  (c2) touch pan driven by pointer events, (c3) a marching force with a still camera, (c4) ambient motion only (saver on: ~60, 30, 10 a second),
-//  (c5) the sea's waves alone over the open sea (saver on: 2-4.5 a second; off: at most 16)
+//  (c5) the sea's waves alone over the open sea (saver on: 2-4.5 a second; off: at most 16); on a phone (a touch screen) with the saver on the
+//      waves hold still (owner, 4 December 2026): they ask for no frame there (c4 and c5), as before they moved
 // A draw is one call of the map's draw(); on a page without the redraw scheduler (older builds) every animation frame draws, so frames are counted.
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), http = require('http');
@@ -45,6 +46,7 @@ async function window_(P, ms, during){ const d0 = await draws(P.p), b0 = await b
   return { drawsPerS: +((d1 - d0)/dt).toFixed(2), busyMsPerS: Math.round((b1 - b0)/dt*1000), s: +dt.toFixed(1) }; }
 async function measure(b, name, saver){
   const P = await page(b, VPS[name], saver), p = P.p, out = { saver: await p.evaluate(() => window.__im.SET.saver) };
+  const held = saver && await p.evaluate(() => matchMedia('(pointer: coarse)').matches);   // (a touch screen with the saver on: the waves hold still)
   // (a) idle: paused, nothing selected, mouse off the map
   await p.evaluate(() => { const im = window.__im; im.S.speed = 0; im.v3c.clearSel(); }); await p.mouse.move(0, 0).catch(() => {}); await p.waitForTimeout(2000);
   await p.evaluate(() => new Promise(r => { const im = window.__im; if (!im.ambIdle) return r(); const f = () => performance.now() - im.rd.inp > im.ambIdle() + 300 ? r() : setTimeout(f, 200); f(); }));   // (paused: the ambient motion rests after a while without input)
@@ -120,6 +122,7 @@ async function measure(b, name, saver){
   for (const c of ['Lisbon', 'Sydney', 'Cape Town', 'Rio de Janeiro', 'Tokyo', 'Mumbai', 'Oslo', 'Athens', 'Istanbul', 'Shanghai']){
     const ok = await p.evaluate(c => { const im = window.__im, P = im.G.P.find(q => q.cityName === c); if (!P) return false; const s = 4, v = im.view; v.s = s; v.x = innerWidth/2 - P.x*s; v.y = innerHeight/2 - P.y*s; return true; }, c);
     if (!ok) continue; await p.waitForTimeout(1500); const why = await tally(1000), ks = Object.keys(why);
+    if (held && waveKey && why[waveKey]) errs.push(c + ' ' + name + ' saver on: the sea waves asked for frames (a phone with the Battery saver holds them still)');
     if (!ks.some(k => k[0] === 'a' || k === waveKey) || ks.some(k => k[0] === 'f')) continue;
     await tallyOn(); const w = await window_(P, 3000), why2 = await tallyOff();
     if (Object.keys(why2).some(k => k[0] === 'f')) continue;
@@ -135,10 +138,12 @@ async function measure(b, name, saver){
       v.s = s; v.x = innerWidth/2 - wx*s + 0.5*(Math.random() - 0.5); v.y = innerHeight/2 - wy*s; im.S.speed = 1; if (im.S.storms) im.S.storms.length = 0; im.redraw(); });
     await p.mouse.move(0, 0).catch(() => {}); await p.waitForTimeout(1000); await settle(p); await p.waitForTimeout(800);
     await tallyOn(); const w = await window_(P, 6000), why = await tallyOff(), others = moving(why);
+    if (held){ if (waves(why)) errs.push(name + ' saver on: the sea waves asked for frames over the open sea (a phone with the Battery saver holds them still)'); if (others.length){ out.wavesTries = (out.wavesTries || []).concat(others.join(' ')); continue; } out.waves = { ...w, held: true, asked: Object.keys(why).join(' ') }; continue; }
     if (!waves(why) || others.length){ out.wavesTries = (out.wavesTries || []).concat(waves(why) ? others.join(' ') : 'no wave frames'); continue; }
     out.waves = { ...w, asked: Object.keys(why).join(' ') }; }
   await p.evaluate(() => { window.__im.S.speed = 0; });
-  if (!out.waves) errs.push(name + ' saver ' + saver + ': no window over the open sea with only the waves moving: ' + (out.wavesTries || []).join('; '));
+  if (!out.waves && held) out.waves = 'no quiet window over the open sea';
+  else if (!out.waves) errs.push(name + ' saver ' + saver + ': no window over the open sea with only the waves moving: ' + (out.wavesTries || []).join('; '));
   else if (out.waves.drawsPerS > (saver ? 4.5 : 16)) errs.push(name + ' saver ' + saver + ': the sea waves alone drew ' + out.waves.drawsPerS + ' a second (at most ' + (saver ? 4.5 : 16) + ')');
   // saver on: the map moving ~60 (the display rate in headless Chromium), a marching force 30, ambient motion 10, from 0.5 s after the finger
   // lifts no more than the 30 fps cap (the view settling: detail tiles laid, names placed; then the ambient motion input woke, 10 fps). A case where the main thread was busy nearly the whole time (the
@@ -147,7 +152,7 @@ async function measure(b, name, saver){
   if (!saver) OFF[name] = out;
   if (saver){ const ck = (k, lo, hi) => { const o = out[k], v = o && o.drawsPerS, f = OFF[name] && OFF[name][k] && OFF[name][k].drawsPerS; if (v >= lo && v <= hi) return;
       if (v < lo && (o.busyMsPerS > 800 || (f < lo && v >= 0.85*f))){ o.cpuBound = true; return; } errs.push(name + ' saver on: ' + k + ' drew ' + v + ' a second (expected ' + lo + '-' + hi + ')'); };
-    ck('touchPan', 50, 66); ck('pan', 50, 66); ck('touchPanAfter', 0, 33); if (anim) ck('anim', 24, 33); if (out.ambient.drawsPerS != null) ck('ambient', out.ambient.wavesOnly ? 2 : 7, out.ambient.wavesOnly ? 4.5 : 13); if (out.waves) ck('waves', 2, 4.5); }   // (only the sea's waves moving: their own 3 a second)
+    ck('touchPan', 50, 66); ck('pan', 50, 66); ck('touchPanAfter', 0, 33); if (anim) ck('anim', 24, 33); if (out.ambient.drawsPerS != null) ck('ambient', out.ambient.wavesOnly ? 2 : 7, out.ambient.wavesOnly ? 4.5 : 13); if (out.waves && out.waves.drawsPerS != null && !out.waves.held) ck('waves', 2, 4.5); }   // (only the sea's waves moving: their own 3 a second)
   await P.ctx.close(); return out;
 }
 // background: hidden (visibilitychange), and on a phone a lost focus (blur): no frames, no game time, sound suspended; back: as before

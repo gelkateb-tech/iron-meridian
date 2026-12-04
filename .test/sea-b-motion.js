@@ -8,8 +8,12 @@
 //  (M) MOTION  the mean change of brightness (0-255) there between frames 0.7 s apart: by day at least 0.8, by night at least 0.15 (the waves are
 //              faint, and fainter at night: they move as much as they show, and out of sight they show through the sea's veil; at hex 19,
 //              where B's drifting light is not drawn, 75% of that); with
-//              BASE at least 1.8 times BASE's (whose faint waves hold still). With the Battery saver (on by default on phones) the waves move at a
-//              low rate of their own (3 steps a second): by day at least 0.6, by night at least 0.12, and with BASE at least BASE's + 0.4 by day
+//              BASE at least 1.8 times BASE's (whose faint waves hold still). With the Battery saver on a desktop the waves move at a
+//              low rate of their own (3 steps a second): by day at least 0.6, by night at least 0.12, and with BASE at least BASE's + 0.4 by day.
+//              HELD: on a phone (a touch screen) with the Battery saver on (its default there) the waves hold still, as the sea was before they
+//              moved (owner, 4 December 2026): the change at most 0.1 (with BASE: BASE's + 0.1); with BASE the still sea within 0.3 grey levels
+//              on the mean and 3% on the spread and texture, and on a quiet sea no frame asked by the waves, no wave step and no more draws a
+//              second than BASE's + 1 (the coast's draws a second too)
 //  (S) STILL   the sea's mean brightness, its spread (standard deviation) and its fine texture (the mean step between points 3 css px apart: the
 //              waves): with BASE within 1.5 grey levels on the mean, 12% on the spread and 15% on the texture (the same picture, the waves' phase apart)
 //  (R) REST    paused, no input past the scheduler's rest time (ambIdle): no frame drawn in 4 s
@@ -49,7 +53,8 @@ async function open(b, dev, saver, page){
   await p.evaluate(() => { document.querySelectorAll('.toast').forEach(t => t.remove()); const m = document.getElementById('modal'); if (m && !m.hidden && !m.classList.contains('docked')) document.querySelector('[data-act="resume"]')?.click(); window.__im.v3c.clearSel(); });
   await p.mouse.move(0, 0).catch(() => {});
   // (the waves' phases are made in the background after the page opens: wait for them, so the motion measured is the waves' own)
-  await p.waitForFunction(() => !window.__im.seaFx.frames || window.__im.seaFx.FX.made.fb, null, { timeout: 120000 });
+  // (none while they are held still: a phone with the saver on)
+  await p.waitForFunction(() => !window.__im.seaFx.frames || (window.__im.seaFx.held && window.__im.seaFx.held()) || window.__im.seaFx.FX.made.fb, null, { timeout: 120000 });
   return { ctx, p };
 }
 const settle = (p, max = 30000) => p.evaluate(max => new Promise(res => { const t0 = performance.now(); let ok = 0; const iv = setInterval(() => { ok = window.__im.mapBusy() ? 0 : ok + 1; if (ok >= 5 || performance.now() - t0 > max){ clearInterval(iv); res(); } }, 200); }), max);
@@ -129,12 +134,14 @@ async function pan(p){ await go(p, VIEWS.coast, 60, false, 1); await p.waitForTi
         if (PARTS.includes('shelf')) r.shelf = await shelf(P.p);
         if (PARTS.includes('quiet')) r.quiet = await quiet(P.p, pg); if (pg === PAGE && PARTS.includes('paused')) r.paused = await paused(P.p, pg);
         if (PARTS.includes('rest')) r.rest = await rest(P.p); await P.ctx.close(); }
-      const r = R[PAGE];
+      const r = R[PAGE], held = saver && dev === 'phone';   // (the phone emulation is a touch screen: the game's phone test)
       for (const [k, v] of Object.entries(r.views || {})){ if (v.motion == null) continue; const hex = +k.replace(/\D/g, '');
         if (!(v.mean >= 0)) fail('M no reading of the sea', [dev, key, k]);
-        if (v.motion < (hex < 26 ? 0.75 : 1)*(saver ? (k.endsWith('n') ? 0.12 : 0.6) : k.endsWith('n') ? 0.15 : 0.8)) fail('M motion too small', [dev, key, k, v.motion]);
+        if (held){ if (v.motion > 0.1 + (BASE && (R[BASE].views || {})[k] ? (R[BASE].views || {})[k].motion || 0 : 0)) fail('M the waves move on a phone with the saver on', [dev, key, k, v.motion]); }
+        else if (v.motion < (hex < 26 ? 0.75 : 1)*(saver ? (k.endsWith('n') ? 0.12 : 0.6) : k.endsWith('n') ? 0.15 : 0.8)) fail('M motion too small', [dev, key, k, v.motion]);
         if (BASE){ const w = (R[BASE].views || {})[k]; if (w && w.mean != null){ v.base = { mean: w.mean, spread: w.spread, tex: w.tex, motion: w.motion };
-          if (saver ? !k.endsWith('n') && v.motion < w.motion + 0.4 : v.motion < 1.8*w.motion) fail('M motion not above the base', [dev, key, k, v.motion, w.motion]);
+          if (held){ if (Math.abs(v.mean - w.mean) > 0.3 || Math.abs(v.spread - w.spread) > 0.03*w.spread + 0.05 || Math.abs(v.tex - w.tex) > 0.03*w.tex + 0.05) fail('S a phone with the saver on not as the base', [dev, key, k, v, w]); }
+          else if (saver ? !k.endsWith('n') && v.motion < w.motion + 0.4 : v.motion < 1.8*w.motion) fail('M motion not above the base', [dev, key, k, v.motion, w.motion]);
           if (Math.abs(v.mean - w.mean) > 1.5) fail('S still mean moved', [dev, key, k, v.mean, w.mean]);
           if (Math.abs(v.spread - w.spread) > 0.12*w.spread + 0.3) fail('S still spread changed', [dev, key, k, v.spread, w.spread]);
           if (Math.abs(v.tex - w.tex) > 0.15*w.tex + 0.15) fail('S still wave texture changed', [dev, key, k, v.tex, w.tex]); } } }
@@ -143,12 +150,14 @@ async function pan(p){ await go(p, VIEWS.coast, 60, false, 1); await p.waitForTi
         if (Math.abs(v.mean - w.mean) > 0.6) fail('H shelf water brightness moved', [dev, key, k, v.mean, w.mean]); }
       if (r.rest != null && r.rest > 0) fail('R frames while paused and resting', [dev, key, r.rest]);
       if (r.quiet){ if (BASE && R[BASE].quiet) r.quiet.extraDrawsPerS = +(r.quiet.drawsPerS - R[BASE].quiet.drawsPerS).toFixed(2);   // (full draws only)
-        if (r.quiet.others === 'none'){ if (r.quiet.drawsPerS + r.quiet.waveStepsPerS > (saver ? 5 : 16)) fail('Q draws a second on a quiet sea over the cap', [dev, key, r.quiet]); }
-        if (!r.quiet.waves || r.quiet.motion1s < 0.5) fail('Q the waves do not move on a quiet sea', [dev, key, r.quiet]);
-        if (saver && r.quiet.others === 'none'){ const q = r.quiet, tot = q.drawsPerS + q.waveStepsPerS;
+        if (held){ if (r.quiet.waves || r.quiet.waveStepsPerS > 0) fail('Q the waves asked for frames on a phone with the saver on', [dev, key, r.quiet]);
+          if (BASE && R[BASE].quiet && r.quiet.others === 'none' && r.quiet.drawsPerS > R[BASE].quiet.drawsPerS + 1) fail('Q a phone with the saver on draws more than the base on a quiet sea', [dev, key, r.quiet, R[BASE].quiet]); }
+        else { if (r.quiet.others === 'none'){ if (r.quiet.drawsPerS + r.quiet.waveStepsPerS > (saver ? 5 : 16)) fail('Q draws a second on a quiet sea over the cap', [dev, key, r.quiet]); }
+          if (!r.quiet.waves || r.quiet.motion1s < 0.5) fail('Q the waves do not move on a quiet sea', [dev, key, r.quiet]); }
+        if (saver && !held && r.quiet.others === 'none'){ const q = r.quiet, tot = q.drawsPerS + q.waveStepsPerS;
           if (q.waveStepsPerS < 1 || q.drawsPerS > 2.2 || tot < 2 || tot > 4.5) fail('W the waves redraw the whole map on a quiet sea', [dev, key, q]); } }
       if (r.paused && (r.paused.wavesAsked || r.paused.change > 0.05)) fail('Z the waves asked for frames or moved while paused', [dev, key, r.paused]);
-      if (r.frames != null && (BASE ? r.frames > R[BASE].frames + (saver ? 6 : 3) : r.frames > (saver ? 8 : 25))) fail('F draws a second over the wave rate', [dev, key, r.frames, BASE ? R[BASE].frames : '']);
+      if (r.frames != null && (BASE ? r.frames > R[BASE].frames + (held ? 1 : saver ? 6 : 3) : r.frames > (saver ? 8 : 25))) fail('F draws a second over the wave rate', [dev, key, r.frames, BASE ? R[BASE].frames : '']);
       if (r.pan){
         if (r.pan.endJump > 2*Math.max(0.5, r.pan.settled) + 1) fail('P pop at the end of the pan', [dev, key, r.pan]);
         if (r.pan.mid < 0.65*r.pan.still) fail('P the waves left the sea while it panned', [dev, key, r.pan]); } } }

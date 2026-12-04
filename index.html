@@ -4617,8 +4617,9 @@ function seaRun(){ SEAJ.t = 0; const t0 = performance.now();
   while (performance.now() - t0 < 6){ if (!SEAJ.it){ const k = SEAJ.q.shift(); if (!k) return; SEAJ.k = k; SEAJ.it = k[0] === 's' ? seaTileStatic(k.slice(1)) : k[0] === 'f' ? seaTileFrames(k.slice(1)) : seaTileLive(k.slice(1)); }
     const t1 = performance.now(), r = SEAJ.it.next(); SEAJ.mx = Math.max(SEAJ.mx || 0, performance.now() - t1); if (r.done){ SEAFX.made[SEAJ.k] = r.value; SEAJ.it = null; SEAJ.k0 = SEAJ.k; SEAJ.k = '';
       if (r.value && SEAJ.k0[0] === 's' && GEO){ SEAFX.stp = null; SEAFX.far = null; layerKey = ''; geoDirty = true; redraw(); }   // (a new wave sheet: the layer drawn again with it)
+      else if (r.value && SEAJ.k0[0] === 'f' && seaStill()) delete SEAFX.made[SEAJ.k0];   // (held still meanwhile: not kept)
       else if (r.value && SEAJ.k0[0] === 'f'){ SEAFX.wfp = null; SEAFX.f0 = SEAFX.ct; seaPVDrop(); if (SEAFX.cv) SEAFX.cv.lk = ''; redraw(); }   // (the wave sheet's phases: the waves start moving from the sheet as it is)
-      else if (r.value && GEO){ SEAFX.pat = null; if (SEAFX.cv) SEAFX.cv.lk = ''; redraw(); } } }   // (a new live sheet: only the live layer)
+      else if (r.value && GEO){ SEAFX.pat = null; SEAFX.k = ''; if (SEAFX.cv) SEAFX.cv.lk = ''; redraw(); } } }   // (a new live sheet: only the live layer)
   SEAJ.t = setTimeout(seaRun, 0); }
 // the wave sets [kx, ky, height, bend] in two groups that take turns over the tile (where one group's swell runs, the other's fades: the waves'
 // direction wanders across the sea instead of one grain everywhere). Whole wave numbers, so the tile repeats seamlessly. A: wind waves from
@@ -12139,12 +12140,15 @@ function renderPart(vis, lite, R, k, dx0, dy0, dx1, dy1, full){ const mx = layer
   if (vy0 < 0 || vy1 > WORLD_H){ base.save(); base.beginPath(); base.rect(vx0, vy0, vx1 - vx0, vy1 - vy0); base.rect(vx0, 0, vx1 - vx0, WORLD_H); base.clip('evenodd'); polarFill(base, vx0, vy0, vx1, vy1); base.restore(); }   // (past the top and bottom edges, over the sea wash)
   base.restore();   // the base's R clip
   // the layer's sea as a half-resolution alpha mask (white sea, clear land and lakes' shores as drawn) for the live wave surface in draw(); one fill
-  if (CV && hexPx >= SEA_LV && !mapLite() && !ZRND){ const SM = layer.seaM || (layer.seaM = document.createElement('canvas')), w2 = Math.ceil(layer.width/2), h2 = Math.ceil(layer.height/2);
+  // (the waves held still, seaStill: the mask as it was before they moved, from hexPx 20 with the calmer and livelier patches in it, for drawSeaStill)
+  const sst = seaStill(); if (CV && hexPx >= (sst ? 20 : SEA_LV) && !mapLite() && !ZRND){ const SM = layer.seaM || (layer.seaM = document.createElement('canvas')), w2 = Math.ceil(layer.width/2), h2 = Math.ceil(layer.height/2);
     if (SM.width !== w2 || SM.height !== h2){ SM.width = w2; SM.height = h2; layer.seaOK = false; }
     if (!R || full || layer.seaOK){ const m = SM.getContext('2d'), hx0 = Math.floor(dx0/2), hy0 = Math.floor(dy0/2), hw = Math.ceil(dx1/2) - hx0, hh = Math.ceil(dy1/2) - hy0;
       m.save(); m.setTransform(1, 0, 0, 1, 0, 0); m.globalCompositeOperation = 'source-over'; m.globalAlpha = 1; if (R){ m.beginPath(); m.rect(hx0, hy0, hw, hh); m.clip(); }
-      m.fillStyle = '#fff'; m.fillRect(hx0, hy0, hw, hh); m.setTransform(dpr*view.s/2, 0, 0, dpr*view.s/2, dpr*ox/2, dpr*oy/2);   // (MAP-SEA: the calmer and livelier patches are laid with the light itself now: seaLiveDraw)
-      m.globalCompositeOperation = 'destination-out'; m.fillStyle = '#000'; m.fill(CV, 'evenodd'); m.restore(); if (!R || full){ layer.seaOK = true; layer.seaE = layer.seaEy = 0; } } }
+      if (sst){ const MP = seaO().lv ? seaPatch(m) : null; if (MP && MP.setTransform && SEAFX.mpw) MP.setTransform(SEAFX.mpw); m.fillStyle = '#fff'; if (MP) m.clearRect(hx0, hy0, hw, hh); else m.fillRect(hx0, hy0, hw, hh); m.setTransform(dpr*view.s/2, 0, 0, dpr*view.s/2, dpr*ox/2, dpr*oy/2);
+        if (MP){ m.fillStyle = MP; m.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0); } }   // MAP-SEA: calmer and livelier patches of water (the mask's alpha 0.3 to 1, in world space)
+      else { m.fillStyle = '#fff'; m.fillRect(hx0, hy0, hw, hh); m.setTransform(dpr*view.s/2, 0, 0, dpr*view.s/2, dpr*ox/2, dpr*oy/2); }   // (MAP-SEA: the calmer and livelier patches are laid with the light itself now: seaLiveDraw)
+      m.globalCompositeOperation = 'destination-out'; m.fillStyle = '#000'; m.fill(CV, 'evenodd'); m.restore(); if (!R || full){ layer.seaOK = true; layer.seaE = layer.seaEy = 0; layer.seaSt = sst; } } }
   else if (!R || full) layer.seaOK = false;
 }
 // a pure pan past the layer margin: the old layer is shifted by a whole number of device px into a second canvas, and only the strips it exposes
@@ -12158,7 +12162,7 @@ function shiftLayer(vis, lite, ax = true, ay = true){ FADE.length = 0; const L =
   A.fl = L.fl; A.tc = L.tc; A.fg = L.fg; L.fl = L.tc = L.fg = null; L.alt = null; A.alt = L; layer = A;
   A.seaOK = false; if (L.seaOK && L.seaM){ const SM = A.seaM || (A.seaM = document.createElement('canvas')); if (SM.width !== L.seaM.width || SM.height !== L.seaM.height){ SM.width = L.seaM.width; SM.height = L.seaM.height; }
     const e = L.seaE || 0, k2x = Math.round(sx/2 - e), k2y = Math.round(sy/2 - (L.seaEy || 0)), m = SM.getContext('2d'); m.setTransform(1, 0, 0, 1, 0, 0); m.globalAlpha = 1;
-    m.globalCompositeOperation = 'copy'; m.drawImage(L.seaM, k2x, k2y); m.globalCompositeOperation = 'source-over'; A.seaE = e + k2x - sx/2; A.seaEy = (L.seaEy || 0) + k2y - sy/2; A.seaOK = true; }
+    m.globalCompositeOperation = 'copy'; m.drawImage(L.seaM, k2x, k2y); m.globalCompositeOperation = 'source-over'; A.seaE = e + k2x - sx/2; A.seaEy = (L.seaEy || 0) + k2y - sy/2; A.seaOK = true; A.seaSt = L.seaSt; }
   const W = w/dpr, H = h/dpr;
   A.q = (L.q || []).map(r => ({x0:Math.max(0, r.x0 + sx/dpr), y0:Math.max(0, r.y0 + sy/dpr), x1:Math.min(W, r.x1 + sx/dpr), y1:Math.min(H, r.y1 + sy/dpr)})).filter(r => r.x1 > r.x0 && r.y1 > r.y0);   // bands still to refresh move with the picture
   const ex0 = sx > 0 ? 0 : (w + sx)/dpr, ex1 = sx > 0 ? sx/dpr : W, ey0 = sy > 0 ? 0 : (h + sy)/dpr, ey1 = sy > 0 ? sy/dpr : H;
@@ -12303,7 +12307,7 @@ const BCORE = () => softSprite('bcore', 'rgba(255,255,250,1)', 'rgba(255,238,200
 // the live sea surface: a 256 px tile of thin bright crest arcs (three rotated sine bands bent by tileable noise, broken into arcs), baked once
 const SEAFX = {t:-1e9, g:-1, k:'', cv:null, tile:null, pat:null, fk:'', fp:null, fc:null, foam:null, fpat:null, ct:0, gl:0, st:null, stp:null, fsp:null, far:null, mp:null, made:{}, fld:{}, sst:null, nt:null, nk:null};   // (ct, gl: the sea's clock; st, stp: the static wave sheet and its pattern, fsp the shore foam's; far: the far view's sea; mp: the live layer's patch mask)
 // (the look's sheets are started while the start screen shows, so the first map is drawn with its waves: no second full render to add them)
-setTimeout(() => { const O = seaO(); if (O.st) seaGet('s' + O.st.k); if (O.lv) seaGet('l' + O.lv.k); if (O.st && O.lv) seaGet('f' + O.st.k); }, 1200);   // (and the waves' phases: seaTileFrames)
+setTimeout(() => { const O = seaO(); if (O.st) seaGet('s' + O.st.k); if (O.lv) seaGet('l' + O.lv.k); if (O.st && O.lv && !seaStill()) seaGet('f' + O.st.k); }, 1200);   // (and the waves' phases: seaTileFrames; none while they are held still: seaStill)
 // shore foam: a 128 px tileable sheet of soft white blobs and streaks (alpha 0 to about 0.8), baked once; stroked along the coast it breaks the
 // surf line up irregularly instead of into regular dashes
 function foamTile(){ if (SEAFX.foam) return SEAFX.foam; const N = 128, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), r = mulberry(977);
@@ -12329,6 +12333,7 @@ function seaOnScreen(lx, ly, w2, h2){ const c = SEAFX.wc || (SEAFX.wc = document
   if (c.width !== w || c.height !== h){ c.width = w; c.height = h; } const g = c.getContext('2d', {willReadFrequently:true});
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = true; g.setTransform(w/w2, 0, 0, h/h2, 0, 0); g.drawImage(layer.seaM, lx/2 - (layer.seaE || 0), ly/2 - (layer.seaEy || 0));
   SEAFX.sb = null; try { let d = g.getImageData(0, 0, w, h).data, wet = false; for (let i = 3; i < d.length; i += 4) if (d[i] > 6){ wet = true; break; }
+    if (SEAFX.still) return wet;   // (held still: no waves' own steps, so no box for them)
     // (sb: the box of the screen that has any sea at all, in half px, a cell round it; the mask shrunk again averaging each cell (smoothing
     // 'medium'), so a bay or a lake narrower than a cell still counts)
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingQuality = 'medium'; g.setTransform(w/w2, 0, 0, h/h2, 0, 0); g.drawImage(layer.seaM, lx/2 - (layer.seaE || 0), ly/2 - (layer.seaEy || 0)); g.imageSmoothingQuality = 'low';
@@ -12354,6 +12359,22 @@ function seaOnScreen(lx, ly, w2, h2){ const c = SEAFX.wc || (SEAFX.wc = document
 // a wave phase and they glide on a quiet map too. Paused, the clock stands, so nothing is remade or asked
 const SEA_LV = 14, SEA_SV = 1000/3;
 const seaLiveOK = hexPx => hexPx >= SEA_LV && !mapLite() && !afxReduced() && !!seaO().st && !!seaO().lv;
+// The waves held still (owner, 4 December 2026: "on phones with Battery saver on, keep the waves still. That's where it fails, and saver players
+// want speed. Everywhere else they move as approved"): on a touch screen (UC_TOUCH, the game's own phone test) with the Battery saver on, the sea
+// is drawn exactly as it was before the waves moved (drawSeaStill; the layer's sea mask with its patches in it: renderPart), with none of the
+// moving waves' sheets, canvases, steps or frames. Turning the saver on or off in a game switches at the next frame: the other way's canvases
+// are let go at once, the waves' phases with them when they stop, and the layer is drawn again with its own mask
+const seaStill = () => saverOn() && UC_TOUCH;
+function seaMode(){ const st = seaStill(), was = SEAFX.still; if (st === was) return st; SEAFX.still = st; if (was === undefined) return st;
+  seaModeFree(st); if (layer && layer.seaOK && layer.seaSt !== st){ layerKey = ''; redraw(); } return st; }
+function seaModeFree(st){ const drop = c => { if (c && c.width) c.width = c.height = 0; };
+  for (const k of ['cv', 'cl', 'fv', 'wb', 'fm', 'mw', 'ml', 'lp0', 'lp1', 'fq0', 'fq1', 'fs0', 'fs1', 'fsa']){ drop(SEAFX[k]); SEAFX[k] = null; }
+  SEAFX.pat = SEAFX.fpat = SEAFX.fp = SEAFX.fc = SEAFX.wfp = SEAFX.sid = null; SEAFX.k = SEAFX.wk = SEAFX.fk = SEAFX.fsk = SEAFX.lkp = ''; SEAFX.fa = null; SEAFX.hs = 0; SEAFX.dfr = false; SEAFX.g = -1; SEAFX.t = -1e9;
+  if (!st) return;   // (held still from here: the moving waves' own memory let go too, their phases' bake stopped, their own steps ended)
+  for (const c of SEASC.values()) drop(c); SEASC.clear(); seaPVDrop(); for (const c of SEAPV.pool) drop(c); SEAPV.pool.length = 0; if (SEAPV.t){ clearTimeout(SEAPV.t); SEAPV.t = 0; }
+  const B = SEAFX.bw; if (B){ drop(B.c); drop(B.ci); } SEAFX.bw = null;
+  for (const k in SEAFX.made) if (k[0] === 'f') delete SEAFX.made[k]; SEAJ.q = SEAJ.q.filter(k => k[0] !== 'f'); if (SEAJ.k && SEAJ.k[0] === 'f'){ SEAJ.it = null; SEAJ.k = ''; }
+  SEAQ.ok = SEAQ.quiet = SEAQ.cap = false; drop(SEAQ.top); SEAQ.top = null; RD.sw = Infinity; }
 // where each group's clock is: the two phases either side and the share of the later one (null until the change sheets are made: the waves
 // then stand where the baked sheet has them)
 // a phase's change sheet as a canvas (seaTileFrames keeps each packed: its alpha a byte a texel and whether it lifts or deepens a bit, 72 kB
@@ -12552,7 +12573,7 @@ function seaFoamNow(L, W, day){ W.fd = false; const FP = seaFoamPath(L); if (!FP
   const x0 = Math.max(W.vr[0], Math.floor(bb[0]*k + ox - m)), y0 = Math.max(W.vr[1], Math.floor(bb[1]*k + oy - m)), x1 = Math.min(W.vr[2], Math.ceil(bb[2]*k + ox + m)), y1 = Math.min(W.vr[3], Math.ceil(bb[3]*k + oy + m));
   if (x1 <= x0 || y1 <= y0){ W.foam = false; return; } W.fr = [x0, y0, x1, y1]; if (F.width < x1 - x0 || F.height < y1 - y0){ F.width = Math.max(F.width, x1 - x0); F.height = Math.max(F.height, y1 - y0); }   // (F holds the foam rect alone, its origin at the rect's corner)
   seaFoamDraw(F, L, x0, y0, x1 - x0, y1 - y0, day); W.foam = true; }
-function drawSeaSurface(now, moving){
+function drawSeaSurface(now, moving){ if (seaMode()) return drawSeaStill(now, moving);
   const L = layer; if (!L || !L.seaOK || !L.seaM || !GEO || !seaLiveOK(L.s*HS0)) return; const O = seaO();
   // (the waves' rate: O.lv.ms; with the Battery saver, and below hexPx 20 (the phone's opening view, where the light is not drawn and the old
   // surface had no live layer), SEA_SV)
@@ -12620,6 +12641,41 @@ function drawSeaSurface(now, moving){
   ctx.globalAlpha = SEAFX.fa/(W.kq || 1); lay(W, W.vw, W.r);
   if (W.foam && SEAFX.fv && W.fr){ ctx.globalAlpha = SEAFX.fa; lay(SEAFX.fv, W.fr, 0.5); }
   ctx.restore(); }
+// The sea held still (seaStill: a phone with the Battery saver on), exactly as before the waves moved: waves (hexPx >= 20) and shore foam
+// (hexPx >= 30) over the layer's sea; not with low effects or reduced motion, not while the view moves (the static depth is under it). Waves: two
+// layers of the live tile filled into a half-res canvas, cut to the layer's sea mask (its patches in it), laid on with 'screen' (fainter at night);
+// with the saver its clock stands, so they are made once a view and ask for no frame. Foam: a soft foam sheet stroked along the coast rings in view
+function drawSeaStill(now, moving){
+  const hexPx = view.s*HS0; if (hexPx < 20 || moving || camFly || mapLite() || afxReduced() || !layer || !layer.seaOK || !layer.seaM || layer.s !== view.s || layer.dp !== dpr || !GEO) return;
+  const day = viewLight().day, w2 = Math.ceil(cw*dpr/2), h2 = Math.ceil(ch*dpr/2), Wc = SEAFX.cv || (SEAFX.cv = document.createElement('canvas'));
+  if (Wc.width !== w2 || Wc.height !== h2){ Wc.width = w2; Wc.height = h2; SEAFX.k = ''; }
+  const lx = Math.round((view.x - layer.vx - layer.mx)*dpr), ly = Math.round((view.y - layer.vy - layer.my)*dpr), key = view.x + ',' + view.y + ',' + view.s + ',' + lx + ',' + ly + ',' + layer.full + ',' + (layer.strips || 0);
+  if (key !== SEAFX.wk){ SEAFX.wk = key; SEAFX.wet = seaOnScreen(lx, ly, w2, h2); }   // (is any of the layer's sea on screen: checked once per view)
+  // MAP-SEA: the sea's own clock (it runs with the game's ambient clock, and stands still with the Battery saver: the waves then hold still, no
+  // frames asked); the sheet is redrawn at the look's low rate (66-80 ms), and only those frames are asked for (animIn), not every display frame
+  const O = seaO(), SV = saverOn(), iv = O.lv ? O.lv.ms : 50; if (!SV) SEAFX.ct += Math.max(0, Math.min(250, FXQ.gt - SEAFX.gl)); SEAFX.gl = FXQ.gt;
+  if (S.speed && !S.over && SEAFX.wet && !SV) animIn(Math.max(0, iv - (now - SEAFX.t)));   // waves and foam move only where water shows (a coast ring whose box reaches the screen may still show no water)
+  if (key !== SEAFX.k || (now - SEAFX.t >= iv - 4 && SEAFX.ct !== SEAFX.g)){ SEAFX.k = key; SEAFX.t = now; SEAFX.g = SEAFX.ct; const g = Wc.getContext('2d'); const LT = O.lv ? seaGet('l' + O.lv.k) : waveTile(); if (!SEAFX.pat && LT && (!O.lv || LT.kind === O.lv.k)) SEAFX.pat = g.createPattern(LT, 'repeat');
+    const pat = SEAFX.pat, ks = dpr/2, Tw = Math.max(160, Math.min(360, 40*view.s))/view.s*(O.lv ? 1.6 : 1), t = SEAFX.ct/1000;   // the tile's size in world units (a sensible size on screen at every zoom; the new looks' tiles are twice as big)
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, w2, h2); g.fillStyle = pat;
+    if (pat) for (const [ang, sc, vx, vy, a] of [[0.35, 1, 0.9, 0.35, 1], [0.85, 0.63, 0.55, 0.8, 0.7]]){ const T = Tw*sc, m = T*view.s*ks/256, co = Math.cos(ang)*m, si = Math.sin(ang)*m, wx = vx*t*T/28, wy = vy*t*T/28;
+      pat.setTransform(new DOMMatrix([co, si, -si, co, (wx*view.s + view.x)*ks, (wy*view.s + view.y)*ks])); g.globalAlpha = a; g.fillRect(0, 0, w2, h2); }
+    g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(layer.seaM, lx/2 - (layer.seaE || 0), ly/2 - (layer.seaEy || 0)); g.globalCompositeOperation = 'source-over'; }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = O.lv ? O.lv.a[0] + (O.lv.a[1] - O.lv.a[0])*day : 0.015 + 0.05*day; ctx.drawImage(Wc, 0, 0, w2*2, h2*2); ctx.restore();
+  // shore foam: the coast rings that reach the screen, cut to it (kept until the view changes), dashes creeping along them on the water side
+  if (hexPx >= 30 && GEO.coast0 && COASTR.length){ const px = 1/view.s, m0 = 12*px, X0 = -view.x/view.s - m0, Y0 = -view.y/view.s - m0, X1 = (cw - view.x)/view.s + m0, Y1 = (ch - view.y)/view.s + m0, RS = coastRings(hexPx), fk = [X0, Y0, view.s, cw, ch, coastRingsId(RS)].join(',');
+    if (fk !== SEAFX.fk){ SEAFX.fk = fk; const fp = new Path2D(), fc = new Path2D(); fc.rect(X0, Y0, X1 - X0, Y1 - Y0); let n = 0;
+      for (const Rr of RS){ const b = Rr.b; if (b[3] < Y0 || b[1] > Y1 || wrapWX((b[0] + b[2])/2) !== (b[0] + b[2])/2) continue;   // (a ring the coast data repeats a turn away for the seam: once)
+        for (const o of wrapOffs(b[0], b[2], X0, X1)){ const r = b[0] + o >= X0 && b[2] + o <= X1 && b[1] >= Y0 && b[3] <= Y1 ? Rr.r : ringCut(Rr, X0 - m0 - o, Y0 - m0, X1 + m0 - o, Y1 + m0); if (r.length < 6) continue;   // (each copy of it on screen)
+          for (const q of [fp, fc]){ q.moveTo(r[0] + o, r[1]); for (let j = 2; j < r.length; j += 2) q.lineTo(r[j] + o, r[j + 1]); q.lineTo(r[0] + o, r[1]); } n++; } }
+      SEAFX.fp = n ? fp : null; SEAFX.fc = fc; }
+    if (SEAFX.fp){ ctx.save(); ctx.setTransform(dpr*view.s, 0, 0, dpr*view.s, dpr*view.x, dpr*view.y); ctx.clip(SEAFX.fc, 'evenodd'); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      // the foam sheet, anchored to the world (about 60 screen px a tile) and drifting slowly: a narrow bright line, then a wider fainter one drifting
+      // the other way, so the surf breaks up irregularly (half of each stroke lies on land, clipped away)
+      const fp = SEAFX.fpat || (SEAFX.fpat = ctx.createPattern(foamTile(), 'repeat')), d = SEAFX.ct/350*px, ts = 60*px/128, lf = O.lf || 1;
+      if (fp.setTransform){ fp.setTransform(new DOMMatrix([ts, 0, 0, ts, d, 0.4*d])); ctx.strokeStyle = fp; ctx.globalAlpha = Math.min(1, (0.13 + 0.13*day)*2.2*lf); ctx.lineWidth = 2.6*px; ctx.stroke(SEAFX.fp);
+        fp.setTransform(new DOMMatrix([0, ts*1.4, -ts*1.4, 0, 37*px - 0.7*d, 23*px + 0.3*d])); ctx.globalAlpha = Math.min(1, (0.06 + 0.07*day)*2.2*lf); ctx.lineWidth = 5*px; ctx.stroke(SEAFX.fp); }
+      ctx.restore(); } } }
 /* A lost graphics context. The browser keeps every canvas's pixels on the GPU; when the GPU process is reset (a driver reset, a laptop switching
    GPUs, the GPU running out of memory) every canvas loses them at once: 'contextlost', then 'contextrestored' with the canvases blank. The map
    keeps its expensive pictures in canvases and draws from them until something changes (the layer, the terrain texture, the towns, the detail
@@ -16867,7 +16923,7 @@ if (location.protocol === 'file:' && window.__im) window.__im.dtProbe = (k, tx, 
 if (location.protocol === 'file:' && window.__im) Object.defineProperties(window.__im, {jungle:{get:() => DT_JV, set:v => { DT_JV = DT_JP[v] ? v : 'off'; for (const m of DT.ready) DT.pend.delete(m.key); DT.ready = []; DT.job = null; gfxReset(); redraw(); }}, jungleRv:{value:(x, y) => { const C = dtCells(); return C && C.rv ? (x === undefined ? {w:C.rv.w, h:C.rv.h, y0:C.rv.y0} : dtRvAt(x, y)) : null; }}});   // JUNGLE: the looks for the owner's sheets ('c2' the default, 'a', 'b', 'c'; 'off' the old canopy): every detail tile and the far texture made again
 if (location.protocol === 'file:' && window.__im) window.__im.dtFar = () => { const FL = dtFarLand(), F = DT.far && DT.far.T === GEO.terrain ? DT.far : null;
   return {on:dtFarOn(), total:FL ? FL.L.length : 0, done:F && FL ? FL.L.filter(([tx, ty]) => F.mv[ty*FL.nW + tx] === DT.mv + 1).length : 0, used:dtFarTex() !== GEO.terrain, ms:DT.ms}; };   // the far texture's progress (MAP-TEXTURE)
-if (location.protocol === 'file:' && window.__im) window.__im.seaFx = {field: k => { delete SEAFX.fld[k]; for (const _ of seaField(k)); return SEAFX.fld[k]; }, stat: k => { const it = seaTileStatic(k); let r; while (!(r = it.next()).done); return r.value; }, live: k => { const it = seaTileLive(k); let r; while (!(r = it.next()).done); return r.value; }, frames: k => { const it = seaTileFrames(k); let r; while (!(r = it.next()).done); return r.value; }, get J(){ return SEAJ; }, get O(){ return SEAO; }, depth: () => bakeSeaDepth(), far: () => { SEAFX.far = null; return seaFarTex(); }, get FX(){ return SEAFX; }, get GEO(){ return GEO; }, get SC(){ return SEASC; }, get Q(){ return SEAQ; }};   // the sea's bakes, for timing (MAP-SEA); SC the change sheets made into canvases, Q the waves' own step (seaStep)
+if (location.protocol === 'file:' && window.__im) window.__im.seaFx = {field: k => { delete SEAFX.fld[k]; for (const _ of seaField(k)); return SEAFX.fld[k]; }, stat: k => { const it = seaTileStatic(k); let r; while (!(r = it.next()).done); return r.value; }, live: k => { const it = seaTileLive(k); let r; while (!(r = it.next()).done); return r.value; }, frames: k => { const it = seaTileFrames(k); let r; while (!(r = it.next()).done); return r.value; }, get J(){ return SEAJ; }, get O(){ return SEAO; }, depth: () => bakeSeaDepth(), far: () => { SEAFX.far = null; return seaFarTex(); }, get FX(){ return SEAFX; }, get GEO(){ return GEO; }, get SC(){ return SEASC; }, get Q(){ return SEAQ; }, held: () => seaStill()};   // the sea's bakes, for timing (MAP-SEA); SC the change sheets made into canvases, Q the waves' own step (seaStep); held: the waves held still (a phone with the saver on)
 if (location.protocol === 'file:' && window.__im) Object.defineProperty(window.__im, 'sea', {get: () => SEA_OPT, set: v => { if (!SEAO[v] || v === SEA_OPT) return; SEA_OPT = v;   // MAP-SEA: the sea's look for the comparison sheets ('a', 'b', 'c'; 'm' the look before)
   for (const k in MAPS) MAPS[k].seaTex = undefined; if (G) G.seaTex = undefined; for (const k of ['stp', 'fsp', 'far', 'mp', 'pat', 'nt', 'nk', 'cv', 'wfp', 'lp0', 'lp1']) SEAFX[k] = null; SEAFX.k = SEAFX.fk = SEAFX.fsk = ''; seaPVDrop();
   if (GEO){ GEO.seaTex = bakeSeaDepth(); } layerKey = ''; geoDirty = true; redraw(); }});
