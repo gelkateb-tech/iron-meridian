@@ -13,7 +13,8 @@ Two kinds of picture:
   and each unit's R_LOOK; sources saved as webp q92; --prep-research crops and shrinks them into assets/art/ (banners
   rbs-<category>.webp 2240x560, icons ri-<key>.webp 256x256, with a light grain)
 - LOBBY_PICS: the menu, shop and deal pictures and the 12 menu icons (lb-*; --prep-lobby makes assets/art/lb-*.webp), and the 30 rank
-  insignia (rk-01 .. rk-30, cut out the same way; --prep-lobby makes assets/art/rk-*.webp)
+  insignia (rk-01 .. rk-30, cut out the same way; --prep-lobby makes assets/art/rk-*.webp), and the redone front-on insignia
+  (rk2-01 .. rk2-30, the colour ladder of tools/rk-plan.js; tools/rk-shrink.py makes their small sizes)
 - MOMENTS: the war warning's and the end screens' wide scenes (21:9 at 2K, the start screen's room sent with --ref; see MOMENTS)
 - GROWS: the next level of a building made from the picture of the level before (ba-<before>.png, shrunk to SHRINK in
   the middle of the frame) with a list of additions, so the levels share their pieces and grow visibly
@@ -640,6 +641,72 @@ for _i, _d in enumerate(RK_DESIGN, 1):
         "enamel-and-metal badge like the other attached icons, tilted slightly so it is seen in three-quarter view from slightly above, "
         "with depth on its edges. Bold, simple, chunky shapes with clear gaps between them, so the count reads at 24 pixels. The insignia "
         "is the only object: no ribbon, no pin, no backing card, no extra decoration beyond what is described.")
+# ---- THE 30 RANK INSIGNIA, REDONE (owner, 2026-12-04 22:51: "redo all 30 ... Face straight on, crisp edges, the same glossy finish as the
+# new C14 resource icons. Make them big, then shrink them sharp ... BRONZE for ranks 1-4 ... then a clean climb through silver, gold, and so
+# on up to the star ranks ... First show me a small colour plan (one sample per tier), then make all 30 after my OK"). Names rk2-01 .. rk2-30.
+# The colour ladder and the layout guides are tools/rk-plan.js (node tools/rk-plan.js refs NN makes assets/art-src/rk2-ref-NN.jpg, 1024 px).
+# Each picture is sent with its guide plus the two C14 Style 2 icons (finish only: they are in three-quarter view, the insignia must not be).
+# Made at 1K on the art grey, cut out by cutout(); tools/rk-shrink.py makes the small sizes (sharp shrink). Not in the game: the switch
+# "Rank insignia, new art" still shows the rk-NN set, and the code-drawn set stays the default until the owner OKs the new one.
+RK2_TIER = {
+    'bronze': "warm polished BRONZE: a rich orange-brown metal like an old bronze medal, clearly brown-orange (not yellow gold, not pink copper, not green)",
+    'silver': "bright polished SILVER: a neutral cool grey-white metal (any shield field is deep navy-blue enamel)",
+    'gold': "polished yellow GOLD (any oval field is deep navy-blue enamel)",
+    'ruby': "polished yellow GOLD on a deep RUBY-RED glossy enamel field",
+    'platinum': "brilliant white PLATINUM, whiter and brighter than silver with a faint cool blue sheen, with deep SAPPHIRE-BLUE glossy enamel inlays (a gold enamel inlay only where the description says gold)",
+    'diamond': "clear faceted DIAMOND stars that sparkle white with faint ice-blue facets, set on a glossy black-navy enamel board with a bright PLATINUM rim",
+    'apex': "a clear faceted DIAMOND star on a RUBY-RED enamel medal with a bright PLATINUM ring, inside a polished yellow GOLD laurel wreath",
+}
+RK2_TIERS = [('bronze', 1, 4), ('silver', 5, 9), ('gold', 10, 13), ('ruby', 14, 16), ('platinum', 17, 24), ('diamond', 25, 29), ('apex', 30, 30)]   # (as tools/rk-plan.js TIERS)
+def rk2_tier(r): return next(t for t, a, b in RK2_TIERS if a <= r <= b)
+RK2_DESIGN = [
+    "Recruit: one single plain horizontal bar with rounded ends, nothing on it (no chevron yet)",
+    "Private: exactly ONE chevron pointing up (an upside-down V band)",
+    "Private 2nd Class: exactly TWO chevrons pointing up, stacked one above the other with a small gap",
+    "Private 1st Class: exactly THREE chevrons pointing up, stacked with small gaps",
+    "Specialist: a heraldic shield (flat top, pointed bottom) of deep navy-blue enamel with exactly ONE silver chevron pointing up in its middle",
+    "Specialist 2nd Class: a navy-blue enamel heraldic shield with exactly TWO silver chevrons pointing up, stacked",
+    "Specialist 1st Class: a navy-blue enamel heraldic shield inside a thick polished silver frame, with exactly THREE silver chevrons pointing up, stacked",
+    "Lance Corporal: exactly TWO chevrons pointing up, stacked one above the other",
+    "Corporal: exactly THREE chevrons pointing up, stacked with small gaps",
+    "Sergeant: exactly THREE chevrons pointing up, and under them exactly ONE rocker (a band curving down like a smile)",
+    "Staff Sergeant: exactly THREE chevrons pointing up, and under them exactly TWO thick rockers (bands curving down like a smile) with a wide, clear gap between the two rockers and between the chevrons and the rockers; open shapes, no backing",
+    "Gunnery Sergeant: exactly THREE gold chevrons pointing up, a small polished platinum five-pointed star under them, then exactly TWO gold rockers curving down",
+    "Sergeant 1st Class: a solid upright oval badge of deep navy-blue enamel with a thick polished gold rim; on the oval exactly THREE gold chevrons pointing up and under them exactly THREE gold rockers curving down",
+    "Master Sergeant: a ruby-red enamel heraldic shield (flat top, pointed bottom) with a thick polished gold rim, carrying exactly THREE gold chevrons pointing up and, under them, exactly TWO gold rockers curving down",
+    "First Sergeant: a ruby-red enamel heraldic shield with a thick gold rim, carrying exactly THREE gold chevrons pointing up, a big polished platinum diamond (a rhombus) under them, then TWO gold rockers",
+    "Sergeant Major: a ruby-red enamel heraldic shield with a thick gold rim, carrying THREE gold chevrons, a small platinum star and TWO gold rockers, with a gold laurel wreath of a few fat leaves curving up both sides of the shield",
+    "Warrant Officer: a short horizontal tab with rounded corners: a platinum frame around a sapphire-blue enamel centre, with exactly ONE platinum diamond (a rhombus) in its middle",
+    "Chief Warrant Officer: a wider horizontal tab with rounded corners: a platinum frame around a sapphire-blue enamel centre, with exactly TWO platinum diamonds side by side",
+    "Second Lieutenant: exactly ONE upright bar (a tall rounded rectangle standing vertically): a thick platinum frame with a GOLD enamel inlay down its middle",
+    "First Lieutenant: exactly ONE upright bar (a tall rounded rectangle standing vertically): a thick platinum frame with a SAPPHIRE-BLUE enamel inlay down its middle",
+    "Captain: exactly TWO upright bars standing side by side, parallel, with a clear gap between them; each a thick platinum frame with a sapphire-blue enamel inlay down its middle",
+    "Major: one oak leaf pointing up (a few rounded notches along each edge, a short stem): a platinum leaf with a GOLD enamel inner leaf",
+    "Lieutenant Colonel: one oak leaf pointing up (a few rounded notches along each edge, a short stem): a platinum leaf with a SAPPHIRE-BLUE enamel inner leaf",
+    "Colonel: a pair of platinum spread wings (an eagle's wings) with a small sapphire-blue enamel shield between them and one small platinum star on the shield",
+    "Brigadier General: a black-navy enamel shoulder board (a wide rounded rectangle) with a platinum rim and exactly ONE big diamond five-pointed star in the centre",
+    "Major General: a black-navy enamel shoulder board (a wide rounded rectangle) with a platinum rim and exactly TWO diamond five-pointed stars side by side",
+    "Lieutenant General: a black-navy enamel shoulder board (a wide rounded rectangle) with a platinum rim and exactly THREE diamond five-pointed stars in a triangle (one above, two below)",
+    "General: a black-navy enamel shoulder board (a rounded rectangle) with a platinum rim and exactly FOUR diamond five-pointed stars in a two-by-two square",
+    "General of the Army: a round black-navy enamel disc with a platinum rim and exactly FIVE diamond five-pointed stars set in a ring",
+    "Commander-in-Chief: a round ruby-red enamel medal with a platinum ring and one big diamond five-pointed star on it, inside a gold laurel wreath of fat leaves",
+]
+RK2_CUT = ("Camera and finish: the insignia is seen EXACTLY STRAIGHT ON, lying flat and facing the viewer like a badge scanned on a flatbed: "
+           "perfectly upright and centred, its left and right halves mirror images, no tilt, no rotation, no perspective, no three-quarter view, "
+           "no visible side or thickness except a thin bevel along the edges. The finish of the attached icons (copy only their finish, not their "
+           "camera angle): glossy enamel and polished metal, a bright soft shine on the upper left of each part, a deeper tone toward the lower "
+           "right, a thin bright light rim just inside a crisp, even, dark navy outline around every part. Crisp, hard, clean edges everywhere: "
+           "no blur, no soft focus, no depth of field, no glow, no bloom, no sparkle particles or light streaks outside the insignia. Bold, chunky "
+           "shapes with clear gaps between them, so the count of parts reads at 24 pixels. The insignia fills about 85 percent of the frame, "
+           "centred, with a small even margin, nothing cut off. Background: a plain, flat, uniform light grey (#D9D9D9) everywhere, with no cast "
+           "shadow, no shadow plate, no ground, no gradient. No text, no letters, no numbers, no flags, no national emblems, no logos, no "
+           "watermark. Square 1:1 image.")
+for _i, _d in enumerate(RK2_DESIGN, 1):
+    LOBBY_PICS[f'rk2-{_i:02d}'] = _lb('cut', '1:1', '1K', [f'assets/art-src/rk2-ref-{_i:02d}.jpg'] + LB_G2,
+        f"A player rank insignia for a strategy game, rank {_i} of 30, {_d}. Material: {RK2_TIER[rk2_tier(_i)]}. The first attached picture is a "
+        "flat diagram of this insignia: copy its shapes, their number, their order from top to bottom, their proportions and their colours "
+        "exactly, and make it a solid, glossy enamel-and-metal badge. The insignia is the only object: no ribbon, no pin, no backing card, no "
+        "extra decoration beyond what is described.")
 LB_OUT = {'21:9': (1680, 560), '1:1': (512, 512), '2:3': (480, 720), '16:9': (800, 450)}   # --prep-lobby sizes (a 21:9 picture: its middle 3:1 strip)
 LB_REVIEW = (
     "You are the quality checker for the menu and shop pictures of a strategy game. Picture 1 is the NEW picture to check. {refs}\n\n"
@@ -657,10 +724,16 @@ LB_REVIEW = (
     "name each failed point by its number and a short plain reason (under 20 words each).")
 def lb_text(name):
     P = LOBBY_PICS[name]
+    if name.startswith('rk2-'): return P['text'] + '\n\n' + RK2_CUT
     if P['kind'] == 'cut': return P['text'] + '\n\n' + LB_CUT
     return P['text'] + '\n\n' + LB_SCENE + ('\n\n' + LB_WIDE if P['aspect'] == '21:9' else '')
 def lb_review_text(name, refs):
     P = LOBBY_PICS[name]; cut = P['kind'] == 'cut'
+    if name.startswith('rk2-'): r = int(name[4:]); return LB_REVIEW.format(refs='Picture 2 is the flat layout diagram it was made from: the shapes, their COUNT (chevrons, rockers, bars, stars, diamonds, leaves), order, proportions and colours must match it. Pictures 3 and 4 are the finish references (glossy game icons): compare the finish only, NOT their three-quarter camera angle.',
+        what=f"a player rank insignia, rank {r} of 30, {RK2_DESIGN[r - 1]}; material: {RK2_TIER[rk2_tier(r)]}; a glossy enamel-and-metal badge seen exactly straight on.",
+        style='the glossy finish of pictures 3 and 4 (shine on the upper left, a light rim, a crisp dark navy outline), but seen EXACTLY STRAIGHT ON: flat to the viewer, upright, left and right mirror images, NOT tilted, NOT rotated, NOT in three-quarter view; crisp hard edges, no blur or glow. The material must be the one asked for (e.g. bronze must read brown-orange, not gold). It must match picture 2 in the number and kind of its parts.',
+        frame='one insignia, whole, centred, filling about 85 percent of the frame, on a plain flat light grey background with no shadow plate, ground or other objects; readable at 24 pixels.').replace(
+        'emblems, logos, trademarks, real insignia or recognisable real person', 'national emblems, logos or trademarks (the generic rank shapes asked for, chevrons, rockers, bars, leaves, wings, stars and laurels, are fine)')
     if name.startswith('rk-'): return LB_REVIEW.format(refs='Picture 2 is the flat layout diagram it was made from: the shapes, their COUNT (chevrons, rockers, bars, stars, diamonds), order and colours must match it, but the new picture must be a glossy 3D badge, not flat. Pictures 3 and 4 are the style references (glossy game icons): compare the style only.',
         what=f"a player rank insignia, rank {int(name[3:])} of 30, {RK_DESIGN[int(name[3:]) - 1]}; a glossy enamel-and-metal badge in three-quarter view.", style='a glossy game-icon render like pictures 3 and 4: bold simple shapes, shine and highlights, a light rim, a thin dark navy outline, three-quarter view from slightly above, light from the upper left; not a photograph, not a flat drawing. It must also match picture 2 in the number and kind of its parts.',
         frame='one insignia, whole, centred, filling about 80 percent of the frame, on a plain flat light grey background with no shadow plate, ground or other objects; readable at 24 pixels.').replace(
@@ -2746,8 +2819,11 @@ def match(look):
 # so a batch never runs the account dry" (owner, 2026-11-29). The log then stood at 3017 calls, $64.965 (unit-art-3's log, copied here).
 # RE-BASED 2026-12-04 on the owner's figure for the lobby pictures: "My balance is about $12.09" (owner, 2026-12-04 07:07). The log
 # (lobby branch) then stood at 3023 calls, $65.217.
-BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 65.217, 3023, 12.09, 0.0, 1.0
-BASELINE_NOTE = "the owner's $12.09 (2026-12-04)"
+# RE-BASED 2026-12-04 night (insignia colour plan) on the standing figure "Gemini balance: about $7.25 before today's jobs ... NEVER let
+# your spend take the estimate below the $5 floor". This log (xp-insignia) then stood at 3145 calls, $67.516. Other jobs spend from the
+# same balance and their rows are not in this log, so the estimate here is the most it can be: the floor is $5 again.
+BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 67.516, 3145, 7.25, 0.0, 5.0
+BASELINE_NOTE = "the $7.25 before the 2026-12-04 night jobs"
 def spend_totals():
     rows = [json.loads(l) for l in open(LOG)] if os.path.exists(LOG) else []
     return sum(r.get('calls', 1) for r in rows), sum(r.get('usd_est', 0) for r in rows)
