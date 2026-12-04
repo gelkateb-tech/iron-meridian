@@ -15,7 +15,7 @@ The owner's words, word for word:
 
 What that changes in this proposal (marked **DECIDED** below; the owner's words win where they differ from it):
 - **Name:** War Cabinet (question 12). **Prices:** the 80% prices, one-off, each purchase adds its days (questions 10, 11).
-- **Fire modes (4b changed):** six modes. **Default** free. **Aggressive** (War Cabinet) fires only at nations already at war, also while marching, and **never starts a war**. **Offensive** and **Return Fire** (War Cabinet; Return Fire was free in this proposal). **Shoot on Sight** (new, War Cabinet): fires at every force in range of a nation at war or at peace (no treaty); its first shot at a nation at peace declares war; a one-time warning when it is first set in a game. **Hold Fire is free today**: it stays free behind one switch, `HOLD_FIRE_FREE` in `rules/combat.js`, until the owner answers (the first open question in the build's CHANGES.md).
+- **Fire modes (4b changed):** six modes. **Default** free. **Aggressive** (War Cabinet) fires only at nations already at war, also while marching, and **never starts a war**. **Offensive** and **Return Fire** (War Cabinet; Return Fire was free in this proposal). **Shoot on Sight** (new, War Cabinet): fires at every force in range of a nation at war or at peace (no treaty); its first shot at a nation at peace declares war; a one-time warning when it is first set in a game. **Hold Fire stays free** (DECIDED, owner, 4 December: "HOLD FIRE stays free. Free: Default and Hold fire. Everything else (Aggressive, Offensive, Return Fire, Shoot on Sight) is War Cabinet. The stances (Hold, Defend, Preserve) stay free."). The constant `HOLD_FIRE_FREE` in `rules/combat.js` stays `true`.
 - **Queues (4a), rally extras (4c), fire control (4d):** as proposed (questions 13, 14, 15: lost with a captured city; today's rally point stays free; free players keep 1).
 - **Gold packs, the gold bonus deal and the starter offer (it has gold in it): wait.** Their prices and pictures stay placeholders in the shop. The War Cabinet deal (first 30 days for $3.99) has no gold and is built (inactive buy button).
 - **Pictures (5):** the core list and the 12 menu icons; no badge per length (B2: no).
@@ -202,7 +202,7 @@ What a free player has today (checked in the code, 2026-12-04):
 
 ### 4b. Fire control: five army modes
 
-> **DECIDED, changed by the owner (see the top):** six modes, only Default free (Hold Fire free for now behind `HOLD_FIRE_FREE`); Aggressive never starts a war; Shoot on Sight is the war-starting mode. The table below is the original proposal.
+> **DECIDED, changed by the owner (see the top):** six modes; Default and Hold Fire free (Hold Fire: DECIDED, owner, 4 December), the other four War Cabinet; stances free; Aggressive never starts a war; Shoot on Sight is the war-starting mode. The table below is the original proposal.
 
 Today a force has a **stance** (where it goes: Hold, Defend, Preserve) and, if it has guns, a **fire** setting (Fire at will, Hold fire). I suggest keeping the stances as they are and turning the fire setting into **five modes**, shown on every force (not only on forces with guns), on the army bar and in Army Info.
 
@@ -388,6 +388,6 @@ The screens on `lobby` read everything through a few functions (wallet, subscrip
 17. **Aggressive reach:** may it start a war anywhere in range (as asked), or only against forces inside your own land, your coastal waters and the airspace over your land (safer: no accidental wars far away)? **Anywhere in range, with the one-time warning when the mode is set.**
 18. **Pictures:** the core list (19 pictures, about $0.85, at most $1.45), plus B1 menu icons (12, about $0.52, at most $0.84)? B2 badge per length? **Yes to the core list and B1, no to B2.**
 
-**DECIDED (owner, 4 December 07:07):** 1, 2, 4 and the gold parts of 5: **wait** (gold's real-money value is still open; placeholders stay). 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18: **the suggested answer.** 16: **changed by the owner**: only Default is free (Hold Fire free for now, behind `HOLD_FIRE_FREE`); Aggressive never starts a war; Shoot on Sight is new. 17: **replaced** by Shoot on Sight (anywhere in range, with the one-time warning); Aggressive no longer starts wars.
+**DECIDED (owner, 4 December 07:07):** 1, 2, 4 and the gold parts of 5: **wait** (gold's real-money value is still open; placeholders stay). 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18: **the suggested answer.** 16: **changed by the owner**: Default and Hold Fire are free (Hold Fire decided later the same day: it stays free), Aggressive, Offensive, Return Fire and Shoot on Sight are War Cabinet, the stances stay free; Aggressive never starts a war; Shoot on Sight is new. 17: **replaced** by Shoot on Sight (anywhere in range, with the one-time warning); Aggressive no longer starts wars.
 
 Not in this document: the lobby screens themselves (main menu, Start a New Game, My Games, Archives, bottom bar) and "Officers: a later season (season 2 to 4); the main menu keeps room for the button" for LATER.md, which belong to the lobby build on the same branch.

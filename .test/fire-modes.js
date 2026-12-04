@@ -37,7 +37,7 @@ const fire = (R, k = 3) => { for (let i = 0; i < k; i++) R.rangedStep(true); };
 // ---- 2. the paid modes need the War Cabinet
 { const T = fresh(); for (const k of ['agg', 'off', 'ret', 'sos']) ok(T.R.setFireMode(T.A, k) === false && T.A.fm === undefined, `without the War Cabinet ${k} is refused and nothing changes`);
   ok(T.R.fmWhy(0, 'agg') === 'War Cabinet', 'the reason is "War Cabinet"');
-  ok(T.R.HOLD_FIRE_FREE === true && T.R.setFireMode(T.A, 'hold') === true && T.A.fire === 'hold', 'Hold Fire is free today (HOLD_FIRE_FREE true)');
+  ok(T.R.HOLD_FIRE_FREE === true && T.R.setFireMode(T.A, 'hold') === true && T.A.fire === 'hold', 'Hold Fire is free (the owner decided; HOLD_FIRE_FREE true)');
   ok(T.R.setFireMode(T.A, 'def') === true && T.A.fire === 'free' && T.A.fm === undefined, 'back to Default'); }
 
 // ---- 3. Aggressive never starts a war; fires at war, also on the move

@@ -272,7 +272,7 @@ Prices, packs, names and texts are those of `docs/SHOP-SUBSCRIPTION-PROPOSAL.md`
 
 > **War Cabinet**
 > - **Longer queues:** up to 4 units and 4 buildings queued in each city.
-> - **Fire control:** two more army modes, Aggressive and Offensive. (Default, Return Fire and Hold Fire are free for everyone.)
+> - **Fire modes:** Aggressive, Offensive, Return Fire and Shoot on Sight. (Default and Hold Fire are free for everyone; owner, 4 December.)
 > - **Rally point extras:** rally points for ships and aircraft, one per kind of unit, and joining a force on arrival.
 > - **Artillery targets:** choose what your artillery fires at first.
 > - **Your own games:** create games with your own map, speed and players. *(with multiplayer)*

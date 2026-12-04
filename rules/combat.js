@@ -307,10 +307,10 @@ function battleReport(p, B, os, me){ const D = desk(me);
        non-aggression pacts, right of passage, truces and coalition partners are never fired on. The first shot at a nation at peace declares war on it
        (declareWar: its usual effects, -50 opinion, its allies may join). The page warns once before the mode is first set.
    Who may use them: Default is free. Every other mode needs the War Cabinet (the seat's membership, isMember: N.member), except Hold Fire, which
-   is free today and stays free while HOLD_FIRE_FREE is true (the owner decides; ONE constant). Computer nations never use the paid modes:
+   is free (the owner's decision, 2026-12-04: "HOLD FIRE stays free"; HOLD_FIRE_FREE is true for good). Computer nations never use the paid modes:
    fmOf reads a paid mode only for a seat with the War Cabinet, so a mode left on a force whose War Cabinet ended acts as Default (and
    setMember(n, false) puts those forces back to Default with one dispatch). */
-const HOLD_FIRE_FREE = true;   // the owner's switch: true = Hold Fire free for everyone (today's behaviour); false = Hold Fire needs the War Cabinet
+const HOLD_FIRE_FREE = true;   // DECIDED (owner, 2026-12-04): Hold Fire stays free for everyone. Keep true. (false would put it behind the War Cabinet.)
 const FIRE_MODES = ['def', 'agg', 'off', 'ret', 'hold', 'sos'], RF_H = 2;
 const FM_PAID = {agg:1, off:1, ret:1, sos:1};
 const fmPaid = k => !!FM_PAID[k] || (k === 'hold' && !HOLD_FIRE_FREE);
