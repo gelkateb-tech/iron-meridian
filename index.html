@@ -3386,8 +3386,8 @@ html.mkg #sheet .mk-n{background:rgba(79,208,222,.2); color:#dff8fb; font:700 11
 }
 /* ===== the bottom bar and the right rail (owner 2026-12-02: C12 option B, C13 option C) ===== */
 /* bottom bar: solid white glyphs (about 28 px seen, the weight of the reference bar) on small dark plates, the open screen's plate teal */
-#app #dock > .dk{width:50px; height:50px; gap:3px}
-#app #dock > .dk > .ni{box-sizing:content-box; width:33px; height:33px; padding:3px; border-radius:3px; background:linear-gradient(180deg, #1f2d34, #26363d); filter:none;
+#app #dock > .dk{gap:2px; padding-bottom:3px} @media (min-width: 821px){ #app #dock > .dk > .dl{height:14px; line-height:14px} }   /* (the bar keeps its full height: the plate, the gap and the label fit with room above and below; the label's letters never touch the screen's edge) */
+#app #dock > .dk > .ni{box-sizing:content-box; width:30px; height:30px; padding:2px; border-radius:3px; background:linear-gradient(180deg, #1f2d34, #26363d); filter:none;
   box-shadow:inset 0 0 0 1px rgba(143,163,170,.38), inset 0 2px 3px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.06); color:#f2fbfc}
 #app #dock > .dk:hover > .ni{box-shadow:inset 0 0 0 1px #4fd0de, inset 0 2px 3px rgba(0,0,0,.35); color:#fff}
 #app #dock > .dk.on > .ni, #app #dock > .dk[aria-expanded="true"] > .ni{background:linear-gradient(180deg, #2f8f9c, #22707b); box-shadow:inset 0 0 0 1px #8fe6ef}
@@ -11429,8 +11429,8 @@ function airPic(kind, x, y, L, ang, sh){ const n = UART[kind] && UART[kind][0]; 
 // such picture, or it is not loaded: the old flight picture (airPic) or the flat icon stands in. Drawn inside the bank of the caller (bank: -1 to 1)
 function airLook(a, x, y, L, ang, alt, bank){ const ut = wingT(a); if (!TMG[ut]) return false;
   const n0 = ut === 'asf' ? (ART.ready(UART.asf[0]) && !ART.standIn(UART.asf[0]) ? UART.asf[0] : null) : ulTopName(ut, a.owner); if (!n0) return false;
-  const Ag = tmArtGeom(ut, n0), Lp = Math.min(Math.max(L*1.6, Ag.k*view.s), L*1.6*2.4), px = Math.max(8, Math.round(2**(Math.round(Math.log2(Lp*dpr)*10)/10))), im = ART.sprite(n0, px, {clean:1}); if (!im) return false;   // (the picture and its blurred shadow are made in sizes 7% apart and drawn at the exact size: a plane that climbs, or a zoom, reuses them instead of making new ones each frame)
-  const ga = ctx.globalAlpha, rot = ang + Math.PI/2, sh = figShadow(n0, px);
+  const Ag = tmArtGeom(ut, n0), Lp = Math.min(Math.max(L*1.6, Ag.k*view.s), L*1.6*2.4), px = figBucket(Lp*dpr), im = ART.sprite(n0, px, {clean:1}); if (!im) return false;   // (the picture and its blurred shadow are made in the ground figures' size steps (19% apart, never drawn larger than made) and drawn at the exact size: a plane that climbs, or a zoom, reuses them; the soft shadow is made at half that size, a quarter of the blur work and the memory, and drawn scaled up)
+  const ga = ctx.globalAlpha, rot = ang + Math.PI/2, sh = figShadow(n0, Math.max(8, px >> 1));
   if (sh){ const S2 = Lp*(1 + 2*sh.pad), o = Lp*(0.18 + 0.42*alt); ctx.save(); ctx.globalAlpha = ga*0.32; ctx.translate(x + o*0.7, y + o); ctx.rotate(rot); ctx.scale(1 - 0.3*Math.abs(bank), 1); ctx.drawImage(sh, -S2/2, -S2/2, S2, S2); ctx.restore(); }
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot); if (bank) ctx.scale(1 - 0.18*Math.abs(bank), 1); ctx.drawImage(im, -Lp/2, -Lp/2, Lp, Lp); ctx.restore(); return true; }
 // a flat aircraft icon in flight: the unit's silhouette (UICON) in its side's light tone with a dark casing, turned to its heading (the icons are
