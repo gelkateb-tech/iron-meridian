@@ -30,8 +30,8 @@ If the model step uses Tripo's highest quality settings, it can cost more (about
 
 ## What was made
 
-- `tripo-out/inputs/tank-c9-input.webp`: the tank picture for Tripo. It is one frame of the C9 3D tank (the tank you picked, as it shows on the map; `assets/units/m-tank-hi.webp`, front three-quarter view). 354 x 187 pixels, 32 KB.
-- `tripo-out/inputs/soldier-input.webp`: the soldier picture for Tripo. It is the standing side-view soldier from the game's infantry art (`assets/art/ula-inf-pic.webp`, first figure). 336 x 544 pixels.
+- `tripo-out/inputs/tank-c9-input.webp`: the tank picture for Tripo. It is one frame of the C9 3D tank (the tank you picked, as it shows on the map; `assets/units/m-tank-hi.webp`, front three-quarter view). 354 x 187 pixels, 16 KB.
+- `tripo-out/inputs/soldier-input.webp`: the soldier picture for Tripo. It is the standing side-view soldier from the game's infantry art (`assets/art/ula-inf-pic.webp`, first figure). 336 x 544 pixels, 37 KB.
 - `tools/tripo.js`: the script that runs the whole Tripo part. It reads the balance first. It prints each step and its cost. It spends nothing unless you add `--go`, and even then it stops if the balance is below the full cost. It retries a failed step once only. It saves the models (GLB files) and a log of task ids and credits in `tripo-out/`.
 - `tripo-out/tripo-log.json`: the balance readings (0, 0). No task ids, because no task ran.
 
