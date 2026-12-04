@@ -195,13 +195,14 @@ function limitSplit(a, wet = onWater(a), copyAll = false){ if (!a || a.air || a.
     if (nm) b.nm = `${nm} (${i + 2})`; if (b.to === null && a.pos && !isSeat(a.owner)) b.pos = a.pos.slice(); });
   return out; }
 // the Merge button (index.html): every idle force of the owner here of the same kind (ground forces and fleets, or wings) joins force a, packed into
-// as few forces within their limits as possible, a first: 27 ground units as 10, 10, 7 (sizePlan); a mix over two limits in equal shares (sharePlan)
+// as few forces within their limits as possible, a first: 27 ground units as 10, 10, 7 (sizePlan); a mix over two limits in equal shares (sharePlan).
+// On the water troops count with the ships (limit 5), so 10 troops and 3 frigates at sea pack as 5, 5, 3
 function mergePack(a){ if (!a || a.to !== null || a.fly) return a ? [a] : [];
   for (const b of S.armies) if (b !== a && b.owner === a.owner && b.at === a.at && b.to === null && !b.fly && !!b.air === !!a.air && count(b)) merge(a, b); removeEmpty();
   if (a.air) return [a, ...wingSplit(a)];
-  const z = stackSizes(a, false), L = STACK_LIM; if (z.land <= L.land && z.sea <= L.sea) return [a];
+  const w = onWater(a), z = stackSizes(a, w), L = STACK_LIM; if (z.land <= L.land && z.sea <= L.sea) return [a];
   let plan; if (!(z.land && z.sea)){ const d = z.land ? 'land' : 'sea', n = z[d], k = Math.ceil(n/L[d]); plan = sizePlan(a, Array.from({length:k}, (_, i) => Math.min(L[d], n - i*L[d]))); }
-  else plan = sharePlan(a, limitShares(a, false));
+  else plan = sharePlan(a, limitShares(a, w));
   return [a, ...splitPlan(a, plan)]; }
 // the classic halving (also used by the AI): half of every unit type leaves, HP in proportion; one unit if nothing would move
 function halfPlan(a){ const g = {}; for (const r of splitRows(a)){ const k = Math.floor(r.n/2); if (k) g[r.k] = k; }

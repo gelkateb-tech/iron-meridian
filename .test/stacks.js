@@ -84,7 +84,11 @@ ck(near(R.stackStr({owner:0, u:{inf:20}}, false), 0.5), 'strength factor of 20 g
 // 7. the Merge button packs: 27 ground units into 10, 10, 7
 { const p = S.nations[0].capital; S.armies = S.armies.filter(a => a.at !== p); const A = R.addArmy(0, p, {inf:9}); R.addArmy(0, p, {inf:6, tank:3}); R.addArmy(0, p, {art:2, ifv:2, inf:5});
   const L = R.mergePack(A); ck(L.length === 3 && L.map(R.count).join() === '10,10,7' && L.every(x => x.at === p), 'Merge button: 27 → ' + L.map(R.count));
-  ck(L.every(x => x.u.inf > 0), 'Merge button: every army gets a mix'); }
+  ck(L.every(x => x.u.inf > 0), 'Merge button: every army gets a mix');
+  // at sea troops count with the ships (limit 5): 10 troops and 3 frigates pack as 5, 5, 3, every force within the limit
+  const port = G.P.find(P => S.owner[P.id] === 0 && P.city && P.nbs.some(v => G.P[v].sea)), sea = port.nbs.find(v => G.P[v].sea); S.armies = S.armies.filter(a => a.at !== sea);
+  const B = R.addArmy(0, sea, {inf:5}); R.addArmy(0, sea, {inf:3, tank:2}); R.addArmy(0, sea, {frig:3});
+  const M = R.mergePack(B); ck(M.length === 3 && M.map(R.count).join() === '5,5,3' && M.every(x => !R.stackPenalty(x).over), 'Merge button at sea: 13 → ' + M.map(R.count)); }
 // 8. crowding: 70 own ground units in a province: −30% on a leg into it (by road); leaving and retreats are not slowed
 { const p = S.nations[0].capital, nb = G.P[p].nbs.find(v => !G.P[v].sea && S.owner[v] === 0); S.armies = S.armies.filter(a => a.at !== p && a.at !== nb);
   const lk = G.P[p].lk.get(nb); if (lk && lk.rail) lk.dmg = 1;   // (a rail leg is never slowed: the line is damaged for this check)
