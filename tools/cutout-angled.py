@@ -46,6 +46,17 @@ ANCHOR_FIX = {}
 # a courtyard of the background colour whose share of clean background is a little under the usual 0.85 (its many small shadows): this picture's own floor
 # (the Mercenary Outpost III's yard: 0.84)
 POCKET_FBG = {'merc-3': 0.8}
+# hand-marked floor areas (boxes x0, y0, x1, y1 in source px) where a cast shadow's soft edge, and the shadowed floor itself, were kept as a pale grey
+# part of the building: the steep penumbra is not "smooth" to the shadow test, so it did not join the ground, and at the closest zoom it showed as a
+# light grey rim along the outer wall, round the pickup and as floor patches under the vehicle shelter and by the vans (the owner's fix round of
+# 4 December 2026, no new picture). Inside a box, building pixels that are floor-coloured (neutral grey, between deep shadow and the background) and
+# free of fine texture (FLOOR_HF: the gabion mesh, the vehicles and the containers have it; a shadow's ramp has none), and that touch the ground,
+# become ground, so they turn into the translucent dark shadow layer or vanish like the rest of the floor
+FLOOR_MARKS = {
+    'merc-1': [(150, 280, 265, 745), (875, 225, 990, 845), (560, 560, 840, 730), (480, 290, 545, 350), (755, 300, 825, 425), (400, 765, 620, 815)],
+    'merc-2': [(175, 300, 235, 745), (200, 340, 435, 445), (875, 225, 990, 845), (560, 560, 840, 730), (390, 470, 430, 545), (800, 500, 850, 560), (400, 765, 620, 815)],
+    'merc-3': [(195, 500, 240, 740), (205, 400, 480, 570), (470, 470, 665, 590), (875, 225, 990, 845), (820, 560, 860, 745), (400, 765, 620, 815)]}
+FLOOR_HF = 0.012
 SLAB = {'construction-1': 62}
 SLAB_FADE = 14
 
@@ -124,6 +135,12 @@ def cut(a, name):
             for i in np.argsort(-area)[:10]: print(name, int(area[i]), 'dm', round(float(dm[i]), 1), 'sd', round(float(sd[i]), 2), 'fbg', round(float(frac_bg[i]), 2), 'fs', round(float(fs[i]), 2), idx[i] in good)
         pocket = np.isin(lab, good)
     ground |= pocket
+    if name in FLOOR_MARKS:   # the hand-marked floor areas (see FLOOR_MARKS)
+        box = np.zeros_like(ground)
+        for x0, y0, x1, y1 in FLOOR_MARKS[name]: box[y0:y1, x0:x1] = True
+        hf = local_std(k - ndi.gaussian_filter(k, 2.0), 5)
+        fl = box & ~ground & (blue > -0.025) & (blue < 0.12) & (mid < 0.03) & (k > 0.3) & (k < 0.99) & (hf < FLOOR_HF) & ~thin
+        lab, n = ndi.label(fl | ground); keep = np.unique(lab[ground]); ground |= fl & np.isin(lab, keep[keep > 0])
     obj = ~ground
     # ragged low-contrast fringes (where a building fades into its lit ground): opened away; thin lines are kept
     weak = obj & (d < 14) & ~thin

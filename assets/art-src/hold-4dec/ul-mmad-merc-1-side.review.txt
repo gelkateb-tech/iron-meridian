@@ -1,0 +1,2 @@
+FLAG
+- 2. Fails required camera orientation: unit faces toward the lower left instead of lower right.

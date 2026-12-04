@@ -1,6 +1,6 @@
 # D-note 2. Mercenaries and the Mercenary Outpost: approved 2026-12-03, built
 
-**Status: approved by the owner on 3 December 2026 and built on the branch `merc-build`** (see "Built (3 December 2026)" at the end for what was built, the owner's answers to questions 12 and 13, and every change from this document; its section F covers the pictures, Gemini batch d, made the same day). The rest of this note is the proposal as approved; where the build differs, the end section says so.
+**Status: approved by the owner on 3 December 2026 and built on the branch `merc-build`** (see "Built (3 December 2026)" at the end for what was built, the owner's answers to questions 12 and 13, and every change from this document; its section F covers the pictures, Gemini batch d, made the same day; section I covers the owner's answers of 4 December to questions 16, 17 and 18 and that day's fix round). The rest of this note is the proposal as approved; where the build differs, the end section says so.
 
 Owner's note D2 (2 December 2026), verbatim:
 
@@ -278,7 +278,7 @@ Mercenaries then join its ordinary forces; the planner moves them like any unit.
 
 **The full test plan, in the build:**
 1. `node tools/headless.js --games 3 --days 90 --provoke 3 --stats` on the nations world, before and after: outposts built and their levels by day 30 / 60 / 90, mercenaries alive, their share of all units, provinces changing hands, manpower and money stocks.
-2. **Pass marks (my defaults):** outposts only in nations that are or were at war; mercenaries at most 15% of any nation's units; provinces changing hands within 15% of today's runs; no nation's money below zero for more than a day.
+2. **Pass marks** (my defaults; the second and fourth changed by the owner's answer to question 16, (a), 4 December 2026, Built I): outposts only in nations that are or were at war; **mercenaries at most 15% of a nation's army at the time of hiring**; provinces changing hands within 15% of today's runs; **no more than one money-out spell a game while holding an outpost**. *(Until 4 December the second and fourth read "at most 15% of any nation's units" (any day) and "no nation's money below zero for more than a day".)*
 3. All-computer runs without wars: no outpost at all (so `nations-balance.js` is unchanged).
 4. The classic world: no outpost (below), so `node tools/split-golden.js 20` and `node tools/headless.js --check` stay the same.
 5. A scenario test: the outpost builds and costs manpower; the cap stops the 5th hire at level I; capture wrecks the outpost and keeps the units; money at zero sends one mercenary home a day; an old save loads.
@@ -314,9 +314,9 @@ Mercenaries then join its ordinary forces; the planner moves them like any unit.
 - **Pictures:** **one picture per level**, `ba-v2-merc-1..3`, as for the Field Hospital (`ba-v2-hospital-1..5`). The map picture `bn-merc-1..3` is cut out of it with `tools/cutout-angled.py` at no cost, and the build-menu card `b-mercenary-outpost-1..3` is a resized copy of the same picture, also at no cost. *(Changed after review: the first draft counted the card and the map picture as two Gemini pictures per level.)*
 
 **The units:** one look each, in our unit-picture style (the "unique unit" path of `tools/gen-art.py`: one group, one look):
-- **Contract Riflemen:** a small squad of armed contractors in mixed tan and grey kit, plate carriers, no insignia.
+- **Contract Riflemen:** a small squad of armed contractors in mixed tan and grey kit, plate carriers, no insignia. *(Owner, 4 December 2026: to be redone as ONE contractor with his vehicle, like our one-figure infantry. On hold: the owner first tests Tripo 3D. Built I.)*
 - **Contract Guards:** a closed, boxy armoured 4x4 patrol vehicle with a small roof turret, two guards beside it. Not an open pickup, so it is clearly different from the Export Technical's armed pickup, as you asked in your rebels-picture note.
-- **Contract Air Defence:** a two-person team with a shoulder-fired launcher beside a light 4x4.
+- **Contract Air Defence:** a two-person team with a shoulder-fired launcher beside a light 4x4. *(Owner, 4 December 2026: to be redone with an original 4x4 that does not look like any real vehicle. On hold: the owner first tests Tripo 3D. Built I.)*
 - **Contract Drone Team:** a small van with a ground-control case, a launch rail and small quadcopter drones (a van, not a pickup, for the same reason).
 - Each: **side view** (the master), **card scene** (the hire card) and **top-down** (the map figure). The side views come first, in one batch; the 8 pictures made from them in a second batch (a side view and the pictures made from it cannot share a batch). The counter glyph on the map is drawn in code ($0).
 
@@ -440,6 +440,7 @@ Approved by the owner on 3 December 2026. Built on the branch `merc-build`, from
    - **`aiNet: 0`.** No outpost, no level and no hire unless its money a day after upkeep stays above 0, counting the new unit's upkeep.
    - **`aiCushion: 100`.** After a hire, it keeps $100M above its usual money reserve.
    - **`aiShare: 0.1`.** It hires mercenaries only up to 10% of its units (at least one). This leaves room under the 15% mark for the regular units it loses in war.
+   - **Approved by the owner on 4 December 2026** (question 17: "yes to the computer's four extra limits"), with item 6's 2 hires a turn.
 8. **Mercenaries are not in a city's Mobilize list.** They are hired only in the outpost's own panel ("Hire mercenaries").
 9. **Where the outpost card shows.**
    - The province sheet offers it only where the outpost may stand, so it does not clutter every countryside province.
@@ -523,6 +524,8 @@ The computer's limits in C item 7 (`aiNet`, `aiCushion`, `aiShare`) brought this
 
 Until you decide, `merc-wars` in `tools/checks.sh` reports these two marks as FAIL.
 
+**Answered 4 December 2026: (a)** ("change the marks as you suggested"). The marks now read "mercenaries at most 15% of a nation's army at the time of hiring" and "no more than one money-out spell a game while holding an outpost". The new numbers are in Built I.
+
 ### F. The pictures (Gemini batch d, 3 December 2026)
 
 Made after the owner's go ("Start the mercenary build and its pictures"), inside the job's hard cap of $1.75 of new spending. Every picture was checked by Gemini (`--review`, flag only); the units also by the look checker (`--match`). A picture was redone only when its check flagged it **and** the look checker (for the outpost: my own look at it) confirmed it wrong, each redo a single picture with its check. 4 redos of the 5 allowed were used.
@@ -593,6 +596,7 @@ No picture was made or redone in this round.
   - **`aiShare: 0.1`:** mercenaries at most 10% of its units (at least one).
   - **At most 2 hires a turn** (`aiMerc`).
   - [My default: keep all four. Without them, the first runs had 12 nations over 15% mercenaries and outpost nations out of money for up to 24 days (E).] Until you answer, they stay in.
+  - **Answered 4 December 2026: yes, all four approved** ("yes to the computer's four extra limits"). They stay as built.
 - **Notes from the check, written down (no change):**
   - A **Recruiting Office** may stand in the outpost's province (it may be built anywhere), and its training speed counts for hiring there too (`trainF` multiplies by `recSpeed`): with a level V Recruiting Office, Contract Riflemen at outpost I take 8 hours instead of 16. The usual training floor of 30% still holds.
   - **Manpower can now run short** because of the new manpower upkeep. When it does, it counts in the national morale shortage like any other short resource (`dailyG` sets `N.short.mp` and `N.shortU.mp`; `natMor` takes `MOR.shortMin`..`shortMax` for each). This only happens in mercenary games when the upkeep is more than the stock plus the income; it follows the existing shortage rule.
@@ -601,3 +605,36 @@ No picture was made or redone in this round.
   - The countryside BUILD panel's Bunker level table cuts its last Price column at the card's right edge on desktop. It was so before this branch's fix round too, and it is not a mercenary matter; not changed here.
 - **Checks of this round:** golden "GOLDEN same" (nothing re-recorded); `merc` 0; `merc-page` 0 on desktop and phone (with the new (F)); `tools/checks.sh`: all pass except anchor (only the known (G)), patrol-loop (load flake: a different check failed on each of two runs, a phone seam loop with 16 frames and a frame jump of a Strike Fighter joining its orbit; aircraft, untouched here; it failed on the previous commit's check too) and merc-wars (the two question-16 marks, numbers exactly as in E).
 
+
+### I. The owner's answers of 4 December 2026 and the fix round
+
+The owner's words (4 December 2026, 07:07), verbatim: "Redo both picture sets (about $0.60; going about $0.06 over the cap is OK): Contract Riflemen as ONE contractor with his vehicle, like our one-figure infantry, in the clean 3D style. No close faces, no emblems. Contract Air Defence with an original 4x4 that doesn't look like any real vehicle. Check every other mercenary picture against the one-figure rule, and tell me if any needs a redo. Question 16: (a), change the marks as you suggested. Question 17: yes to the computer's four extra limits. One free fix round: the manpower breakdown rounding, the pale rim on the outpost cut-outs, the hire list wording. Then show me before merging."
+
+Later the same day the owner added: "Hold every unit and mercenary picture redo until I've seen this test" (a Tripo 3D test).
+
+- **The picture redo is on hold.** The two sets had already been made when the hold came (2 batches, 6 pictures, with their checks: 14 log rows, about $0.27 actual against about $0.35 estimated and at most $0.66). They are **not used in the game**. The game keeps the batch d pictures of 3 December. The new pictures, their checks, the style anchor copy and the prompt changes (`gen-art-redo-prompts.diff`, not applied to `tools/gen-art.py`) are kept in `assets/art-src/hold-4dec/` for the owner's decision. That folder is not read by `tools/prep-art.py` or the builds. This job's 14 rows in `assets/art-src/gen-art-log.jsonl` point to that folder.
+  - How the Air Defence 4x4 was kept original: a chisel-shaped nose with a centre crease and no grille, light strips instead of round headlights, six-sided wheel arches, sides leaning inward, no doors, and a one-piece raked windscreen and an X-braced roll cage. The prompt names well-known makers and forbids round headlights, a slatted grille and rounded arches.
+  - The Riflemen were one contractor standing beside an original two-seat tube-frame buggy. The side views came out facing the lower left; they were mirrored at no cost (the as-made files are kept as `*.side.asmade.webp`).
+  - The checks only flagged; nothing was redone. Both side views were flagged for the facing, fixed by mirroring. The Riflemen side view was also flagged for the man standing by the rear wheel. Both scenes passed. Both top-downs were flagged: the stowage is rearranged, and the Air Defence top-down is missing the rear cage struts. Both three-way checks were flagged: the stowage and the steering side; the Air Defence scene shows a door with a handle and no X-brace.
+- **One-figure check of every other mercenary picture** (report only, nothing redone):
+  - The Contract Guards card scene **needs a redo under the one-figure rule**: two guards stand by the vehicle, as section 7 asked.
+  - Everything else passes: the Guards side view and top-down, the Drone Team's three pictures, the outpost's three sources, its map cut-outs and its build cards. All are clean 3D. The counter glyphs are drawn in code.
+  - A side note: the Drone Team's van front looks somewhat like an older European van.
+  - The Riflemen and Air Defence pictures in the game still fail the rule. The Riflemen show three men in an inked style; the Air Defence shows two men and a 4x4 that looks like a real British one. Their redo is the one on hold.
+- **Question 16 (a): the new pass marks** in `tools/merc-check.js marks` and section 5:
+  - "mercenaries at most 15% of a nation's army at the time of hiring". Each hire is caught as it is made, by a wrapper round `recruit` that only watches. The share counts mercenaries and all units alive and in training, for nations with 10 units or more.
+  - "no more than one money-out spell a game while holding an outpost". A spell is 2 or more days in a row of no money, counted for each nation.
+  - The old readings (the all-time share and money out for any nation) are still printed as info.
+- **merc-wars with the new marks** (3 games, seeds 12345, 7 and 99, 90 days, wars forced):
+  - **PASS**, outposts only in nations at war: 60 outposts.
+  - **PASS**, at most 15% when hiring: 198 hires. The largest share was Egypt at 10.0% (3 of 30 units, seed 7).
+  - **PASS**, captures: 2,513 against 2,516 (-0.1%).
+  - **FAIL**, one money-out spell a game: 7 spells in 5 nations. Norway had 2 (seed 12345) and Bolivia had 2 (seed 99). Greece, Yemen and Ethiopia had 1 each. Counted per game for all nations together: 2, 1 and 4.
+  - **PASS**, no exception.
+  - The money mark is left for the owner (CHANGES question).
+- **Question 17:** the four computer limits are approved (C item 7, H).
+- **Fix round:**
+  - **The manpower breakdown adds up.** With the total given, the mercenaries' part is the total minus the outpost's. Both parts and the total are shown with one decimal (`mpK1`). It now reads "Upkeep -16.5k/day (Mercenary Outpost 10k, mercenaries 6.5k)". Before, the total read -16k. `merc-page` checks that the parts add up (`mpSum`).
+  - **The pale rim on the outpost cut-outs.** It was the steep edge of each shadow, kept as building. New `FLOOR_MARKS` boxes in `tools/cutout-angled.py` (in source pixels, for each level) turn smooth, neutral, ground-connected pixels inside the boxes into ground. `bn-merc-1..3` were recut (`--meta`), and `bn-foot.py` was rerun; only the three outpost entries changed. A little pale grey stays under the level III shelter and between the level II containers.
+  - **The hire list wording.** Under the hire cards, the row now says "New units appear at the outpost, in <province>" (in a city it still says "in the city"). The rally point messages name the outpost's province.
+- **Checks:** golden "GOLDEN same" (nothing re-recorded); `merc-page` 0 on desktop and phone (with `mpSum` and `rallyRow`); `tools/checks.sh`: all pass except anchor (only the known (G) on a rerun), merc-wars (the money mark above), and waypoints and controls, which failed under load and passed on a rerun.

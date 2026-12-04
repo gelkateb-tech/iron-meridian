@@ -64,6 +64,8 @@ const W = +(process.argv[2] || 1440), H = +(process.argv[3] || 900), OUT = proce
     if (!h.head || !/Mercenaries 0 \/ 8/.test(h.head) || !/10k manpower a day/.test(h.head) || !/One look for every nation/.test(h.head)) fails.push('the hire panel head: ' + h.head);
     if (h.pics.sort().join() !== 'ul-mdrn-merc-1-scene,ul-mgrd-merc-1-scene,ul-mmad-merc-1-scene,ul-mrif-merc-1-scene') fails.push('the hire cards do not show the four card scenes: ' + h.pics.join());
     if (all.sort().join() !== 'mdrn,mgrd,mmad,mrif') fails.push('the hire panel does not list exactly the four contract units: ' + all.join());
+    checks.rallyRow = await p.evaluate(() => (document.querySelector('#sheet .rallyrow') || {}).textContent || '');   // (where its new units appear: the outpost is not in a city)
+    if (!/New units appear at the outpost, in /.test(checks.rallyRow) || /stay in the city/.test(checks.rallyRow)) fails.push('the hire list does not say where new units appear: ' + checks.rallyRow);
     if (!/Outpost III/.test(h.drn || '')) fails.push('the Drone Team is not marked as needing Outpost III: ' + h.drn);
     await p.screenshot({ path: path.join(OUT, `merc-hire-panel-${TAG}.png`) });
     await p.click('#sheet [data-act="recruit"][data-t="mmad"]'); await p.waitForTimeout(300);
@@ -87,6 +89,8 @@ const W = +(process.argv[2] || 1440), H = +(process.argv[3] || 900), OUT = proce
   // (M) the manpower tooltip and the map marker
   checks.mpTip = await p.evaluate(() => { const c = document.querySelector('#res .res-mp'); return c ? (c.dataset.tip || c.getAttribute('title') || '') : ''; });
   if (!/Mercenary Outpost 10k/.test(checks.mpTip)) fails.push('the manpower tooltip does not name the outpost upkeep: ' + checks.mpTip);
+  { const m = /Upkeep -([\d.]+)k\/day \(Mercenary Outpost ([\d.]+)k, mercenaries ([\d.]+)k\)/.exec(checks.mpTip);   // (the owner's fix round, 4 December 2026: the parts add up to the total)
+    checks.mpSum = m ? [+m[1], +m[2], +m[3]] : null; if (!m || Math.abs(+m[2] + +m[3] - +m[1]) > 1e-9) fails.push('the manpower upkeep parts do not add up to the total shown: ' + checks.mpTip); }
   await p.evaluate(() => { const s = window.__im.sel; s.prov = null; s.army = null; window.__im.redraw(); }); await look(C.siteXY[0], C.siteXY[1], PHONE ? 60 : 80); await settle(); await p.waitForTimeout(300);
   await p.waitForFunction(() => window.__im.bn.dbg.some(e => e.k === 'merc'), null, {timeout:15000}).catch(() => {});
   checks.marker = await p.evaluate(([x, y]) => { const im = window.__im, [sx, sy] = im.toScreen(x, y), e = im.bn.dbg.find(q => q.k === 'merc'); return {sx, sy, pic:e ? e.pic : null, box:e ? e.box : null}; }, C.siteXY);
@@ -96,13 +100,13 @@ const W = +(process.argv[2] || 1440), H = +(process.argv[3] || 900), OUT = proce
   const F = await p.evaluate(s => { const im = window.__im, S = im.S, G = im.G, me = window.__me, q = G.P.find(P => !P.sea && !P.city && P.id !== s && S.owner[P.id] === me && !S.armies.some(a => a.at === P.id));
     const a = im.addArmy(me, q.id, {mrif:2}), b = im.addArmy(me, s, {mrif:3, mgrd:1}); return {a:a.id, b:b.id, xy:[q.x, q.y], sxy:[G.P[s].x, G.P[s].y]}; }, C.site);
   const figs = async (xy, id) => { await look(xy[0], xy[1], 600); await settle(); await p.evaluate(() => { window.__fig.TMDBG.on = true; window.__im.redraw(); }); await p.waitForTimeout(400);
-    const L = await p.evaluate(id => { const L = window.__fig.TMDBG.filter(e => e.ids && e.ids.includes(id)); window.__fig.TMDBG.on = false; return L.map(e => ({t:e.t, w:[e.wx, e.wy]})); }, id);
+    const L = await p.evaluate(id => { const L = window.__fig.TMDBG.filter(e => e.ids && e.ids.includes(id)); window.__fig.TMDBG.on = false; return L.map(e => ({t:e.t, art:e.art, w:[e.wx, e.wy]})); }, id);
     if (L.length){ await look(L[0].w[0], L[0].w[1], 600); await settle(); await p.waitForTimeout(300); }   // (the shot centred on the figure itself)
-    return L.map(e => e.t); };
+    return L.map(e => e.t + (e.art ? ':' + e.art : '')); };
   checks.figAlone = await figs(F.xy, F.a); await p.screenshot({ path: path.join(OUT, `merc-figure-riflemen-z600-${TAG}.png`) });
-  if (!checks.figAlone.includes('mcr') || checks.figAlone.includes('mot')) fails.push('a force of Contract Riflemen does not stand as the contractor figure (mcr): ' + checks.figAlone.join());
+  if (!checks.figAlone.includes('mcr') || checks.figAlone.some(x => /^mot/.test(x))) fails.push('a force of Contract Riflemen does not stand as the contractor figure (mcr): ' + checks.figAlone.join());
   checks.figLead = await figs(F.sxy, F.b); await p.screenshot({ path: path.join(OUT, `merc-figure-mixed-z600-${TAG}.png`) });
-  if (checks.figLead.includes('mot')) fails.push('a contract force led by Riflemen shows the Motorized Infantry transport: ' + checks.figLead.join());
+  if (checks.figLead.some(x => /^mot/.test(x))) fails.push('a contract force led by Riflemen shows the Motorized Infantry transport: ' + checks.figLead.join());
   checks.errors = errors; if (errors.length) fails.push('console errors: ' + errors.slice(0, 3).join(' | '));
   console.log(JSON.stringify({checks, fails, errors}, null, 1)); await b.close(); process.exit(fails.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

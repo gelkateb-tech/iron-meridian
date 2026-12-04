@@ -1,0 +1,3 @@
+FLAG
+- Point 4: Vehicle faces lower-left instead of lower-right as explicitly required by camera specifications.
+- Point 1: Contractor is positioned near the rear wheel instead of beside the front wheel.

@@ -1,0 +1,172 @@
+diff --git a/tools/gen-art.py b/tools/gen-art.py
+index bb27cfd..1772104 100644
+--- a/tools/gen-art.py
++++ b/tools/gen-art.py
+@@ -1985,45 +1985,54 @@ _MERC_VEH = ("Family look (contractors, the same for every nation): plain, pract
+ _MERC_MAKERS = ("no Toyota, Nissan, Ford, Land Rover, Mercedes-Benz, Volkswagen, Renault, Peugeot, Iveco, Mitsubishi, AM General, Oshkosh, INKAS, "
+                 "Streit, Paramount, Otokar or Nurol vehicle; ")
+ _MERC_PPL = ("Each person is a generic figure seen at game-model size: no close-up face, no recognisable person, no text on clothing.")
+-MERC_SQUAD_SIDE = ("A squad of three {u}, standing together in a loose group in a ready pose with their rifles held ready, seen from a front three-quarter "
+-                   "side view from slightly above (about 30 degrees down), all turned toward the lower right of the picture so that the viewer sees their "
+-                   "fronts and one side. FACING: they face the LOWER RIGHT corner of the picture; not seen from behind. The whole group, from the boots to "
+-                   "the tops of the heads and the rifles, is centred left to right and top to bottom and fills about 85 percent of the picture's height; "
+-                   "all three are entirely inside the frame with a margin all round. Only these three: no fourth person, no vehicle, no ground, " + _CONTACT)
+-MERC_SQUAD_TOP = ("A squad of three {u}, seen exactly straight down from above (a true top-down plan view), standing close together in a small triangle "
+-                  "(one in front, two behind), all facing the top of the picture, rifles held ready in front. The whole group (heads, shoulders, arms, "
+-                  "packs and rifles) is centred left to right and top to bottom and fills about 85 percent of the picture's height. Only these three: no "
+-                  "fourth person, no vehicle, no ground, no shadow on the background.")
+-MERC_SQUAD_SCENE = ("Seen from a low front three-quarter angle at about eye height, the three men fill about half the picture's height and walk in the "
+-                    "middle of the frame, the horizon in the upper third, a believable sky with a few soft clouds, natural daylight with the sun from "
+-                    "the upper left. The scene fills the whole picture edge to edge. Only these three men: no other person, no vehicle, no buildings, "
+-                    "no signs, no markings. No close-up faces.")
+ _GND_SCENE = UL_CLS['gnd']['scene_frame']
+ _GND_SCENE_ONLY = "Only this one vehicle: no crew visible, no other vehicle, no people, no buildings, no signs."
+ assert _GND_SCENE.count(_GND_SCENE_ONLY) == 1
+ _GND_ONLY = "Only the {u}: no crew, no other vehicle, no ground, no track marks,"
+ assert UNIQUE_GND_SIDE.count(_GND_ONLY) == 1 and UL_CLS['gnd']['top'].count("Only the {u}: no crew, no other vehicle, no ground, no track marks, no shadow on the background.") == 1
+-MERC_TEAM_SIDE = UNIQUE_GND_SIDE.replace(_GND_ONLY, "Only the {u} and its two-person team standing beside its right side (the side facing the viewer), one of them holding the "
+-                                         "shoulder-fired launcher: no third person, no other vehicle, no ground, no track marks,")
+-MERC_TEAM_TOP = UL_CLS['gnd']['top'].replace("Only the {u}: no crew, no other vehicle, no ground, no track marks, no shadow on the background.",
+-                                             "The two-person team stands beside the vehicle's right side (the right-hand side of the picture), as in the side view. Only the {u} and "
+-                                             "its team: no third person, no other vehicle, no ground, no track marks, no shadow on the background.")
+-MERC_TEAM_SCENE = _GND_SCENE.replace(_GND_SCENE_ONLY, "Only this one vehicle and its two-person team beside it, one holding the shoulder-fired launcher aimed up at the sky: "
+-                                     "no other people, no other vehicle, no buildings, no signs. No close-up faces.")
++# the one-figure rule (owner, 4 December 2026: "Contract Riflemen as ONE contractor with his vehicle, like our one-figure infantry"): the Riflemen
++# and the Air Defence (both redone that day) each show ONE contractor standing on the ground beside the right side of his vehicle, as the regular
++# Motorized Infantry's map figure is one rifleman beside his transport. Batch d's frames (a squad of three; a two-person team) are in git history, be6d8bd.
++_MERC_ONE_AT = {'mrif': "near its front wheel", 'mmad': "level with the middle of the vehicle"}
++def _merc_one_side(at):
++    return UNIQUE_GND_SIDE.replace(_GND_ONLY, "Only the vehicle and its ONE contractor, who stands upright on the ground beside the vehicle's right side (the long "
++                                   "side facing the viewer), " + at + ", seen whole from his boots to the top of his hat: no second person, nobody in the vehicle, "
++                                   "no other vehicle, no ground, no track marks,")
++def _merc_one_top(at):
++    return UL_CLS['gnd']['top'].replace("Only the {u}: no crew, no other vehicle, no ground, no track marks, no shadow on the background.",
++                                        "The ONE contractor stands on the ground beside the vehicle's right side (the right-hand side of the picture), " + at +
++                                        ", as in the side view, his head and shoulders seen from above. Only the vehicle and this one contractor: no second person, "
++                                        "nobody in the vehicle, no other vehicle, no ground, no track marks, no shadow on the background.")
++def _merc_one_scene(pose):
++    return _GND_SCENE.replace(_GND_SCENE_ONLY, "Only this one vehicle and its ONE contractor standing on the ground beside it, " + pose + ": no other people, nobody "
++                              "in the vehicle, no other vehicle, no buildings, no signs. No close-up face: the man is seen whole and at a distance, his face small "
++                              "and shaded under his hat brim, with dark sunglasses.")
++_MERC_3D = (" Render it as a clean 3D game model like the game's other unit pictures: crisp edges, simple clean shapes, smooth shading; NOT a drawing, "
++            "no ink outlines, no comic, cartoon or painted-illustration look, no hatching.")
+ MERC_GUARD_SCENE = _GND_SCENE.replace(_GND_SCENE_ONLY, "Only this one vehicle and two armed guards in mixed tan and grey contractor kit standing beside it (the owner's "
+                                       "design: the patrol vehicle with two guards beside it): no other people, no other vehicle, no buildings, no signs. No close-up faces.")
+ _MERC_TAIL_RULE = _OWNER + "It is one design for every nation in the game, a contractor's unit, not any army's."
+ 
+-unit_def('mrif', 'contract riflemen (armed private military contractors)', 'man', 'soldier or rifle',
+-    "on patrol, walking along the dirt road in a loose file with their rifles held ready, a light trail of dust at their boots",
+-    {MERC_G: (_MERC_FAM, ["three contractors in mixed tan and grey kit: tan or grey plate carriers with a few pouches over plain long-sleeved shirts (one tan, one "
+-                          "grey, one olive), plain tan and grey trousers, light ballistic helmets in tan and grey (one wears a plain dark cap instead with ear "
+-                          "protectors), sunglasses, short beards, knee pads, small assault packs, compact carbines of this game's own design with a short "
+-                          "barrel, a sight and a sling, dark gloves. Each man looks a little different, as hired men do."])},
+-    paint={MERC_G: "mixed tan, sand, grey and olive kit, dark grey rifles"}, setting={MERC_G: _MERC_SET},
+-    frame_note="The three men, their mixed tan and grey kit and their rifles are exactly as described and the same in every view. " + _MERC_PPL,
+-    side_frame=MERC_SQUAD_SIDE, top_frame=MERC_SQUAD_TOP, scene_frame=MERC_SQUAD_SCENE, side_style=STYLE_UL_SIDE_CONTACT,
+-    rule=_MERC_TAIL_RULE + " The rifles are not real models (no Colt, FN Herstal, Heckler & Koch, SIG Sauer or Kalashnikov rifle); no unit patches, flags or insignia.",
++unit_def('mrif', 'contract rifleman with his light off-road buggy (one armed private military contractor standing beside his small two-seat vehicle)', 'gnd', 'vehicle',
++    "parked at the side of the dirt road, the contractor standing on watch beside it with his rifle held low and ready",
++    {MERC_G: (_MERC_VEH, ["one private military contractor and his light off-road buggy. THE BUGGY, this game's own design: a small, low, open two-seat "
++                          "off-road buggy built around a dark grey steel tube frame; a short, flat front panel sloping down over the front wheels, with one "
++                          "narrow dark mesh slot and two small square lamps (no grille, no badge); two plain bucket seats side by side under an open tube "
++                          "roll cage with a flat dark mesh roof panel; no doors and no windscreen; a short flat cargo rack behind the seats holding a dark "
++                          "pack, a jerrycan and a rolled tarpaulin; four chunky off-road tyres on dark wheels, on long, visible suspension arms; small flat "
++                          "mudguards over each wheel. THE CONTRACTOR, one man at game-model size: a tan long-sleeved shirt, grey work trousers, a "
++                          "ranger-green plate carrier with a few pouches, an olive boonie hat, dark sunglasses, dark gloves, a compact carbine of this "
++                          "game's own design (a short barrel, a small sight, a sling) held low and ready across his chest."])},
++    paint={MERC_G: "the buggy's body panels and mudguards plain matte olive-green with a little dust, its tube frame, roll cage, rack, suspension and tyres "
++                   "dark grey; the contractor in a tan shirt, grey trousers, a ranger-green plate carrier and an olive boonie hat, his carbine dark grey"},
++    setting={MERC_G: _MERC_SET},
++    frame_note=("The buggy, its tube roll cage, its cargo rack and the one contractor beside its right side are exactly as described and the same in every "
++                "view. The tube frame, rifle and tyres are dark: no pale or white tips or edges. " + _MERC_PPL),
++    side_frame=_merc_one_side(_MERC_ONE_AT['mrif']), top_frame=_merc_one_top("near its rear wheel"),   # (the side view came with him by the rear wheel: the top-down follows it)
++    scene_frame=_merc_one_scene("on watch with his carbine held low and ready"), side_style=STYLE_UL_SIDE_CONTACT,
++    rule=_MERC_TAIL_RULE + " The buggy must not look like any real vehicle (no Polaris, Can-Am, Honda, Yamaha, Kawasaki or Arctic Cat side-by-side; "
++         + _MERC_MAKERS + "not a pickup truck); the carbine is not a real model (no Colt, FN Herstal, Heckler & Koch, SIG Sauer or Kalashnikov rifle); "
++         "no unit patches, flags or insignia." + _MERC_3D,
+     gens=UNIQUE_GEN, only=MERC_G)
+ 
+ unit_def('mgrd', 'contract guards patrol vehicle (a closed, boxy armoured four-wheeled patrol car)', 'gnd', 'armoured car or SUV',
+@@ -2041,20 +2050,30 @@ unit_def('mgrd', 'contract guards patrol vehicle (a closed, boxy armoured four-w
+     rule=_MERC_TAIL_RULE + " It must not look like any real vehicle (" + _MERC_MAKERS + "not a pickup truck); its body, windows, wheels and turret are this game's own design.",
+     gens=UNIQUE_GEN, only=MERC_G)
+ 
+-unit_def('mmad', 'contract air defence team (a light 4x4 with a two-person team and a shoulder-fired anti-air missile launcher)', 'gnd', 'vehicle or missile launcher',
+-    "parked at the side of the dirt road, the team beside it tracking a target in the sky",
+-    {MERC_G: (_MERC_VEH, ["a light, open-topped 4x4 utility vehicle: a short, low, boxy body with a flat bonnet, a fold-down windscreen frame, a dark roll bar "
+-                          "over the two front seats, four chunky off-road tyres, a few ammunition boxes and a long launcher case in the back. Beside its right "
+-                          "side, a two-person team of contractors in mixed tan and grey kit (plate carriers, light helmets): one stands with a long, slim, "
+-                          "dark olive shoulder-fired anti-air missile launcher tube of this game's own design on his right shoulder (a plain tube with a "
+-                          "small boxy sight and a grip unit under it), aimed up at a steep angle; the second kneels beside him with binoculars."])},
+-    paint={MERC_G: "the vehicle plain matte sand-tan with a little dust, its roll bar, tyres and boxes dark grey; the launcher dark olive; the team in mixed tan and grey kit"},
++unit_def('mmad', 'contract air defence team (a light open 4x4 of this game\'s own design with one contractor beside it holding a shoulder-fired anti-air missile launcher)', 'gnd', 'vehicle or missile launcher',
++    "parked at the side of the dirt road, the contractor beside it tracking a target in the sky",
++    {MERC_G: (_MERC_VEH, ["a light, open-topped 4x4 utility vehicle of this game's own design, and one private military contractor beside it. THE 4x4: a "
++                          "low, wide body of flat, angular panels. Its short bonnet slopes down steeply to a CHISEL-SHAPED NOSE made of two flat panels "
++                          "that meet in one vertical crease down the middle of the front, like the bow of a boat: there is NO upright grille, only one "
++                          "narrow dark horizontal mesh air slot low across the nose, and thin horizontal light strips along the top edge of the nose "
++                          "instead of round headlights. The body sides lean slightly inward toward the top. Tall SIX-SIDED (hexagonal) wheel arches stand "
++                          "out from the body over all four wheels. No doors: low open side cut-outs, with a dark tube step under each. A short, raked, "
++                          "one-piece windscreen in a thick dark frame; a dark tube roll cage with an X-shaped brace above the two front seats; a low open "
++                          "cargo deck at the back with two dark ammunition boxes and a long dark launcher case lying flat inside it; four chunky off-road "
++                          "tyres on plain dark wheels. THE CONTRACTOR, one man at game-model size: a grey long-sleeved shirt, tan trousers, a tan plate "
++                          "carrier, an olive boonie hat, dark sunglasses; he holds a long, slim, dark olive shoulder-fired anti-air missile launcher tube "
++                          "of this game's own design on his right shoulder (a plain tube with a small boxy sight and a grip unit under it), aimed up at "
++                          "a steep angle."])},
++    paint={MERC_G: "the vehicle plain matte sand-tan with a little dust, its roll cage, windscreen frame, tyres, boxes and case dark grey; the launcher dark "
++                   "olive; the contractor in a grey shirt, tan trousers, a tan plate carrier and an olive boonie hat"},
+     setting={MERC_G: _MERC_SET},
+-    frame_note=("The open 4x4, the two-person team beside its right side and the long shoulder-fired launcher are exactly as described and the same in every view. "
+-                "The launcher, roll bar and tyres are dark: no pale or white tips or edges. " + _MERC_PPL),
+-    side_frame=MERC_TEAM_SIDE, top_frame=MERC_TEAM_TOP, side_style=STYLE_UL_SIDE_CONTACT, scene_frame=MERC_TEAM_SCENE,
+-    rule=_MERC_TAIL_RULE + " The vehicle must not look like any real one (" + _MERC_MAKERS + "not a pickup truck); the launcher is not a real model (no Raytheon, "
+-         "MBDA, Thales, KBM or Saab launcher).",
++    frame_note=("The open 4x4 with its chisel nose and six-sided wheel arches, the one contractor beside its right side and his long shoulder-fired launcher "
++                "are exactly as described and the same in every view. The launcher, roll cage and tyres are dark: no pale or white tips or edges. " + _MERC_PPL),
++    side_frame=_merc_one_side(_MERC_ONE_AT['mmad']), top_frame=_merc_one_top(_MERC_ONE_AT['mmad']),
++    scene_frame=_merc_one_scene("aiming the shoulder-fired launcher up at the sky"), side_style=STYLE_UL_SIDE_CONTACT,
++    rule=_MERC_TAIL_RULE + " The 4x4 must not look like any real vehicle (" + _MERC_MAKERS + "no Jeep, Hummer, Mercedes G-Class, Suzuki or Polaris; not a "
++         "pickup truck): no round headlights, no upright slatted grille, no flat upright bonnet front, no rounded wheel arches; its body, nose, arches, cage "
++         "and wheels are this game's own design, exactly as described. The launcher is not a real model (no Raytheon, MBDA, Thales, KBM or Saab launcher)." + _MERC_3D,
+     gens=UNIQUE_GEN, only=MERC_G)
+ 
+ unit_def('mdrn', 'contract drone team van (a small van that launches small attack quadcopter drones)', 'gnd', 'van or drone',
+@@ -2072,21 +2091,15 @@ unit_def('mdrn', 'contract drone team van (a small van that launches small attac
+          "Parrot, Skydio or Autel drone); the van, rack, rail and drones are this game's own design.",
+     gens=UNIQUE_GEN, only=MERC_G)
+ assert all(UD[k]['only'] == MERC_G and len([n for n in UNIT_LOOKS if UNIT_LOOKS[n].get('unit_key') == k]) == 3 for k in MERC_KEYS)
+-# the Riflemen are a squad of three: their card scene and top-down name them so (the shared frames say "one" and "A single")
+-for _v in ('scene', 'top'):
+-    _L = UNIT_LOOKS[f'ul-mrif-{MERC_G}-1-{_v}']; _u = UD['mrif']['label']
+-    for _f, _a, _b in (('prefix', f'master picture of one {_u}', f'master picture of a squad of three {_u}'), ('prefix', 'the same soldier:', 'the same three men:'),
+-                       ('subject', f'A single {_u} ', f'A squad of three {_u} ')):
+-        if _a in _L[_f]: _L[_f] = _L[_f].replace(_a, _b)
+-    assert 'one ' + _u not in _L['prefix'] and 'A single ' + _u not in _L['subject']
+-# the redos of 3 December 2026 (each flagged by its check AND by the look checker, --match): the batch's Riflemen top-down had one man facing the bottom
+-# of the picture, the Air Defence top-down had its launcher case lying out past the tailgate; each redo is one single picture with one plain sentence more
+-UNIT_LOOKS['ul-mrif-merc-1-top']['subject'] += (" All three men face the top of the picture: each man's head, shoulders and rifle point toward the top edge; "
+-    "none of them faces the bottom or the side of the picture.")
+-UNIT_LOOKS['ul-mmad-merc-1-top']['subject'] += (" The ammunition boxes and the long launcher case lie inside the cargo bed, as in the side view: nothing sticks out "
+-    "past the back of the vehicle.")
++# the redone sets' side views (4 December 2026) take the job's style anchor, the Army Base level 1 picture "B, mirrored" (light from the upper left
++# like the city; ba-army-hq-1.png of branch art-army-base-test, e696947, kept here as ref-army-hq-1-b.webp), with the Army Base anchor of the first set
++# Both side views came facing the LOWER LEFT (their checks: FLAG, point 4). They were mirrored left to right at no cost (the pictures as made are kept as
++# ul-<unit>-merc-1-side.asmade.webp), so they face the lower right like every other unit's side view and the contractor stands at the vehicle's right
++# side, as the top-down and scene prompts say; nothing was redone (ART-5)
++MERC_REDO_ANCHORS = ['ref-army-hq-1-b.webp', 'ba-v2-army-base-1.webp']
++for _k in ('mrif', 'mmad'): UNIT_LOOKS[f'ul-{_k}-{MERC_G}-1-side']['refs'] = MERC_REDO_ANCHORS
+ # the checks' wording for the contract units: people are part of the Riflemen, the Air Defence team and the Guards' card scene
+-MERC_PEOPLE = {'mrif': 'the three contractors of the squad', 'mmad': 'the two-person team beside the vehicle', 'mgrd': 'in the card scene only, the two guards beside the vehicle'}
++MERC_PEOPLE = {'mrif': 'the one contractor standing beside his buggy', 'mmad': 'the one contractor with the launcher beside the vehicle', 'mgrd': 'in the card scene only, the two guards beside the vehicle'}
+ 
+ 
+ # ---- Recon Vehicle (key rcn; docs/RECON-VEHICLE-PROPOSAL.md on master, section 4, the owner's default rule "original generic design; the checker must not be
+@@ -2569,7 +2582,7 @@ def review(name, path):
+             assert x in text; text = text.replace(x, y)
+     if name in UNIT_LOOKS and UNIT_LOOKS[name].get('unit_key') in MERC_PEOPLE:   # a contract unit: its own people are part of it, not extras
+         k = UNIT_LOOKS[name]['unit_key']; x = 'no people, no buildings.'; assert x in text
+-        text = text.replace(x, f'no people other than {MERC_PEOPLE[k]}, no buildings.').replace('The one soldier is', 'The three men are' if k == 'mrif' else 'The one soldier is')
++        text = text.replace(x, f'no people other than {MERC_PEOPLE[k]}, no buildings.')
+     parts = [{'text': text}, image_part(path)] + [image_part(os.path.join(ROOT, r)) for r in refs]
+     body = {'contents': [{'parts': parts}], 'generationConfig': {'responseMimeType': 'application/json'}}
+     verdict, reasons, usd, tok = 'FLAG', ['the check could not run or its answer was unreadable: look at the picture yourself'], 0.0, {}
