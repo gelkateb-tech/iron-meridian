@@ -12633,7 +12633,7 @@ function joinForces(a, b){ if (!a || !b || a === b) return false;
   // (a join may take the army over its limit: allowed, at the cost shown in its panel, Army Efficiency; no warning here, owner 2026-12-03)
   if (a.at === b.at && a.to === null && b.to === null){ const n0 = count(a); merge(b, a); removeEmpty(); SPLIT = null;
     if (sel.army === a.id) sel.army = b.id; sel.group = sel.group.filter(id => id !== a.id); if (sel.group.length < 2) sel.group = [];
-    sfx('order'); toast(`Merged ${pluN(n0, 'unit')} into ${armyName(b)}: ${pluN(count(b), 'unit')}.`, 'good', null); renderSide(true); return true; }
+    const sp = stackPenalty(b); sfx('order'); toast(`Merged ${pluN(n0, 'unit')} into ${armyName(b)}: ${pluN(count(b), 'unit')}${sp.over ? `, efficiency ${effPct(sp)}%` : ''}.`, 'good', null); renderSide(true); return true; }   // (over the limit the message gives the efficiency: owner 2026-12-04)
   // (to the spot where the other force stands, not the centre of its province: it merges there, rules/combat.js joinHour; one on the move is
   // followed province by province)
   const dest = b.to ?? b.at, spot = b.to !== null || b.path.length ? null : b.sail ? (b.sail.nx || b.sail.to) : b.pos;

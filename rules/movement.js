@@ -175,6 +175,11 @@ function limitShares(a, wet = onWater(a)){ const z = stackSizes(a, wet); return 
 function sharePlan(a, need){ const plan = Array.from({length:need - 1}, () => ({})); let off = 0;
   for (const r of splitRows(a)){ const base = Math.floor(r.n/need), ex = r.n % need; for (let gi = 0; gi < need; gi++){ const v = base + (((gi - off) % need + need) % need < ex ? 1 : 0); if (gi > 0 && v) plan[gi - 1][r.k] = v; } off = (off + ex) % need; }
   return plan; }
+// rows (splitRows) dealt out in turn by type into groups of at most lim, as sizePlan does (the Merge button at sea: troops and ships apart)
+function packRows(rows, lim){ const seq = []; for (const r of rows) for (let i = 0; i < r.n; i++) seq.push([(i + 0.5)/r.n, r.k]);
+  seq.sort((x, y) => x[0] - y[0] || (x[1] < y[1] ? -1 : 1)); const out = [];
+  for (let i = 0; i < seq.length; i++){ const gi = Math.floor(i/lim); if (!out[gi]) out[gi] = {}; out[gi][seq[i][1]] = (out[gi][seq[i][1]] || 0) + 1; }
+  return out; }
 // a force's own groups, in sizes given (sizes[0] stays, the rest leave): the units dealt out in turn by type, so every group gets a mix (the Merge
 // button's packing: 27 units as 10, 10, 7)
 function sizePlan(a, sizes){ const rows = splitRows(a), seq = [];
@@ -196,11 +201,15 @@ function limitSplit(a, wet = onWater(a), copyAll = false){ if (!a || a.air || a.
   return out; }
 // the Merge button (index.html): every idle force of the owner here of the same kind (ground forces and fleets, or wings) joins force a, packed into
 // as few forces within their limits as possible, a first: 27 ground units as 10, 10, 7 (sizePlan); a mix over two limits in equal shares (sharePlan).
-// On the water troops count with the ships (limit 5), so 10 troops and 3 frigates at sea pack as 5, 5, 3
+// On the water troops count with the ships (limit 5), and troops and ships pack apart (the owner, 4 December: no frigate in a troop convoy),
+// so 10 troops and 3 frigates at sea pack as convoys of 5 and 5 and a fleet of 3
 function mergePack(a){ if (!a || a.to !== null || a.fly) return a ? [a] : [];
   for (const b of S.armies) if (b !== a && b.owner === a.owner && b.at === a.at && b.to === null && !b.fly && !!b.air === !!a.air && count(b)) merge(a, b); removeEmpty();
   if (a.air) return [a, ...wingSplit(a)];
-  const w = onWater(a), z = stackSizes(a, w), L = STACK_LIM; if (z.land <= L.land && z.sea <= L.sea) return [a];
+  const w = onWater(a), z = stackSizes(a, w), L = STACK_LIM;
+  if (w){ const rows = splitRows(a), tr = rows.filter(r => DOM_T[r.t] === 'land'), sh = rows.filter(r => DOM_T[r.t] !== 'land');
+    if (tr.length && sh.length){ const g = [...packRows(tr, L.sea), ...packRows(sh, L.sea)]; return [a, ...splitPlan(a, g.slice(1))]; } }
+  if (z.land <= L.land && z.sea <= L.sea) return [a];
   let plan; if (!(z.land && z.sea)){ const d = z.land ? 'land' : 'sea', n = z[d], k = Math.ceil(n/L[d]); plan = sizePlan(a, Array.from({length:k}, (_, i) => Math.min(L[d], n - i*L[d]))); }
   else plan = sharePlan(a, limitShares(a, w));
   return [a, ...splitPlan(a, plan)]; }

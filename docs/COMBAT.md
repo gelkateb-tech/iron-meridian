@@ -114,7 +114,7 @@ plains against 4 × 10 infantry: one army of 10, 20 and 40 deal the same damage 
 - **Arriving forces** of a player merge with an idle force in the province only while the result stays within the limit.
 - **Joining past the limit** (drag a counter onto another, Join) is allowed: the army panel shows its efficiency and losses. The
   **Merge** button packs every idle force of the kind here into as few armies within the limit as possible (27 ground units: 10, 10, 7;
-  at sea troops count with the ships, so 10 troops and 3 frigates pack as 5, 5, 3). Over its limit the army bar's Speed cell is amber with a ▼.
+  at sea troops count with the ships, and troops and ships pack apart, so 10 troops and 3 frigates pack as convoys of 5 and 5 and a fleet of 3). Over its limit the army bar's Speed cell is amber with a ▼.
 - **Convoys.** The route box of an army that will be over 5 at sea offers **Sail as convoys of 5**: the army splits into convoys of 5
   or fewer on the same route, and they join again into armies of up to 10 once landed (they wait for each other up to 6 hours after the first lands; in the port of departure they sail at once, keeping
   their convoy tag). A convoy
