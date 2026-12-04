@@ -90,3 +90,44 @@ How it was applied:
 > Army Efficiency: good, but fix the side effect. A big army can't become a damage sponge. Apply the same efficiency to its defence too (like Conflict of Nations, where efficiency cuts both attack and defence), so an army over the limit also takes more damage: incoming damage × units/10 (or units/5 for ships, aircraft and troops at sea). That way an army of 20 both hits and survives like 10, and extra units add nothing at all. Rerun the November army-size tests, including 2 armies of 10 attacking 1 of 20 in a city, and show me the results.
 
 How it was applied: Army Efficiency now cuts both ways. Over its limit a force deals damage × limit/size and takes damage × size/limit (per domain: land 10; ships, aircraft and troops at sea 5), in every place damage is taken (battles, ranged fire, air strikes all go through hurt() in rules/combat.js). Speed as before. The November stack-duel (tools/stack-duel.js, all 12 cases, seeds 4242, 1, 7, 99, 2026, 31337) was rerun on today's rules, the addendum curve, the attack-only rule and this rule; results sent to the owner.
+
+## Owner answer, 2026-12-03 09:15 UTC (verbatim)
+
+> c14 go with style 2 (glossy)
+
+How it was applied:
+- DECISIONS ART-8: the glossy `g2` icon set (money, iron, oil, materials, rare materials, electronics, manpower) becomes the default top-bar look.
+- Queued as **C14 STYLE 2 INTO THE GAME**. The art-picks job (still running) rewrites the same icon code for the C12 bar B, so this job starts from the art-picks branch when that job ends and takes only the `g2` pictures from art-gemini-1203 (no gold, no Local Industry: those still wait for the owner).
+- No new Gemini pictures. The gold icon re-match in Style 2 (batch b2, about $0.20, at most $0.30) still needs the gold pick (coins or ingot) and a go.
+
+## Owner answers, 2026-12-03 09:48 UTC (verbatim)
+
+> make a new gold icon matching my decision and show me
+
+(09:17 UTC.) Applied: the coins and the ingot redrawn in Style 2 on art-gold-g2 (about $0.07); sheets on shots/2026-12-03/gold-g2.
+
+> army base use B , gold ingot
+
+How it was applied:
+- DECISIONS ART-9: Army Base variation B is level 1; levels 2-5 are made from it next (job ARMY BASE LEVELS 2-5, about $0.19, at most $0.30), each grown from the level before, then shown on the Ankara map. Nothing merges without the owner's OK.
+- The shadow direction (B is lit from the right, the city from the left) was not answered: B is kept as it is; mirroring all five levels stays a free option at cut-out time.
+- DECISIONS ART-10: the Style 2 ingot is the gold icon; it goes in with the C14 Style 2 switch once gold is in the rules (D17). My note that the ingot shares the iron bar's shape at phone size was sent with the sheets.
+
+## Owner answers, 2026-12-03 09:54 UTC (verbatim)
+
+> Two changes:
+> 1. Shadows: mirror B now, before levels 2 to 5 are built from it, so its light comes from the same side as the city buildings (top left). Every level then matches the city. If the job has already started, mirror all five at the end.
+> 2. Gold icon: it can't be told from iron by colour alone. Keep the style, but give it its own shape at phone size, like a small stack of gold bars or bars with a stamped face and a soft shine. Show me it next to the iron icon at phone size.
+> After I OK the Army Base levels, go on to the other buildings as in my all-buildings plan.
+
+How it was applied:
+1. The levels job had already started: level 2 was being drawn from the unmirrored B when the message came. So, as the owner allowed, all five levels are mirrored at the end (sources and cut-outs), then the sheets are made again.
+2. Three Style 2 gold shapes on art-gold-g2 8f734dc (about $0.14): an upright bar with a stamped face (my pick), a 2x2 stack (flagged: asked for criss-cross, drawn parallel) and a stamped slab. Sheet: shots/2026-12-03/gold-shape/gold-shape-phone.jpg. ART-10 (the ingot) waits for the owner's new pick.
+3. Other buildings after the Army Base OK: no "all-buildings plan" was found in the repo, the shots branch or this session's notes; the owner was asked to point to it or paste it.
+
+## Owner answer, 2026-12-03 10:02 UTC (verbatim)
+
+> b
+
+How it was applied: the gold icon is shape B, the 2x2 stack of gold bars (res-gold-x.g2, ?opt14=g2&gold=4), as drawn. DECISIONS ART-10 updated. It goes in with C14 STYLE 2 INTO THE GAME, shown once gold is in the rules (D17).
+

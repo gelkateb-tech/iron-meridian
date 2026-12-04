@@ -46,6 +46,9 @@ async function namesOpen(b, page){ const ctx = await b.newContext({ viewport: { 
   await p.click('[data-act="pickscn"][data-k="world64"]'); await pickNation(p, 'Germany'); await p.click('[data-act="begin"]'); await p.waitForTimeout(800);
   if (await p.locator('[data-act="start"]').count()) await p.click('[data-act="start"]');
   await p.waitForFunction(() => window.__im && window.__im.S && !window.__im.camFly, null, { timeout: 90000 }); await p.waitForTimeout(1000);
+  // (the clock is paused here, so the Paused tab shows; the names keep clear of it since the owner's notes of 2026-12-02, which master's names in the
+  // fixtures never did: the tab is hidden in this game so the names are compared with master's on the same open map. .test/fp-final.js checks the tab)
+  await p.addStyleTag({ content: '#hint > .pz{display:none!important}' });
   await p.evaluate(() => { document.querySelectorAll('.toast').forEach(t => t.remove()); const im = window.__im, S = im.S; S.speed = 0; im.SET.tipsOff = true; im.SET.saver = false; S.sunOff = 0;
     S.hour = (Math.floor(S.hour/24) + 1)*24 + 11; S.armies.length = 0; S.ncnt = {}; S.battles.length = 0; im.sel.prov = null; im.sel.army = null; try { visCache = null; } catch (e) {} im.redraw(); });
   return p; }

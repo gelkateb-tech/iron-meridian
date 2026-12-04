@@ -12,6 +12,7 @@ Two kinds of picture:
   category, unit unlock, unique upgrade and shared upgrade type (R_SHARE), 1K), every one with the same R_STYLE paragraph
   and each unit's R_LOOK; sources saved as webp q92; --prep-research crops and shrinks them into assets/art/ (banners
   rbs-<category>.webp 2240x560, icons ri-<key>.webp 256x256, with a light grain)
+- MOMENTS: the war warning's and the end screens' wide scenes (21:9 at 2K, the start screen's room sent with --ref; see MOMENTS)
 - GROWS: the next level of a building made from the picture of the level before (ba-<before>.png, shrunk to SHRINK in
   the middle of the frame) with a list of additions, so the levels share their pieces and grow visibly
 
@@ -34,6 +35,7 @@ options: --batch         send the pictures as one batch job (half price, slower;
                          <picture>.review.txt. It ONLY flags: nothing is redone automatically (standing rule: show the
                          owner the problem and ask first). Its cost is logged, so --cost includes it.
          --prep-research <name> ...   crop and shrink research pictures from assets/art-src/ into assets/art/ (no API call)
+         --prep-moments <name> ...    crop and shrink the big-moment pictures (MOMENTS: moment-war, moment-victory, moment-defeat) the same way
 """
 import sys, os, json, base64, io, time, urllib.request, urllib.error
 
@@ -527,6 +529,76 @@ R_BANNERS = {   # rbs-<category>: one wide scene per research category
                 "biggest, seen from the side at a slight three-quarter front angle, a little dust behind; open farmland."),
 }
 R_FOCUS = {'rbs-inf': 0.385}   # a banner's vertical centre for its strip crop, as a share of the height (0.5 when not listed)
+
+# ---- THE BIG MOMENTS (final polish, round 2): one wide scene each for the war warning and the two end screens, in the start screen's
+# war room (send assets/art/menu-background.webp with --ref: it is attached as the room to keep). 21:9 at 2K, sources saved as
+# assets/art-src/moment-<name>.webp (q92); --prep-moments crops the middle 3:1 strip and shrinks it to assets/art/moment-<name>.webp
+# (M_OUT, at most about 120 KB). The game loads a picture only when its screen opens.
+# moment-victory and moment-defeat are in the game; moment-war is not: the war warning is the plain sheet again (owner, 2026-11-30;
+# docs/DECISIONS.md UI-8), so it was taken out of assets/ (its cost stays in the log). The Defeat screen came back as round 2 had it (owner,
+# 2026-12-02; UI-9), with its picture from git history: no new picture was made.
+M_STYLE = ("The attached picture is the room: a dark, modern, fictional military command centre with curved rows of operator desks, "
+           "steel gantries and a domed concrete ceiling, lit mostly by teal-cyan monitor light. Draw the SAME room and the same world "
+           "(same architecture, materials, desks and screens, same photographic, cinematic look, same film grain and shallow haze), "
+           "at the moment described here; do not copy its camera or its people exactly. Style: a realistic, cinematic film still, "
+           "anamorphic wide lens, deep shadows, soft volumetric haze, rich but controlled colour.\n\n"
+           "Framing: an ultra-wide panorama for a long, thin title banner. Only a horizontal strip through the middle of the picture "
+           "will be shown, so keep everything that matters (people, the big wall display, the light sources) inside the middle third of "
+           "the height, spread across the whole width, with calm dark room above and below. Keep the upper left a little darker and "
+           "calmer than the rest: a title is laid over it. 21:9 image.\n\n"
+           "Rules: every person is a generic, anonymous adult seen from behind, from the side or in half shadow, no recognisable face "
+           "of any real person. Plain dark fictional uniforms and plain dark work clothes with no insignia, no rank marks, no medals, "
+           "no patches, no national colours. Every screen shows only abstract glowing shapes: plain map outlines, rings, dots, bars and "
+           "lines. Absolutely no readable text, no letters, no numbers, no words on any screen, wall, desk or paper. No flags, no "
+           "emblems, no logos, no trademarks, no watermark, no frame, no border.")
+MOMENTS = {   # moment-<name>: what happens in the room
+    'moment-war': ("The command room on red alert, seconds after war is declared. Red emergency beacons and red strip lights cut "
+                   "through the teal monitor glow, so the room is half deep red and half teal. Officers and operators hurry to their "
+                   "stations, some half running, one leaning over a desk and pointing at a screen, with a little motion blur on the "
+                   "people who move. On the far wall a very large display shows a dark world map with glowing red warning marks: red "
+                   "rings, red triangles and red arcs spreading across it. Tense, urgent, dangerous."),
+    'moment-victory': ("The same command room at dawn, the war just won. Warm golden morning light pours in from high openings on "
+                       "one side and mixes with the soft teal of the monitors, long warm light shafts in the haze. The staff have "
+                       "risen from their desks: they stand in small groups, relieved and tired, two of them shaking hands, one with "
+                       "a hand on a colleague's shoulder, a few quietly applauding. The very large wall display is calm: a world map "
+                       "in soft, steady teal and gold with no warning marks. Proud, calm, hopeful."),
+    'moment-defeat': ("The same command room abandoned after a lost war. Every screen and the very large wall display are dark and "
+                      "dead, a few of them cracked. One single dim amber emergency lamp still glows on a wall and throws a weak pool "
+                      "of light across empty desks; the rest of the room is cold blue-grey shadow. An overturned office chair lies in "
+                      "the aisle, loose papers are scattered over the floor and the desks, a headset hangs from its cable, fine dust "
+                      "hangs in the air and catches the light. Nobody is in the room. Silent, cold, final."),
+}
+M_OUT = (1680, 560)   # the middle 3:1 strip
+M_FOCUS = {}          # a picture's vertical centre for its strip crop, as a share of the height (0.5 when not listed)
+M_REVIEW = (
+    "You are the quality checker for the pictures of a strategy game. Picture 1 is the NEW picture to check: a wide scene shown as a "
+    "banner on one of the game's big screens. {refs}\n\nWhat the new picture was asked to show:\n{what}\n\n"
+    "Check the new picture against this checklist, each point on its own:\n"
+    "1. THE MOMENT: it shows the moment asked for, with the mood asked for, readable at a glance.\n"
+    "2. SAME WORLD: it is the same kind of room as the reference (a dark, modern military command centre with operator desks and "
+    "monitors) in the same photographic, cinematic look; not a drawing, not a cartoon, not a bright office.\n"
+    "3. NO TEXT: no readable text, letters, numbers or words anywhere (screens, walls, desks, papers); abstract shapes are fine.\n"
+    "4. NO REAL MARKS: no flags, no national colours, no emblems, logos or trademarks, no real insignia, rank marks, medals or "
+    "uniforms of real forces, no recognisable real person.\n"
+    "5. FRAMING: a wide panorama; everything that matters sits in the middle third of the height, so a 3:1 strip through the middle "
+    "still tells the moment; the upper left is calm and dark enough for a white title.\n"
+    "6. CLEAN: no frame, border, watermark, split picture, or badly broken anatomy that catches the eye.\n\n"
+    'Answer with JSON only, in this shape: {{"verdict": "PASS" or "FLAG", "reasons": ["short plain reason", "..."]}}. '
+    "Use PASS only if all six points are fine (reasons may then be empty). Use FLAG if any point fails or you are unsure, and "
+    "name each failed point by its number and a short plain reason (under 20 words each).")
+
+def prep_moments(names):
+    """crops a moment picture to the 3:1 strip around its focus and shrinks it to M_OUT, saved as webp in assets/art/ (at most about 120 KB)"""
+    from PIL import Image
+    for n in names:
+        im = Image.open(os.path.join(OUT, f'{n}.webp')).convert('RGB'); w, h = im.size
+        sh = round(w * M_OUT[1] / M_OUT[0]); cy = M_FOCUS.get(n, 0.5) * h; y0 = int(max(0, min(h - sh, cy - sh / 2)))
+        im = grain(im.crop((0, y0, w, y0 + sh)).resize(M_OUT, Image.LANCZOS), 1.6, n)
+        dst = os.path.join(ROOT, 'assets', 'art', f'{n}.webp')
+        for q in (80, 76, 72, 68, 64, 60):
+            im.save(dst, 'WEBP', quality=q, method=6)
+            if os.path.getsize(dst) <= 120 * 1024: break
+        print(f'{os.path.relpath(dst, ROOT)}  {im.size[0]}x{im.size[1]}  q{q}  {os.path.getsize(dst) // 1024} KB')
 # rbs-inf (owner): the strip starts just above the helmets, so the row crop takes the feet, never the heads
 # R_SHARE: one picture for every node of an upgrade type that appears in several unit lines (owner: reuse one icon per type);
 # the game maps those nodes to ri-t-<type> (index.html rKey). A generation reuses its unit's unlock picture (no picture of its own)
@@ -2467,6 +2539,7 @@ def review_kind(name):
 def review_what(name):
     if name in UNIT_LOOKS: return UNIT_LOOKS[name]['prefix'] + ' ' + UNIT_LOOKS[name]['subject']
     if name in SUBJECTS: return SUBJECTS[name]
+    if name in MOMENTS: return MOMENTS[name]
     if name in BUNKER_EDITS: return 'an edit of the same bunker at level 1, grown to level 5: ' + BUNKER_EDITS[name][1]
     if name in HQ_EDITS: return 'an edit of the same headquarters building (one level of a building growing from level 1 to 5): ' + HQ_EDITS[name][1]
     if name in GROWS: return 'a building level: ' + GROWS[name][1]
@@ -2489,6 +2562,7 @@ def review(name, path):
     else: rtxt = 'The other attached picture(s) are the reference(s) it was made from.'
     p3, p4 = (review_kind(name) if name in UNIT_LOOKS else (REVIEW_P3, REVIEW_P4))
     text = REVIEW_PROMPT.format(refs=rtxt, what=review_what(name), p3=p3, p4=p4, style=UNIT_LOOKS[name]['style'] if name in UNIT_LOOKS else STYLE_V2)
+    if name in MOMENTS: text = M_REVIEW.format(refs='Picture 2 is the reference: the room of the start screen. Compare the room and the look only, not the camera or the people.' if refs else 'There is no reference picture.', what=MOMENTS[name])
     parts = [{'text': text}, image_part(path)] + [image_part(os.path.join(ROOT, r)) for r in refs]
     body = {'contents': [{'parts': parts}], 'generationConfig': {'responseMimeType': 'application/json'}}
     verdict, reasons, usd, tok = 'FLAG', ['the check could not run or its answer was unreadable: look at the picture yourself'], 0.0, {}
@@ -2604,7 +2678,7 @@ def building(name): return name.rsplit('-', 1)[0]   # naval-yard-3 -> naval-yard
 
 def prompt(name): return SUBJECTS[name] + '\n\n' + STYLES.get(building(name), STYLE_V2 if name.startswith('v2-') else STYLE)
 
-def stem(name): return name if name in ICONS or name in RES_ICONS or name in R_BANNERS or name in R_ICONS or name in UNIT_LOOKS else f'ba-{name}'
+def stem(name): return name if name in ICONS or name in RES_ICONS or name in R_BANNERS or name in R_ICONS or name in UNIT_LOOKS or name in MOMENTS else f'ba-{name}'
 
 def free_path(name, force):
     p = os.path.join(OUT, f'{stem(name)}.png')
@@ -2674,6 +2748,10 @@ def request(name, refs, change=None):
         images = [src]
     elif name in ICONS: text, images = ICONS[name], []
     elif name in RES_ICONS: text, images = RES_ICONS[name] + '\n\n' + RES_STYLE, [os.path.join(OUT, r) for r in RES_REFS]
+    elif name in MOMENTS:   # a big-moment scene: the start screen's war room (--ref) at another moment
+        REF_USED[name] = [os.path.relpath(os.path.abspath(x), ROOT) for x in refs]
+        return {'contents': [{'parts': [{'text': MOMENTS[name] + '\n\n' + M_STYLE}] + [image_part(r) for r in refs]}],
+                'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': '21:9', 'imageSize': '2K'}}}
     elif name in R_BANNERS or name in R_ICONS:   # the research screen: no reference picture, the shared style
         ban = name in R_BANNERS
         return {'contents': [{'parts': [{'text': (R_BANNERS if ban else R_ICONS)[name] + '\n\n' + (R_BANNER if ban else R_ICON) + '\n\n' + R_STYLE}]}],
@@ -2713,7 +2791,7 @@ def save(name, reply, force, batch):
         p = free_path(name, force); im = Image.open(io.BytesIO(data))
         print(f'  {name}: reply picture {im.size[0]}x{im.size[1]}')
         if name in ICONS: im.save(p[:-4] + '.grey.png'); cutout(im).save(p)
-        elif name in R_BANNERS or name in R_ICONS or name in UNIT_LOOKS: p = p[:-4] + '.webp'; im.convert('RGB').save(p, 'WEBP', quality=95 if name in UNIT_LOOKS else 92, method=6)   # research sources: webp q92, not big PNGs
+        elif name in R_BANNERS or name in R_ICONS or name in UNIT_LOOKS or name in MOMENTS: p = p[:-4] + '.webp'; im.convert('RGB').save(p, 'WEBP', quality=95 if name in UNIT_LOOKS else 92, method=6)   # research sources: webp q92, not big PNGs
         else: im.save(p)
     verdict, reasons = (review(name, p) if REVIEW and p else (None, []))   # the check only flags; nothing is redone
     with open(LOG, 'a') as f:
@@ -2800,7 +2878,7 @@ def main(a):
     if a[0] == '--doc-shared': doc_shared(); return
     if a[0] == '--doc': doc_unit(a[1]); return
     if a[0] == '--list':
-        for n in list(SUBJECTS) + list(UNIT_LOOKS) + list(GROWS) + list(ICONS) + list(REDRAWS) + list(RES_ICONS) + list(R_BANNERS) + list(R_ICONS):
+        for n in list(SUBJECTS) + list(UNIT_LOOKS) + list(GROWS) + list(ICONS) + list(REDRAWS) + list(RES_ICONS) + list(R_BANNERS) + list(R_ICONS) + list(MOMENTS):
             print(('done ' if any(os.path.exists(os.path.join(OUT, f'{stem(n)}.{x}')) for x in ('png', 'webp')) else '     ') + n + (f'  (grows from {GROWS[n][0]})' if n in GROWS else ''))
         return
     if a[0] == '--cost':
@@ -2830,10 +2908,11 @@ def main(a):
                 v, rs = review(n, q); print(f'{n}: {v}' + ''.join(f'\n    - {x}' for x in rs))
             print(cost_line()); return
         elif a[i] == '--prep-research': prep_research(a[i + 1:]); return
+        elif a[i] == '--prep-moments': prep_moments(a[i + 1:]); return
         elif a[i] == '--edit': edits.append((a[i + 2], [a[i + 1]], a[i + 3])); i += 3
         elif a[i] in BUNKER_EDITS: edits.append((a[i], [os.path.join(OUT, f'ba-{BUNKER_EDITS[a[i]][0]}.png')], BUNKER_EDITS[a[i]][1]))
         elif a[i] in HQ_EDITS: edits.append((a[i], [os.path.join(OUT, f'ba-{HQ_EDITS[a[i]][0]}.png')], HQ_EDITS[a[i]][1]))
-        elif a[i] in SUBJECTS or a[i] in UNIT_LOOKS or a[i] in GROWS or a[i] in ICONS or a[i] in REDRAWS or a[i] in RES_ICONS or a[i] in R_BANNERS or a[i] in R_ICONS: names.append(a[i])   # repeat a name for more tries
+        elif a[i] in SUBJECTS or a[i] in UNIT_LOOKS or a[i] in GROWS or a[i] in ICONS or a[i] in REDRAWS or a[i] in RES_ICONS or a[i] in R_BANNERS or a[i] in R_ICONS or a[i] in MOMENTS: names.append(a[i])   # repeat a name for more tries
         else: raise SystemExit(f'unknown name or option: {a[i]} (see --list)')
         i += 1
     if batch and any(n in GROWS and GROWS[n][0] in names for n in names):
@@ -2849,7 +2928,7 @@ def main(a):
         if REVIEW: print('--- THE CHECK (sent after each picture, with the new picture first and its references after it)\n' + REVIEW_PROMPT.format(refs='<which pictures are attached>', what='<the picture\'s prompt>', p3='<by kind>', p4='<by kind>', style='<its style block>') + f'\n[model: {REVIEW_MODEL}]')
         return
     os.makedirs(OUT, exist_ok=True)
-    balance_guard(len(jobs) * (0.045 if batch else 0.09) + (len(jobs) * 0.01 if REVIEW else 0))   # (a generous estimate, not the price)
+    balance_guard(sum((0.045 if batch else 0.2 if n in MOMENTS else 0.09) for n, _ in jobs) + (len(jobs) * 0.01 if REVIEW else 0))   # (a generous estimate, not the price)
     if batch: batch_run(jobs, force)
     else:
         for n, r in jobs: save(n, call('POST', f'models/{MODEL}:generateContent', r), force, False)

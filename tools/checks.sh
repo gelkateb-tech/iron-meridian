@@ -20,7 +20,11 @@ run rebels2 node .test/rebels2.js
 run d10 node .test/d10.js
 run dealings node .test/dealings.js
 run anchor node .test/anchor-check.js 1440 900 1
+run stack-shots node .test/stack-shots.js   # (army efficiency: the panel line, Merge, convoys, crowding, desktop and phone)
 run patrol-loop node .test/patrol-loop.js   # (PATROL LOOP: the patrols' small, slow orbit, easy to tap; the sight ranges the same)
+run feel node .test/feel.js                  # (the polish job: taps, orders and building marks and sounds)
+run fp-battle node .test/fp-battle.js         # (the polish job, round 2: battle embers, first contact, won and lost, war breaks out)
+run fp-final node .test/fp-final.js           # (the polish job's last step: the old war warning, the Defeat and Victory screens without achievements, no shake on hit, the Paused tab, the teal bar buttons)
 # nat-oldsave loads a save of the old build (master 8d9051c) into this one: that build is made once in .test/base8d9 (not kept in git)
 if [ ! -f "$ROOT/.test/base8d9/.test/page.html" ]; then echo "making .test/base8d9 (the old build nat-oldsave needs)"
   rm -rf -- "$ROOT/.test/base8d9"; mkdir -p "$ROOT/.test/base8d9" && git -C "$ROOT" archive 8d9051c | tar -x -C "$ROOT/.test/base8d9" && bash "$ROOT/.test/base8d9/tools/mkpage.sh" > "$L/base8d9.log" 2>&1; fi
@@ -31,6 +35,8 @@ run balance node tools/balance.js
 run natbal node tools/nations-balance.js
 run eco node tools/eco-check.js --scenarios
 run duel node tools/stack-duel.js --scenarios
+run stacks node .test/stacks.js   # (army efficiency rules, old-save split, the computer's convoys, the duel on 3 seeds)
+run stack-probe node tools/stack-probe.js --seeds 12345 --days 30 --check   # (no computer force over a limit)
 run build node tools/build.js
 rm -rf -- "$ROOT/dist"
 if awk '$2 != 0 { bad = 1 } END { exit bad }' "$L/summary.txt"; then echo "ALL PASSED ($L)"; else echo "FAILED: $(awk '$2 != 0 { printf "%s ", $1 }' "$L/summary.txt")($L)"; exit 1; fi
