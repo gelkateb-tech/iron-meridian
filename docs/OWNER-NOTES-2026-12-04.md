@@ -78,3 +78,37 @@ How it was applied:
 - 3. Army size limit: Merge at sea keeps ships out of troop convoys (troops in convoys of up to 5, ships in fleets of up to 5, also under the limit). The join message gives the efficiency when over the limit. Computer armies per province: 6-7 for short spells accepted. Then job 1 merges into the Dev Build (golden re-recorded, rules change approved), and jobs 2 and 3 start.
 - 4. Art picks: font 1 kept. IFV, artillery, rocket artillery and SAM get the 3D tank's look at the buildings' camera angle (before/after desktop and phone). Rail height, one quiet-machine phone speed run and merge order (quick-fixes-1130 B2-B8 with art-picks-1202, DECISIONS.md keeps both sides) as suggested. Then merged into the Dev Build.
 
+## Answers and decisions (4), 10:50 (verbatim; also on shots messages/2026-12-04/10-50-answers-4.md)
+
+> Answers and decisions (4):
+>
+> 1. ARMY BASE LEVELS (art-army-base-test): yes to your four suggestions (keep levels 2 and 3, level 5's barriers are fine, keep level 4's tank under the canopy, keep the level 5 flag size). Merge into the Dev Build.
+>
+> 2. VICTORY AND DEFEAT (vd-screens): keep it as is (no reason line; keep "World statistics" on small phones). Merge into the Dev Build.
+>
+> 3. C14 GLOSSY ICONS (c14-g2): yes to your suggestions. Merge right after art picks.
+>
+> 4. HOLD FIRE stays free. Free: Default and Hold fire. Everything else (Aggressive, Offensive, Return Fire, Shoot on Sight) is War Cabinet. The stances (Hold, Defend, Preserve) stay free.
+>
+> 5. REWARD CELEBRATION on the Victory and Defeat screens (build it with or right after XP and ranks). I want players to chase this feeling:
+> - Victory: a reward panel under the title, played in this order:
+>   - Gold won: slot-machine reels that spin, slow down and lock in digit by digit on the amount, then a coin burst with a coin sound.
+>   - XP earned: counts up while the rank bar fills.
+>   - Rank up (if it happens): the new insignia stamps on with a flash and "Rank up!".
+>   - A gold shimmer across VICTORY and a light confetti burst.
+> - The amounts are fixed by the result (placing). Never random: the reels only show the amount already earned.
+> - Defeat: XP earned and the rank bar only, quieter.
+> - Tap to skip. Battery saver gets a light version (no confetti, short count-up). Sound follows the sound setting; if the game has no sounds yet, tell me.
+> - The gold reel stays off until I've set gold's value and victory gold. Build it behind a switch with a placeholder amount so I can see it.
+> - Show me screenshots (desktop and phone) and a short clip before merging.
+>
+> 6. REPLAYS IN ARCHIVES: when a game ends, keep its replay record (who held which provinces each day) with the game in Archives, so any finished game can be replayed from Archives, online too. Add it to docs/ONLINE-SERVER.md, and keep it with the finished games on this device for now. Tell me the size per game.
+
+How it was applied:
+- 1. Army Base levels: the four suggestions taken; art-army-base-test merged into the Dev Build after its checks.
+- 2. Victory and Defeat: kept as built; vd-screens merged into the Dev Build after its checks.
+- 3. C14 Style 2 icons: the suggestions taken (old icon files deleted later; Style 2 tool settings in a small follow-up with Local Industry; missiles crate unchanged; materials and electronics kept); c14-g2 merges right after art picks.
+- 4. Fire modes: free = Default and Hold fire; War Cabinet = Aggressive, Offensive, Return Fire, Shoot on Sight; stances Hold, Defend, Preserve free. Sent to the lobby perks job.
+- 5. Reward celebration: built with the XP and ranks build (one job, on the lobby branch). The game already has sounds (about 25, made in code with Web Audio, following the sound setting); a coin sound is made the same way. The gold reel behind a switch with a placeholder amount, off until the owner sets gold's value and victory gold.
+- 6. Replays in Archives: each finished game keeps its replay record with it in Archives on this device; docs/ONLINE-SERVER.md gets it; the size per game is measured and reported. Queued as its own small job on the lobby branch.
+
