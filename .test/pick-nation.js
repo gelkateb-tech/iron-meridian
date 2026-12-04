@@ -23,6 +23,6 @@ async function playCard(p){
   await p.waitForFunction(() => document.querySelector('#lbCard [data-lb="enter"]') || document.querySelector('[data-act="continue"]'), null, { timeout: 60000 });
   if (await p.locator('[data-act="continue"]').count()){ await p.click('[data-act="continue"]'); return; }   // (an older page with no lobby)
   const skip = p.locator('#lbTip:not([hidden]) [data-lb="tip-skip"]'); if (await skip.count()) await skip.click();
-  await p.click('#lbCard [data-lb="enter"]'); await p.waitForFunction(() => document.getElementById('lobby').hidden && window.S && S.started, null, { timeout: 30000 });
+  await p.click('#lbCard [data-lb="enter"]'); await p.waitForFunction(() => document.getElementById('lobby').hidden && typeof S !== 'undefined' && S && S.started, null, { timeout: 30000 });
 }
 module.exports.playCard = playCard;

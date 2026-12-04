@@ -11,7 +11,7 @@ const sv = (process.argv[2] || 'on') === 'on', T = +(process.argv[3] || 8);
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await p.addInitScript(a => { window.__amb = a; }, process.argv[4] === 'amb');   // amb: also check frames where only ambient motion registered (its own changes then show too)
   await p.addInitScript(s => { try { localStorage.setItem('iron-meridian-settings', JSON.stringify({saver: s})); } catch (e) {} }, sv);
-  await p.goto('file://' + __dirname + '/page.html?rdlive'); await p.waitForTimeout(900);
+  await p.goto('file://' + __dirname + '/page.html?rdlive'); await p.waitForTimeout(900); await require('./pick-nation.js').toPicker(p);
   await p.click('[data-act="pick"][data-p="5"]'); await p.click('[data-act="begin"]'); await p.waitForTimeout(300); await p.click('[data-act="start"]');
   await p.waitForFunction(() => window.__im && !window.__im.camFly, null, { timeout: 20000 }); await p.waitForTimeout(1500);
   const check = () => p.evaluate(async () => { const im = window.__im, rd = im.rd, raf = () => new Promise(r => requestAnimationFrame(() => r()));

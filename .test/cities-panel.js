@@ -9,7 +9,7 @@ const bad = [], errs = [], ok = (c, m) => { if (!c) bad.push(m); };
     const ctx = await b.newContext(vp), p = await ctx.newPage();
     p.on('pageerror', e => errs.push(dev + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(dev + ' console: ' + m.text()); });
     await p.addInitScript(() => { let a = 20261112; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; }; });
-    await p.goto('file://' + PAGE); await p.waitForSelector('[data-act="pick"]'); await p.evaluate(() => localStorage.clear());
+    await p.goto('file://' + PAGE); await require('./pick-nation.js').toPicker(p); await p.evaluate(() => localStorage.clear());
     await pickNation(p, 'Germany'); await p.click('[data-act="begin"]'); await p.click('[data-act="start"]');
     await p.waitForFunction(() => window.__im && window.__im.S && !window.__im.camFly, null, {timeout:30000}); await p.waitForTimeout(300);
     // a coastal city, an inland one, a few more of ours; plenty of everything, so what is left out is the rules, not the purse

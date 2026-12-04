@@ -6,7 +6,7 @@ const errors = [], ok = (c, msg) => { if (!c) errors.push(msg); };
 async function run(b, name, vp, dpr){
   const p = await b.newPage({ viewport: vp, deviceScaleFactor: dpr }); const errs = []; p.on('pageerror', e => errs.push(e.message));
   const shot = async f => { if (OUT) await p.screenshot({ path: path.join(OUT, `${name}-${f}.png`) }); };
-  await p.goto('file://' + __dirname + '/page.html'); await p.waitForTimeout(400);
+  await p.goto('file://' + __dirname + '/page.html'); await p.waitForTimeout(400); await require('./pick-nation.js').toPicker(p);
   await p.click('[data-act="pick"][data-p="5"]'); await p.click('[data-act="begin"]'); await p.click('[data-act="start"]'); await p.click('#sp0'); await p.waitForTimeout(200);
   // Germany (the player, nation 0) has taken three French border provinces, among them a city with an Arms Industry
   const ids = await p.evaluate(() => { const S = window.__im.S, G = window.__im.G || window.G; const fr = S.nations.findIndex(n => n.name === 'France');

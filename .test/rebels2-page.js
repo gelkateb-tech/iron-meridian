@@ -9,7 +9,7 @@ const bad = [], errs = [], ok = (c, m) => { if (!c) bad.push(m); };
   for (const [dev, vp] of [['desk', {viewport:{width:1440, height:900}}], ['phone', {viewport:{width:440, height:900}, isMobile:true, hasTouch:true, deviceScaleFactor:2}]]){
     const ctx = await b.newContext(vp), p = await ctx.newPage();
     p.on('pageerror', e => errs.push(dev + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(dev + ' console: ' + m.text()); });
-    await p.goto('file://' + PAGE + '?start=nations'); await p.waitForSelector('[data-act="pick"]'); await p.evaluate(() => localStorage.clear());
+    await p.goto('file://' + PAGE + '?start=nations'); await require('./pick-nation.js').toPicker(p); await p.evaluate(() => localStorage.clear());
     await pickNation(p, 'Poland'); await p.click('[data-act="begin"]'); await p.click('[data-act="start"]');
     await p.waitForFunction(() => window.__im && window.__im.S && !window.__im.camFly, null, {timeout:30000}); await p.waitForTimeout(300);
     const t = await p.evaluate(() => { const im = window.__im, S = im.S, G = im.G; S.speed = 0; const DE = S.nations.findIndex(N => N.name === 'Germany');

@@ -18,7 +18,7 @@ const WAR_SHA = 'e5f34b51e91551a94d59404a3c9541ab16ebd558';   // warWarning() as
   const b = await chromium.launch({ args: ['--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required'] });
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await ctx.newPage(), reqs = [];
   p.on('request', r => reqs.push(r.url())); p.on('pageerror', e => errors.push('pageerror: ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|net::/.test(m.text())) errors.push('console: ' + m.text()); });
-  await p.goto('file://' + __dirname + '/page.html?start=nations'); await p.waitForSelector('[data-act="pick"]'); await p.waitForTimeout(500);
+  await p.goto('file://' + __dirname + '/page.html?start=nations'); await require('./pick-nation.js').toPicker(p); await p.waitForTimeout(500);
   ok('the start screen has the header strip', await p.evaluate(() => { const h = document.querySelector('#sheet > .hband'); return !!h && /new campaign/i.test(h.textContent) && /regular/i.test(h.textContent); }));
   await pickNation(p, 'Germany'); await p.click('[data-act="begin"]'); await p.click('[data-act="start"]');
   await p.waitForFunction(() => window.__im && window.__im.S && window.__im.S.started !== false && !window.__im.camFly, null, { timeout: 90000 }); await p.waitForTimeout(1500);

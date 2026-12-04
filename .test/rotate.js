@@ -24,7 +24,7 @@ const quiet = async p => { for (let i = 0; i < 40; i++){ const a = await draws(p
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }), p = await ctx.newPage();
     p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
     await p.addInitScript(sv => { try { localStorage.setItem('iron-meridian-settings', JSON.stringify({saver: sv})); } catch (e) {} }, sv);
-    await p.goto('file://' + __dirname + '/' + PAGE); await p.waitForTimeout(900);
+    await p.goto('file://' + __dirname + '/' + PAGE); await p.waitForTimeout(900); await require('./pick-nation.js').toPicker(p);
     await p.click('[data-act="pick"][data-p="5"]'); await p.click('[data-act="begin"]'); await p.waitForTimeout(300); await p.click('[data-act="start"]');
     await p.waitForFunction(() => window.__im && !window.__im.camFly, null, { timeout: 20000 }); await p.waitForTimeout(2500);
     await p.evaluate(() => { document.querySelectorAll('.toast').forEach(t => t.remove()); const im = window.__im, G = im.G, S = im.S; S.speed = 0; im.v3c.clearSel();
