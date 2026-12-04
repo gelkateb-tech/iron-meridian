@@ -55,6 +55,9 @@ Gemini: log every batch with the running total since the top-up; stop and ask if
 
 ## Next free slots (in this order)
 
+**TRIPO TEST** (owner 2026-12-04 08:55, verbatim on shots messages/2026-12-04/08-55-tripo-test.md): FIRST in the next free slot. Tank and a 3-soldier infantry group to 3D with Tripo, soldiers rigged with walk and fire, looping strips from the map camera with light from the top left, at map size, transparent; a sheet and clips at Ankara, desktop and phone, next to today's units; Tripo free credits only (tell the owner before going past them). Runs as a new cloud session (TRIPO_API_KEY reaches new sessions only; api.tripo3d.ai added to the Default environment's hosts, 2026-12-04). Branch tripo-test; nothing merges.
+**HOLD (owner 2026-12-04 08:55): "Hold every unit and mercenary picture redo until I've seen this test."** Held: the Contract Riflemen and Air Defence redo (the mercenaries job goes on without Gemini) and the 3D ground units job (IFV, artillery, rocket artillery, SAM).
+
 **From the owner's answers 2 (2026-12-04 07:07, verbatim in docs/OWNER-NOTES-2026-12-04.md), in this order:**
 1. **ANTI-AIR JOB 2** (Interceptor removal and Mobile Anti-Air), then **JOB 3** (Missile Defence), on aa-stacks after job 1 merges.
 2. **LOBBY PERKS AND PICTURES** on lobby: War Cabinet perks, fire modes (tell the owner before gating any mode free today), queues, rally extras, artillery fire control; Gemini core 19 + 12 icons (about $1.37, at most $2.29); show before merging.
