@@ -278,7 +278,7 @@ Mercenaries then join its ordinary forces; the planner moves them like any unit.
 
 **The full test plan, in the build:**
 1. `node tools/headless.js --games 3 --days 90 --provoke 3 --stats` on the nations world, before and after: outposts built and their levels by day 30 / 60 / 90, mercenaries alive, their share of all units, provinces changing hands, manpower and money stocks.
-2. **Pass marks** (my defaults; the second and fourth changed by the owner's answer to question 16, (a), 4 December 2026, Built I): outposts only in nations that are or were at war; **mercenaries at most 15% of a nation's army at the time of hiring**; provinces changing hands within 15% of today's runs; **no more than one money-out spell a game while holding an outpost**. *(Until 4 December the second and fourth read "at most 15% of any nation's units" (any day) and "no nation's money below zero for more than a day".)*
+2. **Pass marks** (my defaults; the second and fourth changed by the owner's answer to question 16, (a), 4 December 2026, Built I): outposts only in nations that are or were at war; **mercenaries at most 15% of a nation's army at the time of hiring**; provinces changing hands within 15% of today's runs; **no more than one money-out spell a game while holding an outpost** (this last one **accepted as it is by the owner on 4 December 2026**, Built J: it is reported, but no longer fails the run). *(Until 4 December the second and fourth read "at most 15% of any nation's units" (any day) and "no nation's money below zero for more than a day".)*
 3. All-computer runs without wars: no outpost at all (so `nations-balance.js` is unchanged).
 4. The classic world: no outpost (below), so `node tools/split-golden.js 20` and `node tools/headless.js --check` stay the same.
 5. A scenario test: the outpost builds and costs manpower; the cap stops the 5th hire at level I; capture wrecks the outpost and keeps the units; money at zero sends one mercenary home a day; an old save loads.
@@ -638,3 +638,29 @@ Later the same day the owner added: "Hold every unit and mercenary picture redo 
   - **The pale rim on the outpost cut-outs.** It was the steep edge of each shadow, kept as building. New `FLOOR_MARKS` boxes in `tools/cutout-angled.py` (in source pixels, for each level) turn smooth, neutral, ground-connected pixels inside the boxes into ground. `bn-merc-1..3` were recut (`--meta`), and `bn-foot.py` was rerun; only the three outpost entries changed. A little pale grey stays under the level III shelter and between the level II containers.
   - **The hire list wording.** Under the hire cards, the row now says "New units appear at the outpost, in <province>" (in a city it still says "in the city"). The rally point messages name the outpost's province.
 - **Checks:** golden "GOLDEN same" (nothing re-recorded); `merc-page` 0 on desktop and phone (with `mpSum` and `rallyRow`); `tools/checks.sh`: all pass except anchor (only the known (G) on a rerun), merc-wars (the money mark above), and waypoints and controls, which failed under load and passed on a rerun.
+
+### J. The money mark: the $200M cushion test, then accepted as it is (4 December 2026)
+
+The owner's words (4 December 2026), verbatim: "6. MERCENARIES (merc-build): question 1 (b), and if it still fails, (a). Question 2: yes, after the Tripo test. Question 3: wait. Question 4: merge with today's pictures."
+
+Question 1 was the money mark ("no more than one money-out spell a game while holding an outpost"), which failed in Built I. (b) was: the computer keeps a bigger cushion after hiring, $200M instead of $100M (`MERC.aiCushion`), then rerun. (a) was: accept the mark as it is.
+
+- **The test.** `aiCushion` was set to 200 (no other change) and `tools/merc-wars.sh` was run twice with its usual seeds (12345, 7 and 99, 90 days, wars forced). Both runs gave the same numbers.
+
+| | $100M (as built) | $200M (the test) |
+|---|---|---|
+| Money-out spells while holding an outpost | 7 in 5 nations | 3 in 2 nations |
+| Most in one nation in one game | 2 (Norway, Bolivia) | 2 (Morocco, seed 12345) |
+| Per game, all nations together (seeds 12345 / 7 / 99) | 2 / 1 / 4 | 2 / 0 / 1 |
+| Longest money-out run while holding an outpost | 12 days (Yemen) | 25 days (Morocco) |
+| Hires (3 games) | 198 | 113 |
+| Largest share at the time of hiring | 10.0% (Egypt) | 10.0% (Russia) |
+| 15% mark at the time of hiring | PASS | PASS |
+| Largest share on any day (old mark, info) | 23.5% (Brazil) | 20.0% (Israel) |
+| Captures (before mercenaries: 2,516) | 2,513 (-0.1%) | 2,492 (-1.0%) |
+
+- **The mark still failed with $200M.** The bigger cushion halved the hiring and cut the spells from 7 to 3, but Morocco still had 2 spells in one game, one of them 25 days long. So, as the owner chose, it is **(a): accepted as it is**.
+- **The cushion is back at $100M** (`MERC.aiCushion: 100`, as approved in question 17). The computer's behaviour is exactly as in Built I, and the golden fingerprint is unchanged.
+- **`tools/merc-check.js marks`** still works out and prints the money mark. When it is over the mark, the line reads ACCEPTED ("accepted as it is by the owner 2026-12-04, not a failure") and it no longer fails the run. The other four marks still fail the run as before. With the $100M numbers, `merc-wars` now ends "MERCENARY MARKS OK: 5".
+- Recorded in `docs/DECISIONS.md` (ECO-16).
+

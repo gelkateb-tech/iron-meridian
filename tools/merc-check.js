@@ -15,7 +15,8 @@
 //                                                          money ran out in a row. [file]: the report as JSON. Works on an older build (IM_ROOT)
 //   node tools/merc-check.js marks <after.json> <before.json>   the pass marks of MERCENARIES 5 on two reports of "wars"; exit 1 when one fails (the
 //                                                          share is read at the time of hiring and the money mark counts spells while holding an
-//                                                          outpost: question 16 (a), owner 4 December 2026)
+//                                                          outpost: question 16 (a), owner 4 December 2026; the money mark is accepted
+//                                                          as it is, reported but not failed: owner 4 December 2026, question 1 (a))
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.resolve(process.env.IM_ROOT || path.join(__dirname, '..'));
 const rulesOf = root => { const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), F = [...html.matchAll(/<script\s[^>]*\bsrc\s*=\s*"(rules\/[^"]+\.js)"/g)].map(m => m[1]);
@@ -159,22 +160,24 @@ if (MODE === 'wars'){ const days = +(process.argv[3] || 90), seeds = (process.ar
     console.log(`  largest mercenary share: ${r.shareMax.slice(0, 5).map(x => `${x.n} ${(x.v*100).toFixed(1)}% (${x.m} of ${x.u}, day ${x.day})`).join(', ') || 'none'}; money out 2+ days in a row: ${r.shortMax.map(x => `${x.n} ${x.v}`).join(', ') || 'none'}; of them while holding an outpost: ${(r.shortOp || []).map(x => `${x.n} ${x.v}`).join(', ') || 'none'}`);
     return r; });
   if (file) fs.writeFileSync(file, JSON.stringify(reps, null, 1)); process.exit(reps.some(r => r.err) ? 1 : 0); }
-if (MODE === 'marks'){ const A = JSON.parse(fs.readFileSync(process.argv[3], 'utf8')), B = JSON.parse(fs.readFileSync(process.argv[4], 'utf8')), out = [], chk = (name, c, d) => out.push({name, ok:!!c, d});
+if (MODE === 'marks'){ const A = JSON.parse(fs.readFileSync(process.argv[3], 'utf8')), B = JSON.parse(fs.readFileSync(process.argv[4], 'utf8')), out = [], chk = (name, c, d, acc) => out.push({name, ok:!!c, d, acc});
   const notWar = A.flatMap(r => r.outposts.filter(o => !o.wasAtWar)); chk('outposts only in nations that are or were at war', !notWar.length, `${A.reduce((s0, r) => s0 + r.outposts.length, 0)} outposts; not at war: ${notWar.map(o => o.n).join(', ') || 'none'}`);
   // (question 16 (a), owner 4 December 2026: the share is read at the time of hiring, and the money mark counts a nation's money-out spells while it holds an outpost)
   const top = A.flatMap(r => (r.hireMax || []).map(x => ({...x, seed:r.seed}))).sort((a, b) => b.v - a.v)[0];
   chk('mercenaries at most 15% of a nation\'s army at the time of hiring', A.every(r => r.hireMax) && (!top || top.v <= 0.15), top ? `${A.reduce((s0, r) => s0 + (r.hires || 0), 0)} hires; largest ${top.n} ${(top.v*100).toFixed(1)}% (${top.m} of ${top.u} units, day ${top.day}, seed ${top.seed})` : 'none');
   const ca = A.reduce((s0, r) => s0 + r.captures, 0), cb = B.reduce((s0, r) => s0 + r.captures, 0); chk('provinces changing hands within 15% of the build without mercenaries', Math.abs(ca - cb) <= 0.15*cb, `${ca} against ${cb} (${((ca/cb - 1)*100).toFixed(1)}%)`);
   const sp = A.flatMap(r => (r.opSpells || []).map(x => ({...x, seed:r.seed}))), spMax = sp.reduce((m, x) => Math.max(m, x.k), 0);
+  // (accepted as it is by the owner on 2026-12-04, question 1 (a) after the $200M cushion test also failed: the number is still reported, as
+  // ACCEPTED when over the mark, but no longer fails the run. MERCENARIES "Built" J, docs/DECISIONS.md ECO-16)
   chk('no more than one money-out spell (2+ days in a row) a game while holding an outpost (each nation)', A.every(r => r.opSpells) && spMax <= 1,
-    `${sp.length} nations had one; most in one nation in one game: ${spMax}; per game (all nations together): ${A.map(r => `seed ${r.seed} ${(r.opSpells || []).reduce((s0, x) => s0 + x.k, 0)}`).join(', ')}`);
+    `${sp.length} nations had one; most in one nation in one game: ${spMax}; per game (all nations together): ${A.map(r => `seed ${r.seed} ${(r.opSpells || []).reduce((s0, x) => s0 + x.k, 0)}`).join(', ')}`, 'owner 2026-12-04');
   const sa = A.flatMap(r => r.shortMax), sb = B.flatMap(r => r.shortMax);
   console.log(`  info: money out 2+ days in a row, any nation (the old mark): with mercenaries ${sa.length} runs, without ${sb.length}`);
   chk('no exception', !A.some(r => r.err), A.map(r => r.err).filter(Boolean).join('; ') || 'none');
-  for (const c of out) console.log(`  ${c.ok ? 'PASS' : 'FAIL'}  ${c.name}   [${c.d}]`);
+  for (const c of out) console.log(`  ${c.ok ? 'PASS' : c.acc ? 'ACCEPTED' : 'FAIL'}  ${c.name}   [${c.d}]${!c.ok && c.acc ? ` (over the mark; accepted as it is by the ${c.acc}, not a failure)` : ''}`);
   // for the reader (not marks): where the largest shares come from, and which money-out runs fell while the nation held an outpost
   console.log(`  info: money-out spells while holding an outpost: ${sp.map(x => `${x.n} ${x.k} (seed ${x.seed})`).join(', ') || 'none'}`);
   const hi = A.flatMap(r => r.shareMax.filter(x => x.v > 0.15).map(x => `${x.n} ${(x.v*100).toFixed(1)}% (${x.m} of ${x.u} units, day ${x.day}, seed ${r.seed})`));
   console.log(`  info: all-time shares over 15% (the old mark, any day, after losses): ${hi.join(', ') || 'none'}`);
   console.log(`  info: money out 2+ days in a row while holding an outpost: ${A.flatMap(r => (r.shortOp || []).map(x => `${x.n} ${x.v} (seed ${r.seed})`)).join(', ') || 'none'}`);
-  const nb = out.filter(c => !c.ok).length; console.log(nb ? `MERCENARY MARKS FAILED: ${nb}` : `MERCENARY MARKS OK: ${out.length}`); process.exit(nb ? 1 : 0); }
+  const nb = out.filter(c => !c.ok && !c.acc).length; console.log(nb ? `MERCENARY MARKS FAILED: ${nb}` : `MERCENARY MARKS OK: ${out.length}`); process.exit(nb ? 1 : 0); }
