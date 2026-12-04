@@ -1,0 +1,3 @@
+FLAG
+- 1: Requested edits were not made; the middle tank and APC remain unchanged and too small.
+- 4: The subject fills significantly less than 90 percent of the frame.
