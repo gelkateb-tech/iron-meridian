@@ -2,6 +2,8 @@ The Victory and Defeat job finished. First I'll start the Tripo test in its slot
 
 Both screens are clean. I'll push them with the reply.
 
+The map test points to the drawn counter catching up slowly after a pause on a loaded machine. The force's real position is exact. To confirm, I'll run the same test with a longer wait for the drawing.
+
 **Victory and Defeat screens: all stats removed.** Branch vd-screens, nothing merged. Victory on desktop and Defeat on a phone are attached. All 12 pictures (both screens before and after, plus World statistics, desktop and phone) are on shots/2026-12-04/vd-screens.
 
 **What's on the screens now:** the picture, your flag, the title, your nation's name under it, and the four buttons:
