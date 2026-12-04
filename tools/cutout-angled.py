@@ -73,6 +73,39 @@ KEEP_WALL = {'army-hq-5': [[(865, 358), (876, 373), (886, 447), (882, 460), (873
 # building, so the picture was drawn larger than level IV and V's while its building was no wider than level II's
 SHADOW_REACH = {'army-hq-3': (100, 45)}
 BRIDGE = ('hq-', 'hospital-', 'recruiting-office-', 'fortifications-', 'ab-airbase-', 'ab-arms-industry-', 'ab-local-industry-', 'ab-naval-yard-up-', 'ab-field-hospital-')   # pictures whose cast shadows' sharp edges are crossed (see cut)
+# all buildings, step 2 (levels 2-5, 2026-12-04): each level is its level below (countryside: level 1) shrunk in the middle of the 1024 px frame
+# (gen-art AB_GROWS), and Gemini kept it in place, so a level 1 hand mark still fits a higher level scaled by the same shrink about the centre
+# (_grown: the product of the shrinks from level 1). Marks for the parts each level adds are listed after it.
+def _grown(marks, s):
+    g = lambda x, y: (round(512 + s*(x - 512)), round(512 + s*(y - 512)))
+    return [[g(*q) for q in m] if isinstance(m, list) else g(*m[:2]) + g(*m[2:]) for m in marks]
+# the marks of the parts each level adds (source px of that level's picture); a level's marks = the level below's, scaled, plus its own
+_AB_NEW = {
+    'ab-hospital-2': [[(704, 532), (858, 460), (930, 502), (928, 560), (830, 698), (810, 742), (704, 704)],   # (the new right wing,
+        [(506, 796), (530, 760), (556, 730), (615, 704), (653, 719), (653, 764), (620, 794), (560, 826), (516, 820)]],   # the second ambulance)
+    'ab-bunker-2': [[(672, 172), (722, 152), (830, 162), (893, 240), (898, 318), (830, 398), (752, 408), (684, 300)]],   # (the second block)
+    'ab-hospital-3': [[(272, 352), (388, 174), (800, 326), (802, 396), (884, 428), (884, 568), (790, 732), (700, 700), (560, 688), (500, 640), (400, 576),
+        (272, 568)]],   # (the whole building, now a storey taller: its pale walls in shade went see-through in spots)
+    'ab-hospital-4': [[(560, 330), (650, 250), (745, 102), (890, 154), (888, 350), (880, 440), (858, 648), (800, 702), (700, 698), (600, 620)],   # (the ward block,
+        [(507, 768), (530, 730), (560, 702), (610, 674), (638, 690), (638, 730), (610, 758), (560, 792), (517, 788)]],   # the second ambulance again)
+    'ab-hospital-5': [[(824, 640), (860, 628), (898, 650), (898, 740), (860, 758), (824, 740)],   # (the generator house,
+        [(507, 760), (526, 726), (560, 702), (600, 682), (626, 692), (628, 726), (600, 754), (550, 778), (512, 776)]],   # the second ambulance again)
+    'ab-arms-industry-4': [[(186, 390), (215, 357), (260, 355), (268, 305), (300, 282), (345, 285), (352, 227), (385, 207), (428, 215), (430, 280),
+        (300, 470), (275, 545), (240, 558), (190, 545)]],   # (the three pale storage tanks)
+    'ab-missile-silo-4': [(644, 188, 750, 300)],   # (the white radar dome)
+    'ab-naval-yard-4': [[(705, 240), (745, 222), (830, 250), (880, 290), (960, 370), (995, 435), (965, 445), (900, 425), (820, 370), (740, 310),
+        (705, 280)]],   # (the grey frigate, which the shadow rule took for shadow)
+    'ab-field-hospital-3': [[(634, 782), (652, 752), (700, 744), (798, 762), (806, 800), (778, 838), (700, 838), (642, 814)]],   # (the second ambulance)
+}
+for _b, _s in (('ab-hospital-', 0.94), ('ab-bunker-', 0.95), ('ab-arms-industry-', 0.9), ('ab-missile-silo-', 0.94), ('ab-naval-yard-', 0.98)):
+    for _lv in (2, 3, 4, 5):   # city: each level an edit of the level below, shrunk by _s
+        _m = _grown(KEEP.get(f'{_b}{_lv - 1}', []), _s) + _AB_NEW.get(f'{_b}{_lv}', [])
+        if _m: KEEP[f'{_b}{_lv}'] = _m
+for _lv, _s in ((2, 0.9), (3, 0.82)):   # countryside: each level an edit of level 1, shrunk by _s
+    KEEP[f'ab-field-hospital-{_lv}'] = _grown(KEEP['ab-field-hospital-1'], _s) + _AB_NEW.get(f'ab-field-hospital-{_lv}', [])
+    KEEP_ALL[f'ab-field-hospital-{_lv}'] = _grown(KEEP_ALL['ab-field-hospital-1'], _s)
+KEEP_ALL['ab-hospital-5'] = [[(410, 440), (510, 452), (510, 592), (410, 582)]]   # (a part of the front wall in shade, exactly the background grey)
+SHADOW_LINE += ('ab-naval-yard-2', 'ab-naval-yard-3', 'ab-naval-yard-4', 'ab-naval-yard-5')   # (as ab-naval-yard-1; the turned yard keeps BRIDGE only: with this rule its pale roofs and boats went see-through)
 # hand corrections of the ground anchor (fractions of the cut-out), applied after the automatic one: (dx, dy)
 ANCHOR_FIX = {}
 # pictures rendered on a slab of ground with cut sides (a diorama base): the sides' height in source px. The cut-out drops them (and the

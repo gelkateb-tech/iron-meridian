@@ -1,0 +1,3 @@
+FLAG
+- 1. Added ward tent matches the smaller tent rather than the requested size and shape of the big tent.
+- 5. Contains prominent medical cross emblems on the main tent and ambulance vehicle.
