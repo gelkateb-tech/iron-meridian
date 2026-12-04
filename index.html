@@ -3402,11 +3402,20 @@ html.mkg #sheet .mk-n{background:rgba(79,208,222,.2); color:#dff8fb; font:700 11
   #app .shd .si{width:28px; height:28px; margin-top:8px} #app .shd.adv .si{width:38px; height:38px; margin-top:4px} }
 /* the rail centred between the top bar and the bottom bar (owner 2026-12-02: "centred better (a bit higher)"): the map area is the space between the two
    bars, the rail's box is its shields (fit-content: the label pass keeps names clear of that box), its auto margins centre it, and the 8% left free at the
-   bottom lifts it a little above the true middle (it never goes above the top: with no room the auto margins are 0). The pressed state (the relations overlay
+   bottom lifts it a little above the true middle (with too little room it would spill over both ends, so the shields shrink first: see below). The pressed state (the relations overlay
    on) keeps its teal plate over the shine. Short landscape phones: no minimap, the zoom buttons in a row at the bottom right, under the rail: the rail
    stays clear of them (44px); up to 500 px high with smaller shields, 400 px high or less in two columns of full-size shields */
 #app .rail{top:0; bottom:8%; margin:auto 0; height:-webkit-fit-content; height:fit-content}
 #app .shd[aria-pressed="true"] .shp .i{fill:#2a7d89}
+/* phones: a sheet that rises (the command panel, a selected force's sheet, a city's sheet) shrinks the map, and the command bar or the zoom buttons
+   ride just above it; the rail centres in the map left above them (58 px: their 8 px gap and up to 50 px of bar), never under them. A short phone
+   takes the smaller shields while a sheet is up, and 700 px high or less the rail stands at the top of the map, as before the picks (centred,
+   it would run up over the top bar there: auto margins centre an absolute box that is too tall by spilling over both ends) */
+@media (max-width: 820px){ #app .rail{transition:bottom .26s var(--ease)}
+  body.side-on #app .rail{bottom:calc(var(--sideh, 0px) + 58px)} body.cs-on #app .rail{bottom:calc(var(--csh, 0px) + 58px)} }
+@media (max-width: 820px) and (max-height: 760px){ body:is(.side-on, .cs-on) #app .rail{gap:2px} body:is(.side-on, .cs-on) #app .shd{width:42px; height:47px}
+  body:is(.side-on, .cs-on) #app .shd .si{width:22px; height:22px; margin-top:7px} body:is(.side-on, .cs-on) #app .shd.adv .si{width:30px; height:30px; margin-top:3px} }
+@media (max-width: 820px) and (max-height: 700px){ body:is(.side-on, .cs-on) #app .rail{top:8px; bottom:auto; margin:0} }
 @media (max-height: 500px){ #app .rail{bottom:44px; gap:2px} #app .shd{width:42px; height:47px}
   #app .shd .si{width:22px; height:22px; margin-top:7px} #app .shd.adv .si{width:30px; height:30px; margin-top:3px} }
 /* (phones turned sideways, 400 px high or less: the shields in two columns, so they keep a full tap size (46 x 51) and still clear the zoom buttons below;
