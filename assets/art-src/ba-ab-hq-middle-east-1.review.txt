@@ -1,0 +1,2 @@
+FLAG
+- 1. Flagpoles are split on either side of the entrance instead of two rows at lower left.

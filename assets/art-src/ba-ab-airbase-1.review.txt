@@ -1,0 +1,3 @@
+FLAG
+- 4: Subject does not fill about 90 percent of the frame, leaving excessive empty background space.
+- 6: Fighter jet is a recognisable copy of an F-16 rather than an original generic design.

@@ -1,0 +1,3 @@
+FLAG
+- 1. Shows three recruits in queue instead of the requested four.
+- 4. Subject does not fill 90 percent of the frame, leaving too much empty space.

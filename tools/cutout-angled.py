@@ -27,7 +27,7 @@ Metadata (tools/bn-meta.json with --meta=tools/bn-meta.json, else <out>/bn-meta.
 anchor (the footprint centre, fractions of the cut-out), the HQ flagpole tops and (Naval Yard) the side its piers face.
 """
 import sys, os, json, glob, numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 
 SRC, OUT = sys.argv[1], sys.argv[2]
@@ -36,8 +36,37 @@ MAP_PX = 256          # long side of the cut-out (map at 2x screens, city panel 
 SHADOW_MAX = 0.5      # darkest a kept cast shadow gets (alpha of its dark layer)
 SHADOW_RGB = np.array([14, 18, 28], np.float32)   # the shadows' colour (the renders' shadows are slightly blue)
 # file name -> (key, level) of the game: keys as in the game's BUILD (air, rec, yard, fort, hq) plus hospital (not a game building yet)
-KEYS = {'missile-silo':'silo', 'arms-industry':'arms', 'fortifications-map':'fort', 'army-base':'fac', 'construction':'build', 'airbase':'air', 'recruiting-office':'rec', 'naval-yard':'yard', 'fortifications':'fort', 'hospital':'hospital'}
-BRIDGE = ('hq-', 'hospital-', 'recruiting-office-', 'fortifications-')   # pictures whose cast shadows' sharp edges are crossed (see cut)
+KEYS = {'missile-silo':'silo', 'arms-industry':'arms', 'fortifications-map':'fort', 'army-hq':'fac', 'construction':'build', 'airbase':'air', 'recruiting-office':'rec', 'naval-yard':'yard', 'fortifications':'fort', 'hospital':'hospital'}
+# all buildings in the Army Base look, step 1 (2026-12-04, docs/ALL-BUILDINGS-PLAN-OWNER-2026-12-03.md): ba-ab-<name>-1.png, cut as <name>-1 (the 'ab-' dropped:
+# ba-ab-airbase-1 -> bn-air-1, ba-ab-hq-western-1 -> bn-hq-western); their own names: the city Bunker's map view, the Naval Yard turned (its pier to
+# the upper right: bn-yardu-N, the coasts facing up the map) and the four countryside buildings (province rule: bn-fortp, bn-fhosp, bn-local, bn-merc)
+KEYS.update({'bunker':'fort', 'naval-yard-up':'yardu', 'bunker-prov':'fortp', 'field-hospital':'fhosp', 'local-industry':'local', 'merc-outpost':'merc'})
+# The Army Base (key 'fac') is the one-building HQ since 2026-12-03 (owner: "army base use B"): bn-fac-N come from ba-army-hq-N.png.
+# The older Army Base pictures stay on file but are no longer cut: the tent camp (ba-army-base-N.png, not in KEYS) and, with --v2,
+# ba-v2-army-base-N.webp (REPLACED). Pictures not named ba-<KEYS name>-<level> (e.g. the test variations ba-army-single-b) are skipped.
+REPLACED = ('army-base',)
+# pictures whose soft, colourless (grey to sky-blue) cast shadow, sharp edge included, is cut by colour (see cut): without it the shadow's
+# pale edge stayed as an opaque grey-blue fringe along the building on a green map
+SHADOW_LINE, SHADOW_LINE_TOL, SHADOW_LINE_DEEP, SHADOW_LINE_GREY, SHADOW_LINE_BG = ("army-hq-", "ab-bunker-", "ab-hospital-", "ab-hq-latin-america-", "ab-recruiting-office-", "ab-missile-silo-", "ab-merc-outpost-", "ab-naval-yard-1", "ab-hq-africa-", "ab-hq-east-asia-", "ab-hq-eastern-europe-", "ab-hq-middle-east-", "ab-hq-south-asia-", "ab-hq-western-"), 0.035, 0.25, 0.03, 20   # (DEEP: the darkest shadow taken, as a fraction of the background)
+# hand-marked boxes (source px: x0, y0, x1, y1) of building parts as pale and colourless as the ground or its shadow: there only the plain
+# background is ground (army-hq-5: the white radar dome, whose shaded side is shadow-grey, and the lattice mast beside it)
+KEEP = {'army-hq-5': [(554, 168, 652, 252), (502, 250, 550, 372)]}   # (mirrored with the picture, 2026-12-03)
+# (all buildings, step 1: a list of points is an outline instead of a box. ab-hospital-1, ab-bunker-1 and ab-hq-latin-america-1: their pale walls in shade
+# are the colour of a cast shadow and went see-through in holes; the outline follows the building's silhouette a few px inside, off its cast shadow)
+KEEP['ab-hospital-1'] = [[(238, 416), (378, 199), (838, 376), (836, 597), (712, 715), (546, 660), (387, 582), (240, 563)],
+    [(182, 690), (250, 580), (318, 602), (316, 680), (240, 740), (178, 712)], [(302, 690), (386, 586), (508, 612), (504, 688), (440, 740)], (300, 700, 321, 772), (426, 742, 447, 818)]   # (the building, the ambulance, the canopy and its two pillars)
+KEEP['ab-bunker-1'] = [[(452, 196), (826, 346), (885, 430), (889, 580), (586, 792), (398, 750), (274, 682), (132, 575), (146, 455), (170, 396)]]   # (its shaded grey concrete wall)
+KEEP['ab-hq-latin-america-1'] = [[(140, 326), (300, 151), (422, 203), (388, 238), (470, 268), (535, 203), (613, 284), (696, 324), (692, 378), (840, 390),
+    (965, 444), (962, 628), (808, 785), (688, 740), (686, 690), (578, 662), (560, 690), (508, 707), (340, 639), (342, 611), (370, 592), (370, 530), (262, 554), (140, 494)]]
+# hand-marked outlines (source px polygons) where only the SHADOW_LINE rule is off: the older shadow rules still apply, and the outline
+# follows the wall's foot, so the cast shadow on the ground beside it stays ground. army-hq-5: the shaded concrete buttresses on the right
+# face of the rear-right wing (the left face of the rear-left wing before the picture was mirrored) (the rule took them as shadow: dark slivers with see-through shadow between them)
+KEEP_WALL = {'army-hq-5': [[(865, 358), (876, 373), (886, 447), (882, 460), (873, 462), (869, 478), (863, 489), (854, 491), (852, 502), (847, 513), (839, 512), (828, 500), (823, 380), (845, 356)]]}   # (mirrored with the picture, 2026-12-03)
+# cast shadows reaching further from the building than the other levels' (source px: full strength out to reach - fade, gone at reach).
+# army-hq-3: the four-storey block's long shadow (about 195 px, the others' 80-100) more than doubled the picture's width beside the
+# building, so the picture was drawn larger than level IV and V's while its building was no wider than level II's
+SHADOW_REACH = {'army-hq-3': (100, 45)}
+BRIDGE = ('hq-', 'hospital-', 'recruiting-office-', 'fortifications-', 'ab-airbase-', 'ab-arms-industry-', 'ab-local-industry-', 'ab-naval-yard-up-', 'ab-field-hospital-')   # pictures whose cast shadows' sharp edges are crossed (see cut)
 # hand corrections of the ground anchor (fractions of the cut-out), applied after the automatic one: (dx, dy)
 ANCHOR_FIX = {}
 # pictures rendered on a slab of ground with cut sides (a diorama base): the sides' height in source px. The cut-out drops them (and the
@@ -59,7 +88,7 @@ def unslab(rgba, obj, t):
 
 # hand corrections of single flagpole tops [x, y, pole length] (fractions), by picture and pole index: where the pole's top meets
 # the building behind it the detector runs on up the building's edge (east-asia pole 7 reached into the stairs)
-FLAG_FIX = {'bn-hq-east-asia':{6:[0.3083, 0.8109, 0.1626]}}
+FLAG_FIX = {}   # (bn-hq-east-asia's fix of pole 7 went with its old picture, 2026-12-04)
 
 def flood_from_border(m):
     lab, n = ndi.label(m)
@@ -105,9 +134,29 @@ def cut(a, name):
     # colour of a shadow (their shadows are soft and need no bridge)
     bridge = (blue >= 0.03) & (blue < 0.2) & (mid < 0.025) & (k > 0.45) & (k < 0.99) & ~thin
     if not name.startswith(BRIDGE): bridge[:] = False
-    ground = flood_from_border(bgish | shadowish | lit | bridge)
+    # SHADOW_LINE pictures (olive, sand and khaki buildings: every material is warm or green): the colourless cast shadow, sharp edges and
+    # the dark contact shadows under walls and vehicles included, is ground wherever it is cool (blue >= green >= red, as the sky lights a
+    # shadow) and only a little coloured, the darker the more, or plain grey (soft shadow edges beside the warm props: the bounce light
+    # takes the blue out of them)
+    sline = np.zeros_like(bridge)
+    if name.startswith(SHADOW_LINE):
+        spread = r.max(-1) - r.min(-1)
+        cool = (r[..., 2] >= r[..., 1] - 0.012) & (r[..., 1] >= r[..., 0] - 0.012)
+        sline = ((cool & (spread < SHADOW_LINE_TOL + 0.3*(1 - k)) & (k > SHADOW_LINE_DEEP)) | ((spread < SHADOW_LINE_GREY) & (k > 0.55))) & (k < 0.99) & ~thin
+        sline |= (d < SHADOW_LINE_BG) & (spread < 0.07) & ~thin   # and a looser background: the ground lit warm by the props next to it
+    for kp in KEEP.get(name, ()):   # hand-marked parts that look like the ground (a white radar dome): only plain background there
+        if isinstance(kp, list):   # an outline (source px points)
+            pm = Image.new('L', (w, h), 0); ImageDraw.Draw(pm).polygon(kp, fill=1); km = np.asarray(pm, bool)
+            for m in (shadowish, lit, bridge, sline): m &= ~km
+            bgish &= ~km | (d < 2.5); continue
+        x0, y0, x1, y1 = kp
+        for m in (shadowish, lit, bridge, sline): m[y0:y1, x0:x1] = False
+        bgish[y0:y1, x0:x1] &= d[y0:y1, x0:x1] < 2.5
+    for poly in KEEP_WALL.get(name, ()):
+        pm = Image.new('L', (w, h), 0); ImageDraw.Draw(pm).polygon(poly, fill=1); sline &= ~np.asarray(pm, bool)
+    ground = flood_from_border(bgish | shadowish | lit | bridge | sline)
     # pockets: closed areas of the background colour (an empty courtyard): background when large, flat and close to it
-    lab, n = ndi.label((bgish | shadowish | lit) & ~ground)
+    lab, n = ndi.label((bgish | shadowish | lit | sline) & ~ground)
     pocket = np.zeros_like(ground)
     if n:
         idx = np.arange(1, n + 1)
@@ -154,9 +203,14 @@ def cut(a, name):
     alpha = np.where(out1 & (den > 120) & (d > 4), al1, alpha)
     C = B + (a - B)/np.maximum(alpha, 1e-3)[..., None]
     C = np.where((alpha > 0.02)[..., None], np.clip(C, 0, 255), a)
+    if name.startswith(SHADOW_LINE):   # edge pixels over a dark, blue contact shadow un-mix to pale specks: they take the nearest solid colour
+        C = np.where(((edge | out1) & (alpha < 0.95))[..., None], Fg, C)
     # cast shadow: a dark translucent layer where the ground is darker than the background
     s = np.clip((0.985 - k)*1.05, 0, SHADOW_MAX)*ground
     s = ndi.gaussian_filter(s, 0.8)*ground
+    if name in SHADOW_REACH:   # a long cast shadow fades out with the distance from the building
+        reach, fade = SHADOW_REACH[name]
+        s = s*np.clip((reach - ndi.distance_transform_edt(~obj))/fade, 0, 1)
     s = np.where(s < 0.035, 0, s)
     A = alpha + s*(1 - alpha)
     rgb = (C*alpha[..., None] + SHADOW_RGB*(s*(1 - alpha))[..., None])/np.maximum(A, 1e-4)[..., None]
@@ -174,7 +228,7 @@ def poles(thin, ground, k):
             if not col[y]: y += 1; continue
             y0 = y
             while y < h and col[y]: y += 1
-            if y - y0 >= 40 and (gl[y0:y, x] | gr[y0:y, x]).mean() > 0.8: runs.append((x, y0, y - y0))
+            if y - y0 >= 40 and (gl[y0:y, x] & gr[y0:y, x]).mean() > 0.7: runs.append((x, y0, y - y0))   # (open ground on both sides: a building's edge with its shadow beside it is not a pole; 2026-12-04)
     runs.sort(); out = []
     for x, y0, n in runs:
         if out and x - out[-1][3] <= 3 and abs(y0 - out[-1][1]) < 30:
@@ -182,7 +236,7 @@ def poles(thin, ground, k):
         else: out.append([[x], y0, n, x])
     out = [(float(np.mean(o[0])), float(o[1]), o[2]) for o in out]
     if out:   # the flagpoles are all one length: a building edge caught as a line is not
-        med = float(np.median([o[2] for o in out])); out = [o for o in out if abs(o[2] - med) <= 0.15*med]
+        top = max(o[2] for o in out); med = float(np.median([o[2] for o in out if o[2] >= 0.5*top])); out = [o for o in out if abs(o[2] - med) <= 0.15*med]   # (the median of the long runs: short bits by the poles' feet do not set it)
     return out
 
 def main():
@@ -198,12 +252,18 @@ def main():
     for f in files:
         base = os.path.splitext(os.path.basename(f))[0][3:]   # e.g. airbase-3, hq-western (v2: v2-airbase-3)
         if base.startswith('v2-'): base = base[3:]
+        rule = base   # (the name the hand rules know the picture by)
+        if base.startswith('ab-'):   # all buildings, step 1: ba-ab-<name>-<level>; an HQ has one picture per style (no level)
+            base = base[3:]
+            if base.startswith('hq-'): base = base.rsplit('-', 1)[0]
         if base.startswith('hq-'): key, lvl, out_name = 'hq', base[3:], 'bn-' + base
         else:
-            nm, lv = base.rsplit('-', 1); key, lvl = KEYS[nm], int(lv); out_name = f'bn-{key}-{lvl}'
+            nm, lv = base.rsplit('-', 1)
+            if nm not in KEYS or not lv.isdigit() or ('--v2' in sys.argv and nm in REPLACED): print('skipped', os.path.basename(f)); continue
+            key, lvl = KEYS[nm], int(lv); out_name = f'bn-{key}-{lvl}'
             if nm == 'fortifications' and '--v2' in sys.argv: key, out_name = 'fortcut', f'bn-fortcut-{lvl}'
         a = np.asarray(Image.open(f).convert('RGB')).astype(np.float32)
-        rgba, obj, thin, k = cut(a, base)
+        rgba, obj, thin, k = cut(a, rule)
         if base in SLAB: rgba, obj = unslab(rgba, obj, SLAB[base])
         al = rgba[..., 3]
         ys, xs = np.nonzero(al > 8)
@@ -230,6 +290,7 @@ def main():
             for i, v in FLAG_FIX.get(out_name, {}).items():
                 if i < len(e['flags']): e['flags'][i] = v
         if key == 'yard': e['piers'] = 'right'   # the renders' piers run to the lower right
+        if key == 'yardu': e['piers'] = 'upright'   # the turned Naval Yard: its pier runs to the upper right
         meta[out_name] = e
         print(out_name, W, H, e)
     json.dump(meta, open(meta_fn, 'w'), indent=None, separators=(',', ':'), sort_keys=True)

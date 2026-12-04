@@ -1,0 +1,3 @@
+FLAG
+- 4: The subject does not fill 90 percent of the frame, leaving excessive empty background space.
+- 7: Includes extra small human figures (soldiers) and miscellaneous supply props around the entrance.

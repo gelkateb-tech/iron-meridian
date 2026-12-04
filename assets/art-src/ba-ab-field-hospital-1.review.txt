@@ -1,0 +1,2 @@
+FLAG
+- 4. Subject does not fill 90 percent of frame and is rotated rather than parallel to bottom edge.

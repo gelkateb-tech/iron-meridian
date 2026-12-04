@@ -850,6 +850,158 @@ _CROP_NEW = ("Cropped and centred so the unit's full length (nose to tail, inclu
              "of the picture's height, nothing cut off. ")
 assert _CAM_OLD in STYLE_V2 and _CROP_OLD in STYLE_V2
 STYLE_V2_UNIT = STYLE_V2.replace(_CAM_OLD, _CAM_NEW).replace(_CROP_OLD, _CROP_NEW)
+# ---- ALL BUILDINGS IN THE ARMY BASE LOOK, STEP 1 (the owner's plan docs/ALL-BUILDINGS-PLAN-OWNER-2026-12-03.md, decision ART-11; owner 2026-12-04:
+# "start step 1 now ... Army Base level 1 (B, mirrored) is already picked, and that's all step 1 needs as its style anchor"). Level 1 of every
+# building, 19 pictures: ONE chunky building per type, no fence, lawn or ground patch, each told apart by its shape and one or two signature details.
+# The style anchor ba-army-hq-1.png (the Army Base level 1, variation B mirrored: light from the top left like the city; copied from branch
+# art-army-base-test) is attached to every one. SCALE: every picture is drawn at the anchor's scale (its vehicles as big as the anchor's tank), so
+# the map can keep the vehicles one size at every level (owner, Army Base redo 2026-12-04: "keep every vehicle the same size as on level 1, at every
+# level"). City buildings and the HQs: STYLES['ab'] (the anchor's own style, STYLES['army-single'] on art-army-base-test, made general). Province
+# buildings (province Bunker, Field Hospital, Local Industry, Mercenary Outpost): the province rule (docs/ART-BIBLE.md "Province buildings"),
+# STYLE_V2_PROV as on branch merc-build: plainer, the city-block camera (the camera reference ref-city-blocks-cam.png from merc-build, attached first),
+# the anchor second for its materials, colours and finish only. Names ab-<building>-1 -> assets/art-src/ba-ab-<building>-1.png; the map
+# pictures bn-<key>-1 (tools/cutout-angled.py strips the 'ab-'), which the build menu shows too (the owner's answer of 3 December).
+#   python3 -I tools/gen-art.py --batch --review ab-airbase-1 ... (refs per name: AB_REFS; no --ref needed)
+AB_ANCHOR = 'ba-army-hq-1.png'                 # in assets/art-src
+STYLES['ab'] = STYLE_REAL.replace("No text, no letters, no numbers, no emblems, no logos, no watermark.",
+    "One single building with its few props, not a compound: no fence, no wall around it, no lawn, no grass, no trees, no paved yard, no "
+    "apron, no ground patch, no road, no base slab. No text, no letters, no numbers, no flags, no emblems, no logos, no watermark.").replace(
+    "Cropped tight and centred: the facility fills about 85 percent of the frame and every piece is fully inside it with a small margin, nothing cut off.",
+    "Centred, every piece fully inside the frame with a margin, nothing cut off; keep the attached picture's scale even where that leaves more "
+    "empty grey around a smaller building.").replace(
+    "; paved areas such as yards and parade grounds are separate flat pieces lying on the grey", "")
+assert STYLES['ab'] != STYLE_REAL and 'keep the attached' in STYLES['ab'] and 'paved areas' not in STYLES['ab']
+AB_INTRO = ("The attached picture is this game's Army Base, level 1: the STYLE ANCHOR for all of its buildings. Match it closely in: its realistic "
+    "rendering, weathered materials and textures, muted military colours, lighting (soft daylight from the upper left, shadows falling to the "
+    "right and lower right), soft shadows, camera (a three-quarter view from above, about 45 degrees down, looking at the building's front-left "
+    "corner, so its walls run diagonally across the frame) and its plain flat light grey background with no ground. SCALE: draw the new "
+    "building at exactly the same scale as the Army Base: storeys, doors, windows and soldiers the same size, and every road vehicle the same "
+    "size as its tank (a truck, jeep, car or ambulance about as long as the tank's hull, about a fifth of the picture's width). Do NOT copy the "
+    "Army Base itself: no olive headquarters block, no tank, no sandbag walls, no roof flag, unless they are asked for below.\n\n")
+AB_SUBJECTS = {
+    'ab-airbase-1': (
+        "Airbase, level 1 of 5, as ONE chunky realistic military aircraft hangar: a large arched hangar of weathered grey corrugated metal on "
+        "low concrete side walls, its big front doors wide open, facing the lower left; built onto the hangar's left side, a small flat-roofed "
+        "two-storey operations block of pale concrete with a glass-walled control cab on its roof and a short radio mast. One grey single-seat "
+        "fighter jet (a generic, original design with no markings) parked in front of the open doors, nose toward the lower left, the jet about "
+        "twice as long as the tank and clearly visible; one small olive fuel bowser truck beside it."),
+    'ab-arms-industry-1': (
+        "Arms Industry, level 1 of 5, as ONE chunky realistic arms factory: a large industrial hall of weathered pale concrete and grey "
+        "corrugated metal with a sawtooth roof of north-light windows, and ONE tall round smokestack of dark red brick with a steel band at its "
+        "top rising from the hall's back corner, a thin wisp of grey smoke at its top. At the front, a loading dock with a raised roller door, a "
+        "few stacked olive-green ammunition crates on pallets beside it, and one olive-green army cargo truck backed up to the dock."),
+    'ab-recruiting-office-1': (
+        "Recruiting Office, level 1 of 5, as ONE chunky realistic military recruiting office: a compact two-storey office block of pale sand "
+        "concrete with dark olive trim and rows of windows, a flat roof with a low parapet, a small air-conditioning unit and a short radio "
+        "antenna on the roof. At the front, a wide glass entrance under a concrete canopy with a few steps, a blank dark sign board above the "
+        "door with no lettering, a short queue of four young recruits in plain civilian clothes waiting at the door with one soldier in "
+        "uniform, and one olive-green army jeep parked beside the entrance."),
+    'ab-bunker-1': (
+        "Bunker, level 1 of 5, as ONE chunky realistic reinforced-concrete bunker seen from above on the surface (not a cutaway): a low, massive "
+        "block of thick weathered grey concrete with sloped walls and rounded edges, two long dark firing slits in its front face, a heavy steel "
+        "blast door in a recessed entrance at its front with a short L-shaped wall of khaki sandbags beside it, a thick flat roof with a squat "
+        "periscope housing, two mushroom-capped ventilation stacks and a small radio antenna, and a draped olive camouflage net over the back "
+        "half of the roof. One olive-green army jeep parked beside it."),
+    'ab-missile-silo-1': (
+        "Missile Silo, level 1 of 5, as ONE chunky realistic missile silo: a large round silo hatch (a thick circular concrete collar standing a "
+        "little above the ground, closed by a heavy round steel blast lid made of two half-doors, with yellow and black hazard stripes round its "
+        "rim) joined to the side of a low, heavily armoured concrete control building with a flat roof, a steel door and a small radar dish on "
+        "its roof. One olive-green military transporter truck carrying a long covered missile canister, parked beside the hatch. No visible "
+        "missile out of its canister."),
+    'ab-hospital-1': (
+        "Hospital, level 1 of 5, as ONE chunky realistic military hospital: a compact two-storey building of clean white-painted concrete with "
+        "pale grey trim, rows of windows and a flat roof with a low parapet; on the roof a large RED cross on a white square (the owner's choice: "
+        "this plain red cross is the one allowed emblem). At the front, a covered ambulance entrance under a concrete canopy, and one white "
+        "military ambulance with a small red cross on its side parked at the entrance."),
+    'ab-naval-yard-1': (
+        "Naval Yard, level 1 of 5, as ONE chunky realistic naval dockyard building with its pier: a large shipbuilding shed of grey corrugated "
+        "metal on concrete walls with a pitched roof, standing at the UPPER LEFT of the picture, and ONE long, straight, wide concrete pier "
+        "running out from the shed's lower-right end toward the LOWER RIGHT of the picture: the pier's long axis runs from the upper left down "
+        "to the lower right, its free outer end at the lower right. On the pier, one tall dockside crane of yellow and grey steel. Moored along "
+        "the pier's side, one small grey naval patrol boat (a generic, original design with no markings, about twice as long as the tank), its "
+        "bow toward the lower right. One olive-green army truck parked by the shed. The plain grey background stands in for both land and sea: "
+        "no water, no waves, no coast, no beach."),
+    'ab-naval-yard-up-1': (
+        "Naval Yard, level 1 of 5, turned (its pier points to the UPPER RIGHT), as ONE chunky realistic naval dockyard building with its pier: a "
+        "large shipbuilding shed of grey corrugated metal on concrete walls with a pitched roof, standing at the LOWER LEFT of the picture, and "
+        "ONE long, straight, wide concrete pier running out from the shed's upper-right end toward the UPPER RIGHT of the picture: the pier's "
+        "long axis runs from the lower left up to the upper right, its free outer end at the upper right. On the pier, one tall dockside crane "
+        "of yellow and grey steel. Moored along the pier's side, one small grey naval patrol boat (a generic, original design with no markings, "
+        "about twice as long as the tank), its bow toward the upper right. One olive-green army truck parked by the shed. The plain grey "
+        "background stands in for both land and sea: no water, no waves, no coast, no beach."),
+}
+AB_HQ = ("Capital headquarters for {}, as ONE chunky, imposing, realistic government building (the nation's war ministry): {}. Three to four "
+    "storeys, wider and grander than the Army Base but at the same scale (its storeys, doors and windows the same size). In front of it, at "
+    "the LOWER LEFT of the picture: two short rows of four thin, dark grey metal flagpoles standing straight up on the grey, all the same "
+    "height, a little taller than the building's ground floor, with NO flags on them (bare poles: the game adds the flags). One dark olive "
+    "military staff car parked at the entrance steps.")
+AB_HQ_STYLES = {
+    'western': ('western Europe and North America', "a neoclassical building of pale stone with a columned portico at the entrance, a large "
+                "central dome and long symmetrical wings with flat roofs"),
+    'eastern-europe': ('eastern Europe', "a Stalinist-style building of pale stone: a massive symmetrical stepped block whose tall central tower "
+                       "rises in tiers to a slim spire, tall vertical pilasters along the walls and a pillared main entrance"),
+    'middle-east': ('the Middle East', "a palace of sand-coloured stone with a large central dome and smaller domes on the wings, rows of pointed "
+                    "arches along the facades and a tall arched main entrance"),
+    'africa': ('Africa', "a modern building of warm ochre and sand-coloured stone, with a tall row of slim columns across the front under a flat "
+               "projecting roof, and clean modern lines"),
+    'south-asia': ('South Asia', "a grand building of red sandstone with a large pale stone central dome, small domed pavilions on the corners of "
+                   "the wings, and arched colonnades along the front"),
+    'east-asia': ('East Asia', "a government hall with layered, gently curved dark grey tiled roofs, stacked in two tiers on the central hall and "
+                  "single curved roofs on the wings, red-brown columns along the front and a wide stone staircase at the entrance"),
+    'latin-america': ('Latin America', "a colonial-style palace with white and pale yellow walls, a central dome, a portico of columns at the "
+                      "entrance, terracotta tile roofs on the wings and arched windows"),
+}
+for _st, (_reg, _arch) in AB_HQ_STYLES.items(): AB_SUBJECTS[f'ab-hq-{_st}-1'] = AB_HQ.format(_reg, _arch)
+# the province rule (docs/ART-BIBLE.md "Province buildings"): STYLE_V2_PROV, word for word as on branch merc-build (the Mercenary Outpost job)
+_DETAIL_OLD = ("Slightly realistic materials: real concrete, brushed metal, asphalt and grass with subtle wear and weathering; not toy-like, "
+               "not a photograph. ")
+_DETAIL_PROV = ("Plain, simple materials with little detail: earth, sand-filled wire mesh, canvas, timber, sandbags and plain painted steel, a "
+                "few large simple shapes that still read when the picture is tiny on a map; no fine clutter, no small props; not toy-like, not a "
+                "photograph. ")
+_CAM_PROV = ("Camera: the same fixed view for every picture, the camera of the game's map and its city blocks: seen from the south (a little "
+             "west of south), looking steeply down from high above (about 65 degrees down, steeper than a usual game view), square to the picture: the fronts of the pieces "
+             "face the bottom edge of the picture, so their roofs show most and only a narrow strip of their south walls shows below the "
+             "roofs, and tall parts lean slightly toward the upper right. NOT a 45-degree corner view, not a diamond: the walls and roof "
+             "edges run level and upright in the picture, at the same scale. ")
+assert _DETAIL_OLD in STYLE_V2 and _CAM_OLD in STYLE_V2
+STYLE_V2_PROV = STYLE_V2.replace(_DETAIL_OLD, _DETAIL_PROV).replace(_CAM_OLD, _CAM_PROV)
+PROV_CAM_REF = 'ref-city-blocks-cam.png'       # in assets/art-src (from branch merc-build: Munich's city blocks at close zoom)
+AB_PROV_INTRO = ("The FIRST attached picture is a CAMERA reference only: a screenshot of the game's own map with its city blocks. Copy only its "
+    "camera: seen from the south, steeply from above, square to the picture (block fronts face the bottom edge, roofs show most, tall parts "
+    "lean a little to the upper right). Do NOT copy anything in it: no green ground, grass, trees, roads, rivers or city blocks. The SECOND "
+    "attached picture is this game's Army Base, for its materials, colours, weathering and light only (light from the upper left), and for "
+    "its SCALE (a road vehicle about as long as its tank's hull). Do NOT copy its camera angle (it is a 45-degree corner view, which is wrong "
+    "here), its building or its pieces. This is a countryside building: plainer, smaller and lower-key than a city building.\n\n")
+AB_PROV_TAIL = (" No ground of its own: every piece stands directly on the plain flat light grey background with only its own soft shadow. No pad, "
+    "no slab, no patch of earth, sand, gravel or grass, no mound, no apron, no yard, no fence. The building is NOT turned: its front wall runs "
+    "exactly parallel to the bottom edge of the picture and its side walls run straight up the picture, not a diamond and not rotated at all."
+    + V2_SCALE)
+AB_SUBJECTS.update({
+    'ab-bunker-prov-1': (
+        "A countryside Bunker, level 1 of 5, as ONE plain low dugout: a squat rectangular bunker of dark timber logs and stacked khaki "
+        "sandbags with a flat roof of logs covered in sandbags, one dark firing slit in its front face, a narrow entrance at its right side "
+        "and a short curved sandbag wall in front of it. No vehicle." + AB_PROV_TAIL),
+    'ab-field-hospital-1': (
+        "A countryside Field Hospital, level 1 of 3, as ONE plain field hospital tent: a long olive-green canvas ridge tent with a large RED "
+        "cross on a white square on its roof (the owner's choice: this plain red cross is the one allowed emblem), its front flap rolled up, a "
+        "small canvas supply tent joined to its side, and one white military ambulance with a small red cross on its side parked in front."
+        + AB_PROV_TAIL),
+    'ab-local-industry-1': (
+        "A countryside Local Industry, level 1 of 3, as ONE plain small processing works that stands for any raw material, so it shows no one "
+        "resource (no oil derricks, no pumpjacks, no mine headframe, no ore heaps, no logs, no goods): one plain shed of pale grey corrugated "
+        "steel with a low pitched roof and a roller door, a short covered conveyor from its side up to a squat steel hopper on four legs, one "
+        "small upright storage tank and one slim exhaust stack, and one plain grey flatbed truck at the door." + AB_PROV_TAIL),
+    'ab-merc-outpost-1': (
+        "A countryside Mercenary Outpost, level 1 of 3, as ONE plain contractors' command post: a two-storey block of stacked prefab steel "
+        "shipping containers painted pale sand, with a few doors and small windows and an outside steel stair, one short thin dark antenna on "
+        "its roof, a short straight wall of earth-filled grey wire-mesh barrier blocks in front of it, and one plain khaki pickup truck parked "
+        "beside it. No flag, no tower, no signs, no markings." + AB_PROV_TAIL),
+})
+AB_PROV = ('ab-bunker-prov-1', 'ab-field-hospital-1', 'ab-local-industry-1', 'ab-merc-outpost-1')
+for _n in AB_SUBJECTS: STYLES[_n.rsplit('-', 1)[0]] = STYLE_V2_PROV if _n in AB_PROV else STYLES['ab']
+SUBJECTS.update(AB_SUBJECTS)
+AB_REFS = {n: ([PROV_CAM_REF] if n in AB_PROV else []) + [AB_ANCHOR] for n in AB_SUBJECTS}   # the pictures attached to each, in assets/art-src
+
 UNIT_ANCHORS = ['ba-v2-army-base-1.webp', 'ba-v2-naval-yard-1.webp']   # style references for a group's first look
 # ---- THREE PICTURES PER LOOK (owner's decisions 2026-11-18, second set): every look has
 #   side  : the MASTER, a front three-quarter side view from slightly above, on the plain #D9D9D9 background (cut out later for the
@@ -2623,6 +2775,10 @@ def request(name, refs, change=None):
         ban = name in R_BANNERS
         return {'contents': [{'parts': [{'text': (R_BANNERS if ban else R_ICONS)[name] + '\n\n' + (R_BANNER if ban else R_ICON) + '\n\n' + R_STYLE}]}],
                 'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': '21:9' if ban else '1:1', 'imageSize': '2K' if ban else '1K'}}}
+    elif name in AB_SUBJECTS:   # all buildings, step 1: the style anchor (and, province rule, the camera reference first), whatever --ref says
+        images = [os.path.join(OUT, r) for r in AB_REFS[name]]
+        if not PRINT_ONLY and not all(os.path.exists(x) for x in images): raise SystemExit(f'{name} needs {AB_REFS[name]} in assets/art-src')
+        text = (AB_PROV_INTRO if name in AB_PROV else AB_INTRO) + prompt(name); REF_USED[name] = [os.path.relpath(x, ROOT) for x in images]
     else:
         text, images = prompt(name), refs
         if refs and building(name) in STYLES:   # a detail reference only (e.g. a top-down crop of another base)
