@@ -6,8 +6,8 @@
    draws it (a MutationObserver), so the page's own code is untouched. */
 (function(){ 'use strict';
 const RI = window.RankInsignia; if (!RI) return;
-// the demo player: Corporal, level 26 (a sample; a real profile would come from localStorage, see the proposal, section h)
-const ME = {xp:11180, mil:7640, eco:3540};
+// the demo player: just promoted to Corporal, level 25 (a sample; a real profile would come from localStorage, see the proposal, section h)
+const ME = {xp:10480, mil:7120, eco:3360};
 ME.level = RI.levelOf(ME.xp); ME.rank = RI.rankOfLevel(ME.level);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
 const fmt = n => Math.round(n).toLocaleString('en-US');
@@ -32,11 +32,14 @@ const css = `
 #xpd-sheet .box{background:#2f363b; color:#e7edf0; border-radius:10px; box-shadow:0 20px 60px rgba(0,0,0,.6); max-width:1180px; width:100%; max-height:100%; overflow:auto; padding:14px 16px 16px; font:13px/1.35 var(--body, system-ui)}
 #xpd-sheet h2{margin:0 0 2px; font-size:17px} #xpd-sheet p{margin:0 0 10px; opacity:.75; font-size:12px}
 #xpd-sheet .x{float:right; background:none; border:0; color:#fff; font-size:22px; cursor:pointer; line-height:1}
-#xpd-sheet .g{display:grid; grid-template-columns:repeat(auto-fill, minmax(178px, 1fr)); gap:8px; min-width:0}
-#xpd-sheet .c{display:flex; align-items:center; gap:7px; background:#3a4247; border-radius:7px; padding:6px 8px}
+#xpd-sheet .g{display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:8px; min-width:0}
+#xpd-sheet .c{display:flex; align-items:center; gap:7px; background:#3a4247; border-radius:7px; padding:6px 10px 6px 8px} #xpd-sheet .c span{min-width:0; flex:1 1 auto}
 #xpd-sheet .c.me{box-shadow:0 0 0 2px #e8b93a}
 #xpd-sheet .c b{display:block; font-size:12px} #xpd-sheet .c small{opacity:.7; font-size:11px}
 #xpd-sheet .lt{background:#e8ecef; color:#1d262c}
+/* phones: the toast column runs the full map width (index.html, max-width 480px) and its right end would sit under the map rail (home, reports,
+   army and theme buttons, the red badge), hiding words. The demo's toasts stop short of the rail; the real build needs the same for every toast */
+@media (max-width: 480px){ .toast.xpd{margin-right:var(--xpd-rail, 54px)} }
 @media (max-width: 520px){ #xpd-sheet{padding:6px} #xpd-sheet .g{grid-template-columns:repeat(3, minmax(0, 1fr)); gap:5px} #xpd-sheet .c{flex-wrap:wrap; justify-content:center; text-align:center; gap:4px; padding:6px 3px} #xpd-sheet .c img:nth-of-type(1){width:40px; height:40px} #xpd-sheet .c span{width:100%} #xpd-sheet .c b{font-size:11px} #xpd-sheet .c small{font-size:10px} #xpd-sheet .box{padding:10px 8px} }
 `;
 const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);

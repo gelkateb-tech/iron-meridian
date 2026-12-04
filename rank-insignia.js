@@ -87,14 +87,17 @@ function render(parts, label){
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"${label ? ` aria-label="${label}"` : ''}><defs>${defs}</defs>` +
     `<g fill="${NAVY}" opacity=".42">${shadow}</g>${body}</svg>`; }
 
-// a stack of chevrons (nC), a device (star / diamond, or none) and rockers (nR), fitted into the box from y0 to y1
-function stripes(mat, nC, nR, dev, y0 = 7, y1 = 58, w = 48){ const out = [];
-  const units = nC*1 + nR*0.9 + (dev ? 1.3 : 0), gap = nC + nR > 4 ? 2.6 : 3.4, t0 = (y1 - y0 - (nC + nR - 1)*gap - (dev ? gap : 0))/(units + 1.6), t = Math.min(nC + nR === 1 ? 14 : 11, t0), h = Math.min(nC + nR === 1 ? 20 : 15, t*1.55);
-  let y = y0 + (y1 - y0 - (nC*t + h + nR*(t*0.9) + (dev ? t*1.3 + gap : 0) + (nC + nR - 1)*gap))/2;
+// a stack of chevrons (nC), a device (star / diamond, or none) and rockers (nR), fitted into the box from y0 to y1.
+// o.gR: the gap between rockers (wider than between chevrons, so 1 and 2 rockers stay apart at 16 px); o.ds, o.dm: the device's size and material
+function stripes(mat, nC, nR, dev, y0 = 7, y1 = 58, w = 48, o = {}){ const out = [];
+  const gap = nC + nR > 4 ? 2.6 : 3.4, gR = Math.max(gap, o.gR || gap), ds = o.ds || 1, units = nC*1 + nR*0.9 + (dev ? 1.3*ds : 0),
+    gaps = (nC + nR - 1)*gap + Math.max(0, nR - 1)*(gR - gap) + (dev ? gap : 0),
+    t0 = (y1 - y0 - gaps)/(units + 1.6), t = Math.min(nC + nR === 1 ? 14 : 11, t0), h = Math.min(nC + nR === 1 ? 20 : 15, t*1.55);
+  let y = y0 + (y1 - y0 - (nC*t + h + nR*(t*0.9) + (dev ? t*1.3*ds : 0) + gaps))/2;
   for (let i = 0; i < nC; i++){ out.push(part(chevron(32, y, w, h, t), mat)); y += t + gap; }
   y += h - t*0.15;
-  if (dev){ const r = t*0.95; out.push(dev === 'star' ? part(star(32, y + r*0.55, r*1.05), mat, {sw:3.4}) : part(diamond(32, y + r*0.55, r*0.8, r*1.05), mat, {sw:3.4})); y += t*1.3 + gap; }
-  for (let i = 0; i < nR; i++){ out.push(part(rocker(32, y - t*0.35, w, t*0.55, t*0.9), mat)); y += t*0.9 + gap; }
+  if (dev){ const r = t*0.95*ds, m = o.dm || mat; out.push(dev === 'star' ? part(star(32, y + r*0.55, r*1.05), m, {sw:3.4}) : part(diamond(32, y + r*0.55, r*0.8, r*1.05), m, {sw:3.4})); y += t*1.3*ds + gap; }
+  for (let i = 0; i < nR; i++){ out.push(part(rocker(32, y - t*0.35, w, t*0.55, t*0.9), mat)); y += t*0.9 + gR; }
   return out; }
 
 // one design per rank (index 0..29)
@@ -107,19 +110,19 @@ const DESIGN = [
   // specialists: a navy enamel shield with gold chevrons
   () => [part(shield(9, 4, 46, 56), 'navy'), ...stripes('gold', 1, 0, null, 18, 42, 30)],
   () => [part(shield(9, 4, 46, 56), 'navy'), ...stripes('gold', 2, 0, null, 13, 46, 30)],
-  () => [part(shield(9, 4, 46, 56), 'navy'), ...stripes('gold', 3, 0, null, 11, 49, 30)],
+  () => [part(shield(6, 2, 52, 61), 'gold'), part(shield(12, 8, 40, 48), 'navy', {sw:2.6, rim:0.3}), ...stripes('gold', 3, 0, null, 13, 47, 28)],   // 1st Class: a gold frame
   // corporals and sergeants: gold chevrons, then rockers under them
   () => stripes('gold', 2, 0, null, 10, 54),                                   // Lance Corporal
   () => stripes('gold', 3, 0, null),                                           // Corporal
   () => stripes('gold', 3, 1, null, 4, 61),                                    // Sergeant
-  () => stripes('gold', 3, 2, null, 3, 62),                                    // Staff Sergeant
-  () => stripes('gold', 3, 2, 'star', 2, 63),                                  // Gunnery Sergeant: a star between
-  () => stripes('gold', 3, 3, null, 2, 63),                                    // Sergeant 1st Class
+  () => stripes('gold', 3, 2, null, 3, 62, 48, {gR:7}),                        // Staff Sergeant: the two rockers well apart
+  () => stripes('gold', 3, 2, 'star', 1, 63, 48, {gR:5, ds:1.35, dm:'silver'}), // Gunnery Sergeant: a silver star between
+  () => stripes('gold', 3, 3, null, 1, 63, 48, {gR:5}),                        // Sergeant 1st Class
   // senior sergeants: a crimson shield with gold chevrons and rockers
-  () => [part(shield(5, 2, 54, 60), 'crimson'), ...stripes('gold', 3, 2, null, 9, 54, 36)],                 // Master Sergeant
-  () => [part(shield(5, 2, 54, 60), 'crimson'), ...stripes('gold', 3, 2, 'diamond', 7, 56, 36)],            // First Sergeant: a diamond
-  () => [...laurel(32, 34, 29, -1, 5).map(d => part(d, 'gold', {sw:3, noShine:true})), ...laurel(32, 34, 29, 1, 5).map(d => part(d, 'gold', {sw:3, noShine:true})),
-         part(shield(10, 3, 44, 54), 'crimson'), ...stripes('gold', 3, 2, 'star', 8, 52, 30)],            // Sergeant Major: a star and a laurel
+  () => [part(shield(5, 2, 54, 60), 'crimson'), ...stripes('gold', 3, 2, null, 9, 54, 36, {gR:5})],         // Master Sergeant
+  () => [part(shield(5, 2, 54, 60), 'crimson'), ...stripes('gold', 3, 2, 'diamond', 6, 57, 36, {gR:4, ds:2.0, dm:'silver'})],   // First Sergeant: a big silver diamond
+  () => [...laurel(32, 34, 27, -1, 4, 13, 8).map(d => part(d, 'gold', {sw:3, noShine:true})), ...laurel(32, 34, 27, 1, 4, 13, 8).map(d => part(d, 'gold', {sw:3, noShine:true})),
+         part(shield(10, 3, 44, 54), 'crimson'), ...stripes('gold', 3, 2, 'star', 7, 53, 30, {gR:4, ds:1.5, dm:'silver'})],   // Sergeant Major: a silver star and a laurel
   // warrant officers: a teal enamel tab with gold squares
   () => [part(rrect(6, 19, 52, 26, 8), 'teal'), part(diamond(32, 32, 9, 9), 'gold', {sw:3.2})],
   () => [part(rrect(2, 18, 60, 28, 8), 'teal'), part(diamond(20, 32, 8.5, 8.5), 'gold', {sw:3.2}), part(diamond(44, 32, 8.5, 8.5), 'gold', {sw:3.2})],
@@ -137,7 +140,7 @@ const DESIGN = [
   () => [part(rrect(3, 7, 58, 50, 11), 'navy', {rim:0.3}), ...[[19.5, 21], [44.5, 21], [19.5, 43], [44.5, 43]].map(([x, y]) => part(star(x, y, 10.6), 'gold', {sw:3.1}))],
   () => [part(disc(32, 32, 29.5), 'navy', {rim:0.3}), ...[0, 1, 2, 3, 4].map(k => { const a = -Math.PI/2 + k*2*Math.PI/5; return part(star(32 + 16.5*Math.cos(a), 33 + 16.5*Math.sin(a), 9.6), 'gold', {sw:3}); })],
   // Commander-in-Chief: a crimson medal in a gold laurel, one big gold star
-  () => [...laurel(32, 33, 28, -1, 6).map(d => part(d, 'gold', {sw:3, noShine:true})), ...laurel(32, 33, 28, 1, 6).map(d => part(d, 'gold', {sw:3, noShine:true})),
+  () => [...laurel(32, 33, 26.5, -1, 5, 13, 8).map(d => part(d, 'gold', {sw:3, noShine:true})), ...laurel(32, 33, 26.5, 1, 5, 13, 8).map(d => part(d, 'gold', {sw:3, noShine:true})),
          part(disc(32, 31, 20), 'crimson'), part(star(32, 31.5, 16.5), 'gold', {sw:3.4})],
 ];
 const SVG = [], URL = [];

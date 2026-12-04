@@ -156,30 +156,37 @@ Roads and railways use the base price of one link (length and terrain left out, 
 
 ### How much XP a game gives, and how many games to each rank
 
-What I measured: a 30-day all-computer game (seed 12345, the nations world, 6 wars started by the test harness on days 10 and 20): all 68 nations together lost about 740 units in battles and strikes, about 9 in 10 of them infantry and artillery, so a computer nation at war lost or killed about 60 units in 10-20 days of war. Building: the computer nations gained 18 building levels in 30 days (median; the busiest 24). The computer fights little, so for a person I **guess**:
+What I measured: a 30-day all-computer game (seed 12345, the nations world, 6 wars started by the test harness on days 10 and 20: `node tools/headless.js --seeds 12345 --days 30 --stats --provoke 3`).
+
+- **742 units fell** in battles and strikes, and **96% of them were infantry** (709 infantry, 29 artillery, 4 frigates). That count includes rebels and independent defenders. The nations themselves lost about 400 units and were credited with about 540 kills.
+- **The computer's armies are almost all infantry** (78% of the units it fields, and nearly all of what dies), at upgrade level 3 to 5 by mid-game. So a kill against them is worth **about 2 to 2.5 XP** (Motorized Infantry is 2 XP at levels 3-7). Measured with the formula above, at each victim's real level: Italy 54 kills for 83 XP (1.5 a kill; many were rebels, at half XP), Kazakhstan 2.0, Uzbekistan 1.9, Poland 2.5.
+- A computer nation at war killed or lost 30 to 85 units in 10-20 days of war. The best one (Italy) earned about 200 XP in the whole game, kills and buildings together.
+- Building: a computer nation gained 18 building levels in 30 days (the median; the busiest 26), worth about 4-5 XP a level.
+
+Every enemy in a game today is a computer nation, so a person's victims are mostly infantry too. A person fights much more than the computer, so the **number of kills below is a guess**; the **XP a kill is measured**:
 
 | A 30-day game (about 3 hours at 1×) | Kills | XP a kill (average) | Military XP | Building levels | Economic XP (with roads) | Total |
 |---|---:|---:|---:|---:|---:|---:|
-| Quiet (one short war) | 100 | 3 | 300 | 30 | 150 | **about 450** |
-| Typical (two wars, most of the game at war) | 250 | 4 | 1,000 | 45 | 230 | **about 1,200** |
-| Conqueror (wars all game, a big empire) | 600 | 5 | 3,000 | 70 | 450 | **about 3,500** |
+| Quiet (one short war) | 100 | 2 | 200 | 30 | 150 | **about 350** |
+| Typical (two wars, most of the game at war) | 250 | 2.2 | 550 | 45 | 230 | **about 800** |
+| Conqueror (wars all game, a big empire) | 600 | 2.5 | 1,500 | 70 | 450 | **about 2,000** |
 
-(The average kill: about half infantry at 2 XP, the rest artillery, tanks, IFVs, aircraft and ships at 5-10 XP, enemy levels 3-5 by mid-game. The average building level is about 4-5 XP: many Army Base I, Arms Industry I-II and Recruiting Office I-II, a few higher.)
+(The average kill: about 96 in 100 are infantry at 2 XP, the rest artillery, ships and the odd tank at 5-10 XP. Later in a game the enemy's levels rise, so the Conqueror's kills are worth a bit more. If future computer armies use more tanks, aircraft and ships, the XP a kill goes up: about 4 if half of them were not infantry. The average building level is about 4-5 XP: many Army Base I, Arms Industry I-II and Recruiting Office I-II, a few higher.)
 
 Games to reach each rank:
 
-| Rank | XP | Typical player (1,200 a game) | Conqueror (3,500 a game) |
+| Rank | XP | Typical player (800 a game) | Conqueror (2,000 a game) |
 |---|---:|---:|---:|
 | Private | 50 | the first game | the first game |
-| Specialist | 1,250 | 1 game | 1 game |
-| Corporal | 10,000 | about 8 games (25 h) | about 3 games |
-| Sergeant | 13,750 | about 11 games (35 h) | about 4 games |
-| Second Lieutenant | 161,250 | about 135 games | about 46 games |
-| Captain | 246,250 | about 205 games (600 h) | about 70 games |
-| General | 751,250 | about 625 games | about 215 games |
-| Commander-in-Chief | 981,250 | about 820 games | about 280 games |
+| Specialist | 1,250 | 2 games | 1 game |
+| Corporal | 10,000 | about 13 games (40 h) | about 5 games |
+| Sergeant | 13,750 | about 17 games (50 h) | about 7 games |
+| Second Lieutenant | 161,250 | about 200 games | about 80 games |
+| Captain | 246,250 | about 310 games (900 h) | about 125 games |
+| General | 751,250 | about 940 games | about 375 games |
+| Commander-in-Chief | 981,250 | about 1,230 games | about 490 games |
 
-**Compared with CoN (a guess, not checked):** in CoN a game runs for weeks in real time, and most players I have read about sit between Private and Sergeant after their first months; officers are long-time players and generals are rare. With these numbers a typical player here is a Corporal after about a week of evenings and an officer only after hundreds of games, which feels close to CoN's ladder: quick first promotions, then a long climb. If the owner wants it faster, one number changes everything: divide by 10 instead of 20 for units (and 15 instead of 30 for buildings) and every game gives twice the XP (question 2).
+**Compared with CoN (a guess, not checked):** in CoN a game runs for weeks in real time, and most players I have read about sit between Private and Sergeant after their first months; officers are long-time players and generals are rare. With these numbers a typical player here is a Corporal after about two weeks of evenings (13 games) and an officer only after hundreds of games: quick first promotions, then a long climb, as in CoN. It may feel slow. If the owner wants it faster, one number changes everything: divide by 10 instead of 20 for units (and 15 instead of 30 for buildings) and every game gives twice the XP, so a typical player is a Corporal after about 6-7 games (question 2).
 
 ---
 
@@ -205,7 +212,7 @@ Games to reach each rank:
 2. No XP for disbanding, for your own losses, or for attrition.
 3. A building level gives XP once per province per game; buying levels back after bombing them yourself gives nothing.
 4. **A save reloaded gives nothing twice.** Each game gets an id; the profile keeps the most XP each game has ever given. Loading an earlier save and fighting the same battle again only adds XP once you pass that mark (see h).
-5. A daily cap is not needed at first: a 30-day game gives about 1,200 XP on average and the biggest war days a few hundred. If farming shows up, add a cap of 400 XP per game day (question 8).
+5. A daily cap is not needed at first: a 30-day game gives about 800 XP on average and the biggest war days a few hundred. If farming shows up, add a cap of 400 XP per game day (question 8).
 6. Games played with the developer mode switched on (its free units, money and speeds) give no XP.
 
 ---
@@ -221,7 +228,7 @@ Games to reach each rank:
 | A missile shot down | "+10 XP for shooting down an enemy Ballistic Missile over Berlin" (XP) |
 | A building level finished | "+5 XP for building Army Base II in Berlin" (XP) |
 | A road, railway or annexation | "+6 XP for building a Railway: Berlin – Hamburg"; "+3 XP for annexing Kraków" (XP) |
-| A new level | "Level 26 reached" (XP) |
+| A new level | "Level 25 reached" (XP) |
 | A new rank | "**Promoted to Corporal**" (promotion) |
 
 - Full unit names ("Motorized Infantry", not "Infantry"): the feed puts a unit picture in front of a line only when it finds a full unit name (`textUnit`, index.html:3911-3913).
@@ -242,6 +249,7 @@ Games to reach each rank:
 - **Promotion**: the new insignia (24 px), the words in gold and bold, a soft gold glow along the line. Its toast always shows (even with Toasts set to "bad only"), because it is rare.
 - **Desktop**: Dispatches tab in the right panel; toasts top left of the map, at most two at a time, 4.5 s each, as today.
 - **Phone**: the same lines in the Dispatches sheet (the bell); toasts across the top of the map, as today. The insignia stay at 16-24 px, which the sheet shows is readable.
+- **Phone toasts and the map rail**: on a phone the toast column runs the full width of the map, so the end of a long line slides under the buttons on the right (home, reports, army, theme) and the red badge, and words are hidden. This is already so on master for any long toast; the grouped XP lines are long enough to hit it nearly every time. The demo stops its toasts about 54 px short of the right edge, clear of the rail. **The real build needs the same for every toast**, not only the XP lines (one CSS rule for phones).
 - No new sound. A promotion could get a short brass chord later (question 9).
 
 ---
@@ -365,10 +373,10 @@ The design (our own, not CoN's):
 | Ranks | Look |
 |---|---|
 | Recruit, Private, Private 2nd and 1st Class | olive green (the helmet green of the manpower icon): a plain stripe, then 1, 2, 3 chevrons |
-| Specialist, 2nd and 1st Class | a navy enamel shield with 1, 2, 3 gold chevrons |
+| Specialist, 2nd and 1st Class | a navy enamel shield with 1, 2, 3 gold chevrons; 1st Class also gets a gold frame round the shield |
 | Lance Corporal, Corporal | 2, 3 gold chevrons |
-| Sergeant, Staff Sergeant, Gunnery Sergeant, Sergeant 1st Class | 3 gold chevrons and 1, 2, 2 + a star, 3 rockers |
-| Master Sergeant, First Sergeant, Sergeant Major | a crimson shield with gold chevrons and rockers; then a diamond; then a star and a gold laurel |
+| Sergeant, Staff Sergeant, Gunnery Sergeant, Sergeant 1st Class | 3 gold chevrons and 1, 2, 2 + a silver star, 3 rockers (the rockers set well apart, so 1 and 2 do not merge) |
+| Master Sergeant, First Sergeant, Sergeant Major | a crimson shield with gold chevrons and rockers; then a big silver diamond; then a silver star and a gold laurel |
 | Warrant Officer, Chief Warrant Officer | a teal enamel tab with 1, 2 gold diamonds |
 | Second and First Lieutenant, Captain | a gold bar, a silver bar, two silver bars |
 | Major, Lieutenant Colonel | a gold leaf, a silver leaf |
@@ -376,9 +384,11 @@ The design (our own, not CoN's):
 | Brigadier General to General of the Army | 1, 2, 3, 4 gold stars on a navy board; 5 stars in a ring on a navy disc |
 | Commander-in-Chief | a big gold star on a crimson medal in a gold laurel |
 
-Every insignia differs from both neighbours in shape or count, not only in colour. At 16 px (the size next to a name on a phone) the families read at once (olive, navy shield, gold stripes, crimson shield, teal tab, bars, leaf, wings, stars, medal); within a family the count of stripes or stars reads at 24 px and, for the busiest gold ones (Staff Sergeant to Sergeant 1st Class), only just at 16 px on a desktop screen. Phones have 2-3× sharper screens, where they are clear.
+Every insignia differs from both neighbours in shape or count, not only in colour. At 16 px (the size next to a name in Diplomacy) the families read at once (olive, navy shield, gold stripes, crimson shield, teal tab, bars, leaf, wings, stars, medal). Inside a family, the pairs that differed only by one thin stripe or a tiny device got a bigger difference after the check: Specialist 1st Class has a gold frame (2nd Class has none), Staff Sergeant's two rockers sit well apart (Sergeant has one), and First Sergeant has a big silver diamond (Master Sergeant has none). The devices of the senior sergeants (Gunnery Sergeant's star, First Sergeant's diamond, Sergeant Major's star) are silver, so they stand out on the gold stripes. The laurels round Sergeant Major and Commander-in-Chief have fewer, fatter leaves, so at 16 px they read as a wreath, not loose specks. At 24 px and above every rank is clear.
 
-**The Gemini option, cost** (from `assets/art-src/gen-art-log.jsonl`, the Style 2 resource icons `icon-g2-*` made the same way, batch): a picture cost **$0.025-0.047, about $0.035**; its Gemini check about **$0.002**.
+**How they match the Style 2 icons, and two deliberate differences:** like the resource icons they have a glossy fill from light to dark, a white shine on the top half, a light rim, a navy outline and a soft drop shadow. But they are flat and seen from the front, not in 3/4 view (they are badges), and their navy outline is thicker so they read at 16 px.
+
+**The Gemini option, cost** (from `assets/art-src/gen-art-log.jsonl` on the branch `art-gold-g2`, also on `art-gemini-1203`; the `icon-g2-*` rows are not yet in the copy on this branch or on master. These are the Style 2 resource icons, made the same way, batch: 12 pictures and 12 checks): a picture cost **$0.025-0.047, about $0.035**; its Gemini check about **$0.002**.
 
 - 30 insignia × $0.035 = $1.05, + 30 checks × $0.002 = $0.06 → **about $1.10**.
 - With one redo for half of them (likely: small symbols, exact counts of stripes and stars are hard for image models): + 15 × $0.037 → **at most about $1.70**.
@@ -391,7 +401,7 @@ So: code-drawn is free, sharper and already done. Gemini only if the owner wants
 ## j. Open questions for the owner
 
 1. **The last rank's step.** Commander-in-Chief has no next rank. *Suggested:* 13,000 XP a level, so level 220 = 1,111,250 XP; no levels after 220.
-2. **Speed.** A typical game gives about 1,200 XP: Corporal after about 8 games, Captain after about 200. *Suggested:* keep it (CoN-like long climb) and look again after real games; doubling is one number.
+2. **Speed.** A typical game gives about 800 XP (measured: the computer's armies are almost all infantry, about 2.2 XP a kill): Corporal after about 13 games, Captain after about 310. *Suggested:* keep it (CoN-like long climb) and look again after real games. If it feels too slow, doubling is one number (Corporal after about 6-7 games).
 3. **Insignia: code or Gemini?** *Suggested:* the code-drawn set as shown (free, sharp); say which ones you want changed.
 4. **Dispatch filters.** *Suggested:* add three chips at the top of Dispatches, All · Battles · XP (and the battle and XP lines sit under them).
 5. **Top bar.** There is no person name there. *Suggested:* nothing in the top bar for now; the rank shows on the profile, in Diplomacy, chat and the lobby. (Option: a 16 px insignia next to the flag.)
@@ -413,3 +423,5 @@ Nothing merges without the owner's OK.
 - `node tools/split-lint.js`: LINT OK. `node tools/build.js`: both builds verify (the two new files ship in both, off unless `?xpdemo=1`).
 - Page tests that touch battle results and reports: `.test/fp-battle.js` ALL PASS, `.test/fp-final.js` ALL PASS (the banners are still there: removing them waits for the owner's OK), `.test/dealings.js` all checks passed.
 - The prototype ran on desktop (1440 × 900) and phone (390 × 844) with no page errors.
+- Phone toasts (after the review): the demo toasts end at 326 px on a 390 px phone, clear of the red badge (337 px) and the map rail (344 px); the same 11 px gap at 360 and 430 px wide.
+- Pictures retaken after the review fixes: the phone strip has no hidden words, the desktop sheet has 4 wide columns, the sample player is level 25 (just promoted to Corporal).
