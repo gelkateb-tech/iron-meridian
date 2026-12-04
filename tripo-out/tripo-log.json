@@ -1,13 +1,56 @@
 {
-  "tasks": {},
+  "tasks": {
+    "soldier-model": {
+      "task_id": "3e83d978-ec55-4946-b7b1-66988b94b835",
+      "expected_cost": 30,
+      "status": "success",
+      "created": "2026-12-04T22:55:58.331Z",
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com"
+    }
+  },
   "balance_checks": [
     {
-      "at": "2026-12-04T10:05:22.151Z",
-      "balance": 0
+      "at": "2026-12-04T22:53:37.608Z",
+      "balance": 500
     },
     {
-      "at": "2026-12-04T10:05:22.368Z",
-      "balance": 0
+      "at": "2026-12-04T22:53:43.361Z",
+      "balance": 500
+    },
+    {
+      "at": "2026-12-04T22:55:37.395Z",
+      "balance": 440
+    },
+    {
+      "at": "2026-12-04T22:55:47.518Z",
+      "balance": 440
+    },
+    {
+      "at": "2026-12-04T22:55:55.454Z",
+      "balance": 440
     }
-  ]
+  ],
+  "first_balance": 500,
+  "failures": [
+    {
+      "step": "tank-model",
+      "error": "fetch failed"
+    },
+    {
+      "step": "soldier-model",
+      "error": "Command failed: curl -sS --fail --retry 3 -o /home/user/iron-meridian/tripo-out/glb/soldier-model.glb <signed download URL removed>",
+      "at": "2026-12-04T22:56:55.627Z"
+    }
+  ],
+  "lost": [
+    {
+      "step": "tank-model",
+      "note": "two image_to_model tasks (first run): the first finished, then the download step failed with 'fetch failed' and the old script made its one retry as a new task; the script was stopped before either id was saved. 60 credits spent, no model kept."
+    }
+  ],
+  "task_lookup_check": "No Tripo endpoint lists past tasks (GET /task: 405, GET /tasks: 404). A task can only be read by its id, so the two lost tank tasks cannot be found."
 }
