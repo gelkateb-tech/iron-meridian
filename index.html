@@ -3643,7 +3643,8 @@ html.lb-phtag .lb-art.ph::after{content:"placeholder"; position:absolute; right:
 .lb-gic{display:block; width:26px; height:26px; object-fit:contain; flex:none; filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))} .lb-tab .lb-gic{width:30px; height:30px} .lb-ico .lb-gic{width:26px; height:26px}
 .lb-ft .sq .lb-gic{width:80%; height:80%} .lb-tabs button .lb-gic{width:26px; height:26px}
 .lb-tabs button.on{background:linear-gradient(180deg, #57737f, #4a6470); color:#fff; box-shadow:inset 0 3px 0 var(--accent)}
-.lb-tabs.seg button{min-height:46px; flex-direction:row; font-size:12px!important}
+.lb-tabs.seg{height:auto; padding:0; gap:0; border-radius:0; align-items:stretch; order:0}   /* (the game bar's .seg rules, 28 px high and a pill, must not reach the Games tabs: their 46 px buttons hung over the first row) */
+.lb-tabs.seg button{min-height:46px; height:auto; flex-direction:row; font-size:12px!important}
 /* ---- lists: My Games, open games, Archives */
 .lb-list{display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px}
 .lb-row{position:relative; display:flex; align-items:center; gap:10px; padding:10px; border-radius:6px; background:linear-gradient(180deg, rgba(44,58,64,.92), rgba(30,41,46,.95)); box-shadow:inset 0 0 0 1px rgba(143,163,170,.22); min-width:0; text-align:left; width:100%; border:0}
@@ -17079,7 +17080,9 @@ function lbMenuDeal(){ clearTimeout(LB.menuT); LB.menuT = 0;
   LB.menuAt = performance.now(); LB.menuT = setTimeout(() => { LB.menuT = 0; if (LB.on && LB.tab === 'profile' && !LB.tips && $('lbSheet').hidden && $('modal').hidden) dealShow('menu'); }, 3000); }
 async function dealShow(where, force){
   if (DEAL_VISIT && !force) return; const L = await LOBBY.deals(where), D = L[0]; if (!D) return;
-  if (DEAL_VISIT && !force) return; DEAL_VISIT = true; LB.dealAt = performance.now(); LOBBY.dealSeen(D.id, 'shown');
+  if (DEAL_VISIT && !force) return;
+  if (where === 'menu' && !force && !(LB.on && LB.tab === 'profile' && !LB.tips && $('lbSheet').hidden && $('modal').hidden)) return;   // (the player left the menu while the deals were asked for: a server can take a while)
+  DEAL_VISIT = true; LB.dealAt = performance.now(); LOBBY.dealSeen(D.id, 'shown');
   const inMatch = where === 'match'; LB.dealSpeed = inMatch && S ? S.speed : null; if (inMatch && S) S.speed = 0;
   const el = $('deal'); el.dataset.where = where; el.dataset.id = D.id; el.dataset.ends = D.ends;
   el.innerHTML = `<div class="dl-card" role="dialog" aria-modal="true" aria-label="${lbEsc(D.title)}">${lobbyArt(D.image)}<div class="dl-h">${lbEsc(D.title)}</div><div class="dl-l">${lbEsc(D.line)}</div><div class="dl-cd" id="dlCd">${lbDur(D.ends - Date.now())}</div>

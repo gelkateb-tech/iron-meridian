@@ -20,6 +20,18 @@ What that changes in this proposal (marked **DECIDED** below; the owner's words 
 - **Gold packs, the gold bonus deal and the starter offer (it has gold in it): wait.** Their prices and pictures stay placeholders in the shop. The War Cabinet deal (first 30 days for $3.99) has no gold and is built (inactive buy button).
 - **Pictures (5):** the core list and the 12 menu icons; no badge per length (B2: no).
 
+## The owner's answers of 4 December 2026, 22:51 (the War Cabinet build's open questions)
+
+The owner's words, word for word: "Question 3: later. Question 4: once per game. Question 5: no." The questions they answer were:
+> 3. Fire modes for anti-air, fighter patrols and forces without guns: build them in a later job? (yes, later)
+> 4. The Shoot on Sight warning: once per game or once per account? (once per game)
+> 5. Return Fire: also fire at enemies in a battle in its own province? (no, that battle is fought anyway)
+
+So (no code change; docs/DECISIONS.md WC-9 to WC-11):
+- **Fire modes for SAMs and anti-air, fighter patrols, and the Offensive halt for forces without guns (4b, "In the air", "SAMs and anti-air" and the Offensive row's "forces without guns"): LATER, a separate job.** Today fire modes are for forces with guns only (artillery, rocket artillery, warships); infantry, tanks, anti-air and air wings fight as before.
+- **The Shoot on Sight warning: once per game** (saved with the game), as built.
+- **Return Fire: only back at a force that fired on it** in the last 2 hours, as built. Not at enemies in a battle in its own province: that battle is fought anyway.
+
 Built on branch `lobby` (docs/LOBBY.md 13 has the details): the War Cabinet tab with the four lengths, the price per 30 days and the saving, the perks list; the six fire modes and fire control in Army Info; queues of 4 units (2 training at once) and 4 buildings; rally extras; the War Cabinet deal; the 3-day reminder; a Dev Build only switch (More tab, and the developer panel) to turn the War Cabinet on and off for testing. The buy buttons stay inactive: the pay adapter (`PAY` in `lobby-data.js`) is where a store connects; a purchase it reports as done is granted by `grant()` (adds the days).
 
 ---
@@ -213,12 +225,13 @@ Relations in our game (`rules/diplomacy.js`): war, peace (no treaty: "neutral"),
 | **Aggressive** | Fire at every visible force in range that is at war with you **or at peace with you** | Stop to attack as in Offensive, neutrals included | **Attacked.** The first shot at a nation at peace **is a declaration of war** by you, with all its usual effects (−50 opinion, its allies may join, computer nations then fight back fully). Setting the mode asks once: "This force may start wars with nations at peace with you." | Never attacked | **Subscriber** |
 | **Offensive** | Fire at every visible enemy at war in range, as Default | **A moving force stops** when an enemy force at war comes into reach (its gun range, or for forces without guns, an enemy force on the next province of its route), fights it, then carries on along its route once none is left in reach | Left alone | Never attacked | **Subscriber** |
 | **Default** (today's "Fire at will") | Fire at the strongest visible enemy group at war in range, only while standing still (exactly today's `rangedStep`) | Keep moving; fight where they arrive (today's movement and battles) | Left alone | Never attacked | Free |
-| **Return Fire** | Fire only at a force that fired at this force, or that is in battle in the province where this force stands, within the last 2 game hours | Keep moving; fight where they arrive | Left alone | Never attacked | Free |
+| **Return Fire** | Fire only at a force that fired at this force, or that is in battle in the province where this force stands, within the last 2 game hours (**DECIDED, owner, 4 December 22:51: only a force that fired at it; not the battle in its province**) | Keep moving; fight where they arrive | Left alone | Never attacked | Free |
 | **Hold Fire** (today's "Hold fire") | Never fire | Keep moving; fight where they arrive | Left alone | Never attacked | Free |
 
 Details:
 - **Battles where a force stands are not optional.** In every mode, forces at war in the same province fight (`rules/tick.js` `battleStep`), as today. A mode only decides **ranged fire**, **stopping on the move**, and (Aggressive) **who counts as a target**.
 - **At sea:** fleets use the same modes with their gun range (frigate 80 km, cruiser 150 km, submarine 40 km at ships only). An **Aggressive** fleet fires on any warship or troop ship of a nation at peace that comes into range: this is how a player **closes a coast or a strait to everyone**. Trade convoys are not armies and stay under the Blockade and Raid orders (`rules/trade.js`), unchanged.
+- **LATER (owner, 4 December 22:51: "Question 3: later"):** the two points below (air wings and SAMs) and the Offensive halt for forces without guns are not built; a later job builds them.
 - **In the air:** air wings keep their own orders (patrol, strike). A fighter patrol in **Aggressive** also intercepts aircraft of nations at peace inside its patrol area (declaring war on the first one). In the other modes, patrols fight only aircraft at war, as today. **Hold Fire** on a patrol means it watches but does not engage.
 - **SAMs and anti-air:** they follow the force's mode. Default and Offensive: they shoot at aircraft at war over their province (today's air defence, `rules/air.js` `adAround`). **Return Fire:** only at aircraft attacking their province. **Hold Fire:** they do not fire (their province is not covered). **Aggressive:** also at aircraft of nations at peace over their province (guarding the airspace; first shot = war).
 - **Artillery:** the modes decide *whether* it fires; 4d decides *what* it aims at.

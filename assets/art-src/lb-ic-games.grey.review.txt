@@ -1,2 +1,1 @@
-FLAG
-- Point 2: Depicted in a flat side profile instead of a three-quarter view from slightly above.
+PASS

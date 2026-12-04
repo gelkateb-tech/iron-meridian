@@ -42,13 +42,20 @@ function oldBuild(){
     const watch = p => { p.on('pageerror', e => errors.push(TAG + ' pageerror: ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|net::|WebGL|GPU/.test(m.text())) errors.push(TAG + ' console: ' + m.text()); }); };
     const shot = (p, n) => SHOTS ? p.screenshot({ path: `${SHOTS}/lobby-${TAG}-${n}.png` }) : null;
     const lb = p => p.evaluate(() => ({ on: window.__lobby.LB.on, tab: window.__lobby.LB.tab, seg: window.__lobby.LB.seg, tip: !document.getElementById('lbTip').hidden, deal: !document.getElementById('deal').hidden }));
-    const tapSel = async (p, sel) => { const l = p.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 15000 }); await l.click({ force: true }); await p.waitForTimeout(250); };   // (force: a greyed button is aria-disabled, which Playwright counts as not clickable; a player can still tap it and read why)
+    const tapSel = async (p, sel) => { const l = p.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 15000 }); await l.scrollIntoViewIfNeeded().catch(() => {});
+      // a toast lasts 4.5 s and on a phone it can lie over a button at the bottom of a sheet (Help's Main menu after the War Cabinet toasts): wait until
+      // it has gone, as a player would, instead of tapping the toast (that tap used to land on the toast when the steps before ran fast enough)
+      await p.waitForFunction(s0 => { const e = document.querySelector(s0); if (!e) return true; const r = e.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width/2, r.top + r.height/2); return !at || !at.closest('#toasts'); }, sel, { timeout: 8000 }).catch(() => {});
+      await l.click({ force: true }); await p.waitForTimeout(250); };   // (force: a greyed button is aria-disabled, which Playwright counts as not clickable; a player can still tap it and read why)
     const settle = (p, ms = 350) => p.waitForTimeout(ms);
     const noOverflow = p => p.evaluate(() => { const vw = innerWidth, bad = []; const m = document.getElementById('lbMain');
       if (document.documentElement.scrollWidth > vw + 1) bad.push('page ' + document.documentElement.scrollWidth);
       if (m && m.scrollWidth > m.clientWidth + 1) bad.push('main ' + m.scrollWidth + '>' + m.clientWidth);
       for (const e of document.querySelectorAll('#lobby .lb-frame *, #lobby .lb-sheet *, #deal *')){ const r = e.getBoundingClientRect(); if (r.width && r.height && e.offsetParent !== null && (r.right > vw + 1 || r.left < -1) && !e.closest('.lb-art')) bad.push((e.className || e.tagName) + ' ' + Math.round(r.left) + '..' + Math.round(r.right)); }
       return bad.slice(0, 5); });
+    // the Games tabs (My Games, Find New Games, Archives) end above the segment's first row: nothing of the tab bar or its buttons lies over it
+    const tabsClear = p => p.evaluate(() => { const t = document.querySelector('#lbMain .lb-tabs'), f = document.querySelector('#lbMain .lb-in > *'); if (!t || !f) return { none: true };
+      const bot = Math.max(t.getBoundingClientRect().bottom, ...[...t.children].map(b => b.getBoundingClientRect().bottom)), top = f.getBoundingClientRect().top; return { ok: bot <= top + 0.5, bot: Math.round(bot), top: Math.round(top) }; });
     const greyReasons = p => p.evaluate(() => [...document.querySelectorAll('#lobby [aria-disabled="true"], #deal [aria-disabled="true"]')].filter(e => e.offsetParent !== null).map(e => (e.dataset.lbWhy || '').trim()).filter(t => !t).length);
     const toastText = p => p.evaluate(() => { const t = document.getElementById('lbToast'); return t.classList.contains('show') ? t.textContent : ''; });
     const overflowAll = {};
@@ -76,6 +83,7 @@ function oldBuild(){
       const og = () => p.evaluate(() => [...document.querySelectorAll('#lbOpen [data-og]')].map(e => ({ id: e.dataset.og, off: e.querySelector('[data-lb]').getAttribute('aria-disabled') === 'true', t: e.textContent })));
       let L = await og(); ok(`${TAG} four sample games, all greyed, with "Multiplayer coming soon"`, L.length === 4 && L.every(x => x.off && /Sample/.test(x.t)) && await p.isVisible('#lbSoon') && /Multiplayer coming soon/.test(await p.textContent('#lbSoon')), L.length);
       ok(`${TAG} each open game shows players, day, speed and time left to join`, L.every(x => /\d+ \/ \d+/.test(x.t) && /Day \d/.test(x.t) && /\dx/.test(x.t) && /Joining closes in/.test(x.t)));
+      { const c = await tabsClear(p); ok(`${TAG} Find New Games: the tabs do not cover the first row`, c.ok, c); }
       overflowAll.find = await noOverflow(p); await shot(p, '04-find-new-games');
       const before = await p.evaluate(() => JSON.stringify(Object.keys(localStorage).sort()));
       await tapSel(p, '#lbOpen [data-lb="why"]'); ok(`${TAG} Join is greyed and says why`, /Multiplayer coming soon/.test(await toastText(p)));
@@ -142,6 +150,7 @@ function oldBuild(){
       await p.evaluate(() => window.__lobby.help()); await tapSel(p, '#sheet [data-act="lb-menu"]'); await tapSel(p, '#lbt-games'); await tapSel(p, '#lbs-my');
       const my = await p.evaluate(() => [...document.querySelectorAll('#lbMy .lb-row')].map(e => ({ id: e.dataset.game, t: e.textContent })));
       ok(`${TAG} My Games lists both games: flag, day, VP, rank, Continue`, my.length === 2 && my.every(x => /Day \d+/.test(x.t) && /VP \d+ \/ \d+/.test(x.t) && /Rank (\d+ of \d+|—)/.test(x.t) && /Continue/.test(x.t)) && my.some(x => /Germany/.test(x.t)) && my.some(x => /France/.test(x.t)), my.map(x => x.t.slice(0, 80)));
+      { const c = await tabsClear(p); ok(`${TAG} My Games: the tabs do not cover the first row`, c.ok, c); }
       overflowAll.my = await noOverflow(p); await shot(p, '14-my-games');
       // the unread badge: a war declared on Germany puts it first ("needs me most") with the Diplomacy badge's count
       await p.evaluate(gid => { const raw = localStorage.getItem('iron-meridian-game-' + gid); const d = JSON.parse(raw); (d.decl = d.decl || []).push({by:3, to:0, at:d.hour}); localStorage.setItem('iron-meridian-game-' + gid, JSON.stringify(d));
@@ -158,6 +167,7 @@ function oldBuild(){
       await tapSel(p, '.mo-btns [data-act="newgame"]'); s = await lb(p); ok(`${TAG} the end screen's New game opens Find New Games`, s.on && s.tab === 'games' && s.seg === 'find', s);
       await tapSel(p, '#lbs-arch'); const ar = await p.evaluate(() => [...document.querySelectorAll('#lbArch .lb-row')].map(e => e.textContent));
       ok(`${TAG} Archives: the finished game, Won, VP, placing, XP "—"`, ar.length === 1 && /Germany/.test(ar[0]) && /Won/.test(ar[0]) && /VP \d+/.test(ar[0]) && /XP —/.test(ar[0]), ar);
+      { const c = await tabsClear(p); ok(`${TAG} Archives: the tabs do not cover the first row`, c.ok, c); }
       await shot(p, '15-archives');
       await tapSel(p, '#lbArch .lb-row'); ok(`${TAG} tapping it opens its end-of-game stats: the band and 8 tiles`, await p.evaluate(() => document.querySelectorAll('#lbTiles > div').length === 8 && /Victory/.test(document.querySelector('.lb-endband').textContent)));
       ok(`${TAG} World statistics and Replay work for the last finished game`, await p.evaluate(() => [...document.querySelectorAll('#lbSheet [data-lb="kept"]')].length === 2));
@@ -259,10 +269,28 @@ function oldBuild(){
       ok(`${TAG} deal: the countdown's first-shown time is kept`, await p.evaluate(() => !!JSON.parse(localStorage.getItem('iron-meridian-lobby')).deals['deal-gold'].first));
       await p.reload(); await p.waitForFunction(() => window.__lobby && window.__lobby.LB.on, null, { timeout: 60000 }); await p.waitForTimeout(4500);
       ok(`${TAG} deal: after No thanks, not again for 24 hours (even after a reload)`, !(await lb(p)).deal);
-      await p.evaluate(() => { const r = JSON.parse(localStorage.getItem('iron-meridian-lobby')); r.deals['deal-gold'].dismissed = Date.now() - 25*3600e3; localStorage.setItem('iron-meridian-lobby', JSON.stringify(r)); });
-      await p.reload(); await p.waitForFunction(() => window.__lobby && window.__lobby.LB.on, null, { timeout: 60000 }); await p.waitForTimeout(800);
-      await tapSel(p, '#lbt-games'); await p.waitForTimeout(3500); ok(`${TAG} deal: never on another screen (Games)`, !(await lb(p)).deal);
-      await tapSel(p, '#lbt-profile'); await p.waitForTimeout(1000); await tapSel(p, '#lbt-more'); await p.waitForTimeout(3000); ok(`${TAG} deal: leaving the menu before 3 s stops the timer`, !(await lb(p)).deal);
+      // These two checks need the player to leave the menu within 3 s of it showing. On a busy machine a tap can come later: the deal then shows on the
+      // menu first, the late tap lands on its backdrop and closes it ("a tap outside"), both checks pass for the wrong reason and the next one fails.
+      // So the page logs each tab tap from its start (ms since the menu showed, and whether a deal had already shown in this page load), the taps
+      // here are quick ones (no extra waits), and a run whose tap still came too late does not count: it starts again from a fresh page load (at
+      // most 6 runs). What is checked is unchanged.
+      await ctx.addInitScript(() => { window.__tabs = []; document.addEventListener('click', e => { const b0 = e.target.closest && e.target.closest('#lobby [data-lb="tab"]'); if (b0 && window.__lobby) window.__tabs.push({ k: b0.dataset.k, since: Math.round(performance.now() - window.__lobby.LB.menuAt), shown: window.__lobby.DEAL_VISIT }); }, true); });
+      const lastTap = k => p.evaluate(k0 => (window.__tabs || []).filter(x => x.k === k0).pop() || null, k), dealUp = async () => (await lb(p)).deal || await p.evaluate(() => window.__lobby.DEAL_VISIT);
+      const quickTap = sel => p.locator(sel).first().click({ force: true });
+      let tGames = null, tMore = null, onGames = null, onMore = null, runs = 0;
+      for (; runs < 6; runs++){
+        tGames = tMore = onGames = onMore = null;
+        await p.evaluate(() => { const r = JSON.parse(localStorage.getItem('iron-meridian-lobby')); r.deals['deal-gold'].dismissed = Date.now() - 25*3600e3; localStorage.setItem('iron-meridian-lobby', JSON.stringify(r)); });
+        await p.reload(); await p.waitForFunction(() => window.__lobby && window.__lobby.LB.on && window.__lobby.LB.menuAt && document.getElementById('lbt-games'), null, { timeout: 60000 });
+        await quickTap('#lbt-games'); tGames = await lastTap('games');
+        if (!tGames || tGames.shown){ log.push(`-- ${TAG} deal: the tap on Games came after the deal had shown on the menu (busy machine); again from a fresh page load`); continue; }
+        await p.waitForTimeout(3500); onGames = await dealUp();
+        await tapSel(p, '#lbt-profile'); await p.waitForTimeout(300); await quickTap('#lbt-more'); tMore = await lastTap('more');
+        if (!onGames && (!tMore || tMore.shown)){ log.push(`-- ${TAG} deal: the tap on More came after the deal had shown on the menu (busy machine); again from a fresh page load`); continue; }
+        await p.waitForTimeout(3000); onMore = await dealUp(); break;
+      }
+      ok(`${TAG} deal: never on another screen (Games; left the menu after ${tGames && tGames.since} ms)`, !!tGames && !tGames.shown && onGames === false, { runs, tGames, onGames });
+      ok(`${TAG} deal: leaving the menu before 3 s stops the timer (left after ${tMore && tMore.since} ms)`, !!tMore && !tMore.shown && tMore.since < 3000 && onMore === false, { runs, tMore, onMore });
       await tapSel(p, '#lbt-profile'); await p.waitForFunction(() => !document.getElementById('deal').hidden, null, { timeout: 12000 }).catch(() => {}); ok(`${TAG} deal: a new visit (page load) may show it again`, (await lb(p)).deal);
       await p.mouse.click(5, 5); ok(`${TAG} deal: a tap outside closes it too`, !(await lb(p)).deal);
       await ctx.close(); }

@@ -1,1 +1,2 @@
-PASS
+FLAG
+- 1. SUBJECT: Turret retains angular geometry and boxy roof optics instead of a pebble-smooth shape with one dome.

@@ -529,6 +529,8 @@ Every picture slot goes through **one table**, `LOBBY_ART` in `index.html`, and 
 
 **Made on 4 December 2026** (the owner's OK of 07:07: the core list and the 12 menu icons, no badge per length), in one Gemini batch with `tools/gen-art.py` (`LOBBY_PICS`; sources in `assets/art-src/lb-*`, then `--prep-lobby` writes `assets/art/lb-*.webp`: strips 1680×560, squares 512, portraits 480×720, news 800×450, cut-outs 256, icons 128 and @2x 256). Every slot below has its file **except the gold packs (`gold-1` … `gold-6`) and the gold deal (`deal-gold`)**: their pictures are made but not used, because gold waits for the owner (placeholders stay). `deal-starter` has no deal yet (the starter offer has gold in it). The 12 icons replace the code-drawn ones in the bottom bar, the feature tiles and the shop tabs (`LB_GIC`, `lbGic`); an icon whose picture does not load falls back to the code one. The table below is the plan as it was written.
 
+**Redone on 4 December 2026** (the owner, 22:51: "questions 1 and 2 yes"), one batch with the check, one try each: the Games icon (`lb-ic-games`: a three-quarter view, made-up rifles), the Command Pass icon (`lb-ic-pass`: a thin stripe, three-quarter view) and news picture 2 (`lb-news-2`: the same scene, an edit of the first version, with a made-up tank). The first versions stay in `assets/art-src/` as `<name>.v1.*`; the prompts are the redo block after `LOBBY_PICS` in `tools/gen-art.py`.
+
 | Slot | Where | Size on screen (phone) | Placeholder now | Gemini picture later | Count |
 |---|---|---|---|---|---|
 | `menu-banner` | Main menu banner | full width × 10% | `menu-background.webp` cropped to the strip, darkened | A battle scene in our palette, 2K, 3:1 | 1 |
@@ -591,6 +593,7 @@ The owner's decisions are at the top of docs/SHOP-SUBSCRIPTION-PROPOSAL.md; docs
 - **Dev Build switch:** More tab, first row "War Cabinet (Dev Build)", and the developer panel's "War Cabinet (Dev Build)" toggle. Both are inside `/*@DEV*/` blocks, so the public build has neither.
 - **Locked states:** a lock and "War Cabinet" on each gated control; a tap opens the Shop on the War Cabinet tab (`wc-shop`).
 - **Deals:** the War Cabinet deal (`deal-sub`) after the first finished game; the gold deal stays a placeholder.
+- **Fix round (4 December, late):** the Games tabs (My Games, Find New Games, Archives) carry the class `seg`, so the game bar's `.seg` rules (28 px high, a pill) reached them and their 46 px buttons hung over the first row; the tab rule `.lb-tabs.seg` now sets its own height, padding and shape. A menu deal no longer shows when the player has left the menu while the deals were being asked for. `.test/lobby-screens.js` checks that the tabs do not cover the first row of each segment, waits for a toast to go before tapping a button under it, and does not count a deal run whose tap came after the deal had already shown (busy machine).
 - **Tests:** `.test/lobby-layer.js` (prices per 30 days, add-days purchases, the Dev switch only in @DEV, the War Cabinet deal), `.test/lobby-screens.js` (the new names), `.test/fire-modes.js` (new, the rules), `.test/econ-start.js` and `tools/headless.js` (a queue of 4).
 
 ## 13. Questions for the owner (my suggested answer after each)

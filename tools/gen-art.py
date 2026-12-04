@@ -594,6 +594,36 @@ for _i, _t in enumerate(_PACK, 1):
     LOBBY_PICS[f'lb-gold-{_i}'] = _lb('cut', '1:1', '1K', LB_GOLD + LB_G2[:1], f"Shop pack {_i} of 6 (the pictures grow with the amount): "
         f"{_t}. The bars look exactly like the bars of the attached gold icon (picture 1): the same glossy gold, shape, shine, rim and "
         "navy outline. The group fills about 80 percent of the frame.")
+# ---- THE REDOS of 4 December (owner, 22:51: "questions 1 and 2 yes"): the Games icon (flagged: a flat side view; and its rifles looked
+# real), the Command Pass icon (flagged: the stripe too wide, front-on) and news picture 2 (its tank looked real). One try each, in one
+# batch with the check. The first versions were renamed <name>.v1.* before the batch, so the new ones take the plain names; news picture
+# 2 is an edit of its first version (lb-news-2.v1.webp: the same scene, a made-up tank). The prompts above stay as they were written.
+LB_MADE_UP = ("It is an invented, fictional design that must not resemble any real-world model: a viewer who knows the subject should "
+              "not be able to name a real model from its shape.")
+LOBBY_PICS['lb-ic-games'] = _lb('cut', '1:1', '1K', LB_G2, "A menu icon for the games: two crossed rifles of a made-up design, crossed "
+    "in an X. " + LB_MADE_UP + " Each rifle is simple and chunky like a game prop: a smooth, boxy one-piece body like a long rounded "
+    "block of dark steel with olive-green side panels; nothing on top of the body (no carry handle, no scope, no sight, no rail); a "
+    "plain straight barrel ending in a short square muzzle block; a short straight box magazine under the middle; a plain olive grip; "
+    "and a solid olive stock that simply continues the body's straight line to the rear. View: the crossed pair lies tilted back and "
+    "is seen in the same three-quarter view from slightly above as the attached icons, so the top surfaces and the thickness of both "
+    "rifles show and the pair has real depth; not a flat side profile.")
+LOBBY_PICS['lb-ic-pass'] = _lb('cut', '1:1', '1K', LB_G2, "A menu icon for the season pass: a glossy silver five-pointed star medal "
+    "hanging from a short crimson ribbon. The ribbon has exactly one thin silver stripe down its middle, a narrow pinstripe about one "
+    "tenth of the ribbon's width, not a wide band. View: the medal and its ribbon are seen in the same three-quarter view from slightly "
+    "above as the attached icons, turned about 30 degrees to one side, so the star's thickness and bevels and the folded depth of the "
+    "ribbon show; not front-on, not flat.")
+LOBBY_PICS['lb-news-2'] = _lb('scene', '16:9', '1K', ['assets/art-src/lb-news-2.v1.webp'], "A news picture for a polish round. The "
+    "attached picture is the first version of this picture. Make the SAME scene: the same wet road at dusk, the same camera, framing "
+    "and composition, the same street lamps, power poles, trees and distant chimneys, the same puddles and reflections, the same teal "
+    "sky, warm gold street light and film look. Change only the tank: replace it with one generic modern main battle tank of a "
+    "made-up design, at the same size and place in the frame, facing the same way, freshly washed, its hull catching sharp rim light. "
+    + LB_MADE_UP + " The made-up tank: a low hull with a steeply sloped front plate and a raised rear deck; a compact turret centred "
+    "on the hull with smooth, slightly rounded sides like a flattened pebble, a low flat roof and only one small round sensor dome on "
+    "it (no boxes, racks or guns on the roof); a slim plain gun barrel of medium length with no thick sleeve; plain side skirts made "
+    "of three large smooth panels covering the upper half of six road wheels; matte dark green-grey paint, no markings. Landscape "
+    "16:9 image.")
+LOBBY_PICS['lb-news-2']['rev'] = ("Picture 2 is the first version of this picture: the new one should keep its scene, camera and "
+    "look, but its tank must be a clearly different, made-up design that does not look like any real tank.")
 LB_OUT = {'21:9': (1680, 560), '1:1': (512, 512), '2:3': (480, 720), '16:9': (800, 450)}   # --prep-lobby sizes (a 21:9 picture: its middle 3:1 strip)
 LB_REVIEW = (
     "You are the quality checker for the menu and shop pictures of a strategy game. Picture 1 is the NEW picture to check. {refs}\n\n"
@@ -612,10 +642,12 @@ LB_REVIEW = (
 def lb_text(name):
     P = LOBBY_PICS[name]
     if P['kind'] == 'cut': return P['text'] + '\n\n' + LB_CUT
-    return P['text'] + '\n\n' + LB_SCENE + ('\n\n' + LB_WIDE if P['aspect'] == '21:9' else '')
+    sc = LB_SCENE.replace("like the attached picture of the game's command room when one is attached", 'like the attached first version') if P.get('rev') else LB_SCENE
+    assert sc != LB_SCENE or not P.get('rev')
+    return P['text'] + '\n\n' + sc + ('\n\n' + LB_WIDE if P['aspect'] == '21:9' else '')
 def lb_review_text(name, refs):
     P = LOBBY_PICS[name]; cut = P['kind'] == 'cut'
-    rt = ('The other attached picture(s) are the style references it was made from (glossy game icons' + (', the first one the gold icon whose bars it must match' if LB_GOLD[0] in refs and name.startswith('lb-gold') else '') + '): compare the style only.') if cut else \
+    rt = P['rev'] if P.get('rev') else ('The other attached picture(s) are the style references it was made from (glossy game icons' + (', the first one the gold icon whose bars it must match' if LB_GOLD[0] in refs and name.startswith('lb-gold') else '') + '): compare the style only.') if cut else \
          ('Picture 2 is the style reference: the game\'s command room. Compare the palette and the look only, not the subject.' if refs else 'There is no reference picture.')
     style = ('a glossy game-icon render like the references: bold simple shapes, shine and highlights, a light rim, a thin dark navy outline, '
              'three-quarter view from slightly above, light from the upper left; not a photograph, not a flat drawing.') if cut else \
