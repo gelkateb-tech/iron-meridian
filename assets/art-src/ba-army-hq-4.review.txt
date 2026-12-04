@@ -1,0 +1,3 @@
+(level 4 since 2026-12-04 = ba-army-hq-4d.png, the third edit of the old level 4: vehicles at level 1's size on the map)
+FLAG
+- 1. The enlarged middle tank's gun barrel clips into and overlaps the entrance canopy.

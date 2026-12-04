@@ -28,6 +28,7 @@ function* tickHourG(){
   rebelHour();
   yield;
   // movement
+  convoyRejoin();   // (convoys of one force that have all landed join again: rules/movement.js)
   const MV0 = meetSnap();   // (where each force on the move stands as the hour starts: meetHour)
   for (const a of S.armies){
     if (a.air){ a.path = []; continue; }
@@ -63,7 +64,7 @@ function* tickHourG(){
     if (a.emb != null && !embLeg(a)) delete a.emb;   // (no longer about to board: the embarking starts again next time)
     if (a.sail){ if (a.path.length){ a.pos = sailXY(a); delete a.sail; } else { sailHour(a, hr); continue; } }   // (a force walking, or a fleet sailing, to a spot inside its province: rules/movement.js)
     let e = -1;
-    if (a.to === null && a.path.length && canProceed(a) && (e = embStep(a, hr)) >= 0){ hr = e; a.legFrom = a.pos || null; a.pos = null; a.to = a.path.shift(); a.t = 0; a.forced = false;   // (boarding ships: what is left of the hour once aboard)
+    if (a.to === null && a.path.length && canProceed(a) && (e = embStep(a, hr)) >= 0){ hr = e; a.legFrom = a.pos || null; a.pos = null; a.to = a.path.shift(); a.t = 0; a.forced = false; crowdSet(a);   // (boarding ships: what is left of the hour once aboard; crowding of the province it goes into, rules/movement.js)
       if (a.carry && a.carryH === S.hour - 1 && (legMode(a, a.at, a.to) === 'rail' || seaCarry(a))) a.t = a.carry/legH(a); a.carry = 0; }   // trains run through: no stop at every station (and troops at sea: rules/movement.js seaCarry)
     if (a.to !== null && !G.P[a.to].sea && !canEnter(a.owner, a.to)){ a.pos = a.legFrom && provOfPt(a.legFrom[0], a.legFrom[1]) === a.at ? a.legFrom : null; a.to = null; a.t = 0; a.path = []; a.legFrom = null; if (a.wp) delete a.wp; if (isSeat(a.owner)) tell(a.owner, `${armyName(a)} turned back: ${placeOwner(a.at)} is no longer open to you.`, 'info', a.at); }
     // a fleet sailing into a port that is no longer one of its own or a friend's (taken while it sailed): it stops on the water it set out from (MOV-4)
@@ -77,7 +78,8 @@ function* tickHourG(){
   }
   meetHour(MV0);   // hostile columns that meet on the way fight there (below)
   // a seat's forces that arrive where another idle force of its own stands join it (same kind: ground with ground, fleets with fleets), as long as
-  // the joined force stays within its stack limit (STACK_LIM); a join order (dragged onto the counter) merges anyway, with the stack-limit warning.
+  // the joined force stays within its limit (STACK_LIM); a join order (dragged onto the counter) merges anyway: over the limit the army's efficiency
+  // drops (rules/combat.js stackPenalty), shown in its panel and nowhere else.
   // PINPOINT-3 (owner 2026-11-27, "setting a waypoint still moves the army to the centre of the province"): a force sent to an exact point is
   // looked at only once it STANDS on its last spot: not the hour it crosses the border (it still walks to the point: a.sail), not at a stop
   // with more to come (a.wp), and it joins only a force standing on that very spot (JOIN_R, 0.1 km). Before, it joined any idle force of its own
@@ -93,7 +95,7 @@ function* tickHourG(){
     const jt = a.join != null ? armyById(a.join) : null, P = G.P[a.at], pin = a.pos || [P.x, P.y];
     const into = (jt && jt !== a && jt.owner === me && !jt.air && !jt.fly && jt.at === a.at && jt.to === null && count(jt) ? jt : null) || S.armies.find(b => b !== a && b.owner === me && !b.air && !b.fly && b.at === a.at && b.to === null && !b.path.length && !b.sail && !(b.wp && b.wp.length) && count(b) && shipsOnly(b) === shipsOnly(a) && !stackPenaltyIf(b, a).over && Math.hypot(pin[0] - (b.pos ? b.pos[0] : P.x), pin[1] - (b.pos ? b.pos[1] : P.y)) < JOIN_R);
     if (into) delete a.join;
-    if (into){ merge(into, a); IM.emit('merged', a.id, into.id, true); const sp = stackPenalty(into); if (sp.over) tell(me, `${armyName(into)} at ${G.P[into.at].cityName || G.P[into.at].name}: ${stackText(sp)} (${sp.size} ${sp.dom} units, limit ${sp.limit}). Split it to fight at full strength.`, 'bad', into.at); }
+    if (into) merge(into, a), IM.emit('merged', a.id, into.id, true);   // (no stack message: the army's efficiency shows in its panel only)
   }
   // dug in: the hour each force came to a stop (display only: the sandbag mark on its plate and the sandbag ring at close zoom)
   for (const a of S.armies){ if (a.to !== null || a.path.length || a.fly || a.air || (a.sail && !G.P[a.at].sea)){ if (a.still != null) delete a.still; } else if (a.still == null) a.still = S.hour; }
@@ -259,9 +261,9 @@ function battleStep(hourly){
     const hz = hazFight(p);   // (a gas or radiation zone: every force here attacks and defends at x0.8 / x0.9, rules/air.js)
     for (const o of owners){
       const av = {soft:0, armored:0, air:0, naval:0}, r0 = K*BATTLE_DMG*(0.8 + rng()*0.4);
-      const nU = sides.get(o).reduce((s0, a) => s0 + count(a), 0), dirs = dirsOf(sides.get(o), p, o), F = sideFront(p, dirs);
-      const r = r0*frontScale(nU, F)*flankF(dirs);
-      const bs = B.s[o] || (B.s[o] = {peak:0, lost:{}, dirs:0, hp:[]}); bs.peak = Math.max(bs.peak, nU); bs.dirs = Math.max(bs.dirs, dirs); bs.dcur = dirs; bs.F = F; bs.n = nU;
+      const nU = sides.get(o).reduce((s0, a) => s0 + count(a), 0), nF = sides.get(o).reduce((s0, a) => s0 + frontN(a), 0), dirs = dirsOf(sides.get(o), p, o), F = sideFront(p, dirs);
+      const r = r0*frontScale(nF, F)*flankF(dirs);   // (nF: a force over its limit counts at its limit on the front, rules/combat.js frontN)
+      const bs = B.s[o] || (B.s[o] = {peak:0, lost:{}, dirs:0, hp:[]}); bs.peak = Math.max(bs.peak, nU); bs.dirs = Math.max(bs.dirs, dirs); bs.dcur = dirs; bs.F = F; bs.n = nU; if (nF < nU) bs.fn = Math.round(nF); else if (bs.fn != null) delete bs.fn;   // (fn: the units on the front when a force over its limit counts at its limit; the battle panel's "engaged")
       const sznA = o !== S.owner[p] && season(p) ? SEASON_FX[season(p)].atk : 1;
       for (const a of sides.get(o)){ const m = (a.landed != null && S.hour - a.landed < 24 ? rLandF(o) : 1)*sznA*hz, riv = o !== S.owner[p] && a.from != null && G.P[p].river.has(a.from) ? RIVER_ATK : 1;   // (riv: attacking across a river; an IFV with the Amphibious Kit is exempt)
         const mf = moraleF(a), se = stackEffs(a);   // se: stack efficiency per domain (over the stack limit the force's units deal less)

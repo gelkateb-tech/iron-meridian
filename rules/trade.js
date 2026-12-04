@@ -337,7 +337,7 @@ function trRaidPower(r, z){ return trRaidMap(r).get(z) || {z, R:0, raiders:[], l
 // the daily convoy: along its track in order; the first raid that is attempted decides it (escorts may beat it off)
 function trRaid(r){ if (r.kind !== 'sea' || r.f <= 0 || r.pause != null) return null;
   for (const [z, rp] of trRaidMap(r)){ if (rp.R <= 0) continue; const pA = 1 - Math.exp(-rp.R/TR_RAID_K); if (rng() >= pA) continue;
-    const esc = escortsAt(r, z, rp.x, rp.y), E = esc.reduce((s0, x) => s0 + navPw(x)*(x.u.frig ? 1.25 : 1), 0), pSave = E > 0 ? 1.3*E/(1.3*E + rp.R) : 0, saved = rng() < pSave;
+    const esc = escortsAt(r, z, rp.x, rp.y), E = esc.reduce((s0, x) => s0 + navPw(x)*stackEffs(x).sea*(x.u.frig ? 1.25 : 1), 0), pSave = E > 0 ? 1.3*E/(1.3*E + rp.R) : 0, saved = rng() < pSave;
     let dealt = 0, lost = 0;
     if (E > 0 && rp.raiders.length){ const h0 = rp.raiders.reduce((s0, x) => s0 + effHP(x), 0), u0 = rp.raiders.reduce((s0, x) => s0 + count(x), 0), tot = rp.raiders.reduce((s0, x) => s0 + armyHP(x), 0) || 1;
       const av = {}; for (const e of esc){ const v = sideAV([e], e.owner, (saved ? 3 : 1.6)*(0.8 + rng()*0.4)); for (const k in v) av[k] = (av[k] || 0) + v[k]; } for (const x of rp.raiders) hurt(x, av, 1/tot);

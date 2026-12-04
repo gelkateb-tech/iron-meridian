@@ -131,7 +131,7 @@ Base: attack 4, defence 4, health 12, speed 7. Unlock: day 1. Final level: **Pro
 
 ### 2.5 Main Battle Tank (`tank`)
 
-Base: attack 6, defence 4, health 14, speed 6. Unlock: standard issue (day 1). Final level: **Next-Generation MBT** (day 22).
+Base: attack 6, defence 4, health 14, speed 5 (6 before 2026-12-03, army efficiency build). Unlock: standard issue (day 1). Final level: **Next-Generation MBT** (day 22).
 
 | Day | Node (id) | Level | What it does | Mark |
 |---|---|---|---|---|
@@ -148,7 +148,7 @@ Base: attack 6, defence 4, health 14, speed 6. Unlock: standard issue (day 1). F
 
 ### 2.6 Mobile Artillery (`art`)
 
-Base: attack 7, defence 3, health 9, speed 3. Unlock: standard issue (day 1). Final level: **Protection 3** (day 19).
+Base: attack 7, defence 3, health 9, speed 2.5 (3 before 2026-12-03). Unlock: standard issue (day 1). Final level: **Protection 3** (day 19).
 
 | Day | Node (id) | Level | What it does | Mark |
 |---|---|---|---|---|
@@ -163,7 +163,7 @@ Base: attack 7, defence 3, health 9, speed 3. Unlock: standard issue (day 1). Fi
 
 ### 2.7 Rocket Artillery (`mlrs`)
 
-Base: attack 8, defence 2, health 9, speed 7. Unlock: day 5. Final level: **Protection 3** (day 21).
+Base: attack 8, defence 2, health 9, speed 5 (7 before 2026-12-03). Unlock: day 5. Final level: **Protection 3** (day 21).
 
 | Day | Node (id) | Level | What it does | Mark |
 |---|---|---|---|---|
@@ -177,7 +177,7 @@ Base: attack 8, defence 2, health 9, speed 7. Unlock: day 5. Final level: **Prot
 
 ### 2.8 Mobile SAM (`sam`)
 
-Base: attack 5, defence 2, health 8, speed 4. Unlock: standard issue (day 1). Final level: **Protection 3** (day 17).
+Base: attack 5, defence 2, health 8, speed 2.5 (4 before 2026-12-03). Unlock: standard issue (day 1). Final level: **Protection 3** (day 17).
 
 | Day | Node (id) | Level | What it does | Mark |
 |---|---|---|---|---|

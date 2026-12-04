@@ -19,6 +19,7 @@
   --ok:#74c27a;
   --danger-t:#ff958c;   /* red and green as text on the grey panels (AA); --danger / --ok stay for bars, borders and buttons */
   --ok-t:#8fd894;
+  --warn-t:#f0c060;   /* amber text: army efficiency 50-99% */
   --sea:#081217;
   --you:#3f7fe0;
   --display:"Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
@@ -2797,6 +2798,7 @@ body.devpick #map, body.devpick canvas{cursor:crosshair!important}
 .abs b{font:600 14px/1.25 var(--body); font-variant-numeric:tabular-nums; white-space:nowrap}
 .abs b small{font-size:10.5px; font-weight:500; color:var(--muted)}
 .abs.warn b{color:var(--danger-t, #ff8a80)}
+.abs.slow b{color:var(--warn-t)} .abs .ab-slow{font-style:normal; font-size:9px; margin-left:2px; vertical-align:1px}   /* army efficiency: a force over its limit marches slower */
 .abs.fight{flex-direction:row; gap:5px; background:rgba(224,87,79,.14); box-shadow:inset 0 0 0 1px rgba(224,87,79,.55)}
 .abs.fight canvas{width:24px; height:24px; flex:none}
 .ab-emb{font-size:11.5px; padding:4px 8px; border-radius:4px; background:rgba(111,176,232,.12); border-left:3px solid #6fb0e8; color:#cfe4f5} .ab-emb b{color:#fff}
@@ -2808,7 +2810,8 @@ body.devpick #map, body.devpick canvas{cursor:crosshair!important}
 .abf-l2{font-size:11.5px; color:#e8c9c4; font-variant-numeric:tabular-nums} .abf-l2 .ab-tick{color:#fff} .abf-d{color:#ff8a80}
 .abs.dug em{display:flex; align-items:center; gap:3px; color:#ffd77a} .abs.dug b{color:#ffd77a} .castle{flex:none; display:inline-block; vertical-align:-1px}
 .ab-dug{display:flex; align-items:center; gap:6px; font-size:11.5px; padding:3px 8px; border-radius:4px; background:rgba(226,162,61,.12); border-left:3px solid #e2a23d; color:#f1dfb8} .ab-dug b{color:#ffd77a} .ab-dug .digsh{flex:none} .ab-dug-c{color:#bfae8c}
-.ab-stk{font-size:11.5px; padding:4px 8px; border-radius:4px; background:rgba(224,87,79,.12); border-left:3px solid var(--danger, #e0574f); color:var(--danger-t, #ff9a90)}
+/* army efficiency (anti-air plan job 1): plain coloured text under the health bar, no box and no mark; red raised for contrast on the slate panel */
+.ab-eff{--danger-t:#ffb3ab; font-size:11.5px; line-height:1.35; color:var(--fg); margin-top:-2px} .ab-eff b{font-weight:700; font-size:12.5px} .ab-eff div{color:var(--muted)} .ab-eff div b{font-size:11.5px} .ab-eff.w{margin:2px 0 6px}
 .ab-dias{display:flex; flex-wrap:wrap; gap:0 4px}
 .dia{position:relative; flex:none; width:58px; height:64px; padding:0; background:none; border:0; border-radius:6px; cursor:pointer; color:#fff}
 .dia .dsq{position:absolute; left:10px; top:4px; width:38px; height:38px; transform:rotate(45deg); border-radius:5px; border:2px solid var(--dc, #8fa3aa); background:linear-gradient(135deg, #46525a, #262d32); box-shadow:0 2px 5px rgba(0,0,0,.5)}
@@ -3128,17 +3131,17 @@ kbd{background:rgba(0,0,0,.28); border-color:rgba(143,163,170,.45); border-radiu
 .morepop{animation:skRise .18s var(--ease)}
 /* ===================== ONE SKIN, round 2: moments and command =====================
    The Victory and Defeat screens get a picture band in the start screen's war room (the war warning is the plain sheet it always was: owner,
-   2026-11-30; the end screens show no achievements: owner, 2026-12-02); Settings, the briefing and the other
+   2026-11-30; the end screens show no achievements: owner, 2026-12-02, and no figures at all: owner, 2026-12-04); Settings, the briefing and the other
    small sheets get the dark header; the Paused note and the hint strip become plates (and the test build's chip a quiet outline); the Command tab and the More menu get
    hierarchy. CSS and markup only: no timers, nothing that redraws the map. The only motion is one slow push-in of a moment picture (once,
    6 s) and a few breaths of the pause button's glow, with the Battery saver off only (class .br, set beside the paused hint); both are off
    with Reduced motion (html.reduced, prefers-reduced-motion). A moment picture is a CSS background of an element that exists only while
    its screen is open, so it is fetched then and never at start-up; without it the band is a dark gradient. */
-/* ---- the Victory and Defeat screens: .mo (the picture band with the flag and the title), .mo-body (the rest) ---- */
+/* ---- the Victory and Defeat screens: .mo (the picture band with the flag and the title), .mo-body (the buttons) ---- */
 .sheet:has(> .mo){padding:0; gap:0; width:min(680px, 100%)}
 .sheet:has(> .mo-end){width:min(780px, 100%)}
 .mo{position:relative; flex:none; display:flex; align-items:flex-end; min-height:226px; padding:26px 28px 16px; overflow:hidden; isolation:isolate; background:linear-gradient(180deg, #10181c, #1b2930 70%, #2d4048)}
-.mo-end{min-height:268px}
+.mo-end{min-height:clamp(190px, calc(100dvh - 340px), 400px)}   /* the picture is the screen now (no figures under it: owner, 2026-12-04): tall, but the buttons always fit below it */
 .mo-pic{position:absolute; inset:0; z-index:-2; background:center 44% / cover no-repeat; transform-origin:56% 42%; animation:moPush 6s cubic-bezier(.22,.5,.3,1) both}
 .mo-win .mo-pic{background-image:url(assets/art/moment-victory.webp)}
 .mo-lose .mo-pic{background-image:url(assets/art/moment-defeat.webp)}
@@ -3162,33 +3165,27 @@ kbd{background:rgba(0,0,0,.28); border-color:rgba(143,163,170,.45); border-radiu
 .mo-lose .mo-tt::after{background:linear-gradient(90deg, #a9b8be, rgba(160,176,184,.35) 40%, rgba(160,176,184,0) 86%)}
 .mo-nat{margin-top:9px; font:600 13px/1 var(--body); letter-spacing:.18em; text-transform:uppercase; color:#dfe8ea; text-shadow:0 1px 2px rgba(0,0,0,.8)}
 .mo-end .mo-tt{display:flex; flex-direction:column} .mo-end .mo-tt::after{order:2; margin-top:10px} .mo-end .mo-nat{order:3}
-.mo-body{display:flex; flex-direction:column; gap:14px; padding:6px 28px 24px; min-width:0}
-.mo-body > p{margin:0; max-width:none} .mo-lead{font-size:15px; line-height:1.45; color:#eef3f4}
-.mo-body > .eyebrow{margin-bottom:-6px; color:#9fc7cf}
-.mo-btns{display:flex; flex-wrap:wrap; gap:10px; margin:2px 0 0} .mo-btns .btn{min-height:44px; padding:0 18px; font-size:14.5px; font-weight:700}
-.mo-btns .btn.primary{flex:1 1 200px} .mo-end ~ .mo-body .mo-btns .btn{flex:1 1 auto}
-/* the end screens: the numbers as tiles with big figures (no achievements on them: owner, 2026-12-02; they stay on World statistics) */
-.mo-body .statgrid{grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; border-top:0}
-.mo-body .statgrid div{gap:5px; padding:11px 12px 10px; border:0; border-radius:var(--sk-r); background:linear-gradient(180deg, rgba(14,22,26,.5), rgba(14,22,26,.3)); box-shadow:inset 0 0 0 1px rgba(143,163,170,.24), inset 0 2px 5px rgba(0,0,0,.3)}
-.mo-body .statgrid b{font:800 32px/1 var(--display); letter-spacing:.03em; color:#fff; font-variant-numeric:tabular-nums; text-shadow:0 2px 0 rgba(0,0,0,.4)}
-.mo-body .statgrid span{font:600 10px/1.25 var(--body); letter-spacing:.09em; text-transform:uppercase; color:#9fb1b7}
-.mo-win ~ .mo-body .statgrid div{box-shadow:inset 0 0 0 1px rgba(143,163,170,.24), inset 0 2px 5px rgba(0,0,0,.3), inset 0 -2px 0 rgba(232,185,35,.5)}
+.mo-body{display:flex; flex-direction:column; gap:14px; padding:18px 28px 22px; min-width:0}
+.mo-btns{display:flex; flex-wrap:wrap; gap:10px; margin:0} .mo-btns .btn{min-height:46px; padding:0 18px; font-size:14.5px; font-weight:700}
+.mo-btns .btn.primary{flex:1 1 220px} .mo-end ~ .mo-body .mo-btns .btn{flex:1 1 auto}
+/* a short window (a phone held sideways): a lower picture and a slimmer foot, so the title and the buttons both stay in view */
+@media (max-height:520px){ .mo-end{min-height:clamp(150px, calc(100dvh - 200px), 400px); padding-top:14px} .mo-body{padding:10px 20px 12px} .sheet .mo-end h1{font-size:64px} .mo-btns .btn{min-height:40px} }
 @media (max-width:820px){
-  .mo{min-height:150px; padding:18px 16px 12px} .mo-end{min-height:176px}
+  .mo{min-height:150px; padding:18px 16px 14px} .mo-end{min-height:clamp(170px, min(calc(100dvh - 330px), 105vw), 420px)}
   .mo-pic{background-position:center 44%}
   .mo-hd{gap:12px} .mo-hd .flg{zoom:.72}
-  .sheet .mo h1{font-size:38px} .mo-end{container-type:inline-size} .sheet .mo-end h1{font-size:44px; font-size:min(60px, 16cqw)}
+  .sheet .mo h1{font-size:38px} .mo-end{container-type:inline-size} .sheet .mo-end h1{font-size:44px; font-size:min(64px, 17cqw)}
   .mo .eyebrow.mo-lb{font-size:9.5px; letter-spacing:.16em; margin-bottom:6px; white-space:nowrap} .mo-nat{font-size:11.5px}
-  .mo-body{padding:4px 16px 0; gap:12px} .mo-lead{font-size:14px}
-  /* the numbers: three tiles a row with smaller figures, so all eight stand above the buttons without scrolling */
-  .mo-body .statgrid{grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px} .mo-body .statgrid div{padding:8px 9px 7px; gap:4px} .mo-body .statgrid b{font-size:22px} .mo-body .statgrid span{font-size:8.5px; letter-spacing:.06em}
-  /* the buttons: full width, and always in reach (they stay at the foot of the popup while the rest scrolls) */
-  .mo-btns{position:sticky; bottom:0; z-index:2; display:grid; grid-template-columns:1fr; gap:8px; margin:0 -16px; padding:10px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background:linear-gradient(180deg, rgba(42,59,66,0), #2a3b42 14px); order:9}
-  .mo-btns .btn{width:100%; min-height:46px}
-  .mo-btns{grid-template-columns:1fr 1fr} .mo-btns .btn.primary{grid-column:1 / -1} .mo-btns .btn{padding:0 6px; font-size:13.5px}
-  .mo-end ~ .mo-body .mo-btns{grid-template-columns:1fr 1fr 1fr} .mo-end ~ .mo-body .mo-btns .btn:not(.primary){font-size:12.5px; letter-spacing:0}
+  .mo-body{padding:0 16px; gap:12px}
+  /* the buttons: New campaign across, the other three in a row under it, always in reach at the foot of the popup */
+  .mo-btns{position:sticky; bottom:0; z-index:2; display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:0 -16px; padding:12px 16px calc(14px + env(safe-area-inset-bottom, 0px)); background:linear-gradient(180deg, rgba(42,59,66,0), #2a3b42 14px); order:9}
+  .mo-btns .btn{width:100%; min-height:46px; padding:0 6px; font-size:13.5px} .mo-btns .btn.primary{grid-column:1 / -1}
+  .mo-end ~ .mo-body .mo-btns .btn:not(.primary){font-size:12.5px; letter-spacing:0; white-space:normal; line-height:1.15}
 }
-@media (max-width:430px){ .mo-l1{display:none} }   /* a narrow phone: the short line 'WORLD WAR III · 15 NOV 10:00' on one row */
+@media (max-width:820px) and (max-height:520px){ .mo-end{min-height:clamp(140px, calc(100dvh - 200px), 300px)} .mo-btns{grid-template-columns:repeat(4, 1fr); padding-top:8px; padding-bottom:calc(10px + env(safe-area-inset-bottom, 0px))} .mo-btns .btn.primary{grid-column:auto} .mo-btns .btn{min-height:40px} }
+/* World statistics, once the game is decided: how it ended, and the biggest battle's place and day under its figure */
+.st-end{font-size:14.5px; color:#eef3f4} @media (min-width:700px){ .rhead ~ .statgrid{grid-template-columns:repeat(4, minmax(0, 1fr))} }   /* its eight tiles: two rows of four */
+.statgrid b small{display:block; margin-top:3px; font:500 11px/1.2 var(--body); color:var(--muted); letter-spacing:.02em}
 /* ---- the dark header for the sheets that had no title band: a small cyan label, the title, a thin cyan line (Settings and the other
    sheets that open on a label and a title; the briefing's slim band). Full width whatever the sheet's padding: the fill is a spread shadow,
    cut off above and below, and the sheet clips it at its sides. ---- */
@@ -3592,13 +3589,15 @@ const STANDIN = (() => {
    left, but while the map itself moves (a finger or the mouse held on it, a drag, a pinch, a wheel or button zoom glide, a camera jump or
    flight, any change of the view) and for 300 ms after, the display rate, at most about 60 fps (rdFastIv). Off: as many frames as the screen
    gives while anything moves. */
-const RD = {n:0, dirty:true, until:0, f:0, a:0, nx:Infinity, last:0, inp:0, vx:NaN, vy:NaN, vs:NaN, cov:false, raf:0, bg:false, ac:false, mv:-1e9, fi:1000/60};
+const RD = {n:0, ns:0, dirty:true, until:0, f:0, a:0, nx:Infinity, sw:Infinity, last:0, inp:0, vx:NaN, vy:NaN, vs:NaN, cov:false, raf:0, bg:false, ac:false, mv:-1e9, fi:1000/60};
 const ambIdle = () => saverOn() ? 6000 : 15000;
 function redraw(ms = 0){ RD.dirty = true; /*@TEST*/if (RD.dbg) rdWhy('r');/*@ENDTEST*/ if (ms){ const t = performance.now() + ms; if (t > RD.until) RD.until = t; } }
 function animFast(){ RD.f = 1; /*@TEST*/if (RD.dbg) rdWhy('f');/*@ENDTEST*/ }
 function animAmb(){ RD.a = 1; /*@TEST*/if (RD.dbg) rdWhy('a');/*@ENDTEST*/ }
 /*@TEST*/function rdWhy(k){ const l = (new Error().stack || '').split('\n')[3] || '', m = l.match(/:(\d+):\d+\)?$/), key = k + (m ? m[1] : '?'); RD.dbg[key] = (RD.dbg[key] || 0) + 1; }/*@ENDTEST*/
 function animIn(ms){ if (ms < RD.nx) RD.nx = Math.max(0, ms); /*@TEST*/if (RD.dbg) rdWhy('i');/*@ENDTEST*/ }
+// the waves' next step due in ms (drawSeaSurface): kept apart from animIn, so a frame due for the waves alone can be the waves' own step (seaStep)
+function seaIn(ms){ if (ms < RD.sw) RD.sw = Math.max(0, ms); /*@TEST*/if (RD.dbg) rdWhy('i');/*@ENDTEST*/ }
 const saverOn = () => SET.saver === true;
 // the Battery saver's rate while the map moves: every k-th display frame, the k that keeps it near 60 fps (RD.fi: the smoothed display frame
 // time; a 60 or 75 Hz screen: every frame; 90 or 120 Hz: every second frame; 144 or 165 Hz: every third), so the steps stay even
@@ -3610,7 +3609,10 @@ function rdInterval(now){ const sv = saverOn(), mv = view.x !== RD.vx || view.y 
   if (mv || pointers.size || miniDrag) RD.mv = now;
   const cap = !sv ? 0 : now - RD.mv < 300 ? rdFastIv() : 1000/30;
   if (RD.dirty || RD.f || now < RD.until || mv) return cap;
-  return RD.a && ((S && S.speed > 0 && !gOver()) || now - RD.inp < ambIdle()) ? Math.min(RD.nx, sv ? 100 : 0) : RD.nx; }
+  // (at the waves' low rate, a wave frame due less than half a step before a full draw waits for it: that draw takes the step (3/4 of it
+  // has passed by then), where the frame of its own would have been a full draw too (seaOnly steps only with a step's half clear of others))
+  const sw = SEAFX.lo && SEAFX.fa >= 1 && RD.nx > RD.sw && RD.nx - RD.sw < SEA_SV/2 ? RD.nx : RD.sw;
+  return RD.a && ((S && S.speed > 0 && !gOver()) || now - RD.inp < ambIdle()) ? Math.min(RD.nx, sw, sv ? 100 : 0) : Math.min(RD.nx, sw); }
 // the game clock's ms per game hour at the current speed (0 while paused): for changes that follow the game time between ticks
 const msPerHour = () => S && S.speed > 0 && !gOver() ? 1000/HOURS_PER_SEC[S.speed] : 0;
 // ---- unit looks test (branch unit-art, docs/UNIT-LOOKS-PROMPTS.md): the Main Battle Tank's straight-down picture by the owner's group and the tank line's level
@@ -4606,10 +4608,12 @@ function tileNoise(N, P, seed){ const r = mulberry(seed), t = new Float32Array(P
 const SEAJ = {q:[], it:null, k:'', k0:'', t:0};
 function seaGet(k){ const v = SEAFX.made[k]; if (v) return v; if (SEAJ.k !== k && !SEAJ.q.includes(k)){ SEAJ.q.push(k); if (!SEAJ.t) SEAJ.t = setTimeout(seaRun, 0); } return null; }
 function seaRun(){ SEAJ.t = 0; const t0 = performance.now();
-  while (performance.now() - t0 < 6){ if (!SEAJ.it){ const k = SEAJ.q.shift(); if (!k) return; SEAJ.k = k; SEAJ.it = k[0] === 's' ? seaTileStatic(k.slice(1)) : seaTileLive(k.slice(1)); }
+  while (performance.now() - t0 < 6){ if (!SEAJ.it){ const k = SEAJ.q.shift(); if (!k) return; SEAJ.k = k; SEAJ.it = k[0] === 's' ? seaTileStatic(k.slice(1)) : k[0] === 'f' ? seaTileFrames(k.slice(1)) : seaTileLive(k.slice(1)); }
     const t1 = performance.now(), r = SEAJ.it.next(); SEAJ.mx = Math.max(SEAJ.mx || 0, performance.now() - t1); if (r.done){ SEAFX.made[SEAJ.k] = r.value; SEAJ.it = null; SEAJ.k0 = SEAJ.k; SEAJ.k = '';
       if (r.value && SEAJ.k0[0] === 's' && GEO){ SEAFX.stp = null; SEAFX.far = null; layerKey = ''; geoDirty = true; redraw(); }   // (a new wave sheet: the layer drawn again with it)
-      else if (r.value && GEO){ SEAFX.pat = null; SEAFX.k = ''; redraw(); } } }   // (a new live sheet: only the live layer)
+      else if (r.value && SEAJ.k0[0] === 'f' && seaStill()) delete SEAFX.made[SEAJ.k0];   // (held still meanwhile: not kept)
+      else if (r.value && SEAJ.k0[0] === 'f'){ SEAFX.wfp = null; SEAFX.f0 = SEAFX.ct; seaPVDrop(); if (SEAFX.cv) SEAFX.cv.lk = ''; redraw(); }   // (the wave sheet's phases: the waves start moving from the sheet as it is)
+      else if (r.value && GEO){ SEAFX.pat = null; SEAFX.k = ''; if (SEAFX.cv) SEAFX.cv.lk = ''; redraw(); } } }   // (a new live sheet: only the live layer)
   SEAJ.t = setTimeout(seaRun, 0); }
 // the wave sets [kx, ky, height, bend] in two groups that take turns over the tile (where one group's swell runs, the other's fades: the waves'
 // direction wanders across the sea instead of one grain everywhere). Whole wave numbers, so the tile repeats seamlessly. A: wind waves from
@@ -4631,7 +4635,7 @@ function* seaField(kind){ if (SEAFX.fld[kind]) return SEAFX.fld[kind]; const M =
   up(h0, h); yield; up(m0, m); yield;
   const dx = new Float32Array(N*N), dy = new Float32Array(N*N);
   for (let y = 0; y < N; y++){ for (let x = 0; x < N; x++){ const o = y*N + x; dx[o] = h[y*N + (x + 1) % N] - h[y*N + (x + N - 1) % N]; dy[o] = h[((y + 1) % N)*N + x] - h[((y + N - 1) % N)*N + x]; } if ((y & 63) === 63) yield; }
-  return (SEAFX.fld[kind] = {N, h, m, dx, dy}); }
+  return (SEAFX.fld[kind] = {N, h, m, dx, dy, mx}); }
 // short tapering curved dabs along the local crest (across the slope), drawn into g (wrapped round the tile); for C's painted strokes
 function seaDabs(g, F, n, seed, len, wid, col, sh){ const N = F.N, r = mulberry(seed);
   for (let i = 0, tries = 0; i < n && tries < n*8; tries++){ const x = r()*N, y = r()*N, o = (Math.floor(y)%N)*N + Math.floor(x)%N; if (F.h[o] < 0.3 || r() > F.m[o]) continue; i++;
@@ -4659,6 +4663,81 @@ function* seaTileStatic(kind){ const F = yield* seaField(kind === 'b' ? 'b' : 'a
   if (kind === 'c'){ yield; const s = document.createElement('canvas'); s.width = s.height = N; const sg = s.getContext('2d');   // painterly crest strokes along the crests, each over a faint shadow, softened once
     seaDabs(sg, F, 95, 613, [10, 9], [3, 2.5], a => `rgba(255,255,255,${(0.7*a).toFixed(3)})`, 0); yield; g.filter = 'blur(0.9px)'; g.drawImage(s, 0, 0); g.filter = 'none'; }
   c.kind = kind; return c; }
+// The waves in motion (owner, 29 November 2026: look B's faint waves as they are, but moving). The layer keeps the static wave sheet baked in,
+// exactly as before (a still picture, a pan, a zoom, reduced motion and low effects show it as they always did); the live layer adds only how
+// far the waves have moved on from it: sheets of the change, signed (lighter stored as the sheet's pale blue, darker as black, as the static
+// sheet is). The field's waves in two groups, each wave moving along its own direction by n of its own wavelengths a cycle: the broad swell
+// from two quarters (one wavelength in 4.8 s) and the fine chop from all round (two of its shorter wavelengths in 6 s, so it rolls on faster
+// in wavelengths, as short waves do), so the crests change shape instead of one sheet sliding. Both on one clock, whose cycle (SEA_G[0].T,
+// 24 s: five swells and eight chops) is long enough that no loop shows under B's drifting light, which never repeats. SEA_G[0].K phases
+// over the cycle (phase 0 the static sheet itself, so no sheet), each the change from the static sheet with the whole field moved on to that
+// moment: the light is not linear in the field (the crest light, and the sheet's lifting and deepening, below), so changes made for each
+// group alone and added drew stronger waves with dark streaks where both had moved. At 256 px (the field's own resolution, laid at twice the
+// scale): a quarter of the memory and of the work. Made once, off the frame, like the other sheets; stored SEA_KD times as strong (the
+// changes are faint) and laid at 1/SEA_KD. The live layer cross-fades the two phases either side of the clock (half a second apart).
+// The change is worked out as the sheet acts on the sea, not on the sheet's own grey: the sheet lifts toward its pale blue and deepens toward
+// black, so a step of grey up moves a mid sea about three times as far as a step down. The sea under the live layer is not one brightness
+// (luma 0-255 where the layer is laid: before the day's soft-light lift and the night, which come after): the open ocean is 25-38, the shelf
+// seas (the Channel, the North Sea, the Baltic, the Gulf) 55-85. A change made for one brightness is wrong on the other (made for the open sea,
+// its darkening acts twice as hard on the shelf: stronger waves with dark streaks, the water a grey level darker; made for the shelf, the open
+// sea brightens and dims with the waves' clocks). So two sets are made: SEA_BB[0] for the open sea, SEA_BB[1] for the shelf, each stored to give
+// the change exactly on that sea, and the live layer mixes them by the sea's own brightness under each point (seaBW). Each set averages to no
+// change on its own sea, so the waves keep the sea's colour and their strength while they move
+const SEA_G = [{K:48, T:24, n:[5, 8]}], SEA_KD = 2.5, SEA_BB = [30, 68];
+function* seaTileFrames(kind){ const fk = kind === 'b' ? 'b' : 'a', F0 = yield* seaField(fk), M = 256, N = F0.N, [GA, GB, GC] = SEAW[fk];
+  const nz = (L, s) => L.map((w, i) => tileNoise(M, 5 + i, s + i*17)), nA = nz(GA, 211), nB = nz(GB, 307), nC = nz(GC, 503), wX = tileNoise(M, 4, 419), fl = kind === 'a' ? tileNoise(N, 96, 457) : null;
+  // (each wave's own phase over the tile, its bend included, as seaField has it: a phase of the field is then a sum of sines)
+  const L = [...GA, ...GB, ...GC], nn = [...nA, ...nB, ...nC], g1 = GA.length + GB.length, B = L.map(() => new Float32Array(M*M)), wA = new Float32Array(M*M);
+  for (let y = 0; y < M; y++){ for (let x = 0; x < M; x++){ const o = y*M + x, q = Math.max(0, Math.min(1, (wX(x, y) - 0.3)/0.4)), w = q*q*(3 - 2*q); wA[o] = w;
+      for (let i = 0; i < L.length; i++){ const [kx, ky, , wa] = L[i]; B[i][o] = 2*Math.PI*(kx*x + ky*y)/M + wa*2*Math.PI*(nn[i](x, y) - 0.5); } }
+    if ((y & 3) === 3) yield; }   // (small steps: the bake runs beside the start screen and the first frames, a few ms a step)
+  const sw = (o, i) => i < GA.length ? 0.35 + 0.9*wA[o] : i < g1 ? 0.35 + 0.9*(1 - wA[o]) : 1, ws = L.map((w, i) => i < g1 ? 0 : 1);   // (each wave's weight, its group)
+  // the field moved on by phase k of the cycle (each group by its own n), at the field's 256 px, then the static sheet's own grey from it exactly
+  // as seaTileStatic makes it: the field drawn up to 512 px, its slopes and crests there, less its mean, in whole steps (vi). The change is
+  // then taken there and each 2 x 2 block of it averaged into one of the sheet's 256 px (centred where the sheet's px falls when laid at twice
+  // the scale: a change taken at the field's own points stood half a px off the baked sheet and left a fine fringe along every crest)
+  const gain = kind === 'b' ? 13 : kind === 'c' ? 10 : 20, h = new Float32Array(M*M), hN = new Float32Array(N*N), VN = new Float32Array(N*N), FQ = fl ? new Float32Array(N*N) : null;
+  if (FQ) for (let y = 0; y < N; y++){ for (let x = 0; x < N; x++) FQ[y*N + x] = 0.35 + 0.65*Math.max(0, Math.min(1, (fl(x, y) - 0.45)/0.25)); if ((y & 63) === 63) yield; }
+  const field = function*(g, k){ const ph = L.map((w, i) => -2*Math.PI*SEA_G[g].n[ws[i]]*k/SEA_G[g].K);
+    for (let o = 0; o < M*M; o++){ let v = 0; for (let i = 0; i < L.length; i++) v += sw(o, i)*L[i][2]*Math.sin(B[i][o] + ph[i]); h[o] = v/(F0.mx || 1); if ((o & 2047) === 2047) yield; } };
+  const grey = function*(vi){ for (let y = 0; y < N; y++){ const fy = y/2, y0 = Math.floor(fy), ty = fy - y0, r0 = y0*M, r1 = ((y0 + 1) % M)*M;   // (drawn up as seaField's up())
+      for (let x = 0; x < N; x++){ const fx = x/2, x0 = Math.floor(fx), tx = fx - x0, x1 = (x0 + 1) % M; hN[y*N + x] = (h[r0 + x0]*(1 - tx) + h[r0 + x1]*tx)*(1 - ty) + (h[r1 + x0]*(1 - tx) + h[r1 + x1]*tx)*ty; }
+      if ((y & 127) === 127) yield; }
+    let sum = 0; for (let y = 0; y < N; y++){ const r0 = y*N, rU = ((y + N - 1) % N)*N, rD = ((y + 1) % N)*N; for (let x = 0; x < N; x++){ const o = r0 + x, mo = F0.m[o];
+        let v = gain*N/60*(-0.75*(hN[r0 + (x + 1) % N] - hN[r0 + (x + N - 1) % N]) - 0.65*(hN[rD + x] - hN[rU + x]))*mo; const cr = Math.max(0, (hN[o] - 0.5)/0.5);
+        if (kind === 'a') v += 48*cr*cr*cr*mo*FQ[o]; if (kind === 'b') v += 16*cr*cr*mo; VN[o] = v; sum += v; }
+      if ((y & 127) === 127) yield; }
+    const mean = sum/(N*N); for (let o = 0; o < N*N; o++) vi[o] = Math.max(0, Math.min(255, Math.round(128 + VN[o] - mean))) - 128; };
+  // (E: the sheet's grey v (-128..127) as a change of luma on a sea of luma B; cL the luma of the sheet's pale blue)
+  const cL = 0.299*178 + 0.587*220 + 0.114*242, E = (v, B) => v >= 0 ? v*(cL - B)/127 : v*B/128;
+  const v0 = new Int16Array(N*N), vk = new Int16Array(N*N), D = new Float32Array(M*M); yield* field(0, 0); yield* grey(v0);
+  const out = SEA_G.map(() => [null]); out.b = SEA_G.map(() => [null]);   // (out: the open sea's set, out.b the shelf's)
+  for (let g = 0; g < SEA_G.length; g++) for (let k = 1; k < SEA_G[g].K; k++){ yield* field(g, k); yield* grey(vk); yield;
+    for (const [Bs, Os] of [[SEA_BB[0], out], [SEA_BB[1], out.b]]){ let sum = 0;
+      for (let y = 0; y < M; y++) for (let x = 0; x < M; x++){ const a = 2*y*N + 2*x, b = a + N; const e = (E(vk[a], Bs) - E(v0[a], Bs) + E(vk[a + 1], Bs) - E(v0[a + 1], Bs) + E(vk[b], Bs) - E(v0[b], Bs) + E(vk[b + 1], Bs) - E(v0[b + 1], Bs))/4; D[y*M + x] = e; sum += e; }
+      const mean = sum/(M*M), A = new Uint8Array(M*M), U = new Uint8Array(M*M/8);   // (each change averages to none: the sea keeps its colour)
+      for (let o = 0; o < M*M; o++){ const v = D[o] - mean, up = v >= 0; if (up) U[o >> 3] |= 1 << (o & 7); A[o] = Math.min(255, Math.round(SEA_KD*Math.abs(v)/(up ? cL - Bs : Bs)*255)); }
+      Os[g].push({A, U, M}); yield; } }
+  seaBW(); out.kind = kind; return out; }   // (and the weight that mixes the two sets, once the depth is baked: else on the first frame that needs it)
+// the sea's brightness under the live layer, as the weight of the shelf's set (seaTileFrames), world-anchored: read once from the depth texture
+// (half its size) and kept until the depth is baked again. The layer lays the depth at 0.9 over a dark fill, with the wave sheet over it: its
+// sea's luma B is 0.675 of the depth's plus 11 (measured over open ocean, coasts and shelf seas at hex 26 to 140, within a grey level), and the
+// weight is B between SEA_BB[0] and SEA_BB[1]. c: the weight as alpha (white), ci: one less it; q: per texel 0 on land, else 1 + the weight
+// in 254 steps (for the range a view needs). null when the texture cannot be read (a page that drew a picture from another origin): the open
+// sea's set alone then, everywhere
+function seaBW(){ const D = GEO && GEO.seaTex; if (!D || !D.op) return null; const B = SEAFX.bw; if (B && B.D === D) return B.c ? B : null;
+  const R = SEAFX.bw = {D, c:null}; try { const w = Math.max(1, Math.round(D.width/2)), h = Math.max(1, Math.round(D.height/2)), mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+    const t = mk(), tg = t.getContext('2d', {willReadFrequently:true}); tg.imageSmoothingEnabled = true; tg.drawImage(D.op, 0, 0, w, h); const od = tg.getImageData(0, 0, w, h).data;
+    tg.clearRect(0, 0, w, h); tg.drawImage(D, 0, 0, w, h); const ad = tg.getImageData(0, 0, w, h).data; t.width = t.height = 1;
+    const c = mk(), ci = mk(), cg = c.getContext('2d'), cig = ci.getContext('2d'), im = cg.createImageData(w, h), ii = cig.createImageData(w, h), q = new Uint8Array(w*h);
+    for (let o = 0, i = 0; o < w*h; o++, i += 4){ const L = 0.299*od[i] + 0.587*od[i + 1] + 0.114*od[i + 2], k = Math.max(0, Math.min(1, (0.675*L + 11 - SEA_BB[0])/(SEA_BB[1] - SEA_BB[0])));
+      im.data[i] = im.data[i + 1] = im.data[i + 2] = ii.data[i] = ii.data[i + 1] = ii.data[i + 2] = 255; im.data[i + 3] = Math.round(255*k); ii.data[i + 3] = 255 - im.data[i + 3]; q[o] = ad[i + 3] > 127 ? 1 + Math.round(254*k) : 0; }
+    cg.putImageData(im, 0, 0); cig.putImageData(ii, 0, 0); R.c = c; R.ci = ci; R.q = q; R.w = w; R.h = h; return R; } catch (e) { return null; } }
+// the weight's lowest and highest over the sea in a world rect (at most about 16k texels read, evenly spread): [0, 0] where none is sea
+function seaBWR(B, x0, y0, x1, y1){ const kx = B.w/WORLD_W, ky = B.h/WORLD_H, i0 = Math.floor(x0*kx), i1 = Math.ceil(x1*kx), j0 = Math.max(0, Math.floor(y0*ky)), j1 = Math.min(B.h - 1, Math.ceil(y1*ky));
+  if (j1 < j0 || i1 < i0) return [0, 0]; const st = Math.max(1, Math.ceil(Math.sqrt((i1 - i0 + 1)*(j1 - j0 + 1)/16000))); let lo = 255, hi = 0;
+  for (let j = j0; j <= j1; j += st) for (let i = i0; i <= i1; i += st){ const v = B.q[j*B.w + ((i % B.w) + B.w) % B.w]; if (!v) continue; if (v < lo) lo = v; if (v > hi) hi = v; }
+  return hi ? [(lo - 1)/254, (hi - 1)/254] : [0, 0]; }
 // the live layer's sheet (white on clear, laid with 'screen' and drifting): A sun glints on the crests, B soft broad light on the swell, C a few
 // white wave dabs
 function* seaTileLive(kind){ const F = yield* seaField(kind === 'b' ? 'b' : 'a'), N = F.N, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
@@ -4692,7 +4771,7 @@ function seaDetail(c, s, x0, y0, x1, y1, k){ const O = seaO(); if (!O.st) return
 // the live layer's patches: a 256 px tileable noise (alpha 0.3 to 1), a tile about 700 world units, laid in the layer's sea mask
 function seaPatch(g){ if (SEAFX.mp) return SEAFX.mp; const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N), d = im.data, a = tileNoise(N, 4, 811), b = tileNoise(N, 9, 823);
   for (let i = 0, o = 0; o < N*N; o++, i += 4){ const v = 0.62*a(o % N, (o/N) | 0) + 0.38*b(o % N, (o/N) | 0); d[i] = d[i + 1] = d[i + 2] = 255; d[i + 3] = Math.round(255*Math.max(0.3, Math.min(1, 0.3 + 1.2*(v - 0.25)))); }
-  x.putImageData(im, 0, 0); const P = g.createPattern(c, 'repeat'), lt = seaLattice(700, 0.2); if (P && P.setTransform) P.setTransform(new DOMMatrix().rotate(lt.a*180/Math.PI).scale(lt.t/N)); return (SEAFX.mp = P); }
+  x.putImageData(im, 0, 0); const P = g.createPattern(c, 'repeat'), lt = seaLattice(700, 0.2); SEAFX.mpw = new DOMMatrix().rotate(lt.a*180/Math.PI).scale(lt.t/N); if (P && P.setTransform) P.setTransform(SEAFX.mpw); return (SEAFX.mp = P); }
 // the far view's sea (below hexPx 7, where the sea is not clipped to the coast): the depth at the land mask's size with the wave sheet laid in
 // at the far view's scale, the land cleared. Made once per look (the plain depth until the wave sheet is made); the plain depth for the old look
 function seaFarTex(){ const O = seaO(), D = GEO.seaTex; if (!O.st || !D || !G.landMask) return D; if (SEAFX.far && SEAFX.far.D === D) return SEAFX.far; const T = seaGet('s' + O.st.k); if (!T || T.kind !== O.st.k) return D;
@@ -7410,9 +7489,9 @@ const cv = document.getElementById('map'), MCTX = cv.getContext('2d'); let ctx =
 const OV = {cv:document.getElementById('mapov'), g:null, dpr:1, on:false, md:1};
 const mapDpr = () => Math.min(window.devicePixelRatio || 1, 2);
 function ovClear(){ if (!OV.on) return; OV.g.setTransform(1, 0, 0, 1, 0, 0); OV.g.clearRect(0, 0, OV.cv.width, OV.cv.height); }
-function ovIn(){ if (!OV.on || ctx === OV.g) return; const m = MCTX, g = OV.g; OV.md = dpr; ctx = g; dpr = OV.dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+function ovIn(){ if (!OV.on || ctx === OV.g) return; const m = ctx, g = OV.g; OV.md = dpr; OV.back = m; ctx = g; dpr = OV.dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.font = m.font; g.textAlign = m.textAlign; g.textBaseline = m.textBaseline; g.lineJoin = m.lineJoin; g.lineCap = m.lineCap; g.setLineDash([]); g.filter = 'none'; }
-function ovOut(){ if (ctx !== OV.g) return; ctx = MCTX; dpr = OV.md; }
+function ovOut(){ if (ctx !== OV.g) return; ctx = OV.back || MCTX; dpr = OV.md; }
 const mini = document.getElementById('mini'), mctx = mini.getContext('2d');
 gfxWatch(cv); gfxWatch(OV.cv); gfxWatch(mini);   // (a lost graphics context: see gfxReset)
 const view = {s:1, x:0, y:0};
@@ -7706,6 +7785,7 @@ function fogHole(s){ if (s.hole) return s.hole; return s.hole = FOG_EDGE.map(([k
 // the land veil out of sight: one plain, light grey veil (owner: no diagonal stripes over any country; every country's own colour still reads
 // through it, plain and solid; your own land, always in sight, stands out by its green and its border)
 const FOG_LAND = 'rgba(52,58,66,0.3)';
+const SEA_FOG = 0.24;   // the sea's veil out of sight (its alpha; the live waves are veiled as much: seaFogMask)
 function shade(col, f){ let r, g, b; if (col[0] === '#'){ const n = parseInt(col.slice(1), 16); r = n >> 16; g = n >> 8 & 255; b = n & 255; } else { const m = col.match(/\d+(\.\d+)?/g) || [0, 0, 0]; [r, g, b] = m.map(Number); }
   const c = v => Math.max(0, Math.min(255, Math.round(v*(1 + f)))); return `rgb(${c(r)},${c(g)},${c(b)})`; }
 const DARK = '#0b1012';
@@ -8752,10 +8832,10 @@ const BN_WPX = BN_K0*HS0;   // ... which is BN_WPX world px (times the picture's
 const BN_STYLES = ['western', 'eastern-europe', 'middle-east', 'east-asia', 'south-asia', 'africa', 'latin-america'];
 // each picture's size (px), ground anchor and top of the building (fractions), HQ flagpole tops [x, y, pole length] (fractions; the flags are to be drawn on them)
 // and the Naval Yard's pier side: written by tools/cutout-angled.py --embed
-const BNMETA = {"bn-air-1":{"ax":0.5008,"ay":0.5538,"h":154,"top":0.0053,"w":256},"bn-air-2":{"ax":0.5279,"ay":0.6042,"h":156,"top":0.0052,"w":256},"bn-air-3":{"ax":0.528,"ay":0.6029,"h":156,"top":0.0052,"w":256},"bn-air-4":{"ax":0.5333,"ay":0.5524,"h":188,"top":0.0042,"w":256},"bn-air-5":{"ax":0.5136,"ay":0.5854,"h":188,"top":0.0042,"w":256},"bn-arms-1":{"ax":0.4861,"ay":0.7144,"h":188,"top":0.0028,"w":256},"bn-arms-2":{"ax":0.5142,"ay":0.7008,"h":188,"top":0.0028,"w":256},"bn-arms-3":{"ax":0.5291,"ay":0.7245,"h":193,"top":0.0039,"w":256},"bn-arms-4":{"ax":0.52,"ay":0.7156,"h":241,"top":0.001,"w":256},"bn-arms-5":{"ax":0.5412,"ay":0.7044,"h":245,"top":0.001,"w":256},"bn-build-1":{"ax":0.508,"ay":0.7302,"h":216,"top":0.0041,"w":256},"bn-build-2":{"ax":0.404,"ay":0.7022,"h":238,"top":0.0038,"w":256},"bn-build-3":{"ax":0.4146,"ay":0.7321,"h":246,"top":0.0036,"w":256},"bn-crane":{"ax":0.5754,"ay":0.9712,"h":160,"top":0.0041,"w":135},"bn-fac-1":{"ax":0.5188,"ay":0.6407,"h":172,"top":0.0048,"w":256},"bn-fac-2":{"ax":0.5195,"ay":0.7289,"h":194,"top":0.004,"w":256},"bn-fac-3":{"ax":0.5196,"ay":0.7288,"h":194,"top":0.0027,"w":256},"bn-fac-4":{"ax":0.517,"ay":0.7477,"h":208,"top":0.0025,"w":256},"bn-fac-5":{"ax":0.5086,"ay":0.7039,"h":244,"top":0.0032,"w":256},"bn-fort-1":{"ax":0.4947,"ay":0.6189,"h":161,"top":0.0063,"w":256},"bn-fort-2":{"ax":0.4972,"ay":0.6236,"h":160,"top":0.0042,"w":256},"bn-fort-3":{"ax":0.5099,"ay":0.6426,"h":164,"top":0.0056,"w":256},"bn-fort-4":{"ax":0.5064,"ay":0.633,"h":164,"top":0.0062,"w":256},"bn-fort-5":{"ax":0.5072,"ay":0.6174,"h":157,"top":0.0054,"w":256},"bn-fortcut-1":{"ax":0.5786,"ay":0.656,"h":250,"top":0.0034,"w":256},"bn-fortcut-2":{"ax":0.581,"ay":0.6513,"h":256,"top":0.0033,"w":247},"bn-fortcut-3":{"ax":0.5761,"ay":0.6463,"h":256,"top":0.0022,"w":250},"bn-fortcut-4":{"ax":0.5284,"ay":0.6449,"h":247,"top":0.0021,"w":256},"bn-fortcut-5":{"ax":0.5183,"ay":0.6586,"h":253,"top":0.002,"w":256},"bn-hospital-1":{"ax":0.463,"ay":0.6771,"h":182,"top":0.0045,"w":256},"bn-hospital-2":{"ax":0.4251,"ay":0.6376,"h":218,"top":0.0024,"w":256},"bn-hospital-3":{"ax":0.4797,"ay":0.6685,"h":220,"top":0.0034,"w":256},"bn-hospital-4":{"ax":0.5163,"ay":0.7235,"h":238,"top":0.0021,"w":256},"bn-hospital-5":{"ax":0.5137,"ay":0.7283,"h":232,"top":0.0022,"w":256},"bn-hq-africa":{"ax":0.4631,"ay":0.6541,"flags":[[0.0093,0.5061,0.1816],[0.0357,0.5286,0.1816],[0.0621,0.5531,0.1816],[0.0884,0.5776,0.1796],[0.2668,0.7469,0.1776],[0.2924,0.7714,0.1776],[0.3195,0.7959,0.1755],[0.3459,0.8204,0.1755]],"h":179,"top":0.0061,"w":256},"bn-hq-east-asia":{"ax":0.445,"ay":0.6655,"flags":[[0.009,0.5425,0.1682],[0.0345,0.5633,0.1682],[0.06,0.586,0.1682],[0.0855,0.6087,0.1664],[0.2579,0.7675,0.1645],[0.2828,0.7902,0.1626],[0.3083,0.8109,0.1626],[0.3345,0.8318,0.1645]],"h":187,"top":0.0038,"w":256},"bn-hq-eastern-europe":{"ax":0.4028,"ay":0.7249,"flags":[[0.0086,0.6248,0.138],[0.0329,0.6419,0.138],[0.0573,0.6605,0.138],[0.0817,0.6791,0.1364],[0.2464,0.8078,0.1364],[0.2701,0.8264,0.1349],[0.2951,0.845,0.1333],[0.3195,0.862,0.1349]],"h":218,"top":0.0047,"w":256},"bn-hq-latin-america":{"ax":0.4529,"ay":0.6713,"flags":[[0.0093,0.5527,0.1645],[0.0356,0.5749,0.1627],[0.062,0.5952,0.1645],[0.0883,0.6174,0.1627],[0.2664,0.7708,0.1627],[0.292,0.793,0.1608],[0.3184,0.8152,0.159],[0.3454,0.8355,0.1608]],"h":197,"top":0.0037,"w":256},"bn-hq-middle-east":{"ax":0.4649,"ay":0.6629,"flags":[[0.0093,0.5236,0.1752],[0.0357,0.5453,0.1752],[0.0621,0.5689,0.1752],[0.0884,0.5925,0.1732],[0.2668,0.7559,0.1732],[0.2924,0.7795,0.1713],[0.3188,0.8031,0.1693],[0.3459,0.8248,0.1713]],"h":186,"top":0.0039,"w":256},"bn-hq-south-asia":{"ax":0.4422,"ay":0.6756,"flags":[[0.0089,0.5468,0.1667],[0.0341,0.5674,0.1667],[0.0593,0.5899,0.1667],[0.0846,0.6124,0.1648],[0.2551,0.7678,0.1648],[0.2797,0.7921,0.161],[0.3056,0.8127,0.161],[0.3308,0.8333,0.1629]],"h":186,"top":0.0056,"w":256},"bn-hq-western":{"ax":0.4603,"ay":0.6778,"flags":[[0.0093,0.5527,0.1645],[0.0357,0.573,0.1645],[0.0621,0.5952,0.1645],[0.0884,0.6174,0.1627],[0.2668,0.7708,0.1627],[0.2924,0.7948,0.159],[0.3195,0.817,0.1571],[0.3459,0.8355,0.1608]],"h":198,"top":0.0055,"w":256},"bn-rec-1":{"ax":0.5012,"ay":0.7052,"h":171,"top":0.0045,"w":256},"bn-rec-2":{"ax":0.4714,"ay":0.7129,"h":168,"top":0.0045,"w":256},"bn-rec-3":{"ax":0.5024,"ay":0.6971,"h":193,"top":0.0039,"w":256},"bn-rec-4":{"ax":0.5192,"ay":0.6614,"h":252,"top":0.0,"w":256},"bn-rec-5":{"ax":0.522,"ay":0.6769,"h":226,"top":0.0011,"w":256},"bn-silo-1":{"ax":0.4756,"ay":0.6714,"h":155,"top":0.0054,"w":256},"bn-silo-2":{"ax":0.4887,"ay":0.6691,"h":156,"top":0.0052,"w":256},"bn-silo-3":{"ax":0.4759,"ay":0.6728,"h":161,"top":0.0049,"w":256},"bn-silo-4":{"ax":0.5036,"ay":0.7011,"h":202,"top":0.0026,"w":256},"bn-silo-5":{"ax":0.5049,"ay":0.7299,"h":214,"top":0.0024,"w":256},"bn-yard-1":{"ax":0.5868,"ay":0.6133,"h":235,"piers":"right","top":0.0021,"w":256},"bn-yard-2":{"ax":0.5866,"ay":0.6137,"h":236,"piers":"right","top":0.0021,"w":256},"bn-yard-3":{"ax":0.5695,"ay":0.6085,"h":236,"piers":"right","top":0.0032,"w":256},"bn-yard-4":{"ax":0.5426,"ay":0.6459,"h":242,"piers":"right","top":0.0031,"w":256},"bn-yard-5":{"ax":0.5122,"ay":0.7042,"h":244,"piers":"right","top":0.0031,"w":256}};
+const BNMETA = {"bn-air-1":{"ax":0.5008,"ay":0.5538,"h":154,"top":0.0053,"w":256},"bn-air-2":{"ax":0.5279,"ay":0.6042,"h":156,"top":0.0052,"w":256},"bn-air-3":{"ax":0.528,"ay":0.6029,"h":156,"top":0.0052,"w":256},"bn-air-4":{"ax":0.5333,"ay":0.5524,"h":188,"top":0.0042,"w":256},"bn-air-5":{"ax":0.5136,"ay":0.5854,"h":188,"top":0.0042,"w":256},"bn-arms-1":{"ax":0.4861,"ay":0.7144,"h":188,"top":0.0028,"w":256},"bn-arms-2":{"ax":0.5142,"ay":0.7008,"h":188,"top":0.0028,"w":256},"bn-arms-3":{"ax":0.5291,"ay":0.7245,"h":193,"top":0.0039,"w":256},"bn-arms-4":{"ax":0.52,"ay":0.7156,"h":241,"top":0.001,"w":256},"bn-arms-5":{"ax":0.5412,"ay":0.7044,"h":245,"top":0.001,"w":256},"bn-build-1":{"ax":0.508,"ay":0.7302,"h":216,"top":0.0041,"w":256},"bn-build-2":{"ax":0.404,"ay":0.7022,"h":238,"top":0.0038,"w":256},"bn-build-3":{"ax":0.4146,"ay":0.7321,"h":246,"top":0.0036,"w":256},"bn-crane":{"ax":0.5754,"ay":0.9712,"h":160,"top":0.0041,"w":135},"bn-fac-1":{"ax":0.5169,"ay":0.719,"h":197,"top":0.0027,"w":256},"bn-fac-2":{"ax":0.4512,"ay":0.7213,"h":185,"top":0.0034,"w":256},"bn-fac-3":{"ax":0.4267,"ay":0.7164,"h":233,"top":0.0044,"w":256},"bn-fac-4":{"ax":0.4095,"ay":0.6621,"h":188,"top":0.0031,"w":256},"bn-fac-5":{"ax":0.4239,"ay":0.6845,"h":205,"top":0.0042,"w":256},"bn-fort-1":{"ax":0.4947,"ay":0.6189,"h":161,"top":0.0063,"w":256},"bn-fort-2":{"ax":0.4972,"ay":0.6236,"h":160,"top":0.0042,"w":256},"bn-fort-3":{"ax":0.5099,"ay":0.6426,"h":164,"top":0.0056,"w":256},"bn-fort-4":{"ax":0.5064,"ay":0.633,"h":164,"top":0.0062,"w":256},"bn-fort-5":{"ax":0.5072,"ay":0.6174,"h":157,"top":0.0054,"w":256},"bn-fortcut-1":{"ax":0.5786,"ay":0.656,"h":250,"top":0.0034,"w":256},"bn-fortcut-2":{"ax":0.581,"ay":0.6513,"h":256,"top":0.0033,"w":247},"bn-fortcut-3":{"ax":0.5761,"ay":0.6463,"h":256,"top":0.0022,"w":250},"bn-fortcut-4":{"ax":0.5284,"ay":0.6449,"h":247,"top":0.0021,"w":256},"bn-fortcut-5":{"ax":0.5183,"ay":0.6586,"h":253,"top":0.002,"w":256},"bn-hospital-1":{"ax":0.463,"ay":0.6771,"h":182,"top":0.0045,"w":256},"bn-hospital-2":{"ax":0.4251,"ay":0.6376,"h":218,"top":0.0024,"w":256},"bn-hospital-3":{"ax":0.4797,"ay":0.6685,"h":220,"top":0.0034,"w":256},"bn-hospital-4":{"ax":0.5163,"ay":0.7235,"h":238,"top":0.0021,"w":256},"bn-hospital-5":{"ax":0.5137,"ay":0.7283,"h":232,"top":0.0022,"w":256},"bn-hq-africa":{"ax":0.4631,"ay":0.6541,"flags":[[0.0093,0.5061,0.1816],[0.0357,0.5286,0.1816],[0.0621,0.5531,0.1816],[0.0884,0.5776,0.1796],[0.2668,0.7469,0.1776],[0.2924,0.7714,0.1776],[0.3195,0.7959,0.1755],[0.3459,0.8204,0.1755]],"h":179,"top":0.0061,"w":256},"bn-hq-east-asia":{"ax":0.445,"ay":0.6655,"flags":[[0.009,0.5425,0.1682],[0.0345,0.5633,0.1682],[0.06,0.586,0.1682],[0.0855,0.6087,0.1664],[0.2579,0.7675,0.1645],[0.2828,0.7902,0.1626],[0.3083,0.8109,0.1626],[0.3345,0.8318,0.1645]],"h":187,"top":0.0038,"w":256},"bn-hq-eastern-europe":{"ax":0.4028,"ay":0.7249,"flags":[[0.0086,0.6248,0.138],[0.0329,0.6419,0.138],[0.0573,0.6605,0.138],[0.0817,0.6791,0.1364],[0.2464,0.8078,0.1364],[0.2701,0.8264,0.1349],[0.2951,0.845,0.1333],[0.3195,0.862,0.1349]],"h":218,"top":0.0047,"w":256},"bn-hq-latin-america":{"ax":0.4529,"ay":0.6713,"flags":[[0.0093,0.5527,0.1645],[0.0356,0.5749,0.1627],[0.062,0.5952,0.1645],[0.0883,0.6174,0.1627],[0.2664,0.7708,0.1627],[0.292,0.793,0.1608],[0.3184,0.8152,0.159],[0.3454,0.8355,0.1608]],"h":197,"top":0.0037,"w":256},"bn-hq-middle-east":{"ax":0.4649,"ay":0.6629,"flags":[[0.0093,0.5236,0.1752],[0.0357,0.5453,0.1752],[0.0621,0.5689,0.1752],[0.0884,0.5925,0.1732],[0.2668,0.7559,0.1732],[0.2924,0.7795,0.1713],[0.3188,0.8031,0.1693],[0.3459,0.8248,0.1713]],"h":186,"top":0.0039,"w":256},"bn-hq-south-asia":{"ax":0.4422,"ay":0.6756,"flags":[[0.0089,0.5468,0.1667],[0.0341,0.5674,0.1667],[0.0593,0.5899,0.1667],[0.0846,0.6124,0.1648],[0.2551,0.7678,0.1648],[0.2797,0.7921,0.161],[0.3056,0.8127,0.161],[0.3308,0.8333,0.1629]],"h":186,"top":0.0056,"w":256},"bn-hq-western":{"ax":0.4603,"ay":0.6778,"flags":[[0.0093,0.5527,0.1645],[0.0357,0.573,0.1645],[0.0621,0.5952,0.1645],[0.0884,0.6174,0.1627],[0.2668,0.7708,0.1627],[0.2924,0.7948,0.159],[0.3195,0.817,0.1571],[0.3459,0.8355,0.1608]],"h":198,"top":0.0055,"w":256},"bn-rec-1":{"ax":0.5012,"ay":0.7052,"h":171,"top":0.0045,"w":256},"bn-rec-2":{"ax":0.4714,"ay":0.7129,"h":168,"top":0.0045,"w":256},"bn-rec-3":{"ax":0.5024,"ay":0.6971,"h":193,"top":0.0039,"w":256},"bn-rec-4":{"ax":0.5192,"ay":0.6614,"h":252,"top":0.0,"w":256},"bn-rec-5":{"ax":0.522,"ay":0.6769,"h":226,"top":0.0011,"w":256},"bn-silo-1":{"ax":0.4756,"ay":0.6714,"h":155,"top":0.0054,"w":256},"bn-silo-2":{"ax":0.4887,"ay":0.6691,"h":156,"top":0.0052,"w":256},"bn-silo-3":{"ax":0.4759,"ay":0.6728,"h":161,"top":0.0049,"w":256},"bn-silo-4":{"ax":0.5036,"ay":0.7011,"h":202,"top":0.0026,"w":256},"bn-silo-5":{"ax":0.5049,"ay":0.7299,"h":214,"top":0.0024,"w":256},"bn-yard-1":{"ax":0.5868,"ay":0.6133,"h":235,"piers":"right","top":0.0021,"w":256},"bn-yard-2":{"ax":0.5866,"ay":0.6137,"h":236,"piers":"right","top":0.0021,"w":256},"bn-yard-3":{"ax":0.5695,"ay":0.6085,"h":236,"piers":"right","top":0.0032,"w":256},"bn-yard-4":{"ax":0.5426,"ay":0.6459,"h":242,"piers":"right","top":0.0031,"w":256},"bn-yard-5":{"ax":0.5122,"ay":0.7042,"h":244,"piers":"right","top":0.0031,"w":256}};
 // each picture's footprint: the solid cells (the building and its ground, not the see-through shadow) of a 16 x 12 grid over it, 4 cells a hex digit, row
 // by row: written by tools/bn-foot.py --embed. The layout keeps them off the water (bnFoot, bnWet)
-const BNFOOT = {"bn-air-1":"7ffeffffffffffff7fff7ffe3ffe1ff80ff007e001c00080","bn-air-2":"7ffeffffffffffff7fff7ffe3ffe1ffe0ffe07fc01f80090","bn-air-3":"7ffeffffffffffff7fff7ffe3ffe1ffe0ffe07fc01f80090","bn-air-4":"39fefffeffffffff7fff3fff1ffe0ffe03fc01f001e00040","bn-air-5":"3bfefffeffffffff7fffffff7ffe3ffe0ffc03f801e00040","bn-arms-1":"00000000010007f01ff01ff83ffc7ffefffc3ff80fe00380","bn-arms-2":"0000000001f807fc1ffe1ffe3ffc7ffefffc3ff80fe00380","bn-arms-3":"010003000f083ff8ffffffff7fff7fff7fff3fff0ffe01cc","bn-arms-4":"000003001fc87ffeffffffff7fffffff7ffe0ffc03f800fa","bn-arms-5":"000000260ffe7ffefffe0ffe1ffcffdf7fff3fff02fe0004","bn-build-1":"0010006001000000018007e01ffc7ffe7ffe1ff807e00180","bn-build-2":"0000003406101f107fd07fd0fff0fff0fff07ff01ff00f80","bn-build-3":"0000007002200e203fe03fe07fe07ff07fe0ffe03ff00480","bn-crane":"000000480040004000400040004000400040004000600040","bn-fac-1":"008003c007f00ff83ffc7fff7fff3ffe1ff80ff003e000c0","bn-fac-2":"03c007f01ff83ffe7fff7fff7fff7fff7fff7fff3ffe10cc","bn-fac-3":"03c007f01ff83ffe7fff7fff7fff7fff7fff7fff3ffe10cc","bn-fac-4":"000003c00ff01ffc7ffe7fff7fff7fff7fff7fff7ffe11cc","bn-fac-5":"004007e00ff87ffe7fff7fff7fffffff7fff3ffc0ff003e0","bn-fort-1":"07800fc00fe01ff83ffc7ffffffe3ffc1ff807f003e00100","bn-fort-2":"07800fc00fe01ff83ffe7fff7ffe3ffc1ff807f003e00180","bn-fort-3":"0000014003f007fc07fe7ffffffc7ffc3ff00fe007c00100","bn-fort-4":"000003c007f007f027fc7ffefffe3e7c1e7807f003e00100","bn-fort-5":"018003c00fe01ff82ffcffff7ffe3ffc0e7807f003c00080","bn-fortcut-1":"004000c003fe1ffe1fff1fff1fff1ffe0ffe07f803f00000","bn-fortcut-2":"004001c007fe1fff1fff1fff1fff1ffe0ffc07f801f00040","bn-fortcut-3":"00f807fe1fff1fff1fff1fff1ffe1ffe1ffe0ffc03f000e0","bn-fortcut-4":"000c07fc3ffc7fff7fff7fff7ffe7ffe3ffc0ff803e001c0","bn-fortcut-5":"000007f83ffc7fff7fff7fff7ffe7ffe3ffc0ff807e001c0","bn-hospital-1":"030006c009f00fc80f981ff83ffc7ff87ff01fe00f800300","bn-hospital-2":"08003f007cc07dd87f98fff87ffc7ff81fe007c003e00060","bn-hospital-3":"01801ce03fe83fd87ff87ff83ffc7ffe7ffe1fc401f00060","bn-hospital-4":"01b80cfe7feeffdfffffffff7ffffffeffffffff1fff0070","bn-hospital-5":"030003f03ffc7fff7fffffffffffffffffffffff1ffe0070","bn-hq-africa":"08001dc07fe07ff07ff07ff81ffc1ffc07fc00f800e00000","bn-hq-east-asia":"00000f803fc07fe07fe07ff07ffc1ff81ffc07f800e00000","bn-hq-eastern-europe":"000000000e003f007f00ff80ff987ff80ff80ff801e00080","bn-hq-latin-america":"000009001fc07fe07fe07ff07ffc0ffc0ffc02f800e00000","bn-hq-middle-east":"00001f803fe07ff07ff07ff83ffc0ffc07fc00f800e00000","bn-hq-south-asia":"08000b003f807fe07fe0fff87ff81ff80ffc03f000e00000","bn-hq-western":"000009001fc07fe07ff07ff07ffc1ffc0ffc02f800e00000","bn-rec-1":"030007c00ff01ff81ff81ff81ff83ffc0ffe0ffc1e181800","bn-rec-2":"010007c00ff01ff83ff87ff83ff81ffc7ffe7ffc1ff80c00","bn-rec-3":"03000fe03ffc3ffe3ffe3ffe7ffe3ffc7ffc7ffc1ff81c00","bn-rec-4":"1fc03fc03ff83ffe3ffe7ffe3fff7fff3fff1ffc03f80060","bn-rec-5":"00c007f00ffc3ffffffffff8fffeff3e3fff1ffe01f80060","bn-silo-1":"0100038007e01ff03ffc7ffefffe7ffc3ff83ff00fe00180","bn-silo-2":"010003c017e01ff83ffc7fffffff7ffe3ffc1ff807e001c0","bn-silo-3":"010003800fe01ff03ffcfffefffefffe7ff81ff00fe00380","bn-silo-4":"000001183fbc1ffe1ffcffffffffffff7ffc3ffc37ec00c0","bn-silo-5":"00000018193c3ffe3ffefffefffffffffffcfffc3ffc0e80","bn-yard-1":"030007fc3ffafbfeee7e7cee239f0f7f00ff00fe00fc0010","bn-yard-2":"030007fc3ffafbfece7e7cfe239f0f7f00ff00fe00f80010","bn-yard-3":"03003ffc7ffafbfece7e7cee23df0f7f00ff00fe00fc0018","bn-yard-4":"06001fdafffefffe6fff7ffe7fdf0f7f18ff60fe00fc0018","bn-yard-5":"06001fdafffefffeefff7ffe7fdf7f7f3eff7ffe1ff80300"};
+const BNFOOT = {"bn-air-1":"7ffeffffffffffff7fff7ffe3ffe1ff80ff007e001c00080","bn-air-2":"7ffeffffffffffff7fff7ffe3ffe1ffe0ffe07fc01f80090","bn-air-3":"7ffeffffffffffff7fff7ffe3ffe1ffe0ffe07fc01f80090","bn-air-4":"39fefffeffffffff7fff3fff1ffe0ffe03fc01f001e00040","bn-air-5":"3bfefffeffffffff7fffffff7ffe3ffe0ffc03f801e00040","bn-arms-1":"00000000010007f01ff01ff83ffc7ffefffc3ff80fe00380","bn-arms-2":"0000000001f807fc1ffe1ffe3ffc7ffefffc3ff80fe00380","bn-arms-3":"010003000f083ff8ffffffff7fff7fff7fff3fff0ffe01cc","bn-arms-4":"000003001fc87ffeffffffff7fffffff7ffe0ffc03f800fa","bn-arms-5":"000000260ffe7ffefffe0ffe1ffcffdf7fff3fff02fe0004","bn-build-1":"0010006001000000018007e01ffc7ffe7ffe1ff807e00180","bn-build-2":"0000003406101f107fd07fd0fff0fff0fff07ff01ff00f80","bn-build-3":"0000007002200e203fe03fe07fe07ff07fe0ffe03ff00480","bn-crane":"000000480040004000400040004000400040004000600040","bn-fac-1":"0000000007000fe01ff81ff81ffe1ffe37fe73fc10440380","bn-fac-2":"000000007f00ffe0fff8fff82ffe6ffe5bfe3bfc784401c0","bn-fac-3":"0000000007802fe07fe0fffc7ff87ffc17f87858ef800600","bn-fac-4":"10003f003f807fc0ffc0fff0fff03ffc1f7c3e8c03000100","bn-fac-5":"000010003f003fc07fc07fe0fff07ffc0ffc3e0c03000100","bn-fort-1":"07800fc00fe01ff83ffc7ffffffe3ffc1ff807f003e00100","bn-fort-2":"07800fc00fe01ff83ffe7fff7ffe3ffc1ff807f003e00180","bn-fort-3":"0000014003f007fc07fe7ffffffc7ffc3ff00fe007c00100","bn-fort-4":"000003c007f007f027fc7ffefffe3e7c1e7807f003e00100","bn-fort-5":"018003c00fe01ff82ffcffff7ffe3ffc0e7807f003c00080","bn-fortcut-1":"004000c003fe1ffe1fff1fff1fff1ffe0ffe07f803f00000","bn-fortcut-2":"004001c007fe1fff1fff1fff1fff1ffe0ffc07f801f00040","bn-fortcut-3":"00f807fe1fff1fff1fff1fff1ffe1ffe1ffe0ffc03f000e0","bn-fortcut-4":"000c07fc3ffc7fff7fff7fff7ffe7ffe3ffc0ff803e001c0","bn-fortcut-5":"000007f83ffc7fff7fff7fff7ffe7ffe3ffc0ff807e001c0","bn-hospital-1":"030006c009f00fc80f981ff83ffc7ff87ff01fe00f800300","bn-hospital-2":"08003f007cc07dd87f98fff87ffc7ff81fe007c003e00060","bn-hospital-3":"01801ce03fe83fd87ff87ff83ffc7ffe7ffe1fc401f00060","bn-hospital-4":"01b80cfe7feeffdfffffffff7ffffffeffffffff1fff0070","bn-hospital-5":"030003f03ffc7fff7fffffffffffffffffffffff1ffe0070","bn-hq-africa":"08001dc07fe07ff07ff07ff81ffc1ffc07fc00f800e00000","bn-hq-east-asia":"00000f803fc07fe07fe07ff07ffc1ff81ffc07f800e00000","bn-hq-eastern-europe":"000000000e003f007f00ff80ff987ff80ff80ff801e00080","bn-hq-latin-america":"000009001fc07fe07fe07ff07ffc0ffc0ffc02f800e00000","bn-hq-middle-east":"00001f803fe07ff07ff07ff83ffc0ffc07fc00f800e00000","bn-hq-south-asia":"08000b003f807fe07fe0fff87ff81ff80ffc03f000e00000","bn-hq-western":"000009001fc07fe07ff07ff07ffc1ffc0ffc02f800e00000","bn-rec-1":"030007c00ff01ff81ff81ff81ff83ffc0ffe0ffc1e181800","bn-rec-2":"010007c00ff01ff83ff87ff83ff81ffc7ffe7ffc1ff80c00","bn-rec-3":"03000fe03ffc3ffe3ffe3ffe7ffe3ffc7ffc7ffc1ff81c00","bn-rec-4":"1fc03fc03ff83ffe3ffe7ffe3fff7fff3fff1ffc03f80060","bn-rec-5":"00c007f00ffc3ffffffffff8fffeff3e3fff1ffe01f80060","bn-silo-1":"0100038007e01ff03ffc7ffefffe7ffc3ff83ff00fe00180","bn-silo-2":"010003c017e01ff83ffc7fffffff7ffe3ffc1ff807e001c0","bn-silo-3":"010003800fe01ff03ffcfffefffefffe7ff81ff00fe00380","bn-silo-4":"000001183fbc1ffe1ffcffffffffffff7ffc3ffc37ec00c0","bn-silo-5":"00000018193c3ffe3ffefffefffffffffffcfffc3ffc0e80","bn-yard-1":"030007fc3ffafbfeee7e7cee239f0f7f00ff00fe00fc0010","bn-yard-2":"030007fc3ffafbfece7e7cfe239f0f7f00ff00fe00f80010","bn-yard-3":"03003ffc7ffafbfece7e7cee23df0f7f00ff00fe00fc0018","bn-yard-4":"06001fdafffefffe6fff7ffe7fdf0f7f18ff60fe00fc0018","bn-yard-5":"06001fdafffefffeefff7ffe7fdf7f7f3eff7ffe1ff80300"};
 const bnA = h => smooth01((h - BN_IN0)/(BN_IN1 - BN_IN0)), bnB = h => smooth01((h - BN_ALL0)/(BN_ALL1 - BN_ALL0));
 // css px of a picture's long side (factor 1) at hexPx h: BN_K0*h at every zoom, so a picture is a fixed size on the map (BN_WPX world px) and scales
 // and moves exactly with it (owner 2026-11-18, item 4). Until then it grew with the map only between hexPx BN_HMIN and BN_HMAX (72-176): below,
@@ -8764,9 +8844,12 @@ const bnL = h => h*BN_K0;
 // a building's picture name at a game level (null: no angled picture); the HQ by style
 const bnName = (k, lv, cut) => k === 'hq' ? 'bn-hq-' + lv : BN_ART[k] ? `bn-${cut && k === 'fort' ? 'fortcut' : k}-${Math.max(1, Math.min(5, lv))}` : null;
 // a picture's size factor: level I a little smaller than level V, the HQ a bit bigger; a single Recruiting Office building smaller than its compounds;
-// the Army Base grows less from level to level (its camp of tents at I, its walled hexagon of barracks at IV and V fills its picture: no bigger than
-// an Airbase III at V, so it never outweighs the city)
-const bnF = (k, lv) => { const l = Math.max(1, Math.min(5, lv)); return k === 'hq' ? 1.08 : k === 'rec' && lv <= 1 ? 0.66 : k === 'fort' ? 0.74 + 0.05*(l - 1) : k === 'fac' ? 0.76 + 0.04*(l - 1) : 0.8 + 0.065*(l - 1); };
+// the Army Base (one headquarters building that grows, since 2026-12-03) by level, set from the building alone (its opaque width in the cut-out,
+// not the cast shadow, which is wider at the taller levels): the building is drawn about 5-7% wider at each level, and level V no
+// wider than the other buildings' level V. Levels IV and V redrawn 2026-12-04 (owner: every vehicle the size of level I's on the map):
+// level V is an edit of level IV at the same scale, so 0.99 keeps its tanks within 5% of level I's
+const BNF_FAC = [0.76, 0.80, 0.94, 0.97, 0.99];
+const bnF = (k, lv) => { const l = Math.max(1, Math.min(5, lv)); return k === 'hq' ? 1.08 : k === 'rec' && lv <= 1 ? 0.66 : k === 'fort' ? 0.74 + 0.05*(l - 1) : k === 'fac' ? BNF_FAC[l - 1] : 0.8 + 0.065*(l - 1); };
 // A6 (owner 2026-11-25: "make the built buildings smaller to match the city's scale: only a little bigger than the biggest normal city buildings,
 // like a landmark that stands out but fits in"): a town's pictures are drawn at bnTk times their old size, by the town's tier (the plan's own
 // size classes: under 0.4 million, under 1, under 3, bigger, a capital); BN_TKH the drawn height (km, foot to roof) of the tier's biggest
@@ -9628,7 +9711,7 @@ function bldAt(x, y){ for (let i = BNHIT.length - 1; i >= 0; i--){ const b = BNH
    city panel and the build menu. On the map the buildings are the angled cut-outs instead (bn-*, see 'Buildings on the map' above), never these pictures, and the city is part of the map
    (see 'Cities on the map' below). */
 // building -> picture name; pictures b-<name>-<level>. BART_N: how many levels have a picture (default 5): the Recruiting Office has one (every level uses it),
-// the Bunker's old flat pictures three (b-fortifications-1..3, a stand-in only: it shows its angled cutaway bn-fortcut-1..5). The Army Base (key 'fac', once the Arms Factory) keeps the military-base pictures.
+// the Bunker's old flat pictures three (b-fortifications-1..3, a stand-in only: it shows its angled cutaway bn-fortcut-1..5). The Army Base (key 'fac', once the Arms Factory) keeps the older military-base pictures here (its map cut-outs are the one-building headquarters).
 const BART = {fac:'military-base', air:'airfield', yard:'naval-port', silo:'missile-silo', rec:'recruiting-office', fort:'fortifications', arms:'arms-industry'}, BART_N = {rec:1, fort:3};
 const ART_PX = 46;   // close zoom: ground patterns on the map
 // HTML picture of a building (or the city plate) at a level; '' while the image is not loaded, so the text alone remains
@@ -11270,16 +11353,13 @@ function badgeBody(tk, icon, n, fc, mixed, selected, fighting, minor, far){
 // (the names the tests and older code use: the far badge and the near badge are the same square)
 const diaBody = (tk, icon, n, mixed, selected, fighting, minor, fc = null) => badgeBody(tk, icon, n, fc, mixed, selected, fighting, minor, true);
 const tagBody = (tk, icon, n, fc, selected, fighting, minor) => badgeBody(tk, icon, n, fc, false, selected, fighting, minor);
-// over the stack limit: a small red badge with three stacked bars centred at (x, y)
-function stackMark(x, y){ ctx.save(); roundRect(ctx, x - 5, y - 5, 10, 10, 2.5); ctx.fillStyle = '#d8473a'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(3,6,8,.9)'; ctx.stroke();
-  ctx.fillStyle = '#fff3ea'; for (let i = 0; i < 3; i++) ctx.fillRect(x - 3, y - 3.2 + i*2.4, 6, 1.4); ctx.restore(); }
-const overStack = L => L.some(q => q && count(q) && stackPenalty(q).over);
+// (an army over its limit has no mark on the map: its efficiency shows in its panel only, owner 2026-11-28)
 // out of supply: a small amber warning triangle centred at (x, y)
 function supplyMark(x, y){ const q = 5; ctx.beginPath(); ctx.moveTo(x, y - q); ctx.lineTo(x + q*0.95, y + q*0.7); ctx.lineTo(x - q*0.95, y + q*0.7); ctx.closePath(); ctx.fillStyle = '#e2a23d'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(3,6,8,.9)'; ctx.stroke();
   ctx.fillStyle = '#14100a'; ctx.font = `800 7px ${BODY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', x, y + q*0.22); }
 // the badge centred at (x, y): returns its box (bg: the battle badge, which pokes out past it; d: the square's side). far: zoomed out on the
 // force's own spot (a marching force shows its heading chevron there). Marks round it: the dug-in shield pinned to its upper left corner (with the
-// commander's star beside it), out of supply at its upper right, over the stack limit at its lower left, a worn air wing's wrench at its lower
+// commander's star beside it), out of supply at its upper right, a worn air wing's wrench at its lower
 // right, the crossed-bars battle badge at its right and a red breathing edge in battle
 function badgeDraw(x, y, a, L, n, tk, icon, mixed, selected, moving, fighting, minor, now, far){
   const D = plateDims(n, 1, minor, !far), W = D.w, H = D.h, X = moving ? x : snapD(x), Y = moving ? y : snapD(y), fc = far ? null : a && rebArmy(a) ? rebBadgeBand(D.w, D.fh) : flagBand(plateFlagOf(a), D.w, D.fh), E = badgeBody(tk, icon, n, fc, mixed, selected, fighting, minor, far), x0 = X - W/2 + D.ox/2, y0 = Y - H/2, ang = counter.ang;
@@ -11295,7 +11375,6 @@ function badgeDraw(x, y, a, L, n, tk, icon, mixed, selected, moving, fighting, m
       if (ctx.globalAlpha > 0.35 && DUGHIT.length < 400){ r.own = !!a && a.owner === PLAYER; DUGHIT.push(r); } }   // dug in: its own small hit box (hover or tap: what it means)
     if (cmd){ const sx = far ? x0 - 1.5 : x0 - 4.5, sy = far ? y0 - 1.5 : y0 + 4; ctx.font = `700 10px ${BODY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(3,6,8,.9)'; ctx.strokeText('★', sx, sy); ctx.fillStyle = '#e2a23d'; ctx.fillText('★', sx, sy); }
     if (a && a.owner === PLAYER && !supplied(a)) supplyMark(x0 + W + (far ? 1.5 : 3.5), y0 - (far ? 1.5 : 2.5));   // out of supply
-    if (overStack(L)){ if (far) stackMark(x0 - 2.5, y0 + H*0.48); else stackMark(x0 + W - 5, y0 + H + 3); }   // over the stack limit
     if (a && wornWing(a) && a.owner === PLAYER) wrenchMark(x0 + W + (far ? 6 : 9), y0 + H + 4, 1);   // (no health strips on the map: the army bar shows the health)
     if (fighting){ const R0 = 5.6, bx = x0 + W + R0 + 2, by = far ? Y : y0 + D.fh*0.55; battleBadge(bx, by, R0); bg = {x:bx - R0 - 1, y:by - R0 - 1, w:2*R0 + 2, h:2*R0 + 2}; } }
   const rc = plateRect(X, Y, n, 1, minor, !far); if (bg) rc.w = Math.max(rc.w, bg.x + bg.w - rc.x); rc.bg = bg; rc.d = far ? W : H; return rc; }
@@ -11983,8 +12062,8 @@ function renderPart(vis, lite, R, k, dx0, dy0, dx1, dy1, full){ const mx = layer
     const cut = sea => { if (vis.ids) for (const s of vis.ids){ if ((s[5] === VK.sea) !== sea) continue; const r = s[4]*1.07, xa = Math.min(s[0], s[2]) - r, xb = Math.max(s[0], s[2]) + r, ya = Math.min(s[1], s[3]) - r, yb = Math.max(s[1], s[3]) + r;
         if (yb < wy0 || ya > wy1) continue; const H = fogHole(s);
         for (const o of [-WRAP_W, 0, WRAP_W]){ if (xb + o < wx0 || xa + o > wx1) continue; g.save(); if (o) g.translate(o, 0); for (const [q, a] of H){ g.globalAlpha = a; g.fill(q); } g.restore(); } } };   // (a sight range across the seam: its part on the other side too, a turn away)
-    let fogS = 'rgba(34,46,56,0.24)', fogL = FOG_LAND; /*@TEST*/if (window.__fogV312){ fogS = 'rgba(0,0,0,0)'; fogL = 'rgba(6,10,14,0.15)'; }/*@ENDTEST*/   // (tests: v3.12's light land-only veil, for side-by-side sheets)
-    g.fillStyle = fogS;   // sea: lighter, no hatching
+    let fogA = SEA_FOG, fogL = FOG_LAND; /*@TEST*/if (window.__fogV312){ fogA = 0; fogL = 'rgba(6,10,14,0.15)'; }/*@ENDTEST*/   // (tests: v3.12's light land-only veil, for side-by-side sheets)
+    layer.fogA = fogA; g.fillStyle = `rgba(34,46,56,${fogA})`;   // sea: lighter, no hatching
     if (CV && hexPx >= 7 && SEAV) g.fill(SEAV, 'evenodd'); else { g.fillRect(-WORLD_W, -WORLD_H, 3*WORLD_W, 3*WORLD_H); g.save(); g.setTransform(dpr*view.s, 0, 0, dpr*view.s, dpr*ox - ax, dpr*oy - ay); g.globalCompositeOperation = 'destination-out'; g.drawImage(G.landMask, 0, 0, WORLD_W, WORLD_H); g.restore(); }
     g.globalCompositeOperation = 'destination-out'; cut(true); g.globalAlpha = 1;
     // land out of sight: one plain veil (owner: no hatching over anyone's land), every such province's real shape in one fill (no seams between them)
@@ -12058,13 +12137,15 @@ function renderPart(vis, lite, R, k, dx0, dy0, dx1, dy1, full){ const mx = layer
   if (vy0 < 0 || vy1 > WORLD_H){ base.save(); base.beginPath(); base.rect(vx0, vy0, vx1 - vx0, vy1 - vy0); base.rect(vx0, 0, vx1 - vx0, WORLD_H); base.clip('evenodd'); polarFill(base, vx0, vy0, vx1, vy1); base.restore(); }   // (past the top and bottom edges, over the sea wash)
   base.restore();   // the base's R clip
   // the layer's sea as a half-resolution alpha mask (white sea, clear land and lakes' shores as drawn) for the live wave surface in draw(); one fill
-  if (CV && hexPx >= 20 && !mapLite() && !ZRND){ const SM = layer.seaM || (layer.seaM = document.createElement('canvas')), w2 = Math.ceil(layer.width/2), h2 = Math.ceil(layer.height/2);
+  // (the waves held still, seaStill: the mask as it was before they moved, from hexPx 20 with the calmer and livelier patches in it, for drawSeaStill)
+  const sst = seaStill(); if (CV && hexPx >= (sst ? 20 : SEA_LV) && !mapLite() && !ZRND){ const SM = layer.seaM || (layer.seaM = document.createElement('canvas')), w2 = Math.ceil(layer.width/2), h2 = Math.ceil(layer.height/2);
     if (SM.width !== w2 || SM.height !== h2){ SM.width = w2; SM.height = h2; layer.seaOK = false; }
     if (!R || full || layer.seaOK){ const m = SM.getContext('2d'), hx0 = Math.floor(dx0/2), hy0 = Math.floor(dy0/2), hw = Math.ceil(dx1/2) - hx0, hh = Math.ceil(dy1/2) - hy0;
       m.save(); m.setTransform(1, 0, 0, 1, 0, 0); m.globalCompositeOperation = 'source-over'; m.globalAlpha = 1; if (R){ m.beginPath(); m.rect(hx0, hy0, hw, hh); m.clip(); }
-      const MP = seaO().lv ? seaPatch(m) : null; m.fillStyle = '#fff'; if (MP) m.clearRect(hx0, hy0, hw, hh); else m.fillRect(hx0, hy0, hw, hh); m.setTransform(dpr*view.s/2, 0, 0, dpr*view.s/2, dpr*ox/2, dpr*oy/2);
-      if (MP){ m.fillStyle = MP; m.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0); }   // MAP-SEA: calmer and livelier patches of water (the mask's alpha 0.3 to 1, in world space)
-      m.globalCompositeOperation = 'destination-out'; m.fillStyle = '#000'; m.fill(CV, 'evenodd'); m.restore(); if (!R || full){ layer.seaOK = true; layer.seaE = layer.seaEy = 0; } } }
+      if (sst){ const MP = seaO().lv ? seaPatch(m) : null; if (MP && MP.setTransform && SEAFX.mpw) MP.setTransform(SEAFX.mpw); m.fillStyle = '#fff'; if (MP) m.clearRect(hx0, hy0, hw, hh); else m.fillRect(hx0, hy0, hw, hh); m.setTransform(dpr*view.s/2, 0, 0, dpr*view.s/2, dpr*ox/2, dpr*oy/2);
+        if (MP){ m.fillStyle = MP; m.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0); } }   // MAP-SEA: calmer and livelier patches of water (the mask's alpha 0.3 to 1, in world space)
+      else { m.fillStyle = '#fff'; m.fillRect(hx0, hy0, hw, hh); m.setTransform(dpr*view.s/2, 0, 0, dpr*view.s/2, dpr*ox/2, dpr*oy/2); }   // (MAP-SEA: the calmer and livelier patches are laid with the light itself now: seaLiveDraw)
+      m.globalCompositeOperation = 'destination-out'; m.fillStyle = '#000'; m.fill(CV, 'evenodd'); m.restore(); if (!R || full){ layer.seaOK = true; layer.seaE = layer.seaEy = 0; layer.seaSt = sst; } } }
   else if (!R || full) layer.seaOK = false;
 }
 // a pure pan past the layer margin: the old layer is shifted by a whole number of device px into a second canvas, and only the strips it exposes
@@ -12078,7 +12159,7 @@ function shiftLayer(vis, lite, ax = true, ay = true){ FADE.length = 0; const L =
   A.fl = L.fl; A.tc = L.tc; A.fg = L.fg; L.fl = L.tc = L.fg = null; L.alt = null; A.alt = L; layer = A;
   A.seaOK = false; if (L.seaOK && L.seaM){ const SM = A.seaM || (A.seaM = document.createElement('canvas')); if (SM.width !== L.seaM.width || SM.height !== L.seaM.height){ SM.width = L.seaM.width; SM.height = L.seaM.height; }
     const e = L.seaE || 0, k2x = Math.round(sx/2 - e), k2y = Math.round(sy/2 - (L.seaEy || 0)), m = SM.getContext('2d'); m.setTransform(1, 0, 0, 1, 0, 0); m.globalAlpha = 1;
-    m.globalCompositeOperation = 'copy'; m.drawImage(L.seaM, k2x, k2y); m.globalCompositeOperation = 'source-over'; A.seaE = e + k2x - sx/2; A.seaEy = (L.seaEy || 0) + k2y - sy/2; A.seaOK = true; }
+    m.globalCompositeOperation = 'copy'; m.drawImage(L.seaM, k2x, k2y); m.globalCompositeOperation = 'source-over'; A.seaE = e + k2x - sx/2; A.seaEy = (L.seaEy || 0) + k2y - sy/2; A.seaOK = true; A.seaSt = L.seaSt; }
   const W = w/dpr, H = h/dpr;
   A.q = (L.q || []).map(r => ({x0:Math.max(0, r.x0 + sx/dpr), y0:Math.max(0, r.y0 + sy/dpr), x1:Math.min(W, r.x1 + sx/dpr), y1:Math.min(H, r.y1 + sy/dpr)})).filter(r => r.x1 > r.x0 && r.y1 > r.y0);   // bands still to refresh move with the picture
   const ex0 = sx > 0 ? 0 : (w + sx)/dpr, ex1 = sx > 0 ? sx/dpr : W, ey0 = sy > 0 ? 0 : (h + sy)/dpr, ey1 = sy > 0 ? sy/dpr : H;
@@ -12223,7 +12304,7 @@ const BCORE = () => softSprite('bcore', 'rgba(255,255,250,1)', 'rgba(255,238,200
 // the live sea surface: a 256 px tile of thin bright crest arcs (three rotated sine bands bent by tileable noise, broken into arcs), baked once
 const SEAFX = {t:-1e9, g:-1, k:'', cv:null, tile:null, pat:null, fk:'', fp:null, fc:null, foam:null, fpat:null, ct:0, gl:0, st:null, stp:null, fsp:null, far:null, mp:null, made:{}, fld:{}, sst:null, nt:null, nk:null};   // (ct, gl: the sea's clock; st, stp: the static wave sheet and its pattern, fsp the shore foam's; far: the far view's sea; mp: the live layer's patch mask)
 // (the look's sheets are started while the start screen shows, so the first map is drawn with its waves: no second full render to add them)
-setTimeout(() => { const O = seaO(); if (O.st) seaGet('s' + O.st.k); if (O.lv) seaGet('l' + O.lv.k); }, 1200);
+setTimeout(() => { const O = seaO(); if (O.st) seaGet('s' + O.st.k); if (O.lv) seaGet('l' + O.lv.k); if (O.st && O.lv && !seaStill()) seaGet('f' + O.st.k); }, 1200);   // (and the waves' phases: seaTileFrames; none while they are held still: seaStill)
 // shore foam: a 128 px tileable sheet of soft white blobs and streaks (alpha 0 to about 0.8), baked once; stroked along the coast it breaks the
 // surf line up irregularly instead of into regular dashes
 function foamTile(){ if (SEAFX.foam) return SEAFX.foam; const N = 128, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), r = mulberry(977);
@@ -12244,15 +12325,324 @@ function waveTile(){ if (SEAFX.tile) return SEAFX.tile; const N = 256, P = 8, c 
     for (const [kx, ky, o] of B){ const s = Math.sin(2*Math.PI*(kx*x + ky*y)/N + 2.2*nz(x, y, o)), m = nz(2*x, 2*y, (o + 1) % 3); if (s > 0.6) v += 0.8*Math.pow(s, 22)*Math.max(0, Math.min(1, (m - 0.45)/0.3)); }
     const i = (y*N + x)*4; d[i] = 226; d[i + 1] = 242; d[i + 2] = 246; d[i + 3] = Math.round(Math.min(1, v)*235); }
   g.putImageData(im, 0, 0); return (SEAFX.tile = c); }
-// waves (hexPx >= 20) and shore foam (hexPx >= 30) over the layer's sea; not with low effects or reduced motion, not while the view moves (the static
-// depth is under it). Waves: two drifting layers of the tile filled into a half-res canvas at most every 50 ms, cut to the layer's sea mask, laid
-// on with 'screen' (fainter at night). Foam: a soft foam sheet stroked along the coast rings in view, clipped to the water side.
 // whether the layer's sea mask has water anywhere on screen: the screen's part of the mask (half res) shrunk 8x into a small canvas, any alpha left
 function seaOnScreen(lx, ly, w2, h2){ const c = SEAFX.wc || (SEAFX.wc = document.createElement('canvas')), w = Math.max(1, Math.ceil(w2/8)), h = Math.max(1, Math.ceil(h2/8));
   if (c.width !== w || c.height !== h){ c.width = w; c.height = h; } const g = c.getContext('2d', {willReadFrequently:true});
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = true; g.setTransform(w/w2, 0, 0, h/h2, 0, 0); g.drawImage(layer.seaM, lx/2 - (layer.seaE || 0), ly/2 - (layer.seaEy || 0));
-  try { const d = g.getImageData(0, 0, w, h).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 6) return true; return false; } catch (e){ return true; } }
-function drawSeaSurface(now, moving){
+  SEAFX.sb = null; try { let d = g.getImageData(0, 0, w, h).data, wet = false; for (let i = 3; i < d.length; i += 4) if (d[i] > 6){ wet = true; break; }
+    if (SEAFX.still) return wet;   // (held still: no waves' own steps, so no box for them)
+    // (sb: the box of the screen that has any sea at all, in half px, a cell round it; the mask shrunk again averaging each cell (smoothing
+    // 'medium'), so a bay or a lake narrower than a cell still counts)
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingQuality = 'medium'; g.setTransform(w/w2, 0, 0, h/h2, 0, 0); g.drawImage(layer.seaM, lx/2 - (layer.seaE || 0), ly/2 - (layer.seaEy || 0)); g.imageSmoothingQuality = 'low';
+    d = g.getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let i = 3, o = 0; i < d.length; i += 4, o++) if (d[i]){ const x = o % w, y = (o/w) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 >= 0) SEAFX.sb = [(x0 - 1)*w2/w, (y0 - 1)*h2/h, (x1 + 2)*w2/w, (y1 + 2)*h2/h]; else if (wet) SEAFX.sb = [-2, -2, w2 + 2, h2 + 2];
+    SEAFX.sbv = [view.x, view.y, view.s, cw, ch, dpr].join(',');
+    return wet; } catch (e){ return true; } }
+// The live sea (MAP-SEA; the waves in motion, owner 29 November 2026). From hexPx SEA_LV, not with low effects or reduced motion: over the
+// layer, which has look B's wave sheet baked in as always, how far the waves have moved on from it (seaTileFrames), with B's soft drifting
+// light on the swell (hexPx >= 20) and the creeping shore foam (hexPx >= 30): the waves' change in one canvas (veiled out of sight as the
+// baked sheet is, seaFogMask), the light in another, laid with 'screen' as look B lays it, both at the mask's resolution or a css px on a
+// dense screen, the foam in a third at the mask's (half the layer's resolution; made a frame after the others when the layer is new), all in
+// the layer's own frame and cut to the mask, and laid over the map every frame the view is still with the layer's own placement; only the
+// screen's part of them is made and laid (a whole canvas the layer's size, made and laid on the first still frame, cost a phone 25-180 ms on
+// that frame). While the view moves they are not laid (laid every
+// frame of a pan they cost a phone a fifth to a third of its frame rate): they fade out over 150 ms as it starts, so the waves ease back to where
+// the baked sheet has them (they never leave the sea), and back in over 450 ms once it stops (made anew first for the layer then, a frame after
+// the layer itself), so nothing pops. Remade only at the waves' rate (80 ms) while the clock runs and the view is still; frames are asked for only
+// when sea shows on screen. With the Battery saver (owner, 29 November 2026: "Let the waves move on phones too"), and below hexPx 20 (the phone's
+// opening view: only the waves there, no light), the waves move at a low rate of their own: remade SEA_SV ms apart (3 a second; a frame drawn
+// for something else takes the step from 3/4 of that), the clock moving on by the time between (at most 400 ms), so each step is a small part of
+// a wave phase and they glide on a quiet map too. Paused, the clock stands, so nothing is remade or asked
+const SEA_LV = 14, SEA_SV = 1000/3;
+const seaLiveOK = hexPx => hexPx >= SEA_LV && !mapLite() && !afxReduced() && !!seaO().st && !!seaO().lv;
+// The waves held still (owner, 4 December 2026: "on phones with Battery saver on, keep the waves still. That's where it fails, and saver players
+// want speed. Everywhere else they move as approved"): on a touch screen (UC_TOUCH, the game's own phone test) with the Battery saver on, the sea
+// is drawn exactly as it was before the waves moved (drawSeaStill; the layer's sea mask with its patches in it: renderPart), with none of the
+// moving waves' sheets, canvases, steps or frames. Turning the saver on or off in a game switches at the next frame: the other way's canvases
+// are let go at once, the waves' phases with them when they stop, and the layer is drawn again with its own mask
+const seaStill = () => saverOn() && UC_TOUCH;
+function seaMode(){ const st = seaStill(), was = SEAFX.still; if (st === was) return st; SEAFX.still = st; if (was === undefined) return st;
+  seaModeFree(st); if (layer && layer.seaOK && layer.seaSt !== st){ layerKey = ''; redraw(); } return st; }
+function seaModeFree(st){ const drop = c => { if (c && c.width) c.width = c.height = 0; };
+  for (const k of ['cv', 'cl', 'fv', 'wb', 'fm', 'mw', 'ml', 'lp0', 'lp1', 'fq0', 'fq1', 'fs0', 'fs1', 'fsa']){ drop(SEAFX[k]); SEAFX[k] = null; }
+  SEAFX.pat = SEAFX.fpat = SEAFX.fp = SEAFX.fc = SEAFX.wfp = SEAFX.sid = null; SEAFX.k = SEAFX.wk = SEAFX.fk = SEAFX.fsk = SEAFX.lkp = ''; SEAFX.fa = null; SEAFX.hs = 0; SEAFX.dfr = false; SEAFX.g = -1; SEAFX.t = -1e9;
+  if (!st) return;   // (held still from here: the moving waves' own memory let go too, their phases' bake stopped, their own steps ended)
+  for (const c of SEASC.values()) drop(c); SEASC.clear(); seaPVDrop(); for (const c of SEAPV.pool) drop(c); SEAPV.pool.length = 0; if (SEAPV.t){ clearTimeout(SEAPV.t); SEAPV.t = 0; }
+  const B = SEAFX.bw; if (B){ drop(B.c); drop(B.ci); } SEAFX.bw = null;
+  for (const k in SEAFX.made) if (k[0] === 'f') delete SEAFX.made[k]; SEAJ.q = SEAJ.q.filter(k => k[0] !== 'f'); if (SEAJ.k && SEAJ.k[0] === 'f'){ SEAJ.it = null; SEAJ.k = ''; }
+  SEAQ.ok = SEAQ.quiet = SEAQ.cap = false; drop(SEAQ.top); SEAQ.top = null; RD.sw = Infinity; }
+// where each group's clock is: the two phases either side and the share of the later one (null until the change sheets are made: the waves
+// then stand where the baked sheet has them)
+// a phase's change sheet as a canvas (seaTileFrames keeps each packed: its alpha a byte a texel and whether it lifts or deepens a bit, 72 kB
+// instead of a 256 kB canvas and the pattern's copy of it, for the 94 of them): made when the clock reaches it, kept while it is one of the few in
+// use (SEA_SC: the two phases either side of the clock in each set, and the ones just left), the oldest let go
+const SEA_SC = 8, SEASC = new Map();
+function seaSheet(P){ if (!P) return null; let c = SEASC.get(P); if (c){ SEASC.delete(P); SEASC.set(P, c); return c; }
+  const M = P.M; c = document.createElement('canvas'); c.width = c.height = M; const g = c.getContext('2d'), A = P.A, U = P.U;
+  // (one pixel buffer kept for the unpacking, written a word a pixel: the sheets are unpacked a few times a second while the waves move)
+  let im = SEAFX.sid; if (!im || im.width !== M){ im = SEAFX.sid = g.createImageData(M, M); im.u = new Uint32Array(im.data.buffer); }
+  const u = im.u, LE = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+  if (LE) for (let o = 0; o < M*M; o++) u[o] = U[o >> 3] & (1 << (o & 7)) ? (A[o] << 24 | 242 << 16 | 220 << 8 | 178) >>> 0 : (A[o] << 24) >>> 0;
+  else { const d = im.data; for (let o = 0, i = 0; o < M*M; o++, i += 4){ const up = U[o >> 3] & (1 << (o & 7)); d[i] = up ? 178 : 0; d[i + 1] = up ? 220 : 0; d[i + 2] = up ? 242 : 0; d[i + 3] = A[o]; } }
+  g.putImageData(im, 0, 0); SEASC.set(P, c);
+  while (SEASC.size > SEA_SC){ const [k, v] = SEASC.entries().next().value; SEASC.delete(k); v.width = v.height = 0; }   // (freed at once, not at the next collection)
+  return c; }
+function seaPhase(){ const F = SEAFX.made['f' + seaO().st.k]; if (!F || F.kind !== seaO().st.k) return null; const t = (SEAFX.ct - (SEAFX.f0 || 0))/1000;
+  return SEA_G.map(({K, T}, g) => { const p = (((t/T*K) % K) + K) % K, i = Math.floor(p) % K; return {S:F[g], Sb:F.b ? F.b[g] : null, i, j:(i + 1) % K, f:p - Math.floor(p)}; }); }
+// the waves' change as seaDetail lays the sheet (the two octaves cross-faded by zoom, each turned and shifted its own way), each group's two
+// phases cross-faded by its clock, from the open sea's set (b false) or the shelf's; into the rect (device px of g, identity transform), Wt:
+// world to g's px. Laid under what g holds (destination-over)
+function seaWaves(g, Wt, s, x, y, w, h, ph, kq, b){ if (!ph) return; const O = seaO();
+  const hz = Math.max(0, Math.min(1, (s*HS0 - 4)/26)), Q = O.st.Q*(0.35 + 0.65*hz), Tb = 4096, L = Math.log2(s*Tb/Q), o0 = Math.floor(L), f = L - o0, k = 0.65 + 0.35*hz;
+  const fs = Math.max(0, Math.min(1, (f - 0.45)/0.1)), f2 = fs*fs*(3 - 2*fs), PM = SEAFX.wfp || (SEAFX.wfp = new WeakMap()); g.globalCompositeOperation = 'destination-over';
+  for (const [o, wo] of [[o0 + 1, f2], [o0, 1 - f2]]){ const a = O.st.a*wo*k; if (a < 0.03) continue; const lt = seaLattice(Tb/Math.pow(2, o), 0.35 + 0.61*o), sc = lt.t/512;   // (the upper octave first: it lies over the lower one)
+    const Mo = new DOMMatrix().rotate(lt.a*180/Math.PI).scale(sc).translate(((o*197) % 512 + 512) % 512, ((o*331) % 512 + 512) % 512).scale(2), M = Wt.multiply(Mo);   // (the sheets are at half the static sheet's size)
+    for (const G of ph){ const S = b ? G.Sb : G.S; if (!S) continue; for (const [Ck, wf] of [[S[G.i], 1 - G.f], [S[G.j], G.f]]){ if (!Ck || wf < 0.002) continue; const C = seaSheet(Ck); let P = PM.get(C); if (!P){ P = g.createPattern(C, 'repeat'); PM.set(C, P); } if (!P || !P.setTransform) continue;
+      P.setTransform(M); g.fillStyle = P; g.globalAlpha = Math.min(1, a*wf*kq/SEA_KD); g.fillRect(x, y, w, h); } } }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+// a scratch canvas of at least w x h, cleared over w x h (kept between remakes: made larger only)
+function seaScratch(k, w, h){ const c = SEAFX[k] || (SEAFX[k] = document.createElement('canvas')); if (c.width < w || c.height < h){ c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); }
+  const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = true; return c; }
+// the waves' two sets mixed by the sea's brightness, into g over its rect (x, y, w, h: device px of g, identity transform; Wt: world to g's px):
+// the open sea's set less the shelf's share (the weight laid with destination-out), then the shelf's set less the open sea's (one less the
+// weight; made in a scratch canvas with its origin at the rect's corner) laid over it
+function seaWavesMix(g, B, Wt, s, x, y, w, h, ph, kq){ const C = seaScratch('wb', w, h), cg = C.getContext('2d'), T = new DOMMatrix([Wt.a, 0, 0, Wt.d, Wt.e - x, Wt.f - y]);
+  const wx0 = -T.e/T.a, wx1 = (w - T.e)/T.a, y0 = Math.max(0, T.f), y1 = Math.min(h, T.f + T.d*WORLD_H);   // (the rect in world units; the world's rows in it)
+  const cut = (c, M, D) => { c.save(); c.setTransform(D); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 1; c.imageSmoothingEnabled = true; for (const o of wrapOffs(0, WORLD_W, wx0, wx1)) c.drawImage(M, o, 0, WORLD_W, WORLD_H); c.restore(); };
+  seaWaves(g, Wt, s, x, y, w, h, ph, kq, false); cut(g, B.c, Wt);
+  if (y1 > y0){ cg.save(); cg.beginPath(); cg.rect(0, y0, w, y1 - y0); cg.clip(); seaWaves(cg, T, s, 0, 0, w, h, ph, kq, true); cg.restore(); cut(cg, B.ci, T); g.drawImage(C, 0, 0, w, h, x, y, w, h); } C.width = C.height = 0; }   // (past the world's top and bottom edges: the open sea's set alone; the scratch let go after each phase, made a few times a second at most)
+// the sea's veil out of sight over W's rect (x, y, w, h: W's px; Wt: world to W's px), as the layer draws it (renderPart: the sea's veil, every
+// sight range cut out with its soft edge): the baked waves lie under the veil, so their change is veiled as much (destination-out with it).
+// Kept in a canvas of its own (its origin at the rect's corner) until the rect or the layer changes
+function seaFogMask(L, Wt, x, y, w, h){ const fa = L.fogA == null ? SEA_FOG : L.fogA, C = SEAFX.fm || (SEAFX.fm = document.createElement('canvas')); if (C.width < w || C.height < h){ C.width = Math.max(C.width, w); C.height = Math.max(C.height, h); }
+  const g = C.getContext('2d'), T = new DOMMatrix([Wt.a, 0, 0, Wt.d, Wt.e - x, Wt.f - y]), wx0 = -T.e/T.a, wx1 = (w - T.e)/T.a, wy0 = -T.f/T.d, wy1 = (h - T.f)/T.d;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, C.width, C.height); if (fa <= 0) return C;
+  g.fillStyle = `rgba(0,0,0,${fa})`; g.fillRect(0, 0, w, h); g.setTransform(T); g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000';
+  const vis = visibleSet(PLAYER); if (vis && vis.ids) for (const s of vis.ids){ const r = s[4]*1.07, xa = Math.min(s[0], s[2]) - r, xb = Math.max(s[0], s[2]) + r, ya = Math.min(s[1], s[3]) - r, yb = Math.max(s[1], s[3]) + r;
+    if (yb < wy0 || ya > wy1) continue; for (const o of wrapOffs(xa, xb, wx0, wx1)){ g.save(); if (o) g.translate(o, 0); for (const [q, a] of fogHole(s)){ g.globalAlpha = a; g.fill(q); } g.restore(); } }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; return C; }
+// the live canvases remade for the layer L over their rect (x, y, w, h: px of the mask, half the layer's): W the waves' change, SEA_KQ times as
+// strong as it is laid (it is faint: at its own strength its alpha would keep only a few steps), laid at 1/SEA_KQ, and SEAFX.cl B's light,
+// both at W.r px a layer px (the mask's resolution, or a css px on a phone's dense screen: both are soft, and the change sheets' own texels are
+// 1.1-3 css px). wr: the shelf set's weight over the view, lowest and highest (seaBWR). The foam: seaFoamDraw
+const SEA_KQ = 5, seaKQ = () => SEA_KQ;
+// W's strength (the waves and B's light, laid at 1/SEA_KW): B's light is laid with 'screen', which on a near-white sheet is all but a plain
+// lay (within half a grey level where the light is brightest), so it is added into W ('lighter') and the two are laid in one go: a phone's
+// steps were mostly these lays, each the whole screen (SEA_KW 4: the strongest light and lift together stay below full alpha)
+const SEA_KW = 4;
+function seaLiveDraw(W, L, x, y, w, h, day, wr, light){ const s = L.s, r = W.r || 0.5, Wt = seaWt(W, L), g = W.getContext('2d'), k = r/0.5;
+  const X0 = Math.floor(x*k), Y0 = Math.floor(y*k), X1 = Math.min(W.lw, Math.ceil((x + w)*k)), Y1 = Math.min(W.lh, Math.ceil((y + h)*k)), ww = X1 - X0, wh = Y1 - Y0; W.vw = [X0, Y0, X1, Y1];
+  if (W.width < ww || W.height < wh){ W.width = Math.max(W.width, ww); W.height = Math.max(W.height, wh); }
+  W.light = false; W.ld = true;
+  // the waves (W): the open sea's set, the shelf's, or the two mixed by the sea's brightness where the view has both (wr), each phase made once
+  // for the view (seaPV) and the two either side of the clock cross-faded here; W holds them SEA_KW times as strong as laid (the phases are
+  // made SEA_KQ times as strong), and B's light is added into it (seaLightDraw): the two laid in one go
+  const B = wr && wr[1] > 0.08 && SEAFX.made['f' + seaO().st.k] && SEAFX.made['f' + seaO().st.k].b ? seaBW() : null, mix = !!B && wr[0] < 0.92;
+  const A = {W, L, Wt, X0, Y0, ww, wh, r, B, mix}, pk = [W.mwk, X0, Y0, ww, wh, Wt.a, Wt.e, Wt.f, r, B ? 1 : 0, mix ? 1 : 0, seaO().st.k].join('|');
+  seaMaskW(W, L, Wt, X0, Y0, ww, wh, r); if (SEAPV.k !== pk){ seaPVDrop(); SEAPV.k = pk; } SEAPV.A = A;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W.width, W.height); g.imageSmoothingEnabled = false;   // (all of it: nothing of a larger rect before is left round this one for the lay's smoothing to reach)
+  const ph = seaPhase(); if (ph){ const {i, j} = ph[0], M = SEAPV.m; let a = i, b = j, f = ph[0].f;
+    // (a view new to the phases while the canvases fade in, after a pan or a zoom: only the nearer phase is made on this frame and laid alone,
+    // the other made after it, off the frame, for the next step)
+    if (!M.has(i) && !M.has(j) && SEAFX.fa < 1){ if (f >= 0.5) a = j; f = 0; }
+    const Vi = 1 - f >= 0.002 ? seaPV(a, A) : null, Vj = f >= 0.002 ? seaPV(b, A) : null;
+    // (the earlier phase over the later, as seaWaves lays them; the later as a pattern fill, the earlier a plain copy: seaBlit)
+    const kw = SEA_KW/seaKQ(); if (Vj){ g.globalAlpha = f*kw; seaBlit(g, Vj, 0, 0, ww, wh, 0, 0); } if (Vi){ g.globalAlpha = (1 - f)*kw; g.drawImage(Vi, 0, 0, ww, wh, 0, 0, ww, wh); }
+    const K = SEA_G[0].K, nx = (j + 1) % K; for (const q of [...M.keys()]) if (q !== i && q !== j && q !== nx){ seaPVFree(M.get(q)); M.delete(q); }
+    if ([j, nx, i].some(q => !M.has(q) || M.get(q).mk !== W.mwk)) seaPVAhead(); }   // (the next phases, and any made under an older cut, are made ahead, off the frame)
+  g.restore(); W.kq = SEA_KW; if (light) seaLightDraw(W, L); }   // (B's light added in: else on the next frame)
+// The waves' phases as the view shows them (SEAPV.m: phase -> canvas, its origin at the rect's corner): each phase's change sheet laid for the
+// view (seaWaves, or the two sets mixed: seaWavesMix) and cut to the sea's mask less its veil (seaMaskW), made once for the view when the clock
+// comes near it. A step then cross-fades the two either side of the clock with two plain copies, instead of laying the sheets turned and scaled
+// and cutting them again (a phone's step cost as much as a whole map before). Kept: the two in use and the next one; the next is made ahead in
+// a task of its own, so a step's frame does not carry it. Let go (into a pool, for the next view) when the view changes; a new cut (the layer
+// drawn again over the same view, the veil moved) keeps them in use until each is made again under it, one a task, off the frame
+const SEAPV = {k:'', m:new Map(), pool:[], A:null, t:0};
+function seaPVDrop(){ for (const c of SEAPV.m.values()) seaPVFree(c); SEAPV.m.clear(); SEAPV.k = ''; SEAPV.A = null; }
+// a canvas's part (sx, sy, w, h) copied into g at (x, y) as a pattern fill (the pattern kept with the canvas, c.pat, until it is drawn into
+// again). These sheets are faint (a few levels of alpha), and at a fraction of full alpha a plain copy rounds every pixel down (the software
+// canvas's quick copy), a pattern fill up: the drifting light copied plainly lost a tenth of itself, the waves cross-faded with two plain
+// copies a sixth of their motion. The light's layers are copied as patterns (within a hundredth of the sheet laid for the moment itself);
+// the waves' two phases one each way (within a hundredth of the two laid directly, as before)
+function seaBlit(g, c, sx, sy, w, h, x, y){ const P = c.pat || (c.pat = g.createPattern(c, 'no-repeat')); if (!P || !P.setTransform){ g.drawImage(c, sx, sy, w, h, x, y, w, h); return; }
+  P.setTransform(new DOMMatrix([1, 0, 0, 1, x - sx, y - sy])); const f = g.fillStyle; g.fillStyle = P; g.fillRect(x, y, w, h); g.fillStyle = f; }
+// (freed at once: a phase made anew takes a new canvas, so at most the three in use are held)
+function seaPVFree(c){ c.width = c.height = 0; }
+function seaPV(i, A){ let c = SEAPV.m.get(i); if (c) return c; const O = seaO(), F = SEAFX.made['f' + O.st.k]; if (!F || F.kind !== O.st.k) return null;
+  const {W, L, Wt, X0, Y0, ww, wh, r, B, mix} = A; c = SEAPV.pool.pop() || document.createElement('canvas'); if (c.width < ww || c.height < wh){ c.width = Math.max(c.width, ww); c.height = Math.max(c.height, wh); }
+  const g = c.getContext('2d'), T = new DOMMatrix([Wt.a, 0, 0, Wt.d, Wt.e - X0, Wt.f - Y0]), ph = [{S:F[0], Sb:F.b ? F.b[0] : null, i, j:i, f:0}];
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.clearRect(0, 0, c.width, c.height);
+  g.save(); g.beginPath(); g.rect(0, 0, ww, wh); g.clip();
+  if (mix) seaWavesMix(g, B, T, L.s, 0, 0, ww, wh, ph, seaKQ()); else seaWaves(g, T, L.s, 0, 0, ww, wh, ph, seaKQ(), !!B);
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(seaMaskW(W, L, Wt, X0, Y0, ww, wh, r), 0, 0, ww, wh, 0, 0, ww, wh); g.restore();
+  c.mk = W.mwk; c.pat = null; SEAPV.m.set(i, c); return c; }
+// the phases the next steps need, made in a task of their own (the view still the one they are for)
+// (one a task, 30 ms after the frame that asked, so a frame comes between them; none once the view has moved since: a pan or a zoom starting
+// lets the phases go, and their making fell on its first frames)
+function seaPVAhead(d = 30){ if (SEAPV.t) return; const t0 = performance.now(); SEAPV.t = setTimeout(() => { SEAPV.t = 0; const A = SEAPV.A, k = SEAPV.k; if (!A || !k || A.L !== layer || RD.mv >= t0) return; const ph = seaPhase(); if (!ph) return;
+  const K = SEA_G[0].K, M = SEAPV.m, Q = [ph[0].j, (ph[0].j + 1) % K, ph[0].i], old = q => M.get(q).mk !== A.W.mwk;
+  let q = Q.find(q => !M.has(q)); if (q === undefined) q = Q.find(old); if (q === undefined) return;
+  const c = M.get(q); M.delete(q); seaPV(q, A); if (c) seaPVFree(c); if (Q.some(q => !M.has(q) || old(q))) seaPVAhead(); }, d); }
+// the cuts the live canvases take each step, made once for the view (kept until the layer, the view's rect or the veil changes): for the waves
+// (SEAFX.mw) the sea's mask less its veil out of sight (seaFogMask), for the light (SEAFX.ml) the calmer and livelier patches within the sea's
+// mask; each with its origin at the rect's corner. One cut a step instead of two (a pattern fill and a cut, for the light). Kept per layer render
+// (L.full, L.strips: a layer drawn again over the same view can have a new sea mask under an unchanged layerKey)
+function seaMaskW(W, L, Wt, X0, Y0, ww, wh, r){ const fk = [layerKey, L.lid, L.full, L.strips || 0, L.seaOK ? 1 : 0, L.vx, L.vy, L.mx, L.my, L.s, L.dp, L.seaE || 0, L.seaEy || 0, L.seaM.width, L.seaM.height, r, ...W.vw].join('|'), C = SEAFX.mw || (SEAFX.mw = document.createElement('canvas'));
+  if (W.mwk === fk && C.width >= ww && C.height >= wh) return C; W.mwk = fk; if (C.width < ww || C.height < wh){ C.width = Math.max(C.width, ww); C.height = Math.max(C.height, wh); }
+  const Fm = seaFogMask(L, Wt, X0, Y0, ww, wh), g = C.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, C.width, C.height); g.imageSmoothingEnabled = true;
+  g.drawImage(L.seaM, -X0, -Y0, L.seaM.width*2*r, L.seaM.height*2*r); g.globalCompositeOperation = 'destination-out'; g.drawImage(Fm, 0, 0, ww, wh, 0, 0, ww, wh); g.globalCompositeOperation = 'source-over';
+  Fm.width = Fm.height = 0; return C; }   // (the veil's canvas let go once cut in: it is made again only with a new cut)
+function seaMaskL(W, L, Wt, X0, Y0, ww, wh, r){ const fk = [L.lid, L.full, L.strips || 0, L.seaOK ? 1 : 0, L.vx, L.vy, L.mx, L.my, L.s, L.dp, L.seaE || 0, L.seaEy || 0, L.seaM.width, L.seaM.height, r, ...W.vw].join('|'), C = SEAFX.ml || (SEAFX.ml = document.createElement('canvas'));
+  if (W.mlk === fk && C.width >= ww && C.height >= wh) return C; if (C.width < ww || C.height < wh){ C.width = Math.max(C.width, ww); C.height = Math.max(C.height, wh); }
+  const g = C.getContext('2d'), MP = seaPatch(g); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, C.width, C.height); g.imageSmoothingEnabled = true;
+  if (!MP || !MP.setTransform) return null; W.mlk = fk; MP.setTransform(new DOMMatrix([1, 0, 0, 1, -X0, -Y0]).multiply(Wt).multiply(SEAFX.mpw)); g.fillStyle = MP; g.fillRect(0, 0, ww, wh);
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(L.seaM, -X0, -Y0, L.seaM.width*2*r, L.seaM.height*2*r); g.globalCompositeOperation = 'source-over'; return C; }
+// the live layer's px from world units (Wt) for W and the layer L
+function seaWt(W, L){ const s = L.s, dp = L.dp || dpr, r = W.r || 0.5, e = L.seaE || 0, ey = L.seaEy || 0; return new DOMMatrix([dp*s*r, 0, 0, dp*s*r, r*(dp*(L.vx + L.mx) - 2*e), r*(dp*(L.vy + L.my) - 2*ey)]); }
+// B's light into SEAFX.cl over W.vw (W's px) for the layer L
+// (each of its two drifting layers is the live sheet laid once for the view over the rect and a margin on the side it drifts in from (seaDrift),
+// and a step copies it shifted by how far it has drifted since: whole px at the low rate, the exact shift otherwise)
+const SEA_LT = [[0.35, 1, 0.9, 0.35, 1], [0.85, 0.63, 0.55, 0.8, 0.7]];
+function seaLightDraw(W, L){ const O = seaO(), s = L.s, hexPx = s*HS0, t = SEAFX.ct/1000, r = W.r || 0.5, Wt = seaWt(W, L), [X0, Y0, X1, Y1] = W.vw, ww = X1 - X0, wh = Y1 - Y0;
+  // B's soft light on the swell, as look B lays it: two drifting layers of the live sheet (a tile a sensible size on screen at every zoom), then
+  // the calmer and livelier patches and the sea (destination-in), in a canvas of its own (Wl), laid with 'screen' at the day's strength as before
+  W.light = false; W.ld = false; if (hexPx >= 20){ const LT = seaGet('l' + O.lv.k); if (LT && LT.kind === O.lv.k){ const Wl = SEAFX.cl || (SEAFX.cl = document.createElement('canvas')); if (Wl.width < ww || Wl.height < wh){ Wl.width = Math.max(Wl.width, ww); Wl.height = Math.max(Wl.height, wh); }   // (Wl: the rect alone, its origin at the rect's corner)
+      const lg = Wl.getContext('2d'), P = SEAFX.pat || (SEAFX.pat = lg.createPattern(LT, 'repeat')), Tw = Math.max(160, Math.min(360, 40*s))/s*1.6, whole = SEAFX.lo;
+      lg.save(); lg.setTransform(1, 0, 0, 1, 0, 0); lg.beginPath(); lg.rect(0, 0, ww, wh); lg.clip(); lg.globalAlpha = 1; lg.globalCompositeOperation = 'source-over'; lg.clearRect(0, 0, ww, wh);
+      // (while the canvases fade in, after a pan or a zoom, one layer is laid anew a frame: the light is added once both are ready)
+      let nb = 0, part = false; if (P && P.setTransform){ W.light = true;
+        SEA_LT.forEach(([ang, sc, vx, vy, a], q) => { if (part) return; const T = Tw*sc, m = T/256, co = Math.cos(ang)*m, si = Math.sin(ang)*m;
+          const D = seaDrift('lp' + q, P, [X0, Y0, ww, wh], Wt.a*vx*T/28, Wt.d*vy*T/28, t, [Wt.a, Wt.e, Wt.f, T, ang].join(','), t0 => Wt.multiply(new DOMMatrix([co, si, -si, co, vx*t0*T/28, vy*t0*T/28])), !(nb && SEAFX.fa < 1), SEA_DM*(1 + 0.5*q));
+          if (!D){ part = true; return; } if (D.nb) nb++; seaDriftLay(lg, D, 0, 0, ww, wh, a, whole); });
+        if (part){ lg.restore(); W.light = false; W.ld = true; return; }
+        lg.globalAlpha = 1; lg.imageSmoothingEnabled = true; const ML = seaMaskL(W, L, Wt, X0, Y0, ww, wh, r); lg.globalCompositeOperation = 'destination-in'; if (ML) lg.drawImage(ML, 0, 0, ww, wh, 0, 0, ww, wh); else lg.drawImage(L.seaM, -X0, -Y0, L.seaM.width*2*r, L.seaM.height*2*r); }
+      lg.restore();
+      // (into W, at the day's strength times W's: laid with it)
+      if (W.light){ const g = W.getContext('2d'), day = viewLight().day; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, (O.lv.a[0] + (O.lv.a[1] - O.lv.a[0])*day)*(W.kq || SEA_KW)); g.imageSmoothingEnabled = false;
+        g.drawImage(Wl, 0, 0, ww, wh, 0, 0, ww, wh); g.restore(); } } } }
+// a pattern that drifts at a steady rate (kx, ky px a second of the sea's clock t) laid once over a rect [x, y, w, h] (px of the canvas it is
+// copied into) and a margin of SEA_DM seconds' drift on the side it drifts in from, into a canvas kept by name k (with key: the pattern's
+// placement apart from the drift); laid again when the drift has run past the margin. M(t0): the pattern's matrix to those px at t0. may: false
+// when it may not be laid again now (null then); dm: the margin in seconds (the two layers of a set differ, so they are not laid on one step)
+const SEA_DM = 8;
+function seaDrift(k, P, [x, y, w, h], kx, ky, t, key, M, may = true, dm = SEA_DM){ let C = SEAFX[k]; const K = key + '|' + [x, y, w, h].join(','); let dx = C ? kx*(t - C.t0) : 0, dy = C ? ky*(t - C.t0) : 0;
+  if (C) C.nb = false; if (!C || C.K !== K || dx < -C.ax || dx > C.bx || dy < -C.ay || dy > C.by){ if (!may) return null; C = C || (SEAFX[k] = document.createElement('canvas')); C.nb = true;
+    const mx = Math.ceil(Math.abs(kx)*dm) + 2, my = Math.ceil(Math.abs(ky)*dm) + 2; C.bx = kx >= 0 ? mx : 2; C.ax = kx >= 0 ? 2 : mx; C.by = ky >= 0 ? my : 2; C.ay = ky >= 0 ? 2 : my;
+    const cw2 = w + C.ax + C.bx, ch2 = h + C.ay + C.by; if (C.width !== cw2 || C.height !== ch2){ C.width = cw2; C.height = ch2; }
+    const g = C.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.clearRect(0, 0, cw2, ch2);
+    P.setTransform(new DOMMatrix([1, 0, 0, 1, C.bx - x, C.by - y]).multiply(M(t))); g.fillStyle = P; g.fillRect(0, 0, cw2, ch2); C.t0 = t; C.K = K; C.pat = null; dx = dy = 0; }
+  C.sx = C.bx - dx; C.sy = C.by - dy; return C; }
+// its part for the rect copied into g at alpha a (whole: shifted by whole px, as the pattern laid there at a moment of the clock that close)
+function seaDriftLay(g, C, x, y, w, h, a, whole){ let sx = C.sx, sy = C.sy; if (whole){ sx = Math.round(sx); sy = Math.round(sy); }
+  g.imageSmoothingEnabled = !(sx === Math.round(sx) && sy === Math.round(sy)); g.globalAlpha = a; seaBlit(g, C, sx, sy, w, h, x, y); g.imageSmoothingEnabled = true; }
+// shore foam into F over its rect (px of the mask): the coast rings in the layer's rect (kept until the layer moves), the foam sheet creeping
+// along them: a narrow bright line, then a wider fainter one drifting the other way, so the surf breaks up irregularly (the half of each
+// stroke on land is cut away with the mask). Each stroke's shape is drawn once for the view (white, SEAFX.fs0, fs1: stroking the coast was most
+// of a step's cost on a coast) and the sheet laid once with a margin (seaDrift); a step lays the sheet, shifted by its drift, into the stroke
+// ('source-in'), only over the strokes' box
+function seaFoamDraw(F, L, x, y, w, h, day){ const O = seaO(), s = L.s, dp = L.dp || dpr, e = L.seaE || 0, ey = L.seaEy || 0;
+  const f = F.getContext('2d'), Wf = new DOMMatrix([dp*s/2, 0, 0, dp*s/2, (dp*(L.vx + L.mx) - 2*e)/2, (dp*(L.vy + L.my) - 2*ey)/2]);
+  f.save(); f.setTransform(1, 0, 0, 1, 0, 0); f.globalAlpha = 1; f.globalCompositeOperation = 'source-over'; f.clearRect(0, 0, F.width, F.height); f.beginPath(); f.rect(0, 0, w, h); f.clip();
+  const fp = SEAFX.fpat || (SEAFX.fpat = f.createPattern(foamTile(), 'repeat')), px = 1/s;
+  if (SEAFX.fp && fp && fp.setTransform){ const d = SEAFX.ct/350*px, ts = 60*px/128, lf = O.lf || 1, sk = [SEAFX.fk, Wf.a, Wf.e, Wf.f, x, y, w, h].join(',');
+    if (SEAFX.fsk !== sk){ SEAFX.fsk = sk; [2.6, 5].forEach((lw, q) => { const c = seaScratch('fs' + q, w, h), g = c.getContext('2d'); g.setTransform(new DOMMatrix([1, 0, 0, 1, -x, -y]).multiply(Wf)); g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = lw*px; g.stroke(SEAFX.fp); }); }
+    const a = [Math.min(1, (0.13 + 0.13*day)*2.2*lf), Math.min(1, (0.06 + 0.07*day)*2.2*lf)], dk = [Wf.a, Wf.e, Wf.f, ts].join(','), t = SEAFX.ct/1000, v = 1000/350*px*Wf.a;
+    const D = [seaDrift('fq0', fp, [x, y, w, h], v, 0.4*v, t, dk, t0 => { const d0 = t0*1000/350*px; return Wf.multiply(new DOMMatrix([ts, 0, 0, ts, d0, 0.4*d0])); }),
+      seaDrift('fq1', fp, [x, y, w, h], -0.7*v, 0.3*v, t, dk, t0 => { const d0 = t0*1000/350*px; return Wf.multiply(new DOMMatrix([0, ts*1.4, -ts*1.4, 0, 37*px - 0.7*d0, 23*px + 0.3*d0])); }, true, SEA_DM*1.5)];
+    for (let q = 0; q < 2; q++){ const A = seaScratch('fsa', w, h), ag = A.getContext('2d'); ag.drawImage(SEAFX['fs' + q], 0, 0, w, h, 0, 0, w, h); ag.save(); ag.beginPath(); ag.rect(0, 0, w, h); ag.clip(); ag.globalCompositeOperation = 'source-in'; seaDriftLay(ag, D[q], 0, 0, w, h, 1, false); ag.restore();
+      f.globalAlpha = a[q]; f.imageSmoothingEnabled = false; f.drawImage(A, 0, 0, w, h, 0, 0, w, h); f.imageSmoothingEnabled = true; } }
+  f.globalAlpha = 1; f.globalCompositeOperation = 'destination-in'; f.drawImage(L.seaM, -x, -y); f.restore(); }   // (cut to the sea: only over the foam's rect, all F holds)
+// the coast rings in the layer's rect, for the foam (one path, kept until the layer's rect or the coast's detail changes); null where none
+function seaFoamPath(L){ const s = L.s, dp = L.dp || dpr, hexPx = s*HS0; if (hexPx < 30 || !GEO.coast0 || !COASTR.length) return null;
+  const px = 1/s, m0 = 12*px, X0 = -(L.vx + L.mx)/s - m0, Y0 = -(L.vy + L.my)/s - m0, X1 = (L.width/dp - L.vx - L.mx)/s + m0, Y1 = (L.height/dp - L.vy - L.my)/s + m0, RS = coastRings(hexPx), fk = [X0, Y0, X1, Y1, s, coastRingsId(RS)].join(',');
+  if (fk !== SEAFX.fk){ SEAFX.fk = fk; const fp = new Path2D(), bb = [Infinity, Infinity, -Infinity, -Infinity]; let n = 0;
+    for (const Rr of RS){ const b = Rr.b; if (b[3] < Y0 || b[1] > Y1 || wrapWX((b[0] + b[2])/2) !== (b[0] + b[2])/2) continue;   // (a ring the coast data repeats a turn away for the seam: once)
+      for (const o of wrapOffs(b[0], b[2], X0, X1)){ const r = b[0] + o >= X0 && b[2] + o <= X1 && b[1] >= Y0 && b[3] <= Y1 ? Rr.r : ringCut(Rr, X0 - m0 - o, Y0 - m0, X1 + m0 - o, Y1 + m0); if (r.length < 6) continue;   // (each copy of it in the rect)
+        fp.moveTo(r[0] + o, r[1]); for (let j = 2; j < r.length; j += 2) fp.lineTo(r[j] + o, r[j + 1]); fp.lineTo(r[0] + o, r[1]); n++;
+        for (let j = 0; j < r.length; j += 2){ const qx = r[j] + o, qy = r[j + 1]; if (qx < bb[0]) bb[0] = qx; if (qx > bb[2]) bb[2] = qx; if (qy < bb[1]) bb[1] = qy; if (qy > bb[3]) bb[3] = qy; } } }
+    SEAFX.fp = n ? fp : null; SEAFX.fbb = bb; }   // (fbb: the rings' box in world units, for the part of the foam canvas they can reach)
+  return SEAFX.fp; }
+// the foam canvas remade over W.vr (none where no coast ring reaches the layer's rect)
+// (only over the rings' box, their widest stroke round it: the rest of the screen has no foam, and is neither made nor laid: W.fr)
+function seaFoamNow(L, W, day){ W.fd = false; const FP = seaFoamPath(L); if (!FP){ W.foam = false; return; } const M = L.seaM, F = SEAFX.fv || (SEAFX.fv = document.createElement('canvas'));
+  const dp = L.dp || dpr, k = dp*L.s/2, ox = (dp*(L.vx + L.mx) - 2*(L.seaE || 0))/2, oy = (dp*(L.vy + L.my) - 2*(L.seaEy || 0))/2, bb = SEAFX.fbb, m = 2.5*dp/2 + 2;
+  const x0 = Math.max(W.vr[0], Math.floor(bb[0]*k + ox - m)), y0 = Math.max(W.vr[1], Math.floor(bb[1]*k + oy - m)), x1 = Math.min(W.vr[2], Math.ceil(bb[2]*k + ox + m)), y1 = Math.min(W.vr[3], Math.ceil(bb[3]*k + oy + m));
+  if (x1 <= x0 || y1 <= y0){ W.foam = false; return; } W.fr = [x0, y0, x1, y1]; if (F.width < x1 - x0 || F.height < y1 - y0){ F.width = Math.max(F.width, x1 - x0); F.height = Math.max(F.height, y1 - y0); }   // (F holds the foam rect alone, its origin at the rect's corner)
+  seaFoamDraw(F, L, x0, y0, x1 - x0, y1 - y0, day); W.foam = true; }
+function drawSeaSurface(now, moving){ if (seaMode()) return drawSeaStill(now, moving);
+  const L = layer; if (!L || !L.seaOK || !L.seaM || !GEO || !seaLiveOK(L.s*HS0)) return; const O = seaO();
+  // (the waves' rate: O.lv.ms; with the Battery saver, and below hexPx 20 (the phone's opening view, where the light is not drawn and the old
+  // surface had no live layer), SEA_SV)
+  const M = L.seaM, W = SEAFX.cv || (SEAFX.cv = document.createElement('canvas')), lo = saverOn() || L.s*HS0 < 20, red = afxReduced() || mapLite(), run = S.speed && !S.over, iv = lo ? SEA_SV : O.lv.ms; SEAFX.lo = lo;
+  const still = !moving && !camFly && L.s === view.s && L.dp === dpr;
+  // the sea's own clock: it runs with the game's ambient clock (still while paused), not with reduced motion or low effects (the waves then hold
+  // still). At the low rate the frames come SEA_SV ms apart, more than the ambient clock's 250 ms step: the clock then follows the time
+  // between frames (at most 400 ms a frame), so the waves keep their speed
+  const dg = Math.max(0, Math.min(250, FXQ.gt - SEAFX.gl)), dn = Math.max(0, Math.min(400, now - (SEAFX.ln || now))); SEAFX.gl = FXQ.gt; SEAFX.ln = now;
+  if (!red) SEAFX.ct += lo ? (run ? dn : 0) : dg;
+  if (!SEAFX.made['f' + O.st.k]) seaGet('f' + O.st.k);
+  const r = Math.min(0.5, 1/dpr);   // (W's px a layer px: the mask's resolution, or a css px on a dense screen; the foam's canvas keeps the mask's)
+  const day = viewLight().day, lid = L.lid || (L.lid = (SEAFX.lid = (SEAFX.lid || 0) + 1)), lk = [lid, L.vx, L.vy, L.mx, L.my, L.s, L.dp, L.seaE || 0, L.seaEy || 0, L.full, L.strips || 0, M.width, M.height, r].join(',');
+  const lx = Math.round((view.x - L.vx - L.mx)*dpr), ly = Math.round((view.y - L.vy - L.my)*dpr), e = L.seaE || 0, ey = L.seaEy || 0;
+  if (still){ const key = view.x + ',' + view.y + ',' + view.s + ',' + lk; if (key !== SEAFX.wk){ SEAFX.wk = key; SEAFX.wet = seaOnScreen(lx, ly, Math.ceil(cw*dpr/2), Math.ceil(ch*dpr/2)); } }   // (is any of the layer's sea on screen: checked once per view)
+  const ck = SEAFX.ct + ':' + Math.round(day*40);
+  // while the view moves (a pan, a zoom, a camera flight) the live canvases are not laid: they fade out over 150 ms (the waves ease back to the
+  // baked sheet under them) and back in over 450 ms once it stops (made anew first for the layer then: the fade waits for them at the view's scale)
+  const ww = Math.ceil(M.width*2*r), wh = Math.ceil(M.height*2*r); if (W.lw !== ww || W.lh !== wh){ W.lw = ww; W.lh = wh; W.lk = ''; W.vr = W.vw = null; } W.r = r;   // (W.lw, W.lh: the layer's size in W's px; the canvas itself holds only the rect it is made over, W.vw, its origin at the rect's corner)
+  const hide = !still, fa0 = SEAFX.fa == null ? 1 : SEAFX.fa, dt = Math.min(100, Math.max(0, now - (SEAFX.fat || now)));
+  // (the fade-in's frames are asked as the waves' own (seaIn), at the rate the view's settle would have: once a quiet frame has kept the map's
+  // upper part, they are the waves' own cheap step (seaStep), not the whole map drawn again each frame)
+  // (after a pan or a zoom, the waves wait, faded out, while the frames still carry the layer's own work (its full render, bands, strips,
+  // dissolves, or 15 ms spent before the sea), up to 700 ms: none of their making or laying falls on the stop's heaviest frames)
+  if (!still) SEAFX.hs = 0; else if (!SEAFX.hs) SEAFX.hs = now;
+  const hold = still && fa0 <= 0 && now - SEAFX.hs < 700 && (L.lite || (L.q && L.q.length) || (L.sq && L.sq.length) || FADE.length || performance.now() - (RD.ds || now) > 15); if (hold) animFast();
+  SEAFX.fat = now; SEAFX.fa = hide ? Math.max(0, fa0 - dt/150) : !hold && W.lk && W.s === view.s && W.dp === dpr ? Math.min(1, fa0 + dt/450) : fa0; if (hide && SEAFX.fa > 0) animFast(); else if (!hide && SEAFX.fa < 1) seaIn(saverOn() ? (now - RD.mv < 300 ? rdFastIv() : 1000/30) : 0);
+  // Only the screen's part of the live canvases is made (2 px round it), and it is all they hold (W.vr in the mask's px, W.vw in W's, made at one
+  // clock and for one layer; with the shelf set's weight over the view, W.wr, worked out with it): made
+  // anew when the layer changes, when the view shows a part outside it, and at the waves' rate. A new layer (the first still frame after a pan or a
+  // zoom, which renders the layer itself too) is made for on the next frame, not that one, so the two costs do not fall in one frame. At the low
+  // rate a frame drawn for something else (the game's ticks) takes the waves' step once 3/4 of it has passed, instead of asking for one more frame
+  // (and only over the box of the screen where the layer has sea, SEAFX.sb: a coast's land is neither made nor laid)
+  const qb = (SEAFX.sbv === [view.x, view.y, view.s, cw, ch, dpr].join(',') && SEAFX.sb) || [-2, -2, cw*dpr/2 + 2, ch*dpr/2 + 2], qx = (-lx - 2*e)/2, qy = (-ly - 2*ey)/2;
+  const sx0 = Math.max(0, Math.floor(qx + Math.max(-2, qb[0]))), sy0 = Math.max(0, Math.floor(qy + Math.max(-2, qb[1]))), sx1 = Math.min(M.width, Math.ceil(qx + Math.min(cw*dpr/2 + 2, qb[2]))), sy1 = Math.min(M.height, Math.ceil(qy + Math.min(ch*dpr/2 + 2, qb[3])));
+  const nl = W.lk !== lk, vr = W.vr, out = !vr || sx0 < vr[0] || sy0 < vr[1] || sx1 > vr[2] || sy1 > vr[3], el = now - SEAFX.t;
+  // (a new layer at the scale the canvases were made at, over a view they still cover (the layer rendered again after a stop, sharper or for
+  // something else): they are laid with their own placement, so they wait for the waves' next step instead of a remake of their own, which
+  // fell on the layer's heavy frames after a pan; not while paused, when no step comes)
+  let keep = false; if (nl && run && W.lk && vr && W.s === L.s && W.dp === (L.dp || dpr)){ const wx = Math.round((view.x - W.vx - W.mx)*dpr), wy = Math.round((view.y - W.vy - W.my)*dpr);
+    const px0 = (-wx - 2*W.e)/2, py0 = (-wy - 2*W.ey)/2;
+    keep = Math.max(0, Math.floor(px0 + Math.max(-2, qb[0]))) >= vr[0] && Math.max(0, Math.floor(py0 + Math.max(-2, qb[1]))) >= vr[1] && Math.min(M.width, Math.ceil(px0 + Math.min(cw*dpr/2 + 2, qb[2]))) <= vr[2] && Math.min(M.height, Math.ceil(py0 + Math.min(ch*dpr/2 + 2, qb[3]))) <= vr[3]; }
+  const fresh = lk !== SEAFX.lkp, wait = hold || (still && nl && fresh && !SEAFX.dfr); SEAFX.lkp = lk; SEAFX.dfr = wait && !hold;   // (no frame asked for it: the fade-in's frames, or the waves' own, make it)
+  // (the waves' step waits for a lighter frame when this one has already spent 15 ms before the sea (the layer's bands, detail tiles and strips
+  // after a stop: the step's own few ms fell on those frames), up to twice the step)
+  // (not at the low rate on a settled map, 1.5 s after the view last moved: there a full draw is the game's tick, and its step left for a frame of
+  // its own was one more whole frame of the map's lower part: a phone's busiest case)
+  const heavy = performance.now() - (RD.ds || now) > 15 && el < 2*iv && !(lo && now - RD.mv > 1500);
+  if (still && !wait && sx1 > sx0 && sy1 > sy0 && ((nl && !keep) || (!nl && out) || (W.ck !== ck && el >= (lo ? 0.75 : 1)*iv - 4 && !heavy))){
+    if (nl || out || !W.wr){ const B = seaBW(); W.wr = B ? seaBWR(B, -view.x/view.s, -view.y/view.s, (cw - view.x)/view.s, (ch - view.y)/view.s) : [0, 0]; }
+    const all = !nl || SEAFX.fa >= 0.5; seaLiveDraw(W, L, sx0, sy0, sx1 - sx0, sy1 - sy0, day, W.wr, all); W.vr = [sx0, sy0, sx1, sy1];
+    W.foam = false; W.fd = true; if (all) seaFoamNow(L, W, day);   // (after a pan or a zoom, B's light on the next frame and the foam on the one after, one part a frame: the fade-in's frames come anyway; a layer remade while the waves show keeps them at once)
+    W.t = SEAFX.t = now; W.ck = ck; if (nl){ W.lk = lk; W.vx = L.vx; W.vy = L.vy; W.mx = L.mx; W.my = L.my; W.s = L.s; W.dp = L.dp || dpr; W.e = e; W.ey = ey; } }
+  else if (still && !hold && W.lk === lk && W.vr && W.vw){ if (W.ld) seaLightDraw(W, L); else if (W.fd) seaFoamNow(L, W, day); }
+  // the next frame the waves need, asked after this one's remake (asked before it, the frame that remade them asked for another at once: twice the rate)
+  if (still && run && !red && SEAFX.wet) seaIn(Math.max(0, iv - (now - SEAFX.t)));   // (frames only where water shows: a coast ring whose box reaches the screen may still show no water; at the low rate SEA_SV apart)
+  if (!W.lk || !W.vr || !W.vw || SEAFX.fa <= 0.01) return;
+  // laid as the layer is laid (its own placement: the layer it was made for, which a throttled remake may not have caught up with yet)
+  // ('medium': the faint sheet laid at a fraction keeps its fine steps; the default quality's fast path loses them, the sea's light and lift with them)
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'medium'; ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  let ax, ay, gk = 1; if (W.s === view.s && W.dp === dpr){ ax = Math.round((view.x - W.vx - W.mx)*dpr); ay = Math.round((view.y - W.vy - W.my)*dpr); }
+  else { const f = view.s/W.s; gk = f*dpr/W.dp; ax = dpr*(view.x - (W.vx + W.mx)*f); ay = dpr*(view.y - (W.vy + W.my)*f); }
+  // (only the part they hold, from their own corner: W.vw in W's px, W.fr in the foam's)
+  const lay = (C, [vx0, vy0, vx1, vy1], rr) => { const k = gk/rr; ctx.drawImage(C, 0, 0, vx1 - vx0, vy1 - vy0, ax + 2*W.e*gk + vx0*k, ay + 2*W.ey*gk + vy0*k, (vx1 - vx0)*k, (vy1 - vy0)*k); };
+  ctx.globalAlpha = SEAFX.fa/(W.kq || 1); lay(W, W.vw, W.r);
+  if (W.foam && SEAFX.fv && W.fr){ ctx.globalAlpha = SEAFX.fa; lay(SEAFX.fv, W.fr, 0.5); }
+  ctx.restore(); }
+// The sea held still (seaStill: a phone with the Battery saver on), exactly as before the waves moved: waves (hexPx >= 20) and shore foam
+// (hexPx >= 30) over the layer's sea; not with low effects or reduced motion, not while the view moves (the static depth is under it). Waves: two
+// layers of the live tile filled into a half-res canvas, cut to the layer's sea mask (its patches in it), laid on with 'screen' (fainter at night);
+// with the saver its clock stands, so they are made once a view and ask for no frame. Foam: a soft foam sheet stroked along the coast rings in view
+function drawSeaStill(now, moving){
   const hexPx = view.s*HS0; if (hexPx < 20 || moving || camFly || mapLite() || afxReduced() || !layer || !layer.seaOK || !layer.seaM || layer.s !== view.s || layer.dp !== dpr || !GEO) return;
   const day = viewLight().day, w2 = Math.ceil(cw*dpr/2), h2 = Math.ceil(ch*dpr/2), Wc = SEAFX.cv || (SEAFX.cv = document.createElement('canvas'));
   if (Wc.width !== w2 || Wc.height !== h2){ Wc.width = w2; Wc.height = h2; SEAFX.k = ''; }
@@ -12301,7 +12691,7 @@ function gfxCheck(now){ const lost = !!(MCTX.isContextLost && MCTX.isContextLost
   g.drawImage(L, L.width >> 1, L.height >> 1, 1, 1, 0, 0, 1, 1); let a = 255;
   try { a = g.getImageData(0, 0, 1, 1).data[3]; } catch (e) { GFX.noProbe = true; return; }   // (a layer that drew a picture from another origin cannot be read: no probe then)
   if (a === 0) gfxReset(); }
-function gfxReset(){ GFX.lost = false; GFX.n++; GFX.t = performance.now();
+function gfxReset(){ GFX.lost = false; GFX.n++; GFX.t = performance.now(); for (const c of SEASC.values()) c.width = c.height = 0; SEASC.clear(); SEAQ.ok = false; if (SEAQ.top) SEAQ.top.width = SEAQ.top.height = 0;
   const drop = c => { if (c && c.width) c.width = c.height = 0; };   // (frees the memory at once instead of at the next garbage collection)
   try { ART.gfx(); } catch (e) {}
   for (const c of CBAKE.values()) drop(c); for (const E of DT.cache.values()) drop(E.cv);   // (the biggest caches let go at once: Safari counts a canvas against its limit until it is collected)
@@ -12309,7 +12699,8 @@ function gfxReset(){ GFX.lost = false; GFX.n++; GFX.t = performance.now();
     CINFO, CGEO, CBAKE, CBTN, CLOW, CLOWN, CLGL, CJOB, CWANT, CITY_MISS, CNF]) M.clear();
   TMCB = 0; BNC_B = 0; BNFR_PX = 0; BNP = null; CBAKE_PX = 0; CLOW_PX = 0; CGEO_PX = 0; CWARM = null; CITY_PEND = true; CITY_ALL = true; CITYV++;
   GRAIN = null; GROUND = null; NIGHT = null; CGLOWC = null; CLOUDS = null; CONTRAIL = null; TMSH = null; TMFOAM = null;
-  for (const k of ['cv', 'tile', 'pat', 'fp', 'fc', 'foam', 'fpat', 'wc', 'st', 'stp', 'fsp', 'far', 'mp', 'sst', 'nt', 'nk']) SEAFX[k] = null; SEAFX.made = {}; SEAFX.k = SEAFX.fk = ''; SEAFX.g = -1;
+  for (const k of ['cv', 'tile', 'pat', 'fp', 'fc', 'foam', 'fpat', 'wc', 'st', 'stp', 'fsp', 'far', 'mp', 'sst', 'nt', 'nk', 'wfp', 'fv', 'bw', 'wb', 'cl', 'fm', 'mw', 'ml', 'lp0', 'lp1', 'fq0', 'fq1', 'fs0', 'fs1', 'fsa']){ drop(SEAFX[k]); SEAFX[k] = null; } SEAFX.made = {}; SEAFX.k = SEAFX.fk = SEAFX.wk = SEAFX.fsk = ''; SEAFX.g = -1;
+  seaPVDrop(); for (const c of SEAPV.pool) drop(c); SEAPV.pool.length = 0;
   DT.cache.clear(); DT.miss.clear(); DT.hold = []; DT.holdT = 0; dtFarDrop(); DT.fl = null;
   for (const c of FADEP) drop(c); FADEP.length = 0; FADE.length = 0;
   drop(OVL.cv); OVL.k = ''; OVL.g = null; OVL.c.rel.k = OVL.c.sup.k = '';   // (the Relations / Supply overlay canvas: rebuilt whole on the next frame it shows)
@@ -12349,6 +12740,45 @@ function cpNear(r){ const C = cityPts; let B = C._b; if (!B){ B = []; Object.def
 const MTW = new Map();
 const mtw = (t, f = ctx.font) => { const k = f + '\u0001' + ctx.letterSpacing + '\u0001' + t; let w = MTW.get(k); if (w === undefined){ if (MTW.size > 6000) MTW.clear(); w = ctx.measureText(t).width; MTW.set(k, w); } return w; };
 try { document.fonts.addEventListener('loadingdone', () => MTW.clear()); } catch (e) {}
+// the parts of a frame over the sea that the waves' own steps (seaStep) draw again too: the world-space marks, the night, the city lights
+function drawWorldMarks(now, vis, px, hexPx){
+  wrapEach(() => {   // (world space: once per copy of the world on screen)
+  ctx.setTransform(dpr*view.s, 0, 0, dpr*view.s, dpr*view.x, dpr*view.y);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // a land province's outline runs out over the sea where its cells do (the shore chains are pushed out to sea and the land fills clipped to the
+  // coast): the hover, target and selection outlines of a coastal province are kept to the land too, so no straight hex edges show out at sea
+  const landOnly = p => { const P = G.P[p]; if (P && !P.sea && GEO.coastV && (P.nbs.some(q => G.P[q].sea) || (GEO.coastOf && GEO.coastOf[p] && GEO.coastOf[p].length))) ctx.clip(GEO.coastV, 'evenodd'); };
+  if (hoverProv >= 0 && hoverProv !== sel.prov && !G.P[hoverProv].sea){ ctx.save(); landOnly(hoverProv); ctx.strokeStyle = 'rgba(255,248,230,0.55)'; ctx.lineWidth = 1.6*px; ctx.stroke(provOutline(hoverProv)); ctx.restore(); }
+  drawLinkFx(now, vis);
+  drawTradeLanes(now);
+  drawBlockZones(now);
+  drawSeaLanes();
+  if (sel.target !== null){ ctx.save(); landOnly(sel.target); const o = S.owner[sel.target]; if (!G.P[sel.target].sea && o !== PLAYER && (o < 0 || atWar(PLAYER, o))){ ctx.fillStyle = 'rgba(224,87,79,0.2)'; ctx.fill(provOutline(sel.target), 'evenodd'); }
+    ctx.strokeStyle = '#f3ead2'; ctx.lineWidth = 2.2*px; ctx.setLineDash([5*px, 4*px]); ctx.stroke(provOutline(sel.target)); ctx.setLineDash([]); ctx.restore(); }
+  if (sel.prov !== null){ const calm = afxReduced(); if (SELFX.p !== sel.prov){ SELFX.p = sel.prov; SELFX.pt = now; }
+    // a soft highlight pulse: a bright flash on selection settling into a slow breathing glow (one fill and two strokes)
+    const k = calm ? 1 : Math.min(1, (now - SELFX.pt)/650), br = calm ? 0.5 : 0.5 + 0.5*Math.sin((now - SELFX.pt)/380); if (!calm){ if (k < 1) animFast(); else animAmb(); }
+    ctx.save(); landOnly(sel.prov);
+    const SO = provOutline(sel.prov); if (SO && !G.P[sel.prov].sea){ ctx.fillStyle = `rgba(226,162,61,${(0.05 + 0.05*br + 0.2*(1 - k)).toFixed(3)})`; ctx.fill(SO, 'evenodd'); }
+    ctx.strokeStyle = `rgba(226,162,61,${(0.14 + 0.12*br + 0.3*(1 - k)).toFixed(3)})`; ctx.lineWidth = (5 + 2.5*br + 8*(1 - k))*px; ctx.stroke(SO);
+    ctx.strokeStyle = '#e2a23d'; ctx.lineWidth = 2.4*px; ctx.stroke(SO); ctx.restore(); } else SELFX.p = null;
+  // front lines: your borders with powers you are at war with: a soft red glow under one clean solid line that breathes gently (no dashed 'zipper')
+  { const F = frontPath(); if (F){ const z = Math.min(1.6, Math.max(0.7, hexPx/14)), br = afxReduced() ? 0.5 : 0.5 + 0.5*Math.sin(now/700); if (!afxReduced()) animAmb(); ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.strokeStyle = `rgba(224,87,79,${(0.12 + 0.08*br).toFixed(3)})`; ctx.lineWidth = 8*z*px; ctx.stroke(F); ctx.strokeStyle = 'rgba(30,6,4,0.55)'; ctx.lineWidth = 2.8*z*px; ctx.stroke(F);
+      ctx.strokeStyle = 'rgba(240,96,78,0.95)'; ctx.lineWidth = 1.5*z*px; ctx.stroke(F); ctx.restore(); } }
+  });
+}
+  // (MAP-2: across the hand-over the close-zoom multiply is strengthened so the two partial passes darken as much as either alone: the world
+  // pass at (1 - tN) keeps 1 - 0.5(1 - tN) of the ground at deep night, the multiply at full strength about 0.54; mid-way the night no longer lightens)
+function drawNightPass(hexPx, still){
+  { const tN = Math.max(0, Math.min(1, (hexPx - 18)/8)), tA = tN >= 1 ? 1 : Math.max(0, Math.min(1, (1 - 0.54/(1 - 0.5*(1 - tN)))/0.46)); drawNight();   // (the light: far out the world's terminator, close in a gradient across the view, cross-faded between hexPx 18 and 26 inside its own small sheets)
+    if (tN > 0){ const nn = (1 - viewLight().day)*tN; if (nn > 0.05 && still) wrapEach(() => drawRoadsNight(hexPx, nn)); }
+    const mph = msPerHour(); if (mph){ animIn(mph/4);   // (lights and glows step every 15 game minutes, the close-zoom tint every 3)
+      if (tN > 0) animIn(mph*0.05); if (tN < 1) animIn(Math.max(33, mph*(saverOn() ? 4 : 1)/(15*HS*SQ3*W/360*view.s))); } }   // the wide-zoom terminator (a soft band): each pixel it moves, 4 with the Battery saver
+}
+function drawCityPass(hexPx){
+  { const pend = CITY_PEND; CITY_PEND = false; wrapEach(() => drawCityLights(hexPx)); if (CITY_PEND){ if (CWANT.size) animIn(250); else animFast(); } CITY_PEND = pend; }   // city lights over the night tint (lights still to make: asked of the bake pump, which asks for a frame as each lands)
+}
 function draw(now){ draw.now = now;
   ovOut(); ovClear(); clampView(); if (!camFly && !ZTW && !drag && !pinch && !udrag && !miniDrag) wrapNorm();   // (the camera at rest: back into the canonical turn)
   { const fdt = now - (FXG.t || now); FXG.t = now; if (fdt > 0 && fdt < 250) FXG.ema = 0.9*FXG.ema + 0.1*fdt; FXG.k = Math.max(0.3, Math.min(1, 1 - (FXG.ema - 20)/25)); FXG.area = FXG.pa = 0;
@@ -12441,42 +12871,14 @@ function draw(now){ draw.now = now;
     ctx.drawImage(layer, lx, ly, lw, lh); FADE.length = 0; const O = ovlBuild(layer); if (O) ctx.drawImage(O, lx, ly, lw, lh); }
   else { const lx = Math.round((view.x - layer.vx - layer.mx)*dpr), ly = Math.round((view.y - layer.vy - layer.my)*dpr); ctx.drawImage(layer, lx, ly); fadeDraw(lx, ly, panning || moved); const O = ovlBuild(layer); if (O) ctx.drawImage(O, lx, ly); }   // (the overlays over the layer and its fades)
   drawCraters(now);   // impact decals: under outlines, units and labels, and under the night tint
-  drawSeaSurface(now, panning || moved);   // live waves and shore foam on the water (static depth only while the view moves)
+  drawSeaSurface(now, panning || moved);   // live waves and shore foam on the water (the baked waves only while the view moves)
   drawSeaNight();   // MAP-SEA: the night takes the sea down further than the land (the new looks; nothing by day)
-  wrapEach(() => {   // (world space: once per copy of the world on screen)
-  ctx.setTransform(dpr*view.s, 0, 0, dpr*view.s, dpr*view.x, dpr*view.y);
-  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  // a land province's outline runs out over the sea where its cells do (the shore chains are pushed out to sea and the land fills clipped to the
-  // coast): the hover, target and selection outlines of a coastal province are kept to the land too, so no straight hex edges show out at sea
-  const landOnly = p => { const P = G.P[p]; if (P && !P.sea && GEO.coastV && (P.nbs.some(q => G.P[q].sea) || (GEO.coastOf && GEO.coastOf[p] && GEO.coastOf[p].length))) ctx.clip(GEO.coastV, 'evenodd'); };
-  if (hoverProv >= 0 && hoverProv !== sel.prov && !G.P[hoverProv].sea){ ctx.save(); landOnly(hoverProv); ctx.strokeStyle = 'rgba(255,248,230,0.55)'; ctx.lineWidth = 1.6*px; ctx.stroke(provOutline(hoverProv)); ctx.restore(); }
-  drawLinkFx(now, vis);
-  drawTradeLanes(now);
-  drawBlockZones(now);
-  drawSeaLanes();
-  if (sel.target !== null){ ctx.save(); landOnly(sel.target); const o = S.owner[sel.target]; if (!G.P[sel.target].sea && o !== PLAYER && (o < 0 || atWar(PLAYER, o))){ ctx.fillStyle = 'rgba(224,87,79,0.2)'; ctx.fill(provOutline(sel.target), 'evenodd'); }
-    ctx.strokeStyle = '#f3ead2'; ctx.lineWidth = 2.2*px; ctx.setLineDash([5*px, 4*px]); ctx.stroke(provOutline(sel.target)); ctx.setLineDash([]); ctx.restore(); }
-  if (sel.prov !== null){ const calm = afxReduced(); if (SELFX.p !== sel.prov){ SELFX.p = sel.prov; SELFX.pt = now; }
-    // a soft highlight pulse: a bright flash on selection settling into a slow breathing glow (one fill and two strokes)
-    const k = calm ? 1 : Math.min(1, (now - SELFX.pt)/650), br = calm ? 0.5 : 0.5 + 0.5*Math.sin((now - SELFX.pt)/380); if (!calm){ if (k < 1) animFast(); else animAmb(); }
-    ctx.save(); landOnly(sel.prov);
-    const SO = provOutline(sel.prov); if (SO && !G.P[sel.prov].sea){ ctx.fillStyle = `rgba(226,162,61,${(0.05 + 0.05*br + 0.2*(1 - k)).toFixed(3)})`; ctx.fill(SO, 'evenodd'); }
-    ctx.strokeStyle = `rgba(226,162,61,${(0.14 + 0.12*br + 0.3*(1 - k)).toFixed(3)})`; ctx.lineWidth = (5 + 2.5*br + 8*(1 - k))*px; ctx.stroke(SO);
-    ctx.strokeStyle = '#e2a23d'; ctx.lineWidth = 2.4*px; ctx.stroke(SO); ctx.restore(); } else SELFX.p = null;
-  // front lines: your borders with powers you are at war with: a soft red glow under one clean solid line that breathes gently (no dashed 'zipper')
-  { const F = frontPath(); if (F){ const z = Math.min(1.6, Math.max(0.7, hexPx/14)), br = afxReduced() ? 0.5 : 0.5 + 0.5*Math.sin(now/700); if (!afxReduced()) animAmb(); ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-      ctx.strokeStyle = `rgba(224,87,79,${(0.12 + 0.08*br).toFixed(3)})`; ctx.lineWidth = 8*z*px; ctx.stroke(F); ctx.strokeStyle = 'rgba(30,6,4,0.55)'; ctx.lineWidth = 2.8*z*px; ctx.stroke(F);
-      ctx.strokeStyle = 'rgba(240,96,78,0.95)'; ctx.lineWidth = 1.5*z*px; ctx.stroke(F); ctx.restore(); } }
-  });
+  drawWorldMarks(now, vis, px, hexPx);   // world space: the hover, target and selection outlines, links, lanes, zones, front lines
   drawWeather(now);   // storms under the night tint: night darkens them like the land, and the city lights shine over them
-  // (MAP-2: across the hand-over the close-zoom multiply is strengthened so the two partial passes darken as much as either alone: the world
-  // pass at (1 - tN) keeps 1 - 0.5(1 - tN) of the ground at deep night, the multiply at full strength about 0.54; mid-way the night no longer lightens)
-  { const tN = Math.max(0, Math.min(1, (hexPx - 18)/8)), tA = tN >= 1 ? 1 : Math.max(0, Math.min(1, (1 - 0.54/(1 - 0.5*(1 - tN)))/0.46)); drawNight();   // (the light: far out the world's terminator, close in a gradient across the view, cross-faded between hexPx 18 and 26 inside its own small sheets)
-    if (tN > 0){ const nn = (1 - viewLight().day)*tN; if (nn > 0.05 && !panning && !moved) wrapEach(() => drawRoadsNight(hexPx, nn)); }
-    const mph = msPerHour(); if (mph){ animIn(mph/4);   // (lights and glows step every 15 game minutes, the close-zoom tint every 3)
-      if (tN > 0) animIn(mph*0.05); if (tN < 1) animIn(Math.max(33, mph*(saverOn() ? 4 : 1)/(15*HS*SQ3*W/360*view.s))); } }   // the wide-zoom terminator (a soft band): each pixel it moves, 4 with the Battery saver
+  drawNightPass(hexPx, !panning && !moved);
   /*@TEST*/if (window.__groundOnly) return;/*@ENDTEST*/   // (tests: the ground and the light alone, for colour measurements)
-  { const pend = CITY_PEND; CITY_PEND = false; wrapEach(() => drawCityLights(hexPx)); if (CITY_PEND){ if (CWANT.size) animIn(250); else animFast(); } CITY_PEND = pend; }   // city lights over the night tint (lights still to make: asked of the bake pump, which asks for a frame as each lands)
+  drawCityPass(hexPx);
+  if (SEAQ.cap) seaCapIn();   // (a quiet map with the waves moving: what is drawn from here on is kept for the waves' own steps: seaStep)
   drawLightning(now);
   drawMslMap(now, vis);   // gas and radiation zones with their chips, the launch picker's target shading (over the night tint: docs/MISSILES.md 11)
 
@@ -12968,7 +13370,7 @@ function draw(now){ draw.now = now;
   else if (SCORCH.length) animAmb();
   if (WFX.flash) drawWFXFlash(now);   // a nuclear flash whitens the whole map, counters too
   ovOut();
-  drawMini();
+  drawMini(); SEAQ.end = true;
 }
 // river crossings on a planned route: a small wave badge where a leg crosses a river line (slower; attacking across it is −20%)
 const riverLegs = (a, path) => { const out = []; let u = a.to ?? a.at; for (const v of path){ if (riverX(u, v) && legMode(a, u, v) !== 'rail') out.push([u, v]); u = v; } return out; };   // rail bridges: no crossing delay
@@ -12997,6 +13399,17 @@ function routeNotes(a, t, path, pt){ if (!a || a.air || !ground(a) || !path.leng
   if (pt && capturable(a.owner, t) && Math.hypot(pt[0] - G.P[t].x, pt[1] - G.P[t].y) > HEART_R){ const q = path.length > 1 ? path[path.length - 2] : a.to ?? null, f = q != null ? [G.P[q].x, G.P[q].y] : dispPos(a);
     out.push(heartVia(a, t, f, pt) ? 'via the city: captures it' : '⚠ stops short of the city: no capture'); }
   return out; }
+// the route box's army-efficiency lines (owner 2026-11-28: the panel and the route box only, no warnings elsewhere): on a route over the sea, the
+// force's count at sea (troops on ships count with the ships, limit 5) with its efficiency there and the action "Sail as convoys of 5"; and every
+// crowded province the route goes into (over 50 own ground units standing there: -1.5% speed per unit over, at most -60%; rules/movement.js crowdOf)
+function routeEffHTML(a, t, path){ if (!a || a.air || a.fly || !path || !path.length) return ''; let h = '';
+  if (ground(a) && path.some(q => G.P[q].sea)){ const w = stackPenalty(a, true), pc = effPct(w);
+    h += `<div class="ab-eff" title="${EFF_TIP}"><div>At sea: ${w.size} / ${w.limit}, efficiency <b style="color:${effCol(pc)}">${pc}%</b>${w.over ? ` · ${effLoss(w)}` : ''}</div></div>`;
+    if (w.over && a.to === null && a.owner === PLAYER) h += `<div class="row" style="margin:4px 0 2px"><button class="btn" data-act="convoy" title="Split into convoys of ${STACK_LIM.sea} or fewer that sail together on this route and join again once they have landed">Sail as convoys of ${STACK_LIM.sea}</button></div>`; }
+  if (ground(a)){ let u = a.to ?? a.at, k = 0; for (const v of path){ const c = crowdOf(a, v, u); if (c.f < 1 && k++ < 2) h += `<div class="ab-eff"><div>−${Math.round((1 - c.f)*100)}% speed going into a crowded province: ${G.P[v].cityName || G.P[v].name} (${c.n} / ${CROWD_LIM})</div></div>`; u = v; } }
+  return h; }
+// the crowding of the province a moving force goes into, for its panel (the leg's factor, kept when it set off: rules/movement.js crowdSet)
+const crowdHTML = a => a.cw && a.to === a.cw.p ? `<div class="ab-eff"><div>−${Math.round((1 - a.cw.f)*100)}% speed going into a crowded province (${a.cw.n} / ${CROWD_LIM})</div></div>` : '';
 // the route of each stop of a force's plan from the one before (rules/movement.js stopsOf, pathFor), and the hours to each (stopsEta): worked out
 // once per change of the plan, the hour or the road network (display only)
 const WPR = new Map();
@@ -13095,15 +13508,15 @@ function dropUnit(x, y){ const a = armyById(udrag.id); udrag = null; if (!a) ret
 // a into b: at once when both stand in the same province, otherwise a marches to b and merges on arrival
 function joinForces(a, b){ if (!a || !b || a === b) return false;
   if (a.fly || b.fly){ toast('Paratroopers in the air: orders once they land.', 'bad', null); return false; }   // (a drop in flight takes no one aboard and joins no one)
-  const sp = stackPenaltyIf(b, a), warn = sp.over ? ` ${stackWarn(sp)}` : '';   // over the stack limit: say what it costs
+  // (a join may take the army over its limit: allowed, at the cost shown in its panel, Army Efficiency; no warning here, owner 2026-12-03)
   if (a.at === b.at && a.to === null && b.to === null){ const n0 = count(a); merge(b, a); removeEmpty(); SPLIT = null;
     if (sel.army === a.id) sel.army = b.id; sel.group = sel.group.filter(id => id !== a.id); if (sel.group.length < 2) sel.group = [];
-    sfx('order'); toast(`Merged ${pluN(n0, 'unit')} into ${armyName(b)}: ${pluN(count(b), 'unit')}.${warn}`, sp.over ? 'bad' : 'good', null); renderSide(true); return true; }
+    const sp = stackPenalty(b); sfx('order'); toast(`Merged ${pluN(n0, 'unit')} into ${armyName(b)}: ${pluN(count(b), 'unit')}${sp.over ? `, efficiency ${effPct(sp)}%` : ''}.`, 'good', null); renderSide(true); return true; }   // (over the limit the message gives the efficiency: owner 2026-12-04)
   // (to the spot where the other force stands, not the centre of its province: it merges there, rules/combat.js joinHour; one on the move is
   // followed province by province)
   const dest = b.to ?? b.at, spot = b.to !== null || b.path.length ? null : b.sail ? (b.sail.nx || b.sail.to) : b.pos;
   orderMove(a, dest, spot); if (!a.path.length && a.to === null && !a.sail){ toast('No route to that force.', 'bad', null); return false; }
-  a.join = b.id; a.chase = null; sfx('order'); toast(`${armyName(a)} marches to join ${armyName(b)} at ${G.P[dest].cityName || G.P[dest].name}.${warn}`, sp.over ? 'bad' : 'info', null);
+  a.join = b.id; a.chase = null; sfx('order'); toast(`${armyName(a)} marches to join ${armyName(b)} at ${G.P[dest].cityName || G.P[dest].name}.`, 'info', null);
   if (sel.army === a.id){ sel.army = null; sel.group = []; } renderSide(true); return true; }
 // a move to a spot in the force's own province (rules/movement.js orderMove → orderSpot): it walks, or a fleet sails, there and takes the time
 function spotMove(a, p, w){ orderMove(a, p, pinPt(a, p, w)); visCache = null; sfx('order'); if (a.sail) toast(`${armyName(a)} ${shipsOnly(a) || G.P[p].sea ? 'sails' : 'moves'} to the new position: about ${sailHours(a)} h.`, 'info', null); renderSide(true); }
@@ -13120,8 +13533,6 @@ function drawUDrag(){ if (!udrag) return; const a = armyById(udrag.id); if (!a) 
   ctx.globalAlpha = 1; ctx.fillStyle = '#f3ead2'; ctx.font = `700 12px ${BODY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(count(a)), udrag.x, udrag.y);
   const lbl = b ? (b.at === a.at && a.to === null && b.to === null ? `Merge into ${armyName(b)}` : `Join ${armyName(b)}`) : provAt(udrag.x, udrag.y) >= 0 ? 'Move here' : 'Drop on a force to merge';
   ctx.font = `600 11px ${BODY}`; const w = ctx.measureText(lbl).width + 14; roundRect(ctx, udrag.x - w/2, udrag.y + 17, w, 18, 4); ctx.fillStyle = b ? '#24452a' : '#1b2a2e'; ctx.fill(); ctx.fillStyle = '#f3ead2'; ctx.fillText(lbl, udrag.x, udrag.y + 26);
-  const sp = b ? stackPenaltyIf(b, a) : null;   // merging would go over the stack limit: the penalty under the label
-  if (sp && sp.over){ const t2 = stackText(sp), w2 = ctx.measureText(t2).width + 14; roundRect(ctx, udrag.x - w2/2, udrag.y + 38, w2, 18, 4); ctx.fillStyle = '#5a1d17'; ctx.fill(); ctx.fillStyle = '#ffd9cf'; ctx.fillText(t2, udrag.x, udrag.y + 47); }
   ctx.restore(); }
 cv.addEventListener('pointerleave', e => { hoverProv = -1; hoverPath = null; mouse = null; if (e.pointerType === 'mouse' || !TIPTAP) tipHide(); redraw(); });   // (a frame clears the hover outline and route preview; a finger lifting fires it too, and a tip a tap opened stays: TIPTAP)
 cv.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = localXY(e);
@@ -14782,8 +15193,10 @@ function statsHTML(){
   const st0 = S.stats || {}, rows = S.nations.slice().sort((a, b) => (b.alive - a.alive) || score(b.id) - score(a.id)).map((N, i) => {
     const prov = S.owner.filter(o => o === N.id).length;
     return `<tr class="${N.id === PLAYER ? 'me' : ''} ${N.alive ? '' : 'dead'}"><td>${N.alive ? i + 1 : '—'}</td><td>${flagHTML(N.id, 14)} ${N.name}${N.id === PLAYER ? ' (you)' : ''}</td><td>${score(N.id)}</td><td>${growth(N.id) >= 0 ? '+' : ''}${growth(N.id)}</td><td>${prov}</td><td>${capsHeld(N.id)}</td><td>${N.alive ? Math.round(natPower(N.id)) : 0}</td><td>${N.alive ? Object.keys(N.tech).length : '—'}</td><td>${N.alive ? warsOf(N.id).length : '—'}</td></tr>`; }).join('');
+  // (the days of war, the biggest battle and, once the game is decided, how it ended: the Victory and Defeat screens showed them until 2026-12-04)
   return `<div class="rhead"><div><div class="eyebrow">${localClock(S.hour)} local</div><h1>World statistics</h1></div></div>
-    <div class="statgrid">${[['Provinces taken', st0.taken || 0], ['Provinces lost', st0.lost || 0], ['Enemy units destroyed', st0.unitsKilled || 0], ['Your units lost', st0.unitsLost || 0], ['Peak army strength', st0.peakArmy || 0], ['Best rank', st0.bestRank ? `#${st0.bestRank} (day ${st0.bestRankDay})` : '—']].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
+    ${S.over ? `<p class="st-end">${endNote()}</p>` : ''}
+    <div class="statgrid">${[['Days of war', dayOf(S.hour)], ['Provinces taken', st0.taken || 0], ['Provinces lost', st0.lost || 0], ['Enemy units destroyed', st0.unitsKilled || 0], ['Your units lost', st0.unitsLost || 0], ['Peak army strength', st0.peakArmy || 0], ['Best rank', st0.bestRank ? `#${st0.bestRank} (day ${st0.bestRankDay})` : '—'], ['Biggest battle', st0.bigBattle ? `${st0.bigBattle} units <small>${st0.bigBattleAt}, day ${st0.bigBattleDay}</small>` : '—']].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
     ${econHTML()}
     <div class="tblwrap"><table class="ptab stab"><thead><tr><th>#</th><th>Power</th><th>Score</th><th>Growth</th><th>Prov.</th><th>Capitals</th><th>Military</th><th>Techs</th><th>Wars</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="charts">${chartSVG(0, 'Score')}${chartSVG(2, 'Military strength')}</div>
@@ -14946,7 +15359,9 @@ function oddsHTML(a, t, foes){
   const r = odds(a, t, foes, undefined, viaOf(a)), cls = r >= 1.5 ? 'good' : r >= 0.9 ? 'even' : 'bad', label = r >= 1.5 ? 'Favourable' : r >= 0.9 ? 'Even fight' : 'Likely defeat';
   const T0 = G.P[t].sea ? null : terr(t);
   const F = frontage(t), extra = count(a) > F ? `<br><span class="small">Only ${F} of your ${count(a)} units fit this front; the rest fight at 25%. Attack from a second province to widen it.</span>` : '';
-  const op = oddsParts(a, t, foes, undefined, viaOf(a)), stk = op.stack.over ? `<br><span class="small">Your force is over the stack limit: ${Math.round(op.stack.dmg*100)}% damage (${op.stack.size} ${STACK_W[op.stack.dom]}, limit ${op.stack.limit}). Split it and attack with several stacks, from several sides.</span>` : '', stkF = foes.some(b => stackPenalty(b).over) ? `<br><span class="small">Their ${foes.filter(b => stackPenalty(b).over).length > 1 ? 'stacks are' : 'stack is'} over the stack limit and fight weaker.</span>` : '';
+  // (army efficiency, both sides: rules/combat.js stackPenalty; the odds already count it, damage dealt and taken)
+  const effS = sp => `${effPct(sp)}% (−${100 - effPct(sp)}% damage, +${Math.round((sp.take - 1)*100)}% damage taken)`, fOver = foes.filter(b => knowA(b) && stackPenalty(b).over);
+  const op = oddsParts(a, t, foes, undefined, viaOf(a)), stk = op.stack.over ? `<br><span class="small">Your army's efficiency: ${effS(op.stack)}. Split it and attack with several armies, from several sides.</span>` : '', stkF = fOver.length ? `<br><span class="small">${fOver.length > 1 ? 'Their armies are' : 'Their army is'} over the limit: efficiency ${fOver.map(b => effS(stackPenalty(b))).join(', ')}.</span>` : '';
   return `<div class="odds ${cls}"><b>${label}</b> · your ${Math.round(op.mine)} vs their effective ${Math.round(op.theirs)} <span class="small">(${Math.round(op.raw)} base${op.defOwn ? `${op.bunker ? ` + bunker ${ROMAN[op.bunker]}` : ''}, +25% defending home soil${T0 && T0.def > 1 ? `, ${T0.name.toLowerCase()} +${Math.round((T0.def - 1)*100)}%` : ''}` : S.owner[t] === a.owner ? '; the defence bonuses here are yours' : ''}${T0 && Math.abs(op.fitA - 1) > 0.01 ? `; ${T0.name.toLowerCase()} suits your mix ${op.fitA > 1 ? 'well' : 'badly'}: ${pctS(op.fitA)}${T0.armor < 1 ? ` (armor ${pctS(T0.armor)})` : ''}` : ''}${T0 && Math.abs(op.fitD - 1) > 0.01 ? `; theirs ${pctS(op.fitD)}` : ''}${op.river ? '; you attack across a river: −20%' : ''}${season(t) ? `; ${SEASON_FX[season(t)].name.toLowerCase()}: attackers ${SEASON_FX[season(t)].atk < 0.9 ? '−15%' : '−5%'}` : ''})${op.dirs > 1 ? `<br><span class="small">Attacking from ${op.dirs} directions with your other ordered forces: front ${sideFront(t, op.dirs)} units, +${Math.round((flankF(op.dirs) - 1)*100)}% attack.</span>` : ''}${extra}${stk}${stkF}</div>`;
 }
 function unitRows(a){
@@ -14999,9 +15414,9 @@ function wingHTML(a){
     <div class="status ${f ? 'move' : ''}">${status}</div>
     ${T === 'drone' ? `<div>${uavBadge(a.owner)}</div><div class="small muted">Vision ${L0.vis} km · loiter ${L0.loiter} h · stealth ${Math.round((1 - L0.stealth)*100)}%</div>` : ''}
     ${!G.P[a.air.base].sea && bdis(a.air.base, 'air') ? `<div class="status battle">Airbase knocked out: grounded for ${bdisH(a.air.base, 'air')} h</div>` : ''}
-    ${unitRows(a)}${stackLine(a)}
+    ${unitRows(a)}${effHTML(a, ' w')}
     ${condHTML(a)}
-    <dl class="kv">${stackHTML(a)}<dt>Range</dt><dd>${wingRange(a)*KM_HEX} km from base</dd><dt>Speed</dt><dd>${fmtK(Math.round(wingSpd(a)*24*KM_HEX/100)*100)} km/day in flight</dd><dt>Strength</dt><dd>${Math.round(power(a))}</dd><dt>Morale</dt><dd>${Math.round(a.m ?? 80)}%</dd></dl>
+    <dl class="kv"><dt>Range</dt><dd>${wingRange(a)*KM_HEX} km from base</dd><dt>Speed</dt><dd>${fmtK(Math.round(wingSpd(a)*24*KM_HEX/100)*100)} km/day in flight${(sf => sf < 1 ? ` <span style="color:var(--warn-t)" title="Army efficiency: over its limit of ${STACK_LIM.air} aircraft the wing flies slower">▼ −${Math.round((1 - sf)*100)}%</span>` : '')(stackSpd(a))}</dd><dt>Strength</dt><dd>${Math.round(power(a))}</dd><dt>Morale</dt><dd>${Math.round(a.m ?? 80)}%</dd></dl>
     <p class="small muted" style="margin:0">Press the mission button, then tap a province inside the blue range ring to plan a mission. Strikers, bombers and strike drones attack and come back; fighters patrol (Air Superiority Fighters can also Attack forces, weakly); UAVs watch, AWACS orbit, patrol planes hunt ships; pressing Rebase and tapping one of your airbases rebases the wing. Return calls a wing in the air back to its base.</p>
     <div class="row"><button class="btn" data-act="airguide">Air &amp; drone guide</button></div>`;
 }
@@ -15035,7 +15450,7 @@ function splitHTML(a){
     <div class="tblwrap"><table class="ptab spmat">${head}${body}${foot}</table></div>
     <p class="small muted" style="margin:0">Hit points go with the units that carry them (damaged units, below 60%, are listed apart); morale and orders are shared${cmdOf(a) ? `; ★ marks the group the commander ${cmdOf(a).name} stays with (the largest)` : ''}. Merge again with Merge forces here, or drag one counter onto another.</p>
     <div class="row"><button class="btn primary" data-act="sp-go" ${moving ? '' : 'disabled'}>${moving ? `Split into ${moving + (cols[0].u ? 1 : 0)} forces` : 'Choose units to split off'}</button><button class="btn" data-act="sp-reset">Reset</button><button class="btn" data-act="sp-close">Cancel</button></div>`; }
-// the stack limit (rules/combat.js stackPenalty): the domain's word, the warning text, and the panel line
+// army efficiency (rules/combat.js stackPenalty): the domain words (the panel line is effHTML below)
 const STACK_W = {land:'ground units', sea:'ships', air:'aircraft'};
 // attack range colours (r,g,b) by unit type: the range circles on the map, the missile launch ring
 const RANGE_COL = {art:'240,180,76', mlrs:'255,127,80', frig:'94,200,232', crui:'122,167,255', sub:'95,211,168', msl:'224,87,79'};
@@ -15047,11 +15462,19 @@ function bombardTry(a){ if (!a || a.air || sel.target === null || !rangedOf(a).l
   if (!bombardInfo(a, p, b).ok || !orderBombard(a, p, b)) return false;
   const P = G.P[b ? b.at : p]; orderMark({aid:a.id, bid:b ? b.id : null, B:b ? null : [P.x, P.y]}); sfx('order'); toast(`${armyName(a)} bombards ${b ? foeLabel(b) : 'the enemy in ' + (P.cityName || P.name)} from where it stands.`, 'info', null);
   sel.target = null; targetPath = null; sel.chase = null; sel.surprise = null; hoverPath = null; cmdMode = null; renderSide(true); return true; }
-const stackWarn = sp => `${stackText(sp)} (${sp.size} ${STACK_W[sp.dom]}, limit ${sp.limit}). Split into stacks of ${sp.limit} or fewer to fight at full strength.`;
-function stackHTML(a){ const sp = stackPenalty(a), w = STACK_W[sp.dom];
-  if (!sp.over) return `<dt>Stack</dt><dd title="Up to ${STACK_LIM.land} ground units, ${STACK_LIM.sea} ships or ${STACK_LIM.air} aircraft (a card of swarm drones counts once) fight at full strength in one force; bigger stacks deal less damage and move slower.">${sp.size} / ${sp.limit} ${w} · full strength</dd>`;
-  return `<dt>Stack</dt><dd class="stk-over" style="color:var(--danger-t)" title="Damage ×${sp.dmg.toFixed(2)} (1 − ${STACK_K} × ln(${sp.size} ÷ ${sp.limit}), at least ${Math.round(STACK_FLOOR*100)}%), speed ×${sp.spd.toFixed(2)}. Split it into stacks of ${sp.limit} or fewer.">${sp.size} / ${sp.limit} ${w} · ${stackText(sp)}</dd>`; }
-const stackLine = a => { const sp = stackPenalty(a); return sp.over ? `<div class="status battle stk-warn">⚠ ${stackWarn(sp)}</div>` : ''; };
+// ARMY EFFICIENCY (rules/combat.js stackPenalty; owner 2026-12-03): the army panel's line. 100% at or under the limit (10 ground units, 5 ships,
+// 5 aircraft; troops on ships count with the ships), limit ÷ size over it, with the exact losses under it: damage dealt, damage taken, speed. Plain
+// coloured text: green at 100%, amber 50-99%, red below 50%. No marks on the map and no pop-ups: the panel (and the route box) only
+const effWord = sp => sp.dom === 'sea' && sp.wet && sp.troops ? (sp.size > sp.troops ? 'at sea (ships + troops)' : 'at sea (troops on ships)') : STACK_W[sp.dom];
+const effPct = sp => Math.round(sp.dmg*100);
+const effCol = pc => pc >= 100 ? 'var(--ok-t)' : pc >= 50 ? 'var(--warn-t)' : 'var(--danger-t)';
+const effLoss = sp => `−${100 - effPct(sp)}% damage · +${Math.round((sp.take - 1)*100)}% damage taken · −${Math.round((1 - sp.spd)*100)}% speed`;
+const EFF_TIP = `Army efficiency: up to ${STACK_LIM.land} ground units, ${STACK_LIM.sea} ships or ${STACK_LIM.air} aircraft fight at full strength in one army (troops on ships count with the ships; a card of swarm drones counts once). Over the limit an army deals damage × limit ÷ size, takes damage × size ÷ limit and moves slower: the extra units add nothing. Split it to fight at full strength.`;
+const boardingNow = a => !a.air && a.to === null && a.path.length > 0 && !G.P[a.at].sea && G.P[a.path[0]].sea && ground(a);
+function effHTML(a, cls = ''){ const sp = stackPenalty(a), pc = effPct(sp), sz = `${sp.size} / ${sp.limit} ${effWord(sp)}`;
+  let h = sp.over ? `<b style="color:${effCol(pc)}">Efficiency ${pc}%</b><div>${effLoss(sp)} · ${sz}</div>` : `<b style="color:${effCol(pc)}">Efficiency ${pc}%</b> · ${sz}`;
+  if (boardingNow(a)){ const w = stackPenalty(a, true), wp = effPct(w); if (w.over) h += `<div>At sea: <b style="color:${effCol(wp)}">${wp}%</b> · ${effLoss(w)} · ${w.size} / ${w.limit}</div>`; }   // (a force about to board: what it will be at sea)
+  return `<div class="ab-eff${cls}" title="${EFF_TIP}">${h}</div>`; }
 // speeds of a force: land (plains, no road) and water (open sea, no lane), km/day
 function speedHTML(a){ const L = Math.round(landSpeed(a)*KM_HEX/10)*10, Wt = Math.round(seaSpeed(a)*KM_HEX/10)*10;
   return shipsOnly(a) ? `<span title="Open water; +${Math.round((LANE_F - 1)*100)}% on sea lanes. Ships enter land only at ports.">water ${kmd(Wt)}</span>`
@@ -15060,7 +15483,7 @@ function speedHTML(a){ const L = Math.round(landSpeed(a)*KM_HEX/10)*10, Wt = Mat
 // a diamond per unit type with its count and Mark badge (tap: that unit's details), and the i button (Army Info: the Strength table) ----
 const unitMark = (o, t) => o < 0 ? 1 : 1 + Math.min(3, Math.max(rMarkLv(o, t, 'fp'), rMarkLv(o, t, 'pr')));   // the rank badge: Mark I-IV from the unit's Firepower / Protection levels
 let abUnit = null;   // {id, t}: the unit type whose details are open under the diamonds
-const abSpd = a => Math.round((shipsOnly(a) ? seaSpeed(a) : landSpeed(a))*KM_HEX/10)*10;
+const abSpd = a => Math.round((shipsOnly(a) || onWater(a) ? seaSpeed(a) : landSpeed(a))*KM_HEX/10)*10;   // (on the water: its speed at sea, troops counted with the ships)
 // game time to the next battle step (every 15 game minutes), as real seconds at the running speed, or game minutes when paused
 function abTickText(){ const Q = BATTLE_Q; let left = (((S.q || 0) + 1)/Q) - acc; left = Math.min(1/Q, Math.max(0, left));
   if (S.speed && !gOver()){ const sec = left/HOURS_PER_SEC[S.speed]; return sec < 1 ? (1/Q/HOURS_PER_SEC[S.speed] < 1.5 || sec < 1e-6 ? '<1 s' : '1 s') : Math.ceil(sec) + ' s'; }   // (under a second left: "1 s" until the step runs; "<1 s" at 4x and 8x, a round under 1.5 s, and while the step itself runs)
@@ -15082,7 +15505,7 @@ function unitDetailHTML(a, t, ro){ const U = UNITS[t], n = a.u[t], o = a.owner, 
     ${ro ? '' : `<dt>Level</dt><dd>Mark ${ROMAN[unitMark(o, t)]}${uTag(o, t) ? ` · ${uTagT(o, t)}` : ''}</dd>`}
     ${C[0] ? `<dt>Strong vs</dt><dd class="small">${C[0]}</dd>` : ''}${C[1] ? `<dt>Countered by</dt><dd class="small">${C[1]}</dd>` : ''}</dl></div>`; }
 function armyBarHTML(a, ro = false){
-  const o = a.owner, hp = abHP(a), fight = a.to === null && S.battles.includes(a.at), mor = Math.round(a.m ?? 80), hf = hp.f, sp = stackPenalty(a), hl = ro ? ['', ''] : abHeal(a);
+  const o = a.owner, hp = abHP(a), fight = a.to === null && S.battles.includes(a.at), mor = Math.round(a.m ?? 80), hf = hp.f, hl = ro ? ['', ''] : abHeal(a);
   const col = hf > 0.6 ? 'var(--ok)' : hf > 0.3 ? 'var(--accent)' : 'var(--danger)', types = UT.filter(t => a.u[t] > 0).sort((x, y) => a.u[y]*UNITS[y].hp - a.u[x]*UNITS[x].hp);
   const nm = ro ? `<h2 class="aname">${armyLabel(a, PLAYER)}</h2>` : renaming === a.id ? `<input class="rn" data-id="${a.id}" maxlength="32" value="${armyName(a)}" aria-label="Force name" style="font:inherit;font-size:18px;width:100%;margin:0">` : `<h2 class="aname" data-act="rename" data-id="${a.id}" title="Click to rename">${armyName(a)} <span class="small muted">✎</span></h2>`;
   const cell = (k, v, tip, cls = '') => `<span class="abs ${cls}" title="${tip}"><em>${k}</em><b>${v}</b></span>`;
@@ -15091,12 +15514,12 @@ function armyBarHTML(a, ro = false){
     <div class="ab-top">${o >= 0 ? flagHTML(o, 18) : ''}<div class="ab-nm">${nm}<div class="ab-sub">${ro ? 'Foreign force' : 'Your force'} · ${pluN(count(a), 'unit')}</div></div><button class="ab-i" data-act="army-info" data-id="${a.id}" aria-label="Army Info" title="Army Info: attack and defence against each kind of target">i</button></div>${fr}
     <div class="ab-hp" role="img" aria-label="Health ${hp.cur} of ${hp.max}" title="Health of the whole force: ${hp.cur} of ${hp.max} health points"><i style="width:${Math.round(hf*100)}%;background:${col}"></i><b>${ro ? Math.round(hf*100) + '%' : hp.cur + '/' + hp.max}</b></div>
     ${hl[0] ? `<div class="ab-heal ${hl[1]}">${hl[0]}</div>` : ''}
+    ${ro && !knowA(a) ? '' : effHTML(a)}${ro ? '' : crowdHTML(a)}
     ${a.land > 0 && a.to === null ? `<div class="ab-emb" title="Troops coming ashore from the sea: they cannot move on or capture until they have landed, and fight at ${Math.round(rLandF(o)*100)}% on their first day ashore">⚓ <b>Landing</b> · ${durTxt(a.land)} left</div>` : a.emb != null && a.to === null && a.path.length ? `<div class="ab-emb" title="Ground forces board ships only at a naval city. The force stays in the port until it is aboard, then sails.">⚓ <b>Embarking</b> · ${durTxt(a.emb)} left</div>` : ''}
     ${abDugHTML(a)}${abHazHTML(a)}
-    <div class="ab-stats">${abDugCell(a, cell)}${knownMorale ? cell('Morale', mor + '%', 'Morale: it drops in a fight and recovers when supplied. Broken forces retreat.', mor < 30 ? 'warn' : '') : ''}${cell('Speed', abSpd(a) + '<small> km/d</small>', ro ? 'Marching speed on open ground' : 'Marching speed on open ground without roads (km a day). ' + speedHTML(a).replace(/<[^>]+>/g, ''))}${cell('Strength', (ro ? '≈ ' : '') + Math.round(power(a)), 'Total strength: attack and defence of every unit, health and morale included')}${(rr => rr.length ? cell('Range', Math.max(...rr.map(e => e[1])) + '<small> km</small>', `Attack range: ${rr.map(([t, km]) => `${UNITS[t].name} ${km} km`).join(', ')}. Fires at enemy forces its side can see within range, without moving in.`, 'arng') : '')(rangeRows(a, ro))}${sw}</div>
+    <div class="ab-stats">${abDugCell(a, cell)}${knownMorale ? cell('Morale', mor + '%', 'Morale: it drops in a fight and recovers when supplied. Broken forces retreat.', mor < 30 ? 'warn' : '') : ''}${(sf => cell('Speed', abSpd(a) + '<small> km/d</small>' + (sf < 1 ? '<i class="ab-slow" aria-hidden="true">▼</i>' : ''), (ro ? 'Marching speed on open ground' : 'Marching speed on open ground without roads (km a day). ' + speedHTML(a).replace(/<[^>]+>/g, '')) + (sf < 1 ? ` Army efficiency: −${Math.round((1 - sf)*100)}% speed (over its limit).` : ''), sf < 1 ? 'slow' : ''))(ro && !knowA(a) ? 1 : stackSpd(a))}${cell('Strength', (ro ? '≈ ' : '') + Math.round(power(a)), 'Total strength: attack and defence of every unit, health and morale included')}${(rr => rr.length ? cell('Range', Math.max(...rr.map(e => e[1])) + '<small> km</small>', `Attack range: ${rr.map(([t, km]) => `${UNITS[t].name} ${km} km`).join(', ')}. Fires at enemy forces its side can see within range, without moving in.`, 'arng') : '')(rangeRows(a, ro))}${sw}</div>
     <div class="ab-dias">${types.map(t => diaHTML(a, t, ro)).join('')}</div>
     ${!ro && a.owner === PLAYER && shipsOnly(a) && !a.air && !a.fly ? fleetOrdersHTML(a) : ''}
-    ${sp.over ? `<div class="ab-stk" title="${stackText(sp)}. Split it into stacks of ${sp.limit} or fewer.">⚠ ${sp.size} / ${sp.limit} ${STACK_W[sp.dom]}: −${Math.round((1 - sp.dmg)*100)}% damage, −${Math.round((1 - sp.spd)*100)}% speed</div>` : ''}
     ${abUnit && abUnit.id === a.id && a.u[abUnit.t] > 0 ? unitDetailHTML(a, abUnit.t, ro) : ''}</div>`; }
 // a dug-in force's label in its bar (owner 2026-11-18, item 5: the badge's mark alone does not say what it means, and a phone cannot hover it):
 // "Dug in: +10% defence" where it stands in the open (and what a city gives), "+25% in a city" inside one (rules/combat.js DIG_DEF, DIG_CITY: digPct)
@@ -15111,7 +15534,7 @@ function foeHTML(a){ const P = G.P[a.to !== null ? a.to : a.at], st0 = statusTex
     <p class="small muted" style="margin:6px 0">${nationName(a.owner)} · ${REL[rel(PLAYER, a.owner).st]}. Select one of your forces, then tap this one to chase it or the province to attack.</p>
     <div class="row"><button class="btn" data-act="prov" data-id="${a.at}" ${G.P[a.at].sea ? 'disabled' : ''}>View province</button><button class="btn" data-act="clear">Close</button></div>`; }
 // ---- Army Info: the Strength table (rules/combat.js armyStrength: the same numbers the fight uses) ----
-const SI_WHY = {morale:'morale', supply:'out of supply', terrain:'terrain', stack:'stack efficiency', commander:'commander', landing:'landing', season:'season', river:'river crossing', shortage:'shortage of fuel, iron or electronics',
+const SI_WHY = {morale:'morale', supply:'out of supply', terrain:'terrain', stack:'army efficiency', commander:'commander', landing:'landing', season:'season', river:'river crossing', shortage:'shortage of fuel, iron or electronics',
   'home soil':'home soil', bunker:'bunker', doctrine:'doctrine', 'field hospitals':'field hospitals research', 'at sea':'embarked at sea', saturated:'jammed or saturated'};
 const siWhy = w => w.map(([k, f]) => `${SI_WHY[k] || k} ${f >= 1 ? '+' : '−'}${Math.abs(Math.round((f - 1)*100))}%`).join(', ');
 const siN = v => Math.abs(v) >= 100 ? String(Math.round(v)) : v >= 10 ? String(Math.round(v*10)/10) : String(Math.round(v*(v < 1 ? 100 : 10))/(v < 1 ? 100 : 10));
@@ -15132,8 +15555,8 @@ function armyInfoHTML(a){
     <div class="eyebrow">Strength</div>
     <table class="sitab"><thead><tr><th>Against</th><th>Attack</th><th>Defence</th></tr></thead><tbody>${X.rows.map(r => `<tr><th scope="row">${siIcon(r.k)}<span>${r.name}</span></th>${siCell(r.atk, C.blind)}${siCell(r.def, C.blind)}</tr>`).join('')}</tbody></table>
     ${C.blind ? '<p class="small muted">These are the base stats of their unit types. Their research, morale, supplies and condition are not known to you, so no modifiers are shown.</p>' : ''}
-    <p class="small si-note"><b>How to read it.</b> Attack is what an average unit of this force deals to that kind of target, defence what it holds out against that kind of attacker. A <b class="up">green ▲</b> or <b class="dn">red ▼</b> number is changed by something now (the base value is underneath; hover or tap it for the reasons). Strength depends on <b>health</b> (a unit fights at full power until it is destroyed, so a hurt force is weaker because it has fewer units left), on the <b>terrain</b> (cover for the holder, the unit mix's fit), on <b>morale and supply</b>, and on <b>efficiency</b>: a stack over its limit, a commander, shortages of fuel, iron or electronics.</p>
-    <p class="small si-note${sp.over ? ' bad' : ''}">${sp.over ? `⚠ ${stackText(sp)} (${sp.size} ${STACK_W[sp.dom]}, limit ${sp.limit}): split it to fight at full strength.` : `Stack ${sp.size} / ${sp.limit} ${STACK_W[sp.dom]}: no stack penalty.`}</p>
+    <p class="small si-note"><b>How to read it.</b> Attack is what an average unit of this force deals to that kind of target, defence what it holds out against that kind of attacker. A <b class="up">green ▲</b> or <b class="dn">red ▼</b> number is changed by something now (the base value is underneath; hover or tap it for the reasons). Strength depends on <b>health</b> (a unit fights at full power until it is destroyed, so a hurt force is weaker because it has fewer units left), on the <b>terrain</b> (cover for the holder, the unit mix's fit), on <b>morale and supply</b>, and on <b>efficiency</b>: an army over its limit (it deals less and takes more), a commander, shortages of fuel, iron or electronics.</p>
+    <p class="small si-note">${sp.over ? `<b style="color:${effCol(effPct(sp))}">Efficiency ${effPct(sp)}%</b>: ${effLoss(sp).replace(/ · /g, ', ')} (${sp.size} / ${sp.limit} ${effWord(sp)}). Armies at or under the limit fight at full strength.` : `<b style="color:var(--ok-t)">Efficiency 100%</b> (${sp.size} / ${sp.limit} ${effWord(sp)}). Armies at or under the limit fight at full strength.`}</p>
     <p class="small muted si-note">Rows: <b>Infantry</b>, <b>Armour</b>, <b>Jets</b>, <b>Helicopters</b>, <b>Drones</b>, <b>Ships</b> and <b>Submarines</b> use the game's damage classes (soft, armored, air, naval) and the counters of a Strike Jet, Attack Helicopter, Strike Drone, Frigate and Submarine. <b>Missiles</b>: the chance this force alone stops a lone cruise missile at its own province (its SAMs, Cruisers and Frigates shoot it in its last hour before it lands: it has 12 HP), and how hard a missile hits these units (defence). <b>Buildings</b>: bomb load (a Heavy Bomber is 1; only bombers wreck buildings), no defence. <b>Population</b>: war damage a strike adds to the province (artillery shelling, bombers); no unit takes damage as population.</p>
     <div class="row"><button class="btn primary" data-act="resume">Back to the map</button></div>`; }
 function armyHTML(a){
@@ -15146,6 +15569,7 @@ function armyHTML(a){
     const rkHTML = rkOn ? `<div class="rngp ${bomb ? 'in' : 'out'}"><b>${bomb ? 'In range: bombard' : 'Out of range'}</b> · ${fmt(rk.km)} km, range ${rk.range} km${bomb ? ' · it fires from where it stands every 15 minutes, without moving in' : rk.moving ? ' · it is on the move: it fires once it stands' : !rk.seen ? ' · no enemy force seen there' : ' · move closer, or march in'}</div>` : '';
     plan = `<div class="status move"><div class="eyebrow" style="margin-bottom:4px">Planned route</div>
       <b>${G.P[t].name}</b> · ${placeOwner(t)}${ok ? ` · about ${etaHours(a, targetPath, tgtEnd(t))} h${targetPath.some(q => G.P[q].sea) ? ' (by sea)' : ''}${(mx => mx ? ` · <span title="Share of the route by rail (×2.6, friendly lines only) and by road">${mx}</span>` : '')(a.air ? '' : mixText(routeMix(a, targetPath)))}${!a.air && riverLegs(a, targetPath).length ? (n0 => ` · crosses ${n0} river${n0 > 1 ? 's' : ''} (slower)`)(riverLegs(a, targetPath).length) : ''}` : !canEnter(PLAYER, t) ? `<br><span class="small">You are at ${REL[rel(PLAYER, S.owner[t]).st].toLowerCase()} with ${nationName(S.owner[t])}. Declare war in Diplomacy (D) to attack.</span>` : embarkWhy(a, t) ? `<br><span class="small">${embarkWhy(a, t)}</span>` : ' · no route'}${ok && routeNotes(a, t, targetPath, sel.targetPt).length ? `<br><span class="small">${routeNotes(a, t, targetPath, sel.targetPt).join(' · ')}</span>` : ''}${sel.surprise && sel.surprise.some(n => !atWar(PLAYER, n)) ? `<div class="small" style="color:var(--danger-t);margin-top:4px">⚠ This route crosses into ${sel.surprise.filter(n => !atWar(PLAYER, n)).map(nationName).join(' and ')}: sending it declares war (surprise attack).</div>` : ''}
+      ${ok ? routeEffHTML(a, t, targetPath) : ''}
       ${unkT && !foes.length ? '' : oddsHTML(a, t, foes)}${unkT ? '<br><span class="small" style="color:#9fd8ff">? An unidentified army is there: its strength is not in these odds. Send recon to identify it.</span>' : ''}${rkHTML}</div>
       <div class="row">${bomb ? '<button class="btn primary" data-act="bombard" title="Fire at this target from where the force stands; it does not move">Bombard</button>' : ''}<button class="btn ${sel.surprise && sel.surprise.some(n => !atWar(PLAYER, n)) ? 'war' : bomb ? '' : 'primary'}" data-act="send" ${ok ? '' : 'disabled'}>${sel.surprise && sel.surprise.some(n => !atWar(PLAYER, n)) ? 'Attack (declares war)' : odds(a, t, foes, undefined, viaOf(a)) < 0.9 ? 'Attack anyway' : 'Send force here'}</button>
       <button class="btn" data-act="prov" data-id="${t}" ${G.P[t].sea ? 'disabled' : ''}>View province</button>
@@ -15153,7 +15577,7 @@ function armyHTML(a){
   }
   return `${armyBarHTML(a)}${plan}
     <div class="status ${st0.cls}">${st0.long}</div>
-    <dl class="kv">${stackHTML(a)}<dt>Supply</dt><dd style="color:${supplied(a) ? 'var(--ok)' : 'var(--danger)'}">${supplied(a) ? (S.battles.includes(a.at) && a.to === null ? 'Supplied · fighting' : 'Supplied') : 'Cut off · −4% health a day'}</dd>
+    <dl class="kv"><dt>Supply</dt><dd style="color:${supplied(a) ? 'var(--ok)' : 'var(--danger)'}">${supplied(a) ? (S.battles.includes(a.at) && a.to === null ? 'Supplied · fighting' : 'Supplied') : 'Cut off · −4% health a day'}</dd>
     <dt>Speed</dt><dd>${speedHTML(a)}</dd>
     ${enemies.length ? `<dt>Enemy here</dt><dd>${Math.round(enemies.reduce((s, b) => s + power(b), 0))} strength${unkE ? ' · and an unidentified army' : ''}</dd>` : unkE ? '<dt>Here</dt><dd>An unidentified army</dd>' : ''}</dl>
     ${a.air || shipsOnly(a) ? '' : (c => c ? `<div class="cmd"><span class="ins">${'★'.repeat(c.rank)}</span><div><b>${RANKS[c.rank]} ${c.name}</b><div class="small muted">${TRAITS[c.trait].icon} ${TRAITS[c.trait].name}: ${TRAITS[c.trait].desc} · XP ${Math.round(c.xp)}${c.rank < 3 ? "/" + [0, 200, 600][c.rank] : ""}</div></div></div>` : '')(cmdOf(a))}
@@ -15166,7 +15590,7 @@ function armyHTML(a){
     <div class="row">
       ${paraOnly(a) ? `<button class="btn ${dropFor === a.id ? 'primary' : ''}" data-act="drop" ${canDrop(a, a.at).why && !S.bld[a.at].air ? 'disabled title="Paratroopers take off from a province with your airbase."' : `title="Then tap a province up to ${PARA_RANGE*KM_HEX} km away."`}>${dropFor === a.id ? 'Choose drop zone…' : 'Air drop'}</button>` : ''}
       <button class="btn" data-act="split-open" ${count(a) < 2 ? 'disabled' : ''} title="Choose exactly which units leave: per unit type, damaged units apart, several groups at once">Split…</button>
-      <button class="btn" data-act="merge" ${here.length < 2 ? `disabled title="${a.to !== null ? 'This force is on the move: merge once it arrives.' : 'No other idle force of yours is in this province.'}"` : `title="Combine all ${here.length} idle forces here into one.${(sp => sp.over ? ` ${stackText(sp)}.` : '')(stackPenalty({owner:PLAYER, u:Object.fromEntries(UT.map(t => [t, here.reduce((s0, b) => s0 + (b.u[t] || 0), 0)]))}))}"`}>Merge forces here${here.length > 1 ? ` (${here.length})` : ''}</button>
+      <button class="btn" data-act="merge" ${here.length < 2 ? `disabled title="${a.to !== null ? 'This force is on the move: merge once it arrives.' : 'No other idle force of yours is in this province.'}"` : `title="Combine all ${here.length} idle forces here, packed into as few armies ${onWater(a) ? `of ${STACK_LIM.sea} or fewer (at sea troops count with the ships)` : `of ${STACK_LIM.land} ground units (${STACK_LIM.sea} ships) or fewer`} as possible."`}>Merge forces here${here.length > 1 ? ` (${here.length})` : ''}</button>
       <button class="btn" data-act="stop" ${!a.path.length && a.to === null && !a.sail ? 'disabled' : ''} title="Stop right now, where the force stands">Halt</button>
     </div>
     ${here.length > 1 ? `<div class="armylist">${here.map(b => `<button data-act="army" data-id="${b.id}" ${b.id === a.id ? 'aria-pressed="true" style="border-color:var(--accent)"' : ''}><span class="an"><b>${armyName(b)}</b><span class="muted">${pluN(count(b), 'unit')}</span></span><span class="minis">${UT.filter(t => b.u[t]).map(t => `<span title="${b.u[t]} × ${UNITS[t].name}">${unitPic(t, 'sm')}${b.u[t]}</span>`).join('')}</span></button>`).join('')}</div>` : ''}`;
@@ -15378,7 +15802,7 @@ function provHTML(p){
     html += `<div class="status" style="border-left-color:${F.burning ? 'var(--danger)' : u <= 40 ? 'var(--accent)' : 'var(--ok)'}">Morale ${u}% → target ${Math.round(F.target)}% (${F.step >= 0 ? '+' : ''}${F.step} a day)${F.st !== 'home' ? ` · ${F.st === 'anx' ? 'annexed' : 'occupied'}: ${Math.round(F.out*100)}% output` : ''}${F.burning ? ` · <b style="color:var(--danger)">rebels ${Math.round(F.chance*100)}% at the day change</b>` : ''} <div class="bar" style="margin-top:4px"><i style="width:${u}%;background:${F.burning ? 'var(--danger)' : 'var(--accent)'}"></i></div>${o === PLAYER && P.city && F.st === 'occ' ? `<div class="row" style="margin-top:6px">${ax ? `<span class="small">Annexing · ${hoursTxt(c.h)} left</span>` : `<button class="btn" data-act="annex" data-id="${p}" ${why ? 'disabled' : ''} title="${why || '50% output, morale base 75, units can be mobilized here'}" style="padding:3px 8px;font-size:12px">Annex City · $${k.cash}M · ${k.mp}k · ${k.days} d</button>`}<span class="small muted">${F.burning ? 'Each of your units here halves the chance.' : 'Occupied: 25% output, no mobilizing.'}</span></div>` : ''}</div>`; } }
   if (!P.sea && o !== PLAYER){ html += `<div class="eyebrow">Intelligence · ${idleAgents(PLAYER).length} idle agent${idleAgents(PLAYER).length === 1 ? '' : 's'}</div><div class="row">${Object.entries(SPY_OPS).map(([k, O]) => { const c = spyCheck(PLAYER, p, k); return `<button class="btn" data-act="spy" data-k="${k}" data-id="${p}" ${c.ok ? '' : 'disabled'} title="${O.desc}${c.ok ? ` ${Math.round(c.chance*100)}% chance.` : ' ' + c.why}" style="padding:4px 8px;font-size:11.5px">${O.name} · $${O.cost}M</button>`; }).join('')}</div>`; }
   if (S.battles.includes(p) && here.some(a => count(a) && (a.owner === PLAYER || isAlly(PLAYER, a.owner) || armyShown(a, vis)))){ const B = S.bt && S.bt[p];   // (a battle you cannot see is not told: owner 2026-11-25, nothing of foreign forces outside your land and sight)
-    html += `<div class="status battle"><b>Battle in progress</b>${B ? ` · ${S.hour - B.h0} h` : ''} · front ${pluN(frontage(p), 'unit')}${B ? Object.keys(B.s).map(Number).filter(o => B.s[o].n).map(o => o !== PLAYER && !isAlly(PLAYER, o) && !here.some(a => a.owner === o && knowA(a, vis)) ? '\u0001' : o).filter((o, i, A) => o !== '\u0001' || A.indexOf(o) === i).map(o => { if (o === '\u0001') return '<br><span style="color:#9fd8ff">?</span> Unidentified army'; const b = B.s[o], l = Object.values(b.lost).reduce((x, y) => x + y, 0); return `<br>${o >= 0 ? flagHTML(o, 11) : `<span style="color:${shade(colorOf(o), 0.35)}">■</span>`} ${o === PLAYER ? 'You' : nationName(o)}: ${pluN(b.n, 'unit')}${b.n > b.F ? ` (${b.F} engaged)` : ''}${(b.dcur ?? b.dirs) > 1 ? ` · ${b.dcur ?? b.dirs} directions +${Math.round((flankF(b.dcur ?? b.dirs) - 1)*100)}%` : ''} · lost ${l}`; }).join('') : ''}</div>`; }
+    html += `<div class="status battle"><b>Battle in progress</b>${B ? ` · ${S.hour - B.h0} h` : ''} · front ${pluN(frontage(p), 'unit')}${B ? Object.keys(B.s).map(Number).filter(o => B.s[o].n).map(o => o !== PLAYER && !isAlly(PLAYER, o) && !here.some(a => a.owner === o && knowA(a, vis)) ? '\u0001' : o).filter((o, i, A) => o !== '\u0001' || A.indexOf(o) === i).map(o => { if (o === '\u0001') return '<br><span style="color:#9fd8ff">?</span> Unidentified army'; const b = B.s[o], l = Object.values(b.lost).reduce((x, y) => x + y, 0); return `<br>${o >= 0 ? flagHTML(o, 11) : `<span style="color:${shade(colorOf(o), 0.35)}">■</span>`} ${o === PLAYER ? 'You' : nationName(o)}: ${pluN(b.n, 'unit')}${(b.fn ?? b.n) > b.F ? ` (${b.F} engaged)` : ''}${(b.dcur ?? b.dirs) > 1 ? ` · ${b.dcur ?? b.dirs} directions +${Math.round((flankF(b.dcur ?? b.dirs) - 1)*100)}%` : ''} · lost ${l}`; }).join('') : ''}</div>`; }
   if (BLOCK.has(p)) html += `<div class="status battle">Blockaded by enemy ships: output −25%</div>`;
   if (own.length) html += `<div class="armylist">${own.map(a => `<button data-act="army" data-id="${a.id}"><span class="al">${leadT(a) ? unitPic(leadT(a), 'sm') : ''}<span>${armyName(a)} · ${count(a)}</span></span><span class="muted">Command</span></button>`).join('')}</div>`;
   if (mine && P.city) html += cityRecruitHTML(p);
@@ -15427,6 +15851,7 @@ document.addEventListener('click', e => {
       const on = !document.body.classList.contains('side-on'); if (on){ sideOpen = true; if (tab !== 'cmd' && sel.army === null && sel.prov === null) setTab('cmd'); } else { sideOpen = false; if (sel.army !== null || sel.prov !== null){ clearSel(); break; } } renderSide(true); break; }
     case 'side-x': sideOpen = false; if (sel.army !== null || sel.prov !== null) clearSel(); else renderSide(true); break;
     case 'send': if (a){ delete a.escort; delete a.raid; sendToTarget(a); } break;
+    case 'convoy': if (a && a.owner === PLAYER && !a.air){ delete a.escort; delete a.raid; sendToTarget(a); if (a.path.length){ const L = convoySplit(a); if (L.length) toast(`Sailing as ${L.length + 1} convoys: ${[a, ...L].map(count).join(', ')}. They join again once landed.`, 'info', null); } renderSide(true); } break;   // (rules/movement.js convoySplit)
     case 'untarget': sel.target = null; targetPath = null; renderSide(true); break;
     case 'drop': if (a){ dropFor = dropFor === a.id ? null : a.id; if (dropFor !== null) toast(`Tap a drop zone up to ${dropRange(a)*KM_HEX} km away.`, 'info', null); renderSide(true); } break;
     case 'split-open': if (a){ if (SPLIT && SPLIT.id === a.id){ SPLIT = null; renderSide(true); } else splitOpen(a); } break;
@@ -15441,11 +15866,11 @@ document.addEventListener('click', e => {
     case 'sp-tab': if (SPLIT){ SPLIT.g = Math.max(0, Math.min(SPLIT.plan.length - 1, +b.dataset.g)); renderSide(true); } break;
     case 'sp-inc': case 'sp-dec': if (a && SPLIT){ const k = b.dataset.k; spSet(a, k, (SPLIT.plan[SPLIT.g][k] || 0) + (act === 'sp-inc' ? 1 : -1)); renderSide(true); } break;
     case 'sp-go': if (a && SPLIT){ const n0 = count(a), out = splitPlan(a, SPLIT.plan, counterSpot(a)); SPLIT = null; if (out.length){ sfx('order'); toast(`Split ${n0} units into ${out.length + 1} forces: ${[a, ...out].map(count).join(' · ')}.`, 'info', null); selectArmy(out[0].id); } else renderSide(true); } break;
-    case 'merge': if (a && a.to === null && !a.fly){ for (const b2 of S.armies) if (b2 !== a && b2.owner === PLAYER && b2.at === a.at && b2.to === null && !b2.fly && !!b2.air === !!a.air) merge(a, b2); removeEmpty();
-        { const sp = stackPenalty(a); toast(`Merged into ${armyName(a)}: ${pluN(count(a), 'unit')}.${sp.over ? ` ${stackWarn(sp)}` : ''}`, sp.over ? 'bad' : 'good', null); } renderSide(true); } break;
+    case 'merge': if (a && a.to === null && !a.fly){ const L = mergePack(a);   // (packed into armies within the limits: rules/movement.js mergePack)
+        toast(L.length > 1 ? `Merged into ${L.length} armies: ${L.map(count).join(', ')}.` : `Merged into ${armyName(a)}: ${pluN(count(a), 'unit')}.`, 'good', null); renderSide(true); } break;
     case 'stop': if (a){ haltArmy(a); redraw(); renderSide(true); } break;
     case 'wing-split': if (a && a.air){ const n0 = count(a), w2 = splitWing(a); if (w2){ sfx('order'); toast(`Split ${n0} aircraft into two wings: ${count(a)} · ${count(w2)}.`, 'info', null); } renderSide(true); } break;
-    case 'wing-merge': if (a && a.air && mergeWings(a)){ const sp = stackPenalty(a); sfx('order'); toast(`Merged into ${armyName(a)}: ${count(a)} aircraft.${sp.over ? ` ${stackWarn(sp)}` : ''}`, sp.over ? 'bad' : 'good', null); renderSide(true); } break;
+    case 'wing-merge': if (a && a.air && mergeWings(a)){ const L = [a, ...wingSplit(a)]; sfx('order'); toast(L.length > 1 ? `Merged into ${L.length} wings: ${L.map(w => stackSizes(w).air).join(', ')} aircraft.` : `Merged into ${armyName(a)}: ${count(a)} aircraft.`, 'good', null); renderSide(true); } break;   // (over 5 aircraft: packed into wings within the limit, rules/air.js wingSplit)
     case 'wing-return': if (a && a.air && recallAir(a)){ cmdMode = null; sel.target = null; sel.want = null; sel.atk = null; sfx('order'); toast(`${armyName(a)} turns back to ${G.P[a.air.base].cityName || G.P[a.air.base].name}.`, 'info', null); redraw(); renderSide(true); } break;
     case 'fleet-escort': case 'fleet-raid': case 'fleet-blockade': { const f = armyById(+b.dataset.id); if (!f || f.owner !== PLAYER) break; let done = true;
       if (act === 'fleet-escort'){ if (f.escort != null) escortSet(f, null); else { const r = fleetEscortPick(f); if (r) escortSet(f, r.id); else done = false; } }
@@ -15886,7 +16311,9 @@ const HELP_SEC = [
     <li><b>Select many</b>: shift-click or shift-drag a box. <kbd>Ctrl</kbd>+4…9 saves a group, 4…9 recalls it.</li>
     <li><b>Split…</b> picks exactly which units leave, per unit type with damaged units listed apart, into one or several new groups. Presets: in half, evenly into 2–6, one group per type, or a single unit. <b>Split in half</b> does it in one click.</li>
     <li><b>Merge</b>: drag one of your counters onto another, or use Merge in the command bar.</li>
-    <li><b>Stack limit</b>: up to 10 ground units, 5 ships or 5 aircraft (a card of swarm drones counts once) fight at full strength in one force. A bigger stack deals 1 − 0.56 × ln(size ÷ limit) of its damage (20 ground units 61%, 30 38%, never below 25%) and moves slower (20: 90%, 50: 76%, never below 50%). Forces arriving in the same province merge only while they stay within the limit; merging past it warns you, and the counter gets a red stack mark. Attack with several stacks from several provinces: the front widens too.</li>
+    <li><b>Merge</b> packs the forces into as few armies of 10 or fewer as possible ("Merged into 3 armies: 10, 10, 7"); a drag may take an army over its limit, at a cost.</li>
+    <li><b>Army efficiency</b>: up to 10 ground units, 5 ships or 5 aircraft (a card of swarm drones counts once) fight at full strength in one army; troops on ships count with the ships (5 at sea). Over the limit the extra units add nothing: an army deals damage × limit ÷ size and takes damage × size ÷ limit (12 ground units: −17% damage, +20% damage taken; 15: −33%, +50%; 20: −50%, +100%), and moves slower (−5% per ground unit over 10, −10% per ship, aircraft or troop at sea over 5, at most −50%). Tap an army: its panel shows the efficiency and the exact losses. A route over the sea offers <b>Sail as convoys of 5</b>; the convoys join again once landed, and sail 15% faster next to a fleet of yours in the same sea.</li>
+    <li><b>Crowding</b>: more than 50 of your ground units standing in one province slow every army going into it by 1.5% per unit over (at most −60%); leaving, rail moves and retreats are never slowed. The route box and the army panel show it. Attack with several armies from several provinces: the front widens too.</li>
     <li><b>Moving or holding</b>: marching forces raise dust and show their heading; a force that has held its own ground for 12 h, or is on Defend stance, is dug in and gets an amber castle marker.</li></ul>`],
   ['terrain', 'Terrain', `<ul>
     <li><b>Defence</b>: mountains +30%, cities +25%, hills +20%, forest and marsh +15%. Open plains and desert give no cover.</li>
@@ -16027,19 +16454,20 @@ function warWarning(a){
     <div class="row">${threat[0] ? `<button class="btn primary" data-act="goto" data-id="${threat[0].P.id}">Go to ${threat[0].P.cityName || threat[0].P.name}</button>` : ''}<button class="btn" data-act="diplo-open">Diplomacy</button><button class="btn" data-act="resume">Back to the map</button></div>`, 'war');
 }
 // The game is decided: the Victory or the Defeat screen (the Defeat screen is round 2's again: owner, 2026-12-02; docs/DECISIONS.md UI-9).
-// Neither shows the achievements (they stay on World statistics). The clock stands still once the game is decided, won or lost, as it
-// always did: gOver() is the page's one name for that. A save of a lost game opens the Defeat screen again when it loads (endOnLoad).
-// The rules' verdict (S.over, S.overReason) is theirs and is never changed here.
+// Neither shows the achievements (they stay on World statistics). Since 2026-12-04 neither shows any figure either: just the picture, the
+// player's flag, the title (its small line above, with no date, and the nation's name under it) and the buttons (owner: "remove all the stats
+// from both screens"). The numbers and the line on how the game ended are on World statistics (statsHTML, endNote), which the second button opens.
+// The clock stands still once the game is decided, won or lost, as it always did: gOver() is the page's one name for that. A save of a lost
+// game opens the Defeat screen again when it loads (endOnLoad). The rules' verdict (S.over, S.overReason) is theirs and is never changed here.
 function gOver(){ return !!S && !!S.over; }
 function endOnLoad(){ if (S && S.over === 'lose' && S.started !== false) showEnd(true); }
+// how the game ended, in a sentence (with its figures): shown on World statistics once the game is decided (it was the Defeat and Victory screens' first line)
+function endNote(){ if (!S || !S.over) return ''; const win = S.over === 'win', mine = S.owner.filter(o => o === PLAYER).length;
+  return `${S.overReason === 'time' ? `Day ${DAY_LIMIT} has ended. ${win ? `${S.nations[PLAYER].name} grew the most (+${growth(PLAYER)} score).` : `${S.nations[PLAYER].name} grew ${growth(PLAYER) >= 0 ? '+' : ''}${growth(PLAYER)}, behind the leader.`}` : ''} ${S.overReason === 'coalition' ? `Your coalition${blocOfView(PLAYER) ? `, the ${blocOfView(PLAYER).name},` : ''} dominates the world together.` : S.overReason && S.overReason !== 'time' ? `${S.overReason} has achieved world dominance.` : ''} ${!S.overReason ? (win ? `${S.nations[PLAYER].name} controls ${mine} of ${G.landCount} land provinces and ${capsHeld(PLAYER)} capitals. The world is yours.` : `${S.nations[PLAYER].name} has lost its last city.`) : ''}${!win && S.nations[PLAYER].cash > 200 ? (N0 => { const short = [['mp', 20, 'manpower'], ['metal', 15, 'materials'], ['iron', 15, 'iron'], ['oil', 10, 'oil'], ['elec', 10, 'electronics'], ['rare', 10, 'rare materials']].find(([k, lim]) => N0[k] < lim); return short ? ` You had $${fmt(N0.cash)}M but ran out of ${short[2]}: ${short[0] === 'mp' ? 'build Recruiting Offices early and capture populous provinces' : `build an Arms Industry in ${/^[aeio]/.test(MAIN_NAME[short[0]]) ? 'an' : 'a'} ${MAIN_NAME[short[0]]} city early, capture such a city, or buy it on the Market`}.` : ` You had $${fmt(N0.cash)}M unspent: next time, turn money into troops and research early.`; })(S.nations[PLAYER]) : ''}`.replace(/\s+/g, ' ').trim(); }
 function showEnd(quiet){
-  const win = S.over === 'win', mine = S.owner.filter(o => o === PLAYER).length;
-  openModal(`<div class="mo mo-end ${win ? 'mo-win' : 'mo-lose'}"><i class="mo-pic" aria-hidden="true"></i><div class="mo-hd endhead">${flagHTML(PLAYER, 72, 'big')}<div class="mo-tt"><div class="eyebrow mo-lb"><span class="mo-l1">Iron Meridian: </span>World War III · ${localClock(S.hour)}</div><h1>${win ? 'Victory' : 'Defeat'}</h1><div class="mo-nat">${S.nations[PLAYER].name}</div></div></div></div>
-    <div class="mo-body"><p class="mo-lead">${S.overReason === 'time' ? `Day ${DAY_LIMIT} has ended. ${win ? `${S.nations[PLAYER].name} grew the most (+${growth(PLAYER)} score).` : `${S.nations[PLAYER].name} grew ${growth(PLAYER) >= 0 ? '+' : ''}${growth(PLAYER)}, behind the leader.`}` : ''}
-    ${S.overReason === 'coalition' ? `Your coalition${blocOfView(PLAYER) ? `, the ${blocOfView(PLAYER).name},` : ''} dominates the world together.` : S.overReason && S.overReason !== 'time' ? `${S.overReason} has achieved world dominance.` : ''}
-    ${!S.overReason ? (win ? `${S.nations[PLAYER].name} controls ${mine} of ${G.landCount} land provinces and ${capsHeld(PLAYER)} capitals. The world is yours.` : `${S.nations[PLAYER].name} has lost its last city.`) : ''}${!win && S.nations[PLAYER].cash > 200 ? (N0 => { const short = [['mp', 20, 'manpower'], ['metal', 15, 'materials'], ['iron', 15, 'iron'], ['oil', 10, 'oil'], ['elec', 10, 'electronics'], ['rare', 10, 'rare materials']].find(([k, lim]) => N0[k] < lim); return short ? ` You had $${fmt(N0.cash)}M but ran out of ${short[2]}: ${short[0] === 'mp' ? 'build Recruiting Offices early and capture populous provinces' : `build an Arms Industry in ${/^[aeio]/.test(MAIN_NAME[short[0]]) ? 'an' : 'a'} ${MAIN_NAME[short[0]]} city early, capture such a city, or buy it on the Market`}.` : ` You had $${fmt(N0.cash)}M unspent: next time, turn money into troops and research early.`; })(S.nations[PLAYER]) : ''}</p>
-    ${(() => { const st0 = S.stats || {}; return `<div class="statgrid">${[['Days', dayOf(S.hour)], ['Provinces taken', st0.taken || 0], ['Enemy units destroyed', st0.unitsKilled || 0], ['Units lost', st0.unitsLost || 0], ['Peak army', st0.peakArmy || 0], ['Technologies', Object.keys(S.nations[PLAYER].tech).length], ['Rare materials into research', fmt(st0.rareRes || 0)], ['Best rank', st0.bestRank ? '#' + st0.bestRank : '—']].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>${st0.bigBattle ? `<p class="small muted">Biggest battle: ${st0.bigBattle} units at ${st0.bigBattleAt} on day ${st0.bigBattleDay}.</p>` : ''}${chartSVG(0, 'Score over the campaign')}`; })()}
-    <div class="row mo-btns"><button class="btn primary" data-act="newgame">New campaign</button><button class="btn" data-act="stats-open">Full statistics</button><button class="btn" data-act="replay-open">Watch replay</button><button class="btn" data-act="resume">View the map</button></div></div>`, 'end');
+  const win = S.over === 'win';
+  openModal(`<div class="mo mo-end ${win ? 'mo-win' : 'mo-lose'}"><i class="mo-pic" aria-hidden="true"></i><div class="mo-hd endhead">${flagHTML(PLAYER, 72, 'big')}<div class="mo-tt"><div class="eyebrow mo-lb">Iron Meridian: World War III</div><h1>${win ? 'Victory' : 'Defeat'}</h1><div class="mo-nat">${S.nations[PLAYER].name}</div></div></div></div>
+    <div class="mo-body"><div class="row mo-btns"><button class="btn primary" data-act="newgame">New campaign</button><button class="btn" data-act="stats-open">World statistics</button><button class="btn" data-act="replay-open">Watch replay</button><button class="btn" data-act="resume">View the map</button></div></div>`, 'end');
   if (win) unlock('victory'); if (Math.floor(S.hour/24) >= SURVIVOR_DAY - 1 && S.nations[PLAYER].alive) unlock('survivor');
   document.querySelectorAll('#toasts .toast').forEach(t => { if (/^Achievement unlocked:/.test(t.textContent)) toastOut(t); });   /* one earned in the deciding hour goes too */
   if (!quiet) sfx(win ? 'win' : 'lose');
@@ -16330,9 +16758,52 @@ let last = 0, acc = 0, uiAcc = 0, abTickT = 0;   // (acc: the share of the hour 
 const TICK_MS = 8;   // the rules' share of a frame while an hour runs over several frames (see frame)
 // one map frame (see 'Redraw scheduling'): the registrations of this draw decide whether and when the next one comes
 function rdDraw(now){ const gap = now - (RD.dn || now); RD.dn = now; if (gap > 250) rdShift(gap - 50);
-  RD.dirty = false; RD.f = RD.a = 0; RD.nx = Infinity; RD.n++;
-  try { draw(now); } finally { ovOut(); } camSnapDraw(now); RD.dn2 = now;
-  RD.vx = view.x; RD.vy = view.y; RD.vs = view.s; }   // (after the draw: it clamps and snaps the view)
+  RD.dirty = false; RD.f = RD.a = 0; RD.nx = RD.sw = Infinity; RD.n++; RD.ds = performance.now();   // (RD.ds: when this draw began)
+  SEAQ.ok = SEAQ.end = false; SEAQ.cap = SEAQ.quiet && seaCapOK(now);
+  try { draw(now); } finally { ovOut(); seaCapOut(now); } camSnapDraw(now); RD.dn2 = now;
+  SEAQ.quiet = !RD.f && !RD.a && !RD.dirty && RD.sw !== Infinity && performance.now() >= RD.until;   // (nothing but the waves asked for the next frame)
+  RD.vx = view.x; RD.vy = view.y; RD.vs = view.s; }
+/* The waves' own step (MAP-SEA, sea speed, owner 2 December 2026: "Phones stay fast: frame rate no worse, battery saver respected"). On a quiet
+   map the waves were the only thing that moved, yet each of their steps (3 a second with the Battery saver, 12 without) drew the whole map again:
+   a phone's busy time doubled. A frame due for the waves alone (RD.sw; nothing else asked: no input, no other motion, no timed change, the view
+   and the layer as the last full draw left them) draws only what lies on or over the sea anew: the layer and its overlays laid again, the waves,
+   the sea's night, the world-space marks (outlines, links, lanes, zones), the weather, the night and the city lights (each drawn by the same code
+   as in draw, over the whole screen: the night and the lights act on the waves under them), and over all of it what the last full draw drew from
+   the lightning on (the names, counters, plates and the rest of the screen space), kept in a canvas of its own (SEAQ.top) by that draw. A full draw
+   keeps it only on a quiet map (the frame before asked for nothing but the waves, no effect alive) and only while all it draws there is drawn
+   over (source-over): anything else (an effect's glow added, a cut, a read of the map) makes that frame's copy unusable, and the map draws in full
+   (draw) until a quiet frame keeps a clean one again. Anything else asking for a frame gets a full draw, as before. */
+const SEAQ = {ok:false, end:false, cap:false, in:false, bad:false, quiet:false, top:null, bt:-1e9, L:null, k:''};
+const seaCapOK = now => now - SEAQ.bt > 2000 && !(FXM.fxLive() || MUZZ.length || AFX.boom.length || FX.length || FXM.mslOn() || FXQ.length || AFX.puff.length || WRECKS.length || WFX.list.length || WFX.burn.length || WFX.flash);
+// the canvas a quiet full draw keeps its upper part in: anything but a plain draw over it marks the copy unusable (SEAQ.bad)
+function seaCapCtx(g){ if (g.__sq) return g; g.__sq = 1; const P = CanvasRenderingContext2D.prototype, D = Object.getOwnPropertyDescriptor(P, 'globalCompositeOperation');
+  Object.defineProperty(g, 'globalCompositeOperation', {get(){ return D.get.call(this); }, set(v){ if (v !== 'source-over') SEAQ.bad = true; D.set.call(this, v); }});
+  for (const k of ['clearRect', 'getImageData', 'putImageData']) g[k] = function(...a){ SEAQ.bad = true; return P[k].apply(this, a); };
+  g.drawImage = function(...a){ if (a[0] === cv || a[0] === OV.cv) SEAQ.bad = true; return P.drawImage.apply(this, a); }; return g; }
+function seaCapIn(){ const Q = SEAQ, m = ctx; if (m !== MCTX) return; let T = Q.top || (Q.top = document.createElement('canvas')); if (T.width !== cv.width || T.height !== cv.height){ T.width = cv.width; T.height = cv.height; }
+  const g = seaCapCtx(T.getContext('2d')), P = CanvasRenderingContext2D.prototype; g.setTransform(1, 0, 0, 1, 0, 0); P.clearRect.call(g, 0, 0, T.width, T.height);
+  g.setTransform(m.getTransform()); g.globalAlpha = m.globalAlpha; g.globalCompositeOperation = 'source-over'; g.font = m.font; g.textAlign = m.textAlign; g.textBaseline = m.textBaseline; g.lineJoin = m.lineJoin; g.lineCap = m.lineCap;
+  g.lineWidth = m.lineWidth; g.setLineDash(m.getLineDash()); g.filter = 'none'; g.imageSmoothingEnabled = m.imageSmoothingEnabled; g.imageSmoothingQuality = m.imageSmoothingQuality; g.fillStyle = m.fillStyle; g.strokeStyle = m.strokeStyle;
+  Q.bad = m.globalCompositeOperation !== 'source-over' || m.filter !== 'none'; Q.in = true; ctx = g; }
+// the kept part laid over the map at the end of the full draw that kept it
+function seaCapOut(now){ const Q = SEAQ; if (!Q.in) return; Q.in = false; const g = ctx === OV.g ? null : ctx, m = MCTX; ctx = m;
+  m.setTransform(1, 0, 0, 1, 0, 0); m.globalAlpha = 1; m.globalCompositeOperation = 'source-over'; m.filter = 'none'; m.drawImage(Q.top, 0, 0);
+  if (g){ m.font = g.font; m.textAlign = g.textAlign; m.textBaseline = g.textBaseline; m.lineJoin = g.lineJoin; m.lineCap = g.lineCap; }
+  Q.ok = Q.end && !Q.bad; if (Q.bad){ Q.bt = now; Q.quiet = false; redraw(); }   // (the frame just drawn may be off where something was not drawn over: drawn again in full at once)
+  if (Q.ok){ const L = layer; Q.L = L; Q.k = [L.vx, L.vy, L.mx, L.my, L.s, L.dp || dpr, view.x, view.y, view.s, cv.width, cv.height, dpr, OV.on].join(','); } }
+// a frame due for the waves alone, over the view and the layer the kept copy was made with
+// (a full draw due within half a step anyway, the night's timed steps: drawn now, and the waves' step with it, as before)
+function seaOnly(now, el){ const Q = SEAQ, L = layer; return Q.ok && RD.sw !== Infinity && el >= RD.sw - 2 && RD.nx - el > SEA_SV/2 && !RD.dirty && !RD.f && !RD.a && now >= RD.until && !camFly && !ZTW && !drag && !pinch && !miniDrag
+    && !FADE.length && !GFX.lost && L === Q.L && L.s === view.s && Q.k === [L.vx, L.vy, L.mx, L.my, L.s, L.dp || dpr, view.x, view.y, view.s, cv.width, cv.height, dpr, OV.on].join(','); }
+function seaStep(now){ const Q = SEAQ, L = layer, hexPx = view.s*HS0; RD.sw = Infinity; RD.ns++; RD.ds = performance.now(); draw.now = now;
+  // (only the box of the screen that has sea is drawn again (SEAFX.sb, worked out for this view): the rest of the frame is as the last draw left it)
+  const B = SEAFX.sbv === [view.x, view.y, view.s, cw, ch, dpr].join(',') ? SEAFX.sb : null;
+  try { ctx = MCTX; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    if (B){ const x0 = Math.max(0, Math.floor(2*B[0])), y0 = Math.max(0, Math.floor(2*B[1])), x1 = Math.min(cv.width, Math.ceil(2*B[2])), y1 = Math.min(cv.height, Math.ceil(2*B[3])); ctx.beginPath(); ctx.rect(x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0)); ctx.clip(); }
+    const lx = Math.round((view.x - L.vx - L.mx)*dpr), ly = Math.round((view.y - L.vy - L.my)*dpr); ctx.drawImage(L, lx, ly); const O = ovlBuild(L); if (O) ctx.drawImage(O, lx, ly);
+    drawCraters(now); drawSeaSurface(now, false); drawSeaNight(); drawWorldMarks(now, visibleSet(PLAYER), 1/view.s, hexPx); drawWeather(now); drawNightPass(hexPx, true); drawCityPass(hexPx);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(Q.top, 0, 0); }
+  catch (e) { Q.ok = false; redraw(); } finally { ctx = MCTX; ctx.restore(); } }   // (after the draw: it clamps and snaps the view)
 // after frames that were not drawn, the map's own easing and expiry clocks move on by the time that was skipped, as if it had stood still:
 // counters and models do not fade in again, cached formations, facings and model sheets are not dropped, springs do not snap
 function rdShift(ms){ const sh = (M, ...ks) => { for (const E of M.values()) for (const k of ks) if (typeof E[k] === 'number') E[k] += ms; };
@@ -16357,7 +16828,8 @@ function frame(now){
   const md = $('modal'), menu = !md.hidden && md.classList.contains('menu');   // the title and picker screens cover the whole map with their art
   const cover = menu || !!(GLOBE && GLOBE.covering()); if (cover !== RD.cov){ RD.cov = cover; redraw(); }
   if (!cover){ const iv = rdInterval(now);   // the 2D map, when a frame is due: a frame-time accumulator keeps a capped rate even (30 fps on a 60, 120 or 144 Hz screen)
-    if (iv !== Infinity && now - RD.last >= iv - 2){ RD.last = iv > 0 && now - RD.last < iv + 40 ? RD.last + iv : now; rdDraw(now); } }   // the globe covers the map: skip the 2D frame (the game clock keeps running)
+    if (iv !== Infinity && now - RD.last >= iv - 2){ const l0 = RD.last, so = seaOnly(now, now - l0); RD.last = iv > 0 && now - RD.last < iv + 40 ? RD.last + iv : now;
+      if (so){ RD.nx = Math.max(0, RD.nx - (RD.last - l0)); seaStep(now); } else rdDraw(now); } }   // (a frame due for the waves alone: their own step; the other timed changes keep their time)   // the globe covers the map: skip the 2D frame (the game clock keeps running)
   else if (!menu && mini && !mini.hidden && now - (drawMini.t || 0) > 100){ drawMini.t = now; drawMini(); }   // the minimap still frames the side of the earth the globe faces
   if (cover) ovClear();
   else if (geoDirty){ geoDirty = false; rebuildOwnerGeo(); }   // ...but keep the ownership version current for the globe's territories
@@ -16451,9 +16923,9 @@ if (location.protocol === 'file:' && window.__im) window.__im.dtProbe = (k, tx, 
 if (location.protocol === 'file:' && window.__im) Object.defineProperties(window.__im, {jungle:{get:() => DT_JV, set:v => { DT_JV = DT_JP[v] ? v : 'off'; for (const m of DT.ready) DT.pend.delete(m.key); DT.ready = []; DT.job = null; gfxReset(); redraw(); }}, jungleRv:{value:(x, y) => { const C = dtCells(); return C && C.rv ? (x === undefined ? {w:C.rv.w, h:C.rv.h, y0:C.rv.y0} : dtRvAt(x, y)) : null; }}});   // JUNGLE: the looks for the owner's sheets ('c2' the default, 'a', 'b', 'c'; 'off' the old canopy): every detail tile and the far texture made again
 if (location.protocol === 'file:' && window.__im) window.__im.dtFar = () => { const FL = dtFarLand(), F = DT.far && DT.far.T === GEO.terrain ? DT.far : null;
   return {on:dtFarOn(), total:FL ? FL.L.length : 0, done:F && FL ? FL.L.filter(([tx, ty]) => F.mv[ty*FL.nW + tx] === DT.mv + 1).length : 0, used:dtFarTex() !== GEO.terrain, ms:DT.ms}; };   // the far texture's progress (MAP-TEXTURE)
-if (location.protocol === 'file:' && window.__im) window.__im.seaFx = {field: k => { delete SEAFX.fld[k]; for (const _ of seaField(k)); return SEAFX.fld[k]; }, stat: k => { const it = seaTileStatic(k); let r; while (!(r = it.next()).done); return r.value; }, live: k => { const it = seaTileLive(k); let r; while (!(r = it.next()).done); return r.value; }, get J(){ return SEAJ; }, get O(){ return SEAO; }, depth: () => bakeSeaDepth(), far: () => { SEAFX.far = null; return seaFarTex(); }, get FX(){ return SEAFX; }, get GEO(){ return GEO; }};   // the sea's bakes, for timing (MAP-SEA)
+if (location.protocol === 'file:' && window.__im) window.__im.seaFx = {field: k => { delete SEAFX.fld[k]; for (const _ of seaField(k)); return SEAFX.fld[k]; }, stat: k => { const it = seaTileStatic(k); let r; while (!(r = it.next()).done); return r.value; }, live: k => { const it = seaTileLive(k); let r; while (!(r = it.next()).done); return r.value; }, frames: k => { const it = seaTileFrames(k); let r; while (!(r = it.next()).done); return r.value; }, get J(){ return SEAJ; }, get O(){ return SEAO; }, depth: () => bakeSeaDepth(), far: () => { SEAFX.far = null; return seaFarTex(); }, get FX(){ return SEAFX; }, get GEO(){ return GEO; }, get SC(){ return SEASC; }, get Q(){ return SEAQ; }, held: () => seaStill()};   // the sea's bakes, for timing (MAP-SEA); SC the change sheets made into canvases, Q the waves' own step (seaStep); held: the waves held still (a phone with the saver on)
 if (location.protocol === 'file:' && window.__im) Object.defineProperty(window.__im, 'sea', {get: () => SEA_OPT, set: v => { if (!SEAO[v] || v === SEA_OPT) return; SEA_OPT = v;   // MAP-SEA: the sea's look for the comparison sheets ('a', 'b', 'c'; 'm' the look before)
-  for (const k in MAPS) MAPS[k].seaTex = undefined; if (G) G.seaTex = undefined; for (const k of ['stp', 'fsp', 'far', 'mp', 'pat', 'nt', 'nk']) SEAFX[k] = null; SEAFX.k = SEAFX.fk = '';
+  for (const k in MAPS) MAPS[k].seaTex = undefined; if (G) G.seaTex = undefined; for (const k of ['stp', 'fsp', 'far', 'mp', 'pat', 'nt', 'nk', 'cv', 'wfp', 'lp0', 'lp1']) SEAFX[k] = null; SEAFX.k = SEAFX.fk = SEAFX.fsk = ''; seaPVDrop();
   if (GEO){ GEO.seaTex = bakeSeaDepth(); } layerKey = ''; geoDirty = true; redraw(); }});
 if (location.protocol === 'file:' && window.__im) Object.defineProperty(window.__im, 'seamix', {get: () => SEA_MIX, set: v => { if (!['none', 'patch', 'region', 'depth'].includes(v) || v === SEA_MIX) return; SEA_MIX = v;   // MAP-SEA-MIX: where the original colour is mixed in, for the sheets
   for (const k in MAPS) MAPS[k].seaTex = undefined; if (G) G.seaTex = undefined; for (const k of ['far', 'nt', 'nk']) SEAFX[k] = null;

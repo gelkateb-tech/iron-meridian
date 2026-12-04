@@ -93,6 +93,34 @@ SUBJECTS['army-base-1'] = (
     "A temporary army field camp, level 1 of 5: a few green canvas military tents in two short rows, low khaki sandbag walls "
     "around the tents and at the gate, a chain-link fence around the whole camp with one gate and a small sandbagged guard "
     "post beside it, bare packed earth inside the fence, and two olive-green army trucks parked beside the tents.")
+# ---- ARMY BASE AS ONE BUILDING: owner's Gemini test of 2026-12-03 (one round, nothing in the game). Reference: the owner's Blender
+# test 3 (assets/art-src/ref-army-base-test-3-single.png, flattened on grey) for layout and camera; ba-hospital-2.png for the look.
+STYLES['army-single'] = STYLE_REAL.replace("No text, no letters, no numbers, no emblems, no logos, no watermark.",
+    "One single building with its few props, not a compound: no fence, no wall around it, no lawn, no trees, no paved yard, no "
+    "ground patch, no road. A plain flag without any emblem is allowed. No text, no letters, no numbers, no emblems, no logos, "
+    "no watermark.").replace("the facility fills about 85 percent", "the building and its props fill about 85 percent").replace(
+    "; paved areas such as yards and parade grounds are separate flat pieces lying on the grey", "")
+REF_INTRO = {'army-single': ("Two reference pictures are attached. The FIRST is a simple 3D mock-up: copy its layout, proportions and camera "
+    "angle (one chunky flat-roofed military headquarters block with a lower side wing, an entrance canopy at the front, sandbags at "
+    "the entrance and a tank parked in front, seen from its front-left corner from above). Do NOT copy its clean, flat toy look. "
+    "The SECOND is one of this game's building pictures: match its realistic rendering, materials, weathering, lighting direction, "
+    "soft shadows, camera height and plain light grey background.\n\n")}
+ARMY_SINGLE = ("Army Base, level 1 of 5, as ONE realistic military headquarters building: a chunky two-storey block of weathered "
+    "concrete painted dark olive green with sand-coloured trim, a flat roof with a low parapet, rows of dark windows, and a lower "
+    "one-storey side wing on its left with a closed vehicle garage door. On the roof: a small radar dish and a tall thin radio "
+    "antenna, and a roof hatch housing. ")
+SUBJECTS['army-single-a'] = ARMY_SINGLE + ("At the front, a concrete entrance canopy over short steps, guarded by a clearly visible "
+    "L-shaped wall of stacked khaki sandbags about waist high. A tall flagpole beside the entrance with a large plain olive-and-sand "
+    "flag. An olive-green main battle tank parked in front of the building to the right of the entrance, its gun pointing to the "
+    "right; the tank is large and easy to see. Dark olive and sand colours, strongly military even when shown very small.")
+SUBJECTS['army-single-b'] = ARMY_SINGLE + ("At the front, an entrance canopy with a curved wall of stacked khaki sandbags in front "
+    "of it, and a second small sandbag ring with a machine-gun position at the front corner. A big plain olive flag on a pole on the "
+    "roof, clearly visible. An olive-green main battle tank parked diagonally in front of the right half of the building, large in "
+    "the frame. Darker olive walls, sand trim, a little dust and weathering. Strongly military even when shown very small.")
+SUBJECTS['army-single-c'] = ARMY_SINGLE + ("The building is a little wider and blockier, with a sand-coloured ground floor and dark "
+    "olive upper floor. At the entrance, a thick double row of khaki sandbags in a U shape around the steps. A tall flagpole at the "
+    "front corner with a large plain sand-coloured flag with an olive stripe. A sand-and-olive main battle tank parked in front, "
+    "turret turned toward the viewer, large and easy to see. Strongly military even when shown very small.")
 SUBJECTS['construction-1'] = (
     "A building site, generic and for any kind of building: a rectangular excavated pad of bare brown earth with a shallow "
     "pit and a ramp, a yellow tower crane standing beside it with its jib reaching over the pad, a small white site cabin "
@@ -260,6 +288,93 @@ GROWS = {
         "one more parallel pier with a big grey cruiser; one more dry dock holding a big grey warship hull, with one more "
         "gantry crane; two more grey warehouses; a second white radar dome by the command building; a fourth round white "
         "fuel tank"),
+}
+
+# ---- ARMY BASE AS ONE BUILDING, LEVELS 1-5 ('army-hq'; the owner picked variation B on 2026-12-03: "army base use B"). Level 1 is
+# ba-army-hq-1.png, a copy of ba-army-single-b.png (SUBJECTS['army-single-b'], STYLES['army-single']); levels 2-5 grow one from the
+# other with GROW_TEXT['army-hq'] and GROW_END['army-hq'], which carry the 'army-single' rules (one building, no compound). The old tent
+# camp pictures (ba-army-base-*) stay on file.
+STYLES['army-hq'] = STYLES['army-single']
+GROWS.update({
+    'army-hq-2': ('army-hq-1',
+        "a single-storey vehicle shed built onto the right-hand end of the main block, continuing its front wall, in the same "
+        "weathered dark olive concrete with sand-coloured trim and a flat roof with a low parapet; the shed has two wide open "
+        "vehicle bays facing the front, and an olive-green army truck stands inside one of them. An olive-green eight-wheeled "
+        "armoured personnel carrier parked beside the existing tank, at the same scale as the tank. The curved sandbag wall in "
+        "front of the entrance made longer, continuing along the front of the building in the same stacked khaki sandbags"),
+    'army-hq-3': ('army-hq-2',
+        "a third storey built on top of the main two-storey block, with the same rows of dark windows, sand-coloured trim and "
+        "flat roof with a low parapet, so the main block is clearly taller; the roof flag, the roof hatch housing with its "
+        "small dish and the round sandbag ring that were on the old roof now stand on the new, higher roof (the machine-gun "
+        "sandbag ring on the ground stays where it is). On that roof, a tall steel lattice radio mast and a bigger "
+        "radar dish on a short base. A second olive-green main battle tank, the same kind as the first tank, parked beside the first tank. A "
+        "small square guard tower of the same olive concrete, two storeys high with a sandbagged lookout on its top, attached "
+        "to the front corner of the low left wing"),
+    'army-hq-4': ('army-hq-3',
+        "a second long wing: a two-storey barracks block of the same weathered dark olive concrete with sand-coloured trim, "
+        "rows of dark windows and a flat roof with a low parapet, joined to the back of the right-hand end of the building and "
+        "running back from it, so that seen from above the whole building forms an L shape. On the flat roof of the low left "
+        "wing, an olive-green anti-aircraft gun with its twin barrels raised, inside a ring of stacked khaki sandbags. The "
+        "armoured vehicles already parked in front (three tanks and the armoured personnel carrier) and the truck stay exactly "
+        "where they are; no more vehicles"),
+    'army-hq-5': ('army-hq-4',
+        "the finished, fortified headquarters: a row of tall grey precast concrete blast-wall segments (T-walls) standing "
+        "side by side along the front of the building in place of part of the sandbag wall, with a gap left at the entrance. "
+        "A large white radar dome on a short square base on the main roof. A helipad on the flat roof of the barracks wing: "
+        "a large plain white painted circle, with no letter inside it and no helicopter. The flag on the roof made bigger: a "
+        "larger plain olive flag on a taller pole. The four armoured vehicles already parked in front and the truck stay "
+        "exactly where they are; no more vehicles. Still one building: no fence, no lawn, no ground patch"),
+})
+# ---- ARMY BASE LEVELS 4 AND 5 REDONE (owner 2026-12-04: "keep every vehicle the same size as on level 1, at every level"; level 5:
+# "blast walls low and close around the building, not two tall rows in front; no extra wings at the back; a bigger flag"). Edits
+# (EDIT_HQ, no shrinking) of the mirrored pictures: army-hq-4b from today's ba-army-hq-4.png (vehicles about 1.35 times bigger: on the
+# map they were 0.74 of level 1's), army-hq-5b from army-hq-4b. Saved as ba-army-hq-4b/5b.png, then copied over ba-army-hq-4/5.png
+# for the cut-out. Levels 2 and 3 were not redone: on the map their vehicles were already level 1's size (1.03 and 1.04).
+EDIT_HQ = ("Edit the attached picture of one realistic military headquarters building with its few props, on a plain light grey "
+    "background. Change only this: {}. Keep everything else exactly as it is: the building, its wings, windows, roofs and roof "
+    "details, the sandbag walls, the machine-gun sandbag ring, the camera angle, the framing and the scale of the building (do not "
+    "zoom in or out), the lighting from the upper left with soft shadows to the lower right, the colours, the realistic rendering "
+    "and the plain flat light grey background. One single building, not a compound: no fence, no perimeter wall at a distance, no "
+    "lawn, no trees, no paved yard, no ground patch, no road. A plain flag without any emblem is allowed. No text, no letters, no "
+    "numbers, no emblems, no logos, no watermark.")
+HQ_EDITS = {
+    'army-hq-4b': ('army-hq-4', "the armoured vehicles parked in front of the building are too small for the building. Make each "
+        "of them about 1.35 times its current length, width and height: the three olive-green main battle tanks and the olive-green "
+        "eight-wheeled armoured personnel carrier, so that each tank's hull, without its gun, is about 1.4 times as long as the "
+        "entrance canopy is wide. They stay the same models, colours and facing, parked in the same order and in about the same "
+        "places in front of the building; move them a little apart or a little forward so that none of them overlaps another "
+        "vehicle, the sandbag wall or the building, and every one stays fully inside the frame. The truck inside the garage and "
+        "the anti-aircraft gun on the roof stay as they are. The building itself is not made bigger or smaller"),
+    # army-hq-4b grew only the two front tanks (about 1.4 times); the middle tank stayed as it was and the carrier grew 1.18 times
+    'army-hq-4c': ('army-hq-4b', "the two tanks parked at the very front, nearest the bottom of the picture, are the right size; "
+        "the other two vehicles are too small. Make the middle tank (parked between the eight-wheeled armoured personnel carrier "
+        "and the sandbag wall, its gun pointing to the left) exactly as big as the two front tanks: about 1.4 times its current "
+        "length, width and height. Make the eight-wheeled armoured personnel carrier about 1.2 times its current size, so its "
+        "hull is as long as a front tank's hull. Both stay the same models, colours and facing, in about the same places; move "
+        "them a little apart so that no vehicle overlaps another vehicle, the sandbag walls, the machine-gun ring or the "
+        "building. The two front tanks, the truck in the garage and the anti-aircraft gun on the roof stay exactly as they are. "
+        "The building itself is not made bigger or smaller"),
+    # army-hq-4c: the middle tank grew 1.16 times (still about 0.83 of the front tanks), the carrier 1.14 times. army-hq-4d (kept as
+    # level 4): all three tanks the size of level 1's on the map (0.98-1.04); the middle tank turned and parked at the entrance
+    'army-hq-4d': ('army-hq-4c', "the middle tank (parked between the eight-wheeled armoured personnel carrier and the curved "
+        "sandbag wall, its gun pointing to the left) is still smaller than the two tanks at the very front. Make it exactly as big "
+        "as those two front tanks: about 1.2 times its current length, width and height. To make room, move the middle tank a "
+        "little down and to the right, and move the curved sandbag wall in front of it a little toward the bottom of the "
+        "picture; no vehicle may overlap another vehicle, the sandbag walls, the machine-gun ring, the entrance canopy or the "
+        "building. The two front tanks, the armoured personnel carrier, the truck in the garage and the anti-aircraft gun on "
+        "the roof stay exactly as they are. The building itself is not made bigger or smaller"),
+    'army-hq-5b': ('army-hq-4d', "make it level 5 of 5, the finished, fortified headquarters, on exactly the same building "
+        "footprint: no new wings, blocks or building parts anywhere, at the back or at the sides. Add: (1) low blast walls close "
+        "around the building: one single continuous line of low grey precast concrete barrier segments, the same kind as the low "
+        "concrete barriers already standing at the building's corners and only a little taller, about as high as the parked tanks, "
+        "standing side by side right along the foot of the building's outer walls, close to them, all the way round the building "
+        "(both sides and the back; at the front, along the foot of the front walls on both sides of the entrance canopy, behind "
+        "the parked vehicles), with an opening at the entrance. Not a row of tall walls, not a row standing out in front of the "
+        "building or in front of the vehicles. (2) The small flag on the main roof made much bigger: a large plain olive "
+        "flag about three times its current size on a taller pole, clearly visible. (3) A large white radar dome on a short square "
+        "base on the main roof. (4) A helipad on the flat roof of the long barracks wing: a large plain white painted circle, "
+        "with no letter inside it and no helicopter. The parked vehicles stay exactly where they are and exactly their current "
+        "size; no more vehicles"),
 }
 
 # ---- the research screen: one shared style for every banner and icon (owner: realistic, same style and lighting for all)
@@ -694,6 +809,23 @@ GROW_END = {   # per building, after "layout direction"
     'recruiting-office': (", with the same realistic level of detail: new buildings line up with the existing ones along the "
                    "same diagonal axes. The background stays a plain flat uniform light grey. No ground slab, base platform "
                    "or outline around the whole base, no text, no letters, no emblems."),
+    'army-hq': (": new wings are joined to the existing building along the same diagonal axes, so it stays one compact building "
+                "with its few props. One single building, not a compound: no fence, no perimeter wall around it (short sandbag "
+                "walls and blast walls at its front are fine), no lawn, no trees, no paved yard, no ground patch, no road. The "
+                "background stays a plain flat uniform light grey with only the soft shadows: no ground slab, base platform or "
+                "outline around the building. A plain flag without any emblem is allowed. No text, no letters, no numbers, no "
+                "emblems, no logos, no watermark."),
+}
+GROW_TEXT = {   # per building, instead of GROW
+    'army-hq': ("The attached picture shows one realistic military headquarters building with its few props, drawn small in the "
+                "middle of the frame, with empty light grey space around it. Turn it into the next, clearly larger and more "
+                "fortified level of the same building: keep everything already there exactly as it is, where it is and at "
+                "exactly its current size, shape and colour (the building, its roof details, the curved sandbag wall, the "
+                "machine-gun sandbag ring, the roof flag and the vehicles), and build the additions onto it and in the empty "
+                "space close around it, so the larger building fills the frame with a small margin; every piece stays fully "
+                "inside the frame, none touching or crossing its edge. Add: {}. New parts have the same scale as the existing "
+                "ones and the same realistic rendering, weathered materials, dark olive and sand colours, camera angle and "
+                "height, lighting, shadow direction and layout direction{}"),
 }
 SHRINK = 0.8   # a GROWS picture: the level before is shrunk to this in the middle of the frame, leaving room for the additions
 
@@ -2409,6 +2541,7 @@ def review_what(name):
     if name in SUBJECTS: return SUBJECTS[name]
     if name in MOMENTS: return MOMENTS[name]
     if name in BUNKER_EDITS: return 'an edit of the same bunker at level 1, grown to level 5: ' + BUNKER_EDITS[name][1]
+    if name in HQ_EDITS: return 'an edit of the same headquarters building (one level of a building growing from level 1 to 5): ' + HQ_EDITS[name][1]
     if name in GROWS: return 'a building level: ' + GROWS[name][1]
     return name
 
@@ -2527,7 +2660,7 @@ def match(look):
 # merged into this log they would count again and lower the estimate by that much: the safe direction.)
 # RE-BASED 2026-11-29 on the owner's real figure for the Fable polish pass: "my real balance is $15.23 ... Set the tool's floor guard to $1
 # so a batch never runs the account dry" (owner, 2026-11-29). The log then stood at 3017 calls, $64.965 (unit-art-3's log, copied here).
-BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 64.965, 3017, 15.23, 0.0, 1.0
+BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 64.965, 3017, 14.98, 0.0, 5.0
 BASELINE_NOTE = "the owner's $15.23 (2026-11-29)"
 def spend_totals():
     rows = [json.loads(l) for l in open(LOG)] if os.path.exists(LOG) else []
@@ -2593,11 +2726,11 @@ def request(name, refs, change=None):
     """the generateContent request body for a name (SUBJECTS or GROWS), or for an --edit (change set)"""
     if change is not None:
         REF_USED[name] = [os.path.relpath(x, ROOT) for x in refs if isinstance(x, str)]
-    if change is not None: text, images = (EDIT_V2 if name.startswith('v2-') else EDIT).format(change), refs
+    if change is not None: text, images = (EDIT_V2 if name.startswith('v2-') else EDIT_HQ if name in HQ_EDITS else EDIT).format(change), refs
     elif name in GROWS:
         before, add = GROWS[name]; src = os.path.join(OUT, f'ba-{before}.png')
         if not os.path.exists(src): raise SystemExit(f'{name} grows from {os.path.relpath(src, ROOT)}, which is not there yet')
-        text, images = GROW.format(add, GROW_END.get(building(name), GROW_END['recruiting-office'])), [shrunk(src)]
+        text, images = GROW_TEXT.get(building(name), GROW).format(add, GROW_END.get(building(name), GROW_END['recruiting-office'])), [shrunk(src)]
     elif name in REDRAWS:
         src, desc = REDRAWS[name]; src = os.path.join(OUT, src)
         if not os.path.exists(src): raise SystemExit(f'{name} is redrawn from {os.path.relpath(src, ROOT)}, which is not there')
@@ -2625,7 +2758,8 @@ def request(name, refs, change=None):
                 'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': '21:9' if ban else '1:1', 'imageSize': '2K' if ban else '1K'}}}
     else:
         text, images = prompt(name), refs
-        if refs and building(name) in STYLES:   # a detail reference only (e.g. a top-down crop of another base)
+        if refs and building(name) in REF_INTRO: text = REF_INTRO[building(name)] + text
+        elif refs and building(name) in STYLES:   # a detail reference only (e.g. a top-down crop of another base)
             text = ('The attached picture is a top-down detail crop of another military base. Match only its realistic level of '
                     'detail, its materials and textures; use the camera, background and layout described here, not the '
                     "picture's.\n\n") + text
@@ -2777,6 +2911,7 @@ def main(a):
         elif a[i] == '--prep-moments': prep_moments(a[i + 1:]); return
         elif a[i] == '--edit': edits.append((a[i + 2], [a[i + 1]], a[i + 3])); i += 3
         elif a[i] in BUNKER_EDITS: edits.append((a[i], [os.path.join(OUT, f'ba-{BUNKER_EDITS[a[i]][0]}.png')], BUNKER_EDITS[a[i]][1]))
+        elif a[i] in HQ_EDITS: edits.append((a[i], [os.path.join(OUT, f'ba-{HQ_EDITS[a[i]][0]}.png')], HQ_EDITS[a[i]][1]))
         elif a[i] in SUBJECTS or a[i] in UNIT_LOOKS or a[i] in GROWS or a[i] in ICONS or a[i] in REDRAWS or a[i] in RES_ICONS or a[i] in R_BANNERS or a[i] in R_ICONS or a[i] in MOMENTS: names.append(a[i])   # repeat a name for more tries
         else: raise SystemExit(f'unknown name or option: {a[i]} (see --list)')
         i += 1

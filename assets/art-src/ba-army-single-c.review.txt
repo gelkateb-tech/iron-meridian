@@ -1,0 +1,3 @@
+FLAG
+- 5. Contains a visible flag, violating the strict no-flags rule.
+- 7. Features extra unrequested human soldier figures near the entrance.

@@ -18,6 +18,7 @@ IM.api = {
   // orders (first argument: the nation, or its force)
   recruit, build, buildMissile, startResearch, buildLink,
   orderMove, haltArmy, splitArmy, splitPlan, merge, addStop, undoStop, stopsOf, stopsEta,
+  mergePack, limitSplit, convoySplit, wingSplit, stackPenalty, crowdOf,   // (army efficiency: the Merge button's packing, the old-save split, convoys of 5)
   orderAir, recallAir, splitWing, mergeMates, mergeWings, orderDrop, launchMissile, launchSat, startSpy,
   declareWar, surpriseWar, acceptOffer, applyDeal,
   // the Diplomacy screens (rules/dealings.js): people, threads, trades and the relation menu (first argument: the seat), and their pure readers
