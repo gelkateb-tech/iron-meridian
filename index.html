@@ -7269,10 +7269,10 @@ const zoomK = hexPx => Math.max(0.75, Math.min(hexPx > 24 ? Math.min(3, Math.max
    fixed bearing of their own at rest (turning smoothly, never offset per frame); night darkens them like the map. Drawn over the path lines and
    under the names, the HQ and the counters; only what is on screen (and a margin) is drawn, at most 40 groups (24 with low effects) a frame,
    those nearest the middle of the view first. Wings in flight keep their flat icons. Settings: 'Troop models' (off: the counters only). */
-const TMM = {inf:['sol', 'hmv'], reb:['reb'], para:['sol'], mar:['sol'], spec:['ssf'], at:['sat'], jam:['hmv'], mrif:['sol', 'hmv'], mgrd:['hmv'], mmad:['hmv'], mdrn:['hmv'], ifv:['ifv'], tank:['tank'], art:['art'], mlrs:['mlrs'], sam:['sam'], frig:['frig'], sub:['sub'], crui:['crui'], carr:['carr'], lst:['lst'],
+const TMM = {inf:['sol', 'hmv'], reb:['reb'], para:['sol'], mar:['sol'], spec:['ssf'], at:['sat'], jam:['hmv'], mrif:['mcr', 'hmv'], mgrd:['hmv'], mmad:['hmv'], mdrn:['hmv'], ifv:['ifv'], tank:['tank'], art:['art'], mlrs:['mlrs'], sam:['sam'], frig:['frig'], sub:['sub'], crui:['crui'], carr:['carr'], lst:['lst'],
   jet:['jet'], bomb:['bomb'], stealth:['stealth'], mpa:['mpa'], awacs:['awacs'], int:['int'], asf:['asf'], heli:['heli'], drone:['drone'], sdrone:['sdrone'], swarm:['swarm']};   // (every aircraft type its own model)
 // each model's size as [characteristic length in metres, share of a tank's length]: a tank is tmRW() world px long (world-sized: it grows with the map)
-const TMG = {sol:[1.8, 0.42], reb:[1.8, 0.42], sat:[1.8, 0.42], ssf:[1.8, 0.42], hmv:[5.2, 0.62], truck:[8, 0.78], tank:[9.8, 1], ifv:[8, 0.86], art:[10, 1], mlrs:[8, 0.86], sam:[9.6, 0.92],
+const TMG = {sol:[1.8, 0.42], mcr:[1.8, 0.42], reb:[1.8, 0.42], sat:[1.8, 0.42], ssf:[1.8, 0.42], hmv:[5.2, 0.62], truck:[8, 0.78], tank:[9.8, 1], ifv:[8, 0.86], art:[10, 1], mlrs:[8, 0.86], sam:[9.6, 0.92],
   frig:[7.4, 1.25], lst:[8.0, 1.32], crui:[8.8, 1.4], sub:[8.6, 1.15], carr:[11, 1.7], jet:[16.5, 0.86], int:[17, 0.9], asf:[19.5, 0.98], heli:[17, 0.82], drone:[10.6, 0.66], sdrone:[10, 0.68], swarm:[8, 0.62],
   bomb:[46, 1.45], awacs:[46, 1.4], mpa:[36, 1.2], stealth:[21, 0.62]};   // (parked aircraft a little under scale, so a wing stays tucked by its counter; the big ones further under it: a
   // bomber or an AWACS about half as long again as a fighter, never longer than a carrier; the Stealth Bomber by its length, its span about 1.5 tanks)
@@ -7336,7 +7336,7 @@ let TMFOAM = null; function tmFoam(){ if (TMFOAM) return TMFOAM; const N = 128, 
   g.fillStyle = gr; g.fillRect(0, 0, N, N); g.globalCompositeOperation = 'destination-in'; const m = g.createLinearGradient(0, 0, N, 0); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(0.3, 'rgba(0,0,0,.6)'); m.addColorStop(0.7, 'rgba(0,0,0,.6)'); m.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = m; g.fillRect(0, 0, N, N);
   return (TMFOAM = c); }
 // a model's class: 'g' ground, 's' naval, 'a' air
-const TM_FOOT = new Set(['sol', 'reb', 'sat', 'ssf']);   // the squads (on the march: a walking bob)
+const TM_FOOT = new Set(['sol', 'reb', 'sat', 'ssf', 'mcr']);   // the squads (on the march: a walking bob)
 const TM_CLS = t => /^(frig|lst|sub|crui|carr|unks)$/.test(t) ? 's' : /^(jet|int|asf|bomb|stealth|mpa|awacs|heli|drone|sdrone|swarm)$/.test(t) ? 'a' : 'g';
 const TM_CT = {g:['sol', 'reb', 'sat', 'ssf', 'hmv', 'truck', 'tank', 'ifv', 'art', 'mlrs', 'sam'], s:['frig', 'lst', 'sub', 'crui', 'carr'], a:['jet', 'int', 'asf', 'bomb', 'stealth', 'mpa', 'awacs', 'heli', 'drone', 'sdrone', 'swarm']};
 // the unit mix of some armies: count per unit type (troops embarked at sea count as their transport, 'lst')
@@ -7411,7 +7411,10 @@ function tmFoot(ts){ const key = ts.join('.') + '|' + tmRW() + '|' + TMAS; let E
    province alone, never its units, owner's kind of force or a docked fleet; its layout role is neutral too (roleOf). */
 const FIG1 = !/[?&]fig=0\b/.test(location.search);   // (one figure is the default (owner 2026-11-28); ?fig=0 shows the earlier formation of several figures, for comparison)
 if (FIG1){ Object.assign(TMG, {mot:[6.2, 0.74], motr:[6.2, 0.74], mots:[1.8, 0.42], unkg:[5.6, 0.74], unks:[7.4, 1.25]}); TM_FOOT.add('mots'); }
-const FIGM = {inf:'mot', para:'mots', mar:'mots', mrif:'mot'};   // a unit type's one figure where it is not its first model (TMM)
+const FIGM = {inf:'mot', para:'mots', mar:'mots', mrif:'mcr'};   // a unit type's one figure where it is not its first model (TMM)
+// (the Contract Riflemen: one contractor on foot in mixed, unmarked kit and a boonie hat (units3d.js mRifleman('ctr'), baked to m-mcr), the same for
+// every nation, never the regular Motorized Infantry's transport (MERCENARIES 7, UNI-13); his walk, kneel and fire are the lone rifleman's, FIG_WALK)
+const FIG_WALK = new Set(['mots', 'mcr']);
 const FIG_ORD = ['tank', 'ifv', 'art', 'mlrs', 'sam', 'at', 'spec', 'inf', 'para', 'mar', 'mrif', 'mgrd', 'mmad', 'mdrn'], FIG_HYS = 1.1, FIG_HOLD = 2000, FIG_XF = 300, FIG_MAN = 2;   // (FIG_MAN: the rifleman beside his transport, at twice its scale (owner 2026-11-28: a bit bigger, so he reads beside it at phone size))
 const figModel = t => FIGM[t] || (TMM[t] && TMM[t][0]) || null;
 const figW = (u, t) => (u[t] || 0)*((UNITS[t] || {hp:10}).hp);
@@ -7503,7 +7506,7 @@ function figWant(E, cls, now){ if (!E) return []; const m = figModel(E.t); if (!
 // one figure under the test, drawn (troopModels): its idle, moving and fighting motion, the rifleman beside his transport, the battle fire hook
 function figQ(q, lut, now, nightK, clBox){ const c = q.c, ua = unitAnim(c.list, now), lv = fxLv(), calm = afxReduced() || !lv, E = figAnim(q.id + '|' + q.t, now);
   if (ua && (ua.dx || ua.dy || ua.rot)){ q.x += ua.dx; q.y += ua.dy; q.box = [q.box[0] + ua.dx, q.box[1] + ua.dy, q.box[2] + ua.dx, q.box[3] + ua.dy]; q.ang += ua.rot; }   // (fx.js: recoil, the hit shake, a ship's rock)
-  const fight = !c.moving && S.battles.includes(c.at), mv = c.run > 0.02 && !q.air, foot = TM_FOOT.has(q.t), walk = q.t === 'mots', dt = Math.min(0.1, Math.max(0, (now - E.pt)/1000)); E.pt = now;
+  const fight = !c.moving && S.battles.includes(c.at), mv = c.run > 0.02 && !q.air, foot = TM_FOOT.has(q.t), walk = FIG_WALK.has(q.t), dt = Math.min(0.1, Math.max(0, (now - E.pt)/1000)); E.pt = now;
   let rot = 0, dy = 0, fr = fight && walk ? 5 : 0;
   if (mv){ if (walk && !calm){ E.ph = (E.ph + dt*1.8*Math.max(0.5, c.run)) % 1; fr = 1 + Math.floor(E.ph*4) % 4; animFast(); }   // the walk cycle (four steps, about two strides a second)
     const wl = q.art ? q.art.Lw : tmRW()*(TMG[q.t] ? TMG[q.t][1] : 1.2), L = moveFig({id:q.id, key:q.id + '|' + q.slot, x:q.x, y:q.y, ang:q.ang, len:wl*view.s, wl, run:c.run, pv:c.pv, sea:q.sea, foot:foot && !walk, top:!!q.art, tn:dustTone(c.list[0].at)}, now);
@@ -8040,7 +8043,7 @@ function troopModels(clusters, clBox, hexPx, now){
    (m-*.webp, tmDraw) in its place. Every aircraft type has its own model and picture slot (TMM: jet, int, asf, bomb, stealth, mpa, awacs, heli,
    drone, sdrone, swarm), so a base with several aircraft types shows each of them. */
 // (the contract vehicles, docs/MERCENARIES.md 7: their straight-down pictures ul-<unit>-merc-1-top, one look for every nation; 'u-merc' only marks them: tmArt
-// asks ulTopName, and until the picture has arrived the 3D model stands in. The Contract Riflemen stay 3D squads, as the infantry do)
+// asks ulTopName, and until the picture has arrived the 3D model stands in. The Contract Riflemen are a 3D contractor on foot, 'mcr', the same for every nation: FIGM)
 const TMART = {hmv:{jam:'u-anti-drone', mgrd:'u-merc', mmad:'u-merc', mdrn:'u-merc'}, tank:'u-tank', ifv:'u-light-armor', art:'u-artillery', mlrs:'u-rocket-artillery', sam:'u-anti-air',
   frig:{frig:'u-corvette'}, crui:'u-destroyer', sub:'u-submarine', carr:'u-carrier', jet:'u-strike-fighter', bomb:'@bomb', stealth:'u-stealth-bomber', mpa:'u-naval-patrol', awacs:'u-awacs',
   int:'u-jet', asf:'u-air-superiority', heli:'u-attack-heli', drone:'@drone', sdrone:'u-strike-drone', swarm:'u-swarm-drone'};

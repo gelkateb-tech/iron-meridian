@@ -6,6 +6,8 @@
 //  (C) a city's Mobilize panel lists no mercenaries
 //  (A) a force with mercenaries: the army bar's diamonds carry the contract "C"; Army Info says it holds contract units
 //  (M) the manpower tooltip names the outpost's upkeep; the map draws the outpost's picture (bn-merc-<level>); no console errors
+//  (F) at close zoom a force of Contract Riflemen alone, and one led by them, stand as the contractor on foot (model 'mcr', the same for every nation,
+//      MERCENARIES 7), never the regular Motorized Infantry's transport ('mot')
 // Screenshots (deviceScaleFactor 2) for the owner.
 //   node .test/merc-page.js [W H out-dir]     (bash tools/mkpage.sh first) prints JSON {checks, fails, errors}, exit 1 on a failure
 const pickNation = require('./pick-nation.js');
@@ -90,6 +92,17 @@ const W = +(process.argv[2] || 1440), H = +(process.argv[3] || 900), OUT = proce
   checks.marker = await p.evaluate(([x, y]) => { const im = window.__im, [sx, sy] = im.toScreen(x, y), e = im.bn.dbg.find(q => q.k === 'merc'); return {sx, sy, pic:e ? e.pic : null, box:e ? e.box : null}; }, C.siteXY);
   if (!checks.marker.pic || !/^bn-merc-[123]$/.test(checks.marker.pic)) fails.push('the map does not draw the outpost picture: ' + JSON.stringify(checks.marker));
   await p.screenshot({ path: path.join(OUT, `merc-map-marker-${TAG}.png`) });
+  // (F) the Contract Riflemen's figure at close zoom: alone, and leading a mixed contract force
+  const F = await p.evaluate(s => { const im = window.__im, S = im.S, G = im.G, me = window.__me, q = G.P.find(P => !P.sea && !P.city && P.id !== s && S.owner[P.id] === me && !S.armies.some(a => a.at === P.id));
+    const a = im.addArmy(me, q.id, {mrif:2}), b = im.addArmy(me, s, {mrif:3, mgrd:1}); return {a:a.id, b:b.id, xy:[q.x, q.y], sxy:[G.P[s].x, G.P[s].y]}; }, C.site);
+  const figs = async (xy, id) => { await look(xy[0], xy[1], 600); await settle(); await p.evaluate(() => { window.__fig.TMDBG.on = true; window.__im.redraw(); }); await p.waitForTimeout(400);
+    const L = await p.evaluate(id => { const L = window.__fig.TMDBG.filter(e => e.ids && e.ids.includes(id)); window.__fig.TMDBG.on = false; return L.map(e => ({t:e.t, w:[e.wx, e.wy]})); }, id);
+    if (L.length){ await look(L[0].w[0], L[0].w[1], 600); await settle(); await p.waitForTimeout(300); }   // (the shot centred on the figure itself)
+    return L.map(e => e.t); };
+  checks.figAlone = await figs(F.xy, F.a); await p.screenshot({ path: path.join(OUT, `merc-figure-riflemen-z600-${TAG}.png`) });
+  if (!checks.figAlone.includes('mcr') || checks.figAlone.includes('mot')) fails.push('a force of Contract Riflemen does not stand as the contractor figure (mcr): ' + checks.figAlone.join());
+  checks.figLead = await figs(F.sxy, F.b); await p.screenshot({ path: path.join(OUT, `merc-figure-mixed-z600-${TAG}.png`) });
+  if (checks.figLead.includes('mot')) fails.push('a contract force led by Riflemen shows the Motorized Infantry transport: ' + checks.figLead.join());
   checks.errors = errors; if (errors.length) fails.push('console errors: ' + errors.slice(0, 3).join(' | '));
   console.log(JSON.stringify({checks, fails, errors}, null, 1)); await b.close(); process.exit(fails.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

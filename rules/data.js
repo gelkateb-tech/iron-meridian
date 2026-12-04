@@ -301,7 +301,8 @@ const MERC_LV = [null,
    reserve: a Drone Team where more than aiArm of the enemy's strength is armour, Air Defence where more than aiAir is aircraft, Guards one in
    aiGrd (the first stays at the outpost as its guard), Riflemen for the rest */
 // (aiNet, aiCushion, aiShare: added at the build after the first headless runs, MERCENARIES "Built" E: money a day after upkeep that must stay above
-// aiNet for an outpost, a level or a hire; money kept above the reserve after a hire; the largest share of its units it hires as mercenaries)
+// aiNet for an outpost, a level or a hire; money kept above the reserve after a hire; the largest share of its units it hires as mercenaries.
+// Not in the approved section 5, so they wait for the owner's OK, as does aiMerc's 2 hires a turn: MERCENARIES "Built" H, question 17)
 const MERC = {aiDay:20, aiMp:250, aiCash:200, aiMp2:300, aiCash2:300, aiMp3:400, aiCash3:450, aiDay3:45, aiBack:3, aiFoeR:2, aiKeepMp:100, aiArm:0.3, aiAir:0.1, aiGrd:4,
   aiNet:0, aiCushion:100, aiShare:0.1};
 const BUILD = {
