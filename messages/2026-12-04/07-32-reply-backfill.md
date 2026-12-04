@@ -24,7 +24,7 @@ Done. All 18 of my replies since the container restart (20:07 on 3 December) are
 
 **How they were copied:** straight from this conversation's record, with nothing rewritten. Each file holds everything I wrote you in that reply, including the short progress lines before the final message. Times are UTC, from when the reply was sent.
 
-**What I can't recover:** replies from 2 December to 20:07 on 3 December. The container was replaced then, and this conversation's record starts there. The shots branch already has 12 of my reports from those days under messages/2026-12-02 and 2026-12-03, among them 04-12-polish-final, 10-19-v78, 07-48-army-efficiency-duel and 04-01-status. Any other chat replies from those days are lost.
+**What I can't recover:** replies from 2 December to 20:07 on 3 December. The container was replaced then, and this conversation's record starts there. The shots branch already has some of my reports from those days under messages/2026-12-02 and 2026-12-03, such as 04-12-polish-final, 10-19-v78, 07-48-army-efficiency-duel and 04-01-status. Any other chat replies from those days are lost.
 
 This reply is saved as messages/2026-12-04/07-32-reply-backfill.md.
 
