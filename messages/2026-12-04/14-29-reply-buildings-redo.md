@@ -1,4 +1,4 @@
-**Buildings redo: the Hospitals worked, but the Airbase jet didn't.** Branch art-buildings-1, not merged. The sheet is attached, and all 22 pictures are on shots/2026-12-04/buildings-redo.
+**Buildings redo: the Hospitals worked, but the Airbase jet didn't.** Branch art-buildings-1, not merged. The sheet is attached, and all 21 pictures are on shots/2026-12-04/buildings-redo.
 
 - **Hospital and Field Hospital:** green crosses on the roof and on the ambulances, otherwise the same design. No red is left on them.
   - The Field Hospital's cut-out had see-through patches in its white square and ambulance, left from step 1. They're fixed.
