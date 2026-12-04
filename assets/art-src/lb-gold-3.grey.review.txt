@@ -1,0 +1,2 @@
+FLAG
+- 1. SUBJECT: Shows four bars total instead of the requested six (four base with two on top).

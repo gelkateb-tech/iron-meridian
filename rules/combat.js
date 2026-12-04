@@ -292,6 +292,58 @@ function battleReport(p, B, os, me){ const D = desk(me);
    of the fired-at group that it reaches, by their health, as in a battle.
    Target: the player's Bombard order (a.tgt: {id} one force, {p} the forces in one province; orderBombard) while it is in range and seen; else
    the province holding the strongest visible enemy power in range (as the old rule chose a province). */
+/* ---------------- Fire modes and fire control (War Cabinet; owner 2026-12-04; docs/SHOP-SUBSCRIPTION-PROPOSAL.md 4b and 4d) ----------------
+   A force with guns (artillery, rocket artillery, warships) has one fire mode. They decide only its ranged fire and (Offensive) its stopping on
+   the move; battles where it stands are fought in every mode, as before.
+     Default (absent: every force of every old save): today's rule, unchanged: fire at the strongest visible enemy group at war in range, only
+       while standing (rangedStep).
+     Aggressive (a.fm 'agg'): as Default, and it also fires while it marches, so it never passes an enemy in range without shooting. Targets:
+       only nations it is ALREADY at war with; it never starts a war (owner: "it only attacks nations I'm already at war with").
+     Offensive ('off'): as Default, and a force on the move stops in the province it has reached while a visible enemy force at war is within
+       its gun range (canProceed, rules/movement.js), fires until none is left in range, then carries on along its route.
+     Return Fire ('ret'): fires only at a force that fired on it in the last RF_H game hours (b.rf keeps who and when; only for 'ret' forces).
+     Hold Fire (a.fire 'hold', today's field and today's button): never fires.
+     Shoot on Sight ('sos'): fires at any visible force in range of a nation it is at war with OR at peace with (no treaty); allies,
+       non-aggression pacts, right of passage, truces and coalition partners are never fired on. The first shot at a nation at peace declares war on it
+       (declareWar: its usual effects, -50 opinion, its allies may join). The page warns once before the mode is first set.
+   Who may use them: Default is free. Every other mode needs the War Cabinet (the seat's membership, isMember: N.member), except Hold Fire, which
+   is free today and stays free while HOLD_FIRE_FREE is true (the owner decides; ONE constant). Computer nations never use the paid modes:
+   fmOf reads a paid mode only for a seat with the War Cabinet, so a mode left on a force whose War Cabinet ended acts as Default (and
+   setMember(n, false) puts those forces back to Default with one dispatch). */
+const HOLD_FIRE_FREE = true;   // the owner's switch: true = Hold Fire free for everyone (today's behaviour); false = Hold Fire needs the War Cabinet
+const FIRE_MODES = ['def', 'agg', 'off', 'ret', 'hold', 'sos'], RF_H = 2;
+const FM_PAID = {agg:1, off:1, ret:1, sos:1};
+const fmPaid = k => !!FM_PAID[k] || (k === 'hold' && !HOLD_FIRE_FREE);
+// the fire mode force a acts in now
+function fmOf(a){ if (a.fire === 'hold') return isSeat(a.owner) && !HOLD_FIRE_FREE && !isMember(a.owner) ? 'def' : 'hold';
+  const k = a.fm; return k && FM_PAID[k] && isSeat(a.owner) && isMember(a.owner) ? k : 'def'; }
+// why nation n may not set mode k on its forces ('' when it may)
+const fmWhy = (n, k) => !FIRE_MODES.includes(k) ? 'Unknown fire mode' : !fmPaid(k) ? '' : !isSeat(n) ? 'Computer nations do not use this mode' : isMember(n) ? '' : 'War Cabinet';
+// set force a's fire mode (the order of its owner). False, with nothing changed, when the owner may not use it
+function setFireMode(a, k){ if (!a || !a.u || a.air) return false; const why = fmWhy(a.owner, k); if (why){ refuse(a.owner, why === 'War Cabinet' ? 'This fire mode needs the War Cabinet.' : why); return false; }
+  if (k === 'hold'){ a.fire = 'hold'; delete a.fm; } else { a.fire = 'free'; if (k === 'def') delete a.fm; else a.fm = k; }
+  if (k !== 'ret' && a.rf) delete a.rf; return true; }
+// nations at peace with no treaty: the ones Shoot on Sight may fire on (and so start a war with)
+const sosFoe = (o, b) => b.owner >= 0 && b.owner !== o && !b.air && !b.fly && count(b) > 0 && (atWar(o, b.owner) || (rel(o, b.owner).st === 'peace' && !sameBloc(o, b.owner)));   // (never a coalition partner)
+// fire control (War Cabinet): a.fc = {pri, spare, dist, hold}; read only for a seat with the War Cabinet (else null: today's rule)
+const FC_PRI = {str:'Strongest group', dmg:'Most damaged', arm:'Armour first', inf:'Infantry first', art:'Artillery first', shp:'Ships first', near:'Nearest'};
+const FC_DIST = [50, 75, 100];
+const fcOf = a => a.fc && isSeat(a.owner) && isMember(a.owner) ? a.fc : null;
+function setFireControl(a, o){ if (!a || !a.u || a.air) return false; if (!isSeat(a.owner) || !isMember(a.owner)){ refuse(a.owner, 'Fire control needs the War Cabinet.'); return false; }
+  const f = Object.assign({pri:'str', spare:false, dist:100, hold:false}, a.fc || {}, o || {});
+  if (!FC_PRI[f.pri]) f.pri = 'str'; f.dist = FC_DIST.includes(+f.dist) ? +f.dist : 100; f.spare = !!f.spare; f.hold = !!f.hold;
+  if (f.pri === 'str' && !f.spare && f.dist === 100 && !f.hold) delete a.fc; else a.fc = f; return true; }
+// the group a force with fire control fires at, out of its targets T (the province its priority picks; null: none of that kind, use the default)
+function fcGroup(a, f, T){ const sc = e => { const b = e.b, u = b.u;
+    switch (f.pri){ case 'dmg': return 1 - effHP(b)/Math.max(1e-9, UT.reduce((s0, t) => s0 + (u[t] || 0)*UNITS[t].hp, 0));
+      case 'arm': return UT.reduce((s0, t) => s0 + (u[t] && UNITS[t].cls === 'armored' ? u[t] : 0), 0);
+      case 'inf': return UT.reduce((s0, t) => s0 + (u[t] && UNITS[t].cls === 'soft' && !RANGED_T.includes(t) ? u[t] : 0), 0);
+      case 'art': return UT.reduce((s0, t) => s0 + (u[t] && RANGED_T.includes(t) ? u[t] : 0), 0);
+      case 'shp': return shipsN(b);
+      case 'near': return 1e6 - e.km; }
+    return 0; };
+  let best = null, bv = 0; for (const e of T){ const v = sc(e); if (v > bv + 1e-12){ bv = v; best = e; } }
+  return best ? T.filter(e => e.b.at === best.b.at) : null; }
 // the ranged unit types of force a that can fire where it is: [[type, count, km]] (land guns only from land: embarked guns at sea do not fire)
 function rangedOf(a){ const r = []; if (!a || !a.u || a.air || a.fly) return r; const sea = G.P[a.at].sea;
   for (const t of RANGED_T){ const n = a.u[t]; if (!n || (RANGE_HIT[t] === 'land' && sea)) continue; r.push([t, n, rRangeKm(a.owner, t)]); } return r; }
@@ -305,9 +357,9 @@ function rangedHits(t, b){ const sea = G.P[b.at].sea, h = RANGE_HIT[t]; return h
 const rangedFoe = (o, b) => b.owner >= 0 && b.owner !== o && !b.air && !b.fly && count(b) > 0 && atWar(o, b.owner);
 // the enemy forces force a can fire at from (x, y) (default: where it stands), out of `list` (default: every force): visible ones only,
 // [{b, km, x, y, ts: the unit types of a that reach and can hit it}]
-function rangedTargets(a, x, y, list){ const R = rangedOf(a); if (!R.length) return []; if (x == null) [x, y] = armyXY(a);
+function rangedTargets(a, x, y, list, foe = rangedFoe){ const R = rangedOf(a); if (!R.length) return []; if (x == null) [x, y] = armyXY(a);
   const mx = R.reduce((m, e) => Math.max(m, e[2]), 0), out = []; let vis = null;
-  for (const b of list || S.armies){ if (!rangedFoe(a.owner, b)) continue; const [bx, by] = armyXY(b), km = kmBetween(x, y, bx, by); if (km > mx) continue;
+  for (const b of list || S.armies){ if (!foe(a.owner, b)) continue; const [bx, by] = armyXY(b), km = kmBetween(x, y, bx, by); if (km > mx) continue;
     const ts = []; for (const e of R) if (e[2] >= km && rangedHits(e[0], b)) ts.push(e[0]); if (!ts.length) continue;
     if (!armyVisible(b, vis || (vis = visibleSet(a.owner)))) continue; out.push({b, km, x:bx, y:by, ts}); }
   return out; }
@@ -327,20 +379,32 @@ const RANGED_SHOWN = new Map();
 // A force fires only at the forces of a nation it is at war with, so a nation at war with no nation neither fires nor is fired at: when every pair
 // of nations has its relation (relAll: atWar then creates nothing), its forces are left out of the grid and its guns skip the search (inWar: once
 // per nation a step). Every force that could fire or be fired at is handled exactly as before: the same targets, in the same order, the same rolls
-function rangedStep(hourly){ let grid = null, gone = false, IW = null;
+function rangedStep(hourly){ let grid = null, gone = false, IW = null, sos = null;
   const inWar = n => { if (IW === null) IW = relAll() ? new Int8Array(S.nations.length).fill(-1) : false; if (IW === false || !(n >= 0 && n < IW.length)) return true;
     let w = IW[n]; if (w < 0){ w = 0; for (let j = 0; j < IW.length; j++) if (j !== n && atWar(n, j)){ w = 1; break; } IW[n] = w; } return w === 1; };
-  for (const a of S.armies){ if (a.owner < 0 || a.air || a.fly || a.to !== null || a.sail || !count(a)) continue;   // (a fleet sailing to a spot in its zone fires once there)
+  for (const a of S.armies){ if (a.owner < 0 || a.air || a.fly || !count(a)) continue;
+    const fm = a.fm || a.fire === 'hold' ? fmOf(a) : 'def';   // (fire modes: an old save's force, and every computer force, is 'def' or 'hold' as before)
+    if ((a.to !== null || a.sail) && fm !== 'agg') continue;   // (a fleet sailing to a spot in its zone fires once there; Aggressive fires on the move)
     let gun = false; if (RT_ROLL){ const u = a.u; gun = !!(u.art || u.mlrs || u.frig || u.crui || u.sub); } else for (const t of RANGED_T) if (a.u[t]){ gun = true; break; } if (!gun) continue;
     if (a.tgt && a.tgt.id != null){ const tb = armyById(a.tgt.id); if (!tb || !count(tb) || !atWar(a.owner, tb.owner)) delete a.tgt; }   // the ordered target is gone
-    if (a.tgt && a.path.length) delete a.tgt;   // (a route given since ends the order)
-    if (a.fire === 'hold' || S.battles.includes(a.at) || !inWar(a.owner)) continue;
+    const fc = a.fc ? fcOf(a) : null;
+    if (a.tgt && a.path.length && !(fc && fc.hold)) delete a.tgt;   // (a route given since ends the order; fire control's Hold the target keeps it)
+    if (fm === 'hold' || S.battles.includes(a.at) || (fm !== 'sos' && !inWar(a.owner))) continue;
     const km = rangeOf(a); if (!km) continue;
-    if (!grid) grid = rangedGrid(IW ? inWar : null);
-    const [x, y] = armyXY(a), T = rangedTargets(a, x, y, rangedNear(grid, x, y, km)); if (!T.length) continue;
+    if (fm === 'sos' && sos === null){ sos = rangedGrid(null); }   // (Shoot on Sight looks at every force, at war or not: its own grid, made only when such a force fires)
+    if (!grid && fm !== 'sos') grid = rangedGrid(IW ? inWar : null);
+    const [x, y] = armyXY(a); let T = rangedTargets(a, x, y, rangedNear(fm === 'sos' ? sos : grid, x, y, km), fm === 'sos' ? sosFoe : rangedFoe);
+    if (fm === 'ret'){ const R = a.rf || {}; T = T.filter(e => R[e.b.id] != null && S.hour - R[e.b.id] <= RF_H); }
+    if (fc){ if (fc.dist < 100){ const lim = km*fc.dist/100; T = T.filter(e => e.km <= lim); } if (fc.spare) T = T.filter(e => G.P[e.b.at].sea || !G.P[e.b.at].city); }
+    if (!T.length) continue;
     // the group fired at: the ordered target while it is in range and seen, else the province with the strongest visible enemy power in range
+    // (fire control: the province its priority picks)
     let G0 = a.tgt ? T.filter(e => a.tgt.id != null ? e.b.id === a.tgt.id : e.b.at === a.tgt.p) : [];
+    if (!G0.length && fc && fc.pri !== 'str') G0 = fcGroup(a, fc, T) || [];
     if (!G0.length){ const pw = new Map(); for (const e of T) pw.set(e.b.at, (pw.get(e.b.at) || 0) + power(e.b)); let bp = -1, bv = -1; for (const [p, v] of pw) if (v > bv){ bv = v; bp = p; } G0 = T.filter(e => e.b.at === bp); }
+    if (fm === 'sos'){   // the first shot at a nation at peace declares war on it (a nation it may not declare war on now is left alone)
+      for (const o of [...new Set(G0.map(e => e.b.owner))]) if (!atWar(a.owner, o)){ if (declareWar(a.owner, o)){ IW = null; tell(a.owner, `${armyName(a)} (Shoot on Sight) opened fire on forces of ${S.nations[o].name}: you are at war with ${S.nations[o].name}.`, 'bad', G0[0].b.at); } }
+      G0 = G0.filter(e => atWar(a.owner, e.b.owner)); if (!G0.length) continue; }
     const best = G0[0].b.at, land = !G.P[best].sea, cov = land ? Math.min(1, terr(best).art) : 1, se = stackEffs(a), mf = moraleF(a), cG = 1 + 0.2*cmdF(a, 'gunner'), av = new Map();
     let base = 0; const fired = [];   // (fired: the unit types that fired, for the client's effects only)
     for (const [t, n] of rangedOf(a)){ const hit = G0.filter(e => e.ts.includes(t)); if (!hit.length) continue; fired.push(t);
@@ -350,6 +414,7 @@ function rangedStep(hourly){ let grid = null, gone = false, IW = null;
       for (const e of hit){ let d = av.get(e); if (!d) av.set(e, d = {soft:0, armored:0, air:0, naval:0}); for (const k of CLASSES) d[k] += b0*multO(a.owner, t, k)/tot; } }
     if (!base) continue;
     for (const [e, d] of av){ const b = e.b, h0 = effHP(b), u0 = count(b);
+      if (b.fm === 'ret'){ const R = b.rf || (b.rf = {}); for (const k in R) if (S.hour - R[k] > RF_H) delete R[k]; R[a.id] = S.hour; }   // (Return Fire remembers who fired on it, for RF_H hours)
       hurt(b, d, (land ? bunkerF(b, best) : 1)*digF(b)/hazFight(b.at));
       const lost = Math.max(0, h0 - effHP(b)), k = a.id + ':' + b.id, R = RANGED_SHOWN.get(k); if (R) R.lost += lost; else RANGED_SHOWN.set(k, {a, b, p:b.at, lost, x:e.x, y:e.y});
       if (u0 - count(b) > 0){ bump(a.owner, 'unitsKilled', u0 - count(b)); bump(b.owner, 'unitsLost', u0 - count(b)); if (!count(b)) gone = true; } }

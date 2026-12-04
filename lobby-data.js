@@ -17,7 +17,7 @@ const TEXT = {
   offline:'Multiplayer coming soon.',
   server:'Needs the server.',
   'payments-off':'Payments are not connected yet.',
-  'sub-needed':'A subscription perk. Needs the server.',
+  'sub-needed':'A War Cabinet perk. Needs the server.',
   'accounts':'Accounts come with multiplayer.',
   limit:'You have 3 games in progress on this device. Finish or delete one to start another.',
   'storage-full':'Not enough space on this device for another game. Delete a game in My Games.',
@@ -81,22 +81,26 @@ function recordOf(s, id, extra = {}){
     chart, standings, keptSave:extra.keptSave || null};
 }
 
-// ---- the shop's catalogue: the proposal's packs and prices (docs/SHOP-SUBSCRIPTION-PROPOSAL.md; waiting for the owner's OK). Data, not screen
+// ---- the shop's catalogue (docs/SHOP-SUBSCRIPTION-PROPOSAL.md). Data, not screen. The War Cabinet's name, prices and perks are the owner's
+// (2026-12-04 07:07): $7.99 / $11.99 / $23.99 / $39.99 for 30 / 60 / 186 / 365 days, one-off purchases that ADD days to the end date (no
+// auto-renew). The gold packs and the deals with gold are PLACEHOLDERS: the owner is still working out what gold is worth (goldPlaceholder).
 const usd = a => ({text:'$' + a.toFixed(2), amount:a, currency:'USD'});
+const SUB_NAME = 'War Cabinet';
 const CATALOGUE = {
   gold:[[1, 0.99, 100, 0], [2, 4.99, 550, 10], [3, 9.99, 1200, 20], [4, 19.99, 2500, 25], [5, 49.99, 6500, 30], [6, 99.99, 14000, 40]]
-    .map(([i, p, g, b]) => ({id:'gold-' + i, gold:g, bonus:b, image:'gold-' + i, best:i === 6, price:usd(p)})),
-  sub:{name:'War Cabinet', proposal:true,
-    perks:[['Longer queues', 'Up to 4 units and 4 buildings queued in each city.', ''],
-      ['Fire control', 'Two more army modes, Aggressive and Offensive. (Default, Return Fire and Hold Fire are free for everyone.)', ''],
-      ['Rally point extras', 'Rally points for ships and aircraft, one per kind of unit, and joining a force on arrival.', ''],
-      ['Artillery targets', 'Choose what your artillery fires at first.', ''],
+    .map(([i, p, g, b]) => ({id:'gold-' + i, gold:g, bonus:b, image:'gold-' + i, best:i === 6, price:usd(p), placeholder:true})),
+  goldPlaceholder:'Gold packs and their prices are placeholders: what gold is worth is still being decided.',
+  sub:{name:SUB_NAME, proposal:false,
+    perks:[['Longer queues', 'Up to 4 units and 4 buildings queued in each city (2 units train at once). Waiting items cancel for a full refund.', ''],
+      ['Fire modes', 'Aggressive, Offensive, Return Fire and Shoot on Sight for your guns. (Default and Hold Fire stay free.)', ''],
+      ['Fire control', 'Choose what your guns fire at first, spare cities, fire only at close range, and keep firing at a Bombard target.', ''],
+      ['Rally point extras', 'Rally points for ships and aircraft, one per kind of unit, and joining a force. (Today\'s rally point stays free.)', ''],
       ['Your own games', 'Create games with your own map, speed and players.', 'with multiplayer'],
       ['Clans', 'Create and lead a clan.', 'with multiplayer'],
       ['More games at once', '10 instead of 3.', 'with multiplayer'],
       ['The War Cabinet chat', '', 'with multiplayer']].map(([t, d, w]) => ({title:t, text:d, when:w})),
-    note:'Computer nations never get these. Everyone can win without them. Each purchase adds days to your end date; nothing renews by itself.',
-    list:[[30, 7.99], [60, 11.99], [186, 23.99], [365, 39.99]].map(([d, p]) => ({id:'sub-' + d, days:d, image:'sub-badge', best:d === 365, price:usd(p)}))},
+    note:'Computer nations never get these. Everyone can win without them. Each purchase adds its days to your end date; nothing renews by itself.',
+    list:[[30, 7.99], [60, 11.99], [186, 23.99], [365, 39.99]].map(([d, p]) => ({id:'sub-' + d, days:d, image:'sub-badge', best:d === 365, price:usd(p), per30:usd(Math.round(p/d*30*100)/100), save:d === 30 ? 0 : Math.round((1 - p/d*30/7.99)*100)}))},
   goldText:{title:'What gold buys in a game', items:[
     ['Speed-ups', 'Finish research, training and construction sooner. One tap skips up to 12 hours; up to 24 hours a game day.'],
     ['The State Supplier', 'Buy oil, materials, iron, electronics or rare materials without the Market. One order a game day.'],
@@ -112,7 +116,13 @@ const NEWS = [
   {id:'n2', date:'2026-12-03', title:'Dev Build v79: polish', text:'Light, battles, big moments and screens: the polish round is in the Dev Build.', image:'news-2'},
   {id:'n1', date:'2026-12-01', title:'Seasons are coming', text:'The Command Pass arrives with seasons: rewards for playing, a free track and a paid one.', image:'news-3'},
 ];
-const DEALS = {'deal-gold':{id:'deal-gold', image:'deal-gold', title:'Gold week', line:'More gold on any pack while it lasts.', offer:'+30%', buy:'Get +30% gold', productId:'gold-3', len:DAY_MS, every:7*DAY_MS}};
+// deal-gold is a PLACEHOLDER (gold waits for the owner); deal-sub is the War Cabinet deal (proposal 1.5, the owner's "suggested answers"): the
+// first 30 days for $3.99, for 48 hours, once, to a player who never had the War Cabinet, after the first finished game. (The starter offer
+// has gold in it: it waits with the gold packs.)
+const DEALS = {'deal-gold':{id:'deal-gold', image:'deal-gold', title:'Gold week', line:'More gold on any pack while it lasts.', offer:'+30%', buy:'Get +30% gold', productId:'gold-3', len:DAY_MS, every:7*DAY_MS, placeholder:true},
+  'deal-sub':{id:'deal-sub', image:'deal-sub', title:'War Cabinet', line:'Your first 30 days of the War Cabinet.', offer:'$3.99', buy:'Get 30 days for $3.99', productId:'sub-30-first', len:2*DAY_MS, every:Infinity,
+    when:(r, played) => !r.sub && played > 0}};
+const SUB_FIRST = {id:'sub-30-first', days:30, price:usd(3.99)};   // (the deal's product: not in the shop's list)
 
 // ---- the payments adapter for today: nothing ever charges and nothing calls out
 const PAY_OFF = {
@@ -206,7 +216,19 @@ function makeLocal(){
         firstVisit:r.firstVisit, tipsDone:!!r.tipsDone}; },
     setName(name){ const n = String(name || '').trim(); if (n.length < 3 || n.length > 20) return refuse('error', 'A name has 3 to 20 characters.');
       setLobby(r => { r.name = n; }); return {ok:true}; },
-    wallet:() => ({gold:0, sub:null, pass:null}),
+    // the wallet: gold (0 until gold exists) and the War Cabinet ({active, ends, left (days, rounded up)}; null: never had it)
+    wallet(){ const r = lobbyRec(), e = r.sub && r.sub.ends, t = now();
+      return {gold:0, pass:null, sub:e ? {name:SUB_NAME, active:e > t, ends:e, left:Math.max(0, Math.ceil((e - t)/DAY_MS)), dev:!!r.sub.dev} : null}; },
+    // a purchase the store confirmed (the pay adapter's answer, through LOBBY.startPurchase): a War Cabinet length ADDS its days to the end date
+    // (from now when it has ended). Gold packs: refused (placeholders, no gold yet). Online the server does this and the wallet event follows
+    grant(productId){ const L = productId === SUB_FIRST.id ? SUB_FIRST : CATALOGUE.sub.list.find(x => x.id === productId); if (!L) return refuse('error', 'Not on sale yet.');
+      const r = setLobby(x => { const t = now(), e = x.sub && x.sub.ends > t ? x.sub.ends : t; x.sub = {ends:e + L.days*DAY_MS}; });
+      return {ok:true, sub:{ends:r.sub.ends}}; },
+    /*@DEV*/
+    // Dev Build only (stripped from the public build): War Cabinet on (30 days from now) or off, for testing. The More tab's "War Cabinet (Dev
+    // Build)" switch and the in-game developer panel call it; nothing is bought
+    devSub(on){ setLobby(x => { if (on) x.sub = {ends:now() + 30*DAY_MS, dev:true}; else delete x.sub; }); return {ok:true}; },
+    /*@ENDDEV*/
     seasons:() => ({active:false, name:'Season 1', chapter:null, ends:null, tier:1, points:0, need:100, claim:false, enabled:false, why:'server', text:'Command Pass: coming with seasons'}),
     news:() => NEWS.map(n => Object.assign({}, n)),
     openGames(f = {}){
@@ -240,16 +262,17 @@ function makeLocal(){
       const raw = get(r.keptSave); if (!raw) return refuse('error', 'Kept for your last finished game only.');
       try { return {ok:true, mode:'local', id, key:r.keptSave, save:JSON.parse(raw)}; } catch (e) { return refuse('error'); } },
     shopCatalogue(){ const off = {enabled:false, why:'payments-off', text:TEXT['payments-off']};
-      return {gold:CATALOGUE.gold.map(g => Object.assign({}, g, off)), goldText:CATALOGUE.goldText,
+      return {gold:CATALOGUE.gold.map(g => Object.assign({}, g, off)), goldText:CATALOGUE.goldText, goldPlaceholder:CATALOGUE.goldPlaceholder,
         sub:Object.assign({}, CATALOGUE.sub, {list:CATALOGUE.sub.list.map(s => Object.assign({}, s, off))}), pass:CATALOGUE.pass, looks:CATALOGUE.looks,
         restore:Object.assign({}, off), manage:Object.assign({}, off)}; },
     // the deals this player may see, in order (docs/LOBBY.md 7.3). Today: the gold bonus sample, its buy button greyed
     deals(){ const r = lobbyRec(), t = now(), out = [];
-      for (const D of Object.values(DEALS)){ const s = (r.deals || {})[D.id] || {};
+      const played = archive().list.filter(x => x.result !== 'left').length;
+      for (const D of Object.values(DEALS)){ const s = (r.deals || {})[D.id] || {}; if (D.when && !s.first && !D.when(r, played)) continue;   // (not for this player, unless already shown)
         if (s.first && t - s.first > D.every) s.first = null;   // (a week after it was first shown: a new one may come)
         const ends = s.first ? s.first + D.len : t + D.len; if (s.first && t >= ends) continue;   // its countdown has run out
         if (s.dismissed && t - s.dismissed < DAY_MS) continue;   // "No thanks": not again for 24 hours
-        out.push({id:D.id, image:D.image, title:D.title, line:D.line, offer:D.offer, buy:D.buy, productId:D.productId, ends, price:null, enabled:false, why:'payments-off', text:TEXT['payments-off']}); }
+        out.push({id:D.id, image:D.image, title:D.title, line:D.line, offer:D.offer, buy:D.buy, productId:D.productId, ends, price:D.productId === SUB_FIRST.id ? SUB_FIRST.price : null, placeholder:!!D.placeholder, enabled:false, why:'payments-off', text:TEXT['payments-off']}); }
       return out; },
     dealSeen(id, what){ setLobby(r => { const d = r.deals[id] || (r.deals[id] = {}); if (what === 'shown' && !d.first) d.first = now(); if (what === 'dismissed') d.dismissed = now(); }); return {ok:true}; },
     signIn:() => refuse('offline', TEXT.accounts),
@@ -309,7 +332,12 @@ const LOBBY = {
   archive:id => P(DATA.archive(id)),
   archiveSave:id => P(DATA.archiveSave ? DATA.archiveSave(id) : refuse('server')),
   shopCatalogue:() => P(DATA.shopCatalogue()),
-  startPurchase:(productId, o) => P(PAY.startPurchase(productId, o || {})),
+  /*@DEV*/devSub:on => { const r = DATA.devSub ? DATA.devSub(on) : refuse('server'); emit('wallet'); return P(r); },/*@ENDDEV*/
+  // a purchase: the pay adapter talks to the store; when it reports the purchase done, the data layer grants it (adds the days)
+  startPurchase:(productId, o) => P(PAY.startPurchase(productId, o || {})).then(r => { if (r && r.ok && r.status === 'done' && DATA.grant){ const g = DATA.grant(productId); emit('wallet'); return Object.assign({}, r, {grant:g}); } return r; }),
+  // the War Cabinet now: {active, ends, left} or null (the page sets the player's seat's flag from it)
+  warCabinet:() => P(DATA.wallet()).then(w => w.sub && w.sub.active ? w.sub : null),
+  SUB_NAME,
   restorePurchases:() => P(PAY.restorePurchases()),
   manageSubscription:() => P(PAY.manageSubscription()),
   deals:where => P(DATA.deals(where)),

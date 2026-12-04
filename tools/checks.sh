@@ -10,6 +10,7 @@ run lint node tools/split-lint.js
 run mkpage bash tools/mkpage.sh
 run golden node tools/split-golden.js 10 12345
 run headless node tools/headless.js --check
+run fire-modes node .test/fire-modes.js   # (WAR CABINET: the fire modes; Aggressive never starts a war, Shoot on Sight does; old saves play as before)
 # the browser tests, one at a time
 run uic node .test/units-in-cities.js
 run pinpoint node .test/pinpoint.js

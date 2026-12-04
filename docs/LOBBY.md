@@ -527,7 +527,7 @@ The server keeps the games and the archives; the device keeps only the lobby rec
 
 Every picture slot goes through **one table**, `LOBBY_ART` in `index.html`, and one function, `lobbyArt(id)`. Each entry has the slot's size, how it fits (cover or contain), its file once it exists, and its placeholder. Today every Gemini slot shows its **placeholder**: a code-drawn panel in our colours with the slot's name in small capitals and, in test builds, a "placeholder" corner tag. When the Gemini picture is made, its file name goes into the table and nothing in the layout moves.
 
-**No Gemini picture is made in this job.** The count and cost below (from the proposal's section 5, prices from `assets/art-src/gen-art-log.jsonl`) wait for the owner's OK.
+**Made on 4 December 2026** (the owner's OK of 07:07: the core list and the 12 menu icons, no badge per length), in one Gemini batch with `tools/gen-art.py` (`LOBBY_PICS`; sources in `assets/art-src/lb-*`, then `--prep-lobby` writes `assets/art/lb-*.webp`: strips 1680×560, squares 512, portraits 480×720, news 800×450, cut-outs 256, icons 128 and @2x 256). Every slot below has its file **except the gold packs (`gold-1` … `gold-6`) and the gold deal (`deal-gold`)**: their pictures are made but not used, because gold waits for the owner (placeholders stay). `deal-starter` has no deal yet (the starter offer has gold in it). The 12 icons replace the code-drawn ones in the bottom bar, the feature tiles and the shop tabs (`LB_GIC`, `lbGic`); an icon whose picture does not load falls back to the code one. The table below is the plan as it was written.
 
 | Slot | Where | Size on screen (phone) | Placeholder now | Gemini picture later | Count |
 |---|---|---|---|---|---|
@@ -581,6 +581,17 @@ Every picture slot goes through **one table**, `LOBBY_ART` in `index.html`, and 
 - **The old save check** in `.test/lobby-screens.js` makes its save with master c39d20c's own page (built once in `.test/basec39`, about 22 MB, code only; its assets link to `.test/assets`).
 
 ---
+
+### 12.4 The War Cabinet build (4 December 2026)
+
+The owner's decisions are at the top of docs/SHOP-SUBSCRIPTION-PROPOSAL.md; docs/DECISIONS.md section 22 lists them.
+- **Shop:** the tab is called **War Cabinet**: the badge, "[ Active, ends on (date) · n days left ]" or "[ Not active ]", the four lengths with the price, the price per 30 days and the saving, the line "One-off purchase: it adds its days to your end date", and the perks list. The Gold tab says its packs are placeholders. The menu chip and tile say "War Cabinet".
+- **Data layer:** `wallet().sub` = `{name, active, ends, left, dev}` from the lobby record (`sub.ends`); `grant(productId)` adds the length's days (the pay adapter's "done" goes through it); `LOBBY.warCabinet()`; Dev Build only `devSub(on)`.
+- **In a match:** the page sets the player's seat's flag (`setMember`) from the account's War Cabinet when a game starts, when the lobby closes, on every wallet event and every 30 seconds (`wcSync`). A reminder shows once a day in the last 3 days.
+- **Dev Build switch:** More tab, first row "War Cabinet (Dev Build)", and the developer panel's "War Cabinet (Dev Build)" toggle. Both are inside `/*@DEV*/` blocks, so the public build has neither.
+- **Locked states:** a lock and "War Cabinet" on each gated control; a tap opens the Shop on the War Cabinet tab (`wc-shop`).
+- **Deals:** the War Cabinet deal (`deal-sub`) after the first finished game; the gold deal stays a placeholder.
+- **Tests:** `.test/lobby-layer.js` (prices per 30 days, add-days purchases, the Dev switch only in @DEV, the War Cabinet deal), `.test/lobby-screens.js` (the new names), `.test/fire-modes.js` (new, the rules), `.test/econ-start.js` and `tools/headless.js` (a queue of 4).
 
 ## 13. Questions for the owner (my suggested answer after each)
 

@@ -142,7 +142,7 @@ function splitPlan(a, plan, spot = null){
   const pk = a.peak, h0 = effHP(a), out = [];
   G0.forEach((g, i) => { const b = addArmy(a.owner, a.at, {});
     b.to = a.to; b.t = a.t; b.path = a.path.slice(); b.m = a.m; b.stance = a.stance; b.from = a.from; b.froms = a.froms ? a.froms.slice() : undefined; b.landed = a.landed;
-    b.forced = a.forced; b.fire = a.fire; b.delay = a.delay; b.home = a.home; b.retreating = a.retreating; b.chase = a.chase; b.legFrom = a.legFrom; if (a.dest) b.dest = {...a.dest}; if (a.wp) b.wp = a.wp.map(q => ({...q}));
+    b.forced = a.forced; b.fire = a.fire; if (a.fm) b.fm = a.fm; if (a.fc) b.fc = {...a.fc}; b.delay = a.delay; b.home = a.home; b.retreating = a.retreating; b.chase = a.chase; b.legFrom = a.legFrom; if (a.dest) b.dest = {...a.dest}; if (a.wp) b.wp = a.wp.map(q => ({...q}));
     if (a.emb != null) b.emb = a.emb; if (a.land > 0) b.land = a.land; if (a.hrt != null) b.hrt = a.hrt;   // (embarking, landing, and the heart reached: rules below)
     if (a.to === null && isSeat(a.owner)) b.pos = splitSpot(a, i, spot);   // a seat's groups get places of their own (the AI's stay on the province centre)
     for (const k in g){ const r = R.get(k), v = g[k]; b.u[r.t] += v; b.w[r.t] += v*r.wu; a.u[r.t] -= v; a.w[r.t] = Math.max(0, a.w[r.t] - v*r.wu); if (!a.u[r.t]) a.w[r.t] = 0; }
@@ -488,10 +488,15 @@ function embarkWhy(a, to){ if (!a || a.air || !G.P[to] || shipsOnly(a) || !groun
 function canProceed(a){
   if (a.delay > 0 || a.land > 0) return false;   // (a force still landing from the sea stays where it came ashore)
   if (a.forced) return true;
+  if (a.fm === 'off' && offHalt(a)) return false;   // (fire mode Offensive, War Cabinet: it waits here while an enemy at war is in its gun range, rules/combat.js)
   if ((byAt(a.at) || S.armies).some(b => b.at === a.at && b.to === null && atWar(a.owner, b.owner) && count(b) > 0)) return false;
   if (!G.P[a.at].sea && S.owner[a.at] !== a.owner && ground(a) && atWar(a.owner, S.owner[a.at])) return false;
   return true;
 }
+// fire mode Offensive: a force on the move stops where it stands (keeping its route) while a visible enemy force at war is within its gun range,
+// fires (rangedStep: a force standing with a route fires as one with none), and carries on once none is left in range (it does not fire while
+// a battle is fought where it stands, so that battle decides first)
+const offHalt = a => fmOf(a) === 'off' && a.to === null && !a.sail && rangeOf(a) > 0 && rangedTargets(a).length > 0;
 // hours to the end of a route (path: a.path, or a route the player is weighing; end: its exact point, else the province centre)
 // (embarking in a port and landing from the sea count, to the minute: embarkH, landH; the sum is rounded up once, at the end)
 function etaHours(a, path = a.path, end = path === a.path ? a.dest : null){

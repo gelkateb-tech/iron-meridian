@@ -12,6 +12,7 @@ Two kinds of picture:
   category, unit unlock, unique upgrade and shared upgrade type (R_SHARE), 1K), every one with the same R_STYLE paragraph
   and each unit's R_LOOK; sources saved as webp q92; --prep-research crops and shrinks them into assets/art/ (banners
   rbs-<category>.webp 2240x560, icons ri-<key>.webp 256x256, with a light grain)
+- LOBBY_PICS: the menu, shop and deal pictures and the 12 menu icons (lb-*; --prep-lobby makes assets/art/lb-*.webp)
 - MOMENTS: the war warning's and the end screens' wide scenes (21:9 at 2K, the start screen's room sent with --ref; see MOMENTS)
 - GROWS: the next level of a building made from the picture of the level before (ba-<before>.png, shrunk to SHRINK in
   the middle of the frame) with a list of additions, so the levels share their pieces and grow visibly
@@ -35,6 +36,7 @@ options: --batch         send the pictures as one batch job (half price, slower;
                          <picture>.review.txt. It ONLY flags: nothing is redone automatically (standing rule: show the
                          owner the problem and ask first). Its cost is logged, so --cost includes it.
          --prep-research <name> ...   crop and shrink research pictures from assets/art-src/ into assets/art/ (no API call)
+         --prep-lobby [<name> ...]    crop and shrink the lobby pictures (LOBBY_PICS) into assets/art/
          --prep-moments <name> ...    crop and shrink the big-moment pictures (MOMENTS: moment-war, moment-victory, moment-defeat) the same way
 """
 import sys, os, json, base64, io, time, urllib.request, urllib.error
@@ -484,6 +486,168 @@ def prep_moments(names):
             im.save(dst, 'WEBP', quality=q, method=6)
             if os.path.getsize(dst) <= 120 * 1024: break
         print(f'{os.path.relpath(dst, ROOT)}  {im.size[0]}x{im.size[1]}  q{q}  {os.path.getsize(dst) // 1024} KB')
+# ---- THE LOBBY PICTURES (docs/SHOP-SUBSCRIPTION-PROPOSAL.md section 5; owner, 2026-12-04 07:07: "yes to the core list (19) and the 12
+# menu icons. No badge per length."). Names lb-<slot>; the page's picture table (index.html LOBBY_ART) reads assets/art/lb-<slot>.webp.
+# Two kinds: 'scene' (a full picture, saved as webp q92) and 'cut' (a glossy Style 2 object on plain grey, saved as <name>.grey.png plus a
+# transparent <name>.png by cutout(), like ICONS). --prep-lobby crops and shrinks them into assets/art/. References (assets/art-src/lb-ref-*):
+# the gold icon res-gold-x.g2 (art-gold-g2 8f734dc, its 1K source icon-g2-gold-crossed) and Style 2's money and iron (art-gemini-1203),
+# copied here as webp so the prompts can be made again from this branch; the war room is assets/art/menu-background.webp.
+# Every gold pack is drawn from the gold icon (not each from the pack before, as the proposal said): one batch instead of six in a row.
+LB_ROOM = 'assets/art/menu-background.webp'
+LB_G2 = ['assets/art-src/lb-ref-money.webp', 'assets/art-src/lb-ref-iron.webp']
+LB_GOLD = ['assets/art-src/lb-ref-gold-x.webp']
+LB_RULES = ("Rules: every person is a generic, anonymous adult seen from behind, from the side or in half shadow, no recognisable face of any "
+            "real person. Plain dark fictional uniforms with no insignia, no rank marks, no medals, no patches, no national colours. Any "
+            "screen or map shows only abstract glowing shapes (outlines, rings, dots, lines). Absolutely no readable text, no letters, no "
+            "numbers, no words anywhere. No flags, no emblems, no logos, no trademarks, no watermark, no frame, no border. Vehicles and "
+            "aircraft are original generic designs with no markings, not copies of a real model.")
+LB_SCENE = ("Style: a realistic, cinematic film still, like the attached picture of the game's command room when one is attached: the same "
+            "palette (deep teal-slate shadows, teal-cyan light, small warm gold accents), the same photographic look, film grain and soft "
+            "haze. Deep shadows, controlled colour, not a cartoon, not a drawing. " + LB_RULES)
+LB_WIDE = ("Framing: an ultra-wide panorama for a long, thin banner. Only a horizontal strip through the middle of the picture will be "
+           "shown, so keep everything that matters inside the middle third of the height, spread across the whole width, calm and darker "
+           "above and below. Keep the left third a little darker and calmer: a title is laid over it. 21:9 image.")
+LB_CUT = ("Match exactly the attached reference icons: the same glossy game-icon render (bold simple shapes, smooth shine and bright "
+          "highlights, a light rim along the edges, a thin dark navy outline around the whole shape), the same three-quarter view from "
+          "slightly above, the same soft studio light from the upper left. One single object (or the one set asked for), centred, "
+          "filling about 80 percent of the frame with a small even margin, nothing cut off. Background: a plain, flat, uniform light "
+          "grey (#D9D9D9) with no cast shadow, no shadow plate, no ground. It must read clearly at 40 pixels. No text, no letters, no "
+          "numbers, no flags, no national emblems, no logos, no watermark. Square 1:1 image.")
+def _lb(kind, aspect, size, refs, text): return {'kind': kind, 'aspect': aspect, 'size': size, 'refs': refs, 'text': text}
+LOBBY_PICS = {
+    'lb-menu-banner': _lb('scene', '21:9', '2K', [LB_ROOM], "The main menu's banner: a modern battle at dusk seen from a low hill. A column "
+        "of generic modern tanks and armoured vehicles crosses an open plain from left to right, raising dust; two attack helicopters fly "
+        "low over them; far away, smoke rises from a burning town on the horizon. The sky is deep teal-slate with a band of warm gold light "
+        "low on the horizon. Dramatic, wide, readable at a glance."),
+    'lb-game-card': _lb('scene', '1:1', '1K', [LB_ROOM], "The current game's card picture: one officer, seen from behind and slightly to "
+        "the side, leans over a glowing map table in the dark command room with both hands on its edge; the table shows a dark world map "
+        "drawn in teal-cyan lines with a few small warm gold markers. The officer fills the left half of the square, the glowing table the "
+        "lower right. Square 1:1 image."),
+    'lb-map-world64': _lb('scene', '1:1', '1K', [LB_ROOM], "The map thumbnail of the game's only map, World War III: the whole Earth as a "
+        "dark globe floating against near-black teal space, seen a little from above, its continents outlined in thin glowing teal-cyan "
+        "lines with a faint grid of meridians and parallels, small warm gold points of light on the land, a soft cyan glow at its rim. "
+        "The globe is centred and fills about 85 percent of the square. Square 1:1 image."),
+    'lb-deal-gold': _lb('scene', '2:3', '1K', [LB_ROOM], "A deal card picture, tall and narrow: a short stack of gleaming gold bars on a dark "
+        "steel table in the command room, lit from above by a warm golden spotlight, with soft gold sparks and glints floating in the "
+        "haze around it; the room behind is dark teal and out of focus. The bars sit in the lower middle; the top third of the picture "
+        "is calm and dark, for a headline. Portrait 2:3 image."),
+    'lb-deal-starter': _lb('scene', '2:3', '1K', [LB_ROOM], "A deal card picture for a new commander's welcome offer, tall and narrow: on "
+        "a dark steel table, an open dark-navy leather dispatch case with gold corners, and beside it a small neat stack of gold bars, "
+        "both lit by a warm spotlight from above; the command room behind is dark teal and out of focus. The objects sit in the lower "
+        "middle; the top third of the picture is calm and dark, for a headline. Portrait 2:3 image."),
+    'lb-deal-sub': _lb('scene', '2:3', '1K', [LB_ROOM], "A deal card picture for the War Cabinet membership, tall and narrow: a long, dark "
+        "briefing table in a private war-cabinet room, seen from one end, with empty leather chairs on both sides and a glowing teal "
+        "world map on the wall at the far end; a warm gold lamp light falls on the table. Nobody is in the room. The top third of the "
+        "picture is calm and dark, for a headline. Portrait 2:3 image."),
+    'lb-pass-banner': _lb('scene', '21:9', '2K', [LB_ROOM], "The Command Pass banner, the start of a new season: at dawn, a row of generic "
+        "modern jet fighters and armoured vehicles stands on a wide airfield apron in long low light, crews walking between them, the "
+        "sky going from deep teal to a band of warm rose-gold at the horizon. Hopeful, a beginning."),
+    'lb-news-1': _lb('scene', '16:9', '1K', [LB_ROOM], "A news picture for a new update of the game: operators in the dark command room, "
+        "seen from behind, look up at a very large wall display that shows a fresh, glowing teal world map with new gold highlights. "
+        "Calm, new. Landscape 16:9 image."),
+    'lb-news-2': _lb('scene', '16:9', '1K', [LB_ROOM], "A news picture for a polish round: a single generic modern main battle tank on a "
+        "wet road at dusk, freshly washed, its hull catching sharp rim light, puddles reflecting teal sky and warm gold street light. "
+        "Crisp and clean. Landscape 16:9 image."),
+    'lb-news-3': _lb('scene', '16:9', '1K', [LB_ROOM], "A news picture announcing seasons: a column of generic military trucks and "
+        "armoured vehicles winds along a mountain road that runs from autumn forest in the foreground into snow higher up, under a "
+        "teal evening sky with a warm gold glow on the peaks. Landscape 16:9 image."),
+    'lb-shop-header': _lb('scene', '21:9', '2K', [LB_ROOM], "The shop's banner: the SAME command room as the attached picture (same "
+        "architecture, desks, screens, light), but at its far end a huge round steel vault door stands open, and inside the vault, "
+        "shelves of neatly stacked gold bars glow warm gold under spotlights; their gold light spills out into the teal room. Nobody "
+        "is in the picture. Rich, calm, inviting."),
+    'lb-sub-badge': _lb('cut', '1:1', '1K', LB_G2, "The War Cabinet membership badge: a heraldic shield in deep navy enamel with a "
+        "polished gold rim; on it a gold globe drawn with a few meridian and parallel lines, and two curved gold laurel branches crossing "
+        "below the shield, wrapping its lower edges; one small teal gem at the top of the shield."),
+    'lb-season-emblem': _lb('cut', '1:1', '1K', LB_G2, "A season emblem: a hexagonal medal of polished silver with a deep crimson enamel "
+        "centre, a raised five-pointed silver star in the middle, and a thin ring of small silver laurel leaves around the edge."),
+    'lb-ic-profile': _lb('cut', '1:1', '1K', LB_G2, "A menu icon for the player's profile: a modern military officer's peaked cap in dark "
+        "olive with a black glossy visor and a plain gold band, with no badge on it."),
+    'lb-ic-games': _lb('cut', '1:1', '1K', LB_G2, "A menu icon for the games: two crossed modern military rifles of generic design, dark "
+        "steel with olive furniture, crossed in an X."),
+    'lb-ic-shop': _lb('cut', '1:1', '1K', LB_G2 + LB_GOLD, "A menu icon for the shop: a small dark steel strongbox with its lid open, full "
+        "of glossy gold bars like the attached gold icon."),
+    'lb-ic-pass': _lb('cut', '1:1', '1K', LB_G2, "A menu icon for the season pass: a glossy silver five-pointed star medal hanging from a "
+        "short crimson ribbon with a thin silver stripe."),
+    'lb-ic-more': _lb('cut', '1:1', '1K', LB_G2, "A menu icon for 'more': a dark leather field notebook with a steel clip and a short "
+        "olive pencil lying across it."),
+    'lb-ic-stats': _lb('cut', '1:1', '1K', LB_G2, "A menu icon for statistics: three upright glossy bars of different heights, teal, "
+        "standing on a small dark steel plate, like a 3D bar chart."),
+    'lb-ic-ranking': _lb('cut', '1:1', '1K', LB_G2, "A menu icon for the ranking: a glossy gold trophy cup with two handles on a short "
+        "dark navy base."),
+    'lb-ic-social': _lb('cut', '1:1', '1K', LB_G2, "A menu icon for social: two generic military walkie-talkie radios in olive and black, "
+        "standing side by side, their short antennas up."),
+    'lb-ic-news': _lb('cut', '1:1', '1K', LB_G2, "A menu icon for the news: a folded newspaper in cream paper with only grey wavy lines and "
+        "a grey picture block for print (no letters), seen at a three-quarter angle."),
+    'lb-ic-missions': _lb('cut', '1:1', '1K', LB_G2, "A menu icon for missions: a round target of three red and white rings with a dark "
+        "steel dart stuck in its centre."),
+    'lb-ic-sub': _lb('cut', '1:1', '1K', LB_G2, "A menu icon for the War Cabinet membership: a dark navy leather dispatch case (a "
+        "commander's briefcase) with polished gold corners, a gold clasp and a short handle, closed."),
+    'lb-ic-looks': _lb('cut', '1:1', '1K', LB_G2, "A menu icon for looks (cosmetics): a small glossy rectangular flag-frame of polished "
+        "gold, empty inside with a plain teal enamel field, on a short gold stand (no flag or design on it)."),
+}
+_PACK = ["one single gold bar lying at a slight angle", "two gold bars, one leaning on the other",
+         "a small stack of gold bars: four bars in a 2x2 layer with two more on top, all parallel",
+         "a big stack of gold bars: a stepped pyramid of about ten parallel bars in three layers",
+         "an open dark olive steel ammunition crate, its lid raised, full of gold bars",
+         "two open dark olive steel ammunition crates overflowing with gold bars, a few loose bars lying in front of them"]
+for _i, _t in enumerate(_PACK, 1):
+    LOBBY_PICS[f'lb-gold-{_i}'] = _lb('cut', '1:1', '1K', LB_GOLD + LB_G2[:1], f"Shop pack {_i} of 6 (the pictures grow with the amount): "
+        f"{_t}. The bars look exactly like the bars of the attached gold icon (picture 1): the same glossy gold, shape, shine, rim and "
+        "navy outline. The group fills about 80 percent of the frame.")
+LB_OUT = {'21:9': (1680, 560), '1:1': (512, 512), '2:3': (480, 720), '16:9': (800, 450)}   # --prep-lobby sizes (a 21:9 picture: its middle 3:1 strip)
+LB_REVIEW = (
+    "You are the quality checker for the menu and shop pictures of a strategy game. Picture 1 is the NEW picture to check. {refs}\n\n"
+    "What the new picture was asked to show:\n{what}\n\n"
+    "Check the new picture against this checklist, each point on its own:\n"
+    "1. SUBJECT: it shows what was asked for, readable at a glance at a small size.\n"
+    "2. STYLE: {style}\n"
+    "3. FRAMING: {frame}\n"
+    "4. NO TEXT: no readable text, letters, numbers or words anywhere.\n"
+    "5. NO REAL MARKS: no flags, national colours, emblems, logos, trademarks, real insignia or recognisable real person; no copy of a "
+    "real product line for line.\n"
+    "6. CLEAN: no frame, border, watermark, split picture, duplicated object or badly broken anatomy that catches the eye.\n\n"
+    'Answer with JSON only, in this shape: {{"verdict": "PASS" or "FLAG", "reasons": ["short plain reason", "..."]}}. '
+    "Use PASS only if all six points are fine (reasons may then be empty). Use FLAG if any point fails or you are unsure, and "
+    "name each failed point by its number and a short plain reason (under 20 words each).")
+def lb_text(name):
+    P = LOBBY_PICS[name]
+    if P['kind'] == 'cut': return P['text'] + '\n\n' + LB_CUT
+    return P['text'] + '\n\n' + LB_SCENE + ('\n\n' + LB_WIDE if P['aspect'] == '21:9' else '')
+def lb_review_text(name, refs):
+    P = LOBBY_PICS[name]; cut = P['kind'] == 'cut'
+    rt = ('The other attached picture(s) are the style references it was made from (glossy game icons' + (', the first one the gold icon whose bars it must match' if LB_GOLD[0] in refs and name.startswith('lb-gold') else '') + '): compare the style only.') if cut else \
+         ('Picture 2 is the style reference: the game\'s command room. Compare the palette and the look only, not the subject.' if refs else 'There is no reference picture.')
+    style = ('a glossy game-icon render like the references: bold simple shapes, shine and highlights, a light rim, a thin dark navy outline, '
+             'three-quarter view from slightly above, light from the upper left; not a photograph, not a flat drawing.') if cut else \
+            ('a realistic, cinematic film still in a dark teal-slate palette with teal-cyan light and small warm gold accents; not a cartoon, not a drawing.')
+    frame = ('one object (or the one set asked for), whole, centred, filling about 80 percent of the frame, on a plain flat light grey background '
+             'with no shadow plate, ground or other objects.') if cut else \
+            ({'21:9': 'a wide panorama; everything that matters sits in the middle third of the height, so a 3:1 strip through the middle still tells it.',
+              '2:3': 'a tall card picture; the subject in the lower middle, the top third calm and dark enough for a white headline.'}.get(P['aspect'],
+              'the subject is whole, clear and well placed in the frame.'))
+    return LB_REVIEW.format(refs=rt, what=P['text'], style=style, frame=frame)
+def prep_lobby(names):
+    """lobby pictures into assets/art/: scenes cropped (a 21:9 picture to its middle 3:1 strip) and shrunk to LB_OUT as webp (light grain);
+    cut-outs (the transparent <name>.png) trimmed and shrunk to 256 px with alpha (the menu icons 128 px and an @2x of 256 px)"""
+    from PIL import Image
+    for n in names or list(LOBBY_PICS):
+        P = LOBBY_PICS[n]; dst = os.path.join(ROOT, 'assets', 'art', f'{n}.webp')
+        if P['kind'] == 'cut':
+            src = os.path.join(OUT, f'{n}.png')
+            if not os.path.exists(src): print(f'{n}: not made'); continue
+            im = Image.open(src).convert('RGBA'); px = 128 if n.startswith('lb-ic-') else 256
+            im.resize((px, px), Image.LANCZOS).save(dst, 'WEBP', quality=90, method=6)
+            if px == 128: im.resize((256, 256), Image.LANCZOS).save(dst[:-5] + '@2x.webp', 'WEBP', quality=90, method=6)
+        else:
+            src = os.path.join(OUT, f'{n}.webp')
+            if not os.path.exists(src): print(f'{n}: not made'); continue
+            im = Image.open(src).convert('RGB'); w, h = im.size; ow, oh = LB_OUT[P['aspect']]
+            if P['aspect'] == '21:9': sh = round(w * oh / ow); y0 = (h - sh) // 2; im = im.crop((0, y0, w, y0 + sh))
+            im = grain(im.resize((ow, oh), Image.LANCZOS), 1.4, n)
+            for q in (82, 78, 74, 70, 66):
+                im.save(dst, 'WEBP', quality=q, method=6)
+                if os.path.getsize(dst) <= 110 * 1024: break
+        print(f'{os.path.relpath(dst, ROOT)}  {os.path.getsize(dst) // 1024} KB')
 # rbs-inf (owner): the strip starts just above the helmets, so the row crop takes the feet, never the heads
 # R_SHARE: one picture for every node of an upgrade type that appears in several unit lines (owner: reuse one icon per type);
 # the game maps those nodes to ri-t-<type> (index.html rKey). A generation reuses its unit's unlock picture (no picture of its own)
@@ -2408,6 +2572,7 @@ def review_what(name):
     if name in UNIT_LOOKS: return UNIT_LOOKS[name]['prefix'] + ' ' + UNIT_LOOKS[name]['subject']
     if name in SUBJECTS: return SUBJECTS[name]
     if name in MOMENTS: return MOMENTS[name]
+    if name in LOBBY_PICS: return LOBBY_PICS[name]['text']
     if name in BUNKER_EDITS: return 'an edit of the same bunker at level 1, grown to level 5: ' + BUNKER_EDITS[name][1]
     if name in GROWS: return 'a building level: ' + GROWS[name][1]
     return name
@@ -2429,6 +2594,7 @@ def review(name, path):
     else: rtxt = 'The other attached picture(s) are the reference(s) it was made from.'
     p3, p4 = (review_kind(name) if name in UNIT_LOOKS else (REVIEW_P3, REVIEW_P4))
     text = REVIEW_PROMPT.format(refs=rtxt, what=review_what(name), p3=p3, p4=p4, style=UNIT_LOOKS[name]['style'] if name in UNIT_LOOKS else STYLE_V2)
+    if name in LOBBY_PICS: text = lb_review_text(name, refs)
     if name in MOMENTS: text = M_REVIEW.format(refs='Picture 2 is the reference: the room of the start screen. Compare the room and the look only, not the camera or the people.' if refs else 'There is no reference picture.', what=MOMENTS[name])
     parts = [{'text': text}, image_part(path)] + [image_part(os.path.join(ROOT, r)) for r in refs]
     body = {'contents': [{'parts': parts}], 'generationConfig': {'responseMimeType': 'application/json'}}
@@ -2527,8 +2693,10 @@ def match(look):
 # merged into this log they would count again and lower the estimate by that much: the safe direction.)
 # RE-BASED 2026-11-29 on the owner's real figure for the Fable polish pass: "my real balance is $15.23 ... Set the tool's floor guard to $1
 # so a batch never runs the account dry" (owner, 2026-11-29). The log then stood at 3017 calls, $64.965 (unit-art-3's log, copied here).
-BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 64.965, 3017, 15.23, 0.0, 1.0
-BASELINE_NOTE = "the owner's $15.23 (2026-11-29)"
+# RE-BASED 2026-12-04 on the owner's figure for the lobby pictures: "My balance is about $12.09" (owner, 2026-12-04 07:07). The log
+# (lobby branch) then stood at 3023 calls, $65.217.
+BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 65.217, 3023, 12.09, 0.0, 1.0
+BASELINE_NOTE = "the owner's $12.09 (2026-12-04)"
 def spend_totals():
     rows = [json.loads(l) for l in open(LOG)] if os.path.exists(LOG) else []
     return sum(r.get('calls', 1) for r in rows), sum(r.get('usd_est', 0) for r in rows)
@@ -2545,7 +2713,7 @@ def building(name): return name.rsplit('-', 1)[0]   # naval-yard-3 -> naval-yard
 
 def prompt(name): return SUBJECTS[name] + '\n\n' + STYLES.get(building(name), STYLE_V2 if name.startswith('v2-') else STYLE)
 
-def stem(name): return name if name in ICONS or name in RES_ICONS or name in R_BANNERS or name in R_ICONS or name in UNIT_LOOKS or name in MOMENTS else f'ba-{name}'
+def stem(name): return name if name in LOBBY_PICS or name in ICONS or name in RES_ICONS or name in R_BANNERS or name in R_ICONS or name in UNIT_LOOKS or name in MOMENTS else f'ba-{name}'
 
 def free_path(name, force):
     p = os.path.join(OUT, f'{stem(name)}.png')
@@ -2609,6 +2777,12 @@ def request(name, refs, change=None):
         REF_USED[name] = [os.path.relpath(p, ROOT) if p else r + ' (not made yet)' for r, p in zip(u['refs'], paths)]
         return {'contents': [{'parts': [{'text': text}] + [image_part(p) for p in images]}],
                 'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': u['aspect'], 'imageSize': '1K'}}}
+    elif name in LOBBY_PICS:   # a lobby picture: its text and style, its references attached (docs/SHOP-SUBSCRIPTION-PROPOSAL.md 5)
+        P = LOBBY_PICS[name]; paths = [os.path.join(ROOT, r) for r in P['refs']]
+        if not PRINT_ONLY and not all(os.path.exists(q) for q in paths): raise SystemExit(f'{name} needs {P["refs"]}')
+        REF_USED[name] = list(P['refs'])
+        return {'contents': [{'parts': [{'text': lb_text(name)}] + [image_part(q) for q in paths if os.path.exists(q)]}],
+                'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': P['aspect'], 'imageSize': P['size']}}}
     elif name in ICON_EDITS:
         before, text = ICON_EDITS[name]; src = os.path.join(OUT, f'{before}.grey.png')
         if not os.path.exists(src): raise SystemExit(f'{name} is made from {os.path.relpath(src, ROOT)}, which is not there yet')
@@ -2656,10 +2830,11 @@ def save(name, reply, force, batch):
         from PIL import Image   # saved as a true PNG whatever format the API returns
         p = free_path(name, force); im = Image.open(io.BytesIO(data))
         print(f'  {name}: reply picture {im.size[0]}x{im.size[1]}')
-        if name in ICONS: im.save(p[:-4] + '.grey.png'); cutout(im).save(p)
+        if name in ICONS or (name in LOBBY_PICS and LOBBY_PICS[name]['kind'] == 'cut'): im.save(p[:-4] + '.grey.png'); cutout(im).save(p)
+        elif name in LOBBY_PICS: p = p[:-4] + '.webp'; im.convert('RGB').save(p, 'WEBP', quality=92, method=6)
         elif name in R_BANNERS or name in R_ICONS or name in UNIT_LOOKS or name in MOMENTS: p = p[:-4] + '.webp'; im.convert('RGB').save(p, 'WEBP', quality=95 if name in UNIT_LOOKS else 92, method=6)   # research sources: webp q92, not big PNGs
         else: im.save(p)
-    verdict, reasons = (review(name, p) if REVIEW and p else (None, []))   # the check only flags; nothing is redone
+    verdict, reasons = (review(name, p[:-4] + '.grey.png' if name in LOBBY_PICS and LOBBY_PICS[name]['kind'] == 'cut' else p) if REVIEW and p else (None, []))   # the check only flags; nothing is redone
     with open(LOG, 'a') as f:
         row = {'name': name, 'file': p and os.path.relpath(p, ROOT), 'batch': batch, 'usd_est': round(usd, 4),
                'tokens': {k: u.get(k) for k in ('promptTokenCount', 'candidatesTokenCount', 'thoughtsTokenCount')}}
@@ -2744,7 +2919,7 @@ def main(a):
     if a[0] == '--doc-shared': doc_shared(); return
     if a[0] == '--doc': doc_unit(a[1]); return
     if a[0] == '--list':
-        for n in list(SUBJECTS) + list(UNIT_LOOKS) + list(GROWS) + list(ICONS) + list(REDRAWS) + list(RES_ICONS) + list(R_BANNERS) + list(R_ICONS) + list(MOMENTS):
+        for n in list(SUBJECTS) + list(UNIT_LOOKS) + list(GROWS) + list(ICONS) + list(REDRAWS) + list(RES_ICONS) + list(R_BANNERS) + list(R_ICONS) + list(MOMENTS) + list(LOBBY_PICS):
             print(('done ' if any(os.path.exists(os.path.join(OUT, f'{stem(n)}.{x}')) for x in ('png', 'webp')) else '     ') + n + (f'  (grows from {GROWS[n][0]})' if n in GROWS else ''))
         return
     if a[0] == '--cost':
@@ -2775,9 +2950,10 @@ def main(a):
             print(cost_line()); return
         elif a[i] == '--prep-research': prep_research(a[i + 1:]); return
         elif a[i] == '--prep-moments': prep_moments(a[i + 1:]); return
+        elif a[i] == '--prep-lobby': prep_lobby(a[i + 1:]); return
         elif a[i] == '--edit': edits.append((a[i + 2], [a[i + 1]], a[i + 3])); i += 3
         elif a[i] in BUNKER_EDITS: edits.append((a[i], [os.path.join(OUT, f'ba-{BUNKER_EDITS[a[i]][0]}.png')], BUNKER_EDITS[a[i]][1]))
-        elif a[i] in SUBJECTS or a[i] in UNIT_LOOKS or a[i] in GROWS or a[i] in ICONS or a[i] in REDRAWS or a[i] in RES_ICONS or a[i] in R_BANNERS or a[i] in R_ICONS or a[i] in MOMENTS: names.append(a[i])   # repeat a name for more tries
+        elif a[i] in SUBJECTS or a[i] in UNIT_LOOKS or a[i] in GROWS or a[i] in ICONS or a[i] in REDRAWS or a[i] in RES_ICONS or a[i] in R_BANNERS or a[i] in R_ICONS or a[i] in MOMENTS or a[i] in LOBBY_PICS: names.append(a[i])   # repeat a name for more tries
         else: raise SystemExit(f'unknown name or option: {a[i]} (see --list)')
         i += 1
     if batch and any(n in GROWS and GROWS[n][0] in names for n in names):
@@ -2793,7 +2969,7 @@ def main(a):
         if REVIEW: print('--- THE CHECK (sent after each picture, with the new picture first and its references after it)\n' + REVIEW_PROMPT.format(refs='<which pictures are attached>', what='<the picture\'s prompt>', p3='<by kind>', p4='<by kind>', style='<its style block>') + f'\n[model: {REVIEW_MODEL}]')
         return
     os.makedirs(OUT, exist_ok=True)
-    balance_guard(sum((0.045 if batch else 0.2 if n in MOMENTS else 0.09) for n, _ in jobs) + (len(jobs) * 0.01 if REVIEW else 0))   # (a generous estimate, not the price)
+    balance_guard(sum(((0.06 if n in LOBBY_PICS and LOBBY_PICS[n]['size'] == '2K' else 0.045) if batch else 0.2 if n in MOMENTS else 0.09) for n, _ in jobs) + (len(jobs) * 0.01 if REVIEW else 0))   # (a generous estimate, not the price)
     if batch: batch_run(jobs, force)
     else:
         for n, r in jobs: save(n, call('POST', f'models/{MODEL}:generateContent', r), force, False)

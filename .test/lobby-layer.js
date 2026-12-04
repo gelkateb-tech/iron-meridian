@@ -42,12 +42,41 @@ const KEYS = LOBBY.KEYS, T0 = Date.UTC(2026, 11, 4, 12);
   // ---- the shop: every item greyed with a reason; payments-off refuses
   const C = await LOBBY.shopCatalogue();
   ok('shopCatalogue: six gold packs $0.99..$99.99, "Best offer" on the last', C.gold.length === 6 && C.gold[0].price.text === '$0.99' && C.gold[5].price.text === '$99.99' && C.gold.filter(g => g.best).map(g => g.id).join() === 'gold-6' && C.gold.every(g => g.gold > 0 && g.image), C.gold.map(g => g.price.text));
-  ok('subscription: War Cabinet, a proposal, 30/60/186/365 days at $7.99/$11.99/$23.99/$39.99, "Best offer" on 365, eight perks', C.sub.name === 'War Cabinet' && C.sub.proposal === true && C.sub.list.map(s => s.days + ':' + s.price.text).join() === '30:$7.99,60:$11.99,186:$23.99,365:$39.99' && C.sub.list.filter(s => s.best).map(s => s.days).join() === '365' && C.sub.perks.length === 8, C.sub);
+  ok('War Cabinet (the owner\'s name, no longer a proposal), 30/60/186/365 days at $7.99/$11.99/$23.99/$39.99, "Best offer" on 365, eight perks', C.sub.name === 'War Cabinet' && LOBBY.SUB_NAME === 'War Cabinet' && C.sub.proposal === false && C.sub.list.map(s => s.days + ':' + s.price.text).join() === '30:$7.99,60:$11.99,186:$23.99,365:$39.99' && C.sub.list.filter(s => s.best).map(s => s.days).join() === '365' && C.sub.perks.length === 8, C.sub);
   const greyed = [...C.gold, ...C.sub.list, C.restore, C.manage];
   ok('every buy button, Restore and Manage greyed with why "payments-off" and its text', greyed.every(x => x.enabled === false && x.why === 'payments-off' && x.text === LOBBY.TEXT['payments-off']));
   ok('gold "?" text, Command Pass and Looks: later, with their lines', C.goldText && Object.keys(C.goldText).length && C.pass.text && C.pass.line && C.looks.text && C.looks.line);
   for (const [k, f] of [['startPurchase', () => LOBBY.startPurchase('gold-1')], ['restorePurchases', () => LOBBY.restorePurchases()], ['manageSubscription', () => LOBBY.manageSubscription()]]){ const r = await f(); ok(`PAY_OFF.${k} refuses: payments-off`, r.ok === false && r.why === 'payments-off' && r.text, r); }
   ok('every refusal text the screens can show exists', ['offline', 'server', 'payments-off', 'sub-needed', 'accounts', 'limit', 'storage-full'].every(k => typeof LOBBY.TEXT[k] === 'string' && LOBBY.TEXT[k].length > 5));
+  // ---- the War Cabinet: per 30 days and the saving; the gold packs are placeholders; a purchase ADDS days (a fake store that says "done")
+  ok('War Cabinet: the price per 30 days and the saving against 30 days', C.sub.list.map(x => x.per30.text + '/' + x.save).join() === '$7.99/0,$6.00/25,$3.87/52,$3.29/59', C.sub.list.map(x => x.per30.text + '/' + x.save));
+  ok('gold packs are placeholders, with the line that says so', C.gold.every(g => g.placeholder === true) && /placeholder/i.test(C.goldPlaceholder || ''), C.goldPlaceholder);
+  ok('the perks list names the War Cabinet perks in the game and the free ones', C.sub.perks.some(q => q.title === 'Fire modes' && /Shoot on Sight/.test(q.text) && /Default and Hold Fire stay free/.test(q.text)) && C.sub.perks.some(q => /4 units and 4 buildings/.test(q.text)));
+  { const now0 = now; let wh = 0; const offW = LOBBY.on('wallet', () => wh++); const FAKE = { startPurchase: id => ({ ok: true, status: 'done', productId: id }), restorePurchases: () => ({ ok: true }), manageSubscription: () => ({ ok: true }) };
+    LOBBY.use({ data: A, pay: FAKE }); wh = 0;
+    let r = await LOBBY.startPurchase('sub-30'); let w = await LOBBY.wallet();
+    ok('a 30-day purchase: active, ends in 30 days, 30 days left', r.ok && w.sub && w.sub.active && w.sub.ends === now + 30*864e5 && w.sub.left === 30 && w.sub.name === 'War Cabinet', w);
+    r = await LOBBY.startPurchase('sub-60'); w = await LOBBY.wallet(); ok('a second purchase ADDS its days to the end date (30 + 60 = 90)', w.sub.ends === now + 90*864e5 && w.sub.left === 90, w);
+    ok('LOBBY.warCabinet() gives the active one', (await LOBBY.warCabinet()).ends === w.sub.ends);
+    now += 91*864e5; w = await LOBBY.wallet(); ok('after its end: not active, kept as ended', w.sub && w.sub.active === false && w.sub.left === 0 && (await LOBBY.warCabinet()) === null, w);
+    r = await LOBBY.startPurchase('sub-30'); w = await LOBBY.wallet(); ok('bought again after it ended: 30 days from now (not from the old end)', w.sub.active && w.sub.ends === now + 30*864e5, w);
+    r = await LOBBY.startPurchase('gold-1'); ok('a gold pack cannot be granted (placeholder, no gold yet)', r.grant && r.grant.ok === false && (await LOBBY.wallet()).gold === 0, r);
+    ok('each purchase tells the screens (wallet)', wh >= 4, wh);
+    // the Dev Build switch: on (30 days, marked dev) and off
+    await LOBBY.devSub(false); ok('Dev Build switch off: no War Cabinet', (await LOBBY.wallet()).sub === null);
+    await LOBBY.devSub(true); w = await LOBBY.wallet(); ok('Dev Build switch on: 30 days, marked as the dev switch', w.sub.active && w.sub.dev === true && w.sub.left === 30, w);
+    await LOBBY.devSub(false); offW(); LOBBY.use({ data: A, pay: PAY_OFF }); now = now0; }
+  { const pub = SRC.replace(/\/\*@DEV\*\/[\s\S]*?\/\*@ENDDEV\*\//g, '');   // (what tools/build.js does for the public build)
+    ok('the public build has no Dev Build War Cabinet switch (devSub is only inside /*@DEV*/ blocks)', /devSub/.test(SRC) && !/devSub/.test(pub)); }
+  // the War Cabinet deal: only after a finished game, only for a player who never had it; first 30 days $3.99, 48 h
+  { const st2 = mkStore(), B2 = makeLocal(); let t2 = T0; B2.init({ store: st2, now: () => t2 });
+    ok('War Cabinet deal: not for a new player (no finished game)', !B2.deals().some(d => d.id === 'deal-sub'));
+    st2.setItem(KEYS.archive, JSON.stringify({ v: 1, list: [{ id: 'x', result: 'lost', ended: T0 }] }));
+    const d = B2.deals().find(x => x.id === 'deal-sub'); ok('after a finished game: the War Cabinet deal, $3.99, 48 h, greyed (payments off)', d && d.price.text === '$3.99' && d.ends === t2 + 2*864e5 && d.enabled === false, d);
+    ok('the gold deal is marked as a placeholder, the War Cabinet deal is not', B2.deals().find(x => x.id === 'deal-gold').placeholder === true && d.placeholder === false);
+    B2.dealSeen('deal-sub', 'shown'); t2 += 3*864e5; ok('once its 48 h are over it never comes back', !B2.deals().some(x => x.id === 'deal-sub'));
+    const st3 = mkStore({ [KEYS.archive]: JSON.stringify({ v: 1, list: [{ id: 'x', result: 'won', ended: T0 }] }) }), B3 = makeLocal(); B3.init({ store: st3, now: () => T0 }); B3.grant('sub-30');
+    ok('not for a player who has had the War Cabinet', !B3.deals().some(x => x.id === 'deal-sub')); }
   // ---- deals: shown, the 24 h countdown, "No thanks" for 24 h, a new one a week later
   let D = await LOBBY.deals('menu'); ok('deals: the gold week sample, greyed with its reason, ends in 24 h', D.length === 1 && D[0].id === 'deal-gold' && D[0].enabled === false && D[0].why === 'payments-off' && D[0].text && D[0].ends === now + 864e5, D);
   await LOBBY.dealSeen('deal-gold', 'shown'); now += 3600e3; D = await LOBBY.deals('menu'); ok('deals: the countdown keeps its first-shown time', D.length === 1 && D[0].ends === T0 + 864e5);

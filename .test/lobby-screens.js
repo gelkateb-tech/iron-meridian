@@ -61,7 +61,7 @@ function oldBuild(){
       await tapSel(p, '[data-lb="tip-next"]'); ok(`${TAG} tip 2 points at the game card`, await p.evaluate(() => document.getElementById('lbCard').classList.contains('lb-hi')));
       await tapSel(p, '[data-lb="tip-next"]'); ok(`${TAG} tip 3 points at More`, await p.evaluate(() => document.getElementById('lbt-more').classList.contains('lb-hi')));
       await tapSel(p, '[data-lb="tip-next"]'); s = await lb(p); ok(`${TAG} the tips end`, !s.tip && await p.evaluate(() => !document.querySelector('#lobby .lb-hi') && JSON.parse(localStorage.getItem('iron-meridian-lobby')).tipsDone === true));
-      ok(`${TAG} the main menu with no game: "No game yet", gold 0, Subscribe`, await p.evaluate(() => /No game yet/.test(document.getElementById('lbCard').textContent) && document.querySelector('.lb-gold b').textContent === '0' && /Subscribe/.test(document.querySelector('.lb-subt').textContent)));
+      ok(`${TAG} the main menu with no game: "No game yet", gold 0, War Cabinet`, await p.evaluate(() => /No game yet/.test(document.getElementById('lbCard').textContent) && document.querySelector('.lb-gold b').textContent === '0' && /War Cabinet/.test(document.querySelector('.lb-subt').textContent)));
       ok(`${TAG} rank placeholder: Recruit, level 1, 0 / 50 XP`, await p.evaluate(() => /Recruit · Level 1/.test(document.querySelector('.lb-pn').textContent) && /0 \/ 50 XP/.test(document.querySelector('.lb-xpn').textContent)));
       ok(`${TAG} five feature tiles on a six-column row (room for Officers); Ranking, Social, Missions greyed`, await p.evaluate(() => { const T = [...document.querySelectorAll('.lb-ft')]; const r = T[0].getBoundingClientRect(), row = document.querySelector('.lb-feat').getBoundingClientRect();
         const used = T.reduce((s0, e) => s0 + e.getBoundingClientRect().width, 0); return T.length === 5 && !document.getElementById('lbf-officers') && row.width - used >= r.width - 1 && ['ranking', 'social', 'missions'].every(k => document.getElementById('lbf-' + k).getAttribute('aria-disabled') === 'true') && !document.getElementById('lbf-stats').hasAttribute('aria-disabled'); }));
@@ -86,7 +86,7 @@ function oldBuild(){
       await tapSel(p, '[data-lb="filt"][data-k="speed"][data-v="any"]'); await tapSel(p, '[data-lb="filt"][data-k="players"][data-v="mid"]'); L = await og(); ok(`${TAG} 11 to 30 players: the 30-seat game`, L.length === 1 && /27 \/ 30/.test(L[0].t), L.map(x => x.id));
       await tapSel(p, '[data-lb="filt"][data-k="players"][data-v="small"]'); L = await og(); ok(`${TAG} up to 10 players: none, with a line`, L.length === 0 && /No open games match/.test(await p.textContent('#lbOpen')));
       await tapSel(p, '[data-lb="filt"][data-k="players"][data-v="any"]');
-      await tapSel(p, '[data-lb="create"]'); ok(`${TAG} Create game is greyed: a subscription perk`, /subscription perk/i.test(await toastText(p)) && await p.evaluate(() => document.getElementById('lbSheet').hidden));
+      await tapSel(p, '[data-lb="create"]'); ok(`${TAG} Create game is greyed: a War Cabinet perk`, /War Cabinet perk/i.test(await toastText(p)) && await p.evaluate(() => document.getElementById('lbSheet').hidden));
       // ---- the shop tabs
       await tapSel(p, '#lbt-shop'); s = await lb(p);
       const shop = () => p.evaluate(() => ({ packs: [...document.querySelectorAll('#lobby .lb-pack')].map(e => ({ t: e.querySelector('.amt').textContent, best: !!e.querySelector('.lb-best'), price: e.querySelector('.lb-price').textContent })), pay: !!document.getElementById('lbPay'), payOff: document.getElementById('lbPayBtn') ? document.getElementById('lbPayBtn').getAttribute('aria-disabled') : null, payTxt: document.getElementById('lbPay') ? document.getElementById('lbPay').textContent : '' }));
@@ -99,7 +99,7 @@ function oldBuild(){
       await tapSel(p, '[data-lb="qgold"]'); ok(`${TAG} the gold "?" text: what gold buys`, /Speed-ups/.test(await p.textContent('#lbSheet')) && /No random boxes/.test(await p.textContent('#lbSheet'))); await tapSel(p, '#lbSheet [data-lb="sheet-x"]');
       await tapSel(p, '#lbst-sub'); sh = await shop(); ok(`${TAG} Shop > Subscription: 30, 60, 186 and 365 days, "Best offer" on 365`, sh.packs.length === 4 && /^30 DAYS/.test(sh.packs[0].t) && /^365 DAYS/.test(sh.packs[3].t) && sh.packs[3].best && sh.packs.map(x => x.price).join() === '$7.99,$11.99,$23.99,$39.99', sh.packs);
       ok(`${TAG} the subscription header says "[ Not active ]"`, /\[ Not active \]/.test(await p.textContent('#lbSubState')));
-      await tapSel(p, '[data-lb="qsub"]'); ok(`${TAG} the "?" explains the perks (a proposal)`, await p.evaluate(() => { const t = document.getElementById('lbSheet').textContent; return /Longer queues/.test(t) && /Fire control/.test(t) && /Computer nations never get these/.test(t) && /proposal/i.test(t); }));
+      await tapSel(p, '[data-lb="qsub"]'); ok(`${TAG} the "?" explains the War Cabinet perks (no longer a proposal)`, await p.evaluate(() => { const t = document.getElementById('lbSheet').textContent; return /^War Cabinet/.test(t) && /Longer queues/.test(t) && /Fire control/.test(t) && /Shoot on Sight/.test(t) && /Computer nations never get these/.test(t) && !/proposal/i.test(t); }), await p.evaluate(() => document.getElementById('lbSheet').textContent.slice(0, 200)));
       await shot(p, '06-shop-sub-perks'); await tapSel(p, '#lbSheet [data-lb="sheet-x"]'); overflowAll.sub = await noOverflow(p); await shot(p, '07-shop-sub');
       ok(`${TAG} Restore purchases and Manage subscription are greyed`, await p.evaluate(() => [...document.querySelectorAll('.lb-restore .lb-btn')].every(e => e.getAttribute('aria-disabled') === 'true')));
       await tapSel(p, '#lbst-pass'); sh = await shop(); ok(`${TAG} Shop > Command Pass: later, nothing to buy`, !sh.pay && /coming with seasons/.test(await p.textContent('#lbMain')));
@@ -176,6 +176,24 @@ function oldBuild(){
       await p.evaluate(() => { Storage.prototype.setItem = window.__setItem; }); await tapSel(p, '#lbMy [data-lb="enter"]'); await settle(p, 400); await p.evaluate(() => window.__lobby.save());
       await p.evaluate(() => window.__lobby.help()); await tapSel(p, '#sheet [data-act="lb-menu"]'); await tapSel(p, '#lbt-games'); await tapSel(p, '#lbs-my');
       ok(`${TAG} a save that works again clears the warning`, !/Not saved/.test(await p.textContent('#lbMy'))); await tapSel(p, '#lbt-profile');
+      // ---- the War Cabinet in a match: a locked fire mode says "War Cabinet" and opens the shop's War Cabinet tab; with the War Cabinet (the Dev
+      // Build switch) Shoot on Sight warns once per game; turning it off puts the force back to Default; Hold Fire stays free
+      await tapSel(p, '#lbt-games'); await tapSel(p, '#lbs-my'); await tapSel(p, '#lbMy [data-lb="enter"]'); await settle(p, 500);
+      const wc = await p.evaluate(async () => { const W = window.__wc, wait = ms => new Promise(r => setTimeout(r, ms)), A = addArmy(0, S.nations[0].capital, {mlrs:2}), row = () => { W.openModal(W.armyHTML(A), 'army'); return document.querySelector('#fmRow'); };
+        const out = {}; let r = row(); const lk = r.querySelector('[data-k="agg"]'); out.locked = lk.dataset.act === 'wc-shop' && /War Cabinet/.test(lk.title) && ['sos', 'off', 'ret'].every(k => r.querySelector(`[data-k="${k}"]`).dataset.act === 'wc-shop');
+        out.holdFree = r.querySelector('[data-k="hold"]').dataset.act === 'fmode' && r.querySelector('[data-k="def"]').dataset.act === 'fmode';
+        lk.click(); await wait(500); out.shop = window.__lobby.LB.on && window.__lobby.LB.tab === 'shop' && window.__lobby.LB.shop === 'sub' && /War Cabinet/.test(document.querySelector('#lbst-sub').textContent); window.__lobby.hide(); await wait(200);
+        await LOBBY.devSub(true); await W.wcSync(); out.member = isMember(0);
+        row().querySelector('[data-k="sos"]').click(); await wait(200); out.warn = W.modalKind === 'sos' && /declares war/.test(document.getElementById('sheet').textContent) && A.fm === undefined;
+        document.querySelector('[data-act="sos-ok"]').click(); await wait(200); out.set = A.fm === 'sos';
+        row().querySelector('[data-k="def"]').click(); await wait(100); row().querySelector('[data-k="sos"]').click(); await wait(200); out.once = W.modalKind !== 'sos' && A.fm === 'sos';
+        await LOBBY.devSub(false); await W.wcSync(); out.off = !isMember(0) && A.fm === undefined; W.closeModal(false); A.u.mlrs = 0; removeEmpty(); return out; });
+      ok(`${TAG} War Cabinet in a match: paid fire modes locked with "War Cabinet"; Default and Hold Fire free`, wc.locked && wc.holdFree, wc);
+      ok(`${TAG} War Cabinet in a match: a locked mode opens the shop's War Cabinet tab`, wc.shop, wc);
+      ok(`${TAG} War Cabinet in a match: the Dev Build switch turns it on in the game`, wc.member, wc);
+      ok(`${TAG} Shoot on Sight: a warning first (nothing set until confirmed), then set; no second warning in this game`, wc.warn && wc.set && wc.once, wc);
+      ok(`${TAG} War Cabinet off: the force is back to Default`, wc.off, wc);
+      await p.evaluate(() => window.__lobby.help()); await tapSel(p, '#sheet [data-act="lb-menu"]'); await tapSel(p, '#lbt-profile');
       // ---- the fake server adapter: the online state with no screen change
       await p.evaluate(() => { const B = LOBBY_LOCAL, F = Object.assign({}, B, { name: 'fake-server', online: true, status: () => ({ online: true, signedIn: true, payments: true }),
           wallet: () => ({ gold: window.__g || 1234, sub: { active: true, ends: Date.UTC(2027, 1, 12), name: 'War Cabinet' }, pass: null }),
@@ -194,7 +212,7 @@ function oldBuild(){
       await p.evaluate(() => LOBBY.use({ pay: { name: 'fake', payments: true, startPurchase: () => { window.__g = 1234 + 14000; setTimeout(() => LOBBY.emit('wallet'), 30); return { ok: true, status: 'done' }; }, restorePurchases: () => ({ ok: true }), manageSubscription: () => ({ ok: true }) } }));
       await tapSel(p, '#lbPayBtn'); await settle(p, 400);
       ok(`${TAG} fake store: a completed purchase shows the new gold at once (15,234)`, /Done/.test(await toastText(p)) && await p.evaluate(() => /15,234/.test(document.querySelector('.lb-top .lb-chip').textContent)));
-      await tapSel(p, '#lbst-sub'); ok(`${TAG} fake server: "[ Active, ends on 12 Feb 2027 ]"`, /\[ Active, ends on 12 Feb 2027 \]/.test(await p.textContent('#lbSubState'))); await shot(p, '18-fake-server-sub');
+      await tapSel(p, '#lbst-sub'); ok(`${TAG} fake server: "[ Active, ends on 12 Feb 2027 · n days left ]"`, /\[ Active, ends on 12 Feb 2027 · \d+ days? left \]/.test(await p.textContent('#lbSubState')), await p.textContent('#lbSubState')); await shot(p, '18-fake-server-sub');
       await p.evaluate(() => LOBBY.use({ data: window.__lbPrev.d, pay: PAY_OFF })); await tapSel(p, '#lbt-profile');
       ok(`${TAG} back on the local adapter: gold 0 again`, await p.evaluate(() => document.querySelector('.lb-gold b').textContent === '0'));
       // ---- a reload: no tips for a returning player; the card's Play loads the saved game from storage

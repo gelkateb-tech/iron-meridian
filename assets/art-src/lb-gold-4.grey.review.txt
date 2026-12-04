@@ -1,0 +1,2 @@
+FLAG
+- 1. SUBJECT: shows only 6 gold bars instead of a stack of about ten bars.

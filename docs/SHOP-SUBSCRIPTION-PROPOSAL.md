@@ -1,4 +1,29 @@
-# Shop, deals and the subscription: proposal (2026-12-04)
+# Shop, deals and the subscription: proposal (2026-12-04), with the owner's decisions
+
+## The owner's decisions (4 December 2026, 07:07) and what was built
+
+The owner's words, word for word:
+> - Subscription name: War Cabinet.
+> - Prices: $7.99 / $11.99 / $23.99 / $39.99 for 30 / 60 / 186 / 365 days, one-off purchases that add days (your suggestion).
+> - Fire modes: only Default is free. Every other mode needs War Cabinet.
+> - Aggressive works like CoN's: it only attacks nations I'm already at war with, and never starts a war.
+> - New mode "Shoot on Sight" (War Cabinet only): fires on anyone in range, even if that starts a war, with a one-time warning when I set it.
+> - If a mode is free in the game today (like holding fire), tell me before you put it behind War Cabinet.
+> - Gemini pictures: yes to the core list (19, about $0.85, at most $1.45) and the 12 menu icons (about $0.52, at most $0.84). No badge per length.
+> - Gold packs, and the deals that include gold: wait. I'm still working out what gold is worth in real dollars. Keep the placeholders.
+> - Every other open question: go with your suggested answers.
+
+What that changes in this proposal (marked **DECIDED** below; the owner's words win where they differ from it):
+- **Name:** War Cabinet (question 12). **Prices:** the 80% prices, one-off, each purchase adds its days (questions 10, 11).
+- **Fire modes (4b changed):** six modes. **Default** free. **Aggressive** (War Cabinet) fires only at nations already at war, also while marching, and **never starts a war**. **Offensive** and **Return Fire** (War Cabinet; Return Fire was free in this proposal). **Shoot on Sight** (new, War Cabinet): fires at every force in range of a nation at war or at peace (no treaty); its first shot at a nation at peace declares war; a one-time warning when it is first set in a game. **Hold Fire is free today**: it stays free behind one switch, `HOLD_FIRE_FREE` in `rules/combat.js`, until the owner answers (the first open question in the build's CHANGES.md).
+- **Queues (4a), rally extras (4c), fire control (4d):** as proposed (questions 13, 14, 15: lost with a captured city; today's rally point stays free; free players keep 1).
+- **Gold packs, the gold bonus deal and the starter offer (it has gold in it): wait.** Their prices and pictures stay placeholders in the shop. The War Cabinet deal (first 30 days for $3.99) has no gold and is built (inactive buy button).
+- **Pictures (5):** the core list and the 12 menu icons; no badge per length (B2: no).
+
+Built on branch `lobby` (docs/LOBBY.md 13 has the details): the War Cabinet tab with the four lengths, the price per 30 days and the saving, the perks list; the six fire modes and fire control in Army Info; queues of 4 units (2 training at once) and 4 buildings; rally extras; the War Cabinet deal; the 3-day reminder; a Dev Build only switch (More tab, and the developer panel) to turn the War Cabinet on and off for testing. The buy buttons stay inactive: the pay adapter (`PAY` in `lobby-data.js`) is where a store connects; a purchase it reports as done is granted by `grant()` (adds the days).
+
+---
+
 
 The owner's brief (2026-12-03, 22:00, with the 22:28 correction) asks for a shop like Conflict of Nations' (tabs Gold, Subscription, Command Pass, Looks), deal pop-ups, and a subscription like CoN's Security Council. Its words for the subscription: **"proposal first, then build after my OK."**
 
@@ -49,6 +74,8 @@ At the daily caps, a player can spend about **370 gold a game day** (speed-ups 1
 **Not bought with gold:** the Command Pass, looks, the subscription, units, research, land, victory points, XP or ranks. No random boxes.
 
 ### 1.2 The gold packs (as proposed in GOLD.md; the owner did not object)
+
+> **WAITING (owner, 4 December):** gold packs and deals with gold wait until the owner has worked out what gold is worth. Placeholders stay.
 
 | Pack | Price (USD) | Gold | Bonus | Gold per dollar | What it buys (examples) | Lasts at the daily cap | Picture |
 |---|---|---|---|---|---|---|---|
@@ -107,6 +134,8 @@ When it shows (the owner's rule, built as the screen's timing hook):
 
 ## 2. Subscription prices
 
+> **DECIDED:** these prices, one-off purchases that add days (owner, 4 December).
+
 CoN charges 9.99 / 14.99 / 29.99 / 49.99 USD (the owner's figures, and CoN's picture 4).
 
 | Length | CoN | CoN per 30 days | **Suggested** | **Per 30 days** | Saving against 30 days |
@@ -130,6 +159,8 @@ The Subscription tab, like CoN's picture 4: the badge, the name, "[ Active, ends
 ---
 
 ## 3. Three names of our own
+
+> **DECIDED:** War Cabinet.
 
 | Name | Why |
 |---|---|
@@ -170,6 +201,8 @@ What a free player has today (checked in the code, 2026-12-04):
 - **Old saves:** they hold no queue beyond 2 and no construction queue; they load unchanged.
 
 ### 4b. Fire control: five army modes
+
+> **DECIDED, changed by the owner (see the top):** six modes, only Default free (Hold Fire free for now behind `HOLD_FIRE_FREE`); Aggressive never starts a war; Shoot on Sight is the war-starting mode. The table below is the original proposal.
 
 Today a force has a **stance** (where it goes: Hold, Defend, Preserve) and, if it has guns, a **fire** setting (Fire at will, Hold fire). I suggest keeping the stances as they are and turning the fire setting into **five modes**, shown on every force (not only on forces with guns), on the army bar and in Army Info.
 
@@ -252,7 +285,9 @@ The owner: "they're there to be taken, and they're always on anyway". In practic
 
 ---
 
-## 5. The picture list for Gemini (nothing made yet)
+## 5. The picture list for Gemini
+
+> **DECIDED:** the core list A and B1 (menu icons); no B2. Made on 4 December in one batch (see the build's CHANGES.md for the cost and the flagged pictures). The six gold-pack pictures and the gold deal card are made (they are in the core list) but **not used**: those slots keep their placeholders while gold waits.
 
 **Prices from `assets/art-src/gen-art-log.jsonl`:**
 - A 1K square picture in a batch (half price): about **$0.039** on average over 476 pictures (from $0.024 to $0.058). I use **$0.04 about, $0.06 at most**.
@@ -352,5 +387,7 @@ The screens on `lobby` read everything through a few functions (wallet, subscrip
 16. **Fire modes:** Aggressive, Offensive, Default, Return Fire, Hold Fire as in 4b; Default, Return Fire and Hold Fire free, Aggressive and Offensive for subscribers; old forces become Default (or Hold Fire where they hold fire today)? **Yes.**
 17. **Aggressive reach:** may it start a war anywhere in range (as asked), or only against forces inside your own land, your coastal waters and the airspace over your land (safer: no accidental wars far away)? **Anywhere in range, with the one-time warning when the mode is set.**
 18. **Pictures:** the core list (19 pictures, about $0.85, at most $1.45), plus B1 menu icons (12, about $0.52, at most $0.84)? B2 badge per length? **Yes to the core list and B1, no to B2.**
+
+**DECIDED (owner, 4 December 07:07):** 1, 2, 4 and the gold parts of 5: **wait** (gold's real-money value is still open; placeholders stay). 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18: **the suggested answer.** 16: **changed by the owner**: only Default is free (Hold Fire free for now, behind `HOLD_FIRE_FREE`); Aggressive never starts a war; Shoot on Sight is new. 17: **replaced** by Shoot on Sight (anywhere in range, with the one-time warning); Aggressive no longer starts wars.
 
 Not in this document: the lobby screens themselves (main menu, Start a New Game, My Games, Archives, bottom bar) and "Officers: a later season (season 2 to 4); the main menu keeps room for the button" for LATER.md, which belong to the lobby build on the same branch.

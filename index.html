@@ -191,6 +191,27 @@ main{grid-column:2; grid-row:2; min-height:0; min-width:0; display:grid; grid-te
 .cs-rl button{display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:3px 12px; border-radius:4px; border:1px solid rgba(143,163,170,.4); background:rgba(43,72,79,.95); color:#f3ead2; font:inherit; font-weight:700; cursor:pointer}
 .cs-rl .cs-rt{display:inline-flex; align-items:center; gap:6px; flex:1 1 auto; min-width:0} .cs-rl .cs-rt svg{color:#e2a23d; flex:none} .cs-rl .cs-rn{opacity:.7}
 .rallyrow{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.rx{display:flex; flex-direction:column; gap:6px; margin:8px 0} .rx-r{display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:6px 8px; border:1px solid var(--line, rgba(255,255,255,.12)); border-radius:8px}
+.rx-l{flex:1 1 150px; font-weight:600} .rx-v{flex:1 1 120px} .rx-off{opacity:.55; pointer-events:none} .rx select{max-width:100%; min-height:32px}
+.btn.wc-off{opacity:.85}
+/* the War Cabinet in a match: fire modes, fire control, queue slots, rally extras; a locked control shows a lock and "War Cabinet" */
+.wcrow{display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin:6px 0}
+.wcrow .btn{padding:3px 8px; font-size:12px}
+.wcrow .btn.lk{opacity:.62; border-style:dashed}
+.wc-lk{display:inline-flex; align-items:center; gap:3px; font-size:10.5px; font-weight:700; letter-spacing:.02em; color:#e9c46a; margin-left:4px; white-space:nowrap}
+.wc-lk svg{width:11px; height:11px; fill:currentColor}
+.wc-d{font-size:11.5px; color:var(--muted); margin:-2px 0 6px; line-height:1.35}
+.wc-d b{color:var(--ink, #e8eef0)}
+.wcrow select{font:inherit; font-size:12px; background:#1b2a31; color:#e8eef0; border:1px solid #3c5560; border-radius:5px; padding:3px 4px; max-width:150px}
+.wcrow label{display:inline-flex; align-items:center; gap:4px; font-size:12px}
+.wcslots{display:inline-flex; gap:3px; vertical-align:middle; margin-left:6px}
+.wcslots i{display:inline-block; width:11px; height:11px; border-radius:2px; border:1px solid #5d7b86; background:transparent}
+.wcslots i.f{background:var(--accent); border-color:var(--accent)}
+.wcslots i.l{border-style:dashed; border-color:#8a7a4a; opacity:.8}
+.wcq{display:flex; align-items:center; gap:6px; font-size:12px; margin:2px 0}
+.wcq .btn{padding:1px 7px; font-size:11px}
+.wcnote{display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:11.5px; color:var(--muted); margin:4px 0 6px; background:rgba(233,196,106,.07); border:1px dashed rgba(233,196,106,.35); border-radius:6px; padding:4px 7px; cursor:pointer}
+.wcnote b{color:#e9c46a}
 @media (min-width:761px){ #mapwrap:has(#tut:not([hidden])) #hint{left:calc(68px + min(360px, 100% - 70px)); transform:none; max-width:calc(100% - 80px - min(360px, 100% - 70px))} }   /* the tutorial card sits bottom left: the hint moves beside it instead of under it */
 @media (max-width:760px){ #mapwrap:has(#tut:not([hidden])) #hint{top:auto !important; bottom:48px} }   /* phones: the card is at the top, the hint goes low */
 #cmdbar{position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:5; display:flex; gap:4px; padding:5px; border-radius:8px; background:linear-gradient(180deg, rgba(63,68,71,.9), rgba(57,62,65,.94)), var(--tex) center / cover, rgba(58,63,66,.94); border:1px solid rgba(255,255,255,.12); box-shadow:0 8px 24px rgba(0,0,0,.45)}
@@ -3619,6 +3640,8 @@ html.lb-phtag .lb-art.ph::after{content:"placeholder"; position:absolute; right:
 .lb-tabs button{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:52px; border:0; border-left:1px solid rgba(0,0,0,.35); background:none; padding:4px 2px; font:700 10.5px/1.1 var(--body)!important; letter-spacing:.08em; text-transform:uppercase; color:#b9c9cf; min-width:0}
 .lb-tabs button:first-child{border-left:0} #lobby .lb-tabs button, #lobby .lb-tab{border-radius:0; transform:none}
 .lb-tabs button svg{width:22px; height:22px}
+.lb-gic{display:block; width:26px; height:26px; object-fit:contain; flex:none; filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))} .lb-tab .lb-gic{width:30px; height:30px} .lb-ico .lb-gic{width:26px; height:26px}
+.lb-ft .sq .lb-gic{width:80%; height:80%} .lb-tabs button .lb-gic{width:26px; height:26px}
 .lb-tabs button.on{background:linear-gradient(180deg, #57737f, #4a6470); color:#fff; box-shadow:inset 0 3px 0 var(--accent)}
 .lb-tabs.seg button{min-height:46px; flex-direction:row; font-size:12px!important}
 /* ---- lists: My Games, open games, Archives */
@@ -3679,6 +3702,9 @@ html.lb-phtag .lb-art.ph::after{content:"placeholder"; position:absolute; right:
 .lb-price{position:relative; display:inline-flex; align-items:center; gap:6px; padding:7px 12px 7px 10px; border-radius:3px; background:linear-gradient(180deg, #1c3550, #12253b); box-shadow:inset 0 0 0 1px #d6a93a, 0 2px 4px rgba(0,0,0,.5); font:800 15px/1 var(--display); letter-spacing:.04em; color:#fff}
 .lb-price::before{content:""; width:6px; height:6px; border-radius:50%; background:#0b1520; box-shadow:0 0 0 1.5px #d6a93a}
 .lb-best{position:absolute; top:-9px; left:50%; transform:translateX(-50%); padding:4px 8px; border-radius:3px; background:linear-gradient(180deg, #ffd860, #d9981c); color:#2a1a02; font:800 10.5px/1 var(--body); letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.lb-per{display:block; margin-top:5px; font:600 11.5px/1.2 var(--body); color:#cfe3ea; opacity:.85}
+.lb-ph{margin:10px 2px 4px; font:500 12.5px/1.4 var(--body); color:#cfe3ea; opacity:.8}
+.lb-perks{margin:8px 0 4px; padding:0 0 0 18px; font:500 13px/1.45 var(--body); color:#e8eef0} .lb-perks li{margin:3px 0} .lb-perks li.later{opacity:.6} .lb-perks em{font-style:normal; color:#ffd88a}
 .lb-ribbon{position:absolute; top:8px; right:-1px; padding:3px 6px; border-radius:2px 0 0 2px; background:#c9322a; font:800 11px/1 var(--body); color:#fff}
 .lb-subh{margin-top:12px; display:flex; align-items:center; gap:10px; padding:12px; border-radius:6px; background:linear-gradient(180deg, rgba(36,52,59,.95), rgba(24,36,42,.96)); box-shadow:inset 0 0 0 1px rgba(143,163,170,.3)}
 .lb-subh .lb-art{flex:none; width:52px; height:52px; background:none}
@@ -13546,10 +13572,11 @@ function finishBox(){
 // spot, or Set in the hint bar, confirms. A set point shows only a small flag on the map (drawRallyFlags), no animation; Clear removes it
 const rallyOf = city => S.rally && S.rally[city] != null && S.owner[city] === PLAYER ? S.rally[city] : null;
 const rallyName = p => G.P[p].cityName || G.P[p].name;
-function rallyStart(city){ rallyFor = city; rallyPick = null; sel.army = null; sel.group = []; sel.target = null; targetPath = null; sel.prov = city; cmdMode = null; wpMode = false; renderSide(true); redraw(); }
-function rallyCancel(){ rallyFor = null; rallyPick = null; renderSide(true); redraw(); }
+function rallyStart(city, kind = null){ rallyFor = city; rallyKindFor = kind; rallyPick = null; sel.army = null; sel.group = []; sel.target = null; targetPath = null; sel.prov = city; cmdMode = null; wpMode = false; renderSide(true); redraw(); }
+function rallyCancel(){ rallyFor = null; rallyKindFor = null; rallyPick = null; renderSide(true); redraw(); }
 function rallyWhy(city, p){   // why p cannot be this city's rally point ('' when it can)
   if (p === city) return 'Units already stay in the city. Tap another spot, or press Cancel.';
+  if (rallyKindFor === 'sea') return G.P[p].sea ? '' : 'Pick a sea zone for new ships.';
   if (G.P[p].sea || !canEnter(PLAYER, p)) return 'Rally points must be on land you can enter.';
   if (!rallyRoute(city, p).length) return 'No land route from there to that spot.';
   return ''; }
@@ -13589,6 +13616,9 @@ function rallyFlagAt(x, y, a, ring){ ctx.save(); ctx.globalAlpha = a; const c = 
 function rallyFlag(city, t, now){ const P = G.P[t]; if (!P) return; const [x, y] = toScreen(P.x, P.y); if (x < -30 || y < -40 || x > cw + 30 || y > ch + 30) return; rallyFlagAt(x, y, 1, false); }
 function setRally(city, p){
   const why = rallyWhy(city, p); if (why){ toast(why, 'bad', null); return; }
+  if (rallyKindFor){ const D = rxD(), k = rallyKindFor; rallyKindFor = null; rallyFor = null; rallyPick = null; sfx('order');
+    if (k === 'sea') (D.rallyS || (D.rallyS = {}))[city] = p; else ((D.rallyK || (D.rallyK = {}))[city] || (D.rallyK[city] = {}))[k] = p;
+    toast(`${k === 'sea' ? 'New ships' : RALLY_KINDS[k]} from ${G.P[city].cityName} will go to ${rallyName(p)}.`, 'info', null); sel.prov = city; renderSide(true); redraw(); openModal(rallyXHTML(city), 'rallyx'); return; }
   S.rally = S.rally || {}; S.rally[city] = p; rallyFor = null; rallyPick = null; sfx('order');
   toast(`Rally point set: new units from ${G.P[city].cityName} will march to ${rallyName(p)}.`, 'info', null); sel.prov = city; renderSide(true); redraw(); }
 function clearRally(city){ if (S.rally) delete S.rally[city]; rallyFor = null; rallyPick = null; toast(`Rally point cleared for ${G.P[city].cityName}.`, 'info', null); sel.prov = city; renderSide(true); redraw(); }
@@ -13965,7 +13995,9 @@ const cpName = p => G.P[p].cityName || G.P[p].name;
 function buildWhy(p, k){ const B = BUILD[k], P = G.P[p], lv = S.bld[p][k] || 0, c = S.cons[p];
   if (k === 'silo' && !has(PLAYER, 'msl2')) return `Research required: ${RN.msl2.name}`;
   if (!canBuildHere(p, k)) return B.where === 'port' && P.city && !P.coast ? `No coast: a ${B.name} needs a coastal city` : B.where === 'city' && !P.city ? `${B.name} needs a city` : `Cannot be built here`;
-  if (lv >= B.max) return B.max > 1 ? `Already at max level (${ROMAN[B.max]})` : 'Already built';
+  const wq = c && c.k !== 'annex' && consMax(PLAYER) > 1;   // a War Cabinet city may queue behind the one building
+  if ((wq ? nextLvlQ(p, k) - 1 : lv) >= B.max) return B.max > 1 ? `Already at max level (${ROMAN[B.max]})${wq && lv < B.max ? ' with the queue' : ''}` : wq && !lv ? 'Already queued' : 'Already built';
+  if (wq) return consUsed(p) >= consMax(PLAYER) ? `Construction queue full (${consMax(PLAYER)}/${consMax(PLAYER)})` : '';
   if (c) return c.k === k ? `Already building it (${csTime(c.h)} left)` : `Busy building ${consB(c.k).name}${consB(c.k).max > 1 ? ' ' + ROMAN[c.lvl] : ''} (${csTime(c.h)} left)`;
   return ''; }
 const trainWhy = (p, t) => canMobilize(PLAYER, p, t) || queueWhy(PLAYER, p);
@@ -13986,8 +14018,9 @@ function cpPlan(kind, k, ids){ const N = S.nations[PLAYER], have = {}, total = {
 function cpTrain(p, t){ if (!recruit(PLAYER, p, t)) return false; (S.lastUnit || (S.lastUnit = {}))[p] = t; if (S.repeat && S.repeat[p]) S.repeat[p] = t; return true; }
 const cpTime = h => csTime(h);
 function cpSlots(p){ const c = S.cons[p], q = S.queue[p], QM = queueMax(PLAYER);
-  return `<div class="cpq"><div class="cpqh"><b>Already queued here</b>${slotPips(c ? 1 : 0, 1, 'Build')}${slotPips(queueUsed(p), QM, 'Train')}</div>`
+  return `<div class="cpq"><div class="cpqh"><b>Already queued here</b>${slotPips(consUsed(p), consMax(PLAYER), 'Build')}${slotPips(queueUsed(p), QM, 'Train')}</div>`
     + (c ? `<div class="cpqi">${consImg(c, 22)}<span>${consB(c.k).name}${consB(c.k).max > 1 ? ' ' + ROMAN[c.lvl] : ''}</span><em>${cpTime(c.h)} left</em><span class="cpbar"><i style="width:${Math.round((1 - c.h/(c.h0 || c.h || 1))*100)}%"></i></span></div>` : '')
+    + consQ(p).map(it => `<div class="cpqi">${bimg(it.k, it.lvl, 22)}<span>${BUILD[it.k].name}${BUILD[it.k].max > 1 ? ' ' + ROMAN[it.lvl] : ''}</span><em>waiting</em></div>`).join('')
     + q.map((it, i) => `<div class="cpqi">${it.msl ? mslIcon(it.t, 18) : unitPic(it.t, 'xs')}<span>${(UNITS[it.t] || MISSILES[it.t]).name}</span><em>${i === 0 ? cpTime(it.h) + ' left' : 'waiting'}</em>${i === 0 ? `<span class="cpbar"><i style="width:${Math.round((1 - it.h/(it.h0 || 24))*100)}%"></i></span>` : ''}</div>`).join('')
     + (!c && !q.length ? '<div class="cpqi none">Nothing is being built or trained here.</div>' : '') + '</div>'; }
 function cpBldOpt(p, k){ const N = S.nations[PLAYER], B = BUILD[k], lv = S.bld[p][k] || 0, nl = Math.min(B.max, lv + 1), cc = buildCost(PLAYER, k, nl, p), why = buildWhy(p, k), miss = !why && !hasC(N, cc) ? 'Needs ' + missTxt(N, cc) : '', w = why || miss;
@@ -14003,7 +14036,7 @@ function cpInlineHTML(p, kind){ let list;
   if (kind === 'bld') list = `<div class="cpl">${axShow(p) ? axCpOpt(p) : ''}${BK.map(k => cpBldOpt(p, k)).join('')}</div>`;
   else { const blk = t => mobBlock(PLAYER, p, t), near = k => !!k && (k.kind === 'ko' || (k.kind === 'bld' && canBuildHere(p, k.b))), open = UT.filter(t => !blk(t)).concat(UT.filter(t => near(blk(t)))), far = UT.filter(t => blk(t) && !near(blk(t)));
     list = `<div class="cpl">${open.map(t => cpUnitOpt(p, t)).join('') || '<p class="muted cpnone">Nothing can be trained here yet.</p>'}</div>${far.length ? `<details class="locked cplock" ${CP.lock ? 'open' : ''}><summary>${far.length} locked unit${far.length > 1 ? 's' : ''} ▸</summary><div class="cpl">${far.map(t => cpUnitOpt(p, t)).join('')}</div></details>` : ''}`; }
-  return `<div class="cpi" id="cpi" role="region" aria-label="${kind === 'bld' ? 'Build' : 'Train'} options for ${cpName(p)}"><div class="cpih"><b>${kind === 'bld' ? 'Build' : 'Train'} in ${cpName(p)}</b><span class="muted">${kind === 'bld' ? 'one construction at a time' : `${queueUsed(p)}/${queueMax(PLAYER)} training slots used`}</span><button class="btn cpx" data-act="cp-close" title="Close the options (Esc)" aria-label="Close the options">Close</button></div>${cpSlots(p)}${list}</div>`; }
+  return `<div class="cpi" id="cpi" role="region" aria-label="${kind === 'bld' ? 'Build' : 'Train'} options for ${cpName(p)}"><div class="cpih"><b>${kind === 'bld' ? 'Build' : 'Train'} in ${cpName(p)}</b><span class="muted">${kind === 'bld' ? (consMax(PLAYER) > 1 ? `${consUsed(p)}/${consMax(PLAYER)} construction slots used` : 'one construction at a time') : `${queueUsed(p)}/${queueMax(PLAYER)} training slots used`}</span><button class="btn cpx" data-act="cp-close" title="Close the options (Esc)" aria-label="Close the options">Close</button></div>${cpSlots(p)}${list}</div>`; }
 // the bar for 2+ ticked cities
 function cpBarHTML(ids){ const B = CP.bulk, N = S.nations[PLAYER], n = ids.length;
   let h = `<div class="cpbarw" role="group" aria-label="Queue in all ${n} ticked cities"><div class="cpbh"><b>${n} cities ticked</b><span class="cpbb"><button class="btn cbtn${B.kind === 'bld' ? ' on' : ''}" data-act="cp-bulk" data-kind="bld" aria-pressed="${B.kind === 'bld'}">Build…</button><button class="btn cbtn${B.kind === 'trn' ? ' on' : ''}" data-act="cp-bulk" data-kind="trn" aria-pressed="${B.kind === 'trn'}">Train…</button></span></div>`;
@@ -14031,7 +14064,7 @@ function citiesHTML(){ const N = S.nations[PLAYER], cities = cpCities(), QM = qu
     return `<div class="cw${CP.sel.has(p) ? ' sel' : ''}${on ? ' open' : ''}" data-id="${p}"><div class="crow${q.length || c ? '' : ' idle'}" data-id="${p}">
       <label class="ccb" title="Tick ${nm} to queue in several cities at once"><input type="checkbox" data-act="cp-chk" data-id="${p}" ${CP.sel.has(p) ? 'checked' : ''} aria-label="Select ${nm}"></label>
       <span class="cf res-${mk}" title="Main resource: ${cap1(MAIN_NAME[mk])}">${icon(mk, 38)}</span><span class="cn"><b>${nm}${p === N.capital ? ' <i class="capst" title="Capital">★</i>' : ''}</b><span class="cl">${p === N.capital ? 'Capital' : 'City'} · <span class="res-${mk}" title="Main resource">${cap1(MAIN_NAME[mk])}</span> · ${popOf(p).toFixed(1)}M · morale ${Math.round(moraleOf(p))}%</span>${(c => c ? `<span class="cmc">${c}</span>` : '')(cpMorChip(p))}${cityBldsHTML(p)}</span>
-      <span class="cbx" title="Construction${c ? '' : ': nothing is being built'}">${csBldIcon(p, c)}<span class="ct">${bTxt}${slotPips(c ? 1 : 0, 1, 'Build')}</span></span>
+      <span class="cbx" title="Construction${c ? '' : ': nothing is being built'}">${csBldIcon(p, c)}<span class="ct">${bTxt}${slotPips(consUsed(p), consMax(PLAYER), 'Build')}</span></span>
       <span class="cbx" title="Training${q0 ? '' : ': nothing is being trained'}">${csMobIcon(q0)}<span class="ct">${tTxt}${slotPips(used, QM, 'Train')}</span></span>
       <span class="ca"><button class="btn cbtn${on === 'bld' ? ' on' : ''}" data-act="cp-open" data-kind="bld" data-id="${p}" aria-expanded="${on === 'bld'}" ${on === 'bld' ? 'aria-controls="cpi"' : ''} title="Build in ${nm}: the options open here">Build</button><button class="btn cbtn${on === 'trn' ? ' on' : ''}" data-act="cp-open" data-kind="trn" data-id="${p}" aria-expanded="${on === 'trn'}" ${on === 'trn' ? 'aria-controls="cpi"' : ''} title="Train in ${nm}: the options open here">Train</button><button class="btn cbtn cgo" data-act="goto" data-id="${p}" aria-label="Go to ${nm}" title="Go to ${nm} on the map">${GOICO}</button></span></div>${on ? cpInlineHTML(p, on) : ''}</div>`; }).join('');
   const sortBar = `<div class="csort" role="group" aria-label="Sort the cities"><span class="cslbl">Sort</span>${CITY_SORTS.map(([k, nm, tip]) => `<button class="${CITY_SORT === k ? 'on' : ''}" data-act="cities-sort" data-v="${k}" aria-pressed="${CITY_SORT === k}" title="${tip}">${nm}</button>`).join('')}</div>`;
@@ -14275,9 +14308,10 @@ function csHTML(p){ const P = G.P[p], o = S.owner[p], mine = o === PLAYER, N = S
   const B = bldSeen(p, PLAYER), built = BK.filter(k => B[k]), can = mine ? BK.filter(k => !S.bld[p][k] && canBuildHere(p, k)) : [], first = P.city && can[0] === 'fac' ? can.shift() : null;   // (no Army Base yet: its card comes first; a foreign Bunker is hidden)
   const cards = (mine && axShow(p) ? axCard(p) : '') + (isCapital(p) && o >= 0 ? hqCard() : '') + (first ? card(first, 0, {btn:true}) : '') + built.map(k => card(k, B[k], {btn:mine})).join('') + can.map(k => card(k, 0, {btn:true})).join('');
   const rl = mine && P.city ? (rallyOf(p) != null ? `<div class="cs-rl"><span class="cs-rt" title="New units from ${name} walk to ${rallyName(rallyOf(p))}">${CS_ICO.flag}<span>Rally point: <b>${rallyName(rallyOf(p))}</b></span></span><button data-act="rally" data-id="${p}">Change</button><button data-act="rally-clear" data-id="${p}">Clear</button></div>` : `<div class="cs-rl"><button class="cs-rb" data-act="rally" data-id="${p}" title="New units from ${name} will walk to a spot you pick on the map">${CS_ICO.flag}<span>Rally point</span></button><span class="cs-rn">New units stay in the city</span></div>`) : '';
+  const rlx = rl ? rl.replace(/<\/div>$/, rxBtn(p) + '</div>') : '';
   const mf = mine ? (mfo ? mfHTML(p, F) : '') : mfForeign(p, F);
   const hz = hazLineHTML(p);
-  return `${acts}<div class="cs-body">${ban}${stat}${hz ? `<div class="cs-haz ${hz.k}">${hz.html}</div>` : ''}${heartLine(p, 'cs-in')}${mf}${rl}${cards ? `<div class="cs-blds">${cards}</div>` : `<div class="cs-empty">No buildings${mine ? '' : ' known'} here.</div>`}</div>`; }
+  return `${acts}<div class="cs-body">${ban}${stat}${hz ? `<div class="cs-haz ${hz.k}">${hz.html}</div>` : ''}${heartLine(p, 'cs-in')}${mf}${rlx}${cards ? `<div class="cs-blds">${cards}</div>` : `<div class="cs-empty">No buildings${mine ? '' : ' known'} here.</div>`}</div>`; }
 function csSync(){ const el = $('csheet'); if (!el || !S) return; const p = csWanted(), phone = innerWidth <= 820, on = p >= 0 && !(CS.det && phone);
   document.body.classList.toggle('cs-on', on); document.body.classList.toggle('cs-det', p >= 0 && CS.det && phone);
   if (!on){ CS.p = -1; if (!el.hidden && !el.classList.contains('out')){ el.classList.add('out'); clearTimeout(CS.t); CS.t = setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, afxReduced() ? 0 : 170); } return; }
@@ -14485,6 +14519,7 @@ function renderSide(force){
   const touchTxt = t => fineP ? t : t.replace(/\b(P|p)ress (Move|Attack) \([A-Z]\)/g, (m, c, w) => (c === 'P' ? 'Tap ' : 'tap ') + w).replace(/ or press Esc to deselect/g, ' to deselect').replace(/ Esc cancels\./, '').replace(/\bPress the /g, 'Tap the ').replace(/\bpress (the mission button|Bombard|Send)\b/g, 'tap $1');
   const paused = S.speed === 0 && !gOver() && $('modal').hidden;
   if (aimMsl) hint = mslAimHint();
+  else if (rallyFor !== null && rallyKindFor) hint = rallyPick ? `${rallyKindFor === 'sea' ? 'Ships' : RALLY_KINDS[rallyKindFor]} from ${G.P[rallyFor].cityName}: ${rallyName(rallyPick.p)}. Tap it again or press <button class="hb" data-act="rally-set">Set</button> <button class="hb" data-act="rally-cancel">Cancel</button>` : `Tap the map: where ${rallyKindFor === 'sea' ? 'new ships' : RALLY_KINDS[rallyKindFor].toLowerCase()} from ${G.P[rallyFor].cityName} go · <button class="hb" data-act="rally-cancel">Cancel</button>`;
   else if (rallyFor !== null) hint = rallyPick ? `Rally point for ${G.P[rallyFor].cityName}: ${rallyName(rallyPick.p)}. Tap it again or press <button class="hb" data-act="rally-set">Set</button> <button class="hb" data-act="rally-cancel">Cancel</button>` : `Tap the map to set the rally point for ${G.P[rallyFor].cityName} · <button class="hb" data-act="rally-cancel">Cancel</button>`;
   else if (a && a.air) hint = touchTxt(sel.target !== null ? `Tap ${G.P[sel.target].cityName || G.P[sel.target].name} again or press the mission button to launch.` : 'Press the mission button, then tap a province inside the blue ring. Tap empty map or press Esc to deselect.');
   else if (a && wpMode) hint = `Waypoints: tap to add stops (${stopsOf(a).length}). Undo${matchMedia('(pointer: fine)').matches ? ' or Backspace' : ''} removes the last.`;
@@ -15438,6 +15473,66 @@ function armyInfoHTML(a){
     <p class="small si-note${sp.over ? ' bad' : ''}">${sp.over ? `⚠ ${stackText(sp)} (${sp.size} ${STACK_W[sp.dom]}, limit ${sp.limit}): split it to fight at full strength.` : `Stack ${sp.size} / ${sp.limit} ${STACK_W[sp.dom]}: no stack penalty.`}</p>
     <p class="small muted si-note">Rows: <b>Infantry</b>, <b>Armour</b>, <b>Jets</b>, <b>Helicopters</b>, <b>Drones</b>, <b>Ships</b> and <b>Submarines</b> use the game's damage classes (soft, armored, air, naval) and the counters of a Strike Jet, Attack Helicopter, Strike Drone, Frigate and Submarine. <b>Missiles</b>: the chance this force alone stops a lone cruise missile at its own province (its SAMs, Cruisers and Frigates shoot it in its last hour before it lands: it has 12 HP), and how hard a missile hits these units (defence). <b>Buildings</b>: bomb load (a Heavy Bomber is 1; only bombers wreck buildings), no defence. <b>Population</b>: war damage a strike adds to the province (artillery shelling, bombers); no unit takes damage as population.</p>
     <div class="row"><button class="btn primary" data-act="resume">Back to the map</button></div>`; }
+// ---- THE WAR CABINET IN A MATCH (owner, 2026-12-04; docs/SHOP-SUBSCRIPTION-PROPOSAL.md 4). The rules decide who may use what (fmWhy,
+// fcOf, queueMax, consMax, spawn's rally extras: the player's seat with N.member); the page sets the flag from the account's War Cabinet (wcSync)
+// and draws a locked control with a lock and "War Cabinet": a tap opens the Shop on its War Cabinet tab
+const WC_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
+const wcLock = (t = 'War Cabinet') => `<span class="wc-lk">${WC_LOCK}${t}</span>`;
+const wcHas = () => !!S && isMember(PLAYER);
+// queue slot boxes: used filled, the rest open, and the War Cabinet's extra slots locked (dashed) for a player without it
+const wcSlots = (used, max, wcMax) => `<span class="wcslots" aria-hidden="true">${Array.from({length:Math.max(max, wcMax)}, (_, i) => `<i class="${i < used ? 'f' : i >= max ? 'l' : ''}"></i>`).join('')}</span>`;
+const FM_UI = {def:['Default', 'fires at enemies you are at war with, in range, while it stands; on the move it keeps going (as before).'],
+  agg:['Aggressive', 'as Default, and it also fires while it marches. Only at nations you are already at war with: it never starts a war.'],
+  off:['Offensive', 'as Default, and on the move it stops while an enemy at war is in range, fires until none is left, then carries on.'],
+  ret:['Return Fire', `fires only at forces that fired on it in the last ${RF_H} hours.`],
+  hold:['Hold Fire', 'never fires.'],
+  sos:['Shoot on Sight', 'fires at every force in range of a nation at war with you or at peace with you (no treaty), even if that starts a war. Never at allies, coalition partners, pacts, right of passage or a truce.']};
+function fireRowHTML(a){ if (!rangeRows(a).length || a.owner !== PLAYER) return ''; const cur = fmOf(a), set = a.fire === 'hold' ? 'hold' : a.fm || 'def', rest = set !== cur;
+  const btn = k => { const lk = !!fmWhy(PLAYER, k); return `<button class="btn ${cur === k ? 'primary' : ''} ${lk ? 'lk' : ''}" data-act="${lk ? 'wc-shop' : 'fmode'}" data-k="${k}" title="${FM_UI[k][0]}: ${FM_UI[k][1]}${lk ? ' Needs the War Cabinet.' : ''}" aria-pressed="${cur === k}">${FM_UI[k][0]}${lk ? wcLock('') : ''}</button>`; };
+  return `<div class="wcrow" id="fmRow"><span class="small muted">Fire</span>${FIRE_MODES.map(btn).join('')}</div><div class="wc-d"><b>${FM_UI[cur][0]}</b>: ${FM_UI[cur][1]}${rest ? ` <span style="color:#e9c46a">(${FM_UI[set][0]} rests without the War Cabinet)</span>` : ''}${FIRE_MODES.some(k => fmWhy(PLAYER, k)) ? ` <span class="wcnote" data-act="wc-shop" style="display:inline-flex;margin:3px 0 0">${wcLock()}<span>${FIRE_MODES.filter(k => fmWhy(PLAYER, k)).map(k => FM_UI[k][0]).join(', ')}</span></span>` : ''}</div>`; }
+function fcRowHTML(a){ if (!rangeRows(a).length || a.owner !== PLAYER) return '';
+  if (!wcHas()) return `<div class="wcnote" data-act="wc-shop" id="fcRow" title="Choose what your guns fire at first, spare cities, fire only at close range, hold a Bombard target">${wcLock()}<span><b>Fire control</b>: target priority, spare cities, fire distance, hold the target</span></div>`;
+  const f = Object.assign({pri:'str', spare:false, dist:100, hold:false}, a.fc || {});
+  return `<div class="wcrow" id="fcRow"><span class="small muted">Fire control</span><select data-fc="pri" aria-label="Target priority">${Object.entries(FC_PRI).map(([k, v]) => `<option value="${k}"${f.pri === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
+    <select data-fc="dist" aria-label="Fire distance">${FC_DIST.map(d => `<option value="${d}"${f.dist === d ? ' selected' : ''}>${d === 100 ? 'Full range' : 'Within ' + d + '% of range'}</option>`).join('')}</select>
+    <label title="Do not fire into city provinces (shelling damages the city)"><input type="checkbox" data-fc="spare"${f.spare ? ' checked' : ''}>Spare cities</label><label title="Keep firing at the Bombard target until it is gone, even after a new route"><input type="checkbox" data-fc="hold"${f.hold ? ' checked' : ''}>Hold the target</label></div>`; }
+// the one-time warning before Shoot on Sight is first set in a game (desk(PLAYER).sosOk, saved with the game)
+function sosAsk(a){ openModal(`<div class="eyebrow">Fire mode</div><h1>Shoot on Sight</h1><p>${armyName(a)} will fire at every force in its range of a nation <b>at peace</b> with you, not only at enemies.</p>
+  <p><b>Its first shot at a nation at peace declares war on that nation</b>: −50 opinion with them, other nations think less of you, and their allies may join the war.</p>
+  <p class="small muted">Allies, coalition partners, non-aggression pacts, right of passage and truces are never fired on. This warning shows once in this game.</p>
+  <div class="row"><button class="btn war" data-act="sos-ok" data-id="${a.id}">Set Shoot on Sight</button><button class="btn primary" data-act="sos-no">Cancel</button></div>`, 'sos'); }
+function wcShop(){ LB.shop = 'sub'; lbMenu('shop'); }
+// RALLY EXTRAS (War Cabinet; rules/production.js rallyExtra): per kind of unit, a sea point, an air re-base point and a force to join, per city.
+// Kept in the seat's desk (saved with the game); without the War Cabinet they rest and the plain rally point works as today.
+let rallyKindFor = null;   // while picking on the map: 'inf' | 'arm' | 'sup' | 'sea' (null: the plain rally point)
+const rxD = () => desk(PLAYER);
+function rallyXHTML(p){ const D = rxD(), K = (D.rallyK || {})[p] || {}, nm = q => q == null ? '' : rallyName(q), on = wcHas(), P = G.P[p];
+  const row = (k, lbl, v, set) => `<div class="rx-r"><span class="rx-l">${lbl}</span><span class="rx-v">${v != null ? `<b>${nm(v)}</b>` : '<span class="muted">not set</span>'}</span>${on ? `<button class="btn" data-act="rx-pick" data-k="${k}" data-id="${p}">${v != null ? 'Change' : 'Set on map'}</button>${v != null ? `<button class="btn" data-act="rx-clear" data-k="${k}" data-id="${p}">Clear</button>` : ''}` : ''}</div>`;
+  const bases = S.armies ? Object.keys(S.owner).map(Number).filter(c => c !== p && S.owner[c] === PLAYER && G.P[c].city && S.bld[c] && S.bld[c].air) : [];
+  const forces = S.armies.filter(a => a.owner === PLAYER && count(a) && !a.air && !a.fly && !shipsOnly(a)), fid = (D.rallyF || {})[p], ab = (D.rallyA || {})[p];
+  return `<div class="eyebrow">Rally point extras · ${P.cityName}</div><h1>Rally extras</h1>
+    ${on ? '' : `<div class="wcnote" data-act="wc-shop" id="wcRallyLock">${wcLock()}<span>Rally extras need the War Cabinet. The plain rally point stays free.</span></div>`}
+    <p class="small muted">Used before the city's plain rally point. Without a route, base or force any more, an extra is dropped and you are told.</p>
+    <div class="rx${on ? '' : ' rx-off'}">
+    ${row('inf', 'Infantry', K.inf)}${row('arm', 'Armour', K.arm)}${row('sup', 'Artillery and support', K.sup)}
+    ${P.coast ? row('sea', 'New ships sail to', (D.rallyS || {})[p]) : ''}
+    ${S.bld[p].air ? `<div class="rx-r"><span class="rx-l">New aircraft re-base to</span><select data-rx="air" data-id="${p}" ${on ? '' : 'disabled'}><option value="">Stay here</option>${bases.map(c => `<option value="${c}" ${ab === c ? 'selected' : ''}>${rallyName(c)}</option>`).join('')}</select></div>` : ''}
+    <div class="rx-r"><span class="rx-l">New ground units join</span><select data-rx="force" data-id="${p}" ${on ? '' : 'disabled'}><option value="">No force</option>${forces.map(a => `<option value="${a.id}" ${fid === a.id ? 'selected' : ''}>${armyName(a)} · ${rallyName(a.at)}</option>`).join('')}</select></div></div>
+    <div class="row"><button class="btn primary" data-act="resume">Done</button></div>`; }
+const rxBtn = p => `<button class="btn${wcHas() ? '' : ' wc-off'}" data-act="${wcHas() ? 'rx-open' : 'wc-shop'}" data-id="${p}" style="font-size:12px;padding:4px 8px" title="${wcHas() ? 'Rally points per kind of unit, for ships and aircraft, or to join a force' : 'War Cabinet: rally points per kind of unit, for ships and aircraft, or to join a force'}">${wcHas() ? 'Extras' : wcLock('Extras')}</button>`;
+document.addEventListener('change', e => { const el = e.target.closest && e.target.closest('[data-rx]'); if (!el || !S || !wcHas()) return; const p = +el.dataset.id, D = rxD(), key = el.dataset.rx === 'air' ? 'rallyA' : 'rallyF';
+  if (el.value === ''){ if (D[key]) delete D[key][p]; } else (D[key] || (D[key] = {}))[p] = +el.value;
+  toast(el.value === '' ? 'Rally extra cleared.' : el.dataset.rx === 'air' ? `New aircraft from ${rallyName(p)} will re-base to ${rallyName(+el.value)}.` : `New ground units from ${rallyName(p)} will join ${armyName(armyById(+el.value))}.`, 'info', null); });
+document.addEventListener('change', e => { const el = e.target.closest && e.target.closest('[data-fc]'); if (!el || !S) return; const a = sel.army !== null ? armyById(sel.army) : null; if (!a || a.owner !== PLAYER) return;
+  const k = el.dataset.fc, v = el.type === 'checkbox' ? el.checked : k === 'dist' ? +el.value : el.value; if (setFireControl(a, {[k]:v})){ sfx('order'); renderSide(true); } });
+// the player's seat has the War Cabinet while the account has it (LOBBY.warCabinet: the end date). Read when a game is entered, when the wallet
+// changes (a purchase, the Dev Build switch) and every 30 seconds (a War Cabinet that ends during play ends its perks: setMember, one dispatch)
+let WC_NOW = null;
+// the reminder 3 days before the War Cabinet ends (one-off purchases never renew): once a day, in a match or in the lobby
+let WC_REM = '';
+function wcRemind(w){ if (!w || w.left > 3) return; const d = new Date().toDateString(); if (WC_REM === d) return; WC_REM = d;
+  const t = `Your War Cabinet ends in ${w.left} day${w.left === 1 ? '' : 's'} (${lbDate(w.ends)}). It does not renew by itself.`; try { if (LB.on) lbToast(t); else toast(t, 'info', null); } catch (e) {} }
+function wcSync(){ return LOBBY.warCabinet().then(w => { WC_NOW = w; const on = !!w; wcRemind(w); if (S && S.started && S.nations[PLAYER] && !S.over && isMember(PLAYER) !== on){ setMember(PLAYER, on); if (!LB.on) renderSide(true); } }).catch(() => {}); }
 function armyHTML(a){
   const st0 = statusText(a), here = a.to === null ? S.armies.filter(b => b.owner === PLAYER && b.at === a.at && b.to === null && !b.air) : [a];
   const enemies0 = a.to === null ? stationaryAt(a.at).filter(b => b.owner !== PLAYER && armyShown(b, visibleSet(PLAYER))) : [], enemies = enemies0.filter(b => knowA(b)), unkE = enemies0.length > enemies.length;
@@ -15459,7 +15554,7 @@ function armyHTML(a){
     <dt>Speed</dt><dd>${speedHTML(a)}</dd>
     ${enemies.length ? `<dt>Enemy here</dt><dd>${Math.round(enemies.reduce((s, b) => s + power(b), 0))} strength${unkE ? ' · and an unidentified army' : ''}</dd>` : unkE ? '<dt>Here</dt><dd>An unidentified army</dd>' : ''}</dl>
     ${a.air || shipsOnly(a) ? '' : (c => c ? `<div class="cmd"><span class="ins">${'★'.repeat(c.rank)}</span><div><b>${RANKS[c.rank]} ${c.name}</b><div class="small muted">${TRAITS[c.trait].icon} ${TRAITS[c.trait].name}: ${TRAITS[c.trait].desc} · XP ${Math.round(c.xp)}${c.rank < 3 ? "/" + [0, 200, 600][c.rank] : ""}</div></div></div>` : '')(cmdOf(a))}
-    ${(rr => rr.length ? `<div class="row" style="align-items:center"><span class="small muted" title="Fires every 15 minutes at enemy forces you can see within range (${rr.map(([t]) => `${UNIT_NICK[t]}: ${RANGE_HIT_W[RANGE_HIT[t]]}`).join('; ')}), without moving in${rr.some(([t]) => RANGE_HIT[t] === 'land') && G.P[a.at].sea ? '. Guns do not fire while embarked' : ''}">Range ${rr.map(([t, km]) => `${UNIT_NICK[t]} ${km} km`).join(' · ')}</span><button class="btn ${a.fire !== 'hold' ? 'primary' : ''}" data-act="fire" data-v="free" style="padding:3px 9px;font-size:12px" title="Fire at enemy forces in range that you can see">Fire at will</button><button class="btn ${a.fire === 'hold' ? 'primary' : ''}" data-act="fire" data-v="hold" style="padding:3px 9px;font-size:12px">Hold fire</button></div>` : '')(rangeRows(a))}
+    ${(rr => rr.length ? `<div class="row" style="align-items:center;margin-bottom:0"><span class="small muted" title="Fires every 15 minutes at enemy forces you can see within range (${rr.map(([t]) => `${UNIT_NICK[t]}: ${RANGE_HIT_W[RANGE_HIT[t]]}`).join('; ')}), without moving in${rr.some(([t]) => RANGE_HIT[t] === 'land') && G.P[a.at].sea ? '. Guns do not fire while embarked' : ''}">Range ${rr.map(([t, km]) => `${UNIT_NICK[t]} ${km} km`).join(' · ')}</span></div>${fireRowHTML(a)}${fcRowHTML(a)}${a.path.length && a.to === null && offHalt(a) ? '<div class="status move">Offensive: stopped while an enemy is in range. It carries on when none is left.</div>' : ''}` : '')(rangeRows(a))}
     ${a.tgt ? (tb => { const nm = a.tgt.id != null ? (tb ? foeLabel(tb) : 'its target') : `the enemy in ${G.P[a.tgt.p].cityName || G.P[a.tgt.p].name}`, live = rangedTargets(a).some(e => a.tgt.id != null ? e.b === tb : e.b.at === a.tgt.p);
       return `<div class="status move" style="display:flex;align-items:center;gap:8px"><span style="flex:1">Bombarding ${nm}${live ? '' : ' <span class="small muted">(out of range or not seen now: firing at will)</span>'}</span><button class="btn" data-act="bombard-stop" style="padding:2px 8px;font-size:12px">Stop</button></div>`; })(a.tgt.id != null ? armyById(a.tgt.id) : null) : ''}
     ${a.chase != null && armyById(a.chase) ? `<div class="status move">Pursuing ${foeLabel(armyById(a.chase))}</div>` : ''}
@@ -15553,7 +15648,7 @@ function airGuideHTML(){ const L = uavLv(PLAYER);
 // the recruit cards, the missile silo and the construction list of one of your provinces: the side panel (provHTML) and the
 // MOBILIZE UNIT / BUILD panels of the city sheet show the same blocks
 function rallyRowHTML(p){ const r = rallyOf(p);
-  return `<div class="row rallyrow">${r != null ? `<span class="rl-t">Rally point: <b>${rallyName(r)}</b></span><button class="btn" data-act="rally" data-id="${p}" style="font-size:12px;padding:4px 8px">Change</button><button class="btn" data-act="rally-clear" data-id="${p}" style="font-size:12px;padding:4px 8px">Clear</button>` : `<button class="btn" data-act="rally" data-id="${p}" style="font-size:12px;padding:4px 8px" title="New units from this city will walk to a spot you pick on the map">Rally point</button><span class="rl-t muted">New units stay in the city</span>`}</div>`; }
+  return `<div class="row rallyrow">${r != null ? `<span class="rl-t">Rally point: <b>${rallyName(r)}</b></span><button class="btn" data-act="rally" data-id="${p}" style="font-size:12px;padding:4px 8px">Change</button><button class="btn" data-act="rally-clear" data-id="${p}" style="font-size:12px;padding:4px 8px">Clear</button>` : `<button class="btn" data-act="rally" data-id="${p}" style="font-size:12px;padding:4px 8px" title="New units from this city will walk to a spot you pick on the map">Rally point</button><span class="rl-t muted">New units stay in the city</span>`}${rxBtn(p)}</div>`; }
 function cityRecruitHTML(p){ const P = G.P[p], N = S.nations[PLAYER]; let html = '';
     const q0 = S.queue[p][0], qOne = queueMax(PLAYER) < QUEUE_MAX && queueWhy(PLAYER, p);   // (a free seat's city with a unit in training: said once above the cards, which keep their prices)
     const card = t => { const U = UNITS[t];
@@ -15565,12 +15660,12 @@ function cityRecruitHTML(p){ const P = G.P[p], N = S.nations[PLAYER]; let html =
     { const k0 = mobBlock(PLAYER, p, 'inf'), c0 = S.cons[p];
       if (k0 && k0.kind === 'bld' && k0.b === 'fac' && canBuildHere(p, 'fac')){ const cc = buildCost(PLAYER, 'fac', 1, p), going = c0 && c0.k === 'fac';
         html += `<div class="mobneed"><span>${going ? `<b>Army Base going up</b>: ready in ${dayTxt(c0.h)}. Infantry and the other ground units can be trained here once it stands.` : `<b>No Army Base in ${P.cityName} yet.</b> Infantry and every other ground unit train only in a city with an Army Base (level I: $${cc.cash}M, ${dayTxt(cc.h)}).`}</span>${going ? '' : c0 ? `<span class="small muted">Busy building ${BUILD[c0.k].name}</span>` : `<button class="btn${hasC(N, cc) ? ' can' : ''}" data-act="build" data-k="fac" ${hasC(N, cc) ? '' : `disabled title="Needs ${missTxt(N, cc)}"`}>Build Army Base</button>`}</div>`; } }
-    html += `<div class="eyebrow">Recruit<span class="rec-b"> · ${queueMax(PLAYER) > 1 ? `${queueUsed(p)}/${queueMax(PLAYER)} in training` : queueUsed(p) ? 'training' : 'one at a time'}</span>${recHead(p) ? `<span class="rec-b"> · ${recHead(p)}</span>` : ''}</div>${qOne ? `<div class="small mobone" style="margin:2px 0 6px"><b>One unit at a time.</b> The next one can be mobilized here when ${(UNITS[q0.t] || MISSILES[q0.t]).name} is ready (${q0.h} h).</div>` : ''}<div class="units">${open.map(card).join('')}</div>${locked.length ? `<details class="locked" ${lockedOpen ? 'open' : ''}><summary>${locked.length} locked unit${locked.length > 1 ? 's' : ''} ▸</summary><div class="units">${locked.map(card).join('')}</div></details>` : ''}`;
+    html += `<div class="eyebrow">Recruit<span class="rec-b"> · ${queueMax(PLAYER) > 1 ? `Queue ${queueUsed(p)}/${queueMax(PLAYER)}` : queueUsed(p) ? 'training' : 'one at a time'}${wcSlots(queueUsed(p), queueMax(PLAYER), QUEUE_WC)}</span>${recHead(p) ? `<span class="rec-b"> · ${recHead(p)}</span>` : ''}</div>${qOne ? `<div class="small mobone" style="margin:2px 0 6px"><b>One unit at a time.</b> The next one can be mobilized here when ${(UNITS[q0.t] || MISSILES[q0.t]).name} is ready (${q0.h} h).</div>` : ''}<div class="units">${open.map(card).join('')}</div>${locked.length ? `<details class="locked" ${lockedOpen ? 'open' : ''}><summary>${locked.length} locked unit${locked.length > 1 ? 's' : ''} ▸</summary><div class="units">${locked.map(card).join('')}</div></details>` : ''}`;
     const q = S.queue[p];
-    html += `<div class="small muted">${queueMax(PLAYER) > 1 ? `${lanes(p)} training line${lanes(p) > 1 ? 's' : ''}${S.bld[p].fac ? '' : ' (Army Base I opens a second)'}. Shift-click a card to fill the queue (max ${queueMax(PLAYER)} per city).` : `One unit at a time in each city. With a membership: a queue of ${QUEUE_MAX} per city, trained side by side on the Army Base's training lines.`} <button class="btn" data-act="airguide" style="padding:1px 7px;font-size:11.5px">Air &amp; drone guide</button></div>`;
+    html += `<div class="small muted">${queueMax(PLAYER) > 1 ? `${Math.min(lanes(p), TRAIN_WC)} training at once${S.bld[p].fac ? '' : ' (Army Base I opens a second line)'}, at most ${TRAIN_WC}. Shift-click a card to fill the queue (max ${queueMax(PLAYER)} per city). A waiting unit cancels for a full refund.` : 'One unit at a time in each city.'} <button class="btn" data-act="airguide" style="padding:1px 7px;font-size:11.5px">Air &amp; drone guide</button></div>${queueMax(PLAYER) > 1 ? '' : `<div class="wcnote" data-act="wc-shop" id="wcQueueLock">${wcLock()}<span>Queue up to ${QUEUE_WC} units in each city, ${TRAIN_WC} training at once</span></div>`}`;
     html += rallyRowHTML(p);
     html += `<label class="rep"><input type="checkbox" data-act="repeat" data-p="${p}" ${S.repeat && S.repeat[p] ? 'checked' : ''}><i aria-hidden="true"></i><span>Repeat production${S.repeat && S.repeat[p] ? ': ' + UNITS[S.repeat[p]].name : ' of the last unit queued'}</span></label>`;
-    if (q.length) html += `<div class="queue">${q.map((it, i) => `<div class="qi"><span>${(UNITS[it.t] || MISSILES[it.t]).name}</span><span class="muted">${i === 0 ? it.h + ' h left' : 'queued'}</span></div>${i === 0 ? `<div class="bar"><i style="width:${Math.round((1 - it.h/(it.h0 || 24))*100)}%"></i></div>` : ''}`).join('')}</div>`;
+    if (q.length){ const tn = trainingN(p); html += `<div class="queue">${q.map((it, i) => `<div class="qi"><span>${(UNITS[it.t] || MISSILES[it.t]).name}</span><span class="muted">${i === 0 ? it.h + ' h left' : i < tn ? 'training · ' + it.h + ' h' : 'waiting'}${i >= tn && !it.msl && queueMax(PLAYER) > 1 ? ` <button class="btn" data-act="q-cancel" data-i="${i}" style="padding:0 6px;font-size:11px" title="Take it off the queue: full refund">Cancel</button>` : ''}</span></div>${i === 0 ? `<div class="bar"><i style="width:${Math.round((1 - it.h/(it.h0 || 24))*100)}%"></i></div>` : ''}`).join('')}</div>`; }
     return html; }
 const cityMslOn = p => S.bld[p].silo > 0 || (mslHost(p) && has(PLAYER, 'msl1')) || Object.keys(MISSILES).some(k => mslStored(p, k) > 0);   // (cruise missiles from Army Base, Airbase and Naval Yard cities: owner point 12)
 function citySiloHTML(p){ let html = ''; const sl = S.bld[p].silo > 0, N0 = S.nations[PLAYER];
@@ -15649,13 +15744,14 @@ function mslCfHTML(){ const am = aimMsl, k = am.k, to = am.to, M0 = mslOf(PLAYER
 function armsHere(p, lv){ const o = cityOut(p); if (!o) return ''; const d1 = v => v < 20 ? Math.round(v*10)/10 : Math.round(v), mainOutTxt = x => x.k === 'cash' ? '$' + d1(x.y) + 'M' : d1(x.y) + ' ' + MAIN_NAME[x.k]; const nx = lv < BUILD.arms.max ? {...o, y:o.base*(1 + ARMS_PCT*(lv + 1))} : null;
   return `<b class="res-${o.k}">${icon(o.k, 11)} +${Math.round(ARMS_PCT*100)}% ${MAIN_NAME[o.k]} here per level</b> (now ${mainOutTxt(o)} a day${nx ? ', ' + mainOutTxt(nx) + ' at level ' + ROMAN[lv + 1] : ''}).`; }
 function cityConsHTML(p, big = false){ const N = S.nations[PLAYER]; let html = '';
-    const c = S.cons[p];
-    html += `<div class="eyebrow">Construction</div>`;
-    if (c) html += `<div class="queue"><div class="qi"><span>${consImg(c, 22)}${consB(c.k).name}${consB(c.k).max > 1 ? ' ' + ROMAN[c.lvl] : ''}</span><span class="muted">${c.k === 'annex' ? csTime(c.h) : hoursTxt(c.h)} left</span></div><div class="bar"><i style="width:${Math.round((1 - c.h/c.h0)*100)}%"></i></div></div>`;
-    html += `<div>${axShow(p) ? axBldRow(p) : ''}${BK.filter(k => canBuildHere(p, k)).map(k => { const B = BUILD[k], lv = S.bld[p][k], nl = lv + 1, cc = buildCost(PLAYER, k, nl, p);
-      const maxed = lv >= B.max, ok = !maxed && !c && hasC(N, cc), need = k === 'fac' && !lv && G.P[p].city;
+    const c = S.cons[p], cq = consQ(p), cm = consMax(PLAYER), qOn = !!c && c.k !== 'annex' && cm > 1 && consUsed(p) < cm;   // (qOn: a War Cabinet city may queue the next)
+    html += `<div class="eyebrow">Construction${c || cq.length ? `<span class="rec-b"> · Queue ${consUsed(p)}/${cm}${wcSlots(consUsed(p), cm, CONS_WC)}</span>` : ''}</div>`;
+    if (c) html += `<div class="queue"><div class="qi"><span>${consImg(c, 22)}${consB(c.k).name}${consB(c.k).max > 1 ? ' ' + ROMAN[c.lvl] : ''}</span><span class="muted">${c.k === 'annex' ? csTime(c.h) : hoursTxt(c.h)} left</span></div><div class="bar"><i style="width:${Math.round((1 - c.h/c.h0)*100)}%"></i></div>${cq.map((it, i) => `<div class="qi wcq"><span>${BUILD[it.k].name}${BUILD[it.k].max > 1 ? ' ' + ROMAN[it.lvl] : ''}</span><span class="muted">waiting · ${hoursTxt(it.h)} <button class="btn" data-act="cons-cancel" data-i="${i}" title="Take it off the queue: full refund">Cancel</button></span></div>`).join('')}</div>`;
+    if (c && c.k !== 'annex' && cm < 2) html += `<div class="wcnote" data-act="wc-shop" id="wcConsLock">${wcLock()}<span>Queue up to ${CONS_WC} buildings in each city</span></div>`;
+    html += `<div>${axShow(p) ? axBldRow(p) : ''}${BK.filter(k => canBuildHere(p, k)).map(k => { const B = BUILD[k], lv = S.bld[p][k], nl = qOn ? nextLvlQ(p, k) : lv + 1, cc = buildCost(PLAYER, k, Math.min(B.max, nl), p);
+      const maxed = (qOn ? nl - 1 : lv) >= B.max, ok = !maxed && (!c || qOn) && hasC(N, cc), need = k === 'fac' && !lv && G.P[p].city;
       return `<div class="bld${need ? ' need' : ''}" data-bk="${k}"><span class="bh">${big ? csPic(k, lv) : bimg(k, Math.max(1, lv), 34, !lv)}<span><span class="nm">${B.name}</span> <span class="lv">${lv ? (B.max > 1 ? 'Level ' + ROMAN[lv] + '/' + ROMAN[B.max] : 'Built') : ''}</span></span></span>
-        ${maxed ? '<span class="lv">Max</span>' : `<button class="btn${ok ? ' can' : ''}" data-act="build" data-k="${k}" ${ok ? '' : 'disabled'} title="${ok ? '' : c ? buildWhy(p, k) : !hasC(N, cc) ? 'Needs ' + missTxt(N, cc) : ''}"><span class="bt">${lv ? 'Upgrade' : 'Build'} · ${cc.h < 1 ? csTime(cc.h) : Math.round(cc.h/2.4)/10 + ' d'}</span>${costHTML(cc, N)}</button>`}
+        ${maxed ? '<span class="lv">Max</span>' : `<button class="btn${ok ? ' can' : ''}" data-act="build" data-k="${k}" ${ok ? '' : 'disabled'} title="${ok ? (c ? 'Queue it: it starts when the one before is finished. Paid now; a waiting one cancels for a full refund.' : '') : c && !qOn ? buildWhy(p, k) : !hasC(N, cc) ? 'Needs ' + missTxt(N, cc) : ''}"><span class="bt">${c && qOn ? 'Queue ' + (B.max > 1 ? ROMAN[nl] : '') : lv ? 'Upgrade' : 'Build'} · ${cc.h < 1 ? csTime(cc.h) : Math.round(cc.h/2.4)/10 + ' d'}</span>${costHTML(cc, N)}</button>`}
         <span class="ds">${need ? `<span class="needt">${c && c.k === 'fac' ? `Going up: ready in ${csTime(c.h)}.` : 'Start here: infantry and every other ground unit train only in a city with an Army Base.'}</span>` : ''}${k === 'arms' ? armsHere(p, lv) + ' Level I is half price. Each Arms Industry you already own in another province makes the next one cost 40% more.' : bldDesc(p, k)}</span></div>`; }).join('')}</div>`;
   return html; }
 function provHTML(p){
@@ -15720,6 +15816,9 @@ document.addEventListener('click', e => {
     case 'rally-clear': clearRally(+b.dataset.id); break;
     case 'rally-set': if (rallyFor !== null && rallyPick) setRally(rallyFor, rallyPick.p); break;
     case 'rally-cancel': rallyCancel(); break;
+    case 'rx-open': openModal(rallyXHTML(+b.dataset.id), 'rallyx'); break;
+    case 'rx-pick': if (wcHas()){ closeModal(false); rallyStart(+b.dataset.id, b.dataset.k); } break;
+    case 'rx-clear': { const p = +b.dataset.id, k = b.dataset.k, D = rxD(); if (k === 'sea'){ if (D.rallyS) delete D.rallyS[p]; } else if (D.rallyK && D.rallyK[p]){ delete D.rallyK[p][k]; if (!Object.keys(D.rallyK[p]).length) delete D.rallyK[p]; } openModal(rallyXHTML(p), 'rallyx'); break; }
     case 'gsel': sel.army = +b.dataset.id; renderSide(true); break;
     case 'hidesteps': (S.tut || (S.tut = {})).hide = true; renderSide(true); break;
     case 'allpow': showAllPowers = true; renderSide(true); break;
@@ -15798,6 +15897,12 @@ document.addEventListener('click', e => {
     case 'surprise-go': { const ps = pendingSurprise; pendingSurprise = null; closeModal(); if (ps) ps.go(); renderSide(true); break; }
     case 'surprise-cancel': pendingSurprise = null; closeModal(); if (sel.army !== null){ sel.target = null; targetPath = null; sel.surprise = null; sel.chase = null; } renderSide(true); break;
     case 'fire': if (a){ a.fire = b.dataset.v; renderSide(true); } break;
+    case 'fmode': if (a && a.owner === PLAYER){ const k = b.dataset.k; if (k === 'sos' && !desk(PLAYER).sosOk && fmOf(a) !== 'sos'){ sosAsk(a); break; } if (setFireMode(a, k)){ sfx('order'); toast(`${armyName(a)}: ${FM_UI[k][0]}.`, 'info', null); } renderSide(true); } break;
+    case 'sos-ok': { const x = armyById(+b.dataset.id); closeModal(); if (x && x.owner === PLAYER){ desk(PLAYER).sosOk = 1; if (setFireMode(x, 'sos')){ sfx('order'); toast(`${armyName(x)}: Shoot on Sight.`, 'bad', null); } } renderSide(true); break; }
+    case 'sos-no': closeModal(); break;
+    case 'wc-shop': if (!$('modal').hidden) closeModal(false); wcShop(); break;
+    case 'q-cancel': if (sel.prov !== null && cancelQueued(PLAYER, sel.prov, +b.dataset.i)){ sfx('click'); toast('Taken off the queue: full refund.', 'info', null); renderSide(true); } break;
+    case 'cons-cancel': if (sel.prov !== null && cancelCons(PLAYER, sel.prov, +b.dataset.i)){ sfx('click'); toast('Taken off the construction queue: full refund.', 'info', null); renderSide(true); } break;
     case 'bombard': if (a && !bombardTry(a)){ toast('Out of range now.', 'bad', null); renderSide(true); } break;
     case 'bombard-stop': if (a){ delete a.tgt; renderSide(true); } break;
     case 'cm-move': cmdMode = cmdMode === 'move' ? null : 'move'; wpMode = false; renderSide(true); break;
@@ -15917,7 +16022,7 @@ document.addEventListener('click', e => {
     case 'tip-ok': ftipHide(true); break;
     case 'tip-skip': SET.tipsOff = true; ftipHide(false); saveSet(); break;
     case 'tips-reset': SET.tipSeen = {}; SET.tipsOff = false; saveSet(); toast('The first-time tips will show again.', 'info', null); break;
-    case 'start': closeModal(false); try { dtWorker(); } catch (e) {} try { capLotsNow(); } catch (e) {} hudIntro(); flyHome(); setSpeed(1); break;
+    case 'start': closeModal(false); try { dtWorker(); } catch (e) {} try { capLotsNow(); } catch (e) {} hudIntro(); flyHome(); setSpeed(1); wcSync(); break;
     case 'start-tut': closeModal(false); try { dtWorker(); } catch (e) {} hudIntro(); flyHome(); setSpeed(0); tutStart(); break;
     case 'resume': closeModal(); break;
     case 'army-info': { const a = armyById(+b.dataset.id); if (a && count(a) && knowA(a)) openModal(armyInfoHTML(a), 'aninfo'); break; }
@@ -16019,7 +16124,7 @@ const DEV_TOG = [['research', 'Instant research', 'Started research completes at
 function devPanelHTML(){ const al = S.nations.filter(N => N.alive), U = UNITS[DEVUI.t];
   const tog = ([k, t, d]) => `<button class="dv-t" data-dev="tog" data-k="${k}" aria-pressed="${DEV[k]}"><i></i><span>${t}<small>${d}</small></span></button>`;
   return `<div class="dv-h"><b>Developer mode</b><small>test build</small><button class="dv-x" data-dev="panel" aria-label="Close">×</button></div>
-  <div class="dv-s"><div class="dv-l">Rules</div>${DEV_TOG.map(tog).join('')}<button class="dv-t" data-dev="member" aria-pressed="${isMember(PLAYER)}"><i></i><span>Membership (your nation)<small>${isMember(PLAYER) ? `On: a queue of ${QUEUE_MAX} per city` : 'Off: one unit at a time per city'}. Saved with the game; no payment</small></span></button><div class="dv-r"><button class="dv-b" data-dev="resall">Research all</button><button class="dv-b" data-dev="fill">Fill stocks</button></div></div>
+  <div class="dv-s"><div class="dv-l">Rules</div>${DEV_TOG.map(tog).join('')}<button class="dv-t" data-dev="member" aria-pressed="${isMember(PLAYER)}"><i></i><span>War Cabinet (Dev Build)<small>${isMember(PLAYER) ? `On: queues of ${QUEUE_WC} units and ${CONS_WC} buildings, the fire modes, fire control, rally extras` : 'Off: one unit and one building at a time per city, Default and Hold Fire'}. Sets this device's account (30 days); no payment</small></span></button><div class="dv-r"><button class="dv-b" data-dev="resall">Research all</button><button class="dv-b" data-dev="fill">Fill stocks</button></div></div>
   ${devDiploHTML(al)}
   <div class="dv-s"><div class="dv-l">Game speed</div><div class="dv-r">${DEV_SPEEDS.map(i => `<button class="dv-b" data-speed="${i}" aria-pressed="${S.speed === i}">${[16, 50, 100][i - 5]}×</button>`).join('')}<button class="dv-b" data-speed="0" aria-pressed="${S.speed === 0}">Pause</button></div></div>
   <div class="dv-s"><div class="dv-l">Spawn unit</div>
@@ -16088,7 +16193,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-dev]
     if (k === 'panel') devPanel();
     else if (k === 'tog'){ DEV[b.dataset.k] = !DEV[b.dataset.k]; devSave(); visCache = null; if (S && S.started){ devHour(PLAYER); renderSide(true); } devRender(); }
     else if (k === 'resall' && S && S.started){ const n = devResearchAll(PLAYER); DEVUI.ok = true; DEVUI.note = `Researched ${n} technologies.`; renderSide(true); devRender(); }
-    else if (k === 'member' && S && S.started){ setMember(PLAYER, !isMember(PLAYER)); DEVUI.ok = true; DEVUI.note = `Membership ${isMember(PLAYER) ? 'on: queue of ' + QUEUE_MAX : 'off: one unit at a time'} per city.`; renderSide(true); devRender(); }
+    else if (k === 'member' && S && S.started){ const on = !isMember(PLAYER); LOBBY.devSub(on).then(wcSync).then(() => { DEVUI.ok = true; DEVUI.note = `War Cabinet ${isMember(PLAYER) ? 'on' : 'off'} (Dev Build).`; renderSide(true); devRender(); }); }
     else if (k === 'fill' && S && S.started){ devFill(S.nations[PLAYER]); DEVUI.ok = true; DEVUI.note = 'Stocks filled.'; renderSide(true); devRender(); }
     else if (k === 'pick'){ DEVUI.pick = !DEVUI.pick; DEVUI.note = ''; devRender(); }
     else if (k === 'wfx') devFx(b.dataset.k);
@@ -16724,28 +16829,35 @@ const LB_ICO = {
   chev:'<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
   looks:'<path d="M5 3h14v12l-7 6-7-6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 9.5l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
 };
-const lbIco = (k, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${LB_ICO[k] || ''}</svg>`;
+const lbIco = (k, cls = '') => LB_GIC.has(k) && !cls ? lbGic(k) : `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${LB_ICO[k] || ''}</svg>`;
+// the 12 menu icons (Gemini, Style 2: assets/art/lb-ic-*.webp, 128 px and @2x 256 px). The code-drawn LB_ICO stays as the fallback (an icon whose
+// picture does not load shows the code one) and for every other icon. 'sub' is the War Cabinet tab
+const LB_GIC = new Set(['profile', 'games', 'shop', 'pass', 'more', 'stats', 'ranking', 'social', 'news', 'missions', 'sub', 'looks']);
+const lbGic = k => `<img class="lb-gic" src="assets/art/lb-ic-${k}.webp" srcset="assets/art/lb-ic-${k}@2x.webp 2x" alt="" draggable="false" data-ico="${k}" onerror="lbIcoFb(this)">`;
+window.lbIcoFb = el => { el.outerHTML = lbIco(el.dataset.ico, 'fb'); };   // (a menu icon picture that does not load: the code-drawn one)
 // ---- the picture table (docs/LOBBY.md 11): every picture slot of these screens goes through LOBBY_ART and lobbyArt(id). file: the Gemini
 // picture once it is made (assets/art/...); until then ph() draws the placeholder in code, with the slot's name for the test builds.
-// NO GEMINI PICTURE IS MADE YET: the count and cost wait for the owner's OK (docs/LOBBY.md 11).
+// The owner's OK (2026-12-04): the core list and the 12 menu icons are made (tools/gen-art.py LOBBY_PICS, --prep-lobby). Each slot below with a
+// file shows it; the GOLD PACKS (gold-1..6) and the gold deal (deal-gold) keep their code placeholders until the owner decides what gold is worth
+// (their pictures are made, in assets/art, but not used).
 const LB_GOLD = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 10l6-8h24l6 8-6 4H6z" fill="#e9b53a"/><path d="M6 2h24l-3 5H9z" fill="#ffe08a"/><path d="M0 10l6 4h24l6-4" fill="none" stroke="#8a5a10" stroke-width="1"/><path d="M8 3.5h8" stroke="#fff6d0" stroke-width="1.2" opacity=".8"/></g>`;
 const LB_CRATE = (x, y, n) => `<g transform="translate(${x} ${y})"><path d="M0 18h56v30H0z" fill="#46524a" stroke="#1c2420" stroke-width="1.5"/><path d="M0 18l6-6h44l6 6" fill="#56645a"/>${[0, 1, 2].map(i => LB_GOLD(4 + i*16, 4 - (i % 2)*2, .45)).join('')}${n > 1 ? LB_GOLD(14, -4, .45) + LB_GOLD(30, -5, .45) : ''}<path d="M4 26h48M4 40h48" stroke="#2a332d" stroke-width="2"/><rect x="24" y="30" width="8" height="6" fill="#8a7a3a"/></g>`;
 const lbGlobeSVG = t => `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><rect width="100" height="100" fill="#0c1c2b"/><circle cx="50" cy="46" r="30" fill="#123a4a" stroke="#4fd0de" stroke-width="1.6"/><path d="M20 46h60M50 16v60M26 32c16 6 32 6 48 0M26 60c16-6 32-6 48 0" stroke="#4fd0de" stroke-opacity=".55" fill="none"/><ellipse cx="50" cy="46" rx="13" ry="30" fill="none" stroke="#4fd0de" stroke-opacity=".55"/><path d="M36 34c5-3 10 2 14-1s6 4 10 3M33 50c4 2 9-1 12 3s9 1 12 4" stroke="#7fe0a0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/><text x="50" y="92" fill="#dff7fb" font-family="Arial Narrow, Arial" font-weight="700" font-size="11" text-anchor="middle" letter-spacing="1">${t}</text></svg>`;
 const lbBadgeSVG = () => `<svg viewBox="0 0 64 64"><path d="M32 3l24 8v18c0 16-11 26-24 32C19 55 8 45 8 29V11z" fill="#16294a" stroke="#e9b53a" stroke-width="3"/><circle cx="32" cy="30" r="13" fill="none" stroke="#e9b53a" stroke-width="2.4"/><path d="M19 30h26M32 17v26" stroke="#e9b53a" stroke-width="1.8"/><ellipse cx="32" cy="30" rx="6" ry="13" fill="none" stroke="#e9b53a" stroke-width="1.6"/><path d="M14 44c4 6 10 9 18 10M50 44c-4 6-10 9-18 10" stroke="#ffe08a" stroke-width="2" fill="none"/></svg>`;
 const lbBgArt = (pos, tint) => `background-image:linear-gradient(${tint}), url(assets/art/menu-background.webp); background-position:${pos}; background-size:cover`;
 const LOBBY_ART = {
-  'menu-banner':{file:null, fit:'cover', ph:() => ['bg', lbBgArt('center 38%', 'rgba(6,12,16,.25), rgba(6,12,16,.55)')]},
-  'game-card':{file:null, fit:'cover', ph:() => ['svg', lbGlobeSVG('WWIII')]},
-  'map-world64':{file:null, fit:'cover', ph:() => ['svg', lbGlobeSVG('WWIII')]},
-  'sub-badge':{file:null, fit:'contain', ph:() => ['svg', lbBadgeSVG()]},
-  'pass-banner':{file:null, fit:'cover', ph:() => ['bg', lbBgArt('center 60%', 'rgba(20,90,100,.45), rgba(8,30,36,.7)')]},
-  'season-emblem':{file:null, fit:'contain', ph:() => ['svg', '<svg viewBox="0 0 64 64"><path d="M32 4l24 14v28L32 60 8 46V18z" fill="#3a1f2c" stroke="#c94f6a" stroke-width="3"/><text x="32" y="40" fill="#ffd1dc" font-family="Arial Narrow, Arial" font-weight="700" font-size="20" text-anchor="middle">S1</text></svg>']},
-  'shop-header':{file:null, fit:'cover', ph:() => ['bg', lbBgArt('center 45%', 'rgba(120,80,10,.35), rgba(20,14,4,.7)')]},
+  'menu-banner':{file:'assets/art/lb-menu-banner.webp', fit:'cover', ph:() => ['bg', lbBgArt('center 38%', 'rgba(6,12,16,.25), rgba(6,12,16,.55)')]},
+  'game-card':{file:'assets/art/lb-game-card.webp', fit:'cover', ph:() => ['svg', lbGlobeSVG('WWIII')]},
+  'map-world64':{file:'assets/art/lb-map-world64.webp', fit:'cover', ph:() => ['svg', lbGlobeSVG('WWIII')]},
+  'sub-badge':{file:'assets/art/lb-sub-badge.webp', fit:'contain', ph:() => ['svg', lbBadgeSVG()]},
+  'pass-banner':{file:'assets/art/lb-pass-banner.webp', fit:'cover', ph:() => ['bg', lbBgArt('center 60%', 'rgba(20,90,100,.45), rgba(8,30,36,.7)')]},
+  'season-emblem':{file:'assets/art/lb-season-emblem.webp', fit:'contain', ph:() => ['svg', '<svg viewBox="0 0 64 64"><path d="M32 4l24 14v28L32 60 8 46V18z" fill="#3a1f2c" stroke="#c94f6a" stroke-width="3"/><text x="32" y="40" fill="#ffd1dc" font-family="Arial Narrow, Arial" font-weight="700" font-size="20" text-anchor="middle">S1</text></svg>']},
+  'shop-header':{file:'assets/art/lb-shop-header.webp', fit:'cover', ph:() => ['bg', lbBgArt('center 45%', 'rgba(120,80,10,.35), rgba(20,14,4,.7)')]},
   'deal-gold':{file:null, fit:'cover', ph:() => ['bg', 'background:radial-gradient(ellipse at 50% 58%, rgba(255,200,80,.55), rgba(90,50,10,.4) 35%, #0b1116 75%)']},
   'deal-starter':{file:null, fit:'cover', ph:() => ['bg', 'background:radial-gradient(ellipse at 50% 58%, rgba(255,200,80,.45), #0b1116 75%)']},
-  'deal-sub':{file:null, fit:'cover', ph:() => ['bg', 'background:radial-gradient(ellipse at 50% 58%, rgba(79,208,222,.45), #0b1116 75%)']},
+  'deal-sub':{file:'assets/art/lb-deal-sub.webp', fit:'cover', ph:() => ['bg', 'background:radial-gradient(ellipse at 50% 58%, rgba(79,208,222,.45), #0b1116 75%)']},
 };
-[1, 2, 3].forEach(i => { LOBBY_ART['news-' + i] = {file:null, fit:'cover', ph:() => ['bg', lbBgArt(['20% 40%', '70% 30%', '50% 80%'][i - 1], 'rgba(8,16,20,.15), rgba(8,16,20,.45)')]}; });
+[1, 2, 3].forEach(i => { LOBBY_ART['news-' + i] = {file:`assets/art/lb-news-${i}.webp`, fit:'cover', ph:() => ['bg', lbBgArt(['20% 40%', '70% 30%', '50% 80%'][i - 1], 'rgba(8,16,20,.15), rgba(8,16,20,.45)')]}; });
 // the gold packs: one bar, two bars, a small stack, a big stack, a crate, two crates (the pictures grow with the amount)
 const LB_PACKS = [[[20, 30, 1]], [[12, 34, 1], [28, 26, 1]], [[8, 36, .8], [32, 36, .8], [20, 28, .8], [44, 28, .8]],
   [[2, 40, .7], [26, 40, .7], [50, 40, .7], [14, 32, .7], [38, 32, .7], [26, 24, .7], [8, 48, .7], [44, 48, .7], [26, 16, .7]]];
@@ -16766,7 +16878,7 @@ function lbShow(tab, seg){
   const was = LB.on; LB.on = true; $('lobby').hidden = false;
   if (S && S.started){ if (!was && LB.cur) try { LOBBY.local && LOBBY.local.seen(LB.cur.id, S.hour); } catch (e) {} S.speed = 0; }
   lbSheet(null); lbRender(); }
-function lbHide(){ LB.on = false; $('lobby').hidden = true; clearTimeout(LB.menuT); LB.menuT = 0; lbTipEnd(false); lbSheet(null); LB.enteredAt = performance.now(); LB.calm = 0; }
+function lbHide(){ wcSync(); LB.on = false; $('lobby').hidden = true; clearTimeout(LB.menuT); LB.menuT = 0; lbTipEnd(false); lbSheet(null); LB.enteredAt = performance.now(); LB.calm = 0; }
 function lbToast(t){ const el = $('lbToast'); if (!el) return; el.textContent = t; el.classList.add('show'); clearTimeout(lbToast.t); lbToast.t = setTimeout(() => el.classList.remove('show'), 2600); }
 async function lbRender(){
   const id = ++LB.rid, tab = LB.tab;
@@ -16776,7 +16888,7 @@ async function lbRender(){
   else if (tab === 'games') body = await lbGamesHTML(st, games);
   else if (tab === 'shop'){ const r = await lbShopHTML(st, wal); body = r.body; after = r.pay; }
   else if (tab === 'pass') body = lbPassHTML();
-  else body = lbMoreHTML(st);
+  else body = lbMoreHTML(st, wal);
   if (id !== LB.rid || !LB.on) return;
   const unread = games.reduce((s0, g) => s0 + (g.unread || 0), 0);
   const fr = $('lbFrame'), old = $('lbMain'); if (old) LB.scroll[old.dataset.k] = old.scrollTop;
@@ -16790,11 +16902,11 @@ async function lbRender(){
 }
 function lbTopHTML(prof, wal){ const r = prof.rank;
   return `<div class="lb-top"><div class="who">${r.insignia(26)}<div class="nm"><b>${lbEsc(prof.name)}</b><small>${lbEsc(r.name)} · Lv ${r.level}</small><div class="lb-xp" title="${r.xp} / ${r.xpNext} XP"><i style="width:${Math.round(100*r.xp/Math.max(1, r.xpNext))}%"></i></div></div></div>
-    <button class="lb-chip" data-lb="shop" data-k="gold" aria-label="Gold: ${wal.gold}"><span class="g">${lbGoldIco()}${fmt(wal.gold)}</span><small>${wal.sub && wal.sub.active ? 'Ends ' + lbDate(wal.sub.ends) : 'Subscribe'}</small></button>
+    <button class="lb-chip" data-lb="shop" data-k="gold" aria-label="Gold: ${wal.gold}"><span class="g">${lbGoldIco()}${fmt(wal.gold)}</span><small>${wal.sub && wal.sub.active ? 'Ends ' + lbDate(wal.sub.ends) : 'War Cabinet'}</small></button>
     <button class="lb-ico" data-lb="settings" aria-label="Settings">${lbIco('gear')}</button><button class="lb-ico" data-lb="tab" data-k="profile" aria-label="Profile">${lbIco('profile')}</button></div>`; }
 function lbBarHTML(unread){
   const T = [['profile', 'Profile', 'profile'], ['games', 'Games', 'games'], ['shop', 'Shop', 'shop'], ['pass', 'Command Pass', 'pass'], ['more', 'More', 'more']];
-  return `<div class="lb-bar" role="tablist" aria-label="Main menu">${T.map(([k, t, ic]) => `<button class="lb-tab ${k === 'shop' ? 'shop' : ''} ${LB.tab === k ? 'on' : ''}" role="tab" aria-selected="${LB.tab === k}" data-lb="tab" data-k="${k}" id="lbt-${k}">${k === 'shop' ? lbGoldIco() : lbIco(ic)}<span>${t}</span>${k === 'games' && unread ? `<i class="lb-badge">${unread}</i>` : ''}</button>`).join('')}</div>`; }
+  return `<div class="lb-bar" role="tablist" aria-label="Main menu">${T.map(([k, t, ic]) => `<button class="lb-tab ${k === 'shop' ? 'shop' : ''} ${LB.tab === k ? 'on' : ''}" role="tab" aria-selected="${LB.tab === k}" data-lb="tab" data-k="${k}" id="lbt-${k}">${lbIco(ic)}<span>${t}</span>${k === 'games' && unread ? `<i class="lb-badge">${unread}</i>` : ''}</button>`).join('')}</div>`; }
 
 // ---- the main menu / Profile (docs/LOBBY.md 2; like picture 1)
 const lbNextDay = g => { const h = g.hour || 0, min = Math.ceil((24 - h % 24)*15/60); return `Next day in ${min} min of play`; };
@@ -16808,7 +16920,7 @@ async function lbProfileHTML(st, prof, wal, games){
     : `<section class="lb-card" id="lbCard"><div class="th">${lobbyArt('map-world64')}</div><div class="tx"><b>No game yet</b><span class="ln">Your games show here.</span></div><button class="lb-btn teal" data-lb="find">Start a game</button></section>`;
   return `<section class="lb-ban">${lobbyArt('menu-banner')}<button class="lb-sem ${sea.active ? '' : 'is-off'}" data-lb="why" ${sea.active ? '' : lbOff('server', sea.text)} aria-label="Season">${lobbyArt('season-emblem')}</button>
       <div class="lb-wal"><button class="lb-gold" data-lb="shop" data-k="gold" aria-label="Gold: ${wal.gold}">${lbGoldIco()}<b>${fmt(wal.gold)}</b></button>
-      <button class="lb-subt ${wal.sub && wal.sub.active ? '' : 'none'}" data-lb="shop" data-k="sub">${lobbyArt('sub-badge')}${wal.sub && wal.sub.active ? `<i class="on"></i><span>Ends ${lbDate(wal.sub.ends).replace(' ' + new Date().getFullYear(), '')}</span>` : '<span>Subscribe</span>'}</button></div></section>
+      <button class="lb-subt ${wal.sub && wal.sub.active ? '' : 'none'}" data-lb="shop" data-k="sub">${lobbyArt('sub-badge')}${wal.sub && wal.sub.active ? `<i class="on"></i><span>Ends ${lbDate(wal.sub.ends).replace(' ' + new Date().getFullYear(), '')}</span>` : '<span>War Cabinet</span>'}</button></div></section>
     <div class="lb-cols"><div class="lb-left">
     <section class="lb-prof">${r.insignia(32)}<button class="lb-pn" data-lb="rename" aria-label="Your name: ${lbEsc(prof.name)} (tap to change)"><b>${lbEsc(prof.name)}</b><span>${lbEsc(r.name)} · Level ${r.level}</span></button><span class="lb-xpn">${r.xp} / ${r.xpNext} XP</span>
       <button class="lb-ico" data-lb="settings" aria-label="Settings">${lbIco('gear')}</button><div class="lb-xp"><i style="width:${Math.round(100*r.xp/Math.max(1, r.xpNext))}%"></i></div></section>
@@ -16847,7 +16959,7 @@ async function lbGamesHTML(st, games){
       <div class="lb-list" id="lbOpen">${og.list.length ? og.list.map(x => `<div class="lb-row lb-og ${x.enabled ? '' : 'is-off'}" data-og="${x.id}"><span class="th">${lobbyArt(x.map.thumb)}</span>
         <div class="tx"><b>${lbEsc(x.map.name)} ${x.sample ? '<span class="tag">Sample</span>' : ''}</b><span class="ln"><span>${lbIco('people')} ${x.seats.taken} / ${x.seats.total}</span><span>Day ${x.day}</span><span>${x.speed}x</span></span><span class="why">Joining closes in ${lbDur(x.joinEnds - Date.now())}</span></div>
         <button class="lb-btn teal" data-lb="${x.enabled ? 'join' : 'why'}" data-id="${x.id}" ${x.enabled ? '' : lbOff(x.why, x.text)}>Join</button></div>`).join('') : '<div class="lb-empty">No open games match these filters.</div>'}</div>
-      <button class="lb-create is-off" data-lb="create" ${lbOff('sub-needed')}>${lobbyArt('sub-badge')}Create your own game</button><p class="lb-sub-why">A subscription perk. Needs the server.</p></div></div>`; }
+      <button class="lb-create is-off" data-lb="create" ${lbOff('sub-needed')}>${lobbyArt('sub-badge')}Create your own game</button><p class="lb-sub-why">A War Cabinet perk. Needs the server.</p></div></div>`; }
   else { const A = await LOBBY.archives();
     h += A.length ? `<div class="lb-list" id="lbArch">${A.map(r => { const [rt, rc] = LB_RES[r.result] || ['—', '#888'];
       return `<button class="lb-row res" style="--rc:${rc}" data-lb="arch" data-id="${r.id}"><span class="fl">${flagHTML(r.nation.name, 30)}</span><span class="tx"><b>${lbDate(r.ended)} · ${lbEsc(r.nation.name)}</b>
@@ -16859,28 +16971,31 @@ async function lbGamesHTML(st, games){
 // ---- the Shop (docs/LOBBY.md 6; like pictures 3, 4 and 5)
 async function lbShopHTML(st, wal){
   const [C, deals] = await Promise.all([LOBBY.shopCatalogue(), LOBBY.deals('shop')]), tab = LB.shop;
-  const T = [['gold', 'Gold', lbGoldIco()], ['sub', 'Subscription', lobbyArt('sub-badge')], ['pass', 'Command Pass', lbIco('pass')], ['looks', 'Looks', lbIco('looks')]];
+  const T = [['gold', 'Gold', lbGoldIco()], ['sub', 'War Cabinet', lbIco('sub')], ['pass', 'Command Pass', lbIco('pass')], ['looks', 'Looks', lbIco('looks')]];
   let h = `<div class="lb-sban">${lobbyArt('shop-header')}<h1>SHOP</h1></div><div class="lb-tabs" role="tablist">${T.map(([k, t, ic]) => `<button class="${tab === k ? 'on' : ''}" role="tab" aria-selected="${tab === k}" data-lb="stab" data-k="${k}" id="lbst-${k}">${ic.replace('class="lb-art', 'style="width:22px;height:22px;background:none" class="lb-art')}${t}</button>`).join('')}</div><div class="lb-in">`;
   if (deals.length) h += `<button class="lb-offers" data-lb="offers">Offers<i class="lb-badge">!</i></button>`;
   let pay = '';
   const payBar = (it, label) => it ? `<div class="lb-pay" id="lbPay"><span class="it">${lbEsc(label)}</span><div class="pb"><button class="lb-btn gold ${it.enabled ? '' : 'is-off'}" data-lb="${it.enabled ? 'buy' : 'why'}" data-id="${it.id}" id="lbPayBtn" ${it.enabled ? '' : lbOff(it.why, it.text)}>Pay ${lbEsc(it.price.text)}</button>${it.enabled ? '' : `<small>${lbEsc(it.text || LOBBY.TEXT[it.why])}</small>`}</div></div>` : '';
   if (tab === 'gold'){ const sel = C.gold.find(x => x.id === LB.sel.gold) || C.gold[C.gold.length - 1];
-    h += `<div class="lb-qh"><span class="t">What gold buys in a game</span><button class="lb-q" data-lb="qgold" aria-label="What gold buys">?</button></div><div class="lb-grid" id="lbGold">${C.gold.map(x => `<button class="lb-pack ${x.id === sel.id ? 'on' : ''}" data-lb="pick" data-k="gold" data-id="${x.id}" aria-pressed="${x.id === sel.id}">${x.best ? '<span class="lb-best">Best offer</span>' : ''}${x.bonus ? `<span class="lb-ribbon">+${x.bonus}%</span>` : ''}<span class="amt">${fmt(x.gold)} GOLD</span><span class="pic">${lobbyArt(x.image)}</span><span class="lb-price">${lbEsc(x.price.text)}</span></button>`).join('')}</div>`;
+    h += `<div class="lb-qh"><span class="t">What gold buys in a game</span><button class="lb-q" data-lb="qgold" aria-label="What gold buys">?</button></div><div class="lb-grid" id="lbGold">${C.gold.map(x => `<button class="lb-pack ${x.id === sel.id ? 'on' : ''}" data-lb="pick" data-k="gold" data-id="${x.id}" aria-pressed="${x.id === sel.id}">${x.best ? '<span class="lb-best">Best offer</span>' : ''}${x.bonus ? `<span class="lb-ribbon">+${x.bonus}%</span>` : ''}<span class="amt">${fmt(x.gold)} GOLD</span><span class="pic">${lobbyArt(x.image)}</span><span class="lb-price">${lbEsc(x.price.text)}</span></button>`).join('')}</div>${C.goldPlaceholder ? `<p class="lb-ph" id="lbGoldPh">${lbEsc(C.goldPlaceholder)}</p>` : ''}`;
     pay = payBar(sel, fmt(sel.gold) + ' gold'); }
   else if (tab === 'sub'){ const S0 = C.sub, sel = S0.list.find(x => x.id === LB.sel.sub) || S0.list[S0.list.length - 1], on = wal.sub && wal.sub.active;
-    h += `<div class="lb-subh">${lobbyArt('sub-badge')}<div class="t"><b>${lbEsc(S0.name)}</b><div class="st ${on ? 'on' : 'off'}" id="lbSubState">[ ${on ? 'Active, ends on ' + lbDate(wal.sub.ends) : 'Not active'} ]</div>${S0.proposal ? '<div class="prop">Name, prices and perks are proposals waiting for your OK.</div>' : ''}</div><button class="lb-q" data-lb="qsub" aria-label="What the ${lbEsc(S0.name)} gives">?</button></div>
-      <div class="lb-grid" id="lbSub">${S0.list.map(x => `<button class="lb-pack ${x.id === sel.id ? 'on' : ''}" data-lb="pick" data-k="sub" data-id="${x.id}" aria-pressed="${x.id === sel.id}">${x.best ? '<span class="lb-best">Best offer</span>' : ''}<span class="amt">${x.days} DAYS<small>${lbEsc(S0.name)} access</small></span><span class="pic">${lobbyArt(x.image)}</span><span class="lb-price">${lbEsc(x.price.text)}</span></button>`).join('')}</div>
-      <div class="lb-restore"><button class="lb-btn line ${C.restore.enabled ? '' : 'is-off'}" data-lb="${C.restore.enabled ? 'restore' : 'why'}" ${C.restore.enabled ? '' : lbOff(C.restore.why)}>Restore purchases</button><button class="lb-btn line ${C.manage.enabled ? '' : 'is-off'}" data-lb="${C.manage.enabled ? 'manage' : 'why'}" ${C.manage.enabled ? '' : lbOff(C.manage.why)}>Manage subscription</button></div>`;
+    h += `<div class="lb-subh">${lobbyArt('sub-badge')}<div class="t"><b>${lbEsc(S0.name)}</b><div class="st ${on ? 'on' : 'off'}" id="lbSubState">[ ${on ? (L => `Active, ends on ${lbDate(wal.sub.ends)} · ${L} day${L === 1 ? '' : 's'} left${wal.sub.dev ? ' (Dev Build switch)' : ''}`)(wal.sub.left != null ? wal.sub.left : Math.max(0, Math.ceil((wal.sub.ends - Date.now())/864e5))) : wal.sub && wal.sub.ends ? 'Ended on ' + lbDate(wal.sub.ends) : 'Not active'} ]</div>${S0.proposal ? '<div class="prop">Name, prices and perks are proposals waiting for your OK.</div>' : ''}</div><button class="lb-q" data-lb="qsub" aria-label="What the ${lbEsc(S0.name)} gives">?</button></div>
+      <div class="lb-grid" id="lbSub">${S0.list.map(x => `<button class="lb-pack ${x.id === sel.id ? 'on' : ''}" data-lb="pick" data-k="sub" data-id="${x.id}" aria-pressed="${x.id === sel.id}">${x.best ? '<span class="lb-best">Best offer</span>' : ''}${x.save ? `<span class="lb-ribbon">Save ${x.save}%</span>` : ''}<span class="amt">${x.days} DAYS<small>${lbEsc(S0.name)}</small></span><span class="pic">${lobbyArt(x.image)}</span><span class="lb-price">${lbEsc(x.price.text)}</span><small class="lb-per">${x.days === 30 ? 'Adds 30 days' : lbEsc(x.per30.text) + ' per 30 days'}</small></button>`).join('')}</div>
+      <p class="lb-ph">One-off purchase: it adds its days to your end date. Nothing renews by itself.</p>
+      <ul class="lb-perks" id="lbPerks">${S0.perks.map(q => `<li class="${q.when ? 'later' : ''}"><b>${lbEsc(q.title)}</b>${q.text ? ' · ' + lbEsc(q.text) : ''}${q.when ? ` <em>(${lbEsc(q.when)})</em>` : ''}</li>`).join('')}</ul>
+      <div class="lb-restore"><button class="lb-btn line ${C.restore.enabled ? '' : 'is-off'}" data-lb="${C.restore.enabled ? 'restore' : 'why'}" ${C.restore.enabled ? '' : lbOff(C.restore.why)}>Restore purchases</button><button class="lb-btn line ${C.manage.enabled ? '' : 'is-off'}" data-lb="${C.manage.enabled ? 'manage' : 'why'}" ${C.manage.enabled ? '' : lbOff(C.manage.why)}>Manage War Cabinet</button></div>`;
     pay = payBar(sel, sel.days + ' days ' + S0.name); }
   else if (tab === 'pass') h += `<div class="lb-pban">${lobbyArt('pass-banner')}</div><div class="lb-later"><b>${lbEsc(C.pass.text)}</b><p>${lbEsc(C.pass.line)} Never bought with gold.</p><div class="lb-tiers is-off">${[1, 2, 3, 4, 5].map(i => `<div>${i}</div>`).join('')}</div></div>`;
   else h += `<div class="lb-later"><b>${lbEsc(C.looks.text)}</b><p>${lbEsc(C.looks.line)}</p></div>`;
   return {body:h + '</div>', pay};
 }
 function lbPassHTML(){ return `<div class="lb-in"><div class="lb-pban">${lobbyArt('pass-banner')}</div><div class="lb-later"><b>Command Pass: coming with seasons</b><p>A free track and a paid track of season rewards, earned by playing. Seasons last about two months. Never bought with gold.</p><div class="lb-tiers is-off">${[1, 2, 3, 4, 5].map(i => `<div>${i}</div>`).join('')}</div></div></div>`; }
-function lbMoreHTML(st){
+function lbMoreHTML(st, wal){ let dev = '';
+  /*@DEV*/ { const on = !!(wal && wal.sub && wal.sub.active); dev = `<button data-lb="dev-wc" data-k="${on ? 0 : 1}" id="lbDevWc" aria-pressed="${on}">${lbIco('sub')}<span>War Cabinet (Dev Build): <b>${on ? 'On' : 'Off'}</b><br><small>Testing only: turns the perks on or off. Nothing is bought. Not in the public build.</small></span></button>`; } /*@ENDDEV*/
   const L = [['settings', 'gear', 'Settings', ''], ['help', 'help', 'Help and controls', ''], ['tutorial', 'tut', 'Replay the tutorial', 'Starts a new game with the step tutorial'], ['ach', 'ach', 'Achievements', ''],
     ['signin', 'key', 'Sign in', 'Accounts come with multiplayer', 'accounts'], ['export', 'out', 'Export or import profile', 'Comes with the XP and ranks plan', 'server'], ['terms', 'doc', 'Privacy and terms', ''], ['credits', 'doc', 'Credits', '']];
-  return `<div class="lb-in"><h2>More</h2><div class="lb-more" id="lbMore">${L.map(([k, ic, t, sub, off]) => `<button class="${off ? 'is-off' : ''}" data-lb="${off ? 'why' : 'm-' + k}" ${off ? lbOff(off) : ''}>${lbIco(ic)}<span>${t}${sub ? `<br><small>${sub}</small>` : ''}</span>${off ? `<span class="lock">${lbIco('lock')}</span>` : ''}</button>`).join('')}</div><p class="lb-build">${LB_BUILD}</p></div>`; }
+  return `<div class="lb-in"><h2>More</h2><div class="lb-more" id="lbMore">${dev}${L.map(([k, ic, t, sub, off]) => `<button class="${off ? 'is-off' : ''}" data-lb="${off ? 'why' : 'm-' + k}" ${off ? lbOff(off) : ''}>${lbIco(ic)}<span>${t}${sub ? `<br><small>${sub}</small>` : ''}</span>${off ? `<span class="lock">${lbIco('lock')}</span>` : ''}</button>`).join('')}</div><p class="lb-build">${LB_BUILD}</p></div>`; }
 
 // ---- the sheets inside the lobby
 function lbSheet(html){ const el = $('lbSheet'); if (!el) return; if (!html){ el.hidden = true; el.innerHTML = ''; return; } el.innerHTML = `<div class="sh" role="dialog">${html}<button class="x" data-lb="sheet-x" aria-label="Close">×</button></div>`; el.hidden = false; clearTimeout(LB.menuT); LB.menuT = 0; }
@@ -16901,12 +17016,12 @@ async function lbArchSheet(id){ const r = await LOBBY.archive(id); if (!r.ok){ l
     ${r.standings && r.standings.length ? `<table class="lb-stand">${r.standings.map(x => `<tr class="${x.me ? 'me' : ''}"><td>${x.place}.</td><td>${flagHTML(x.name, 12)} ${lbEsc(x.name)}</td><td>${fmt(x.score)}</td></tr>`).join('')}</table>` : ''}
     <div class="btns"><button class="lb-btn line ${r.keptSave ? '' : 'is-off'}" data-lb="${r.keptSave ? 'kept' : 'why'}" data-k="stats-open" data-id="${r.id}" ${r.keptSave ? '' : lbOff('error', 'Kept for your last finished game only.')}>World statistics</button>
     <button class="lb-btn line ${r.keptSave ? '' : 'is-off'}" data-lb="${r.keptSave ? 'kept' : 'why'}" data-k="replay-open" data-id="${r.id}" ${r.keptSave ? '' : lbOff('error', 'Kept for your last finished game only.')}>Replay</button><button class="lb-btn teal" data-lb="sheet-x">Back</button></div>`); }
-function lbCreateSheet(){ lbSheet(`<h1>Create your own game</h1><p class="small">${lobbyArt('sub-badge').replace('class="lb-art', 'style="display:inline-block;width:20px;height:20px;vertical-align:-5px;background:none" class="lb-art')} A subscription perk. Needs the server.</p>
+function lbCreateSheet(){ lbSheet(`<h1>Create your own game</h1><p class="small">${lobbyArt('sub-badge').replace('class="lb-art', 'style="display:inline-block;width:20px;height:20px;vertical-align:-5px;background:none" class="lb-art')} A War Cabinet perk. Needs the server.</p>
   <form class="lb-form" onsubmit="return false"><fieldset disabled><label>Map<select><option>World War III (68 nations)</option></select></label><label>Speed<select><option>1x: a game day is a real day</option><option>2x</option><option>4x</option></select></label>
   <label>Number of players<select><option>68</option><option>30</option><option>10</option></select></label><label>Private game with a code<select><option>No</option><option>Yes</option></select></label><label>Gold-free game<select><option>No</option><option>Yes</option></select></label></fieldset>
   <button class="lb-btn gold is-off" data-lb="why" ${lbOff('sub-needed')}>Create game</button></form>`); }
 async function lbPerksSheet(){ const C = await LOBBY.shopCatalogue(), S0 = C.sub;
-  lbSheet(`<h1>${lbEsc(S0.name)}</h1><p class="small" style="color:#ffd88a">A proposal: the perks are not in the game yet.</p><ul>${S0.perks.map(p => `<li><b>${lbEsc(p.title)}</b>${p.text ? ': ' + lbEsc(p.text) : ''}${p.when ? ` <em>(${lbEsc(p.when)})</em>` : ''}</li>`).join('')}</ul><p>${lbEsc(S0.note)}</p>`); }
+  lbSheet(`<h1>${lbEsc(S0.name)}</h1><p class="small muted">In the game now, except the ones marked for multiplayer.</p><ul>${S0.perks.map(p => `<li><b>${lbEsc(p.title)}</b>${p.text ? ': ' + lbEsc(p.text) : ''}${p.when ? ` <em>(${lbEsc(p.when)})</em>` : ''}</li>`).join('')}</ul><p>${lbEsc(S0.note)}</p>`); }
 async function lbGoldSheet(){ const C = await LOBBY.shopCatalogue(), G0 = C.goldText;
   lbSheet(`<h1>${lbEsc(G0.title)}</h1><ul>${G0.items.map(([t, d]) => `<li><b>${lbEsc(t)}:</b> ${lbEsc(d)}</li>`).join('')}</ul><p>${lbEsc(G0.note)}</p>`); }
 async function lbRenameSheet(){ const p = await LOBBY.profile();
@@ -16968,7 +17083,7 @@ async function dealShow(where, force){
   const inMatch = where === 'match'; LB.dealSpeed = inMatch && S ? S.speed : null; if (inMatch && S) S.speed = 0;
   const el = $('deal'); el.dataset.where = where; el.dataset.id = D.id; el.dataset.ends = D.ends;
   el.innerHTML = `<div class="dl-card" role="dialog" aria-modal="true" aria-label="${lbEsc(D.title)}">${lobbyArt(D.image)}<div class="dl-h">${lbEsc(D.title)}</div><div class="dl-l">${lbEsc(D.line)}</div><div class="dl-cd" id="dlCd">${lbDur(D.ends - Date.now())}</div>
-    <div class="dl-hero">${lobbyArt('gold-5')}</div><div class="dl-off">${lbEsc(D.offer)}</div><button class="dl-buy ${D.enabled ? '' : 'is-off'}" data-lb="${D.enabled ? 'buy' : 'why'}" data-id="${D.productId}" ${D.enabled ? '' : lbOff(D.why, D.text)}>${lbEsc(D.buy)}</button>${D.enabled ? '' : `<div class="dl-why">${lbEsc(D.text)}</div>`}<button class="dl-no" data-lb="deal-no">No thanks</button></div>`;
+    <div class="dl-hero">${lobbyArt(D.id === 'deal-sub' ? 'sub-badge' : 'gold-5')}</div><div class="dl-off">${lbEsc(D.offer)}</div><button class="dl-buy ${D.enabled ? '' : 'is-off'}" data-lb="${D.enabled ? 'buy' : 'why'}" data-id="${D.productId}" ${D.enabled ? '' : lbOff(D.why, D.text)}>${lbEsc(D.buy)}</button>${D.enabled ? '' : `<div class="dl-why">${lbEsc(D.text)}</div>`}<button class="dl-no" data-lb="deal-no">No thanks</button></div>`;
   el.hidden = false; clearInterval(LB.dealT); LB.dealT = setInterval(() => { const c = $('dlCd'); if (!c || el.hidden){ clearInterval(LB.dealT); return; } c.textContent = lbDur(+el.dataset.ends - Date.now()); }, 1000); }
 function dealClose(no){ const el = $('deal'); if (el.hidden) return; if (no) LOBBY.dealSeen(el.dataset.id, 'dismissed'); el.hidden = true; el.innerHTML = ''; clearInterval(LB.dealT);
   if (el.dataset.where === 'match' && S && LB.dealSpeed != null && !gOver()) S.speed = LB.dealSpeed; LB.dealSpeed = null; }
@@ -17028,6 +17143,7 @@ function lbTap(e){
     case 'm-ach': lbTextSheet('ach'); break;
     case 'm-terms': lbTextSheet('terms'); break;
     case 'm-credits': lbTextSheet('credits'); break;
+    /*@DEV*/case 'dev-wc': LOBBY.devSub(b.dataset.k === '1').then(() => { wcSync(); lbRender(); lbToast(b.dataset.k === '1' ? 'War Cabinet on (Dev Build, 30 days).' : 'War Cabinet off (Dev Build).'); }); break;/*@ENDDEV*/
     case 'sheet-x': lbSheet(null); lbMenuDeal(); break;
     case 'tip-next': lbTipGo(LB.tip + 1); break;
     case 'tip-skip': lbTipEnd(true); break;
@@ -17055,10 +17171,12 @@ LOBBY.on('profile', () => LOBBY.archives().then(A => { LB_FIRSTGAME = !A.length;
 // the data layer's events (online: the live channel's wallet, games and profile changes, docs/ONLINE-SERVER.md 16.3) redraw the open lobby screen
 function lbLater(){ if (lbLater.t || !LB.on) return; lbLater.t = setTimeout(() => { lbLater.t = 0; if (LB.on) lbRender(); }, 60); }
 ['wallet', 'games', 'profile'].forEach(ev => LOBBY.on(ev, lbLater));
+LOBBY.on('wallet', () => wcSync()); setInterval(() => { if (S && S.started) wcSync(); }, 30000);
 // the page's hooks into the data layer (docs/LOBBY.md 9.3)
 function lbSaved(ok){ try { if (!LOBBY.local || !S) return; const c = lbCur(), m = LOBBY.gameMeta(S, landNeed(PLAYER)); LOBBY.local.saved(c.id, c.key, m, ok); } catch (e) {} }
 function lbEnded(){ try { if (!LOBBY.local || !S) return; const c = lbCur();
   const rec = LOBBY.recordOf(S, c.id, {vpNeed:landNeed(PLAYER), keptSave:c.key}); if (rec) LOBBY.local.ended(c.id, rec); } catch (e) {} }
+/*@TEST*/if (location.protocol === 'file:') window.__wc = {selectArmy, selectProv, openModal, closeModal, armyHTML, mobHTML, cbldHTML, rallyXHTML, centerOn, setSpeed, wcSync, renderSide, redraw, get view(){ return view; }, get modalKind(){ return modalKind; }};/*@ENDTEST*/
 /*@TEST*/if (location.protocol === 'file:') window.__lobby = {LB, render:lbRender, show:lbShow, hide:lbHide, dealShow, dealClose, get DEAL_VISIT(){ return DEAL_VISIT; }, set DEAL_VISIT(v){ DEAL_VISIT = v; }, calm:dealCalm, LOBBY_ART, lobbyArt, save:() => save(), help:() => showHelp(), settings:() => openModal(settingsHTML(), 'settings'), setSpeed:v => setSpeed(v), closeModal:r => closeModal(r)};/*@ENDTEST*/
 function start(data){
   const css = getComputedStyle(document.documentElement);
