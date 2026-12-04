@@ -179,7 +179,7 @@ function oldBuild(){
       // ---- the War Cabinet in a match: a locked fire mode says "War Cabinet" and opens the shop's War Cabinet tab; with the War Cabinet (the Dev
       // Build switch) Shoot on Sight warns once per game; turning it off puts the force back to Default; Hold Fire stays free
       await tapSel(p, '#lbt-games'); await tapSel(p, '#lbs-my'); await tapSel(p, '#lbMy [data-lb="enter"]'); await settle(p, 500);
-      const wc = await p.evaluate(async () => { const W = window.__wc, wait = ms => new Promise(r => setTimeout(r, ms)), A = addArmy(0, S.nations[0].capital, {mlrs:2}), row = () => { W.openModal(W.armyHTML(A), 'army'); return document.querySelector('#fmRow'); };
+      const wc = await p.evaluate(async () => { const W = window.__wc, wait = ms => new Promise(r => setTimeout(r, ms)), A = addArmy(0, S.nations[0].capital, {mlrs:2}), row = () => { W.selectArmy(A.id); W.openModal(W.armyHTML(A), 'army'); return document.querySelector('#fmRow'); };
         const out = {}; let r = row(); const lk = r.querySelector('[data-k="agg"]'); out.locked = lk.dataset.act === 'wc-shop' && /War Cabinet/.test(lk.title) && ['sos', 'off', 'ret'].every(k => r.querySelector(`[data-k="${k}"]`).dataset.act === 'wc-shop');
         out.holdFree = r.querySelector('[data-k="hold"]').dataset.act === 'fmode' && r.querySelector('[data-k="def"]').dataset.act === 'fmode';
         lk.click(); await wait(500); out.shop = window.__lobby.LB.on && window.__lobby.LB.tab === 'shop' && window.__lobby.LB.shop === 'sub' && /War Cabinet/.test(document.querySelector('#lbst-sub').textContent); window.__lobby.hide(); await wait(200);
