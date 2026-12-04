@@ -1,6 +1,7 @@
 // Feedback you can feel (the polish job): node .test/feel.js     (run bash tools/mkpage.sh first; prints PASS/FAIL lines; exit 1 on a failure or a page error)
-//   a press ticks once (the page's own click sound does not double it), a tab and a main action have their own tick; a tap on the map leaves a ring that is
-//   gone within half a second; a Move order pings its destination; a building started is marked at its city, its tile glows, and it sounds as work started
+//   a press ticks once (the page's own click sound does not double it), a tab and a main action have their own tick; a tap on the map ticks and leaves
+//   no ring (the province's highlight confirms it); a Move order pings its destination; a building started is marked at its city (the mark waits while a
+//   panel covers the city and plays once it can be seen; the city then carries the work-in-hand arc), its tile glows, and it sounds as work started
 //   (not as work finished); a finished building rings like a finished unit; with reduced motion there are no marks and the sounds stay; and every sound,
 //   rendered without a loudspeaker, is short, does not clip, is not one bare tone, and none is louder than the explosion.
 const pickNation = require('./pick-nation.js');
@@ -26,23 +27,26 @@ const log = [], errors = []; let bad = 0; const ok = (k, v, info) => { if (!v) b
   await p.mouse.move(bx.x + bx.width/2, bx.y + bx.height/2); await p.mouse.down(); h = await heard(); ok('a dock item ticks as a tab the moment it is pressed', h.length === n0 + 1 && h[h.length - 1] === 'tab', h.slice(n0));
   const pressed = await dk.evaluate(e => getComputedStyle(e).transform + '|' + getComputedStyle(e).backgroundColor); await p.mouse.up(); await p.waitForTimeout(150); h = await heard(); ok('the click that follows does not tick again', h.length === n0 + 1, h.slice(n0));
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);
-  // a tap on the map: a ring, a faint tick, gone in half a second
+  // a tap on the map: a faint tick and no ring
   let xy = await at(sc.A2); const n1 = (await heard()).length; await p.mouse.click(xy[0] + 6, xy[1] + 5); let m = await marks(); h = await heard();
-  ok('a tap on the map leaves a ring', m.includes('tap'), m); ok('and a faint tick', h.slice(n1).includes('tap'), h.slice(n1));
-  await p.waitForTimeout(600); m = await marks(); ok('the ring is gone within 0.6 s', !m.length, m);
+  ok('a tap on the map leaves no ring', !m.length, m); ok('and a faint tick', h.slice(n1).includes('tap'), h.slice(n1));
+  await p.waitForTimeout(600);   // (not a double tap with the next one)
   // a Move order: the ping stands on the destination, then goes
   await p.evaluate(id => window.__im.selectArmy(id), sc.a); await p.waitForTimeout(150); await p.keyboard.press('m'); await p.waitForTimeout(150);
   const n2 = (await heard()).length; await p.mouse.click(xy[0], xy[1]); m = await marks(); h = await heard();
   ok('a Move order pings its destination (not as an attack)', m.length === 1 && m[0] === 'ord:move', m); ok('and sounds as an order received', h.slice(n2).includes('order'), h.slice(n2));
   const moving = await p.evaluate(id => { const a = window.__im.S.armies.find(q => q.id === id); return a.to != null || a.path.length > 0; }, sc.a); ok('the force has its order', moving);
-  await p.waitForTimeout(1700); m = await marks(); ok('the ping is gone within 1.7 s', !m.length, m); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  ok('the ping carries the first leg of the route', await p.evaluate(() => { const m = window.__fp.FPM.find(q => q.k === 'ord'); return !!(m && m.leg && m.leg.length === 4); }));
+  await p.waitForTimeout(2500); m = await marks(); ok('the ping is gone within 2.5 s', !m.length, m); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   // a building started in the capital: the city sheet's Build menu
   xy = await at(sc.cap); await p.mouse.click(xy[0], xy[1] + 3); await p.waitForTimeout(700); await p.click('[data-act="cs-bld"]'); await p.waitForTimeout(300);
   const n3 = (await heard()).length; await p.click('#sheet [data-act="build"][data-k="fac"]'); m = await marks(); h = (await heard()).slice(n3);
-  ok('a building started is marked at its city', m.includes('work'), m); ok('it sounds as work started, once, and not as work finished', h.filter(x => x === 'build').length === 1 && !h.includes('ready'), h);
+  ok('a building started is marked at its city', m.includes('work'), m); ok('the mark waits while the panel covers the city', await p.evaluate(() => window.__fp.FPM.some(q => q.k === 'work' && q.hold > 0))); ok('it sounds as work started, once, and not as work finished', h.filter(x => x === 'build').length === 1 && !h.includes('ready'), h);
   ok('its tile glows once in the panel', await p.evaluate(() => !!document.querySelector('#sheet .bld.cs-flash, #csheet .cs-flash')));
   const going = await p.evaluate(cap => !!window.__im.S.cons[cap], sc.cap); ok('the building is going up', going);
-  await p.evaluate(() => { const x = document.querySelector('#sheet [data-act="resume"]'); if (x) x.click(); }); await p.waitForTimeout(900);
+  await p.evaluate(() => { const x = document.querySelector('#sheet [data-act="resume"]'); if (x) x.click(); }); await p.keyboard.press('Escape'); await p.evaluate(() => { if (window.__im.clearSel) window.__im.clearSel(); }); await p.waitForTimeout(700);
+  ok('the mark plays once the city can be seen', await p.evaluate(() => window.__fp.FPM.some(q => q.k === 'work' && !q.hold)), await p.evaluate(() => window.__fp.FPM.map(q => [q.k, q.hold || 0])));
+  ok('the busy city carries the work-in-hand arc', await p.evaluate(cap => window.__fp.busy().includes(cap), sc.cap)); await p.waitForTimeout(600);
   // it finishes: the same ring and sound as a finished unit
   const n4 = (await heard()).length; await p.evaluate(cap => { const S = window.__im.S; S.cons[cap].h = 0.01; window.__im.tick(); }, sc.cap); h = (await heard()).slice(n4); ok('a finished building sounds as ready', h.includes('ready'), h);
   // reduced motion: no marks, the sounds stay
