@@ -276,8 +276,9 @@ function battleReport(p, B, os, me){ const D = desk(me);
   (D.reports || (D.reports = [])).unshift(R); if (D.reports.length > 20) D.reports.length = 20;
   if (res === 'win' && B.s[me] && B.s[me].dirs >= 3) IM.emit('achieve', me, 'flanker');
   const nm = G.P[p].cityName || G.P[p].name, hrs = S.hour - B.h0;
-  const e = tell(me, `Battle of ${nm} ${res === 'win' ? 'won' : res === 'loss' ? 'lost' : 'ended'} after ${hrs} h: you lost ${mine} unit${mine === 1 ? '' : 's'}, they lost ${theirs}. Click for the report.`, res === 'win' ? 'good' : res === 'loss' ? 'bad' : 'info', p);
+  const e = tell(me, `Battle ${res === 'win' ? 'won' : res === 'loss' ? 'lost' : 'ended'} in ${nm} after ${hrs} h: you lost ${mine} unit${mine === 1 ? '' : 's'}, they lost ${theirs}. Tap for the report.`, res === 'win' ? 'good' : res === 'loss' ? 'bad' : 'info', p);
   e.rep = S.hour*10000 + p;  R.id = e.rep;
+  IM.emit('battleEnd', me, p, e.rep, res);   // (the page writes the XP of this battle's kills right under this line: xp.js)
 }
 /* ---------------- Ranged fire: the attack range (Conflict of Nations) ----------------
    Mobile Artillery, Rocket Artillery and the warships (RANGE_KM, RANGE_HIT in rules/data.js; the table: docs/COMBAT.md) fire from where they stand
@@ -415,7 +416,7 @@ function rangedStep(hourly){ let grid = null, gone = false, IW = null, sos = nul
     if (!base) continue;
     for (const [e, d] of av){ const b = e.b, h0 = effHP(b), u0 = count(b);
       if (b.fm === 'ret'){ const R = b.rf || (b.rf = {}); for (const k in R) if (S.hour - R[k] > RF_H) delete R[k]; R[a.id] = S.hour; }   // (Return Fire remembers who fired on it, for RF_H hours)
-      hurt(b, d, (land ? bunkerF(b, best) : 1)*digF(b)/hazFight(b.at));
+      hitBy(a.owner, 'ranged', () => hurt(b, d, (land ? bunkerF(b, best) : 1)*digF(b)/hazFight(b.at)));
       const lost = Math.max(0, h0 - effHP(b)), k = a.id + ':' + b.id, R = RANGED_SHOWN.get(k); if (R) R.lost += lost; else RANGED_SHOWN.set(k, {a, b, p:b.at, lost, x:e.x, y:e.y});
       if (u0 - count(b) > 0){ bump(a.owner, 'unitsKilled', u0 - count(b)); bump(b.owner, 'unitsLost', u0 - count(b)); if (!count(b)) gone = true; } }
     cmdXP(a, base*0.4); if (land) warDamage(best, 1.2/BATTLE_Q);
@@ -451,6 +452,15 @@ function chaseHour(){ for (const a of S.armies){ if (a.chase == null) continue; 
     const dest = e.to ?? e.at, last = a.path.length ? a.path[a.path.length - 1] : a.to;
     if ((a.at === e.at && a.to === null) || dest === last) continue;
     const pth = pathFor(a, a.to ?? a.at, dest); if (pth.length) a.path = pth; } }
+// Who is hitting while hurt() runs, for the player's XP (docs/XP-RANKS-PROPOSAL.md d): KBY is null (nobody: attrition, storms, own losses), a
+// nation, or a Map of nation -> share of the damage (a battle step: each side's share of the fire on that enemy). Set around the calls that hurt
+// an enemy (hitBy) and told to the clients as IM.emit('kill', by, force, type, n, how) for every unit that falls. Nothing in the state changes:
+// the XP is the player's profile, kept by the page (xp.js), never by the rules.
+let KBY = null, KHOW = '';
+// the share of each nation in a list of forces, by w(force) (the air defence or fighters that hit a wing together): one nation alone, a Map, or null
+function byShare(list, w){ const m = new Map(); let t = 0; for (const b of list){ const v = w(b); if (v > 0){ m.set(b.owner, (m.get(b.owner) || 0) + v); t += v; } }
+  if (!t) return null; if (m.size === 1) return m.keys().next().value; for (const [k, v] of m) m.set(k, v/t); return m; }
+function hitBy(by, how, fn){ const k0 = KBY, h0 = KHOW; KBY = by; KHOW = how; try { return fn(); } finally { KBY = k0; KHOW = h0; } }
 function hurt(a, d, f){
   // d: damage per defender class for the whole side; each unit type takes its HP share of its class's value
   if (a.air && a.air.wear) f *= 1 + 0.4*a.air.wear;   // worn airframes
@@ -458,7 +468,8 @@ function hurt(a, d, f){
     // (health from research, a newer generation, is taken as less damage: wounds stay in the unit's base health, so nothing else changes)
     a.w[t] += (dv !== undefined ? dv : d[UNITS[t].cls])*f*(n*UNITS[t].hp)*4/(4 + st(a.owner, t, 'def'))*UNITS[t].hp/st(a.owner, t, 'hp');
     while (a.w[t] >= UNITS[t].hp && a.u[t] > 0){ a.w[t] -= UNITS[t].hp; a.u[t]--; }
-    if (!a.u[t]) a.w[t] = 0; }
+    if (!a.u[t]) a.w[t] = 0;
+    if (KBY !== null && n > a.u[t]) IM.emit('kill', KBY, a, t, n - a.u[t], KHOW); }
 }
 function capture(p, O){
   const prev = S.owner[p], wasCap = isCapital(p), cons = S.cons[p];

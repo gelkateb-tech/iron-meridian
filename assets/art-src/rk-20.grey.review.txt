@@ -1,0 +1,2 @@
+FLAG
+- 1: The bar is tilted diagonally instead of standing vertically and upright as requested.

@@ -157,13 +157,13 @@ function oldBuild(){
       ok(`${TAG} the end screen keeps its four buttons in order; New game first`, await p.evaluate(() => [...document.querySelectorAll('.mo-btns .btn')].map(e => e.dataset.act).join() === 'newgame,stats-open,replay-open,resume'));
       await tapSel(p, '.mo-btns [data-act="newgame"]'); s = await lb(p); ok(`${TAG} the end screen's New game opens Find New Games`, s.on && s.tab === 'games' && s.seg === 'find', s);
       await tapSel(p, '#lbs-arch'); const ar = await p.evaluate(() => [...document.querySelectorAll('#lbArch .lb-row')].map(e => e.textContent));
-      ok(`${TAG} Archives: the finished game, Won, VP, placing, XP "—"`, ar.length === 1 && /Germany/.test(ar[0]) && /Won/.test(ar[0]) && /VP \d+/.test(ar[0]) && /XP —/.test(ar[0]), ar);
+      ok(`${TAG} Archives: the finished game, Won, its kind of win, VP, placing, its XP`, ar.length === 1 && /Germany/.test(ar[0]) && /Won/.test(ar[0]) && /(Solo|Coalition) win/.test(ar[0]) && /VP \d+/.test(ar[0]) && /XP \+\d+/.test(ar[0]), ar);   // (XP and ranks: the game's XP and the win bonus)
       await shot(p, '15-archives');
       await tapSel(p, '#lbArch .lb-row'); ok(`${TAG} tapping it opens its end-of-game stats: the band and 8 tiles`, await p.evaluate(() => document.querySelectorAll('#lbTiles > div').length === 8 && /Victory/.test(document.querySelector('.lb-endband').textContent)));
       ok(`${TAG} World statistics and Replay work for the last finished game`, await p.evaluate(() => [...document.querySelectorAll('#lbSheet [data-lb="kept"]')].length === 2));
       overflowAll.archStats = await noOverflow(p); await shot(p, '16-archive-stats');
       await tapSel(p, '#lbSheet [data-lb="kept"][data-k="stats-open"]'); await settle(p, 500); ok(`${TAG} World statistics opens the game's statistics`, await p.evaluate(() => !document.getElementById('modal').hidden && document.getElementById('modal').querySelector('.sheet') && !window.__lobby.LB.on));
-      await p.evaluate(() => { window.__lobby.closeModal(); }); await p.evaluate(() => window.__lobby.help()); await tapSel(p, '#sheet [data-act="lb-menu"]'); await tapSel(p, '#lbt-games'); await tapSel(p, '#lbs-my');
+      await p.evaluate(() => { window.__lobby.closeModal(); }); await p.evaluate(() => { document.querySelectorAll('#toasts .toast').forEach(t => t.remove()); window.__lobby.help(); }); await tapSel(p, '#sheet [data-act="lb-menu"]');   /* (the won game's XP and promotion toasts would cover the phone's Main menu button) */ await tapSel(p, '#lbt-games'); await tapSel(p, '#lbs-my');
       ok(`${TAG} the finished game left My Games`, await p.evaluate(id => !document.querySelector(`#lbMy .lb-row[data-game="${id}"]`) && document.querySelectorAll('#lbMy .lb-row').length === 1, g1.cur.id));
       // ---- a save that fails (the device's storage full or blocked) is never silent: a warning in the game, "Not saved" on the card and in My Games
       await tapSel(p, '#lbMy [data-lb="enter"]'); await settle(p, 500);
@@ -193,7 +193,7 @@ function oldBuild(){
       ok(`${TAG} War Cabinet in a match: the Dev Build switch turns it on in the game`, wc.member, wc);
       ok(`${TAG} Shoot on Sight: a warning first (nothing set until confirmed), then set; no second warning in this game`, wc.warn && wc.set && wc.once, wc);
       ok(`${TAG} War Cabinet off: the force is back to Default`, wc.off, wc);
-      await p.evaluate(() => window.__lobby.help()); await tapSel(p, '#sheet [data-act="lb-menu"]'); await tapSel(p, '#lbt-profile');
+      await p.evaluate(() => { document.querySelectorAll('#toasts .toast').forEach(t => t.remove()); window.__lobby.help(); }); await tapSel(p, '#sheet [data-act="lb-menu"]'); await tapSel(p, '#lbt-profile');   // (the War Cabinet's two toasts would cover the phone's Main menu button)
       // ---- the fake server adapter: the online state with no screen change
       await p.evaluate(() => { const B = LOBBY_LOCAL, F = Object.assign({}, B, { name: 'fake-server', online: true, status: () => ({ online: true, signedIn: true, payments: true }),
           wallet: () => ({ gold: window.__g || 1234, sub: { active: true, ends: Date.UTC(2027, 1, 12), name: 'War Cabinet' }, pass: null }),

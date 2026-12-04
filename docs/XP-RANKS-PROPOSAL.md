@@ -1,5 +1,7 @@
 # XP and player ranks: proposal (2026-12-03)
 
+**Status (2026-12-04): approved by the owner "as it is" and built on the branch `xp-build`** (xp.js counts the XP, the page keeps it, the lobby's data layer keeps the profile; the win bonus +100 a coalition member, +300 a solo win; the reward celebration on the Victory and Defeat screens). `xpdemo.js` is gone: the real thing replaced it. The text below is the proposal as approved.
+
 The owner's request (21:39): battle won / force lost off the map and into the reports; XP for kills and buildings like Conflict of Nations; CoN's 30 ranks and 220 levels; one insignia per rank. **This is a proposal. Nothing is in the game yet.** No rule, no save and no golden changes. The page can show the look behind a switch: open the game with `?xpdemo=1` (off by default, so the Dev Build plays exactly as before).
 
 What is on the branch `xp-ranks`:

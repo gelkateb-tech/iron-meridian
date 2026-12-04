@@ -1,5 +1,5 @@
-/* Iron Meridian: player ranks and their insignia (XP AND RANKS PROPOSAL, docs/XP-RANKS-PROPOSAL.md). NOT WIRED INTO THE GAME.
-   The page loads this file only with ?xpdemo=1 (the prototype, xpdemo.js); the rules never read it, so the game plays exactly as before.
+/* Iron Meridian: player ranks and their insignia (docs/XP-RANKS-PROPOSAL.md, approved 2026-12-04; the XP itself: xp.js).
+   The page and the lobby's data layer read it; the rules never do.
    1. The rank table: the owner's 30 ranks copied exactly (name, first and last level, minimum XP), and the XP of every one of the 220 levels,
       spread evenly between a rank's minimum and the next rank's minimum (rounded to whole XP). The last rank has no next rank: its step
       (LAST_STEP) is a proposal and an open question for the owner.
@@ -8,7 +8,9 @@
       a light rim and a soft drop shadow. Our own design: chevrons and rockers for the enlisted ranks, a navy shield for the specialists, a crimson
       shield for the senior sergeants, an enamel tab for the warrant officers, bars, leaves and wings for the officers, 1-5 stars on a navy
       board for the generals, and a starred laurel medal for the Commander-in-Chief.
-   Use: RankInsignia.RANKS, .levelXP(level), .levelOf(xp), .rankOfLevel(level), .svg(rankIndex), .url(rankIndex), .img(rankIndex, px, cls, title) */
+   3. The painted insignia (assets/art/rk-01 .. rk-30.webp, made with tools/gen-art.py from these drawings): behind a switch that is OFF
+      (ART below; the Dev Build's developer panel can turn it on). The code-drawn ones stay the default, and the fallback if a picture fails.
+   Use: RankInsignia.RANKS, .levelXP(level), .levelOf(xp), .rankOfLevel(level), .svg(rankIndex), .url(rankIndex), .img(rankIndex, px, cls, title), .setArt(on) */
 (function(){ 'use strict';
 // [name, first level, last level, minimum XP] (the owner, 2026-12-03, verbatim)
 const RANKS = [
@@ -147,7 +149,12 @@ const SVG = [], URL = [];
 const svg = i => SVG[i] || (SVG[i] = render(DESIGN[Math.max(0, Math.min(29, i | 0))](), RANKS[i | 0].name));
 const url = i => URL[i] || (URL[i] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(i)));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
-const img = (i, px = 24, cls = 'rk-ins', title) => `<img class="${cls}" src="${url(i)}" width="${px}" height="${px}" alt="${esc(RANKS[i].name)}" title="${esc(title || RANKS[i].name)}" draggable="false">`;
+// the painted set: OFF until the owner OKs it (owner, 2026-12-04: "keep the code-drawn ones as the fallback until I OK them")
+let ART = false;
+const artFile = (i, big) => `assets/art/rk-${String((i | 0) + 1).padStart(2, '0')}${big ? '@2x' : ''}.webp`;
+const img = (i, px = 24, cls = 'rk-ins', title) => { i = Math.max(0, Math.min(29, i | 0)); const a = `class="${cls}" width="${px}" height="${px}" alt="${esc(RANKS[i].name)}" title="${esc(title || RANKS[i].name)}" draggable="false"`;
+  return ART ? `<img ${a} src="${artFile(i, px > 64)}"${px > 64 ? '' : ` srcset="${artFile(i, true)} 2x"`} onerror="this.onerror=null;this.removeAttribute('srcset');this.src='${url(i)}'">` : `<img ${a} src="${url(i)}">`; };
+const setArt = on => { ART = !!on; };
 
-window.RankInsignia = {RANKS, MAX_LEVEL, LAST_STEP, LV, levelXP, levelOf, rankOfLevel, svg, url, img};
+window.RankInsignia = {RANKS, MAX_LEVEL, LAST_STEP, LV, levelXP, levelOf, rankOfLevel, svg, url, img, setArt, artFile, get art(){ return ART; }};
 })();

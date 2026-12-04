@@ -26,12 +26,20 @@ const TEXT = {
 };
 const refuse = (why, text) => ({ok:false, why, text:text || TEXT[why] || TEXT.error});
 
-// ---- the rank placeholder (docs/LOBBY.md 2.4). Every rank, level, XP and insignia comes through rankOf(); until the XP and ranks plan is
-// built it is Recruit, level 1, 0 XP, the next level at 50 XP. insignia(size) is an SVG string: a plain olive stripe (a placeholder).
+// ---- the rank (docs/LOBBY.md 2.4; docs/XP-RANKS-PROPOSAL.md f). Every rank, level, XP and insignia comes through rankOf(profile), the
+// profile kept by the XP (xp.js through the page: xpProfile / xpPut below; {v, xp, mil, eco, win, wins, games}). No profile, or one from
+// before XP (no xp field): Recruit, level 1, 0 XP, the next level at 50 XP. The levels and insignia come from rank-insignia.js
+// (RankInsignia); where it is not loaded (a test in Node without it) the same Recruit with a plain olive stripe.
 function rankOf(profile){
-  const r = {n:0, name:'Recruit', level:1, xp:0, xpLevel:0, xpNext:50, placeholder:true};
-  r.insignia = (sz = 24) => `<svg class="lb-ins" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v15l-8 4-8-4z" fill="#3c4a2c" stroke="#a3b58a" stroke-width="1.2"/><path d="M7 10l5 3 5-3" fill="none" stroke="#dfe8c9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  return r;
+  const RI = root.RankInsignia, xp = profile && +profile.xp > 0 ? Math.floor(+profile.xp) : 0;
+  if (!RI){ const r = {n:0, name:'Recruit', level:1, xp, xpLevel:0, xpNext:50, placeholder:true, mil:0, eco:0};
+    r.insignia = (sz = 24) => `<svg class="lb-ins" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v15l-8 4-8-4z" fill="#3c4a2c" stroke="#a3b58a" stroke-width="1.2"/><path d="M7 10l5 3 5-3" fill="none" stroke="#dfe8c9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    return r; }
+  const level = RI.levelOf(xp), R = RI.rankOfLevel(level), top = level >= RI.MAX_LEVEL, nextR = RI.RANKS[R.i + 1] || null;
+  const xpLevel = RI.levelXP(level), xpNext = top ? null : RI.levelXP(level + 1);
+  return {n:R.i, name:R.name, level, xp, xpLevel, xpNext, top, frac:top ? 1 : (xp - xpLevel)/Math.max(1, xpNext - xpLevel), nextRank:nextR ? {name:nextR.name, xp:nextR.xp} : null,
+    rankFrac:nextR ? (xp - R.xp)/Math.max(1, nextR.xp - R.xp) : 1, mil:profile && +profile.mil || 0, eco:profile && +profile.eco || 0, placeholder:false,
+    insignia:(sz = 24) => RI.img(R.i, sz, 'lb-ins')};
 }
 
 // ---- one game's figures, from a save object (the live state or a parsed save: both have the same fields; docs/LOBBY.md 4.4).
@@ -64,6 +72,9 @@ function needOf(e){
 }
 const sortGames = L => L.sort((a, b) => b.need.level - a.need.level || b.need.count - a.need.count || (b.lastPlayed || 0) - (a.lastPlayed || 0));
 
+// the kind of a finished game, for Stats and Archives: 'solo' or 'coalition' (a win), 'defeat' (lost or defeated), 'left'. Records from
+// before XP have no win field: a win then is a coalition one if the game ended by coalition, else solo
+const winKind = r => !r ? null : r.result === 'won' ? (r.win || (r.coalition || r.reason === 'coalition' ? 'coalition' : 'solo')) : r.result === 'left' ? 'left' : r.result ? 'defeat' : null;
 // ---- the archive record of a finished (or left) game, from a save object (docs/LOBBY.md 10.5). extra: {vpNeed, keptSave, result, now}
 function recordOf(s, id, extra = {}){
   const m = gameMeta(s, extra.vpNeed); if (!m) return null;
@@ -74,7 +85,8 @@ function recordOf(s, id, extra = {}){
   if (last && !standings.some(x => x.me) && last[0]){ const k = rows.findIndex(x => x.i === 0); standings.push({place:k + 1, name:me.name, color:me.color, score:last[0][0], alive:true, me:true}); }
   const now = extra.now || Date.now();
   return {id, started:extra.started || null, ended:now, days:m.day, map:m.map, nation:m.nation, result:extra.result || m.result, reason:m.reason, coalition:m.reason === 'coalition',
-    vp:m.vp, vpNeed:m.vpNeed, place:m.place, of:m.of, xp:null,
+    vp:m.vp, vpNeed:m.vpNeed, place:m.place, of:m.of, xp:extra.xp != null ? extra.xp : null,
+    win:(extra.result || m.result) === 'won' ? (extra.win || (m.reason === 'coalition' ? 'coalition' : 'solo')) : null,
     tiles:{days:m.day, taken:st.taken || 0, unitsKilled:st.unitsKilled || 0, unitsLost:st.unitsLost || 0, peakArmy:st.peakArmy || 0, techs:Object.keys(me.tech || {}).length,
       rareRes:st.rareRes || 0, bestRank:st.bestRank || null, bestRankDay:st.bestRankDay || null},
     bigBattle:st.bigBattle ? {where:st.bigBattleAt || '', day:st.bigBattleDay || null, size:st.bigBattle} : null,
@@ -210,7 +222,7 @@ function makeLocal(){
     visit(o){ return setLobby(r => { if (!r.firstVisit) r.firstVisit = now(); Object.assign(r, o || {}); }); },
     profile(){ index(); const r = lobbyRec(), P = getJ(KEYS.profile), L = archive().list.filter(x => x.result !== 'left'), best = L.reduce((b, x) => x.place && (!b || x.place < b) ? x.place : b, null);
       return {id:'device', name:r.name || 'Commander', flag:null, rank:rankOf(P), local:true,
-        record:{games:L.length, won:L.filter(x => x.result === 'won').length, lost:L.filter(x => x.result === 'lost').length, defeated:L.filter(x => x.result === 'defeated').length, best,
+        record:{games:L.length, won:L.filter(x => x.result === 'won').length, solo:L.filter(x => winKind(x) === 'solo').length, coalition:L.filter(x => winKind(x) === 'coalition').length, lost:L.filter(x => x.result === 'lost').length, defeated:L.filter(x => x.result === 'defeated').length, best,
           taken:L.reduce((s, x) => s + ((x.tiles && x.tiles.taken) || 0), 0), killed:L.reduce((s, x) => s + ((x.tiles && x.tiles.unitsKilled) || 0), 0),
           lostUnits:L.reduce((s, x) => s + ((x.tiles && x.tiles.unitsLost) || 0), 0), longest:L.reduce((m, x) => Math.max(m, x.days || 0), 0)},
         firstVisit:r.firstVisit, tipsDone:!!r.tipsDone}; },
@@ -254,7 +266,7 @@ function makeLocal(){
       if (!e.over && !e.bad){ const raw = get(e.key); let d = null; try { d = raw ? JSON.parse(raw) : null; } catch (x) {}
         const rec = d ? recordOf(d, id, {result:'left', vpNeed:e.vpNeed, now:now()}) : null; if (rec){ const a = archive(); a.list.unshift(rec); put(KEYS.archive, a); } }
       del(e.key); ix.list = ix.list.filter(x => x.id !== id); if (ix.cur === id) ix.cur = null; writeIndex(); emit('games'); return {ok:true}; },
-    archives(){ index(); return archive().list.map(r => ({id:r.id, ended:r.ended, nation:r.nation, result:r.result, vp:r.vp, vpNeed:r.vpNeed, place:r.place, of:r.of, xp:r.xp, days:r.days,
+    archives(){ index(); return archive().list.map(r => ({id:r.id, ended:r.ended, nation:r.nation, result:r.result, kind:winKind(r), vp:r.vp, vpNeed:r.vpNeed, place:r.place, of:r.of, xp:r.xp, days:r.days,
       keptSave:!!r.keptSave, summary:!r.tiles})); },
     archive(id){ index(); const r = archive().list.find(x => x.id === id); return r ? Object.assign({ok:true}, r) : refuse('error', 'That record is not on this device.'); },
     // the kept full save of a finished game (World statistics and Replay; only the last finished game keeps it)
@@ -297,6 +309,9 @@ function makeLocal(){
       seen(id, hour){ const e = entry(id); if (e){ e.seenHour = hour; writeIndex(); } },
       cur(){ return index().cur; },
       entry(id){ const e = entry(id); return e ? Object.assign({}, e) : null; },
+      // the XP profile (xp.js through the page): read as stored (null: none yet), written whole
+      xpProfile(){ const P = getJ(KEYS.profile); return P && typeof P === 'object' ? P : null; },
+      xpPut(P){ if (!P || typeof P !== 'object') return refuse('error'); return put(KEYS.profile, P) ? {ok:true} : refuse('storage-full'); },
     },
   };
   return A;
@@ -308,7 +323,7 @@ function emit(ev){ for (const fn of L[ev] || []) try { fn(ev); } catch (e) {} }
 let DATA = LOBBY_LOCAL, PAY = PAY_OFF;
 const P = v => Promise.resolve(v);
 const LOBBY = {
-  KEYS, TEXT, LIMIT_GAMES, rankOf, gameMeta, recordOf, needOf, sortGames,
+  KEYS, TEXT, LIMIT_GAMES, rankOf, winKind, gameMeta, recordOf, needOf, sortGames,
   init(o){ if (DATA.init) DATA.init(o || {}); return LOBBY; },
   use(o){ if (o.data) DATA = o.data; if (o.pay) PAY = o.pay; emit('games'); emit('wallet'); emit('profile'); return LOBBY; },
   get adapter(){ return DATA.name; },

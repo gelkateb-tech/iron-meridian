@@ -3201,6 +3201,60 @@ kbd{background:rgba(0,0,0,.28); border-color:rgba(143,163,170,.45); border-radiu
   .mo-end ~ .mo-body .mo-btns .btn:not(.primary){font-size:12.5px; letter-spacing:0; white-space:normal; line-height:1.15}
 }
 @media (max-width:820px) and (max-height:520px){ .mo-end{min-height:clamp(140px, calc(100dvh - 200px), 300px)} .mo-btns{grid-template-columns:repeat(4, 1fr); padding-top:8px; padding-bottom:calc(10px + env(safe-area-inset-bottom, 0px))} .mo-btns .btn.primary{grid-column:auto} .mo-btns .btn{min-height:40px} }
+/* the reward celebration (rwHTML): a panel under the title, between the picture and the buttons. Gold reels (a switch, off), the XP earned, the rank bar */
+.rw{position:relative; display:grid; grid-template-columns:auto auto minmax(0, 1fr); align-items:center; gap:10px 22px; padding:12px 16px; border-radius:6px; background:linear-gradient(180deg, rgba(10,16,19,.55), rgba(10,16,19,.35)); box-shadow:inset 0 0 0 1px rgba(242,207,92,.22); --rh:42px}
+.rw.rw-lose{box-shadow:inset 0 0 0 1px rgba(169,184,190,.18); grid-template-columns:auto minmax(0, 1fr)}
+.rw:not(:has(.rw-gold)){grid-template-columns:auto minmax(0, 1fr)}
+.rw-cell{display:flex; flex-direction:column; gap:4px; min-width:0}
+.rw-k{font:700 10.5px/1 var(--body); letter-spacing:.2em; text-transform:uppercase; color:#cdb76f}
+.rw-lose .rw-k{color:#9fb0b6}
+.rw-reels{display:flex; align-items:flex-end; gap:3px}
+.rw-reel{position:relative; display:block; width:30px; height:var(--rh); overflow:hidden; border-radius:4px; background:linear-gradient(180deg, #120d03, #3a2a08 50%, #120d03); box-shadow:inset 0 0 0 1px rgba(242,207,92,.45), inset 0 6px 8px rgba(0,0,0,.7), inset 0 -6px 8px rgba(0,0,0,.7)}
+.rw-reel i{display:block; font-style:normal; will-change:transform}
+.rw-reel b{display:block; height:var(--rh); font:800 28px/var(--rh) var(--mono); text-align:center; color:#ffe08a; text-shadow:0 0 8px rgba(255,200,60,.55)}
+.rw-reel.spin b{filter:blur(1.2px)} .rw-reel.lock{animation:rwLock calc(.28s * var(--rwk, 1)) ease-out} @keyframes rwLock{40%{transform:translateY(3px)} 100%{transform:none}}
+.rw-sep{font:800 26px/1 var(--mono); color:#d9b552; padding-bottom:6px}
+.rw-gold.pop .rw-reels{animation:rwPop calc(.5s * var(--rwk, 1)) ease-out} @keyframes rwPop{30%{transform:scale(1.08); filter:brightness(1.5)} 100%{transform:none; filter:none}}
+.rw-xp{opacity:.35; transition:opacity .3s} .rw-xp.on{opacity:1}
+.rw-num{font:800 34px/1 var(--mono); color:#fff3c4; text-shadow:0 0 14px rgba(232,185,58,.45); min-width:4ch}
+.rw-lose .rw-num{font-size:30px; color:#e4ecee; text-shadow:none}
+.rw-split{font-size:11.5px; color:#b9c6cb; white-space:nowrap}
+.rw-rank{display:flex; flex-direction:row; align-items:center; gap:12px; position:relative}
+.rw-ins{flex:none; width:52px; height:52px; display:grid; place-items:center; position:relative}
+.rw-ins img, .rw-ins svg{width:52px; height:52px}
+.rw-rb{flex:1; min-width:0}
+.rw-rn b{font:800 16px/1.1 var(--body); color:#fff; letter-spacing:.02em} .rw-rn small{color:#b9c6cb; margin-left:4px}
+.rw-bar{height:8px; margin:6px 0 4px; border-radius:4px; background:rgba(255,255,255,.12); overflow:hidden}
+.rw-bar i{display:block; height:100%; border-radius:4px; background:linear-gradient(90deg, #c9952a, #ffd65a); box-shadow:0 0 8px rgba(255,214,90,.6)}
+.rw-lose .rw-bar i{background:linear-gradient(90deg, #6f8a93, #b9c8cd); box-shadow:none}
+.rw-bar.lvl{animation:rwLvl calc(.35s * var(--rwk, 1)) ease-out} @keyframes rwLvl{0%{box-shadow:0 0 0 2px rgba(255,214,90,.9)} 100%{box-shadow:none}}
+.rw-to{font:600 11px/1 var(--mono); color:#9fb0b6}
+.rw-up{position:absolute; left:-6px; top:-14px; font:900 12px/1 var(--body); letter-spacing:.16em; text-transform:uppercase; color:#1d1a12; background:linear-gradient(180deg, #ffe08a, #d9a42c); padding:4px 7px 3px; border-radius:3px; box-shadow:0 2px 8px rgba(0,0,0,.5); transform:rotate(-6deg)}
+.rw-rank.stamp .rw-ins{animation:rwStamp calc(.55s * var(--rwk, 1)) cubic-bezier(.2,1.4,.4,1) both} @keyframes rwStamp{0%{transform:scale(2.6); opacity:0} 55%{transform:scale(.92); opacity:1} 100%{transform:scale(1)}}
+.rw-rank.stamp .rw-ins::after{content:""; position:absolute; inset:-30px; border-radius:50%; background:radial-gradient(closest-side, rgba(255,244,200,.95), rgba(255,214,90,.45) 45%, rgba(255,214,90,0)); animation:rwFlash calc(.7s * var(--rwk, 1)) ease-out calc(.22s * var(--rwk, 1)) both; pointer-events:none}
+@keyframes rwFlash{0%{opacity:0; transform:scale(.4)} 25%{opacity:1} 100%{opacity:0; transform:scale(1.5)}}
+.rw-rank.stamp .rw-up{animation:rwUp calc(.45s * var(--rwk, 1)) cubic-bezier(.2,1.5,.4,1) calc(.3s * var(--rwk, 1)) both} @keyframes rwUp{0%{transform:rotate(-6deg) scale(0); opacity:0} 100%{transform:rotate(-6deg) scale(1); opacity:1}}
+.rw-skip{position:absolute; right:10px; bottom:-18px; font-size:10.5px; color:#8a979b; letter-spacing:.06em} .rw[data-done="1"] .rw-skip{visibility:hidden}
+.sheet .mo-win h1.rw-shine{background:linear-gradient(105deg, rgba(255,255,255,0) 42%, rgba(255,255,255,.95) 50%, rgba(255,255,255,0) 58%) 120% 0 / 260% 100% no-repeat, linear-gradient(180deg, #ffffff 28%, #fbe9b0 66%, #e2b33c); -webkit-background-clip:text; background-clip:text; animation:rwShine calc(1.4s * var(--rwk, 1)) ease-in-out 1 both}
+@keyframes rwShine{from{background-position:120% 0, 0 0} to{background-position:-20% 0, 0 0}}
+.rw-fx{position:fixed; inset:0; width:100vw; height:100vh; pointer-events:none; z-index:9999}
+.rw[data-light="1"] .rw-reel.spin b{filter:none}
+/* the panel takes room from the picture, so the buttons still fit with nothing to scroll */
+.mo-end:has(~ .mo-body .rw){min-height:clamp(150px, calc(100dvh - 470px), 360px)}
+@media (max-height:520px){ .mo-end:has(~ .mo-body .rw){min-height:0; padding-top:12px; padding-bottom:10px} .sheet .mo-end:has(~ .mo-body .rw) h1{font-size:50px} .mo-body:has(.rw){gap:8px; padding-top:8px}
+  .rw{padding:6px 12px; gap:6px 18px; --rh:30px} .rw-reel{width:24px} .rw-reel b{font-size:21px} .rw-sep{font-size:20px; padding-bottom:4px} .rw-k{font-size:9.5px} .rw-cell{gap:2px}
+  .rw-ins, .rw-ins img, .rw-ins svg{width:36px; height:36px} .rw-num{font-size:24px} .rw-lose .rw-num{font-size:22px} .rw-bar{margin:4px 0 3px} .rw-up{top:-10px; font-size:10.5px} .rw-skip{display:none} }
+@media (max-width:820px){
+  .mo-end:has(~ .mo-body .rw){min-height:clamp(130px, min(calc(100dvh - 520px), 70vw), 340px)}
+  .rw, .rw.rw-lose, .rw:not(:has(.rw-gold)){grid-template-columns:auto minmax(0, 1fr); gap:10px 14px; padding:10px 12px; margin-top:12px; --rh:36px}
+  .rw-gold{grid-column:1 / -1; flex-direction:row; align-items:center; justify-content:space-between}
+  .rw-rank{grid-column:1 / -1} .rw-xp{flex-direction:column} .rw-num{font-size:28px}
+  .rw-reel{width:26px} .rw-reel b{font-size:24px} .rw-skip{bottom:-16px}
+  .rw-rank{margin-top:8px}
+}
+@media (max-height:380px){ .sheet .mo-end:has(~ .mo-body .rw) h1{font-size:42px} .mo-end:has(~ .mo-body .rw){padding-top:8px; padding-bottom:8px} .mo-end:has(~ .mo-body .rw) .mo-lb{margin-bottom:4px} .mo-end:has(~ .mo-body .rw) .mo-tt::after{margin-top:6px} .mo-end:has(~ .mo-body .rw) .mo-nat{margin-top:5px}
+  .rw, .mo-body .rw.rw{padding:4px 10px} .mo-body:has(.rw){gap:6px; padding-top:6px} .sheet .mo-end:has(~ .mo-body .rw) h1{font-size:36px} .mo-body:has(.rw) .mo-btns{padding-top:4px; padding-bottom:calc(6px + env(safe-area-inset-bottom, 0px))} .rw-split{font-size:10.5px} }
+@media (max-width:820px) and (max-height:520px){ .mo-end:has(~ .mo-body .rw){min-height:0} .rw, .rw.rw-lose, .rw:not(:has(.rw-gold)){grid-template-columns:auto auto minmax(0, 1fr); margin-top:6px; padding:6px 12px} .rw-gold, .rw-rank{grid-column:auto} .rw-gold{flex-direction:column; align-items:flex-start} .rw-xp{flex-direction:row} .rw-rank{margin-top:0} .mo-body:has(.rw) .rw{margin-top:0} }
 /* World statistics, once the game is decided: how it ended, and the biggest battle's place and day under its figure */
 .st-end{font-size:14.5px; color:#eef3f4} @media (min-width:700px){ .rhead ~ .statgrid{grid-template-columns:repeat(4, minmax(0, 1fr))} }   /* its eight tiles: two rows of four */
 .statgrid b small{display:block; margin-top:3px; font:500 11px/1.2 var(--body); color:var(--muted); letter-spacing:.02em}
@@ -3659,6 +3713,17 @@ html.lb-phtag .lb-art.ph::after{content:"placeholder"; position:absolute; right:
 .lb-row.res .fl::after{content:""; position:absolute; left:-10px; top:-10px; bottom:-10px; width:4px; border-radius:6px 0 0 6px; background:var(--rc, #888)}
 .lb-row.res .chev{flex:none; color:#9fb2b8}
 .lb-res{font:800 11px/1 var(--body); letter-spacing:.1em; text-transform:uppercase; color:var(--rc, #ccc)}
+.dp-rk{display:flex; gap:12px; align-items:center} .dp-rk > div{flex:1; min-width:0} .dp-rk b{display:block; font-size:16px; letter-spacing:.02em} .dp-rk small{display:block; color:var(--muted, #9aa5a8); margin-top:2px}
+.dp-rank .dp-sr{min-height:36px; font-size:14px; padding:5px 12px} .dp-rank .dp-sr small{text-transform:none; color:#b9c6cb; font-size:13px} .dp-rank .dp-rk{margin-bottom:8px}
+.dp-rk .lb-xp.dp-xp{position:static; margin:7px 0 2px; height:7px; border-radius:4px}
+/* XP and ranks: the XP lines in the dispatches (a gold edge, a small gold "XP" tag or the rank's insignia), their toasts, the kind of win in Archives */
+.log .ev.xp{border-left-color:#e8b93a} .log .ev.promo{border-left-color:#ffd65a; background:linear-gradient(90deg, rgba(232,185,58,.16), transparent 70%)}
+.xp-tag{display:inline-block; font:900 9px/1 var(--body); font-style:normal; letter-spacing:.06em; color:#1d1a12; background:linear-gradient(180deg, #ffe08a, #d9a42c); border-radius:3px; padding:2px 3px 1px; margin-right:6px; vertical-align:1px}
+.xp-ins{vertical-align:middle; margin:-3px 6px -2px 0}
+.toast.xp::before{background:#e8b93a; box-shadow:0 0 8px rgba(232,185,58,.6)}
+.toast.promo::before{background:#ffd65a; box-shadow:0 0 12px rgba(255,214,90,.9)} .toast.promo{box-shadow:0 0 0 1px rgba(255,214,90,.55), 0 0 22px rgba(232,185,58,.35), 0 10px 24px rgba(0,0,0,.45); font-weight:700}
+.lb-kind{font:800 10.5px/1 var(--body); letter-spacing:.06em; text-transform:uppercase; padding:3px 6px 2px; border-radius:3px; background:rgba(255,255,255,.07); color:#cfd6d8; white-space:nowrap}
+.lb-kind.k-solo{color:#ffd65a; background:rgba(232,185,58,.14)} .lb-kind.k-coalition{color:#9fd9e2; background:rgba(79,208,222,.12)} .lb-kind.k-defeat{color:#e9a29b; background:rgba(224,87,79,.12)}
 .lb-empty{margin:24px 0; padding:20px; text-align:center; border-radius:6px; background:rgba(12,18,22,.7); color:#cfd9dc}
 .lb-empty .lb-btn{margin-top:12px}
 .lb-note{margin-top:12px; padding:9px 12px; border-radius:4px; background:rgba(79,208,222,.1); box-shadow:inset 0 0 0 1px rgba(79,208,222,.4); font:600 12.5px/1.35 var(--body); color:#d9f4f8}
@@ -3843,7 +3908,7 @@ html:not(.reduced) .fp-rel{outline:2px solid rgba(214,250,253,.95); outline-offs
 <!--@TEST-->
 <script>if (/[?&]bake\b/.test(location.search)){ window.__BAKE = true; document.write('<script src="three.min.js"><\/script><script src="landpoly.js"><\/script><script src="terrcells.js"><\/script>'); }</script>
 <!--@ENDTEST-->
-<script>if (/[?&]xpdemo=1\b/.test(location.search)) document.write('<script src="rank-insignia.js"><\/script><script src="xpdemo.js"><\/script>');</script><!-- (the XP and ranks prototype, docs/XP-RANKS-PROPOSAL.md: off unless ?xpdemo=1) -->
+<script src="rank-insignia.js"></script>
 <script src="units3d.js"></script>
 <script src="fx.js"></script>
 <script src="lobby-data.js"></script>
@@ -3864,6 +3929,7 @@ html:not(.reduced) .fp-rel{outline:2px solid rgba(214,250,253,.95); outline-offs
 <script src="rules/ai.js"></script>
 <script src="rules/tick.js"></script>
 <script src="rules/api.js"></script>
+<script src="xp.js"></script>
 <script>
 (() => {
 'use strict';
@@ -5862,7 +5928,7 @@ function dtWork(idle, tv){ if (!idle || !layer) return; const s = tv ? tv.s : vi
   DT.ms += performance.now() - t0; }
 
 const PRE = {};
-function save(){ if (!S || !S.started) return; S.savedAt = Date.now(); const c = lbCur(); let ok = true; try { localStorage.setItem(c.key, saveJSON()); } catch (e) { ok = false; } lbSaved(ok);
+function save(){ if (!S || !S.started) return; S.savedAt = Date.now(); const c = lbCur(); let ok = true; try { localStorage.setItem(c.key, xpSaveJSON()); } catch (e) { ok = false; } lbSaved(ok); xpStore();
   // a save that fails (the device's storage full or blocked) is never silent: a warning in the game (at most once a minute) and "Not saved" in My Games
   if (!ok && !gOver() && Date.now() - (save.warnAt || 0) > 60000){ save.warnAt = Date.now(); try { toast('This game could not be saved: this device\'s storage is full or blocked. Free some space (delete a game in My Games) or allow this site to store data.', 'bad', null); } catch (e) {} }
   if (ok) save.warnAt = 0; }   // (each game saves to its own key, LB.cur: docs/LOBBY.md 10; the game's id stays with the page, so the save and the golden fingerprint are unchanged)
@@ -5944,14 +6010,17 @@ const SFX = {
   launch: () => { sn(1.4, {g:0.6, f:260, fTo:820, lo:true, a:0.05}); sv(62, 1.25, {g:0.12, to:118, a:0.06}); sv(60, 1.2, {type:'sawtooth', g:0.07, to:96, lp:260, a:0.05}); sn(1.0, {g:0.08, f:1300, q:0.6, at:0.2, a:0.25}); },
   boom: () => { sn(1.7, {g:2.2, f:150, lo:true}); sv(47, 1.5, {g:0.55, to:24}); sn(0.5, {g:0.8, f:460, lo:true, at:0.04}); sn(0.45, {g:0.4, f:1000, lo:true, at:0.01}); },
   win: () => { sv(98, 0.4, {g:0.18, to:50}); sn(0.14, {g:0.3, f:320, lo:true}); [196, 261.6, 329.6, 392].forEach((f, i) => sbrass(f, i === 3 ? 1.3 : 0.5, 0.065, 0.05 + i*0.14, 0.05)); },
-  // battles (round 2): first contact, a dry crack and a low thud; a battle won, two short rising brass notes; a force lost, one low falling note; war declared, two drum hits
+  // battles (round 2): first contact, a dry crack and a low thud; war declared, two drum hits (the battle won and force lost notes went with the map marks: XP and ranks)
   contact: () => { sn(0.045, {g:1.2, f:2400, q:0.7}); sn(0.1, {g:0.34, f:1100, q:0.8, at:0.006}); sv(84, 0.24, {g:0.2, to:40}); sn(0.2, {g:0.45, f:230, lo:true, at:0.012}); },
-  won: () => { sn(0.012, {g:0.3, f:2200, q:1.2}); sbrass(220, 0.2, 0.06, 0, 0.025); sbrass(293.7, 0.36, 0.065, 0.14, 0.03); },
-  fallen: () => { sv(146.8, 0.75, {type:'sawtooth', g:0.05, to:90, lp:800, lpTo:280, a:0.03}); sv(73.4, 0.8, {g:0.07, to:45, a:0.03}); sn(0.3, {g:0.1, f:260, lo:true, a:0.02}); },
   wardrum: () => { for (const at of [0, 0.46]){ sv(72, 0.5, {g:at ? 0.15 : 0.19, to:36, at}); sn(0.24, {g:at ? 0.26 : 0.32, f:210, lo:true, at}); sn(0.018, {g:0.3, f:900, q:1, at}); } },
+  // XP and ranks: a promotion, three rising brass notes over a snare roll; the celebration's coin (two bright metal pings and a jingle), a reel tick, the insignia's stamp
+  promo: () => { sn(0.35, {g:0.18, f:2600, q:0.7, a:0.1}); [261.6, 329.6, 392].forEach((f, i) => sbrass(f, i === 2 ? 0.9 : 0.32, 0.06, 0.12 + i*0.15, 0.03)); sv(1568, 0.5, {g:0.012, at:0.42}); },
+  coin: () => { [0, 0.07].forEach((at, i) => { sv(i ? 2637 : 1976, 0.32, {g:0.05, at}); sv(i ? 5274 : 3951, 0.16, {g:0.012, at}); }); for (let i = 0; i < 6; i++) sn(0.03, {g:0.18, f:5200 + i*300, q:3, at:0.12 + i*0.045}); },
+  tick: () => { sn(0.012, {g:0.32, f:3400, q:2}); sv(1200, 0.02, {g:0.012}); },
+  stamp: () => { sv(96, 0.22, {g:0.22, to:46}); sn(0.09, {g:0.7, f:520, lo:true}); sn(0.02, {g:0.5, f:1900, q:1.1, at:0.005}); },
 };
 // the least time between two plays of one sound (ms): 400 unless listed here (the interface ticks follow the finger)
-const SFX_GAP = {click:40, tap:40, tab:40, confirm:60, deny:140, build:120, train:120, won:500, fallen:500, wardrum:1500}, SFX_UI = {click:1, tap:1, tab:1, confirm:1, deny:1};
+const SFX_GAP = {click:40, tap:40, tab:40, confirm:60, deny:140, build:120, train:120, wardrum:1500, tick:45, coin:90, stamp:200}, SFX_UI = {click:1, tap:1, tab:1, confirm:1, deny:1};
 let lastSfx = {};
 /* ---- soundscape: positional battle audio, ambience beds, generative score ---- */
 let NBUF = null;
@@ -6167,15 +6236,11 @@ function fpContact(e){ sfxPlay('contact'); let n = 0; for (const m of FPM) if (m
     if (cw < 700){ it = Math.max(it, 150); if (tr && tr.height > 0 && t.children.length) it = Math.max(it, tr.bottom - c.top + 70); }   // (a phone: under the toasts, where one more may still drop in)
     if (hr && hr.height > 0 && hr.bottom > c.bottom - 80) ib = Math.max(ib, c.bottom - hr.top + 26); } catch (err) {}
   fpAdd({k:'con', wx:e.ax, wy:e.ay, e, ir, it, ib, dur:1500}); }   // (ir, it, ib: the chevron keeps clear of the map's buttons on the right, the toasts at the top, the strip at the foot)
-// the battle is over (it left the rules' list): won, lost, or the ember simply goes out. Seen at the next frame and at the hour
+// the battle is over (it left the rules' list): the ember goes out. Seen at the next frame and at the hour. (Its result is no longer marked on the
+// map: owner, 2026-12-03, "battle won / force lost off the map and into the reports": the "Battle won in ..." and "Force lost in ..." dispatches
+// and the XP line under them say it, docs/XP-RANKS-PROPOSAL.md a)
 function fpEnded(now){ fpGame(); if (!FPB.size) return;
-  for (const e of FPB.values()){ if (e.out){ if (now - e.out > 700) FPB.delete(e.p); continue; } if (S.battles.includes(e.p)) continue; e.out = now; if (!e.mine) continue;
-    let own = false, foe = false, left = false; for (const a of S.armies){ if (count(a) && e.my.includes(a.id)) left = true; if (a.at !== e.p || a.to !== null || a.air || a.fly || !count(a)) continue; if (a.owner === PLAYER) own = true; else if (atWar(PLAYER, a.owner)) foe = true; }
-    const res = own && !foe ? 'won' : !own && (e.down || (e.my.length && !left)) ? 'fallen' : '';   // (fallen: every force of the player's that fought here is gone; a force that fell back is neither)
-    if (!res) continue; const c = CLPOS.get(e.p + ':' + PLAYER), s0 = toScreen(e.ax, e.ay), s1 = c && toScreen(c[0], c[1]), w = s1 && Math.abs(s1[0] - s0[0]) < 70 && Math.abs(s1[1] - s0[1]) < 70 ? c : [e.ax, e.ay];
-    setTimeout(fpResult, res === 'won' ? 450 : 300, res, w[0], w[1], e.p, now); } }
-// (a moment later: a capture or a loss of the province that comes with it has the stage, its own flourish and fanfare; then this one stays away)
-function fpResult(res, wx, wy, p, t0){ try { const cap = FX.some(f => f.type === 'cap' && (res === 'won' ? f.good : f.lost) && f.t0 > t0 - 600); if (cap) return; sfxPlay(res); fpAdd({k:res, wx, wy, dur:res === 'won' ? 1700 : 1800}); } catch (err) {} }
+  for (const e of FPB.values()){ if (e.out){ if (now - e.out > 700) FPB.delete(e.p); continue; } if (S.battles.includes(e.p)) continue; e.out = now; } }
 // war is declared on the player (the war handler): the map's edges pulse red twice, two drum hits. Never in the popup's way
 function fpWar(me){ try { if (me !== PLAYER || !booted || !S || S.over) return; sfxPlay('wardrum'); fpAdd({k:'war', wx:0, wy:0, dur:1400}); } catch (err) {} }
 // the embers, under the counters. hp: px a hex
@@ -6228,13 +6293,6 @@ function fpBattleMark(g, m, age, k, x, y){ const Sp = fpSpr(), z = fpKz();
       const u = (age % 600)/600, a = Math.pow(Math.sin(Math.PI*u), 0.7), push = 5*fpOut(u, 2); g.translate(ex, ey); g.rotate(ang); g.translate(push - 4, 0);
       g.globalAlpha = 0.55*a; g.drawImage(Sp.dk, -24, -24, 48, 48);
       fpLine(g, () => { for (const o of [-9, 3]){ g.moveTo(o - 5, -12); g.lineTo(o + 7, 0); g.lineTo(o - 5, 12); } }, SET.cb ? '#ffc98f' : '#ff8f80', 4, a); } }
-  else if (m.k === 'won' || m.k === 'fallen'){ if (!on) return; const w = m.k === 'won', T = tones(), a = Math.min(1, age/60)*Math.min(1, (m.dur - age)/500), kc = fpOut(age/(w ? 480 : 800), w ? 3 : 2), r = (w ? 66 - 44*kc : 56 - 46*kc)*z;
-    // won: two green-white rings close on the spot and a glow stands; lost: a red ring collapses. A word over it, as the capture's name
-    { const rg = (w ? 40 : 34)*z, ag = Math.min(1, age/200)*Math.min(1, (m.dur - age)/700); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (w ? 0.8 : 0.6)*ag; g.drawImage(w ? Sp.gn : Sp.em, x - rg, y - rg, rg*2, rg*2); g.globalCompositeOperation = 'source-over'; }
-    fpLine(g, () => g.arc(x, y, r, 0, Math.PI*2), w ? '#eaffdf' : '#ffc9c2', w ? 3.6 : 3.8 - 2*kc, a);
-    if (age > 140){ const k2 = fpOut((age - 140)/(w ? 480 : 800), w ? 3 : 2); fpLine(g, () => g.arc(x, y, (w ? 84 - 54*k2 : 70 - 54*k2)*z, 0, Math.PI*2), w ? T.ownHi : col, 2.2, 0.8*a); }
-    const rise = fpOut(age/260), ty = y - 34*z - 12*rise, txt = w ? 'BATTLE WON' : 'FORCE LOST'; g.globalAlpha = Math.max(0, Math.min(1, age/90, (m.dur - age)/340)); g.font = `800 ${Math.round(13*Math.min(1.25, z))}px ${BODY}`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(3,6,8,.9)';
-    g.strokeText(txt, x, ty); g.fillStyle = w ? '#c9f5bf' : '#ffaaa2'; g.fillText(txt, x, ty); }
   else if (m.k === 'done'){ const P = G.P[m.p], a = Math.min(1, age/90)*(age < 450 ? 1 : Math.pow(1 - (age - 450)/(m.dur - 450), 1.4)), rg = 46*z, k1 = Math.min(1, age/1000);
     // a building is finished: the glow holds over the city, a wider ring goes out beyond the finished-work ring
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9*a; g.drawImage(Sp.am, x - rg, y - rg, rg*2, rg*2); g.globalCompositeOperation = 'source-over';
@@ -7371,12 +7429,19 @@ function dpProfileHTML(n){ const me = PLAYER, own = n === me, N = S.nations[n], 
   const fname = pid => { for (const M of S.nations){ const Q = personOf(M.id); if (Q && Q.pid === pid) return `${dpEsc(Q.name)} <small>(${M.name})</small>`; } return dpEsc(pid); };
   return `<div class="rhead dp-band lt"><button class="rs-back" data-act="dp-back" aria-label="Back" title="Back">${rg('back', 20)}</button><h1>${own ? 'Your profile' : 'Player profile'}</h1></div>
     <div class="dp-scroll"><div class="dp-prof">${flagHTML(n, 60, 'dp-pf')}<div><b>${dpEsc(P.name)}</b>${P.motto ? `<span class="dp-motto">${dpEsc(P.motto)}</span>` : ''}<small>Playing ${N.name} since day ${dayOf(P.since || 0)}</small></div></div>
+      ${own ? dpRankHTML() : ''}
       ${own ? `<div class="dp-card"><div class="dp-mgh">Your name and motto</div><label class="dp-fld"><span>Name</span><input id="dp-me-name" class="rn2" maxlength="24" value="${dpEsc(P.name)}" autocomplete="off"></label><label class="dp-fld"><span>Motto</span><input id="dp-me-motto" class="rn2" maxlength="80" value="${dpEsc(P.motto)}" autocomplete="off"></label><button class="dp-btn cy" data-act="dp-me-save">Save</button></div>` : ''}
       <div class="dp-stats"><div class="dp-mgh">This game</div><div class="dp-sr"><span>Victory points:</span> <b>${fmt(st.vp)}</b></div><div class="dp-sr"><span>Provinces:</span> <b>${fmt(st.provinces)}</b></div><div class="dp-sr"><span>Cities:</span> <b>${st.cities}</b></div>
         <div class="dp-sr"><span>Coalition:</span> <b>${st.bloc ? dpEmb(st.bloc, 20) + ' ' + dpEsc(st.bloc.name) : 'none'}</b></div><div class="dp-sr"><span>Wars:</span> <b>${[...W.nations.map(m => m === me ? 'you' : S.nations[m].name), ...(W.rebels ? [`<span class="dp-wn reb" style="font-size:inherit">${OC_RIFLES(14, '#ffc7a0')} ${W.rebels}</span>`] : [])].join(', ') || 'none'}</b></div></div>
       ${own ? `<div class="dp-card"><div class="dp-mgh">Friends</div>${FR.length ? FR.map(pid => `<div class="dp-fr">${dpI('person', 16)} ${fname(pid)}</div>`).join('') : '<p class="dp-foot">No friends yet: Add Friend on a player\'s page.</p>'}</div>` : ''}
       <p class="dp-foot">The online record (games played, wins, ranking) arrives with online play.</p></div>`; }
 
+// your rank (XP and ranks): the insignia, the rank and level, the bar to the next level, this game's XP and where it came from
+function dpRankHTML(){ const r = LOBBY.rankOf(xpProf()), g = xpRec(), W = xpProf().wins || {};
+  return `<div class="dp-card dp-rank"><div class="dp-mgh">Your rank</div><div class="dp-rk">${r.insignia(56)}<div><b>${dpEsc(r.name)}</b><small>Level ${r.level} · ${fmt(r.xp)} XP${r.nextRank ? ` · ${dpEsc(r.nextRank.name)} at ${fmt(r.nextRank.xp)}` : ''}</small>
+    <div class="lb-xp dp-xp" title="${r.xpNext ? `${fmt(r.xpNext - r.xp)} XP to level ${r.level + 1}` : 'The top level'}"><i style="width:${Math.round(100*r.frac)}%"></i></div><small>${r.xpNext ? `${fmt(r.xp - r.xpLevel)} / ${fmt(r.xpNext - r.xpLevel)} XP to level ${r.level + 1}` : 'The top level'}</small></div></div>
+    ${g ? `<div class="dp-sr"><span>This game:</span> <b>+${fmt(Math.floor(g.xp))} XP</b><small>kills ${fmt(Math.max(0, Math.floor(g.xp) - Math.round(g.eco || 0) - Math.floor(g.win || 0)))} · buildings ${fmt(Math.round(g.eco || 0))}${g.win ? ` · win bonus ${fmt(g.win)}` : ''}</small></div>` : ''}
+    <div class="dp-sr"><span>Wins:</span> <b>${W.solo || 0} solo, ${W.coalition || 0} coalition</b></div>${g && g.dev ? '<p class="dp-foot">No more XP in this game: the testing tools were used.</p>' : ''}</div>`; }
 /* ---- actions ---- */
 function dpRelAct(k, sure){ const n = DV.n, N = S.nations[n]; if (!N) return;
   if (k === 'war' && !sure){ DV.warAsk = true; dpRender(); return; }
@@ -14473,11 +14538,11 @@ function renderSide(force){
   setHTML($('nations'), shown.map(n => `<div class="nat ${n.alive ? '' : 'dead'} ${n.id === PLAYER ? 'you' : ''}" style="--c:${n.color}">${flagHTML(n.id, 15)}<span>${n.name}${n.id === PLAYER ? ' (you)' : ''}${BLm.has(n.id) ? ` <span class="bmark" title="${BLm.get(n.id).name}">${blocEmbHTML(BLm.get(n.id).id, 20)}</span>` : ''}</span><span class="n" title="Provinces">${counts[n.id]}</span><span class="n" title="Progress to the land victory target (${landNeed(n.id)} provinces)">${Math.round(counts[n.id]/landNeed(n.id)*100)}%</span></div>`).join('') +
     `<div class="row">${showAllPowers ? '' : `<button class="btn" data-act="allpow" style="font-size:12px;padding:4px 8px">Show all ${order.length}</button>`}<button class="btn" data-act="stats-open" style="font-size:12px;padding:4px 8px">World statistics (S)</button></div>` +
     `<div class="muted small">Win: hold ${need} land provinces or ${WIN_CAPS} starting capitals (you hold ${capsHeld(PLAYER)}). Growth since the start: yours ${growth(PLAYER) >= 0 ? '+' : ''}${growth(PLAYER)}, best ${Math.max(...S.nations.filter(n => n.alive).map(n => growth(n.id)))}.</div>`);
-  setHTML($('log'), ((S.papers && S.papers[0]) ? `<button class="ev info" data-act="paper-open" style="grid-template-columns:1fr"><span><b>The Meridian Herald · Day ${S.papers[0].day + 1}</b><br><span class="muted">${S.papers[0].head}</span></span></button>` : '') + S.log.slice(0, 40).map(e => e.p != null ? `<button class="ev ${e.kind || 'info'}" data-act="${e.rep ? 'report' : 'goto'}" data-id="${e.rep || e.p}" title="${e.rep ? 'Open battle report' : 'Show on map'}"><time>D${dayOf(e.h)}</time><span>${textFlag(e.text, 11)}${textUnit(e.text)}${e.text}</span></button>` : `<div class="ev ${e.kind || 'info'}"><time>D${dayOf(e.h)}</time><span>${textFlag(e.text, 11)}${textUnit(e.text)}${e.text}</span></div>`).join(''));
+  setHTML($('log'), ((S.papers && S.papers[0]) ? `<button class="ev info" data-act="paper-open" style="grid-template-columns:1fr"><span><b>The Meridian Herald · Day ${S.papers[0].day + 1}</b><br><span class="muted">${S.papers[0].head}</span></span></button>` : '') + feedList(40).map(e => { const lead = e.kind === 'xp' || e.kind === 'promo' ? xpLead(e) : textFlag(e.text, 11) + textUnit(e.text), txt = e.kind === 'promo' ? `<b>${e.text}</b>` : /^(Battle (won|lost|ended) in|Force lost in) /.test(e.text) ? e.text.replace(/^(Battle (won|lost|ended) in|Force lost in) [^:]*?(?= after|:)/, '<b>$&</b>') : e.text; return e.p != null ? `<button class="ev ${e.kind || 'info'}" data-act="${e.rep ? 'report' : 'goto'}" data-id="${e.rep || e.p}" title="${e.rep ? 'Open battle report' : 'Show on map'}"><time>D${dayOf(e.h)}</time><span>${lead}${txt}</span></button>` : `<div class="ev ${e.kind || 'info'}"><time>D${dayOf(e.h)}</time><span>${lead}${txt}</span></div>`; }).join(''));
   setHTML($('ctx'), ctxHTML()); abPaintSwords();
   { const key = sel.army !== null ? 'a' + sel.army : sel.foe !== null ? 'f' + sel.foe : sel.prov !== null ? 'p' + sel.prov : 'o';   // a new selection: the command panel slides in (from the right; back to the overview from the left)
     if (renderSide.ck !== key){ const was = renderSide.ck; renderSide.ck = key; if (key === 'o') sideOpen = false; else if (key[0] === 'a') sideReveal(sel.army); if (was != null && tab === 'cmd') slideIn($('ctx'), key === 'o' ? -16 : 16); } }
-  { if (tab === 'log') seenHour = S.hour; const n = tab === 'log' ? 0 : S.log.filter(e => e.h > seenHour).length;   // every dispatch not read yet
+  { if (tab === 'log') seenHour = S.hour; const n = tab === 'log' ? 0 : S.log.filter(e => e.h > seenHour).length + (xpRec() ? xpRec().lines.filter(e => e.h > seenHour).length : 0);   // every dispatch not read yet
     for (const id of ['logbadge', 'notifbadge', 'railbadge', 'morebadge']){ const bb = $(id); if (bb){ bb.hidden = n <= 0; bb.textContent = n > 99 ? '99+' : n; } } }
   if (modalKind === 'research' && !$('modal').hidden){
     rRender();
@@ -15158,7 +15223,7 @@ const ACH = {
 let ACHS = (() => { try { return JSON.parse(localStorage.getItem('iron-meridian-ach') || '{}'); } catch (e) { return {}; } })();
 // once the game is decided an achievement is still recorded (World statistics lists it) but no toast pops up over the Victory or Defeat screen (owner, 2026-12-02)
 function unlock(k){ if (ACHS[k] || !ACH[k]) return; ACHS[k] = Date.now(); try { localStorage.setItem('iron-meridian-ach', JSON.stringify(ACHS)); } catch (e) {} if (booted && !gOver()){ toast(`Achievement unlocked: ${ACH[k][0]}. ${ACH[k][1]}`, 'good', null); sfx('research'); } }
-function achLog(text){ if (/^Battle of .* won/.test(text)) unlock('firstblood'); if (/promoted to Marshal/.test(text) && text.length) unlock('marshal'); if (/Paratroopers landed/.test(text)) unlock('airborne'); if (/^UAV over/.test(text)) unlock('eyes');
+function achLog(text){ if (/^Battle won in |^Battle of .* won/.test(text)) unlock('firstblood'); if (/promoted to Marshal/.test(text) && text.length) unlock('marshal'); if (/Paratroopers landed/.test(text)) unlock('airborne'); if (/^UAV over/.test(text)) unlock('eyes');
   if (/landed on .*Carrier|landed on .*: it now strikes/.test(text)) unlock('carrier'); if (/^Peace conference.* to you/.test(text)) unlock('peace'); if (/^You captured .*, capital of/.test(text)) unlock('capital'); if (/Missile hit/.test(text)) unlock('missile'); if (/^Research complete: (Firepower|Protection) 3 /.test(text)) unlock('mark4'); }
 function achDaily(){ if (!S.nations[PLAYER].alive) return; if (S.nations[PLAYER].cash >= 3000) unlock('tycoon'); if (typeof blocOfView === 'function' && blocOfView(PLAYER)) unlock('coalition');
   const st0 = S.stats || {}, tk = st0.taken || 0; if (tk - (S.achTaken ?? tk) >= 5) unlock('blitz'); S.achTaken = tk; if (Math.floor(S.hour/24) >= SURVIVOR_DAY - 1) unlock('survivor'); }
@@ -15659,7 +15724,7 @@ function cityRecruitHTML(p){ const P = G.P[p], N = S.nations[PLAYER]; let html =
         html += `<div class="mobneed"><span>${going ? `<b>Army Base going up</b>: ready in ${dayTxt(c0.h)}. Infantry and the other ground units can be trained here once it stands.` : `<b>No Army Base in ${P.cityName} yet.</b> Infantry and every other ground unit train only in a city with an Army Base (level I: $${cc.cash}M, ${dayTxt(cc.h)}).`}</span>${going ? '' : c0 ? `<span class="small muted">Busy building ${BUILD[c0.k].name}</span>` : `<button class="btn${hasC(N, cc) ? ' can' : ''}" data-act="build" data-k="fac" ${hasC(N, cc) ? '' : `disabled title="Needs ${missTxt(N, cc)}"`}>Build Army Base</button>`}</div>`; } }
     html += `<div class="eyebrow">Recruit<span class="rec-b"> · ${queueMax(PLAYER) > 1 ? `Queue ${queueUsed(p)}/${queueMax(PLAYER)}` : queueUsed(p) ? 'training' : 'one at a time'}${wcSlots(queueUsed(p), queueMax(PLAYER), QUEUE_WC)}</span>${recHead(p) ? `<span class="rec-b"> · ${recHead(p)}</span>` : ''}</div>${qOne ? `<div class="small mobone" style="margin:2px 0 6px"><b>One unit at a time.</b> The next one can be mobilized here when ${(UNITS[q0.t] || MISSILES[q0.t]).name} is ready (${q0.h} h).</div>` : ''}<div class="units">${open.map(card).join('')}</div>${locked.length ? `<details class="locked" ${lockedOpen ? 'open' : ''}><summary>${locked.length} locked unit${locked.length > 1 ? 's' : ''} ▸</summary><div class="units">${locked.map(card).join('')}</div></details>` : ''}`;
     const q = S.queue[p];
-    html += `<div class="small muted">${queueMax(PLAYER) > 1 ? `${Math.min(lanes(p), TRAIN_WC)} training at once${S.bld[p].fac ? '' : ' (Army Base I opens a second line)'}, at most ${TRAIN_WC}. Shift-click a card to fill the queue (max ${queueMax(PLAYER)} per city). A waiting unit cancels for a full refund.` : 'One unit at a time in each city.'} <button class="btn" data-act="airguide" style="padding:1px 7px;font-size:11.5px">Air &amp; drone guide</button></div>${queueMax(PLAYER) > 1 ? '' : `<div class="wcnote" data-act="wc-shop" id="wcQueueLock">${wcLock()}<span>Queue up to ${QUEUE_WC} units in each city, ${TRAIN_WC} training at once</span></div>`}`;
+    html += `<div class="small muted">${queueMax(PLAYER) > 1 ? `${Math.min(lanes(p), TRAIN_WC)} training at once${S.bld[p].fac ? '' : ' (Army Base I opens a second line)'}${Math.min(lanes(p), TRAIN_WC) < TRAIN_WC ? `, at most ${TRAIN_WC}` : ''}. Shift-click a card to fill the queue (max ${queueMax(PLAYER)} per city). A waiting unit cancels for a full refund.` : 'One unit at a time in each city.'} <button class="btn" data-act="airguide" style="padding:1px 7px;font-size:11.5px">Air &amp; drone guide</button></div>${queueMax(PLAYER) > 1 ? '' : `<div class="wcnote" data-act="wc-shop" id="wcQueueLock">${wcLock()}<span>Queue up to ${QUEUE_WC} units in each city, ${TRAIN_WC} training at once</span></div>`}`;
     html += rallyRowHTML(p);
     html += `<label class="rep"><input type="checkbox" data-act="repeat" data-p="${p}" ${S.repeat && S.repeat[p] ? 'checked' : ''}><i aria-hidden="true"></i><span>Repeat production${S.repeat && S.repeat[p] ? ': ' + UNITS[S.repeat[p]].name : ' of the last unit queued'}</span></label>`;
     if (q.length){ const tn = trainingN(p); html += `<div class="queue">${q.map((it, i) => `<div class="qi"><span>${(UNITS[it.t] || MISSILES[it.t]).name}</span><span class="muted">${i === 0 ? it.h + ' h left' : i < tn ? 'training · ' + it.h + ' h' : 'waiting'}${i >= tn && !it.msl && queueMax(PLAYER) > 1 ? ` <button class="btn" data-act="q-cancel" data-i="${i}" style="padding:0 6px;font-size:11px" title="Take it off the queue: full refund">Cancel</button>` : ''}</span></div>${i === 0 ? `<div class="bar"><i style="width:${Math.round((1 - it.h/(it.h0 || 24))*100)}%"></i></div>` : ''}`).join('')}</div>`; }
@@ -15889,7 +15954,7 @@ document.addEventListener('click', e => {
     case 'replay-open': openModal(replayHTML(), 'replay'); setTimeout(replayStart, 30); break;
     case 'rp-play': if (REPLAY){ if (REPLAY.day >= REPLAY.n){ REPLAY.day = 0; } REPLAY.playing = !REPLAY.playing; b.textContent = REPLAY.playing ? 'Pause' : 'Play'; } break;
     case 'set-ui': SET.ui = +b.dataset.v; saveSet(); openModal(settingsHTML(), 'settings'); break;
-    case 'slot-save': { try { localStorage.setItem(SLOT_KEY(+b.dataset.v), saveJSON()); toast(`Saved to slot ${b.dataset.v}.`, 'good', null); } catch (e) { toast('Could not save: browser storage is full or blocked.', 'bad', null); } openModal(settingsHTML(), 'settings'); break; }
+    case 'slot-save': { try { localStorage.setItem(SLOT_KEY(+b.dataset.v), xpSaveJSON()); toast(`Saved to slot ${b.dataset.v}.`, 'good', null); } catch (e) { toast('Could not save: browser storage is full or blocked.', 'bad', null); } openModal(settingsHTML(), 'settings'); break; }
     case 'slot-load': { try { const d = JSON.parse(localStorage.getItem(SLOT_KEY(+b.dataset.v))); if (d && restore(d)){ applyPalette(); geoDirty = true; save(); closeModal(); clearSel(); goHome(); toast(`Loaded slot ${b.dataset.v}: ${S.nations[PLAYER].name}, ${localClock(S.hour)}.`, 'good', null); endOnLoad(); } else toast(restore.why || 'That save could not be loaded.', 'bad', null); } catch (e) { toast('That save could not be loaded.', 'bad', null); } break; }
     case 'surprise-go': { const ps = pendingSurprise; pendingSurprise = null; closeModal(); if (ps) ps.go(); renderSide(true); break; }
     case 'surprise-cancel': pendingSurprise = null; closeModal(); if (sel.army !== null){ sel.target = null; targetPath = null; sel.surprise = null; sel.chase = null; } renderSide(true); break;
@@ -16446,11 +16511,105 @@ function endNote(){ if (!S || !S.over) return ''; const win = S.over === 'win', 
 function showEnd(quiet){
   const win = S.over === 'win';
   openModal(`<div class="mo mo-end ${win ? 'mo-win' : 'mo-lose'}"><i class="mo-pic" aria-hidden="true"></i><div class="mo-hd endhead">${flagHTML(PLAYER, 72, 'big')}<div class="mo-tt"><div class="eyebrow mo-lb">Iron Meridian: World War III</div><h1>${win ? 'Victory' : 'Defeat'}</h1><div class="mo-nat">${S.nations[PLAYER].name}</div></div></div></div>
-    <div class="mo-body"><div class="row mo-btns"><button class="btn primary" data-act="newgame">New game</button><button class="btn" data-act="stats-open">World statistics</button><button class="btn" data-act="replay-open">Watch replay</button><button class="btn" data-act="resume">View the map</button></div></div>`, 'end');
+    <div class="mo-body">${rwHTML(win)}<div class="row mo-btns"><button class="btn primary" data-act="newgame">New game</button><button class="btn" data-act="stats-open">World statistics</button><button class="btn" data-act="replay-open">Watch replay</button><button class="btn" data-act="resume">View the map</button></div></div>`, 'end');
   if (win) unlock('victory'); if (Math.floor(S.hour/24) >= SURVIVOR_DAY - 1 && S.nations[PLAYER].alive) unlock('survivor');
   document.querySelectorAll('#toasts .toast').forEach(t => { if (/^Achievement unlocked:/.test(t.textContent)) toastOut(t); });   /* one earned in the deciding hour goes too */
   if (!quiet) sfx(win ? 'win' : 'lose');
+  rwStart(win, quiet);
 }
+
+/* ---- the reward celebration (owner, 2026-12-04: "I want players to chase this feeling"), on the Victory and Defeat screens above ----
+   Victory, in the owner's order: the gold won (slot-machine reels that spin, slow down and lock in digit by digit, then a coin burst with a coin
+   sound), the XP earned counting up while the rank bar fills, the rank up (the new insignia stamps on with a flash and "Rank up!"), then a gold
+   shimmer across VICTORY and a light confetti burst. Defeat: the XP earned and the rank bar only, quieter (no ticks, no stamp, no shimmer or
+   confetti). Every amount is fixed by the result: the XP is this game's record (xp.js), the gold the amount already earned; nothing is random.
+   A tap anywhere on the screen (not on a button) skips to the end state. Battery saver (or reduced motion): no confetti, a short count-up.
+   Sounds are the page's own (SFX: coin, tick, stamp, promo) and follow the sound setting like every other sound.
+   The gold reel is off: victory gold waits for the owner's price of gold. RW_GOLD is 0 in every build; the Dev Build's More menu has a
+   switch that shows it with a placeholder amount (inside the developer block, so the public build has neither the switch nor the amount). */
+let RW = null, RW_K = 1;   // (RW_K: the test pages' slow motion for still pictures; 1 in every build)
+function rwGold(win){ let g = 0;
+  /*@DEV*/ try { if (win && localStorage.getItem('im-dev-goldreel') === '1') g = 1250; } catch (e) {}   // (a placeholder: the amount a first place would earn) /*@ENDDEV*/
+  return g; }
+// the figures: this game's XP (kills, buildings, win bonus) and the profile before and after it
+function rwData(win){ const r = xpRec(), P = xpProf(), xp = r ? Math.max(0, Math.floor(r.xp)) : 0, wb = r ? Math.floor(r.win || 0) : 0, bl = r ? Math.round(r.eco || 0) : 0;
+  const end = Math.max(0, Math.floor(P.xp || 0)), start = Math.max(0, end - xp);
+  return {xp, wb, bl, kl:Math.max(0, xp - wb - bl), start, end, gold:rwGold(win)}; }
+function rwHTML(win){ const D = rwData(win), R0 = LOBBY.rankOf({xp:D.start}), gold = D.gold > 0 ? String(D.gold).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '';
+  const reel = ch => /\d/.test(ch) ? `<span class="rw-reel"><i>${Array.from({length:30}, (_, i) => `<b>${i % 10}</b>`).join('')}</i></span>` : `<span class="rw-sep">${ch}</span>`;
+  return `<div class="rw ${win ? 'rw-win' : 'rw-lose'}" id="rw" data-done="0" aria-live="polite">
+    ${gold ? `<div class="rw-cell rw-gold" data-gold="${D.gold}"><span class="rw-k">Gold won</span><div class="rw-reels" aria-label="${gold} gold">${[...gold].map(reel).join('')}</div></div>` : ''}
+    <div class="rw-cell rw-xp"><span class="rw-k">XP earned</span><b class="rw-num">+0</b><small class="rw-split">Kills ${fmt(D.kl)} · Buildings ${fmt(D.bl)}${win ? ` · Win bonus ${fmt(D.wb)}` : ''}</small></div>
+    <div class="rw-cell rw-rank"><span class="rw-ins">${R0.insignia(52)}</span><div class="rw-rb"><div class="rw-rn"><b class="rw-name">${dpEsc(R0.name)}</b> <small class="rw-lv">Level ${R0.level}</small></div><div class="rw-bar"><i style="width:${Math.round(100*(R0.frac || 0))}%"></i></div><small class="rw-to">${fmt(D.start)}${R0.xpNext ? ' / ' + fmt(R0.xpNext) : ''} XP</small></div><span class="rw-up" hidden>Rank up!</span></div>
+    <small class="rw-skip">Tap to skip</small></div>`; }
+function rwStart(win, quiet){ rwStop(); const el = $('rw'); if (!el) return;
+  /*@TEST*/ RW_K = window.__rwK || 1; /*@ENDTEST*/ const D = rwData(win), light = saverOn() || document.documentElement.classList.contains('reduced');
+  const R0 = LOBBY.rankOf({xp:D.start}), R1 = LOBBY.rankOf({xp:D.end}), up = win && R1.n > R0.n;
+  const T = RW = {el, win, D, light, up, R0, R1, t:[], raf:0, fx:null, done:false, lv:R0.level};
+  el.dataset.light = light ? '1' : '0'; el.dataset.up = up ? '1' : '0';
+  if ($('sheet')) $('sheet').style.setProperty('--rwk', RW_K);
+  const at = (ms, f) => T.t.push(setTimeout(() => { if (RW === T && !T.done) f(); }, ms*RW_K));
+  if (quiet){ rwFinish(); return; }
+  // tap anywhere on the screen, not on a button: the end state at once
+  T.skip = e => { if (T.done || e.target.closest('button, a, input')) return; rwFinish(); };
+  $('modal').addEventListener('pointerdown', T.skip, true);
+  let t0 = 350;
+  const reels = [...el.querySelectorAll('.rw-reel')];
+  if (reels.length){ const dg = String(D.gold).split('').map(Number), H = () => reels[0].getBoundingClientRect().height || 40, step = light ? 140 : 420, spin = light ? 380 : 900;
+    at(t0, () => reels.forEach((r, i) => { const i0 = r.firstElementChild; i0.style.transition = `transform ${(spin + i*step)*RW_K}ms cubic-bezier(.15,.55,.2,1)`; i0.style.transform = `translateY(${-(20 + dg[i])*H()}px)`; r.classList.add('spin'); }));
+    reels.forEach((r, i) => at(t0 + spin + i*step, () => { r.classList.remove('spin'); r.classList.add('lock'); sfxPlay('tick'); }));
+    t0 += spin + (reels.length - 1)*step + 60;
+    at(t0, () => { el.querySelector('.rw-gold').classList.add('pop'); sfxPlay('coin'); rwFx('coins', el.querySelector('.rw-reels')); });
+    t0 += light ? 250 : 650; }
+  // the XP counts up while the rank bar fills (a level passed: the bar runs full and starts again)
+  const dur = light ? 450 : Math.min(2600, 1100 + 6*Math.sqrt(D.xp)*10);
+  at(t0, () => { el.querySelector('.rw-xp').classList.add('on'); const s0 = performance.now(); let lastTick = 0;
+    const step = now => { if (RW !== T || T.done) return; const k = Math.min(1, (now - s0)/(dur*RW_K)), e = 1 - Math.pow(1 - k, 3), v = Math.round(D.xp*e);
+      rwShow(T, v); if (win && !light && now - lastTick > 85*RW_K && k < 1){ lastTick = now; sfxPlay('tick'); }
+      if (k < 1) T.raf = requestAnimationFrame(step); else rwAfterCount(T, at); };
+    T.raf = requestAnimationFrame(step); }); }
+// the panel at "v XP counted so far"
+function rwShow(T, v, fin){ const el = T.el, keepRank = T.up && !fin, cap = keepRank && T.R0.nextRank ? T.R0.nextRank.xp : Infinity, xb = Math.min(T.D.start + v, cap - 1e-6), R = LOBBY.rankOf({xp:xb});
+  // (a rank up: the bar fills to the end of the old rank and waits there for the stamp; the counter runs on to the full amount)
+  el.querySelector('.rw-num').textContent = '+' + fmt(v);
+  el.querySelector('.rw-bar i').style.width = (xb >= cap - 1e-3 ? 100 : Math.round(100*(R.frac || 0))) + '%';
+  el.querySelector('.rw-lv').textContent = 'Level ' + R.level; el.querySelector('.rw-to').textContent = fmt(Math.ceil(xb)) + (R.xpNext ? ' / ' + fmt(R.xpNext) : '') + ' XP';
+  if (R.level !== T.lv){ T.lv = R.level; const b = el.querySelector('.rw-bar'); b.classList.remove('lvl'); void b.offsetWidth; b.classList.add('lvl'); if (T.win && !T.done) sfxPlay('tick'); }
+  if (el.querySelector('.rw-name').textContent !== R.name){ el.querySelector('.rw-name').textContent = R.name; el.querySelector('.rw-ins').innerHTML = R.insignia(52); } }
+function rwAfterCount(T, at){ let t = 250;
+  if (T.up){ at(t, () => rwStamp(T, true)); t += T.light ? 500 : 1100; }
+  if (T.win){ at(t, () => { rwShine(T); if (!T.light) rwFx('confetti', T.el); }); t += T.light ? 300 : 900; }
+  at(t, () => rwFinish(true)); }
+function rwStamp(T, live){ const el = T.el, R = T.R1;
+  rwShow(T, T.D.xp, true); el.querySelector('.rw-ins').innerHTML = R.insignia(52); el.querySelector('.rw-name').textContent = R.name; const u = el.querySelector('.rw-up'); u.hidden = false;
+  el.querySelector('.rw-rank').classList.add(live ? 'stamp' : 'stamped'); if (live){ sfxPlay('stamp'); setTimeout(() => sfxPlay('promo'), 140); } }
+function rwShine(T){ const h = T.el.closest('.sheet') && T.el.closest('.sheet').querySelector('.mo-win h1'); if (h) h.classList.add('rw-shine'); }
+// the end state: every figure final, the rank up shown, the shimmer once; the confetti only if it was already falling (a skip stops it)
+function rwFinish(natural){ const T = RW; if (!T || T.done) return; const el = T.el;
+  if (!natural){ T.t.forEach(clearTimeout); cancelAnimationFrame(T.raf); if (T.fx) T.fx.stop(); }
+  T.done = true;
+  const reels = [...el.querySelectorAll('.rw-reel')]; if (reels.length){ const dg = String(T.D.gold).split('').map(Number), H = reels[0].getBoundingClientRect().height || 40;
+    reels.forEach((r, i) => { const i0 = r.firstElementChild; i0.style.transition = 'none'; i0.style.transform = `translateY(${-(20 + dg[i])*H}px)`; r.classList.remove('spin'); r.classList.add('lock'); }); el.querySelector('.rw-gold').classList.add('pop'); }
+  el.querySelector('.rw-xp').classList.add('on');
+  if (T.up && !el.querySelector('.rw-rank.stamp')) rwStamp(T, false); else rwShow(T, T.D.xp, true);
+  if (T.win) rwShine(T);
+  el.dataset.done = '1'; rwUnhook(T); }
+function rwUnhook(T){ if (T.skip){ $('modal').removeEventListener('pointerdown', T.skip, true); T.skip = null; } }
+function rwStop(){ const T = RW; if (!T) return; T.t.forEach(clearTimeout); cancelAnimationFrame(T.raf); if (T.fx) T.fx.stop(); rwUnhook(T); T.done = true; RW = null; }
+// the coin burst and the confetti: one canvas over the screen, drawn only while something flies, then removed
+function rwFx(kind, from){ const T = RW; if (!T || !from) return; const cv = document.createElement('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+  cv.className = 'rw-fx'; cv.width = W*dpr; cv.height = H*dpr; document.body.appendChild(cv); const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const b = from.getBoundingClientRect(), P = [], N = kind === 'coins' ? 26 : Math.min(90, Math.round(W/9)), C = ['#ffd65a', '#f2cf5c', '#fff3c4', '#e2b33c', '#9fdbe4', '#ffffff'];
+  for (let i = 0; i < N; i++){ const a = kind === 'coins' ? -Math.PI/2 + (Math.random() - 0.5)*2.2 : Math.random()*Math.PI*2, v = kind === 'coins' ? 260 + Math.random()*320 : 0;
+    P.push(kind === 'coins' ? {x:b.left + b.width*(0.2 + 0.6*Math.random()), y:b.top + b.height/2, vx:Math.cos(a)*v, vy:Math.sin(a)*v, r:5 + Math.random()*4, s:Math.random()*6, w:8 + Math.random()*8, life:0.9 + Math.random()*0.5}
+      : {x:Math.random()*W, y:-20 - Math.random()*H*0.4, vx:(Math.random() - 0.5)*60, vy:120 + Math.random()*160, r:3 + Math.random()*3, s:a, w:2 + Math.random()*5, c:C[i % C.length], life:2.6 + Math.random()*0.8}); }
+  let last = performance.now(), age = 0, raf = 0; const stop = () => { cancelAnimationFrame(raf); cv.remove(); if (T.fx === fx) T.fx = null; }, fx = {stop};
+  const frame = now => { const dt = Math.min(0.05, (now - last)/1000); last = now; age += dt; g.clearRect(0, 0, W, H); let alive = 0;
+    for (const q of P){ if (age > q.life) continue; alive++; q.x += q.vx*dt; q.y += q.vy*dt; q.s += q.w*dt; const fade = Math.min(1, (q.life - age)/0.35);
+      if (kind === 'coins'){ q.vy += 900*dt; const sx = Math.abs(Math.cos(q.s)); g.globalAlpha = fade; g.fillStyle = '#e2b33c'; g.beginPath(); g.ellipse(q.x, q.y, q.r*sx + 0.6, q.r, 0, 0, Math.PI*2); g.fill(); g.fillStyle = '#fff1b8'; g.beginPath(); g.ellipse(q.x - q.r*0.25*sx, q.y - q.r*0.3, q.r*0.4*sx + 0.3, q.r*0.35, 0, 0, Math.PI*2); g.fill(); }
+      else { q.vx += Math.sin(age*3 + q.s)*8*dt; g.globalAlpha = 0.9*fade; g.fillStyle = q.c; g.save(); g.translate(q.x, q.y); g.rotate(q.s); g.fillRect(-q.r, -q.r*0.45, q.r*2*Math.abs(Math.cos(q.s*1.7)) + 0.5, q.r*0.9); g.restore(); } }
+    g.globalAlpha = 1; if (alive) raf = requestAnimationFrame(frame); else stop(); };
+  if (T.fx) T.fx.stop(); T.fx = fx; raf = requestAnimationFrame(frame); }
 
 /* ---------------- Globe (three.js): the main-menu hologram and the zoomed-out world view ----------------
    One WebGLRenderer, moved between #menuGlobe (menu) and #globe (over the map). It renders only while one of them is visible.
@@ -16800,6 +16959,7 @@ const lbDur = ms => { ms = Math.max(0, ms); const s = Math.floor(ms/1000), d = M
   return d ? `${d}d ${h}h` : h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m ${String(s%60).padStart(2, '0')}s`; };
 const lbOrd = n => n == null ? '—' : n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const LB_RES = {won:['Won', '#74c27a'], lost:['Lost', '#e9a23b'], defeated:['Defeated', '#e0574f'], left:['Left', '#8a979b']};
+const LB_KIND = {solo:'Solo win', coalition:'Coalition win', defeat:'Defeat'};   // the kind of a finished game in Archives (owner, 2026-12-04: "show which kind of win it was")
 // ---- code-drawn icons (24x24) for the lobby: they stand in until the Style 2 menu icons are made (slots ic-*, picture table below)
 const LB_ICO = {
   profile:'<circle cx="12" cy="8" r="4.2" fill="currentColor"/><path d="M3.5 21c.8-4.6 4.2-7 8.5-7s7.7 2.4 8.5 7z" fill="currentColor"/>',
@@ -16898,8 +17058,10 @@ async function lbRender(){
   if (tab === 'profile' && LB.tips && LB.tip < 0) lbTipGo(0);
   lbMenuDeal();
 }
+// the XP bar: how far into the current level (the level's XP to the next level's)
+const lbXpW = r => Math.round(100*Math.max(0, Math.min(1, r.frac != null ? r.frac : r.xp/Math.max(1, r.xpNext || 1))));
 function lbTopHTML(prof, wal){ const r = prof.rank;
-  return `<div class="lb-top"><div class="who">${r.insignia(26)}<div class="nm"><b>${lbEsc(prof.name)}</b><small>${lbEsc(r.name)} · Lv ${r.level}</small><div class="lb-xp" title="${r.xp} / ${r.xpNext} XP"><i style="width:${Math.round(100*r.xp/Math.max(1, r.xpNext))}%"></i></div></div></div>
+  return `<div class="lb-top"><div class="who">${r.insignia(26)}<div class="nm"><b>${lbEsc(prof.name)}</b><small>${lbEsc(r.name)} · Lv ${r.level}</small><div class="lb-xp" title="${fmt(r.xp)}${r.xpNext ? ' / ' + fmt(r.xpNext) : ''} XP"><i style="width:${lbXpW(r)}%"></i></div></div></div>
     <button class="lb-chip" data-lb="shop" data-k="gold" aria-label="Gold: ${wal.gold}"><span class="g">${lbGoldIco()}${fmt(wal.gold)}</span><small>${wal.sub && wal.sub.active ? 'Ends ' + lbDate(wal.sub.ends) : 'War Cabinet'}</small></button>
     <button class="lb-ico" data-lb="settings" aria-label="Settings">${lbIco('gear')}</button><button class="lb-ico" data-lb="tab" data-k="profile" aria-label="Profile">${lbIco('profile')}</button></div>`; }
 function lbBarHTML(unread){
@@ -16920,8 +17082,8 @@ async function lbProfileHTML(st, prof, wal, games){
       <div class="lb-wal"><button class="lb-gold" data-lb="shop" data-k="gold" aria-label="Gold: ${wal.gold}">${lbGoldIco()}<b>${fmt(wal.gold)}</b></button>
       <button class="lb-subt ${wal.sub && wal.sub.active ? '' : 'none'}" data-lb="shop" data-k="sub">${lobbyArt('sub-badge')}${wal.sub && wal.sub.active ? `<i class="on"></i><span>Ends ${lbDate(wal.sub.ends).replace(' ' + new Date().getFullYear(), '')}</span>` : '<span>War Cabinet</span>'}</button></div></section>
     <div class="lb-cols"><div class="lb-left">
-    <section class="lb-prof">${r.insignia(32)}<button class="lb-pn" data-lb="rename" aria-label="Your name: ${lbEsc(prof.name)} (tap to change)"><b>${lbEsc(prof.name)}</b><span>${lbEsc(r.name)} · Level ${r.level}</span></button><span class="lb-xpn">${r.xp} / ${r.xpNext} XP</span>
-      <button class="lb-ico" data-lb="settings" aria-label="Settings">${lbIco('gear')}</button><div class="lb-xp"><i style="width:${Math.round(100*r.xp/Math.max(1, r.xpNext))}%"></i></div></section>
+    <section class="lb-prof">${r.insignia(32)}<button class="lb-pn" data-lb="rename" aria-label="Your name: ${lbEsc(prof.name)} (tap to change)"><b>${lbEsc(prof.name)}</b><span>${lbEsc(r.name)} · Level ${r.level}</span></button><span class="lb-xpn">${fmt(r.xp)}${r.xpNext ? ' / ' + fmt(r.xpNext) : ''} XP</span>
+      <button class="lb-ico" data-lb="settings" aria-label="Settings">${lbIco('gear')}</button><div class="lb-xp" title="${r.xpNext ? `${fmt(r.xpNext - r.xp)} XP to level ${r.level + 1}` : 'The top level'}"><i style="width:${lbXpW(r)}%"></i></div></section>
     <section class="lb-feat" aria-label="Features">${ft.map(([k, t, why]) => `<button class="lb-ft ${why ? 'is-off' : ''}" data-lb="${why ? 'why' : k}" ${why ? lbOff(why) : ''} id="lbf-${k}"><span class="sq">${lbIco(k)}</span>${t}${why ? `<span class="lock">${lbIco('lock')}</span>` : ''}</button>`).join('')}</section>
     <section class="lb-season ${sea.active ? '' : 'is-off'}"><div class="l1">[ ${lbEsc(sea.name)}${sea.chapter ? ' · ' + lbEsc(sea.chapter) : ''} ]</div><div class="l2">${sea.ends ? lbDur(sea.ends - Date.now()) + ' remaining' : '—'}</div>
       <div class="row"><svg class="med" viewBox="0 0 32 32"><path d="M16 2l12 7v14l-12 7-12-7V9z" fill="#3b4b52" stroke="#8fc8d4" stroke-width="1.5"/><path d="M16 9l2.2 4.5 5 .7-3.6 3.5.9 4.9-4.5-2.4-4.5 2.4.9-4.9-3.6-3.5 5-.7z" fill="#cfe3e8"/></svg><div class="bar"><span>${sea.points} / ${sea.need}</span></div>▶<span class="tier">[ ${sea.tier} ]</span></div>
@@ -16961,7 +17123,7 @@ async function lbGamesHTML(st, games){
   else { const A = await LOBBY.archives();
     h += A.length ? `<div class="lb-list" id="lbArch">${A.map(r => { const [rt, rc] = LB_RES[r.result] || ['—', '#888'];
       return `<button class="lb-row res" style="--rc:${rc}" data-lb="arch" data-id="${r.id}"><span class="fl">${flagHTML(r.nation.name, 30)}</span><span class="tx"><b>${lbDate(r.ended)} · ${lbEsc(r.nation.name)}</b>
-        <span class="ln"><span class="lb-res">${rt}</span><span>VP ${r.vp}${r.vpNeed ? ' / ' + r.vpNeed : ''}</span><span>${r.place ? lbOrd(r.place) + ' of ' + r.of : '—'}</span><span>XP ${r.xp == null ? '—' : '+' + r.xp}</span></span></span><svg class="chev" viewBox="0 0 24 24" width="20" height="20">${LB_ICO.chev}</svg></button>`; }).join('')}</div>`
+        <span class="ln"><span class="lb-res">${rt}</span>${LB_KIND[r.kind] ? `<span class="lb-kind k-${r.kind}">${LB_KIND[r.kind]}</span>` : ''}<span>VP ${r.vp}${r.vpNeed ? ' / ' + r.vpNeed : ''}</span><span>${r.place ? lbOrd(r.place) + ' of ' + r.of : '—'}</span><span>XP ${r.xp == null ? '—' : '+' + r.xp}</span></span></span><svg class="chev" viewBox="0 0 24 24" width="20" height="20">${LB_ICO.chev}</svg></button>`; }).join('')}</div>`
       : '<div class="lb-empty">No finished games yet. Finished games on this device are kept here.</div>'; }
   return h + '</div>';
 }
@@ -16989,8 +17151,18 @@ async function lbShopHTML(st, wal){
   return {body:h + '</div>', pay};
 }
 function lbPassHTML(){ return `<div class="lb-in"><div class="lb-pban">${lobbyArt('pass-banner')}</div><div class="lb-later"><b>Command Pass: coming with seasons</b><p>A free track and a paid track of season rewards, earned by playing. Seasons last about two months. Never bought with gold.</p><div class="lb-tiers is-off">${[1, 2, 3, 4, 5].map(i => `<div>${i}</div>`).join('')}</div></div></div>`; }
+/*@DEV*/
+// the Dev Build's switches for XP and ranks, kept on this device: 'rkart' (the new rank insignia art instead of the code-drawn ones), 'goldreel'
+// (the Victory gold reels with a placeholder amount). Neither the switches nor this code are in the public build
+function devFlag(k, v){ const key = 'im-dev-' + k; try { if (v !== undefined){ if (v) localStorage.setItem(key, '1'); else localStorage.removeItem(key); } return localStorage.getItem(key) === '1'; } catch (e) { return false; }
+  finally { if (k === 'rkart' && v !== undefined) RankInsignia.setArt(!!v); } }
+try { if (localStorage.getItem('im-dev-rkart') === '1') RankInsignia.setArt(true); } catch (e) {}
+/*@ENDDEV*/
 function lbMoreHTML(st, wal){ let dev = '';
-  /*@DEV*/ { const on = !!(wal && wal.sub && wal.sub.active); dev = `<button data-lb="dev-wc" data-k="${on ? 0 : 1}" id="lbDevWc" aria-pressed="${on}">${lbIco('sub')}<span>War Cabinet (Dev Build): <b>${on ? 'On' : 'Off'}</b><br><small>Testing only: turns the perks on or off. Nothing is bought. Not in the public build.</small></span></button>`; } /*@ENDDEV*/
+  /*@DEV*/ { const on = !!(wal && wal.sub && wal.sub.active); dev = `<button data-lb="dev-wc" data-k="${on ? 0 : 1}" id="lbDevWc" aria-pressed="${on}">${lbIco('sub')}<span>War Cabinet (Dev Build): <b>${on ? 'On' : 'Off'}</b><br><small>Testing only: turns the perks on or off. Nothing is bought. Not in the public build.</small></span></button>`;
+    const art = devFlag('rkart'), gold = devFlag('goldreel');
+    dev += `<button data-lb="dev-flag" data-k="rkart" id="lbDevRk" aria-pressed="${art}">${lbIco('ach')}<span>Rank insignia, new art (Dev Build): <b>${art ? 'On' : 'Off'}</b><br><small>Off: the code-drawn insignia (the default until the owner approves the new ones).</small></span></button>`;
+    dev += `<button data-lb="dev-flag" data-k="goldreel" id="lbDevGold" aria-pressed="${gold}">${lbIco('sub')}<span>Victory gold reel (Dev Build): <b>${gold ? 'On' : 'Off'}</b><br><small>Shows the gold reels on Victory with a placeholder amount (1,250). No gold is given.</small></span></button>`; } /*@ENDDEV*/
   const L = [['settings', 'gear', 'Settings', ''], ['help', 'help', 'Help and controls', ''], ['tutorial', 'tut', 'Replay the tutorial', 'Starts a new game with the step tutorial'], ['ach', 'ach', 'Achievements', ''],
     ['signin', 'key', 'Sign in', 'Accounts come with multiplayer', 'accounts'], ['export', 'out', 'Export or import profile', 'Comes with the XP and ranks plan', 'server'], ['terms', 'doc', 'Privacy and terms', ''], ['credits', 'doc', 'Credits', '']];
   return `<div class="lb-in"><h2>More</h2><div class="lb-more" id="lbMore">${dev}${L.map(([k, ic, t, sub, off]) => `<button class="${off ? 'is-off' : ''}" data-lb="${off ? 'why' : 'm-' + k}" ${off ? lbOff(off) : ''}>${lbIco(ic)}<span>${t}${sub ? `<br><small>${sub}</small>` : ''}</span>${off ? `<span class="lock">${lbIco('lock')}</span>` : ''}</button>`).join('')}</div><p class="lb-build">${LB_BUILD}</p></div>`; }
@@ -16998,8 +17170,8 @@ function lbMoreHTML(st, wal){ let dev = '';
 // ---- the sheets inside the lobby
 function lbSheet(html){ const el = $('lbSheet'); if (!el) return; if (!html){ el.hidden = true; el.innerHTML = ''; return; } el.innerHTML = `<div class="sh" role="dialog">${html}<button class="x" data-lb="sheet-x" aria-label="Close">×</button></div>`; el.hidden = false; clearTimeout(LB.menuT); LB.menuT = 0; }
 async function lbStatsSheet(){ const p = await LOBBY.profile(), R = p.record;
-  lbSheet(`<h1>Stats</h1><div class="lb-stats">${[['Games', R.games], ['Won', R.won], ['Lost', R.lost], ['Defeated', R.defeated], ['Best placing', R.best ? lbOrd(R.best) : '—'], ['Provinces taken', R.taken], ['Enemy units destroyed', R.killed], ['Longest game', R.longest ? R.longest + ' days' : '—']].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
-    <p class="small muted">Units lost: ${R.lostUnits}. Your record on this device. With an account it follows you.</p>`); }
+  lbSheet(`<h1>Stats</h1><div class="lb-stats">${[['Games', R.games], ['Won', R.won], ['Solo wins', R.solo || 0], ['Coalition wins', R.coalition || 0], ['Lost', R.lost], ['Defeated', R.defeated], ['Best placing', R.best ? lbOrd(R.best) : '—'], ['Provinces taken', R.taken], ['Enemy units destroyed', R.killed], ['Longest game', R.longest ? R.longest + ' days' : '—']].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
+    <p class="small muted">${p.rank.insignia(20)} ${lbEsc(p.rank.name)} · Level ${p.rank.level} · ${fmt(p.rank.xp)} XP (kills ${fmt(p.rank.mil)}, buildings ${fmt(p.rank.eco)}). Units lost: ${R.lostUnits}. Your record on this device. With an account it follows you.</p>`); }
 async function lbNewsSheet(id){ const N = await LOBBY.news(), one = id ? N.find(n => n.id === id) : null;
   lbSheet(one ? `<h1>${lbEsc(one.title)}</h1><div class="lb-pban" style="height:140px">${lobbyArt(one.image)}</div><p class="small muted">${lbDate(Date.parse(one.date))}</p><p>${lbEsc(one.text)}</p>` : `<h1>News</h1><div class="lb-news">${N.map(lbPostHTML).join('')}</div>`); }
 async function lbArchSheet(id){ const r = await LOBBY.archive(id); if (!r.ok){ lbToast(r.text); return; }
@@ -17007,7 +17179,7 @@ async function lbArchSheet(id){ const r = await LOBBY.archive(id); if (!r.ok){ l
   const chart = r.chart && r.chart.length > 1 ? (() => { const mx = Math.max(1, ...r.chart), n = r.chart.length; return `<svg class="lb-chart" viewBox="0 0 300 80" preserveAspectRatio="none"><polyline fill="none" stroke="#4fd0de" stroke-width="2" vector-effect="non-scaling-stroke" points="${r.chart.map((v, i) => `${(i/(n - 1)*300).toFixed(1)},${(76 - v/mx*70).toFixed(1)}`).join(' ')}"/></svg>`; })() : '';
   const why = r.coalition ? 'Your coalition dominates the world together.' : r.result === 'won' ? 'The world is yours.' : r.result === 'defeated' ? `${lbEsc(r.nation.name)} lost its last city.` : r.result === 'left' ? 'You left this game.' : r.reason ? `${lbEsc(r.reason)} achieved world dominance.` : '';
   lbSheet(`<div class="lb-endband" style="background-image:url(assets/art/${win ? 'moment-victory' : 'moment-defeat'}.webp)">${flagHTML(r.nation.name, 48, 'big')}<div><div class="small muted">World War III · ${lbDate(r.ended)}</div><h1>${win ? 'Victory' : rt}</h1><div>${lbEsc(r.nation.name)}</div></div></div>
-    <p>${why}</p><p class="small">VP ${r.vp}${r.vpNeed ? ' / ' + r.vpNeed : ''} · ${r.place ? lbOrd(r.place) + ' of ' + r.of : 'no placing'} · XP ${r.xp == null ? '—' : '+' + r.xp}</p>
+    <p>${why}</p><p class="small">${LB_KIND[LOBBY.winKind(r)] ? `<b class="lb-kind k-${LOBBY.winKind(r)}">${LB_KIND[LOBBY.winKind(r)]}</b> · ` : ''}VP ${r.vp}${r.vpNeed ? ' / ' + r.vpNeed : ''} · ${r.place ? lbOrd(r.place) + ' of ' + r.of : 'no placing'} · XP ${r.xp == null ? '—' : '+' + r.xp}</p>
     ${T ? `<div class="lb-stats" id="lbTiles">${[['Days', T.days], ['Provinces taken', T.taken], ['Enemy units destroyed', T.unitsKilled], ['Units lost', T.unitsLost], ['Peak army', T.peakArmy], ['Technologies', T.techs], ['Rare materials into research', fmt(T.rareRes || 0)], ['Best rank', T.bestRank ? '#' + T.bestRank : '—']].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>` : '<p class="small muted">Only the summary of this old game is kept.</p>'}
     ${r.bigBattle ? `<p class="small muted">Biggest battle: ${r.bigBattle.size} units at ${lbEsc(r.bigBattle.where)}${r.bigBattle.day ? ', day ' + r.bigBattle.day : ''}.</p>` : ''}
     ${chart ? `<div class="small muted">Your score by day</div>${chart}` : ''}
@@ -17044,7 +17216,7 @@ async function lbEnter(id, then){
 function lbLoad(r, id, then){
   if (S && S.started && LB.cur) save();   // (the game in memory is saved first)
   if (!restore(r.save)){ lbToast(restore.why || 'That save could not be loaded.'); return; }
-  LB.cur = {id, key:r.key};
+  LB.cur = {id, key:r.key}; xpBegin();   // (the XP record of an old save takes this game's id now)
   clearSel(); lbHide(); closeModal(); try { dtWorker(); } catch (e) {} try { capLotsNow(); } catch (e) {} hudIntro(); flyHome();
   if (then) then(); else { setSpeed(1); endOnLoad(); } }
 async function lbPlayNow(){
@@ -17141,6 +17313,7 @@ function lbTap(e){
     case 'm-ach': lbTextSheet('ach'); break;
     case 'm-terms': lbTextSheet('terms'); break;
     case 'm-credits': lbTextSheet('credits'); break;
+    /*@DEV*/case 'dev-flag': { const k = b.dataset.k, on = !devFlag(k); devFlag(k, on); lbRender(); lbToast((k === 'rkart' ? 'New rank insignia ' : 'Victory gold reel ') + (on ? 'on (Dev Build).' : 'off.')); break; }/*@ENDDEV*/
     /*@DEV*/case 'dev-wc': LOBBY.devSub(b.dataset.k === '1').then(() => { wcSync(); lbRender(); lbToast(b.dataset.k === '1' ? 'War Cabinet on (Dev Build, 30 days).' : 'War Cabinet off (Dev Build).'); }); break;/*@ENDDEV*/
     case 'sheet-x': lbSheet(null); lbMenuDeal(); break;
     case 'tip-next': lbTipGo(LB.tip + 1); break;
@@ -17163,6 +17336,7 @@ window.addEventListener('keydown', e => {
 function lbBoot(){
   let store = null; try { store = localStorage; } catch (e) {}
   LOBBY.init({store}); LB.newPlayer = LOBBY.isNewPlayer();
+  XPP = null; if (S && xpRec()) xpBegin();   // (the XP profile is read from the device now: a game made before this point had none to read)
   return LOBBY.visit(LB.newPlayer ? {newPlayer:true} : null).then(r => { LB.tips = !!(r.newPlayer && !r.tipsDone); LB.newPlayer = !!r.newPlayer;
     return LOBBY.archives().then(A => { LB_FIRSTGAME = !A.length; }); }).then(() => lbShow('profile')); }
 LOBBY.on('profile', () => LOBBY.archives().then(A => { LB_FIRSTGAME = !A.length; }));
@@ -17173,7 +17347,7 @@ LOBBY.on('wallet', () => wcSync()); setInterval(() => { if (S && S.started) wcSy
 // the page's hooks into the data layer (docs/LOBBY.md 9.3)
 function lbSaved(ok){ try { if (!LOBBY.local || !S) return; const c = lbCur(), m = LOBBY.gameMeta(S, landNeed(PLAYER)); LOBBY.local.saved(c.id, c.key, m, ok); } catch (e) {} }
 function lbEnded(){ try { if (!LOBBY.local || !S) return; const c = lbCur();
-  const rec = LOBBY.recordOf(S, c.id, {vpNeed:landNeed(PLAYER), keptSave:c.key}); if (rec) LOBBY.local.ended(c.id, rec); } catch (e) {} }
+  const x = xpRec(), rec = LOBBY.recordOf(S, c.id, {vpNeed:landNeed(PLAYER), keptSave:c.key, xp:x && !x.dev ? x.xp : null, win:x ? x.winKind : null}); if (rec) LOBBY.local.ended(c.id, rec); } catch (e) {} }
 /*@TEST*/if (location.protocol === 'file:') window.__wc = {selectArmy, selectProv, openModal, closeModal, armyHTML, mobHTML, cbldHTML, rallyXHTML, centerOn, setSpeed, wcSync, renderSide, redraw, get view(){ return view; }, get modalKind(){ return modalKind; }};/*@ENDTEST*/
 /*@TEST*/if (location.protocol === 'file:') window.__lobby = {LB, render:lbRender, show:lbShow, hide:lbHide, dealShow, dealClose, get DEAL_VISIT(){ return DEAL_VISIT; }, set DEAL_VISIT(v){ DEAL_VISIT = v; }, calm:dealCalm, LOBBY_ART, lobbyArt, save:() => save(), help:() => showHelp(), settings:() => openModal(settingsHTML(), 'settings'), setSpeed:v => setSpeed(v), closeModal:r => closeModal(r)};/*@ENDTEST*/
 function start(data){
@@ -17412,7 +17586,47 @@ IM.on('day', () => save());
 IM.on('reset', () => { seenHour = -1; FX.length = 0; lastRes = null; if (TRD) TRD.ver = -1; MOV.clear(); });
 IM.on('newGame', () => { acc = 0; if (SET.cb) applyPalette(); buildGeometry(); });
 IM.on('restored', () => { acc = ((S && S.q) || 0)/BATTLE_Q; if (SET.cb || S.nations.some(N => N.color0 && N.color0 !== N.color)) applyPalette(); buildGeometry(); });
-IM.on('over', () => { setSpeed(0); save(); lbEnded(); showEnd(); });   // (the archive record first: docs/LOBBY.md 10.5)
+/* ---------------- XP AND RANKS (docs/XP-RANKS-PROPOSAL.md, approved 2026-12-04; xp.js does the counting) ----------------
+   The seat's XP: kills, buildings and the win bonus. The game's record (XPM.get(PLAYER).rec) is written into the save file next to the rules'
+   state as "xpg" (xpSaveJSON) and taken out again when a save loads (the 'restored' handler), so the rules' state, and the golden fingerprint,
+   never hold it. The profile (total XP, rank, wins) lives in the lobby's data layer (LOBBY.local.xpProfile / xpPut), kept across games. */
+const XPN = {S:() => S, G:() => G, UNITS:() => UNITS, BUILD:() => BUILD, RES_K:() => RES_K, R_LINES:() => R_LINES, RNODES:() => RNODES, buildCost:() => buildCost, LINK_COST:() => LINK_COST,
+  MISSILES:() => MISSILES, rLevel:() => rLevel, annexCost:() => annexCost, RAIL_NAME:() => RAIL_NAME, LINK_NAME:() => LINK_NAME, armyById:() => armyById};
+const XPM = makeXP(n => XPN[n] ? XPN[n]() : undefined, IM);
+let XPP = null, XP_PEND = null;
+/*@TEST*/if (location.protocol === 'file:') window.__xp = {M:XPM, rec:() => xpRec(), prof:() => xpProf(), feed:n => feedList(n), store:() => xpStore(), over:() => xpOver(), card:() => dpRankHTML()};/*@ENDTEST*/
+function xpProf(){ if (!XPP) XPP = XPM.okProfile(LOBBY.local && LOBBY.local.xpProfile ? LOBBY.local.xpProfile() : null); return XPP; }
+function xpStore(){ try { if (XPP && LOBBY.local && LOBBY.local.xpPut) LOBBY.local.xpPut(XPP); } catch (e) {} }
+const xpRec = () => { const t = XPM.get(PLAYER); return t ? t.rec : null; };
+// the save file: the rules' state with the game's XP record added (the rules ignore it; restore hands it back, the 'restored' handler takes it out)
+function xpSaveJSON(){ const j = saveJSON(), r = xpRec(); return r ? j.slice(0, -1) + ',"xpg":' + JSON.stringify(r) + '}' : j; }
+// start counting for this page's seat: a new record (a new game, an old save) or the one the save carried. A record made before the game's id
+// was known (lbLoad sets LB.cur after the load) takes the id when xpBegin runs again
+function xpBegin(){ if (!S) return; const P = xpProf(), id = lbCur().id; let rec = XP_PEND && XP_PEND.rec;
+  if (!rec){ rec = XPM.newRecord(id, PLAYER, P.xp); XP_PEND = {rec, fresh:true}; } else if (XP_PEND.fresh) rec.id = id;
+  XPM.untrack(PLAYER); XPM.track(PLAYER, rec, P, {id:rec.id, line:xpLine, change:xpChange}); }
+IM.on('newGame', () => { XP_PEND = null; xpBegin(); });
+IM.on('restored', () => { const r = S.xpg; delete S.xpg; XP_PEND = r && XPM.okRecord(r) ? {rec:r, fresh:false} : null; xpBegin(); });
+/*@DEV*/
+// (the proposal, d 6: a game played with the developer mode's free units, money or speeds gives no XP; said once in the dispatches)
+IM.on('hour', () => { const r = xpRec(); if (r && !r.dev && (DEV.instant || DEV.research || DEV.res)){ r.dev = true; r.lines.unshift({h:S.hour, kind:'info', text:'Developer mode is on: this game gives no more XP.'}); } });
+/*@ENDDEV*/
+// a new XP line: its toast (XP lines like any good news; a promotion always, even with toasts set to "bad only"), the profile kept
+function xpLine(e){ if (!booted || !S || !S.started) return; if (e.kind === 'promo'){ toastShow(e.text, 'promo', null, 6000); const t = document.querySelector('#toasts .toast.promo'); if (t) t.insertAdjacentHTML('afterbegin', RankInsignia.img(e.rank || 0, 22, 'rk-ins xp-ins')); sfxPlay('promo'); xpStore(); return; }
+  if (SET.toasts === 'all' && !gOver() && !document.querySelector('#toasts .toast.promo:not(.out)')) toastShow(e.text, e.kind === 'xp' ? 'xp' : e.kind, e.p ?? null); }   // (a promotion on screen is never pushed out by an ordinary XP line)
+function xpChange(){ xpChange.n = (xpChange.n || 0) + 1; }
+// the dispatches feed: the rules' lines with the XP lines merged in by time; a battle's XP line right under its "Battle won in ..." line
+function feedList(n = 40){ const r = xpRec(), X = r ? r.lines : []; if (!X.length) return S.log.slice(0, n);
+  const reps = new Set(); for (const e of S.log) if (e.rep) reps.add(e.rep);
+  const free = X.filter(x => x.after == null || !reps.has(x.after)), out = []; let j = 0;
+  for (const e of S.log){ while (j < free.length && free[j].h > e.h) out.push(free[j++]); out.push(e); if (e.rep) for (const x of X) if (x.after === e.rep) out.push(x); if (out.length >= n) break; }
+  while (j < free.length && out.length < n) out.push(free[j++]);
+  return out.slice(0, n); }
+// the start of an XP line: a small gold "XP" tag; a level line: the insignia of the rank; a promotion: the new insignia, bigger
+function xpLead(e){ if (e.kind === 'promo') return RankInsignia.img(e.rank || 0, 24, 'rk-ins xp-ins'); if (e.lv) return RankInsignia.img(RankInsignia.rankOfLevel(e.lv).i, 18, 'rk-ins xp-ins'); return e.kind === 'xp' ? '<i class="xp-tag">XP</i>' : ''; }
+// the game is decided: the win bonus (solo or coalition), the last XP lines, the profile kept. Before the save and the archive record
+function xpOver(){ try { const r = xpRec(); if (!r) return; if (S.over === 'win') XPM.win(PLAYER, S.overReason === 'coalition' ? 'coalition' : 'solo'); else XPM.end(PLAYER); xpStore(); } catch (e) {} }
+IM.on('over', () => { setSpeed(0); xpOver(); save(); lbEnded(); showEnd(); });   // (the XP first, then the archive record: docs/LOBBY.md 10.5)
 const boot = data => preload().then(() => start(data));
 if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
 })();

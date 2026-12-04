@@ -200,7 +200,8 @@ function droneAD(a, p, k = 1){ const o = a.owner, ad = adAround(p, o), N = count
     // E: kills the air defence scores on a small raid. A swarm loses more drones the bigger it is, but a falling share (the defence saturates):
     // n·(1 − e^(−E/max(6, 2.5√n))), so a swarm three times the size loses about 1.7× as many, not the same number. UAVs and strike drones: E itself.
     E *= stl*sh*k; const kills = Math.min(n*0.95, (c === 'swarm' ? n*(1 - Math.exp(-E/Math.max(6, 2.5*Math.sqrt(n)))) : E)*(0.8 + rng()*0.4)); let whole = Math.floor(kills); if (rng() < kills - whole) whole++; whole = Math.min(n, whole);
-    a.u[t] -= whole; lost += whole; if (!a.u[t]) a.w[t] = 0; else a.w[t] = Math.min(a.w[t], a.u[t]*UNITS[t].hp*0.9); }
+    a.u[t] -= whole; lost += whole; if (!a.u[t]) a.w[t] = 0; else a.w[t] = Math.min(a.w[t], a.u[t]*UNITS[t].hp*0.9);
+    if (whole > 0){ const by = byShare(ad.armies, count); if (by !== null) IM.emit('kill', by, a, t, whole, 'ad'); } }   // (the XP: rules/combat.js hitBy)
   return {lost, jam:ad.jam, ad}; }
 function saturate(ad, n){ if (n <= 0) return; for (const b of ad.armies){ const u = (b.u.sam || 0) + (b.u.jam || 0); if (!u) continue; b.sat = Math.min(0.75, (b.sat || 0) + 0.12*n/Math.max(1, u)); } }
 // AWACS coverage of nation n and its allies (provinces under an orbiting early-warning aircraft), cached per hour
@@ -214,7 +215,7 @@ function capOver(p, o){ return S.armies.filter(b => b.fly && b.fly.ph === 'patro
 function dogfight(a, cap, p, scale){ const o = a.owner, mine = effHP(a), theirs = cap.reduce((s0, b) => s0 + effHP(b), 0), aw = n => aewCover(n).has(p) ? rAewF(n) : 1;
   const va = sideAV([a], o, scale*(0.8 + rng()*0.4)*aw(o)), vb = {};
   for (const b of cap){ const v = sideAV([b], b.owner, scale*(0.8 + rng()*0.4)*aw(b.owner)); for (const k in v) vb[k] = (vb[k] || 0) + v[k]; }
-  hurt(a, vb, 1/Math.max(1, mine)); for (const b of cap) hurt(b, va, 1/Math.max(1, theirs)); }
+  hitBy(byShare(cap, effHP), 'air', () => hurt(a, vb, 1/Math.max(1, mine))); hitBy(o, 'air', () => { for (const b of cap) hurt(b, va, 1/Math.max(1, theirs)); }); }
 // what air raids did to each nation lately (drives the AI's counter-buys): S.airHit[n] = {drone, bomb, air}, decays daily
 function noteHit(n, t, p = -1){ if (n < 0) return; const H = (S.airHit || (S.airHit = {}))[n] || (S.airHit[n] = {drone:0, bomb:0, air:0}); H[UNITS[t] && UNITS[t].dr ? 'drone' : isBmb(t) ? 'bomb' : 'air'] += 1;
   if (isBmb(t) && p >= 0) (H.bp || (H.bp = {}))[p] = S.hour; }   // H.bp: where bombers struck lately (fighter patrols go there)
@@ -239,14 +240,14 @@ function bombBuildings(p, n, f = 1){ let lv = Math.min(4, Math.floor(n*0.75*f + 
 const bombCityF = t => t === 'stealth' ? 1.25 : 1.5;
 // return fire of the defenders' air defence at a manned wing (saturated SAMs fire less)
 function aaFire(a, defs, scale){ const aa = {}; for (const b of defs){ const v = sideAV([b], b.owner, scale*(0.8 + rng()*0.4)*(1 - (b.sat || 0))); for (const k in v) aa[k] = (aa[k] || 0) + v[k]; }
-  aa.soft = aa.armored = aa.naval = 0; hurt(a, aa, 1/Math.max(1, effHP(a))); }
+  aa.soft = aa.armored = aa.naval = 0; hitBy(byShare(defs, count), 'ad', () => hurt(a, aa, 1/Math.max(1, effHP(a)))); }
 // armed UAV (level IV+): one salvo of light missiles at hostile forces in p (and sometimes a building), after running the air defence
 function uavSalvo(a, p){ const o = a.owner, n0 = count(a), r = droneAD(a, p, 0.5), where = G.P[p].cityName || G.P[p].name; if (!count(a)) return;
   const defs = stationaryAt(p).filter(b => atWar(o, b.owner) && count(b) > 0); let bn = '';
   if (S.owner[p] >= 0 && S.owner[p] !== o && atWar(o, S.owner[p]) && rng() < (uavLv(o) >= 5 ? 0.35 : 0.2)) bn = preciseHit(p, 0, 12);
   if (!defs.length && !bn) return; let dealt = 0, killed = 0;
   if (defs.length){ const h0 = defs.reduce((s0, b) => s0 + effHP(b), 0), u0 = defs.reduce((s0, b) => s0 + count(b), 0), av = avScale(sideAV([a], o, STRIKE*0.6*(0.8 + rng()*0.4)), 1/(1 + 0.3*r.jam)), tot = defs.reduce((s0, b) => s0 + armyHP(b), 0) || 1;
-    for (const b of defs) hurt(b, av, bunkerF(b, p)/tot*atSeaF(p, b, escortAt(p, b.owner))); dealt = Math.round(h0 - defs.reduce((s0, b) => s0 + effHP(b), 0)); killed = u0 - defs.reduce((s0, b) => s0 + count(b), 0); noteHit(defs[0].owner, 'drone'); }
+    hitBy(o, 'strike', () => { for (const b of defs) hurt(b, av, bunkerF(b, p)/tot*atSeaF(p, b, escortAt(p, b.owner))); }); dealt = Math.round(h0 - defs.reduce((s0, b) => s0 + effHP(b), 0)); killed = u0 - defs.reduce((s0, b) => s0 + count(b), 0); noteHit(defs[0].owner, 'drone'); }
   fxAt('strike', p, {}, o); if (dealt > 0) fxAt('dmg', p, {text:`−${dealt}`, color:'#ffb27a', dy:-40}, o);
   if (isSeat(o)){ tell(o, `UAV missiles over ${where}: ${dealt} damage${killed ? `, ${killed} unit${killed > 1 ? 's' : ''} destroyed` : ''}${bn ? ', ' + bn : ''}${r.lost ? `; ${r.lost} UAV lost to air defence` : ''}.`, dealt || bn ? 'good' : 'info', p); bump(o, 'unitsKilled', killed); }
   for (const me of seatsBut(o)) if (defs.some(b => b.owner === me) || (bn && S.owner[p] === me)) tell(me, `${nationName(o)} armed UAV fired on ${where}: ${dealt} damage${bn ? ', ' + bn : ''}.`, 'bad', p);
@@ -256,7 +257,7 @@ function mpaHunt(a, p){ const o = a.owner, zones = G.P[p].sea ? [p, ...G.P[p].nb
   let best = -1, bs = 0; for (const z of zones){ const sc = stationaryAt(z).filter(b => atWar(o, b.owner) && shipsN(b)).reduce((s0, b) => s0 + power(b)*(b.u.sub ? 2 : 1), 0); if (sc > bs){ bs = sc; best = z; } }
   if (G.P[p].sea || best >= 0) tradeAirRaid(o, best >= 0 ? best : p, power(a));   // the patrol also hunts convoys on trade routes here
   if (best < 0) return; const defs = stationaryAt(best).filter(b => atWar(o, b.owner) && shipsN(b) && count(b)), h0 = defs.reduce((s0, b) => s0 + effHP(b), 0), u0 = defs.reduce((s0, b) => s0 + count(b), 0), subs0 = defs.reduce((s0, b) => s0 + (b.u.sub || 0), 0);
-  const av = sideAV([a], o, STRIKE*0.4*(0.8 + rng()*0.4)), tot = defs.reduce((s0, b) => s0 + armyHP(b), 0) || 1; for (const b of defs) hurt(b, av, 1/tot);
+  const av = sideAV([a], o, STRIKE*0.4*(0.8 + rng()*0.4)), tot = defs.reduce((s0, b) => s0 + armyHP(b), 0) || 1; hitBy(o, 'strike', () => { for (const b of defs) hurt(b, av, 1/tot); });
   aaFire(a, defs, 1);
   const dealt = Math.round(h0 - defs.reduce((s0, b) => s0 + effHP(b), 0)), killed = u0 - defs.reduce((s0, b) => s0 + count(b), 0), subsK = subs0 - defs.reduce((s0, b) => s0 + (b.u.sub || 0), 0);
   fxAt('strike', best, {}, o); if (dealt > 0) fxAt('dmg', best, {text:`−${dealt}`, color:'#ffb27a', dy:-40}, o);
@@ -316,7 +317,7 @@ function resolveStrike(a, p){
   // bombers over a city hit the troops sheltering there 50% harder (a Stealth Bomber 25%: bombCityF)
   const av = avScale(sideAV([a], o, STRIKE*(0.8 + rng()*0.4)), jamF*(BF && city ? bombCityF(T) : 1)), tot = defs.reduce((s0, b) => s0 + armyHP(b), 0) || 1;
   // (troops at sea take AT_SEA's factor, as in a battle at sea: atSeaF, rules/combat.js; a force on the move is not in a bunker)
-  for (const b of defs){ const f = (b.to == null ? bunkerF(b, p) : 1)/tot; hurt(b, av, f*digF(b)*atSeaF(p, b, escortAt(p, b.owner))); }
+  hitBy(o, 'strike', () => { for (const b of defs){ const f = (b.to == null ? bunkerF(b, p) : 1)/tot; hurt(b, av, f*digF(b)*atSeaF(p, b, escortAt(p, b.owner))); } });
   noteHit(defs[0].owner, T, p);
   // air defence fires back at manned aircraft (drones already ran the gauntlet); at an ASF Attack every hostile force there fires, escorts too
   if (!UNITS[T].dr) aaFire(a, foes || defs, BF ? 1.2 : 2);
@@ -493,7 +494,7 @@ function missileImpact(m){
   if (landHit){ warDamage(m.to, m.k === 'bm' ? 22 : 12); if (o0 !== m.owner) damageLinks(m.to, LINK_DMG[m.k] || 48); }
   const M0 = mslOf(m.owner, m.k), defs = stationaryAt(m.to).filter(b => atWar(m.owner, b.owner) && count(b) > 0), unitsBefore = defs.reduce((s0, b) => s0 + count(b), 0), hpBefore = defs.reduce((s0, b) => s0 + effHP(b), 0);
   if (defs.length){ const tot = defs.reduce((s0, b) => s0 + armyHP(b), 0) || 1, f0 = K*M0.power*(0.85 + rng()*0.3)*12;
-    const av = {soft:f0*MSL_VS.soft, armored:f0*MSL_VS.armored, air:f0*MSL_VS.air, naval:f0*MSL_VS.naval}; for (const b of defs){ hurt(b, av, bunkerF(b, m.to)/tot); if (m.k === 'bm') b.m = Math.max(0, (b.m ?? 80) - 25); } removeEmpty(); }   // (the garrison's Bunker)
+    const av = {soft:f0*MSL_VS.soft, armored:f0*MSL_VS.armored, air:f0*MSL_VS.air, naval:f0*MSL_VS.naval}; hitBy(m.owner, 'missile', () => { for (const b of defs) hurt(b, av, bunkerF(b, m.to)/tot); }); for (const b of defs){ if (m.k === 'bm') b.m = Math.max(0, (b.m ?? 80) - 25); } removeEmpty(); }   // (the garrison's Bunker)
   let wrecked = '';
   if (m.k === 'bm' && S.owner[m.to] >= 0 && landHit){ const ks = BK.filter(k => S.bld[m.to][k] > 0); if (ks.length){ const k = ks[Math.floor(rng()*ks.length)], h = bldHit(m.to, k); bunkerNews(m.to, [h], 'Ballistic missile'); if (h.lost && !h.bunker) wrecked = BUILD[k].name; } }
   const killed = unitsBefore - defs.reduce((s0, b) => s0 + count(b), 0), dealt = Math.round(hpBefore - defs.reduce((s0, b) => s0 + effHP(b), 0));
@@ -517,9 +518,13 @@ function wmdCivil(p, v, share, bk = 1){ if (!G.P[p] || G.P[p].sea) return; const
 // the share frac of force a's present health (armour and ships hard), Bunker protection bk of its own province's Bunker; returns the damage and units lost
 function wmdShare(a, soft, hard, bk = 1){ const f = a.owner >= 0 && a.owner === S.owner[a.at] ? 1 - bunkerRed(bunkerLv(a.at))*bk : 1; let dmg = 0, lost = 0;
   for (const t of UT){ const n = a.u[t]; if (!n) continue; const c = UNITS[t].cls, d = (n*UNITS[t].hp - a.w[t])*(c === 'armored' || c === 'naval' ? hard : soft)*f; a.w[t] += d; dmg += d;
-    while (a.w[t] >= UNITS[t].hp - 1e-9 && a.u[t] > 0){ a.w[t] = Math.max(0, a.w[t] - UNITS[t].hp); a.u[t]--; lost++; } if (!a.u[t]) a.w[t] = 0; }
+    while (a.w[t] >= UNITS[t].hp - 1e-9 && a.u[t] > 0){ a.w[t] = Math.max(0, a.w[t] - UNITS[t].hp); a.u[t]--; lost++; } if (!a.u[t]) a.w[t] = 0;
+    if (KBY !== null && n > a.u[t]) IM.emit('kill', KBY, a, t, n - a.u[t], KHOW); }   // (the XP: rules/combat.js hitBy)
   return {dmg, lost}; }
 // a gas or radiation zone at p for hrs hours (one a province: radiation outranks gas, the longer of two of one kind wins; it does not stack)
+// units that fall in a gas or radiation zone in its first HAZ_XP_H hours count as kills of the side that fired the missile (the XP; question 6 of
+// docs/XP-RANKS-PROPOSAL.md, its suggested answer); after that nobody's
+const HAZ_XP_H = 6;
 function setHaz(p, k, hrs, by){ const H = S.haz || (S.haz = {}), z = H[p];
   if (z && S.hour < z.until && ((z.k === 'rad' && k === 'gas') || (z.k === k && z.until >= S.hour + hrs))) return;
   H[p] = {k, h0:S.hour, until:S.hour + hrs, by}; }
@@ -535,14 +540,15 @@ const hazRate = z => z.k === 'gas' ? MSL_WMD.chem.rate : MSL_WMD.nuc.rate*Math.m
 function hazHurt(a, z){ const W = MSL_WMD[z.k === 'gas' ? 'chem' : 'nuc'], f = hazRate(z)*rCbrn(a.owner)*bunkerF(a, a.at); let dmg = 0, lost = 0;
   for (const t of UT){ const n = a.u[t]; if (!n) continue; const c = UNITS[t].cls; if (c === 'air' || c === 'naval') continue;
     const d = (n*UNITS[t].hp - a.w[t])*f*(c === 'armored' ? W.armF : 1); a.w[t] += d; dmg += d;
-    while (a.w[t] >= UNITS[t].hp - 1e-9 && a.u[t] > 0){ a.w[t] = Math.max(0, a.w[t] - UNITS[t].hp); a.u[t]--; lost++; } if (!a.u[t]) a.w[t] = 0; }
+    while (a.w[t] >= UNITS[t].hp - 1e-9 && a.u[t] > 0){ a.w[t] = Math.max(0, a.w[t] - UNITS[t].hp); a.u[t]--; lost++; } if (!a.u[t]) a.w[t] = 0;
+    if (KBY !== null && n > a.u[t]) IM.emit('kill', KBY, a, t, n - a.u[t], KHOW); }
   return {dmg, lost}; }
 // the hourly step of the zones (rules/tick.js, after the missiles): every ground force in a zone takes its share, a zone ends at its hour; a chemical
 // or nuclear stock in a city its builder no longer holds is destroyed (M8: at once, from ownChanged, and again here for safety); computer forces walk
 // out of a zone (aiHazOut, rules/ai.js)
 function hazHour(){ wmdSweep(); const H = S.haz; if (!H) return; let any = false;
   for (const k in H){ const z = H[k], p = +k; if (S.hour >= z.until){ delete H[k]; continue; } any = true; let dmg = 0, lost = 0;
-    for (const a of S.armies){ if (a.at !== p || a.air || a.fly || !count(a)) continue; const r = hazHurt(a, z); dmg += r.dmg; lost += r.lost;
+    for (const a of S.armies){ if (a.at !== p || a.air || a.fly || !count(a)) continue; const r = hitBy(S.hour - z.h0 < HAZ_XP_H && z.by != null ? z.by : null, 'zone', () => hazHurt(a, z)); dmg += r.dmg; lost += r.lost;
       if (r.lost && isSeat(a.owner)){ bump(a.owner, 'unitsLost', r.lost); tell(a.owner, `${armyName(a)} lost ${pluN(r.lost, 'unit')} to ${z.k === 'gas' ? 'the gas' : 'radiation'} at ${placeOf(p)}.`, 'bad', p); } }
     if (dmg >= 0.5) IM.emit('fxHaz', {p, k:z.k, dealt:Math.round(dmg), lost}); }
   if (!any) delete S.haz;
@@ -575,7 +581,7 @@ function chemImpact(m){ const p = m.to, n = m.owner, W = MSL_WMD.chem, M = MISSI
   // every force standing there, whoever's (the Bunker as for any hit)
   const defs = stationaryAt(p).filter(b => count(b) > 0), u0 = new Map(defs.map(b => [b, count(b)])), h0 = new Map(defs.map(b => [b, effHP(b)]));
   if (defs.length){ const tot = defs.reduce((s0, b) => s0 + armyHP(b), 0) || 1, f0 = K*M.blast*(0.85 + rng()*0.3)*12;
-    const av = {soft:f0*MSL_VS.soft, armored:f0*MSL_VS.armored, air:f0*MSL_VS.air, naval:f0*MSL_VS.naval}; for (const b of defs) hurt(b, av, bunkerF(b, p)/tot); }
+    const av = {soft:f0*MSL_VS.soft, armored:f0*MSL_VS.armored, air:f0*MSL_VS.air, naval:f0*MSL_VS.naval}; hitBy(n, 'missile', () => { for (const b of defs) hurt(b, av, bunkerF(b, p)/tot); }); }
   const hrs = has(n, 'chem_long') ? M.zoneLong : M.zone; setHaz(p, 'gas', hrs, n);
   wmdCivil(p, G.P[p].city ? M.civ : M.civRural, M.pop);
   const by = new Map(); for (const b of defs){ const r = by.get(b.owner) || {d:0, k:0}; r.d += h0.get(b) - effHP(b); r.k += u0.get(b) - count(b); by.set(b.owner, r); }
@@ -591,8 +597,8 @@ function nucImpact(m){ const p = m.to, n = m.owner, W = MSL_WMD.nuc, M = MISSILE
   // the blast (the missile's own, MISSILES): the Nuclear Ballistic Missile half the health of every force there, whoever's (armour and ships 40%;
   // aircraft on the ground as soft units; a Bunker counts half), 12% next door (armour and ships 8%); the Nuclear Cruise Missile 30% (25%), nothing next door
   const by = new Map(), add = (o, r) => { const x = by.get(o) || {d:0, k:0}; x.d += r.dmg; x.k += r.lost; by.set(o, x); };
-  for (const a of forcesIn(p, true)) add(a.owner, wmdShare(a, M.soft, M.hard, W.bunker));
-  const ring = M.nbSoft > 0 || M.nbCiv > 0, nbs = ring ? P.nbs.filter(q => G.P[q]) : [], nbD = new Map(); for (const q of nbs) for (const a of forcesIn(q, true)){ const r = wmdShare(a, M.nbSoft, M.nbHard, W.bunker); add(a.owner, r); nbD.set(q, (nbD.get(q) || 0) + r.dmg); }   // (nbD: the damage next door, for the client's numbers)
+  hitBy(n, 'missile', () => { for (const a of forcesIn(p, true)) add(a.owner, wmdShare(a, M.soft, M.hard, W.bunker)); });
+  const ring = M.nbSoft > 0 || M.nbCiv > 0, nbs = ring ? P.nbs.filter(q => G.P[q]) : [], nbD = new Map(); for (const q of nbs) for (const a of forcesIn(q, true)){ const r = hitBy(n, 'missile', () => wmdShare(a, M.nbSoft, M.nbHard, W.bunker)); add(a.owner, r); nbD.set(q, (nbD.get(q) || 0) + r.dmg); }   // (nbD: the damage next door, for the client's numbers)
   let wrecked = [];
   if (!sea){ // building hits (two; the Bunker shields as for any hit), then every building knocked out (48 h); roads and rails cut (96 h); radiation (48 h)
     const hits = []; for (let i = 0; i < M.hits; i++){ const ks = BK.filter(k => S.bld[p][k] > 0); if (!ks.length) break; const k = ks[Math.floor(rng()*ks.length)], h = bldHit(p, k); hits.push(h); if (h.lost && !h.bunker) wrecked.push(BUILD[k].name); }

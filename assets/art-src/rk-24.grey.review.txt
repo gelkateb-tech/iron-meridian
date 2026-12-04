@@ -1,0 +1,3 @@
+FLAG
+- 2. An extra wing layer under the left wing fails to match the layout in picture 2.
+- 6. Duplicated asymmetrical wing geometry on the left side catches the eye.
