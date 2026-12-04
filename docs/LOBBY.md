@@ -318,6 +318,8 @@ The banner and the tabs run across the frame; three cards per row; the pay bar s
 
 The owner: "never straight away: after a short delay (about 3 seconds on the menu, and in a match only once the map has loaded and nothing urgent is happening, like a battle or a war warning). At most once per visit, so it doesn't annoy. Not again until the next time I open the game."
 
+**Test pages:** an automated page (`navigator.webdriver`, test builds only) counts the deal as already shown, so the old page tests run as before with no card over them; a test that checks the deal opens the page with `?deals=1`. The public build has no such flag.
+
 **A visit is one page load.** A flag in memory (`DEAL_VISIT`) is set the moment a deal card shows. It is never stored, so the next opening of the game is a new visit. After "No thanks", after buying, or after the card closes any other way, no deal shows again in this visit.
 
 **On the main menu:** a 3-second timer starts when the main menu is shown and stays shown. If the player leaves the main menu before 3 seconds, the timer stops, and starts again (from 0) the next time the main menu shows. It does not start while the first-visit tips are showing (section 8), during the tutorial, or while any other sheet is open.
@@ -445,13 +447,13 @@ Online these three are not called: the server knows.
 
 ### 9.4 Names to keep
 
-The draft `docs/ONLINE-SERVER.md` (section 16) names some calls differently: `me` = `profile`, `catalogue` = `shopCatalogue`, `buy` = `startPurchase`, `deal` = `deals` (one deal there, an ordered list here). **The names in this document are the ones to build**; the draft should be renamed to match when it is committed. Its endpoints, error codes and live channel are the same.
+The draft of `docs/ONLINE-SERVER.md` (section 16) named some calls differently: `me` = `profile`, `catalogue` = `shopCatalogue`, `buy` = `startPurchase`, `deal` = `deals` (one deal there, an ordered list here). **The names in this document are the ones built**, and the committed `docs/ONLINE-SERVER.md` uses them. Its endpoints, error codes and live channel are the same.
 
 ### 9.5 Checks for the data layer
 
-- A Node test (`.test/lobby-data.js`) runs every call on the local adapter with a fake `localStorage`, and checks every answer has the documented fields, every greyed item has a `why`, and nothing throws.
-- A second adapter, `LOBBY_FAKE_SERVER` (test only), answers like an online server (open games enabled, a wallet with gold and an end date, payments "pending"). The page tests open every screen with it and check that the screens show it **with no screen change**: Join enabled, the date under the gold, a pay button that waits. This is the proof that "switching on only means connecting".
-- `tools/split-lint.js` gets `lobby-data.js` added to its list of files with no DOM.
+- A Node test (`.test/lobby-layer.js`; not `lobby-data.js`, because `tools/mkpage.sh` copies the root `lobby-data.js` into `.test/`) runs every call on the local adapter with a fake `localStorage`, and checks every answer has the documented fields, every greyed item has a `why`, and nothing throws. It also checks the file has no DOM, no `localStorage` and no network code.
+- A second adapter, a fake server (test only, written inside `.test/lobby-screens.js`, not shipped), answers like an online server (open games enabled, a wallet with gold and an end date, payments "pending"). The page tests open every screen with it and check that the screens show it **with no screen change**: Join enabled, the date under the gold, a pay button that waits. This is the proof that "switching on only means connecting".
+- `tools/split-lint.js` is for the rules files and stays as it is; the no-DOM check of `lobby-data.js` is in `.test/lobby-layer.js`.
 
 ---
 
@@ -473,7 +475,7 @@ There is one live game (the autosave `iron-meridian-save-v5`), three manual snap
 | `iron-meridian-lobby` (new) | The lobby's own device record: `{v:1, name, firstVisit, tipsDone, deals:{id:{first, dismissed}}, lastTab}` | under 1 KB |
 | `iron-meridian-profile` | Owned by the XP plan (rank, XP, games' best XP). The lobby only reads it through `rankOf()` | small |
 
-The game id: `'L' + Date.now().toString(36) + 4 random characters` (local games start with L; server games get the server's ids). The page also writes it into the game as `S.gid` (a page field, not a rule field: `saveJSON` keeps it and `restore` keeps it, the rules never read it, and the headless golden run never sets it). The XP plan asked for exactly this id (its section h).
+The game id: `'L' + Date.now().toString(36) + 4 random characters` (local games start with L; server games get the server's ids). **As built: the id is not written into the game.** Writing `S.gid` into the state changed the golden fingerprint from day 1 (the golden run hashes the whole saved state), so the page keeps the id beside the game it opened (`LB.cur`: id and key) and the save stays exactly as before. The XP plan's id (its section h) is `LB.cur.id`; if the XP plan needs the id inside the save, it must come with a new golden file, agreed with the owner.
 
 ### 10.3 Moving today's saves in (the first start of the new build)
 
@@ -558,7 +560,7 @@ Every picture slot goes through **one table**, `LOBBY_ART` in `index.html`, and 
 
 ### 12.1 Changes
 
-- **New files:** `lobby-data.js` (the data layer and both local adapters; no DOM), `.test/lobby-data.js`, `.test/lobby-screens.js`.
+- **New files:** `lobby-data.js` (the data layer and both local adapters; no DOM), `.test/lobby-layer.js`, `.test/lobby-screens.js`.
 - **`index.html`:** the lobby screens as a new full-screen layer (`#lobby`, above the map, under toasts), its CSS in market style B, `LOBBY_ART`, `rankOf()`, `gameMeta()` hooks, the deal timing hook, the first-visit tips. Boot (`start()`): always the main menu. `begin`: no `clearSave()`, a new game id and key. `save()` and `loadSaved()`: the current game's key. Help and Settings: "Main menu". Settings: the Save slots block removed.
 - **Not changed:** `rules/*.js` (still separate files, same rules), the map look, the in-game screens (except the deal hook and the way in and out), the end screen's layout.
 - **`LATER.md`:** "Officers: a later season (season 2 to 4); the main menu keeps room for the button", with the owner's words.
@@ -570,6 +572,13 @@ Every picture slot goes through **one table**, `LOBBY_ART` in `index.html`, and 
 - **Page tests that drive the old start screen are updated, not deleted.** About 100 tests click `begin` and `start`. 74 of them go through `.test/pick-nation.js`; that helper first opens the lobby (Find New Games > Play now) when the main menu is showing, so they keep working unchanged. The others are updated one by one to call the same helper. Tests with direct changes: `fp-final.js` (the end screen's `newgame` now opens Find New Games; still 8 tiles and the 4 buttons in that order), `nat-oldsave.js` (an old-build save in `iron-meridian-save-v5` must show in My Games and on the game card, and Continue must load it exactly as before), `playtest.js` (the save slots now in My Games), `mk-click.js` (the tutorial key).
 - **New page tests** (`.test/lobby-screens.js`): every screen on a desktop (1440 × 900) and a phone (390 × 844) with no console error; old saves and slots listed; Continue and Play load the right game; Play now starts a game without deleting another; the 3-game limit; a finished game goes to Archives with its 8 tiles; the deal shows once per page load, 3 s after the menu, never during a battle, a war warning or an incoming missile; every greyed button gives its reason; the fake-server adapter shows the online state with no screen change.
 - **Screenshots** for the owner on desktop and phone: main menu (with a game, and empty), Find New Games, My Games, Archives with the stats view, the four Shop tabs, the deal card, More, and the first-visit tips.
+
+### 12.3 As built (4 December 2026)
+
+- **Built:** every screen in sections 2 to 8, the data layer (section 9), the keys and the adoption of old saves (section 10), the picture table with placeholders (section 11). `lobby-data.js` is in `tools/build.js`'s list of root scripts.
+- **Different from the design:** `S.gid` is not written (section 10.2); the data test is `.test/lobby-layer.js` (section 9.5); the fake server lives in the page test (section 9.5); test pages hold the deal back unless `?deals=1` (section 7.2); the subscription chip on a phone drops the year when the end date is this year.
+- **Tests changed** (updated, none deleted): `.test/pick-nation.js` (new `toPicker(p)`: main menu > Find New Games > Play now, used by `pickNation`; new `playCard(p)`: the main menu card's Play, the old Continue); `tools/split-golden.js` (the same lobby step before the picker). Tests that waited for the start screen now call `toPicker`: air-tap, asf-harass-shots, cities-panel, feel, fp-battle, fp-final, patrol-loop, patrol-loop-shots, playtest, rebels2-page, rebels2-scene, tut, black-map, cfx-flight, cfx-perf, cfx-shots, city-perf, eco-rep1, fx-anchor, mk-cap, mk-click, mk-shot, nat-africa-shots, nat-americas-shots, nat-asia-shots, nat-europe-shots, nat-me-shots, nat-oceania-shots, nat-play, nat-shots, nat-split-shots, nat-world, perf-ui, rdstale, rotate, stealth-play, territory-ui, uicon-ui-shots, unit-display-shots, v4research-shots. Tests that pressed Continue now press the card's Play (`playCard`): nat-oldsave, nat-world, v3trade, x1000-oldsave. `playtest.js`: "save to a slot and load it" became "leave to the main menu and continue from My Games". `mk-click.js`: the tutorial key (`iron-meridian-tutorial`).
+- **The old save check** in `.test/lobby-screens.js` makes its save with master c39d20c's own page (built once in `.test/basec39`, about 22 MB, code only; its assets link to `.test/assets`).
 
 ---
 

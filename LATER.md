@@ -38,6 +38,11 @@ Plan the code for these, but don't build them yet. (Owner's spec; this replaces 
 ## Seasonal art
 - A script that makes each season's skins and flags with Google's Gemini API (Nano Banana) and waits for the owner's approval before they go live.
 
+## Officers (a later season)
+- Officers: a later season (season 2 to 4); the main menu keeps room for the button. The main menu's tile row is laid out on six columns
+  and holds five tiles today, so the Officers tile takes the sixth column then with no change to the screen (docs/LOBBY.md 2.1).
+  Source: owner, 2026-12-03: "No Officers button. Officers come in a later season (season 2 to 4): add that to LATER.md, and leave room for the button then."
+
 ## New buildings (planned, don't build yet; these don't need the multiplayer server)
 Each one needs pictures later, in the same angled style as the other buildings: one picture per level for each of them.
 - **Radar station.** Buildable in any province, not only in cities. About 300 km vision, more with each level. Enemies can see it, target it and destroy it, so players have to build their vision and protect it.
