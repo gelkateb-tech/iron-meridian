@@ -1,0 +1,307 @@
+// The lobby's data layer (docs/LOBBY.md section 9): every screen outside the game reads and changes its data ONLY through LOBBY.
+// No DOM here and no game state (S): the page passes in what it needs (LOBBY.init({store}) and the three page hooks in LOBBY.local).
+// Two adapters with the same calls and the same answers:
+//   data:     LOBBY_LOCAL today (this device: the storage the page hands in, and the saves); a server adapter later (HTTPS and one live channel)
+//   payments: PAY_OFF today (every call answers 'payments-off'); later the web (Stripe), iOS (StoreKit) or Android (Play Billing) adapter
+// Going online means one line at start-up, LOBBY.use({data:SERVER, pay:PAY_WEB}); no screen changes.
+// Every call returns a promise of plain data. An expected refusal is an answer, never an exception: {ok:false, why, text}. Every list item and
+// every button carries its own enabled and why, so the screens grey out what the data says, with the data's reason.
+(function(root){
+'use strict';
+
+const KEYS = {save:'iron-meridian-save-v5', slot:i => 'iron-meridian-slot-' + i, game:id => 'iron-meridian-game-' + id, gamePre:'iron-meridian-game-',
+  index:'iron-meridian-games', archive:'iron-meridian-archive', lobby:'iron-meridian-lobby', profile:'iron-meridian-profile',
+  ach:'iron-meridian-ach', settings:'iron-meridian-settings', tut:'iron-meridian-tutorial'};
+const LIMIT_GAMES = 3, SPACE_MAX = 4.5e6, GAME_ROOM = 1e6, ARCH_MAX = 300, DAY_MS = 864e5;
+const TEXT = {
+  offline:'Multiplayer coming soon.',
+  server:'Needs the server.',
+  'payments-off':'Payments are not connected yet.',
+  'sub-needed':'A subscription perk. Needs the server.',
+  'accounts':'Accounts come with multiplayer.',
+  limit:'You have 3 games in progress on this device. Finish or delete one to start another.',
+  'storage-full':'Not enough space on this device for another game. Delete a game in My Games.',
+  closed:'Joining has closed.', full:'This game is full.', 'not-enough-gold':'Not enough gold.', pending:'Waiting for the store.',
+  error:'Something went wrong.',
+};
+const refuse = (why, text) => ({ok:false, why, text:text || TEXT[why] || TEXT.error});
+
+// ---- the rank placeholder (docs/LOBBY.md 2.4). Every rank, level, XP and insignia comes through rankOf(); until the XP and ranks plan is
+// built it is Recruit, level 1, 0 XP, the next level at 50 XP. insignia(size) is an SVG string: a plain olive stripe (a placeholder).
+function rankOf(profile){
+  const r = {n:0, name:'Recruit', level:1, xp:0, xpLevel:0, xpNext:50, placeholder:true};
+  r.insignia = (sz = 24) => `<svg class="lb-ins" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v15l-8 4-8-4z" fill="#3c4a2c" stroke="#a3b58a" stroke-width="1.2"/><path d="M7 10l5 3 5-3" fill="none" stroke="#dfe8c9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return r;
+}
+
+// ---- one game's figures, from a save object (the live state or a parsed save: both have the same fields; docs/LOBBY.md 4.4).
+// VP = land provinces held (D20 changes only this function); rank from the last daily history row; unread = the in-game Diplomacy badge's count.
+function gameMeta(s, vpNeed){
+  if (!s || !Array.isArray(s.nations) || !s.nations[0]) return null;
+  const me = s.nations[0], own = Array.isArray(s.owner) ? s.owner : [];
+  let vp = 0; for (const o of own) if (o === 0) vp++;
+  let place = null, of = null; const H = Array.isArray(s.hist) && s.hist.length ? s.hist[s.hist.length - 1] : null;
+  if (H && Array.isArray(H.n)){ const alive = H.n.filter(Boolean); of = alive.length; const mine = H.n[0]; if (mine && me.alive !== false) place = 1 + alive.filter(r => r[0] > mine[0]).length; }
+  const mute = s.mute || {}, muted = n => !!mute[n];
+  let msgs = 0; for (const k in s.unread || {}) if (!muted(+k)) msgs += s.unread[k] || 0;
+  let offers = 0; for (const o of s.offers || []) if (!muted(o.from)) offers++;
+  for (const o of s.deals || []) if (o.to === 0 && !muted(o.from)) offers++;
+  for (const o of (s.terr && s.terr.offers) || []) if (o.to === 0 && !muted(o.from)) offers++;
+  const decl = (s.decl || []).filter(d => d.to === 0).length;
+  const over = s.over || null, result = !over ? null : over === 'win' ? 'won' : me.alive === false ? 'defeated' : 'lost';
+  return {day:Math.floor((s.hour || 0)/24) + 1, hour:s.hour || 0, vp, vpNeed:vpNeed || null, place, of, unread:msgs + offers + decl, decl, offers, msgs, over, result,
+    reason:s.overReason || null, seed:s.seed, scn:s.scn || 'world', map:s.scn === 'world64' ? 'world64' : 'world', nation:{name:me.name, color:me.color},
+    savedAt:s.savedAt || null};
+}
+// the "needs me most" level of a game (docs/LOBBY.md 4.2): 6 under attack (online), 5 war declared on me, 4 ended and not seen,
+// 3 offers waiting, 2 unread messages, 1 the clock ran while away (online), 0 nothing waiting
+function needOf(e){
+  if (e.over && !e.endSeen) return {level:4, count:1, reason:'Ended: see the result'};
+  if (e.decl) return {level:5, count:e.decl, reason:e.decl > 1 ? `${e.decl} war declarations on you` : 'War declared on you'};
+  if (e.offers) return {level:3, count:e.offers, reason:e.offers > 1 ? `${e.offers} offers waiting` : '1 offer waiting'};
+  if (e.msgs) return {level:2, count:e.msgs, reason:e.msgs > 1 ? `${e.msgs} unread messages` : '1 unread message'};
+  return {level:0, count:0, reason:''};
+}
+const sortGames = L => L.sort((a, b) => b.need.level - a.need.level || b.need.count - a.need.count || (b.lastPlayed || 0) - (a.lastPlayed || 0));
+
+// ---- the archive record of a finished (or left) game, from a save object (docs/LOBBY.md 10.5). extra: {vpNeed, keptSave, result, now}
+function recordOf(s, id, extra = {}){
+  const m = gameMeta(s, extra.vpNeed); if (!m) return null;
+  const st = s.stats || {}, me = s.nations[0], H = Array.isArray(s.hist) ? s.hist : [];
+  const sc = H.map(r => r && r.n && r.n[0] ? r.n[0][0] : 0), step = Math.max(1, Math.ceil(sc.length/100)), chart = sc.filter((v, i) => i % step === 0 || i === sc.length - 1);
+  const last = H.length ? H[H.length - 1].n : null, rows = last ? last.map((r, i) => ({i, r})).filter(x => x.r).sort((a, b) => b.r[0] - a.r[0]) : [];
+  const standings = rows.slice(0, 10).map((x, k) => ({place:k + 1, name:s.nations[x.i].name, color:s.nations[x.i].color, score:x.r[0], alive:true, me:x.i === 0}));
+  if (last && !standings.some(x => x.me) && last[0]){ const k = rows.findIndex(x => x.i === 0); standings.push({place:k + 1, name:me.name, color:me.color, score:last[0][0], alive:true, me:true}); }
+  const now = extra.now || Date.now();
+  return {id, started:extra.started || null, ended:now, days:m.day, map:m.map, nation:m.nation, result:extra.result || m.result, reason:m.reason, coalition:m.reason === 'coalition',
+    vp:m.vp, vpNeed:m.vpNeed, place:m.place, of:m.of, xp:null,
+    tiles:{days:m.day, taken:st.taken || 0, unitsKilled:st.unitsKilled || 0, unitsLost:st.unitsLost || 0, peakArmy:st.peakArmy || 0, techs:Object.keys(me.tech || {}).length,
+      rareRes:st.rareRes || 0, bestRank:st.bestRank || null, bestRankDay:st.bestRankDay || null},
+    bigBattle:st.bigBattle ? {where:st.bigBattleAt || '', day:st.bigBattleDay || null, size:st.bigBattle} : null,
+    chart, standings, keptSave:extra.keptSave || null};
+}
+
+// ---- the shop's catalogue: the proposal's packs and prices (docs/SHOP-SUBSCRIPTION-PROPOSAL.md; waiting for the owner's OK). Data, not screen
+const usd = a => ({text:'$' + a.toFixed(2), amount:a, currency:'USD'});
+const CATALOGUE = {
+  gold:[[1, 0.99, 100, 0], [2, 4.99, 550, 10], [3, 9.99, 1200, 20], [4, 19.99, 2500, 25], [5, 49.99, 6500, 30], [6, 99.99, 14000, 40]]
+    .map(([i, p, g, b]) => ({id:'gold-' + i, gold:g, bonus:b, image:'gold-' + i, best:i === 6, price:usd(p)})),
+  sub:{name:'War Cabinet', proposal:true,
+    perks:[['Longer queues', 'Up to 4 units and 4 buildings queued in each city.', ''],
+      ['Fire control', 'Two more army modes, Aggressive and Offensive. (Default, Return Fire and Hold Fire are free for everyone.)', ''],
+      ['Rally point extras', 'Rally points for ships and aircraft, one per kind of unit, and joining a force on arrival.', ''],
+      ['Artillery targets', 'Choose what your artillery fires at first.', ''],
+      ['Your own games', 'Create games with your own map, speed and players.', 'with multiplayer'],
+      ['Clans', 'Create and lead a clan.', 'with multiplayer'],
+      ['More games at once', '10 instead of 3.', 'with multiplayer'],
+      ['The War Cabinet chat', '', 'with multiplayer']].map(([t, d, w]) => ({title:t, text:d, when:w})),
+    note:'Computer nations never get these. Everyone can win without them. Each purchase adds days to your end date; nothing renews by itself.',
+    list:[[30, 7.99], [60, 11.99], [186, 23.99], [365, 39.99]].map(([d, p]) => ({id:'sub-' + d, days:d, image:'sub-badge', best:d === 365, price:usd(p)}))},
+  goldText:{title:'What gold buys in a game', items:[
+    ['Speed-ups', 'Finish research, training and construction sooner. One tap skips up to 12 hours; up to 24 hours a game day.'],
+    ['The State Supplier', 'Buy oil, materials, iron, electronics or rare materials without the Market. One order a game day.'],
+    ['Healing', 'Heal a force by 10% a tap, outside battle. 3 taps a game day.']],
+    note:'Gold never buys units, research, land, victory points, the Command Pass or looks. Other players are not told when you use gold. No random boxes: you always see what you get.'},
+  pass:{active:false, text:'Command Pass: coming with seasons', line:'A free track and a paid track of season rewards, earned by playing.', tiers:5},
+  looks:{active:false, text:'Looks: coming later', line:'Flags, frames and badges, bought with money or earned by playing. Never with gold, never changing play.'},
+};
+const SAMPLE_GAMES = [[41, 68, 3, 4, 2*DAY_MS + 5*36e5], [12, 68, 1, 1, 6*DAY_MS + 20*36e5], [60, 68, 6, 1, 18*36e5], [27, 30, 2, 2, DAY_MS + 2*36e5]]
+  .map(([t, n, d, sp, left], i) => ({id:'sample-' + (i + 1), sample:true, map:{key:'world64', name:'World War III', thumb:'map-world64'}, seats:{taken:t, total:n}, day:d, speed:sp, joinLeft:left}));
+const NEWS = [
+  {id:'n3', date:'2026-12-04', title:'Lobby preview', text:'The new screens outside the game: the main menu, My Games, Find New Games, Archives and the Shop. Multiplayer, accounts and payments come later.', image:'news-1'},
+  {id:'n2', date:'2026-12-03', title:'Dev Build v79: polish', text:'Light, battles, big moments and screens: the polish round is in the Dev Build.', image:'news-2'},
+  {id:'n1', date:'2026-12-01', title:'Seasons are coming', text:'The Command Pass arrives with seasons: rewards for playing, a free track and a paid one.', image:'news-3'},
+];
+const DEALS = {'deal-gold':{id:'deal-gold', image:'deal-gold', title:'Gold week', line:'More gold on any pack while it lasts.', offer:'+30%', buy:'Get +30% gold', productId:'gold-3', len:DAY_MS, every:7*DAY_MS}};
+
+// ---- the payments adapter for today: nothing ever charges and nothing calls out
+const PAY_OFF = {
+  name:'off', payments:false,
+  startPurchase:() => refuse('payments-off'),
+  restorePurchases:() => refuse('payments-off'),
+  manageSubscription:() => refuse('payments-off'),
+};
+
+// ---- the local data adapter: this device's storage (handed in by the page: LOBBY.init({store}))
+function makeLocal(){
+  let store = null, now = () => Date.now();
+  const get = k => { try { return store ? store.getItem(k) : null; } catch (e) { return null; } };
+  const getJ = k => { const r = get(k); if (!r) return null; try { return JSON.parse(r); } catch (e) { return null; } };
+  const put = (k, v) => { try { store.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch (e) { return false; } };
+  const del = k => { try { store.removeItem(k); } catch (e) {} };
+  const keys = () => { const out = []; try { for (let i = 0; i < store.length; i++) out.push(store.key(i)); } catch (e) {} return out; };
+  const used = () => { let n = 0; for (const k of keys()){ const v = get(k); n += (k.length + (v ? v.length : 0))*2; } return n; };   // (UTF-16: 2 bytes a character)
+  const lobbyRec = () => Object.assign({v:1, name:null, firstVisit:null, tipsDone:false, deals:{}, lastTab:null}, getJ(KEYS.lobby) || {});
+  const setLobby = f => { const r = lobbyRec(); f(r); put(KEYS.lobby, r); return r; };
+  // (every reader of the archive calls index() first: the first start adopts a finished old autosave into the archive)
+  const archive = () => { const a = getJ(KEYS.archive); return a && Array.isArray(a.list) ? a : {v:1, list:[]}; };
+  let IDX = null;
+  // the game index (docs/LOBBY.md 10.2), built from the keys on the first start (10.3): today's autosave and the three slots are adopted where they
+  // are, nothing copied, renamed or deleted. The index is written last; it can always be rebuilt from the keys, so losing it loses nothing.
+  function index(){
+    if (IDX) return IDX;
+    const ix = getJ(KEYS.index);
+    if (ix && Array.isArray(ix.list)){ IDX = ix; return IDX; }
+    IDX = adopt(); return IDX;
+  }
+  function adopt(){
+    const list = [], arch = archive(); let archChanged = false;
+    const found = [[KEYS.save, 'A-save', 'autosave'], ...[1, 2, 3].map(i => [KEYS.slot(i), 'A-slot' + i, 'slot ' + i])];
+    for (const [key, id, label] of found){
+      const raw = get(key); if (!raw) continue;
+      let d = null; try { d = JSON.parse(raw); } catch (e) {}
+      const m = d ? gameMeta(d) : null;
+      if (!m){ list.push({id, key, adopted:label, bad:true, made:null, lastPlayed:0, nation:{name:'Cannot be read', color:'#777'}}); continue; }
+      const e = Object.assign({id, key, adopted:label, made:null, lastPlayed:m.savedAt || 0, endSeen:false, seenHour:null}, m);
+      if (m.over && key === KEYS.save){ e.endSeen = true; if (!arch.list.some(r => r.id === id)){ const rec = recordOf(d, id, {keptSave:key, now:m.savedAt || now()}); if (rec){ arch.list.unshift(rec); archChanged = true; } } }
+      list.push(e);
+    }
+    // an earlier copy of the same game (same seed and nation as an entry above it): its own entry, marked, so nothing is hidden
+    for (let i = 1; i < list.length; i++){ const e = list[i]; if (e.bad) continue; const o = list.slice(0, i).find(x => !x.bad && x.seed === e.seed && x.nation.name === e.nation.name); if (o) e.copyOf = o.id; }
+    const ix = {v:1, cur:list.length && !list[0].bad && !list[0].over ? list[0].id : null, list};
+    if (archChanged) put(KEYS.archive, arch);
+    put(KEYS.index, ix);   // (last: if it fails the next start tries again)
+    return ix;
+  }
+  const writeIndex = () => put(KEYS.index, IDX);
+  const entry = id => index().list.find(e => e.id === id) || null;
+  const visible = e => !e.deleted && !(e.over && e.endSeen);
+  const gameItem = e => { const need = e.bad ? {level:0, count:0, reason:'Cannot be read'} : needOf(e);
+    return {id:e.id, key:e.key, map:{key:e.map || 'world64', name:'World War III', thumb:'map-world64'}, nation:e.nation, day:e.day, hour:e.hour, vp:e.vp, vpNeed:e.vpNeed, place:e.place, of:e.of,
+      unread:e.unread || 0, need, over:e.over || null, result:e.result || null, endSeen:!!e.endSeen, local:true, adopted:e.adopted || null, copyOf:e.copyOf || null, bad:!!e.bad,
+      lastPlayed:e.lastPlayed || 0, saveFailed:e.saveFailed || null, seats:{taken:1, total:e.of || (e.map === 'world64' ? 68 : 15)}, enabled:!e.bad, why:e.bad ? 'error' : null}; };
+  const lobbyMade = e => !e.adopted;
+  const A = {
+    name:'local', online:false,
+    init(o){ store = o.store || null; if (o.now) now = o.now; IDX = null; },
+    status:() => ({online:false, signedIn:false, payments:false, build:null}),
+    // a new player: none of the lobby record, a save, a slot, a game key, achievements, seen tips, or the tutorial mark (docs/LOBBY.md 8.2)
+    isNewPlayer(){
+      if (get(KEYS.lobby) || get(KEYS.save) || get(KEYS.ach) || get(KEYS.tut) || get(KEYS.index)) return false;
+      if ([1, 2, 3].some(i => get(KEYS.slot(i)))) return false;
+      if (keys().some(k => k && k.indexOf(KEYS.gamePre) === 0)) return false;
+      const st = getJ(KEYS.settings); if (st && ((st.tipSeen && Object.keys(st.tipSeen).length) || st.tipsOff)) return false;
+      return true; },
+    visit(o){ return setLobby(r => { if (!r.firstVisit) r.firstVisit = now(); Object.assign(r, o || {}); }); },
+    profile(){ index(); const r = lobbyRec(), P = getJ(KEYS.profile), L = archive().list.filter(x => x.result !== 'left'), best = L.reduce((b, x) => x.place && (!b || x.place < b) ? x.place : b, null);
+      return {id:'device', name:r.name || 'Commander', flag:null, rank:rankOf(P), local:true,
+        record:{games:L.length, won:L.filter(x => x.result === 'won').length, lost:L.filter(x => x.result === 'lost').length, defeated:L.filter(x => x.result === 'defeated').length, best,
+          taken:L.reduce((s, x) => s + ((x.tiles && x.tiles.taken) || 0), 0), killed:L.reduce((s, x) => s + ((x.tiles && x.tiles.unitsKilled) || 0), 0),
+          lostUnits:L.reduce((s, x) => s + ((x.tiles && x.tiles.unitsLost) || 0), 0), longest:L.reduce((m, x) => Math.max(m, x.days || 0), 0)},
+        firstVisit:r.firstVisit, tipsDone:!!r.tipsDone}; },
+    setName(name){ const n = String(name || '').trim(); if (n.length < 3 || n.length > 20) return refuse('error', 'A name has 3 to 20 characters.');
+      setLobby(r => { r.name = n; }); return {ok:true}; },
+    wallet:() => ({gold:0, sub:null, pass:null}),
+    seasons:() => ({active:false, name:'Season 1', chapter:null, ends:null, tier:1, points:0, need:100, claim:false, enabled:false, why:'server', text:'Command Pass: coming with seasons'}),
+    news:() => NEWS.map(n => Object.assign({}, n)),
+    openGames(f = {}){
+      const sp = f.speed && f.speed !== 'any' ? +f.speed : null, pl = f.players || 'any';
+      const inP = n => pl === 'any' || (pl === 'small' && n <= 10) || (pl === 'mid' && n >= 11 && n <= 30) || (pl === 'big' && n >= 31);
+      return {note:'Multiplayer coming soon. These are sample games: you cannot join them yet.', sample:true,
+        list:SAMPLE_GAMES.filter(g => (sp == null || g.speed === sp) && inP(g.seats.total)).map(g => Object.assign({}, g, {joinEnds:now() + g.joinLeft, enabled:false, why:'offline', text:TEXT.offline}))}; },
+    // a new local game: an id and its own key; the entry is written by the first save (LOBBY.local.saved), so leaving the nation picker leaves nothing
+    startGame(){
+      const open = index().list.filter(e => visible(e) && lobbyMade(e) && !e.over && !e.bad).length;
+      if (open >= LIMIT_GAMES) return refuse('limit');
+      if (used() + GAME_ROOM > SPACE_MAX) return refuse('storage-full');
+      const id = 'L' + now().toString(36) + Math.random().toString(36).slice(2, 6);
+      return {ok:true, gameId:id, key:KEYS.game(id), local:true}; },
+    createGame:() => refuse('sub-needed'),
+    joinGame:() => refuse('offline'),
+    myGames(){ return sortGames(index().list.filter(visible).map(gameItem)); },
+    openGame(id){ const e = entry(id); if (!e) return refuse('error', 'That game is not on this device.');
+      const raw = get(e.key); if (!raw) return refuse('error', 'That game\'s save is missing on this device.');
+      let d = null; try { d = JSON.parse(raw); } catch (e2) { return refuse('error', 'That save cannot be read.'); }
+      return {ok:true, mode:'local', id, key:e.key, save:d}; },
+    deleteGame(id){ const ix = index(), e = entry(id); if (!e) return refuse('error');
+      if (!e.over && !e.bad){ const raw = get(e.key); let d = null; try { d = raw ? JSON.parse(raw) : null; } catch (x) {}
+        const rec = d ? recordOf(d, id, {result:'left', vpNeed:e.vpNeed, now:now()}) : null; if (rec){ const a = archive(); a.list.unshift(rec); put(KEYS.archive, a); } }
+      del(e.key); ix.list = ix.list.filter(x => x.id !== id); if (ix.cur === id) ix.cur = null; writeIndex(); emit('games'); return {ok:true}; },
+    archives(){ index(); return archive().list.map(r => ({id:r.id, ended:r.ended, nation:r.nation, result:r.result, vp:r.vp, vpNeed:r.vpNeed, place:r.place, of:r.of, xp:r.xp, days:r.days,
+      keptSave:!!r.keptSave, summary:!r.tiles})); },
+    archive(id){ index(); const r = archive().list.find(x => x.id === id); return r ? Object.assign({ok:true}, r) : refuse('error', 'That record is not on this device.'); },
+    // the kept full save of a finished game (World statistics and Replay; only the last finished game keeps it)
+    archiveSave(id){ index(); const r = archive().list.find(x => x.id === id); if (!r || !r.keptSave) return refuse('error', 'Kept for your last finished game only.');
+      const raw = get(r.keptSave); if (!raw) return refuse('error', 'Kept for your last finished game only.');
+      try { return {ok:true, mode:'local', id, key:r.keptSave, save:JSON.parse(raw)}; } catch (e) { return refuse('error'); } },
+    shopCatalogue(){ const off = {enabled:false, why:'payments-off', text:TEXT['payments-off']};
+      return {gold:CATALOGUE.gold.map(g => Object.assign({}, g, off)), goldText:CATALOGUE.goldText,
+        sub:Object.assign({}, CATALOGUE.sub, {list:CATALOGUE.sub.list.map(s => Object.assign({}, s, off))}), pass:CATALOGUE.pass, looks:CATALOGUE.looks,
+        restore:Object.assign({}, off), manage:Object.assign({}, off)}; },
+    // the deals this player may see, in order (docs/LOBBY.md 7.3). Today: the gold bonus sample, its buy button greyed
+    deals(){ const r = lobbyRec(), t = now(), out = [];
+      for (const D of Object.values(DEALS)){ const s = (r.deals || {})[D.id] || {};
+        if (s.first && t - s.first > D.every) s.first = null;   // (a week after it was first shown: a new one may come)
+        const ends = s.first ? s.first + D.len : t + D.len; if (s.first && t >= ends) continue;   // its countdown has run out
+        if (s.dismissed && t - s.dismissed < DAY_MS) continue;   // "No thanks": not again for 24 hours
+        out.push({id:D.id, image:D.image, title:D.title, line:D.line, offer:D.offer, buy:D.buy, productId:D.productId, ends, price:null, enabled:false, why:'payments-off', text:TEXT['payments-off']}); }
+      return out; },
+    dealSeen(id, what){ setLobby(r => { const d = r.deals[id] || (r.deals[id] = {}); if (what === 'shown' && !d.first) d.first = now(); if (what === 'dismissed') d.dismissed = now(); }); return {ok:true}; },
+    signIn:() => refuse('offline', TEXT.accounts),
+    signOut:() => refuse('offline', TEXT.accounts),
+    // ---- the page's three hooks (docs/LOBBY.md 9.3); online these are not called: the server knows
+    local:{
+      saved(id, key, meta, ok = true){ const ix = index(); let e = ix.list.find(x => x.id === id);
+        if (!e){ e = {id, key, made:now(), endSeen:false, seenHour:null}; ix.list.unshift(e); }
+        if (!ok){ e.saveFailed = meta ? meta.day : e.day; writeIndex(); emit('games'); return; }
+        Object.assign(e, meta || {}, {key, lastPlayed:now()}); delete e.saveFailed; delete e.copyOf; ix.cur = id; writeIndex(); emit('games'); },
+      ended(id, rec){ const ix = index(), e = ix.list.find(x => x.id === id), a = archive();
+        if (e){ e.over = rec.result === 'won' ? 'win' : 'lose'; e.result = rec.result; e.endSeen = true; }
+        const old = a.list.find(x => x.id === id); if (old) a.list = a.list.filter(x => x.id !== id);
+        // only the last finished game keeps its full save: an older lobby-made one is deleted, its record stays (adopted old saves are never deleted)
+        for (const r of a.list) if (r.keptSave && r.keptSave !== rec.keptSave){ if (r.keptSave.indexOf(KEYS.gamePre) === 0 && !ix.list.some(x => x.key === r.keptSave && !x.over)){ del(r.keptSave); ix.list = ix.list.filter(x => x.key !== r.keptSave); } r.keptSave = null; }
+        a.list.unshift(rec);
+        if (a.list.length > ARCH_MAX) for (const r of a.list.slice(ARCH_MAX)){ delete r.tiles; delete r.chart; delete r.standings; delete r.bigBattle; }
+        put(KEYS.archive, a); writeIndex(); emit('games'); emit('profile'); },
+      endSeen(id){ const e = entry(id); if (e){ e.endSeen = true; writeIndex(); } },
+      seen(id, hour){ const e = entry(id); if (e){ e.seenHour = hour; writeIndex(); } },
+      cur(){ return index().cur; },
+      entry(id){ const e = entry(id); return e ? Object.assign({}, e) : null; },
+    },
+  };
+  return A;
+}
+
+const LOBBY_LOCAL = makeLocal();
+const L = {};   // event listeners
+function emit(ev){ for (const fn of L[ev] || []) try { fn(ev); } catch (e) {} }
+let DATA = LOBBY_LOCAL, PAY = PAY_OFF;
+const P = v => Promise.resolve(v);
+const LOBBY = {
+  KEYS, TEXT, LIMIT_GAMES, rankOf, gameMeta, recordOf, needOf, sortGames,
+  init(o){ if (DATA.init) DATA.init(o || {}); return LOBBY; },
+  use(o){ if (o.data) DATA = o.data; if (o.pay) PAY = o.pay; emit('games'); emit('wallet'); emit('profile'); return LOBBY; },
+  get adapter(){ return DATA.name; },
+  get local(){ return DATA.local || null; },
+  isNewPlayer:() => DATA.isNewPlayer ? DATA.isNewPlayer() : false,
+  visit:o => P(DATA.visit ? DATA.visit(o) : {ok:true}),
+  status:() => P(Object.assign({}, DATA.status(), {payments:!!PAY.payments})),
+  profile:() => P(DATA.profile()),
+  setName:n => P(DATA.setName(n)),
+  wallet:() => P(DATA.wallet()),
+  seasons:() => P(DATA.seasons()),
+  news:() => P(DATA.news()),
+  openGames:f => P(DATA.openGames(f)),
+  startGame:o => P(DATA.startGame(o)),
+  createGame:o => P(DATA.createGame(o)),
+  joinGame:(id, pick) => P(DATA.joinGame(id, pick)),
+  myGames:() => P(DATA.myGames()),
+  openGame:id => P(DATA.openGame(id)),
+  deleteGame:id => P(DATA.deleteGame(id)),
+  archives:() => P(DATA.archives()),
+  archive:id => P(DATA.archive(id)),
+  archiveSave:id => P(DATA.archiveSave ? DATA.archiveSave(id) : refuse('server')),
+  shopCatalogue:() => P(DATA.shopCatalogue()),
+  startPurchase:(productId, o) => P(PAY.startPurchase(productId, o || {})),
+  restorePurchases:() => P(PAY.restorePurchases()),
+  manageSubscription:() => P(PAY.manageSubscription()),
+  deals:where => P(DATA.deals(where)),
+  dealSeen:(id, what) => P(DATA.dealSeen(id, what)),
+  signIn:m => P(DATA.signIn(m)),
+  signOut:() => P(DATA.signOut()),
+  on(ev, fn){ (L[ev] || (L[ev] = [])).push(fn); return () => { L[ev] = L[ev].filter(f => f !== fn); }; },
+  emit,
+};
+root.LOBBY = LOBBY; root.LOBBY_LOCAL = LOBBY_LOCAL; root.PAY_OFF = PAY_OFF;
+if (typeof module !== 'undefined' && module.exports) module.exports = {LOBBY, LOBBY_LOCAL, PAY_OFF, makeLocal};
+})(typeof window !== 'undefined' ? window : globalThis);

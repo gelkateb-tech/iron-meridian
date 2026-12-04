@@ -3498,6 +3498,305 @@ span.fchip{cursor:default} span.fchip::before{display:none}
 <div class="devp" id="devpanel" role="dialog" aria-label="Developer mode" hidden></div>
 <!--@ENDDEV-->
 <div id="modal" hidden><div id="menuGlobe" aria-hidden="true"></div><div class="sheet" id="sheet"></div></div>
+<!-- the screens outside the game (docs/LOBBY.md): main menu, Games, Shop, Command Pass, More; and the deal card -->
+<div id="lobby" hidden><div class="lb-bg"></div><div class="lb-globe" id="lbGlobe" aria-hidden="true"></div><div class="lb-frame" id="lbFrame"></div><div class="lb-sheet" id="lbSheet" hidden></div><div class="lb-tipbox" id="lbTip" hidden role="dialog" aria-label="Tip"></div><div class="lb-toast" id="lbToast" role="status" aria-live="polite"></div></div>
+<div id="deal" hidden></div>
+<style id="lobby-css">
+/* ===================== The screens outside the game (docs/LOBBY.md): main menu, Games (My Games, Find New Games, Archives), Shop,
+   Command Pass, More, the deal card and the first-visit tips. Market style B: a 64 px picture banner, a teal-slate tab row, our
+   brushed-metal panels; our gold only for gold, red only for badges and Find New Games, green only for "Active".
+   Phone first (one column, 16 px margins, 44 px taps); a desktop gets the same blocks in a centred frame up to 1,120 px in two columns;
+   a sideways phone gets the two columns with the bottom bar turned into a left rail. */
+#lobby{--lbg:#f3c64a; --lbg2:#b8861f; --lbslate:#24343b; --lbbar:58px; --lbpad:16px; position:fixed; inset:0; z-index:19; display:block; color:#f2f6f7; font-family:var(--body); background:#05080a; overflow:hidden}
+#lobby[hidden], #deal[hidden], #lobby [hidden]{display:none!important}
+#lobby *, #deal *{box-sizing:border-box}
+#lobby .lb-bg{position:absolute; inset:0; background:linear-gradient(180deg, rgba(3,5,6,.55), rgba(3,5,6,.82) 55%, rgba(3,5,6,.9)), url(assets/art/menu-background.webp) center 30% / cover no-repeat, #05080a}
+#lobby .lb-globe{position:absolute; pointer-events:none; left:50%; bottom:calc(var(--lbbar) + 8px + env(safe-area-inset-bottom, 0px)); width:min(78vw, 360px); aspect-ratio:1; transform:translateX(-50%); opacity:.9}
+#lobby .lb-globe #menuGlobe{display:block; position:absolute; inset:0; width:100%; height:100%}
+#lobby:not(.t-profile) .lb-globe{display:none}
+#lobby .lb-frame{position:relative; z-index:1; height:100%; display:flex; flex-direction:column; max-width:1120px; margin:0 auto}
+#lobby .lb-main{flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; padding:0 0 18px; -webkit-overflow-scrolling:touch}
+#lobby .lb-in{padding:0 var(--lbpad)}
+#lobby button{font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent}
+#lobby .is-off, #deal .is-off{opacity:.45; filter:saturate(.35); cursor:not-allowed}
+#lobby .lock{display:inline-flex; align-items:center; gap:3px; font:700 9px/1 var(--body); letter-spacing:.1em; text-transform:uppercase; color:#cfd9dc; background:rgba(0,0,0,.5); border-radius:3px; padding:2px 4px}
+#lobby .muted{color:#a9b8bd} #lobby .small{font-size:12px}
+#lobby h2{font:800 15px/1.1 var(--display); letter-spacing:.1em; text-transform:uppercase; margin:18px 0 8px; color:#dfeaed}
+/* pictures: the slots of the picture table (LOBBY_ART); a placeholder until the Gemini picture is made */
+.lb-art{position:relative; display:block; overflow:hidden; background:#10202a}
+.lb-art > img{display:block; width:100%; height:100%; object-fit:cover}
+.lb-art > svg{display:block; width:100%; height:100%}
+.lb-art.bgart{background-size:cover; background-repeat:no-repeat}
+html.lb-phtag .lb-art.ph::after{content:"placeholder"; position:absolute; right:2px; bottom:2px; font:700 7px/1 var(--body); letter-spacing:.06em; text-transform:uppercase; color:rgba(255,255,255,.75); background:rgba(0,0,0,.55); padding:2px 3px; border-radius:2px; pointer-events:none}
+/* ---- the banner of the main menu */
+.lb-ban{position:relative; height:clamp(78px, 11vh, 96px); margin-top:env(safe-area-inset-top, 0px); display:flex; align-items:stretch; justify-content:space-between; box-shadow:inset 0 -1px 0 rgba(0,0,0,.6), 0 1px 0 rgba(79,208,222,.28)}
+.lb-ban > .lb-art{position:absolute; inset:0}
+.lb-sem{position:relative; z-index:1; width:13%; min-width:52px; max-width:84px; margin:6px 0 6px 8px; border:0; background:none; padding:0}
+.lb-sem .lb-art{width:100%; height:100%; background:none}
+.lb-wal{position:relative; z-index:1; width:27%; min-width:112px; max-width:220px; display:flex; flex-direction:column; gap:4px; padding:6px 8px 6px 0}
+.lb-gold{flex:1.35; display:flex; align-items:center; justify-content:center; gap:6px; border:0; border-radius:3px; background:linear-gradient(180deg, #ffd860, #e5a92a 60%, #c88b19); box-shadow:inset 0 1px 0 rgba(255,255,255,.6), 0 2px 6px rgba(0,0,0,.5)}
+.lb-gold b{font:800 22px/1 var(--display); color:#fff; letter-spacing:.03em; -webkit-text-stroke:1px rgba(60,35,0,.75); text-shadow:0 1px 0 rgba(60,35,0,.8)}
+.lb-gold svg{width:26px; height:20px; flex:none}
+.lb-subt{flex:1; display:flex; align-items:center; justify-content:center; gap:5px; border:1px solid var(--lbg2); border-radius:3px; background:rgba(10,14,16,.82); font:600 11px/1 var(--body); color:#e6ecee; white-space:nowrap; overflow:hidden; padding:0 4px; min-width:0}
+.lb-subt span{overflow:hidden; text-overflow:ellipsis}
+@media (max-width:440px){ .lb-subt{font-size:10px; gap:3px} .lb-subt .lb-art{display:none} }
+.lb-subt .lb-art{width:18px; height:18px; flex:none; background:none}
+.lb-subt .on{width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 6px var(--ok)}
+.lb-subt.none{color:#c9d2d5}
+/* ---- the profile strip */
+.lb-prof{position:relative; display:flex; align-items:center; gap:10px; padding:10px var(--lbpad) 12px; background:linear-gradient(180deg, rgba(20,30,35,.88), rgba(14,22,26,.9))}
+.lb-prof .lb-ins{flex:none}
+.lb-pn{flex:1; min-width:0; text-align:left; border:0; background:none; padding:0}
+.lb-pn b{display:block; font:800 17px/1.05 var(--display); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.lb-pn span{display:block; font:700 10.5px/1.3 var(--body); letter-spacing:.12em; text-transform:uppercase; color:var(--accent)}
+.lb-xp{position:absolute; left:var(--lbpad); right:var(--lbpad); bottom:4px; height:4px; border-radius:2px; background:rgba(255,255,255,.12)}
+.lb-xp i{display:block; height:100%; border-radius:2px; background:var(--accent); box-shadow:0 0 6px rgba(79,208,222,.6)}
+.lb-xpn{font:600 10.5px/1 var(--mono); color:#b9c8cd; white-space:nowrap}
+.lb-ico{flex:none; width:44px; height:44px; display:inline-flex; align-items:center; justify-content:center; border:0; border-radius:6px; background:rgba(255,255,255,.06); color:#dfe9ec}
+.lb-ico svg{width:22px; height:22px}
+/* ---- the feature buttons: six columns (the sixth is kept for Officers, a later season) */
+.lb-feat{display:flex; justify-content:center; gap:0; padding:10px 6px 8px; background:rgba(10,16,19,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='24'%3E%3Cpath d='M7 0h14l7 12-7 12H7L0 12z' fill='none' stroke='%234fd0de' stroke-opacity='.07'/%3E%3C/svg%3E")}
+.lb-ft{position:relative; flex:0 0 calc(100%/6); max-width:96px; display:flex; flex-direction:column; align-items:center; gap:5px; border:0; background:none; padding:0 3px; font:700 10px/1 var(--body); letter-spacing:.08em; text-transform:uppercase; color:#e8f0f2; min-width:0; white-space:nowrap}
+@media (max-width:440px){ .lb-ft{font-size:9px; letter-spacing:.03em} }
+.lb-ft .sq{width:100%; max-width:56px; aspect-ratio:1; display:flex; align-items:center; justify-content:center; border-radius:6px; background:linear-gradient(180deg, #3aa9b8, #1f6f7c 60%, #185a65); box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1px rgba(255,255,255,.12), 0 2px 4px rgba(0,0,0,.5)}
+.lb-ft .sq svg{width:56%; height:56%; color:#fff}
+.lb-ft .lock{position:absolute; top:-3px; right:6px}
+.lb-badge{position:absolute; top:-5px; right:-5px; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:#e0302a; color:#fff; font:700 11px/18px var(--body); text-align:center; box-shadow:0 0 0 2px rgba(0,0,0,.55)}
+/* ---- the season block (inactive until the Command Pass) */
+.lb-season{position:relative; padding:9px var(--lbpad) 10px; background:rgba(12,18,22,.78); box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.lb-season .l1{font:800 14px/1.1 var(--display); letter-spacing:.08em; text-transform:uppercase}
+.lb-season .l2{font:600 11px/1.3 var(--body); letter-spacing:.08em; text-transform:uppercase; color:#b9c8cd}
+.lb-season .row{display:flex; align-items:center; gap:8px; margin-top:7px}
+.lb-season .med{flex:none; width:30px; height:30px}
+.lb-season .bar{flex:1; position:relative; height:16px; border-radius:2px; background:repeating-linear-gradient(-45deg, rgba(79,208,222,.22) 0 6px, rgba(79,208,222,.12) 6px 12px); box-shadow:inset 0 0 0 1px rgba(79,208,222,.35)}
+.lb-season .bar span{position:absolute; right:6px; top:0; font:700 11px/16px var(--mono)}
+.lb-season .tier{font:700 13px/1 var(--mono); padding:5px 7px; border:1px solid rgba(79,208,222,.5); border-radius:2px; color:var(--accent)}
+.lb-season .over{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; border:0; background:rgba(5,8,10,.35); font:700 11px/1 var(--body); letter-spacing:.12em; text-transform:uppercase; color:#e7eef0; text-shadow:0 1px 3px #000}
+.lb-season .over span{background:rgba(5,9,11,.85); padding:6px 10px; border-radius:3px; box-shadow:0 0 0 1px rgba(79,208,222,.35)}
+.lb-season.is-off{opacity:1; filter:none} .lb-season.is-off > :not(.over){opacity:.45; filter:saturate(.3)}
+/* ---- the current game card */
+.lb-card{position:relative; display:flex; align-items:center; gap:10px; margin:12px var(--lbpad) 0; padding:10px; border-radius:6px; background:linear-gradient(180deg, rgba(44,58,64,.94), rgba(30,41,46,.96)); box-shadow:inset 0 0 0 1px rgba(143,163,170,.25), 0 6px 18px rgba(0,0,0,.45)}
+.lb-card .th{position:relative; flex:none; width:clamp(60px, 17vw, 76px); aspect-ratio:1; border-radius:4px}
+.lb-card .th .lb-art{width:100%; height:100%; border-radius:4px}
+.lb-card .th .lb-badge{top:-6px; right:-6px}
+.lb-card .tx{flex:1; min-width:0; display:flex; flex-direction:column; gap:3px}
+.lb-card .tx b{font:800 16px/1.05 var(--display); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.lb-card .tx .ln{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font:600 11.5px/1.25 var(--body); color:#c4d1d5}
+.lb-card .tx .ln svg, .lb-row .tx .ln svg{width:12px; height:12px; vertical-align:-2px; margin-right:2px}
+.lb-btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 14px; border:0; border-radius:4px; font:800 14px/1 var(--display)!important; letter-spacing:.1em; text-transform:uppercase; white-space:nowrap}
+.lb-btn.teal{background:linear-gradient(180deg, #49c3d1, #23818e); color:#fff; box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 2px 5px rgba(0,0,0,.5)}
+.lb-btn.line{background:rgba(255,255,255,.05); box-shadow:inset 0 0 0 1px rgba(143,200,220,.45); color:#e7f1f3}
+.lb-btn.gold{background:linear-gradient(180deg, #ffd860, #e3a628 60%, #c28316); color:#2a1a02; box-shadow:inset 0 1px 0 rgba(255,255,255,.6), 0 2px 6px rgba(0,0,0,.5)}
+.lb-btn svg{width:14px; height:14px}
+.lb-card .lb-btn{flex:none; min-width:clamp(84px, 23%, 120px); padding-left:12px; padding-right:12px; white-space:nowrap}
+/* ---- Find New Games: the one red call to action */
+.lb-find{display:flex; align-items:center; justify-content:center; width:calc(100% - 2*var(--lbpad)); margin:14px var(--lbpad) 0; min-height:58px; border:0; border-radius:4px;
+  background:linear-gradient(180deg, #f2554b 0%, #c9322a 48%, #9b1f19 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1px rgba(255,190,180,.25), 0 0 22px rgba(224,60,50,.35), 0 4px 10px rgba(0,0,0,.6);
+  font:800 clamp(22px, 6.4vw, 30px)/1 var(--display)!important; letter-spacing:.06em; text-transform:uppercase; color:#fff; text-shadow:0 2px 0 rgba(90,10,6,.6)}
+/* ---- the bottom bar (and the left rail on a sideways phone) */
+.lb-bar{flex:none; display:grid; grid-template-columns:repeat(5, 1fr); height:calc(var(--lbbar) + env(safe-area-inset-bottom, 0px)); padding-bottom:env(safe-area-inset-bottom, 0px); background:linear-gradient(180deg, #2c3d44, #1e2b31); box-shadow:0 -1px 0 rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.07)}
+.lb-tab{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:0; border-left:1px solid rgba(0,0,0,.4); background:none; padding:0 2px; font:600 11px/1 var(--body)!important; color:#cdd8db; min-width:0}
+.lb-tab:first-child{border-left:0}
+.lb-tab svg{width:24px; height:24px}
+.lb-tab span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+.lb-tab.on{background:linear-gradient(180deg, #4b6570, #3a515b); color:#fff; box-shadow:inset 0 3px 0 var(--accent)}
+.lb-tab.shop{color:var(--lbg)} .lb-tab.shop.on{color:#ffe08a}
+.lb-tab .lb-badge{top:4px; right:calc(50% - 24px)}
+/* ---- the top bar (every lobby screen but the main menu) */
+.lb-top{flex:none; position:relative; display:flex; align-items:center; gap:8px; height:calc(56px + env(safe-area-inset-top, 0px)); padding:env(safe-area-inset-top, 0px) 8px 0 var(--lbpad); background:linear-gradient(180deg, #20313a, #18252c); box-shadow:inset 0 -1px 0 rgba(0,0,0,.6)}
+.lb-top .who{flex:1; min-width:0; display:flex; align-items:center; gap:8px}
+.lb-top .who .nm{min-width:0; flex:1}
+.lb-top .who b{display:block; font:800 14px/1.1 var(--display); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.lb-top .who small{font:600 10px/1 var(--body); color:#b9c8cd; letter-spacing:.06em}
+.lb-top .who .lb-xp{position:static; margin-top:4px; height:4px; max-width:160px}
+.lb-chip{flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:2px; border:0; background:none; padding:2px 4px; min-height:44px; justify-content:center}
+.lb-chip .g{display:flex; align-items:center; gap:4px; padding:3px 7px; border-radius:3px; background:linear-gradient(180deg, #ffd860, #d89a20); color:#fff; font:800 15px/1 var(--display); -webkit-text-stroke:.6px rgba(60,35,0,.8)}
+.lb-chip .g svg{width:18px; height:14px}
+.lb-chip small{font:600 10px/1 var(--body); color:#cfd8db; white-space:nowrap}
+.lb-top .lb-ico{width:40px; height:40px}
+/* ---- the segment tabs and the shop tabs (market style B) */
+.lb-tabs{flex:none; display:grid; grid-auto-flow:column; grid-auto-columns:1fr; background:var(--lbslate); box-shadow:0 1px 0 rgba(0,0,0,.55), 0 6px 10px -6px rgba(0,0,0,.6); position:sticky; top:0; z-index:3}
+.lb-tabs button{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:52px; border:0; border-left:1px solid rgba(0,0,0,.35); background:none; padding:4px 2px; font:700 10.5px/1.1 var(--body)!important; letter-spacing:.08em; text-transform:uppercase; color:#b9c9cf; min-width:0}
+.lb-tabs button:first-child{border-left:0} #lobby .lb-tabs button, #lobby .lb-tab{border-radius:0; transform:none}
+.lb-tabs button svg{width:22px; height:22px}
+.lb-tabs button.on{background:linear-gradient(180deg, #57737f, #4a6470); color:#fff; box-shadow:inset 0 3px 0 var(--accent)}
+.lb-tabs.seg button{min-height:46px; flex-direction:row; font-size:12px!important}
+/* ---- lists: My Games, open games, Archives */
+.lb-list{display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px}
+.lb-row{position:relative; display:flex; align-items:center; gap:10px; padding:10px; border-radius:6px; background:linear-gradient(180deg, rgba(44,58,64,.92), rgba(30,41,46,.95)); box-shadow:inset 0 0 0 1px rgba(143,163,170,.22); min-width:0; text-align:left; width:100%; border:0}
+.lb-row .fl{position:relative; flex:none; display:flex}
+.lb-row .fl .flg{margin:0; border-radius:3px; box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+.lb-row .fl .lb-badge{top:-7px; right:-8px}
+.lb-row .th{flex:none; width:56px; height:56px; border-radius:4px; overflow:hidden}
+.lb-row .th .lb-art{width:100%; height:100%}
+.lb-row .tx{flex:1; min-width:0; display:flex; flex-direction:column; gap:3px}
+.lb-row .tx b{font:800 15px/1.1 var(--display); letter-spacing:.05em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.lb-row .tx .ln{font:600 12px/1.3 var(--body); color:#d3dde0; display:flex; flex-wrap:wrap; gap:2px 10px}
+.lb-row .tx .why{font:500 11px/1.3 var(--body); color:#a9b8bd}
+.lb-row .tx .why.hot{color:#ffb2a8}
+.lb-row .tx .bad{color:#ff8f84; font:600 11px/1.3 var(--body)}
+.lb-row .act{flex:none; display:flex; align-items:center; gap:4px}
+.lb-row .act .lb-btn{min-width:96px}
+.lb-row .more{width:36px; height:44px; border:0; background:none; font:800 18px/1 var(--body); color:#cfd9dc}
+.lb-row.res{border-left:0}
+.lb-row.res .fl::after{content:""; position:absolute; left:-10px; top:-10px; bottom:-10px; width:4px; border-radius:6px 0 0 6px; background:var(--rc, #888)}
+.lb-row.res .chev{flex:none; color:#9fb2b8}
+.lb-res{font:800 11px/1 var(--body); letter-spacing:.1em; text-transform:uppercase; color:var(--rc, #ccc)}
+.lb-empty{margin:24px 0; padding:20px; text-align:center; border-radius:6px; background:rgba(12,18,22,.7); color:#cfd9dc}
+.lb-empty .lb-btn{margin-top:12px}
+.lb-note{margin-top:12px; padding:9px 12px; border-radius:4px; background:rgba(79,208,222,.1); box-shadow:inset 0 0 0 1px rgba(79,208,222,.4); font:600 12.5px/1.35 var(--body); color:#d9f4f8}
+.lb-play{margin-top:14px; padding:14px; border-radius:6px; background:linear-gradient(135deg, rgba(36,96,108,.95), rgba(22,52,60,.96)); box-shadow:inset 0 0 0 1px rgba(79,208,222,.5), 0 6px 16px rgba(0,0,0,.45)}
+.lb-play b{display:block; font:800 19px/1.1 var(--display); letter-spacing:.05em; text-transform:uppercase}
+.lb-play p{margin:5px 0 12px; font-size:12.5px; color:#cfe3e7}
+.lb-play .lb-btn{width:100%}
+.lb-filt{margin-top:12px; display:flex; flex-direction:column; gap:8px}
+.lb-filt .fr{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.lb-filt .fr > span{font:700 10.5px/1 var(--body); letter-spacing:.1em; text-transform:uppercase; color:#a9b8bd; width:58px}
+.lb-chipf{min-height:34px; padding:0 11px; border-radius:17px; border:0; background:rgba(255,255,255,.07); box-shadow:inset 0 0 0 1px rgba(143,163,170,.35); font:600 12px/1 var(--body)!important; color:#dfe8eb}
+.lb-chipf.on{background:var(--accent); color:#06262b; box-shadow:none}
+.lb-og{align-items:center}
+.lb-og .tx .ln span{white-space:nowrap}
+.lb-og .tag{font:700 9px/1 var(--body); letter-spacing:.1em; text-transform:uppercase; color:#ffd88a; background:rgba(0,0,0,.4); padding:2px 4px; border-radius:2px}
+.lb-create{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:14px; min-height:50px; border-radius:4px; border:0; background:rgba(255,255,255,.04); box-shadow:inset 0 0 0 1px rgba(243,198,74,.6); font:800 15px/1 var(--display)!important; letter-spacing:.08em; text-transform:uppercase; color:#ffe7a3}
+.lb-create .lb-art{width:24px; height:24px; background:none}
+.lb-sub-why{margin:5px 0 0; text-align:center; font-size:11.5px; color:#b9c8cd}
+/* ---- the shop */
+.lb-sban{position:relative; flex:none; height:64px; display:flex; align-items:center; padding:0 var(--lbpad); overflow:hidden}
+.lb-sban > .lb-art{position:absolute; inset:0}
+.lb-sban h1{position:relative; margin:0; font:800 24px/1 var(--display); letter-spacing:.06em; color:#fff; text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.lb-offers{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:12px; min-height:44px; border:0; border-radius:4px; background:linear-gradient(180deg, #f6d56e, #d9a530); color:#2a1a02; font:800 15px/1 var(--display)!important; letter-spacing:.08em; text-transform:uppercase; position:relative}
+.lb-offers .lb-badge{top:-6px; right:-4px}
+.lb-qh{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:12px}
+.lb-qh .t{font:700 12px/1.3 var(--body); color:#cfd9dc}
+.lb-q{flex:none; width:36px; height:36px; border-radius:50%; border:0; background:rgba(79,208,222,.18); box-shadow:inset 0 0 0 1px rgba(79,208,222,.6); color:#bff3f9; font:800 17px/1 var(--display)!important}
+.lb-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px}
+.lb-pack{position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 8px 10px; border:0; border-radius:6px; background:radial-gradient(ellipse at 50% 40%, rgba(70,110,125,.55), rgba(20,32,38,.95) 70%); box-shadow:inset 0 0 0 1px rgba(143,200,220,.25); min-width:0}
+.lb-pack.on{box-shadow:inset 0 0 0 2px var(--accent), 0 0 16px rgba(79,208,222,.45)}
+.lb-pack .amt{font:800 clamp(16px, 4.6vw, 22px)/1 var(--display); letter-spacing:.04em; color:var(--lbg); text-transform:uppercase; text-shadow:0 1px 0 rgba(0,0,0,.6); white-space:nowrap}
+.lb-pack .amt small{display:block; font:700 10px/1.3 var(--body); color:#dfe8eb; letter-spacing:.1em; text-align:center}
+.lb-pack .pic{width:78%; aspect-ratio:4/3}
+.lb-pack .pic .lb-art{width:100%; height:100%; background:none}
+.lb-price{position:relative; display:inline-flex; align-items:center; gap:6px; padding:7px 12px 7px 10px; border-radius:3px; background:linear-gradient(180deg, #1c3550, #12253b); box-shadow:inset 0 0 0 1px #d6a93a, 0 2px 4px rgba(0,0,0,.5); font:800 15px/1 var(--display); letter-spacing:.04em; color:#fff}
+.lb-price::before{content:""; width:6px; height:6px; border-radius:50%; background:#0b1520; box-shadow:0 0 0 1.5px #d6a93a}
+.lb-best{position:absolute; top:-9px; left:50%; transform:translateX(-50%); padding:4px 8px; border-radius:3px; background:linear-gradient(180deg, #ffd860, #d9981c); color:#2a1a02; font:800 10.5px/1 var(--body); letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.lb-ribbon{position:absolute; top:8px; right:-1px; padding:3px 6px; border-radius:2px 0 0 2px; background:#c9322a; font:800 11px/1 var(--body); color:#fff}
+.lb-subh{margin-top:12px; display:flex; align-items:center; gap:10px; padding:12px; border-radius:6px; background:linear-gradient(180deg, rgba(36,52,59,.95), rgba(24,36,42,.96)); box-shadow:inset 0 0 0 1px rgba(143,163,170,.3)}
+.lb-subh .lb-art{flex:none; width:52px; height:52px; background:none}
+.lb-subh .t{flex:1; min-width:0}
+.lb-subh .t b{display:block; font:800 19px/1.1 var(--display); letter-spacing:.06em; text-transform:uppercase}
+.lb-subh .t .st{font:700 12px/1.4 var(--body); letter-spacing:.04em}
+.lb-subh .t .st.on{color:var(--ok-t)} .lb-subh .t .st.off{color:#a9b8bd}
+.lb-subh .t .prop{font-size:11px; color:#ffd88a}
+.lb-pay{flex:none; display:flex; align-items:center; gap:10px; padding:8px var(--lbpad); background:linear-gradient(180deg, #1d2a30, #172227); box-shadow:0 -1px 0 rgba(0,0,0,.55)}
+.lb-pay .it{flex:none; max-width:42%; padding:6px 8px; border-radius:3px; background:rgba(0,0,0,.45); font:700 11px/1.2 var(--body); letter-spacing:.06em; text-transform:uppercase; color:#e8eef0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.lb-pay .pb{flex:1; min-width:0; display:flex; flex-direction:column; align-items:stretch; gap:3px}
+.lb-pay .pb .lb-btn{width:100%}
+.lb-pay .pb small{text-align:center; font-size:10.5px; color:#c2ced2}
+.lb-later{margin-top:14px; padding:16px; border-radius:6px; background:rgba(12,18,22,.78); box-shadow:inset 0 0 0 1px rgba(143,163,170,.25)}
+.lb-later b{display:block; font:800 18px/1.1 var(--display); letter-spacing:.05em; text-transform:uppercase}
+.lb-later p{margin:6px 0 0; color:#cfd9dc; font-size:13px}
+.lb-tiers{display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; margin-top:12px}
+.lb-tiers div{aspect-ratio:1; border-radius:4px; display:flex; align-items:center; justify-content:center; background:rgba(79,208,222,.12); box-shadow:inset 0 0 0 1px rgba(79,208,222,.35); font:800 16px/1 var(--display); color:#bfeef4}
+.lb-pban{height:96px; margin-top:12px; border-radius:6px; overflow:hidden}
+.lb-pban .lb-art{width:100%; height:100%}
+.lb-restore{display:flex; gap:10px; margin-top:12px} .lb-restore .lb-btn{flex:1; font-size:12px!important}
+/* ---- More */
+.lb-more{display:flex; flex-direction:column; margin-top:12px; border-radius:6px; overflow:hidden; background:rgba(16,24,28,.85); box-shadow:inset 0 0 0 1px rgba(143,163,170,.22)}
+.lb-more button{display:flex; align-items:center; gap:12px; min-height:52px; padding:0 14px; border:0; border-top:1px solid rgba(255,255,255,.06); background:none; text-align:left; font:600 14px/1.2 var(--body)!important; color:#eef3f4}
+.lb-more button:first-child{border-top:0}
+.lb-more button svg{width:20px; height:20px; flex:none; color:var(--accent)}
+.lb-more button span{flex:1}
+.lb-more button small{color:#9fb0b5; font-size:11.5px}
+.lb-build{margin:14px 0 0; text-align:center; font:600 11px/1 var(--mono); color:#8fa2a8}
+/* ---- news */
+.lb-news{display:flex; flex-direction:column; gap:10px; margin-top:10px}
+.lb-post{display:flex; gap:10px; align-items:stretch; padding:8px; border:0; border-radius:6px; background:rgba(16,24,28,.85); box-shadow:inset 0 0 0 1px rgba(143,163,170,.22); text-align:left; width:100%}
+.lb-post .pic{flex:none; width:96px; aspect-ratio:16/9; border-radius:4px; overflow:hidden} .lb-post .pic .lb-art{width:100%; height:100%}
+.lb-post b{display:block; font:800 14px/1.15 var(--display); letter-spacing:.05em; text-transform:uppercase}
+.lb-post small{font:600 10.5px/1 var(--mono); color:#9fb0b5}
+.lb-post p{margin:3px 0 0; font-size:12px; color:#cfd9dc; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+/* ---- the sheets inside the lobby (stats, news, a game's end-of-game stats, forms, the "?" texts) */
+.lb-sheet{position:absolute; inset:0; z-index:6; display:flex; align-items:flex-end; justify-content:center; background:rgba(3,6,8,.6)}
+.lb-sheet .sh{position:relative; width:100%; max-width:620px; max-height:92%; overflow-y:auto; overflow-x:hidden; padding:16px var(--lbpad) calc(16px + env(safe-area-inset-bottom, 0px)); border-radius:10px 10px 0 0; background:linear-gradient(180deg, rgba(40,54,61,.98), rgba(26,37,43,.99)); box-shadow:0 -10px 40px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08)}
+.lb-sheet .sh h1{margin:0 44px 10px 0; font:800 22px/1.1 var(--display); letter-spacing:.05em; text-transform:uppercase}
+.lb-sheet .sh .x{position:absolute; top:8px; right:8px; width:44px; height:44px; border:0; border-radius:6px; background:rgba(255,255,255,.06); font:700 20px/1 var(--body); color:#e8eef0}
+.lb-sheet .sh p{font-size:13.5px; line-height:1.45; color:#dbe4e7}
+.lb-sheet .sh ul{margin:6px 0; padding-left:18px} .lb-sheet .sh li{margin:5px 0; font-size:13.5px; line-height:1.4}
+.lb-sheet .sh li em{color:#ffd88a; font-style:normal; font-size:12px}
+.lb-sheet .btns{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px} .lb-sheet .btns .lb-btn{flex:1 1 140px}
+.lb-stats{display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin:10px 0}
+.lb-stats div{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:10px 4px; border-radius:4px; background:rgba(0,0,0,.28); text-align:center}
+.lb-stats b{font:800 20px/1 var(--display)} .lb-stats span{font:600 10px/1.2 var(--body); color:#b9c8cd; text-transform:uppercase; letter-spacing:.05em}
+.lb-endband{position:relative; margin:-16px calc(-1*var(--lbpad)) 12px; height:120px; display:flex; align-items:flex-end; gap:12px; padding:12px var(--lbpad); background-size:cover; background-position:center}
+.lb-endband::before{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.1), rgba(10,15,18,.88))}
+.lb-endband > *{position:relative} .lb-endband h1{margin:0!important; font-size:30px!important}
+.lb-endband .flg{margin:0}
+.lb-chart{width:100%; height:80px; display:block; margin:6px 0}
+.lb-stand{width:100%; border-collapse:collapse; font-size:12.5px} .lb-stand td{padding:4px 2px; border-top:1px solid rgba(255,255,255,.06)} .lb-stand tr.me td{color:var(--accent); font-weight:700} .lb-stand td:last-child{text-align:right; font-family:var(--mono)}
+.lb-form{display:flex; flex-direction:column; gap:10px} .lb-form label{display:flex; flex-direction:column; gap:5px; font:700 11px/1 var(--body); letter-spacing:.08em; text-transform:uppercase; color:#b9c8cd}
+.lb-form input, .lb-form select{min-height:42px; padding:0 10px; border-radius:4px; border:0; background:rgba(0,0,0,.35); box-shadow:inset 0 0 0 1px rgba(143,163,170,.35); color:#eef3f4; font:600 14px/1 var(--body)}
+.lb-form fieldset{border:0; padding:0; margin:0; display:flex; flex-direction:column; gap:10px} .lb-form fieldset[disabled]{opacity:.55}
+/* ---- the toast (a greyed button's reason) and the first-visit tips */
+.lb-toast{position:absolute; left:50%; bottom:calc(var(--lbbar) + 14px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); z-index:9; max-width:calc(100% - 32px); padding:10px 14px; border-radius:6px; background:rgba(14,22,26,.96); box-shadow:0 0 0 1px rgba(79,208,222,.45), 0 8px 20px rgba(0,0,0,.6); font:600 13px/1.35 var(--body); color:#eef6f7; pointer-events:none; opacity:0; transition:opacity .18s}
+.lb-toast.show{opacity:1}
+.lb-tipbox{position:absolute; z-index:8; left:var(--lbpad); right:var(--lbpad); max-width:440px; margin:0 auto; padding:12px 12px 10px; border-radius:8px; background:rgba(16,28,33,.98); box-shadow:0 0 0 2px var(--accent), 0 12px 30px rgba(0,0,0,.7)}
+.lb-tipbox p{margin:0 0 10px; font:600 14px/1.4 var(--body)}
+.lb-tipbox .r{display:flex; align-items:center; justify-content:space-between; gap:8px} .lb-tipbox .r small{color:#9fb0b5}
+.lb-tipbox .skip{border:0; background:none; color:#bfd0d5; text-decoration:underline; min-height:44px; padding:0 6px; font:600 13px/1 var(--body)}
+.lb-hi{outline:3px solid var(--accent)!important; outline-offset:3px; box-shadow:0 0 0 9999px rgba(3,6,8,.55), 0 0 24px rgba(79,208,222,.7)!important; position:relative; z-index:7}
+/* ---- the desktop (900 px wide and more): a centred frame, two columns */
+.lb-cols{display:block}
+.lb-right{display:none}
+@media (min-width:900px){
+  #lobby{--lbpad:20px}
+  #lobby .lb-frame{box-shadow:0 0 0 1px rgba(143,163,170,.18), 0 0 60px rgba(0,0,0,.6); background:rgba(5,9,11,.35)}
+  .lb-ban{height:112px}
+  .lb-cols{display:grid; grid-template-columns:440px 1fr; gap:0 20px; align-items:start}
+  .lb-right{display:block; padding:0 var(--lbpad) 0 0}
+  .lb-right .lb-side{margin-top:12px; padding:12px; border-radius:6px; background:rgba(12,18,22,.72); box-shadow:inset 0 0 0 1px rgba(143,163,170,.2)}
+  .lb-right h2{margin-top:2px}
+  #lobby .lb-globe{left:auto; right:max(20px, calc((100vw - 1120px)/2 + 40px)); bottom:calc(var(--lbbar) + 20px); width:min(40vw, 420px); transform:none}
+  .lb-list{grid-template-columns:1fr 1fr}
+  .lb-grid{grid-template-columns:repeat(3, 1fr)}
+  .lb-findcols{display:grid; grid-template-columns:220px 1fr; gap:0 20px; align-items:start}
+  .lb-findcols .lb-filt{position:sticky; top:60px}
+  .lb-findcols .lb-filt .fr > span{width:100%; margin-top:6px}
+  .lb-bar{grid-template-columns:repeat(5, minmax(0, 150px)); justify-content:center}
+  .lb-pay{margin:0 var(--lbpad) 12px; border-radius:6px}
+  .lb-sheet{align-items:center} .lb-sheet .sh{border-radius:10px; max-height:86%}
+  .lb-top{padding-left:var(--lbpad)}
+}
+/* ---- a sideways phone (wider than 700 px, under 500 px tall): the two columns, the bottom bar as a left rail */
+@media (min-width:700px) and (max-height:500px){
+  #lobby{--lbbar:0px}
+  #lobby .lb-frame{display:grid; grid-template-columns:76px 1fr; grid-template-rows:auto 1fr auto; max-width:none; margin:0}
+  #lobby .lb-frame > .lb-bar{grid-column:1; grid-row:1 / span 3; display:flex; flex-direction:column; height:100%; padding:env(safe-area-inset-top, 0px) 0 0 env(safe-area-inset-left, 0px)}
+  #lobby .lb-frame > .lb-bar .lb-tab{flex:1; border-left:0; border-top:1px solid rgba(0,0,0,.4)}
+  #lobby .lb-frame > :not(.lb-bar){grid-column:2}
+  #lobby .lb-frame > .lb-top{grid-row:1} #lobby .lb-frame > .lb-main{grid-row:2} #lobby .lb-frame > .lb-pay{grid-row:3}
+  .lb-ban{height:76px}
+  .lb-cols{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:0 14px; align-items:start}
+  .lb-right{display:block; padding-right:var(--lbpad)} .lb-right .lb-side{margin-top:12px}
+  .lb-list, .lb-grid{grid-template-columns:1fr 1fr}
+  #lobby .lb-globe{left:auto; right:20px; bottom:10px; width:min(36vw, 260px); transform:none}
+  .lb-toast{bottom:14px}
+}
+/* ---- the deal card (like picture 2): over the lobby or the map; "No thanks" is the clear way out */
+#deal{position:fixed; inset:0; z-index:35; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(0,0,0,.6)}
+#deal *{box-sizing:border-box}
+.dl-card{position:relative; width:min(62vw, 420px); min-width:250px; min-height:min(50vh, 520px); margin-top:-6vh; display:flex; flex-direction:column; align-items:center; gap:8px; padding:18px 14px 10px; border-radius:10px; overflow:hidden; color:#fff; text-align:center; box-shadow:0 0 0 1px rgba(243,198,74,.55), 0 20px 60px rgba(0,0,0,.8)}
+.dl-card > .lb-art{position:absolute; inset:0; z-index:0}
+.dl-card::before{content:""; position:absolute; inset:0; z-index:0; background:linear-gradient(180deg, rgba(0,0,0,.6), rgba(0,0,0,.1) 45%, rgba(0,0,0,.55))}
+.dl-card > :not(.lb-art){position:relative; z-index:1}
+.dl-h{font:800 24px/1 var(--display); letter-spacing:.08em; text-transform:uppercase}
+.dl-l{font:500 13.5px/1.35 var(--body); color:#eef3f4}
+.dl-cd{font:800 clamp(30px, 9vw, 44px)/1 var(--display); letter-spacing:.04em; font-variant-numeric:tabular-nums}
+.dl-hero{width:62%; aspect-ratio:4/3} .dl-hero .lb-art{width:100%; height:100%; background:none}
+.dl-off{margin-top:auto; padding:6px 22px; background:linear-gradient(180deg, #e0463c, #a5221b); clip-path:polygon(6% 0, 94% 0, 100% 50%, 94% 100%, 6% 100%, 0 50%); font:800 clamp(34px, 10vw, 48px)/1 var(--display)}
+.dl-buy{width:100%; min-height:48px; border:0; border-radius:4px; background:linear-gradient(180deg, #ffd860, #d9981c); color:#2a1a02; font:800 17px/1 var(--display); letter-spacing:.08em; text-transform:uppercase}
+.dl-why{font-size:11px; color:#e5ecee}
+.dl-no{min-height:44px; padding:0 18px; border:0; background:none; color:#fff; font:600 14px/1 var(--body); text-decoration:underline; text-underline-offset:3px}
+</style>
 
 <style id="fp-feedback">
 /* Press feedback (the polish job): every button-like control presses in the moment it is touched and springs back. Every selector here has
@@ -3526,6 +3825,7 @@ html:not(.reduced) .fp-rel{outline:2px solid rgba(214,250,253,.95); outline-offs
 <!--@ENDTEST-->
 <script src="units3d.js"></script>
 <script src="fx.js"></script>
+<script src="lobby-data.js"></script>
 <script src="rules/data.js"></script>
 <script src="rules/map.js"></script>
 <script src="rules/state.js"></script>
@@ -5541,7 +5841,7 @@ function dtWork(idle, tv){ if (!idle || !layer) return; const s = tv ? tv.s : vi
   DT.ms += performance.now() - t0; }
 
 const PRE = {};
-function save(){ if (!S || !S.started) return; S.savedAt = Date.now(); try { localStorage.setItem(SAVE_KEY, saveJSON()); } catch (e) {} }
+function save(){ if (!S || !S.started) return; S.savedAt = Date.now(); const c = lbCur(); let ok = true; try { localStorage.setItem(c.key, saveJSON()); } catch (e) { ok = false; } lbSaved(ok); }   // (each game saves to its own key, LB.cur: docs/LOBBY.md 10; the game's id stays with the page, so the save and the golden fingerprint are unchanged)
 // Not used in the single-player game (time only runs while you play). Multiplayer will reuse this report to show what happened while the player was away, because the server runs the game.
 function awayHTML(R){ const sg = v => (v >= 0 ? '+' : '') + fmt(v);
   return `<div class="eyebrow">The Meridian Herald · special edition</div><h1>While you were away</h1>
@@ -5551,7 +5851,7 @@ function awayHTML(R){ const sg = v => (v >= 0 ? '+' : '') + fmt(v);
     <div class="row"><button class="btn primary" data-act="resume">Take command</button></div>`; }
 const SLOT_KEY = i => 'iron-meridian-slot-' + i;
 function slotMeta(i){ try { const raw = localStorage.getItem(SLOT_KEY(i)); if (!raw) return null; const d = JSON.parse(raw); return {name:d.nations[0].name, date:localClock(d.hour, d), scn:(SCENARIOS[d.scn || 'world'] || SCENARIOS.world).name}; } catch (e) { return null; } }
-function loadSaved(){ try { const raw = localStorage.getItem(SAVE_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
+function loadSaved(){ try { const raw = localStorage.getItem(LB.cur ? LB.cur.key : SAVE_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
 function clearSave(){ try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
 
 const colorOf = o => o >= 0 ? S.nations[o].color : '#7d7a6c';
@@ -6234,7 +6534,7 @@ let booted = false;
 function dpToastSync(){ const box = document.getElementById('toasts'); if (!box) return;
   const sh = modalKind === 'diplo' && !$('modal').hidden && innerWidth <= 820 && document.querySelector('#sheet'), bars = sh ? [...sh.querySelectorAll('.dp-band, .dp-tabs, .dp-sort')] : [];
   box.classList.toggle('dptop', !!bars.length); if (bars.length) box.style.setProperty('--dpt', Math.round(Math.max(...bars.map(b => b.getBoundingClientRect().bottom)) + 6) + 'px'); }
-function toastShow(text, kind, p, ms = 4500){
+function toastShow(text, kind, p, ms = 4500){ if (kind === 'bad') LB.badAt = Date.now();
   const box = document.getElementById('toasts'); if (!box) return;
   const el = document.createElement('button'); el.className = 'toast ' + kind; el.textContent = text; const fl = textFlag(text, 13) + textUnit(text); if (fl) el.insertAdjacentHTML('afterbegin', fl);
   if (p != null){ el.dataset.act = 'goto'; el.dataset.id = p; }
@@ -14304,9 +14604,8 @@ function settingsHTML(){
     ${row('Troop models', `<div class="seg2">${opt('models', true, 'On')}${opt('models', false, 'Off', 'Close in, only the counters show (no unit models on the map)')}</div>`)}
     ${row('City lights at night', `<div class="seg2">${opt('cityLights', true, 'On')}${opt('cityLights', false, 'Off', 'Night still darkens the map, without the glow of cities and towns')}</div>`)}
     </div>
-    <div class="eyebrow">Save slots</div><div class="slots">${[1, 2, 3].map(i => { const m = slotMeta(i); return `<div class="slot"><span><b>Slot ${i}</b> <span class="small muted">${m ? `${m.name} · ${m.date} · ${m.scn}` : 'Empty'}</span></span><button class="btn" data-act="slot-save" data-v="${i}" ${S && S.started && !gOver() ? '' : 'disabled'}>Save</button><button class="btn" data-act="slot-load" data-v="${i}" ${m ? '' : 'disabled'}>Load</button></div>`; }).join('')}</div>
     <div class="small muted">Keys: Space pause · 1–3 speed · P production · R research · D diplomacy · T market · A army · S statistics · N newspaper · O settings · V map mode · M sound · H home · ? manual ${itip('Mouse: left-click selects, a second click on the same target sends; right-click with a force selected moves or attacks at once; click an enemy force to pursue it. Keys: M move · K attack · L delay · X halt · Ctrl+4…9 save a group, 4…9 recall it.')}</div>
-    <div class="row"><button class="btn primary" data-act="resume">Done</button><button class="btn" data-act="tut-start">Replay tutorial</button></div>`;
+    <div class="row"><button class="btn primary" data-act="resume">Done</button><button class="btn" data-act="tut-start">Replay tutorial</button>${!LB.on && S && S.started ? '<button class="btn" data-act="lb-menu">Main menu</button>' : ''}</div>`;
 }
 // WAR DECLARATIONS / DIPLOMACY: an enemy's strength is shown only with intel (an identified force of theirs in sight: recon drone, satellite, units that have seen them);
 // AWACS 'located' contacts do not count. Otherwise the text says 'Strength unknown without intel'.
@@ -15464,7 +15763,7 @@ document.addEventListener('click', e => {
     case 'home': goHomeGlide(); break;
     case 'help': if (modalKind === 'help' && !$('modal').hidden) closeModal(); else showHelp(); break;
     case 'help-sec': { const el = document.getElementById('h-' + b.dataset.k); if (el) el.scrollIntoView({block:'start', behavior:afxReduced() ? 'auto' : 'smooth'}); } break;
-    case 'start-tut-again': closeModal(); clearSel(); tutStart(); break;
+    case 'start-tut-again': if (LB.on){ closeModal(false); LB.tutNext = true; lbPlayNow(); break; } closeModal(); clearSel(); tutStart(); break;
     case 'research-open': if (modalKind !== 'research' || $('modal').hidden){ RV.br = null; RV.sel = null; RV.stats = null; } openModal(researchHTML(), 'research'); break;
     case 'cities-open': cpReset(); openModal(citiesHTML(), 'cities'); break;
     case 'cities-sort': { const v = b.dataset.v; if (CITY_SORTS.some(x => x[0] === v)){ CITY_SORT = v; try { localStorage.setItem('im-cities-sort', v); } catch (e) {} cpSet(); } break; }
@@ -15572,7 +15871,7 @@ document.addEventListener('click', e => {
     case 'diff': S.diff = b.dataset.k; openModal(settingsHTML(), 'settings'); break;
     case 'paper-open': showPaper(true); break;
     case 'report': { const R = (S.reports || []).find(r => r.id === +b.dataset.id); if (R) openModal(reportHTML(R), 'report'); break; }
-    case 'tut-start': closeModal(false); tutStart(); break;
+    case 'tut-start': if (LB.on){ closeModal(false); LB.tutNext = true; lbPlayNow(); break; } closeModal(false); tutStart(); break;
     case 'tut-next': tutNext(true); break;
     case 'tut-end': tutEnd(); break;
     case 'mute': setMuted(!muted); renderSide(true); break;
@@ -15610,7 +15909,7 @@ document.addEventListener('click', e => {
     case 'picklen': pickLen = +b.dataset.v; showPicker(); break;
     case 'begin':   // building the campaign takes a moment: the button shows it is working first (painted before the heavy work starts)
       b.disabled = true; b.setAttribute('aria-busy', 'true'); b.classList.add('busy'); b.textContent = 'Mobilising\u2026';
-      requestAnimationFrame(() => setTimeout(() => { clearSave(); useScenario(pickScn); DAY_LIMIT = Infinity; newGame.doc = null; newGame((Math.random()*2**31) | 0, pickSel, [PLAYER]); S.diff = pickDiff; S.started = true; save(); clearSel(); showBriefing(true, false); try { dtWorker(); const v0 = {s:view.s, x:view.x, y:view.y}; goHome(); DT.pre = {s:view.s, x:view.x, y:view.y, t:performance.now(), pre:true}; view.s = v0.s; view.x = v0.x; view.y = v0.y; } catch (e) {} }, 0)); break;   // (the tile workers start now: the flight in prefetches its detail)
+      requestAnimationFrame(() => setTimeout(() => { lbBegin(); useScenario(pickScn); DAY_LIMIT = Infinity; newGame.doc = null; newGame((Math.random()*2**31) | 0, pickSel, [PLAYER]); S.diff = pickDiff; S.started = true; save(); clearSel(); showBriefing(true, false); try { dtWorker(); const v0 = {s:view.s, x:view.x, y:view.y}; goHome(); DT.pre = {s:view.s, x:view.x, y:view.y, t:performance.now(), pre:true}; view.s = v0.s; view.x = v0.x; view.y = v0.y; } catch (e) {} }, 0)); break;   // (the tile workers start now: the flight in prefetches its detail)
     case 'ctl-toggle': { const bx = $('ctlbox'); if (bx){ bx.hidden = !bx.hidden; b.setAttribute('aria-expanded', String(!bx.hidden)); } } break;
     case 'tip-ok': ftipHide(true); break;
     case 'tip-skip': SET.tipsOff = true; ftipHide(false); saveSet(); break;
@@ -15621,7 +15920,9 @@ document.addEventListener('click', e => {
     case 'army-info': { const a = armyById(+b.dataset.id); if (a && count(a) && knowA(a)) openModal(armyInfoHTML(a), 'aninfo'); break; }
     case 'unit-detail': { const a = sel.army !== null ? armyById(sel.army) : sel.foe !== null ? armyById(sel.foe) : null; if (a){ abUnit = abUnit && abUnit.id === a.id && abUnit.t === b.dataset.t ? null : {id:a.id, t:b.dataset.t}; renderSide(true); } break; }
     case 'continue': { const d = loadSaved(); if (d && restore(d)){ clearSel(); } else if (d && restore.why) toast(restore.why, 'bad', null); closeModal(); try { dtWorker(); } catch (e) {} hudIntro(); flyHome(); setSpeed(1); endOnLoad(); break; }
-    case 'newgame': showPicker(); break;
+    case 'newgame': lbMenu('games', 'find'); break;   // (the end screen's New game and the briefing's: Find New Games)
+    case 'lb-menu': if (LB.on) closeModal(false); else lbMenu('profile'); break;   // Main menu (Help, Settings): save, stop the clock, open the lobby
+    case 'lb-back': closeModal(false); LB.pend = null; lbShow('games', 'find'); break;   // the nation picker's Back
   }
 });
 $('modal').addEventListener('click', e => { if (e.target.id === 'modal' && ['research', 'diplo', 'prod', 'stats', 'settings', 'paper', 'help', 'airguide', 'aninfo', 'market', 'armies', 'intel'].includes(modalKind)) closeModal(); });
@@ -15810,7 +16111,7 @@ let pickClassic = false;
 /*@TEST*/if (location.protocol === 'file:' && !/[?&]start=nations\b/.test(location.search)){ pickClassic = true; pickScn = 'world'; }/*@ENDTEST*/
 let speedBefore = 0;
 const DOCK_KINDS = ['prod', 'market', 'armies', 'research', 'diplo', 'settings', 'help', 'airguide', 'intel', 'cities', 'mob', 'cbld'];
-function openModal(html, kind = ''){ if (kind !== 'cities' && openModal.kind === 'cities') cpReset(); modalKind = kind; if (kind !== 'mob' && kind !== 'cbld') CMOD_FROM = '';
+function openModal(html, kind = ''){ if (kind !== 'cities' && openModal.kind === 'cities') cpReset(); modalKind = kind; if (kind === 'war') LB.warAt = Date.now(); if ((kind === 'picker' || kind === 'title') && $('menuGlobe').parentNode !== $('modal')) $('modal').prepend($('menuGlobe')); if (kind !== 'mob' && kind !== 'cbld') CMOD_FROM = '';
   // a bar tab still holding focus (More after its menu, or the last tab used) lets it go when another window opens, so only that window's tab reads as active
   { const fe = document.activeElement; if (fe && fe.closest && fe.closest('#dock') && fe.dataset.kind !== kind) fe.blur(); }
   $('modal').classList.toggle('docked', !!S && DOCK_KINDS.includes(kind)); $('modal').classList.toggle('ingame', !!S && kind !== 'picker' && kind !== 'title'); hdrSync(true); $('modal').classList.toggle('menu', (kind === 'picker' || kind === 'title') && !ART.failed('menu-background')); $('modal').classList.toggle('mtitle', kind === 'title');   /* menu art; without it the old look over the map */ if (S && $('modal').hidden){ speedBefore = S.speed; } if (S) S.speed = 0; $('sheet').className = 'sheet' + (kind === 'war' ? ' warn' : '') + (kind === 'research' ? ' rsch' : kind === 'mob' || kind === 'cbld' ? ' rsch cmod' : '') + (kind === 'research' || kind === 'airguide' || kind === 'cities' || kind === 'help' || kind === 'stats' || kind === 'replay' ? ' wide' : kind === 'diplo' ? ' dpl' : kind === 'picker' || kind === 'prod' || kind === 'armies' || kind === 'market' || kind === 'cities' ? ' mid' : ''); const same = !$('modal').hidden && kind === openModal.kind && kind !== '', top0 = $('sheet').scrollTop; openModal.kind = kind; $('sheet').innerHTML = html; lastSig.sheet = html; $('modal').hidden = false; if (kind === 'research'){ ftipAsk('research'); rHint(); } $('sheet').scrollTop = same ? top0 : 0; if (S) renderSide(); }
@@ -15828,7 +16129,7 @@ function sheetGhost(){ const m = $('modal'), sh = $('sheet'); if (m.hidden || af
   Object.assign(g.style, {left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px', maxHeight:'none'}); const st = sh.scrollTop;
   const bd = document.createElement('div'); bd.className = 'mghost'; if (m.classList.contains('docked')) bd.style.left = m.getBoundingClientRect().left + 'px';
   document.body.append(bd, g); g.scrollTop = st; setTimeout(() => { g.remove(); bd.remove(); }, 240); }
-function closeModal(restore = true){ sheetGhost(); if (modalKind === 'cities') cpReset(); $('modal').hidden = true; CMOD_FROM = ''; if (modalKind === 'mob' || modalKind === 'cbld'){ $('sheet').innerHTML = ''; lastSig.sheet = ''; } modalKind = ''; dpToastSync(); if (restore && S && !gOver() && S.started) S.speed = speedBefore; renderSide(true); }
+function closeModal(restore = true){ sheetGhost(); if (modalKind === 'cities') cpReset(); $('modal').hidden = true; CMOD_FROM = ''; if (modalKind === 'mob' || modalKind === 'cbld'){ $('sheet').innerHTML = ''; lastSig.sheet = ''; } modalKind = ''; dpToastSync(); if (restore && S && !gOver() && S.started) S.speed = speedBefore; if (LB.on){ S.speed = 0; lbMenuDeal(); } renderSide(true); }
 // small line icons (own art, 24x24, stroke) for the briefing tips and the first-time tips
 const TIP_ICO = {
   recruit:'<path d="M3 20V10l4-2v12M7 20V6l5-2v16M12 20V9l4 2v9M16 20h5M2 20h20"/><path d="M19 5v5M16.5 7.5h5" />',
@@ -15939,7 +16240,7 @@ function helpHTML(){ const me = S && S.nations ? S.nations[PLAYER] : null;
   return `<div class="hhead"><div><div class="eyebrow">Field manual</div><h1>How to play</h1></div>${me ? `<span class="small muted">${flagHTML(me.name, 16)} ${me.name} · win with ${landNeed(PLAYER)} land provinces or ${WIN_CAPS} starting capitals</span>` : ''}</div>
     <nav class="hnav" aria-label="Manual sections">${HELP_SEC.map(([k, t], i) => `<button class="btn" data-act="help-sec" data-k="${k}"><i>${String(i + 1).padStart(2, '0')}</i>${t}</button>`).join('')}</nav>
     <div class="hgrid">${HELP_SEC.map(([k, t, body], i) => `<section class="hsec" id="h-${k}"><h3><i>${String(i + 1).padStart(2, '0')}</i>${t}</h3>${typeof body === 'function' ? body() : body}</section>`).join('')}</div>
-    <div class="row"><button class="btn primary" data-act="resume">Back to the map</button><button class="btn" data-act="airguide">Air &amp; drone guide</button><button class="btn" data-act="start-tut-again">Replay the tutorial</button><button class="btn" data-act="newgame">New campaign…</button></div>`; }
+    <div class="row"><button class="btn primary" data-act="resume">Back to the map</button><button class="btn" data-act="airguide">Air &amp; drone guide</button><button class="btn" data-act="start-tut-again">Replay the tutorial</button><button class="btn" data-act="lb-menu">Main menu</button></div>`; }
 function showHelp(){ openModal(helpHTML(), 'help'); }
 // the start screen: the nations world (tiers, regions; nations.js). The classic 15-power world is offered only on test pages (pickClassic).
 // The picker only reads the lists: the scenario in use changes when a campaign begins (a running game keeps its own)
@@ -15977,7 +16278,7 @@ function showPicker(){
     <div class="eyebrow">AI difficulty</div><div class="row">${DIFFS.map(d => `<button class="btn ${pickDiff === d.k ? 'primary' : ''}" data-act="pickdiff" data-k="${d.k}">${d.name}</button>`).join('')}</div>
     <div class="pickq"><input id="pickq" type="search" value="${pickQ.replace(/"/g, '&quot;')}" placeholder="Search ${L.length} nations" aria-label="Search nations" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></div>
     <div class="picks" role="list">${cards}</div><p class="pickno" id="pickno" ${L.some(P0 => pickMatch(pickNorm(P0.name) + ' ' + (PICK_ALT[P0.name] || ''), pickQ)) ? 'hidden' : ''}>No nation matches that search.</p>
-    <div class="row"><button class="btn primary" data-act="begin">Lead ${L[pickSel].name}</button>${S && S.started && !gOver() ? `<button class="btn" data-act="resume">Back</button>` : ''}</div>`, 'picker');
+    <div class="row"><button class="btn primary" data-act="begin">Lead ${L[pickSel].name}</button><button class="btn" data-act="lb-back">Back</button></div>`, 'picker');
 }
 function showBriefing(first, hasSave){
   const sv = hasSave ? loadSaved() : null, me = sv ? sv.nations[0] : S.nations[PLAYER];
@@ -15985,7 +16286,7 @@ function showBriefing(first, hasSave){
     <p class="bline">${flagHTML(me.name, 28, 'big')}<span>You command <b style="color:${me.color}">${me.name}</b>. Win the war.</span></p>
     <ul class="btips">${briefTips(!sv).map(([k, t]) => `<li>${tipIco(k)}<span>${t}</span></li>`).join('')}</ul>
     <div class="bbtns">${first
-      ? (hasSave ? `<button class="btn primary" data-act="continue">Continue campaign</button><button class="btn" data-act="newgame">New campaign</button>` : `<button class="btn primary" data-act="start">Start campaign</button>`)
+      ? (hasSave ? `<button class="btn primary" data-act="continue">Continue campaign</button><button class="btn" data-act="newgame">New campaign</button>` : LB.tutFirst ? `<button class="btn primary" data-act="start-tut">Play with the tutorial</button><button class="btn" data-act="start">Skip the tutorial</button>` : `<button class="btn primary" data-act="start">Start campaign</button>`)
       : `<button class="btn primary" data-act="resume">Back to the map</button><button class="btn" data-act="newgame">New campaign</button>`}</div>
     <button class="ctlink" data-act="ctl-toggle" aria-expanded="false">Controls</button><p class="ctlbox" id="ctlbox" hidden>Drag to pan, scroll to zoom, minimap to jump. ${KEYS_TXT}</p>`, first ? 'title' : '');
 }
@@ -16039,7 +16340,7 @@ function showEnd(quiet){
     ${S.overReason === 'coalition' ? `Your coalition${blocOfView(PLAYER) ? `, the ${blocOfView(PLAYER).name},` : ''} dominates the world together.` : S.overReason && S.overReason !== 'time' ? `${S.overReason} has achieved world dominance.` : ''}
     ${!S.overReason ? (win ? `${S.nations[PLAYER].name} controls ${mine} of ${G.landCount} land provinces and ${capsHeld(PLAYER)} capitals. The world is yours.` : `${S.nations[PLAYER].name} has lost its last city.`) : ''}${!win && S.nations[PLAYER].cash > 200 ? (N0 => { const short = [['mp', 20, 'manpower'], ['metal', 15, 'materials'], ['iron', 15, 'iron'], ['oil', 10, 'oil'], ['elec', 10, 'electronics'], ['rare', 10, 'rare materials']].find(([k, lim]) => N0[k] < lim); return short ? ` You had $${fmt(N0.cash)}M but ran out of ${short[2]}: ${short[0] === 'mp' ? 'build Recruiting Offices early and capture populous provinces' : `build an Arms Industry in ${/^[aeio]/.test(MAIN_NAME[short[0]]) ? 'an' : 'a'} ${MAIN_NAME[short[0]]} city early, capture such a city, or buy it on the Market`}.` : ` You had $${fmt(N0.cash)}M unspent: next time, turn money into troops and research early.`; })(S.nations[PLAYER]) : ''}</p>
     ${(() => { const st0 = S.stats || {}; return `<div class="statgrid">${[['Days', dayOf(S.hour)], ['Provinces taken', st0.taken || 0], ['Enemy units destroyed', st0.unitsKilled || 0], ['Units lost', st0.unitsLost || 0], ['Peak army', st0.peakArmy || 0], ['Technologies', Object.keys(S.nations[PLAYER].tech).length], ['Rare materials into research', fmt(st0.rareRes || 0)], ['Best rank', st0.bestRank ? '#' + st0.bestRank : '—']].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>${st0.bigBattle ? `<p class="small muted">Biggest battle: ${st0.bigBattle} units at ${st0.bigBattleAt} on day ${st0.bigBattleDay}.</p>` : ''}${chartSVG(0, 'Score over the campaign')}`; })()}
-    <div class="row mo-btns"><button class="btn primary" data-act="newgame">New campaign</button><button class="btn" data-act="stats-open">Full statistics</button><button class="btn" data-act="replay-open">Watch replay</button><button class="btn" data-act="resume">View the map</button></div></div>`, 'end');
+    <div class="row mo-btns"><button class="btn primary" data-act="newgame">New game</button><button class="btn" data-act="stats-open">Full statistics</button><button class="btn" data-act="replay-open">Watch replay</button><button class="btn" data-act="resume">View the map</button></div></div>`, 'end');
   if (win) unlock('victory'); if (Math.floor(S.hour/24) >= SURVIVOR_DAY - 1 && S.nations[PLAYER].alive) unlock('survivor');
   document.querySelectorAll('#toasts .toast').forEach(t => { if (/^Achievement unlocked:/.test(t.textContent)) toastOut(t); });   /* one earned in the deciding hour goes too */
   if (!quiet) sfx(win ? 'win' : 'lose');
@@ -16275,7 +16576,7 @@ GLOBE = (() => {
   function tick(now){
     if (state === 'idle'){ if (booted) init().catch(() => fail()); return; }
     if (state !== 'ready') return;
-    const md = $('modal'), menuVis = !md.hidden && md.classList.contains('menu') && menuEl.offsetWidth > 0;
+    const md = $('modal'), menuVis = ((!md.hidden && md.classList.contains('menu')) || (LB.on && LB.tab === 'profile')) && menuEl.offsetWidth > 0;
     if (menuVis && on){ exit(null, null, true); hideUntil = 0; }   // a new campaign: the map comes back flat
     const m = menuVis ? 'menu' : on || now < hideUntil ? 'game' : '';
     if (m !== mode){ mode = m; place(m); lastR = 0; gDirty = true; if (m === 'menu') R.domElement.classList.remove('shown'); }
@@ -16354,7 +16655,7 @@ function frame(now){
   if (camFly) camStep(now);
   zoomStep(dt);   // a gliding wheel / button zoom
   toneSync();   // before the covering test: the globe's political overlay follows war and peace too (geoVer -> buildPol)
-  const md = $('modal'), menu = !md.hidden && md.classList.contains('menu');   // the title and picker screens cover the whole map with their art
+  const md = $('modal'), menu = (!md.hidden && md.classList.contains('menu')) || LB.on;   // the title and picker screens (and the lobby) cover the whole map with their art
   const cover = menu || !!(GLOBE && GLOBE.covering()); if (cover !== RD.cov){ RD.cov = cover; redraw(); }
   if (!cover){ const iv = rdInterval(now);   // the 2D map, when a frame is due: a frame-time accumulator keeps a capped rate even (30 fps on a 60, 120 or 144 Hz screen)
     if (iv !== Infinity && now - RD.last >= iv - 2){ RD.last = iv > 0 && now - RD.last < iv + 40 ? RD.last + iv : now; rdDraw(now); } }   // the globe covers the map: skip the 2D frame (the game clock keeps running)
@@ -16374,10 +16675,388 @@ function bgResume(){ if (!RD.bg || document.hidden) return; RD.bg = false; last 
   try { if (RD.ac && AC && !muted) AC.resume(); } catch (e) {} RD.ac = false;
   if (booted && !RD.raf) RD.raf = requestAnimationFrame(frame); }
 const phoneish = () => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; } catch (e) { return false; } };
+/* ===================== The screens outside the game (docs/LOBBY.md) =====================
+   A full-screen layer (#lobby) over the map, under the game's sheets (#modal, so Settings and Help open over it) and under the deal card (#deal).
+   Every screen gets its data ONLY from LOBBY (lobby-data.js): the screens never read storage, saves or S themselves. The page tells the data
+   layer about the game at three moments (LOBBY.local.saved / ended / seen; docs/LOBBY.md 9.3). Anything that needs accounts, a server or
+   payments is drawn from the data's own enabled / why, so it greys out with the data's reason and switches on with no screen change. */
+const LB = {on:false, tab:'profile', seg:'my', shop:'gold', sel:{gold:'gold-6', sub:'sub-365'}, filt:{speed:'any', players:'any'}, cur:null, pend:null,
+  tips:false, tip:-1, rid:0, menuT:0, enteredAt:0, warAt:0, badAt:0, calm:0, dealT:0, dealSpeed:null, tutNext:false, newPlayer:false, scroll:{}};
+let DEAL_VISIT = false;   // a visit is one page load: set the moment a deal card shows, never stored (docs/LOBBY.md 7.2)
+// (test builds only: automated test pages get no deal card unless the test asks with ?deals=1, so the old page tests run as before;
+// every placeholder picture carries a small "placeholder" tag)
+/*@TEST*/if (navigator.webdriver && !/[?&]deals=1/.test(location.search)) DEAL_VISIT = true; document.documentElement.classList.add('lb-phtag');/*@ENDTEST*/
+const LB_BUILD = 'Dev Build v79 · lobby preview';
+const lbEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+const LB_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const lbDate = t => { if (!t) return '—'; const d = new Date(t); return `${d.getDate()} ${LB_MON[d.getMonth()]} ${d.getFullYear()}`; };
+const lbDur = ms => { ms = Math.max(0, ms); const s = Math.floor(ms/1000), d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60);
+  return d ? `${d}d ${h}h` : h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m ${String(s%60).padStart(2, '0')}s`; };
+const lbOrd = n => n == null ? '—' : n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const LB_RES = {won:['Won', '#74c27a'], lost:['Lost', '#e9a23b'], defeated:['Defeated', '#e0574f'], left:['Left', '#8a979b']};
+// ---- code-drawn icons (24x24) for the lobby: they stand in until the Style 2 menu icons are made (slots ic-*, picture table below)
+const LB_ICO = {
+  profile:'<circle cx="12" cy="8" r="4.2" fill="currentColor"/><path d="M3.5 21c.8-4.6 4.2-7 8.5-7s7.7 2.4 8.5 7z" fill="currentColor"/>',
+  games:'<path d="M5 4l14 14M19 4L5 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M3 16l5 5M16 21l5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  shop:'<path d="M3 15l4-3h10l4 3-4 3H7z" fill="currentColor"/><path d="M6 10l3-2.4h6L18 10l-3 2.4H9z" fill="currentColor" opacity=".8"/>',
+  pass:'<path d="M12 2l3 6.2 6.8 1-4.9 4.8 1.2 6.8L12 17.6 5.9 20.8l1.2-6.8L2.2 9.2l6.8-1z" fill="currentColor"/>',
+  more:'<path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  stats:'<path d="M4 20V11h3v9zM10.5 20V5h3v15zM17 20v-6h3v6z" fill="currentColor"/>',
+  ranking:'<path d="M7 3h10v4a5 5 0 01-10 0z" fill="currentColor"/><path d="M7 5H4v1a3 3 0 003 3M17 5h3v1a3 3 0 01-3 3" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M10.5 12h3v4h3v3h-9v-3h3z" fill="currentColor"/>',
+  social:'<circle cx="8" cy="8" r="3.2" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="currentColor" opacity=".8"/><path d="M2 19c.6-3.6 3-5.6 6-5.6s5.4 2 6 5.6zM14 19c.3-2 .9-3.4 2.4-4.5 2.8 0 4.7 1.7 5.2 4.5z" fill="currentColor"/>',
+  news:'<path d="M3 5h14v14H5a2 2 0 01-2-2z" fill="currentColor"/><path d="M17 9h4v8a2 2 0 01-2 2h-2z" fill="currentColor" opacity=".7"/><path d="M6 8h8M6 11h8M6 14h5" stroke="#1d6f7c" stroke-width="1.6"/>',
+  missions:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>',
+  gear:'<path d="M10.3 2h3.4l.5 2.6 2 .9 2.2-1.5 2.4 2.4-1.5 2.2.9 2 2.6.5v3.4l-2.6.5-.9 2 1.5 2.2-2.4 2.4-2.2-1.5-2 .9-.5 2.6h-3.4l-.5-2.6-2-.9-2.2 1.5-2.4-2.4 1.5-2.2-.9-2L2 13.7v-3.4l2.6-.5.9-2L4 5.6 6.4 3.2l2.2 1.5 2-.9z" fill="currentColor"/><circle cx="12" cy="12" r="3.2" fill="#1b2a31"/>',
+  play:'<path d="M7 4l13 8-13 8z" fill="currentColor"/>',
+  people:'<circle cx="9" cy="8" r="3.5" fill="currentColor"/><path d="M2.5 20c.6-4 3.2-6 6.5-6s5.9 2 6.5 6z" fill="currentColor"/><circle cx="17" cy="9" r="2.6" fill="currentColor" opacity=".7"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2"/>',
+  clock:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/>',
+  help:'<circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.2 9.2a2.9 2.9 0 115 2c-1.2 1-2.2 1.5-2.2 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.3" fill="currentColor"/>',
+  tut:'<path d="M3 8l9-4 9 4-9 4z" fill="currentColor"/><path d="M7 10.5V15c0 1.5 2.3 3 5 3s5-1.5 5-3v-4.5" fill="none" stroke="currentColor" stroke-width="2"/>',
+  ach:'<circle cx="12" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 14l-2 7 5.5-3 5.5 3-2-7" fill="currentColor"/>',
+  key:'<circle cx="8" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12.5 12H21M18 12v3.5M21 12v3" stroke="currentColor" stroke-width="2.2"/>',
+  doc:'<path d="M6 2h9l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 11h7M9 15h7M9 7h3" stroke="currentColor" stroke-width="1.8"/>',
+  out:'<path d="M14 4h5v16h-5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 8l-4 4 4 4M7 12h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  chev:'<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  looks:'<path d="M5 3h14v12l-7 6-7-6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 9.5l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+};
+const lbIco = (k, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${LB_ICO[k] || ''}</svg>`;
+// ---- the picture table (docs/LOBBY.md 11): every picture slot of these screens goes through LOBBY_ART and lobbyArt(id). file: the Gemini
+// picture once it is made (assets/art/...); until then ph() draws the placeholder in code, with the slot's name for the test builds.
+// NO GEMINI PICTURE IS MADE YET: the count and cost wait for the owner's OK (docs/LOBBY.md 11).
+const LB_GOLD = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 10l6-8h24l6 8-6 4H6z" fill="#e9b53a"/><path d="M6 2h24l-3 5H9z" fill="#ffe08a"/><path d="M0 10l6 4h24l6-4" fill="none" stroke="#8a5a10" stroke-width="1"/><path d="M8 3.5h8" stroke="#fff6d0" stroke-width="1.2" opacity=".8"/></g>`;
+const LB_CRATE = (x, y, n) => `<g transform="translate(${x} ${y})"><path d="M0 18h56v30H0z" fill="#46524a" stroke="#1c2420" stroke-width="1.5"/><path d="M0 18l6-6h44l6 6" fill="#56645a"/>${[0, 1, 2].map(i => LB_GOLD(4 + i*16, 4 - (i % 2)*2, .45)).join('')}${n > 1 ? LB_GOLD(14, -4, .45) + LB_GOLD(30, -5, .45) : ''}<path d="M4 26h48M4 40h48" stroke="#2a332d" stroke-width="2"/><rect x="24" y="30" width="8" height="6" fill="#8a7a3a"/></g>`;
+const lbGlobeSVG = t => `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><rect width="100" height="100" fill="#0c1c2b"/><circle cx="50" cy="46" r="30" fill="#123a4a" stroke="#4fd0de" stroke-width="1.6"/><path d="M20 46h60M50 16v60M26 32c16 6 32 6 48 0M26 60c16-6 32-6 48 0" stroke="#4fd0de" stroke-opacity=".55" fill="none"/><ellipse cx="50" cy="46" rx="13" ry="30" fill="none" stroke="#4fd0de" stroke-opacity=".55"/><path d="M36 34c5-3 10 2 14-1s6 4 10 3M33 50c4 2 9-1 12 3s9 1 12 4" stroke="#7fe0a0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/><text x="50" y="92" fill="#dff7fb" font-family="Arial Narrow, Arial" font-weight="700" font-size="11" text-anchor="middle" letter-spacing="1">${t}</text></svg>`;
+const lbBadgeSVG = () => `<svg viewBox="0 0 64 64"><path d="M32 3l24 8v18c0 16-11 26-24 32C19 55 8 45 8 29V11z" fill="#16294a" stroke="#e9b53a" stroke-width="3"/><circle cx="32" cy="30" r="13" fill="none" stroke="#e9b53a" stroke-width="2.4"/><path d="M19 30h26M32 17v26" stroke="#e9b53a" stroke-width="1.8"/><ellipse cx="32" cy="30" rx="6" ry="13" fill="none" stroke="#e9b53a" stroke-width="1.6"/><path d="M14 44c4 6 10 9 18 10M50 44c-4 6-10 9-18 10" stroke="#ffe08a" stroke-width="2" fill="none"/></svg>`;
+const lbBgArt = (pos, tint) => `background-image:linear-gradient(${tint}), url(assets/art/menu-background.webp); background-position:${pos}; background-size:cover`;
+const LOBBY_ART = {
+  'menu-banner':{file:null, fit:'cover', ph:() => ['bg', lbBgArt('center 38%', 'rgba(6,12,16,.25), rgba(6,12,16,.55)')]},
+  'game-card':{file:null, fit:'cover', ph:() => ['svg', lbGlobeSVG('WWIII')]},
+  'map-world64':{file:null, fit:'cover', ph:() => ['svg', lbGlobeSVG('WWIII')]},
+  'sub-badge':{file:null, fit:'contain', ph:() => ['svg', lbBadgeSVG()]},
+  'pass-banner':{file:null, fit:'cover', ph:() => ['bg', lbBgArt('center 60%', 'rgba(20,90,100,.45), rgba(8,30,36,.7)')]},
+  'season-emblem':{file:null, fit:'contain', ph:() => ['svg', '<svg viewBox="0 0 64 64"><path d="M32 4l24 14v28L32 60 8 46V18z" fill="#3a1f2c" stroke="#c94f6a" stroke-width="3"/><text x="32" y="40" fill="#ffd1dc" font-family="Arial Narrow, Arial" font-weight="700" font-size="20" text-anchor="middle">S1</text></svg>']},
+  'shop-header':{file:null, fit:'cover', ph:() => ['bg', lbBgArt('center 45%', 'rgba(120,80,10,.35), rgba(20,14,4,.7)')]},
+  'deal-gold':{file:null, fit:'cover', ph:() => ['bg', 'background:radial-gradient(ellipse at 50% 58%, rgba(255,200,80,.55), rgba(90,50,10,.4) 35%, #0b1116 75%)']},
+  'deal-starter':{file:null, fit:'cover', ph:() => ['bg', 'background:radial-gradient(ellipse at 50% 58%, rgba(255,200,80,.45), #0b1116 75%)']},
+  'deal-sub':{file:null, fit:'cover', ph:() => ['bg', 'background:radial-gradient(ellipse at 50% 58%, rgba(79,208,222,.45), #0b1116 75%)']},
+};
+[1, 2, 3].forEach(i => { LOBBY_ART['news-' + i] = {file:null, fit:'cover', ph:() => ['bg', lbBgArt(['20% 40%', '70% 30%', '50% 80%'][i - 1], 'rgba(8,16,20,.15), rgba(8,16,20,.45)')]}; });
+// the gold packs: one bar, two bars, a small stack, a big stack, a crate, two crates (the pictures grow with the amount)
+const LB_PACKS = [[[20, 30, 1]], [[12, 34, 1], [28, 26, 1]], [[8, 36, .8], [32, 36, .8], [20, 28, .8], [44, 28, .8]],
+  [[2, 40, .7], [26, 40, .7], [50, 40, .7], [14, 32, .7], [38, 32, .7], [26, 24, .7], [8, 48, .7], [44, 48, .7], [26, 16, .7]]];
+for (let i = 1; i <= 6; i++) LOBBY_ART['gold-' + i] = {file:null, fit:'contain', ph:() => ['svg', `<svg viewBox="0 0 80 64">${i <= 4 ? LB_PACKS[i - 1].map(([x, y, s]) => LB_GOLD(x, y, s)).join('') : i === 5 ? LB_CRATE(12, 8, 1) : LB_CRATE(0, 10, 2) + LB_CRATE(24, 4, 2)}</svg>`]};
+function lobbyArt(id, cls = ''){
+  const A = LOBBY_ART[id]; if (!A) return `<i class="lb-art ph ${cls}" data-art="${id}"></i>`;
+  if (A.file) return `<i class="lb-art ${cls}" data-art="${id}"><img src="${A.file}" alt="" draggable="false" style="object-fit:${A.fit}"></i>`;
+  const [k, v] = A.ph();
+  return k === 'bg' ? `<i class="lb-art bgart ph ${cls}" data-art="${id}" style="${v}"></i>` : `<i class="lb-art ph ${cls}" data-art="${id}">${v}</i>`;
+}
+const lbGoldIco = () => `<svg viewBox="0 0 40 30" aria-hidden="true">${LB_GOLD(2, 12, .55)}${LB_GOLD(18, 12, .55)}${LB_GOLD(10, 3, .55)}</svg>`;
+const lbOff = (why, text) => `aria-disabled="true" data-lb-why="${lbEsc(text || LOBBY.TEXT[why] || why)}"`;
+
+// ---- show, hide, render
+function lbCur(){ if (!LB.cur){ const id = 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); LB.cur = {id, key:LOBBY.KEYS.game(id)}; } return LB.cur; }
+function lbShow(tab, seg){
+  if (tab) LB.tab = tab; if (seg) LB.seg = seg;
+  const was = LB.on; LB.on = true; $('lobby').hidden = false;
+  if (S && S.started){ if (!was && LB.cur) try { LOBBY.local && LOBBY.local.seen(LB.cur.id, S.hour); } catch (e) {} S.speed = 0; }
+  lbSheet(null); lbRender(); }
+function lbHide(){ LB.on = false; $('lobby').hidden = true; clearTimeout(LB.menuT); LB.menuT = 0; lbTipEnd(false); lbSheet(null); LB.enteredAt = performance.now(); LB.calm = 0; }
+function lbToast(t){ const el = $('lbToast'); if (!el) return; el.textContent = t; el.classList.add('show'); clearTimeout(lbToast.t); lbToast.t = setTimeout(() => el.classList.remove('show'), 2600); }
+async function lbRender(){
+  const id = ++LB.rid, tab = LB.tab;
+  const [st, prof, wal, games] = await Promise.all([LOBBY.status(), LOBBY.profile(), LOBBY.wallet(), LOBBY.myGames()]);
+  let body = '', after = '';
+  if (tab === 'profile') body = await lbProfileHTML(st, prof, wal, games);
+  else if (tab === 'games') body = await lbGamesHTML(st, games);
+  else if (tab === 'shop'){ const r = await lbShopHTML(st, wal); body = r.body; after = r.pay; }
+  else if (tab === 'pass') body = lbPassHTML();
+  else body = lbMoreHTML(st);
+  if (id !== LB.rid || !LB.on) return;
+  const unread = games.reduce((s0, g) => s0 + (g.unread || 0), 0);
+  const fr = $('lbFrame'), old = $('lbMain'); if (old) LB.scroll[old.dataset.k] = old.scrollTop;
+  $('lobby').className = 't-' + tab;
+  fr.innerHTML = (tab === 'profile' ? '' : lbTopHTML(prof, wal)) + `<div class="lb-main" id="lbMain" data-k="${tab}:${tab === 'games' ? LB.seg : tab === 'shop' ? LB.shop : ''}">${body}</div>` + after + lbBarHTML(unread);
+  const m = $('lbMain'); if (m && LB.scroll[m.dataset.k]) m.scrollTop = LB.scroll[m.dataset.k];
+  // the globe: on the main menu only (the same renderer as the old start screen; it renders only while visible)
+  const g = $('menuGlobe'); if (tab === 'profile'){ if (g.parentNode !== $('lbGlobe')) $('lbGlobe').appendChild(g); } else if (g.parentNode !== $('modal')) $('modal').prepend(g);
+  if (tab === 'profile' && LB.tips && LB.tip < 0) lbTipGo(0);
+  lbMenuDeal();
+}
+function lbTopHTML(prof, wal){ const r = prof.rank;
+  return `<div class="lb-top"><div class="who">${r.insignia(26)}<div class="nm"><b>${lbEsc(prof.name)}</b><small>${lbEsc(r.name)} · Lv ${r.level}</small><div class="lb-xp" title="${r.xp} / ${r.xpNext} XP"><i style="width:${Math.round(100*r.xp/Math.max(1, r.xpNext))}%"></i></div></div></div>
+    <button class="lb-chip" data-lb="shop" data-k="gold" aria-label="Gold: ${wal.gold}"><span class="g">${lbGoldIco()}${fmt(wal.gold)}</span><small>${wal.sub && wal.sub.active ? 'Ends ' + lbDate(wal.sub.ends) : 'Subscribe'}</small></button>
+    <button class="lb-ico" data-lb="settings" aria-label="Settings">${lbIco('gear')}</button><button class="lb-ico" data-lb="tab" data-k="profile" aria-label="Profile">${lbIco('profile')}</button></div>`; }
+function lbBarHTML(unread){
+  const T = [['profile', 'Profile', 'profile'], ['games', 'Games', 'games'], ['shop', 'Shop', 'shop'], ['pass', 'Command Pass', 'pass'], ['more', 'More', 'more']];
+  return `<div class="lb-bar" role="tablist" aria-label="Main menu">${T.map(([k, t, ic]) => `<button class="lb-tab ${k === 'shop' ? 'shop' : ''} ${LB.tab === k ? 'on' : ''}" role="tab" aria-selected="${LB.tab === k}" data-lb="tab" data-k="${k}" id="lbt-${k}">${k === 'shop' ? lbGoldIco() : lbIco(ic)}<span>${t}</span>${k === 'games' && unread ? `<i class="lb-badge">${unread}</i>` : ''}</button>`).join('')}</div>`; }
+
+// ---- the main menu / Profile (docs/LOBBY.md 2; like picture 1)
+const lbNextDay = g => { const h = g.hour || 0, min = Math.ceil((24 - h % 24)*15/60); return `Next day in ${min} min of play`; };
+async function lbProfileHTML(st, prof, wal, games){
+  const [sea, news] = await Promise.all([LOBBY.seasons(), LOBBY.news()]), r = prof.rank, g = games.find(x => !x.bad) || null;
+  const ft = [['stats', 'Stats', null], ['ranking', 'Ranking', 'server'], ['social', 'Social', 'server'], ['news', 'News', null], ['missions', 'Missions', 'server']];
+  const card = g ? `<section class="lb-card" id="lbCard"><div class="th">${lobbyArt('map-world64')}${g.unread ? `<i class="lb-badge">${g.unread}</i>` : ''}</div>
+      <div class="tx"><b>${lbEsc(g.map.name)}</b><span class="ln">${flagHTML(g.nation.name, 12)} ${lbEsc(g.nation.name)} · ${g.local ? 'Offline game vs computer' : 'Game ' + lbEsc(g.id)}</span>
+      <span class="ln"><span>${lbIco('people')}${g.seats.taken} / ${g.seats.total}</span><span>${lbIco('cal')}Day ${g.day}</span></span><span class="ln"><span>${lbIco('clock')}${g.local ? lbNextDay(g) : lbDur(g.nextDay || 0)}</span></span></div>
+      <button class="lb-btn teal" data-lb="enter" data-id="${g.id}">${g.over && !g.endSeen ? 'Result' : 'Play'} ${lbIco('play')}</button></section>`
+    : `<section class="lb-card" id="lbCard"><div class="th">${lobbyArt('map-world64')}</div><div class="tx"><b>No game yet</b><span class="ln">Your games show here.</span></div><button class="lb-btn teal" data-lb="find">Start a game</button></section>`;
+  return `<section class="lb-ban">${lobbyArt('menu-banner')}<button class="lb-sem ${sea.active ? '' : 'is-off'}" data-lb="why" ${sea.active ? '' : lbOff('server', sea.text)} aria-label="Season">${lobbyArt('season-emblem')}</button>
+      <div class="lb-wal"><button class="lb-gold" data-lb="shop" data-k="gold" aria-label="Gold: ${wal.gold}">${lbGoldIco()}<b>${fmt(wal.gold)}</b></button>
+      <button class="lb-subt ${wal.sub && wal.sub.active ? '' : 'none'}" data-lb="shop" data-k="sub">${lobbyArt('sub-badge')}${wal.sub && wal.sub.active ? `<i class="on"></i><span>Ends ${lbDate(wal.sub.ends).replace(' ' + new Date().getFullYear(), '')}</span>` : '<span>Subscribe</span>'}</button></div></section>
+    <div class="lb-cols"><div class="lb-left">
+    <section class="lb-prof">${r.insignia(32)}<button class="lb-pn" data-lb="rename" aria-label="Your name: ${lbEsc(prof.name)} (tap to change)"><b>${lbEsc(prof.name)}</b><span>${lbEsc(r.name)} · Level ${r.level}</span></button><span class="lb-xpn">${r.xp} / ${r.xpNext} XP</span>
+      <button class="lb-ico" data-lb="settings" aria-label="Settings">${lbIco('gear')}</button><div class="lb-xp"><i style="width:${Math.round(100*r.xp/Math.max(1, r.xpNext))}%"></i></div></section>
+    <section class="lb-feat" aria-label="Features">${ft.map(([k, t, why]) => `<button class="lb-ft ${why ? 'is-off' : ''}" data-lb="${why ? 'why' : k}" ${why ? lbOff(why) : ''} id="lbf-${k}"><span class="sq">${lbIco(k)}</span>${t}${why ? `<span class="lock">${lbIco('lock')}</span>` : ''}</button>`).join('')}</section>
+    <section class="lb-season ${sea.active ? '' : 'is-off'}"><div class="l1">[ ${lbEsc(sea.name)}${sea.chapter ? ' · ' + lbEsc(sea.chapter) : ''} ]</div><div class="l2">${sea.ends ? lbDur(sea.ends - Date.now()) + ' remaining' : '—'}</div>
+      <div class="row"><svg class="med" viewBox="0 0 32 32"><path d="M16 2l12 7v14l-12 7-12-7V9z" fill="#3b4b52" stroke="#8fc8d4" stroke-width="1.5"/><path d="M16 9l2.2 4.5 5 .7-3.6 3.5.9 4.9-4.5-2.4-4.5 2.4.9-4.9-3.6-3.5 5-.7z" fill="#cfe3e8"/></svg><div class="bar"><span>${sea.points} / ${sea.need}</span></div>▶<span class="tier">[ ${sea.tier} ]</span></div>
+      ${sea.active ? '' : `<button class="over" data-lb="why" ${lbOff('server', sea.text)}><span>${lbEsc(sea.text)}</span></button>`}</section>
+    ${card}
+    <button class="lb-find" data-lb="find" id="lbFind">Find New Games</button>
+    </div><div class="lb-right">
+      <div class="lb-side"><h2>My Games</h2>${games.length ? `<div class="lb-list" style="grid-template-columns:1fr">${games.slice(0, 4).map(x => lbGameRow(x, true)).join('')}</div>` : '<p class="muted small">No games yet.</p>'}${games.length > 4 ? '<button class="lb-btn line" data-lb="tab" data-k="games" style="margin-top:8px">See all</button>' : ''}</div>
+      <div class="lb-side"><h2>News</h2><div class="lb-news">${news.slice(0, 3).map(lbPostHTML).join('')}</div></div>
+    </div></div>`;
+}
+const lbPostHTML = n => `<button class="lb-post" data-lb="post" data-id="${n.id}"><span class="pic">${lobbyArt(n.image)}</span><span><small>${lbDate(Date.parse(n.date))}</small><b>${lbEsc(n.title)}</b><p>${lbEsc(n.text)}</p></span></button>`;
+
+// ---- Games: My Games, Find New Games, Archives (docs/LOBBY.md 3 to 5)
+function lbGameRow(g, short){
+  const why = g.bad ? '<span class="bad">Cannot be read: this save is left as it is.</span>' : g.saveFailed ? `<span class="bad">Not saved since day ${g.saveFailed}: free some space</span>` : '';
+  const ln2 = g.over && !g.endSeen ? '<span>Ended: see the result</span>' : `<span>Day ${g.day || '—'}</span><span>VP ${g.vp != null ? g.vp : '—'}${g.vpNeed ? ' / ' + g.vpNeed : ''}</span><span>Rank ${g.place ? g.place + ' of ' + g.of : '—'}</span>`;
+  const reason = g.need && g.need.reason ? g.need.reason : g.lastPlayed ? 'Last played ' + lbAgo(g.lastPlayed) : '';
+  return `<div class="lb-row" data-game="${g.id}"><span class="fl">${flagHTML(g.nation.name, 30)}${g.unread ? `<i class="lb-badge">${g.unread}</i>` : ''}</span>
+    <div class="tx"><b>${lbEsc(g.nation.name)}${g.copyOf ? ' <span class="muted small">(saved copy, day ' + g.day + ')</span>' : ''}</b><span class="ln">${ln2}</span>${short ? '' : `<span class="why ${g.need && g.need.level >= 3 ? 'hot' : ''}">${lbEsc(reason)}${reason ? ' · ' : ''}${g.local ? 'Offline game vs computer' : ''}</span>`}${why}</div>
+    <div class="act"><button class="lb-btn teal ${g.enabled ? '' : 'is-off'}" data-lb="${g.enabled ? 'enter' : 'why'}" data-id="${g.id}" ${g.enabled ? '' : lbOff(g.why)}>${g.over && !g.endSeen ? 'Result' : 'Continue'}</button>${short ? '' : `<button class="more" data-lb="gmenu" data-id="${g.id}" aria-label="More for this game">⋯</button>`}</div></div>`; }
+const lbAgo = t => { const s = (Date.now() - t)/1000; return s < 90 ? 'just now' : s < 5400 ? Math.round(s/60) + ' min ago' : s < 129600 ? Math.round(s/3600) + ' h ago' : Math.round(s/86400) + ' days ago'; };
+async function lbGamesHTML(st, games){
+  const seg = LB.seg, T = [['my', 'My Games'], ['find', 'Find New Games'], ['arch', 'Archives']];
+  let h = `<div class="lb-tabs seg" role="tablist">${T.map(([k, t]) => `<button class="${seg === k ? 'on' : ''}" role="tab" aria-selected="${seg === k}" data-lb="seg" data-k="${k}" id="lbs-${k}">${t}</button>`).join('')}</div><div class="lb-in">`;
+  if (seg === 'my') h += games.length ? `<div class="lb-list" id="lbMy">${games.map(g => lbGameRow(g)).join('')}</div>` : `<div class="lb-empty">No games yet.<br><button class="lb-btn teal" data-lb="seg" data-k="find">Find New Games</button></div>`;
+  else if (seg === 'find'){ const og = await LOBBY.openGames(LB.filt), f = LB.filt;
+    const chip = (k, v, t) => `<button class="lb-chipf ${f[k] === v ? 'on' : ''}" aria-pressed="${f[k] === v}" data-lb="filt" data-k="${k}" data-v="${v}">${t}</button>`;
+    h += `<div class="lb-play" id="lbPlayCard"><b>Play now against computer nations</b><p>World War III · 68 nations · you choose your nation and difficulty</p><button class="lb-btn teal" data-lb="playnow" id="lbPlayNow">Play now ${lbIco('play')}</button></div>
+      <div class="lb-findcols"><div class="lb-filt"><div class="fr"><span>Speed</span>${chip('speed', 'any', 'Any')}${chip('speed', '1', '1x')}${chip('speed', '2', '2x')}${chip('speed', '4', '4x')}</div>
+      <div class="fr"><span>Players</span>${chip('players', 'any', 'Any')}${chip('players', 'small', 'Up to 10')}${chip('players', 'mid', '11 to 30')}${chip('players', 'big', '31 to 68')}</div></div>
+      <div>${!st.online && og.note ? `<div class="lb-note" id="lbSoon">${lbEsc(og.note)}</div>` : ''}
+      <div class="lb-list" id="lbOpen">${og.list.length ? og.list.map(x => `<div class="lb-row lb-og ${x.enabled ? '' : 'is-off'}" data-og="${x.id}"><span class="th">${lobbyArt(x.map.thumb)}</span>
+        <div class="tx"><b>${lbEsc(x.map.name)} ${x.sample ? '<span class="tag">Sample</span>' : ''}</b><span class="ln"><span>${lbIco('people')} ${x.seats.taken} / ${x.seats.total}</span><span>Day ${x.day}</span><span>${x.speed}x</span></span><span class="why">Joining closes in ${lbDur(x.joinEnds - Date.now())}</span></div>
+        <button class="lb-btn teal" data-lb="${x.enabled ? 'join' : 'why'}" data-id="${x.id}" ${x.enabled ? '' : lbOff(x.why, x.text)}>Join</button></div>`).join('') : '<div class="lb-empty">No open games match these filters.</div>'}</div>
+      <button class="lb-create is-off" data-lb="create" ${lbOff('sub-needed')}>${lobbyArt('sub-badge')}Create your own game</button><p class="lb-sub-why">A subscription perk. Needs the server.</p></div></div>`; }
+  else { const A = await LOBBY.archives();
+    h += A.length ? `<div class="lb-list" id="lbArch">${A.map(r => { const [rt, rc] = LB_RES[r.result] || ['—', '#888'];
+      return `<button class="lb-row res" style="--rc:${rc}" data-lb="arch" data-id="${r.id}"><span class="fl">${flagHTML(r.nation.name, 30)}</span><span class="tx"><b>${lbDate(r.ended)} · ${lbEsc(r.nation.name)}</b>
+        <span class="ln"><span class="lb-res">${rt}</span><span>VP ${r.vp}${r.vpNeed ? ' / ' + r.vpNeed : ''}</span><span>${r.place ? lbOrd(r.place) + ' of ' + r.of : '—'}</span><span>XP ${r.xp == null ? '—' : '+' + r.xp}</span></span></span><svg class="chev" viewBox="0 0 24 24" width="20" height="20">${LB_ICO.chev}</svg></button>`; }).join('')}</div>`
+      : '<div class="lb-empty">No finished games yet. Finished games on this device are kept here.</div>'; }
+  return h + '</div>';
+}
+
+// ---- the Shop (docs/LOBBY.md 6; like pictures 3, 4 and 5)
+async function lbShopHTML(st, wal){
+  const [C, deals] = await Promise.all([LOBBY.shopCatalogue(), LOBBY.deals('shop')]), tab = LB.shop;
+  const T = [['gold', 'Gold', lbGoldIco()], ['sub', 'Subscription', lobbyArt('sub-badge')], ['pass', 'Command Pass', lbIco('pass')], ['looks', 'Looks', lbIco('looks')]];
+  let h = `<div class="lb-sban">${lobbyArt('shop-header')}<h1>SHOP</h1></div><div class="lb-tabs" role="tablist">${T.map(([k, t, ic]) => `<button class="${tab === k ? 'on' : ''}" role="tab" aria-selected="${tab === k}" data-lb="stab" data-k="${k}" id="lbst-${k}">${ic.replace('class="lb-art', 'style="width:22px;height:22px;background:none" class="lb-art')}${t}</button>`).join('')}</div><div class="lb-in">`;
+  if (deals.length) h += `<button class="lb-offers" data-lb="offers">Offers<i class="lb-badge">!</i></button>`;
+  let pay = '';
+  const payBar = (it, label) => it ? `<div class="lb-pay" id="lbPay"><span class="it">${lbEsc(label)}</span><div class="pb"><button class="lb-btn gold ${it.enabled ? '' : 'is-off'}" data-lb="${it.enabled ? 'buy' : 'why'}" data-id="${it.id}" id="lbPayBtn" ${it.enabled ? '' : lbOff(it.why, it.text)}>Pay ${lbEsc(it.price.text)}</button>${it.enabled ? '' : `<small>${lbEsc(it.text || LOBBY.TEXT[it.why])}</small>`}</div></div>` : '';
+  if (tab === 'gold'){ const sel = C.gold.find(x => x.id === LB.sel.gold) || C.gold[C.gold.length - 1];
+    h += `<div class="lb-qh"><span class="t">What gold buys in a game</span><button class="lb-q" data-lb="qgold" aria-label="What gold buys">?</button></div><div class="lb-grid" id="lbGold">${C.gold.map(x => `<button class="lb-pack ${x.id === sel.id ? 'on' : ''}" data-lb="pick" data-k="gold" data-id="${x.id}" aria-pressed="${x.id === sel.id}">${x.best ? '<span class="lb-best">Best offer</span>' : ''}${x.bonus ? `<span class="lb-ribbon">+${x.bonus}%</span>` : ''}<span class="amt">${fmt(x.gold)} GOLD</span><span class="pic">${lobbyArt(x.image)}</span><span class="lb-price">${lbEsc(x.price.text)}</span></button>`).join('')}</div>`;
+    pay = payBar(sel, fmt(sel.gold) + ' gold'); }
+  else if (tab === 'sub'){ const S0 = C.sub, sel = S0.list.find(x => x.id === LB.sel.sub) || S0.list[S0.list.length - 1], on = wal.sub && wal.sub.active;
+    h += `<div class="lb-subh">${lobbyArt('sub-badge')}<div class="t"><b>${lbEsc(S0.name)}</b><div class="st ${on ? 'on' : 'off'}" id="lbSubState">[ ${on ? 'Active, ends on ' + lbDate(wal.sub.ends) : 'Not active'} ]</div>${S0.proposal ? '<div class="prop">Name, prices and perks are proposals waiting for your OK.</div>' : ''}</div><button class="lb-q" data-lb="qsub" aria-label="What the ${lbEsc(S0.name)} gives">?</button></div>
+      <div class="lb-grid" id="lbSub">${S0.list.map(x => `<button class="lb-pack ${x.id === sel.id ? 'on' : ''}" data-lb="pick" data-k="sub" data-id="${x.id}" aria-pressed="${x.id === sel.id}">${x.best ? '<span class="lb-best">Best offer</span>' : ''}<span class="amt">${x.days} DAYS<small>${lbEsc(S0.name)} access</small></span><span class="pic">${lobbyArt(x.image)}</span><span class="lb-price">${lbEsc(x.price.text)}</span></button>`).join('')}</div>
+      <div class="lb-restore"><button class="lb-btn line ${C.restore.enabled ? '' : 'is-off'}" data-lb="${C.restore.enabled ? 'restore' : 'why'}" ${C.restore.enabled ? '' : lbOff(C.restore.why)}>Restore purchases</button><button class="lb-btn line ${C.manage.enabled ? '' : 'is-off'}" data-lb="${C.manage.enabled ? 'manage' : 'why'}" ${C.manage.enabled ? '' : lbOff(C.manage.why)}>Manage subscription</button></div>`;
+    pay = payBar(sel, sel.days + ' days ' + S0.name); }
+  else if (tab === 'pass') h += `<div class="lb-pban">${lobbyArt('pass-banner')}</div><div class="lb-later"><b>${lbEsc(C.pass.text)}</b><p>${lbEsc(C.pass.line)} Never bought with gold.</p><div class="lb-tiers is-off">${[1, 2, 3, 4, 5].map(i => `<div>${i}</div>`).join('')}</div></div>`;
+  else h += `<div class="lb-later"><b>${lbEsc(C.looks.text)}</b><p>${lbEsc(C.looks.line)}</p></div>`;
+  return {body:h + '</div>', pay};
+}
+function lbPassHTML(){ return `<div class="lb-in"><div class="lb-pban">${lobbyArt('pass-banner')}</div><div class="lb-later"><b>Command Pass: coming with seasons</b><p>A free track and a paid track of season rewards, earned by playing. Seasons last about two months. Never bought with gold.</p><div class="lb-tiers is-off">${[1, 2, 3, 4, 5].map(i => `<div>${i}</div>`).join('')}</div></div></div>`; }
+function lbMoreHTML(st){
+  const L = [['settings', 'gear', 'Settings', ''], ['help', 'help', 'Help and controls', ''], ['tutorial', 'tut', 'Replay the tutorial', 'Starts a new game with the step tutorial'], ['ach', 'ach', 'Achievements', ''],
+    ['signin', 'key', 'Sign in', 'Accounts come with multiplayer', 'accounts'], ['export', 'out', 'Export or import profile', 'Comes with the XP and ranks plan', 'server'], ['terms', 'doc', 'Privacy and terms', ''], ['credits', 'doc', 'Credits', '']];
+  return `<div class="lb-in"><h2>More</h2><div class="lb-more" id="lbMore">${L.map(([k, ic, t, sub, off]) => `<button class="${off ? 'is-off' : ''}" data-lb="${off ? 'why' : 'm-' + k}" ${off ? lbOff(off) : ''}>${lbIco(ic)}<span>${t}${sub ? `<br><small>${sub}</small>` : ''}</span>${off ? `<span class="lock">${lbIco('lock')}</span>` : ''}</button>`).join('')}</div><p class="lb-build">${LB_BUILD}</p></div>`; }
+
+// ---- the sheets inside the lobby
+function lbSheet(html){ const el = $('lbSheet'); if (!el) return; if (!html){ el.hidden = true; el.innerHTML = ''; return; } el.innerHTML = `<div class="sh" role="dialog">${html}<button class="x" data-lb="sheet-x" aria-label="Close">×</button></div>`; el.hidden = false; clearTimeout(LB.menuT); LB.menuT = 0; }
+async function lbStatsSheet(){ const p = await LOBBY.profile(), R = p.record;
+  lbSheet(`<h1>Stats</h1><div class="lb-stats">${[['Games', R.games], ['Won', R.won], ['Lost', R.lost], ['Defeated', R.defeated], ['Best placing', R.best ? lbOrd(R.best) : '—'], ['Provinces taken', R.taken], ['Enemy units destroyed', R.killed], ['Longest game', R.longest ? R.longest + ' days' : '—']].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
+    <p class="small muted">Units lost: ${R.lostUnits}. Your record on this device. With an account it follows you.</p>`); }
+async function lbNewsSheet(id){ const N = await LOBBY.news(), one = id ? N.find(n => n.id === id) : null;
+  lbSheet(one ? `<h1>${lbEsc(one.title)}</h1><div class="lb-pban" style="height:140px">${lobbyArt(one.image)}</div><p class="small muted">${lbDate(Date.parse(one.date))}</p><p>${lbEsc(one.text)}</p>` : `<h1>News</h1><div class="lb-news">${N.map(lbPostHTML).join('')}</div>`); }
+async function lbArchSheet(id){ const r = await LOBBY.archive(id); if (!r.ok){ lbToast(r.text); return; }
+  const win = r.result === 'won', [rt] = LB_RES[r.result] || ['—'], T = r.tiles;
+  const chart = r.chart && r.chart.length > 1 ? (() => { const mx = Math.max(1, ...r.chart), n = r.chart.length; return `<svg class="lb-chart" viewBox="0 0 300 80" preserveAspectRatio="none"><polyline fill="none" stroke="#4fd0de" stroke-width="2" vector-effect="non-scaling-stroke" points="${r.chart.map((v, i) => `${(i/(n - 1)*300).toFixed(1)},${(76 - v/mx*70).toFixed(1)}`).join(' ')}"/></svg>`; })() : '';
+  const why = r.coalition ? 'Your coalition dominates the world together.' : r.result === 'won' ? 'The world is yours.' : r.result === 'defeated' ? `${lbEsc(r.nation.name)} lost its last city.` : r.result === 'left' ? 'You left this game.' : r.reason ? `${lbEsc(r.reason)} achieved world dominance.` : '';
+  lbSheet(`<div class="lb-endband" style="background-image:url(assets/art/${win ? 'moment-victory' : 'moment-defeat'}.webp)">${flagHTML(r.nation.name, 48, 'big')}<div><div class="small muted">World War III · ${lbDate(r.ended)}</div><h1>${win ? 'Victory' : rt}</h1><div>${lbEsc(r.nation.name)}</div></div></div>
+    <p>${why}</p><p class="small">VP ${r.vp}${r.vpNeed ? ' / ' + r.vpNeed : ''} · ${r.place ? lbOrd(r.place) + ' of ' + r.of : 'no placing'} · XP ${r.xp == null ? '—' : '+' + r.xp}</p>
+    ${T ? `<div class="lb-stats" id="lbTiles">${[['Days', T.days], ['Provinces taken', T.taken], ['Enemy units destroyed', T.unitsKilled], ['Units lost', T.unitsLost], ['Peak army', T.peakArmy], ['Technologies', T.techs], ['Rare materials into research', fmt(T.rareRes || 0)], ['Best rank', T.bestRank ? '#' + T.bestRank : '—']].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>` : '<p class="small muted">Only the summary of this old game is kept.</p>'}
+    ${r.bigBattle ? `<p class="small muted">Biggest battle: ${r.bigBattle.size} units at ${lbEsc(r.bigBattle.where)}${r.bigBattle.day ? ', day ' + r.bigBattle.day : ''}.</p>` : ''}
+    ${chart ? `<div class="small muted">Your score by day</div>${chart}` : ''}
+    ${r.standings && r.standings.length ? `<table class="lb-stand">${r.standings.map(x => `<tr class="${x.me ? 'me' : ''}"><td>${x.place}.</td><td>${flagHTML(x.name, 12)} ${lbEsc(x.name)}</td><td>${fmt(x.score)}</td></tr>`).join('')}</table>` : ''}
+    <div class="btns"><button class="lb-btn line ${r.keptSave ? '' : 'is-off'}" data-lb="${r.keptSave ? 'kept' : 'why'}" data-k="stats-open" data-id="${r.id}" ${r.keptSave ? '' : lbOff('error', 'Kept for your last finished game only.')}>World statistics</button>
+    <button class="lb-btn line ${r.keptSave ? '' : 'is-off'}" data-lb="${r.keptSave ? 'kept' : 'why'}" data-k="replay-open" data-id="${r.id}" ${r.keptSave ? '' : lbOff('error', 'Kept for your last finished game only.')}>Replay</button><button class="lb-btn teal" data-lb="sheet-x">Back</button></div>`); }
+function lbCreateSheet(){ lbSheet(`<h1>Create your own game</h1><p class="small">${lobbyArt('sub-badge').replace('class="lb-art', 'style="display:inline-block;width:20px;height:20px;vertical-align:-5px;background:none" class="lb-art')} A subscription perk. Needs the server.</p>
+  <form class="lb-form" onsubmit="return false"><fieldset disabled><label>Map<select><option>World War III (68 nations)</option></select></label><label>Speed<select><option>1x: a game day is a real day</option><option>2x</option><option>4x</option></select></label>
+  <label>Number of players<select><option>68</option><option>30</option><option>10</option></select></label><label>Private game with a code<select><option>No</option><option>Yes</option></select></label><label>Gold-free game<select><option>No</option><option>Yes</option></select></label></fieldset>
+  <button class="lb-btn gold is-off" data-lb="why" ${lbOff('sub-needed')}>Create game</button></form>`); }
+async function lbPerksSheet(){ const C = await LOBBY.shopCatalogue(), S0 = C.sub;
+  lbSheet(`<h1>${lbEsc(S0.name)}</h1><p class="small" style="color:#ffd88a">A proposal: the perks are not in the game yet.</p><ul>${S0.perks.map(p => `<li><b>${lbEsc(p.title)}</b>${p.text ? ': ' + lbEsc(p.text) : ''}${p.when ? ` <em>(${lbEsc(p.when)})</em>` : ''}</li>`).join('')}</ul><p>${lbEsc(S0.note)}</p>`); }
+async function lbGoldSheet(){ const C = await LOBBY.shopCatalogue(), G0 = C.goldText;
+  lbSheet(`<h1>${lbEsc(G0.title)}</h1><ul>${G0.items.map(([t, d]) => `<li><b>${lbEsc(t)}:</b> ${lbEsc(d)}</li>`).join('')}</ul><p>${lbEsc(G0.note)}</p>`); }
+async function lbRenameSheet(){ const p = await LOBBY.profile();
+  lbSheet(`<h1>Your name</h1><form class="lb-form" id="lbNameF"><label>Player name (3 to 20 characters)<input id="lbName" maxlength="20" value="${lbEsc(p.name)}" autocomplete="off"></label><button class="lb-btn teal" data-lb="name-ok">Save</button></form><p class="small muted">With an account, names are unique and checked by the server.</p>`); }
+async function lbGameMenu(id){ const L = await LOBBY.myGames(), g = L.find(x => x.id === id); if (!g) return;
+  lbSheet(`<h1>${lbEsc(g.nation.name)}, day ${g.day || '—'}</h1><div class="btns"><button class="lb-btn teal" data-lb="enter" data-id="${id}">Continue</button><button class="lb-btn line" data-lb="del-ask" data-id="${id}">Delete</button></div>`); }
+function lbDelAsk(id, name, day){ lbSheet(`<h1>Delete ${lbEsc(name)}, day ${day}?</h1><p>This cannot be undone. The game goes to Archives as "Left".</p><div class="btns"><button class="lb-btn line" data-lb="sheet-x">Keep it</button><button class="lb-btn" style="background:#a5221b" data-lb="del" data-id="${id}">Delete</button></div>`); }
+function lbTextSheet(k){
+  const T = {terms:['Privacy and terms', 'This preview keeps everything on this device: your games, your record and your settings. Nothing is sent anywhere. The full privacy notice and terms come with accounts, written by a lawyer.'],
+    credits:['Credits', 'Iron Meridian: World War III. Flags: flag-icons (MIT). Fonts: Big Shoulders Display, Barlow, IBM Plex Mono (SIL Open Font License). Globe: three.js (MIT). Everything else is our own work.'],
+    ach:['Achievements', '']};
+  const [t, x] = T[k];
+  if (k === 'ach'){ const list = Object.keys(ACH).map(a => `<li>${ACHS[a] ? '✔' : '○'} <b>${lbEsc(ACH[a][0])}</b>: ${lbEsc(ACH[a][1])}</li>`).join(''); lbSheet(`<h1>${t}</h1><ul style="list-style:none;padding-left:0">${list}</ul>`); return; }
+  lbSheet(`<h1>${t}</h1><p>${x}</p>`); }
+
+// ---- the way into a game (docs/LOBBY.md 8.3): exactly today's Continue campaign for that game
+async function lbEnter(id, then){
+  if (LB.cur && LB.cur.id === id && S && S.started){ lbHide(); if (then) then(); else if (!gOver()) setSpeed(1); return; }   // already in memory: only close the lobby
+  const r = await LOBBY.openGame(id); if (!r.ok){ lbToast(r.text); return; }
+  if (r.mode !== 'local'){ lbToast('Online games open with the server.'); return; }
+  lbLoad(r, id, then); }
+function lbLoad(r, id, then){
+  if (S && S.started && LB.cur) save();   // (the game in memory is saved first)
+  if (!restore(r.save)){ lbToast(restore.why || 'That save could not be loaded.'); return; }
+  LB.cur = {id, key:r.key};
+  clearSel(); lbHide(); closeModal(); try { dtWorker(); } catch (e) {} try { capLotsNow(); } catch (e) {} hudIntro(); flyHome();
+  if (then) then(); else { setSpeed(1); endOnLoad(); } }
+async function lbPlayNow(){
+  const r = await LOBBY.startGame({}); if (!r.ok){ if (r.why === 'limit') lbSheet(`<h1>Games in progress</h1><p>${lbEsc(r.text)}</p><div class="btns"><button class="lb-btn teal" data-lb="seg-my">My Games</button></div>`); else lbToast(r.text); return; }
+  if (S && S.started && LB.cur && !gOver()) save();
+  const [L, A] = await Promise.all([LOBBY.myGames(), LOBBY.archives()]);
+  LB.pend = r; LB.tutFirst = LB.tutNext || (LB.newPlayer && !L.length && !A.length); LB.tutNext = false;
+  lbHide(); showPicker(); }
+// the new game made by begin (the nation picker's Lead button): its own id and storage key, so no other game on this device is touched
+function lbBegin(){ const r = LB.pend; LB.pend = null; LB.cur = r && r.ok ? {id:r.gameId, key:r.key} : null; lbCur(); }
+// the way out of a game (docs/LOBBY.md 8.4): save, stop the clock, open the lobby; the game stays in memory
+function lbMenu(tab, seg){ if (S && S.started) save(); if (!$('modal').hidden) closeModal(false); if (TUT) tutEnd(); clearSel(); if (S) S.speed = 0; lbShow(tab || 'profile', seg); }
+
+// ---- the first-visit tips (docs/LOBBY.md 8.2): three, one after another, each pointing at its block
+const LB_TIPS = [['lbFind', 'Start here. Your first game is against computer nations.'], ['lbCard', 'Your games show here. Play takes you back in.'], ['lbt-more', 'Settings, help and the tutorial are here.']];
+function lbTipGo(i){ document.querySelectorAll('#lobby .lb-hi').forEach(e => e.classList.remove('lb-hi'));
+  if (i >= LB_TIPS.length){ lbTipEnd(true); return; }
+  LB.tip = i; const [tid, txt] = LB_TIPS[i], el = $(tid), box = $('lbTip'); if (!el){ lbTipEnd(true); return; }
+  el.classList.add('lb-hi'); el.scrollIntoView({block:'nearest'});
+  const r = el.getBoundingClientRect(), H = innerHeight;
+  box.innerHTML = `<p>${txt}</p><div class="r"><small>${i + 1} of ${LB_TIPS.length}</small><span><button class="skip" data-lb="tip-skip">Skip tips</button><button class="lb-btn teal" data-lb="tip-next">${i + 1 < LB_TIPS.length ? 'Next' : 'Got it'}</button></span></div>`;
+  box.hidden = false; const bh = box.offsetHeight;
+  box.style.top = (r.top > H/2 ? Math.max(8, r.top - bh - 14) : Math.min(H - bh - 8, r.bottom + 14)) + 'px'; }
+function lbTipEnd(done){ document.querySelectorAll('#lobby .lb-hi').forEach(e => e.classList.remove('lb-hi')); const box = $('lbTip'); if (box) box.hidden = true;
+  if (LB.tip >= 0 || done){ LB.tip = -1; if (done){ LB.tips = false; LOBBY.visit({tipsDone:true}); lbMenuDeal(); } } }
+
+// ---- the deal card (docs/LOBBY.md 7; like picture 2)
+function lbMenuDeal(){ clearTimeout(LB.menuT); LB.menuT = 0;
+  if (DEAL_VISIT || !LB.on || LB.tab !== 'profile' || LB.tips || !$('lbSheet').hidden || !$('modal').hidden) return;
+  LB.menuAt = performance.now(); LB.menuT = setTimeout(() => { LB.menuT = 0; if (LB.on && LB.tab === 'profile' && !LB.tips && $('lbSheet').hidden && $('modal').hidden) dealShow('menu'); }, 3000); }
+async function dealShow(where, force){
+  if (DEAL_VISIT && !force) return; const L = await LOBBY.deals(where), D = L[0]; if (!D) return;
+  if (DEAL_VISIT && !force) return; DEAL_VISIT = true; LB.dealAt = performance.now(); LOBBY.dealSeen(D.id, 'shown');
+  const inMatch = where === 'match'; LB.dealSpeed = inMatch && S ? S.speed : null; if (inMatch && S) S.speed = 0;
+  const el = $('deal'); el.dataset.where = where; el.dataset.id = D.id; el.dataset.ends = D.ends;
+  el.innerHTML = `<div class="dl-card" role="dialog" aria-modal="true" aria-label="${lbEsc(D.title)}">${lobbyArt(D.image)}<div class="dl-h">${lbEsc(D.title)}</div><div class="dl-l">${lbEsc(D.line)}</div><div class="dl-cd" id="dlCd">${lbDur(D.ends - Date.now())}</div>
+    <div class="dl-hero">${lobbyArt('gold-5')}</div><div class="dl-off">${lbEsc(D.offer)}</div><button class="dl-buy ${D.enabled ? '' : 'is-off'}" data-lb="${D.enabled ? 'buy' : 'why'}" data-id="${D.productId}" ${D.enabled ? '' : lbOff(D.why, D.text)}>${lbEsc(D.buy)}</button>${D.enabled ? '' : `<div class="dl-why">${lbEsc(D.text)}</div>`}<button class="dl-no" data-lb="deal-no">No thanks</button></div>`;
+  el.hidden = false; clearInterval(LB.dealT); LB.dealT = setInterval(() => { const c = $('dlCd'); if (!c || el.hidden){ clearInterval(LB.dealT); return; } c.textContent = lbDur(+el.dataset.ends - Date.now()); }, 1000); }
+function dealClose(no){ const el = $('deal'); if (el.hidden) return; if (no) LOBBY.dealSeen(el.dataset.id, 'dismissed'); el.hidden = true; el.innerHTML = ''; clearInterval(LB.dealT);
+  if (el.dataset.where === 'match' && S && LB.dealSpeed != null && !gOver()) S.speed = LB.dealSpeed; LB.dealSpeed = null; }
+// in a match: once a second; the card shows when all of these have held for 10 seconds in a row (docs/LOBBY.md 7.2). If it never gets calm, no deal this visit.
+let LB_FIRSTGAME = null;
+function dealCalm(){
+  if (!booted || !S || !S.started || LB.on || gOver() || TUT || FTIP || camFly || document.body.classList.contains('hud-intro')) return false;
+  if (!$('modal').hidden || !$('deal').hidden || !$('lbSheet').hidden) return false;
+  const now = performance.now(); if (now - LB.enteredAt < 20000) return false;
+  if (Date.now() - LB.warAt < 60000 || Date.now() - LB.badAt < 10000) return false;
+  if ((S.decl || []).some(d => d.to === PLAYER)) return false;
+  if ((S.battles || []).some(p => S.owner[p] === PLAYER || S.armies.some(a => a.owner === PLAYER && a.at === p))) return false;
+  if ((S.inflight || []).some(m => m.owner !== PLAYER && S.owner[m.to] === PLAYER)) return false;
+  if (LB_FIRSTGAME && S.hour < 24) return false;   // a new player's first game: not before day 2
+  return true; }
+setInterval(() => { if (DEAL_VISIT || !booted){ LB.calm = 0; return; } LB.calm = dealCalm() ? LB.calm + 1 : 0; if (LB.calm >= 10){ LB.calm = 0; dealShow('match'); } }, 1000);
+
+// ---- taps in the lobby and on the deal card
+function lbTap(e){
+  const b = e.target.closest('[data-lb]');
+  if (!b){ if (e.target.id === 'deal') dealClose(true); else if (e.target.id === 'lbSheet') lbSheet(null), lbMenuDeal(); return; }
+  e.preventDefault(); const k = b.dataset.lb, id = b.dataset.id;
+  if (b.getAttribute('aria-disabled') === 'true'){ lbToast(b.dataset.lbWhy || 'Not available yet.'); return; }   // a greyed button is never silent
+  try { sfx('click'); } catch (x) {}
+  switch (k){
+    case 'tab': LB.tab = b.dataset.k; lbSheet(null); lbRender(); break;
+    case 'seg': LB.tab = 'games'; LB.seg = b.dataset.k; lbRender(); break;
+    case 'seg-my': lbSheet(null); LB.tab = 'games'; LB.seg = 'my'; lbRender(); break;
+    case 'stab': LB.shop = b.dataset.k; lbRender(); break;
+    case 'shop': LB.tab = 'shop'; LB.shop = b.dataset.k || 'gold'; lbRender(); break;
+    case 'find': LB.tab = 'games'; LB.seg = 'find'; lbSheet(null); lbRender(); break;
+    case 'filt': LB.filt[b.dataset.k] = b.dataset.v; lbRender(); break;
+    case 'pick': LB.sel[b.dataset.k] = id; lbRender(); break;
+    case 'playnow': lbPlayNow(); break;
+    case 'enter': lbSheet(null); lbEnter(id); break;
+    case 'gmenu': lbGameMenu(id); break;
+    case 'del-ask': LOBBY.myGames().then(L => { const g = L.find(x => x.id === id); if (g) lbDelAsk(id, g.nation.name, g.day); }); break;
+    case 'del': LOBBY.deleteGame(id).then(r => { lbSheet(null); if (!r.ok) lbToast(r.text); else { if (LB.cur && LB.cur.id === id){ LB.cur = null; if (S) S.started = false; } lbToast('Game deleted. It is kept in Archives as Left.'); } lbRender(); }); break;
+    case 'arch': lbArchSheet(id); break;
+    case 'kept': { const act = b.dataset.k; LOBBY.archiveSave(id).then(r => { if (!r.ok){ lbToast(r.text); return; } lbSheet(null); lbLoad(r, id, () => { setSpeed(0); openModal(act === 'replay-open' ? replayHTML() : statsHTML(), act === 'replay-open' ? 'replay' : 'stats'); if (act === 'replay-open') setTimeout(replayStart, 30); }); }); break; }
+    case 'create': lbCreateSheet(); break;
+    case 'join': LOBBY.joinGame(id).then(r => lbToast(r.ok ? 'Joined.' : r.text)); break;
+    case 'buy': LOBBY.startPurchase(id, {}).then(r => lbToast(r.ok ? (r.status === 'pending' ? 'Waiting for the store.' : 'Done.') : r.text)); break;
+    case 'restore': LOBBY.restorePurchases().then(r => lbToast(r.ok ? 'Purchases restored.' : r.text)); break;
+    case 'manage': LOBBY.manageSubscription().then(r => lbToast(r.ok ? 'Opening the store.' : r.text)); break;
+    case 'qgold': lbGoldSheet(); break;
+    case 'qsub': lbPerksSheet(); break;
+    case 'offers': dealShow('shop', true); break;
+    case 'stats': lbStatsSheet(); break;
+    case 'news': lbNewsSheet(); break;
+    case 'post': lbNewsSheet(id); break;
+    case 'rename': lbRenameSheet(); break;
+    case 'name-ok': { const v = $('lbName') ? $('lbName').value : ''; LOBBY.setName(v).then(r => { if (!r.ok){ lbToast(r.text); return; } lbSheet(null); lbRender(); }); break; }
+    case 'settings': case 'm-settings': openModal(settingsHTML(), 'settings'); break;
+    case 'm-help': openModal(helpHTML(), 'help'); break;
+    case 'm-tutorial': LB.tutNext = true; lbPlayNow(); break;
+    case 'm-ach': lbTextSheet('ach'); break;
+    case 'm-terms': lbTextSheet('terms'); break;
+    case 'm-credits': lbTextSheet('credits'); break;
+    case 'sheet-x': lbSheet(null); lbMenuDeal(); break;
+    case 'tip-next': lbTipGo(LB.tip + 1); break;
+    case 'tip-skip': lbTipEnd(true); break;
+    case 'deal-no': dealClose(true); break;
+    case 'why': lbToast(b.dataset.lbWhy || 'Not available yet.'); break;
+  }
+}
+$('lobby').addEventListener('click', lbTap); $('deal').addEventListener('click', lbTap);
+$('lobby').addEventListener('submit', e => { e.preventDefault(); const b = $('lobby').querySelector('[data-lb="name-ok"]'); if (b) b.click(); });
+// keys: the lobby and the deal card take them before the game does (the game's shortcuts never act behind them); Esc and Back close the top layer
+window.addEventListener('keydown', e => {
+  if (!$('deal').hidden){ if (e.key === 'Escape'){ dealClose(true); e.preventDefault(); } e.stopImmediatePropagation(); return; }
+  if (!LB.on) return;
+  const inp = e.target.closest && e.target.closest('input,textarea,select');
+  if (!$('modal').hidden){ if (e.key !== 'Escape' && !inp) e.stopImmediatePropagation(); return; }   // (a sheet over the lobby: only its Esc; the game's shortcuts never act behind the lobby)
+  if (e.key === 'Escape'){ if (!$('lbSheet').hidden){ lbSheet(null); lbMenuDeal(); } else if (LB.tip >= 0) lbTipEnd(true); e.preventDefault(); }
+  if (!inp) e.stopImmediatePropagation(); }, true);
+// the page at boot (start): every start lands on the main menu (docs/LOBBY.md 8.2)
+function lbBoot(){
+  let store = null; try { store = localStorage; } catch (e) {}
+  LOBBY.init({store}); LB.newPlayer = LOBBY.isNewPlayer();
+  return LOBBY.visit(LB.newPlayer ? {newPlayer:true} : null).then(r => { LB.tips = !!(r.newPlayer && !r.tipsDone); LB.newPlayer = !!r.newPlayer;
+    return LOBBY.archives().then(A => { LB_FIRSTGAME = !A.length; }); }).then(() => lbShow('profile')); }
+LOBBY.on('profile', () => LOBBY.archives().then(A => { LB_FIRSTGAME = !A.length; }));
+// the page's hooks into the data layer (docs/LOBBY.md 9.3)
+function lbSaved(ok){ try { if (!LOBBY.local || !S) return; const c = lbCur(), m = LOBBY.gameMeta(S, landNeed(PLAYER)); LOBBY.local.saved(c.id, c.key, m, ok); } catch (e) {} }
+function lbEnded(){ try { if (!LOBBY.local || !S) return; const c = lbCur();
+  const rec = LOBBY.recordOf(S, c.id, {vpNeed:landNeed(PLAYER), keptSave:c.key}); if (rec) LOBBY.local.ended(c.id, rec); } catch (e) {} }
+/*@TEST*/if (location.protocol === 'file:') window.__lobby = {LB, render:lbRender, show:lbShow, hide:lbHide, dealShow, dealClose, get DEAL_VISIT(){ return DEAL_VISIT; }, set DEAL_VISIT(v){ DEAL_VISIT = v; }, calm:dealCalm, LOBBY_ART, lobbyArt, save:() => save(), help:() => showHelp(), settings:() => openModal(settingsHTML(), 'settings'), setSpeed:v => setSpeed(v), closeModal:r => closeModal(r)};/*@ENDTEST*/
 function start(data){
   const css = getComputedStyle(document.documentElement);
   MONO = css.getPropertyValue('--mono').trim() || MONO; BODY = css.getPropertyValue('--body').trim() || BODY; DISPLAY = css.getPropertyValue('--display').trim() || DISPLAY;
-  const saved = loadSaved();
   let resumed = false;
   if (data && data.state && restore(data.state)){ resumed = true; }
   if (!resumed) newGame((Math.random()*2**31) | 0, pickSel, [PLAYER]);
@@ -16387,7 +17066,7 @@ function start(data){
     const hq = HQ.join(','), slid = e => { if (e.target && e.target.matches && e.target.matches(hq)) hudFresh(); };   // a HUD panel that slid or faded in or out (a move fires no resize: the phone's command sheet leaving after a rotation)
     document.addEventListener('transitionend', slid, true); document.addEventListener('animationend', slid, true); }
   renderSide(true);
-  if (!resumed){ if (saved && saved.v === 4 && !saved.over) showBriefing(true, true); else showPicker(); }
+  if (!resumed) lbBoot();   // every start lands on the main menu (docs/LOBBY.md 8.2)
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderSide(true); redraw(); });
   try { const dq = () => { const m = matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`); m.addEventListener('change', () => { resize(); dq(); }, {once:true}); }; dq(); } catch (e) {}   // the window moved to a screen with another pixel ratio
   booted = true;
@@ -16611,7 +17290,7 @@ IM.on('day', () => save());
 IM.on('reset', () => { seenHour = -1; FX.length = 0; lastRes = null; if (TRD) TRD.ver = -1; MOV.clear(); });
 IM.on('newGame', () => { acc = 0; if (SET.cb) applyPalette(); buildGeometry(); });
 IM.on('restored', () => { acc = ((S && S.q) || 0)/BATTLE_Q; if (SET.cb || S.nations.some(N => N.color0 && N.color0 !== N.color)) applyPalette(); buildGeometry(); });
-IM.on('over', () => { setSpeed(0); save(); showEnd(); });
+IM.on('over', () => { setSpeed(0); save(); lbEnded(); showEnd(); });   // (the archive record first: docs/LOBBY.md 10.5)
 const boot = data => preload().then(() => start(data));
 if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
 })();

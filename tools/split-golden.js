@@ -9,6 +9,7 @@ const { chromium } = require('playwright'); const path = require('path'), TEST =
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1300, height: 820 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
   const load = async f => { await p.goto('file://' + path.join(TEST, f)); await p.waitForTimeout(800); return p.evaluate(() => typeof newGame === 'function' && typeof tick === 'function' && typeof saveJSON === 'function'); };
   if (!(await load(page)) && !process.argv[4] && fs.existsSync(path.join(TEST, 'split-noiife.html'))){ page = 'split-noiife.html'; await load(page); }
+  if (await p.locator('#lobby:not([hidden])').count()){ const sk = p.locator('#lbTip:not([hidden]) [data-lb="tip-skip"]'); if (await sk.count()) await sk.click(); await p.click('#lbFind'); await p.click('#lbPlayNow'); await p.waitForSelector('[data-act="pick"]'); }   // (the lobby: main menu > Find New Games > Play now)
   if (await p.locator('[data-act="pick"]').count()){ await p.click('[data-act="pick"][data-p="0"]'); await p.click('[data-act="begin"]'); }
   await p.click('[data-act="start"]'); await p.waitForTimeout(300);
   const out = await p.evaluate(([d, sd]) => { if (typeof newGame !== 'function') return null; if (typeof useScenario === 'function') useScenario('world'); newGame(sd, 0, [0]); S.started = true; const sig = [];
