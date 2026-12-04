@@ -664,3 +664,17 @@ Question 1 was the money mark ("no more than one money-out spell a game while ho
 - **`tools/merc-check.js marks`** still works out and prints the money mark. When it is over the mark, the line reads ACCEPTED ("accepted as it is by the owner 2026-12-04, not a failure") and it no longer fails the run. The other four marks still fail the run as before. With the $100M numbers, `merc-wars` now ends "MERCENARY MARKS OK: 5".
 - Recorded in `docs/DECISIONS.md` (ECO-16).
 
+
+### K. The merge with master: not done yet (4 December 2026)
+
+The owner said "merge with today's pictures", but master (b133cce, 74 commits past da6def1) brings the army efficiency rules (stack limits counted by land and sea, `stackEffs`, `stackSpd(a, 'land')`). A trial merge, made without touching the branch, has real code conflicts in 9 files:
+
+- `rules/air.js` (2 places): Contract Air Defence (`mmad`, `MERC_AD`) in the drop losses and in the air defence sums, against master's `stackEffs(b).land` and `.sea` factors.
+- `rules/state.js` (1 place): `power` and `landSpeed`, where master now calls `stackSpd(a, 'land')`.
+- `rules/ai.js` (1 place): packing idle forces. Master's best-fit packing against this branch's outpost guard (`a.mg`, `aiMercGuard`).
+- `index.html` (5 places), `tools/bn-meta.json` (1), `assets/art-src/gen-art-log.jsonl` (1; to be joined line by line, see Files above).
+- `tools/checks.sh` (1: both sides added checks; keep both), `tools/cutout-angled.py` (1: master's Army HQ keys against the `merc` key), `tools/gen-art.py` (5).
+
+Open question before the merge: how the mercenary units fit master's stack rules. Does Contract Air Defence count toward the land limit and get the land efficiency factor like a Mobile SAM? Is the outpost guard kept out of master's packing? Until that is decided the branch stays unmerged.
+
+Still to run after the merge: the mercenary checks (`merc`, `merc-page`, `merc-wars`), the old-save checks (`natold`) and the full `tools/checks.sh`. On this branch before the merge (head 9265a44), on 4 December: golden "GOLDEN same", `merc` 24 scenarios OK, `merc-page` no fails, `natold` passed (an old save loads and plays on, classic world).
