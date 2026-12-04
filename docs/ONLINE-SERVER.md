@@ -528,7 +528,7 @@ The game screen's gold buttons (stopwatch, heal, State Supplier) call `act('spee
 3. Inactivity: warning after 3 game days, the computer plays the nation after 5, the seat is freed after 10? [Yes]
 4. Join window: until game day 7 or until full; late joiners only into a computer nation at peace with at least 80% of its land? [Yes]
 5. Own games: a subscriber may have 2 waiting to start at once? [Yes]
-6. Clan size: 50? [Yes]
+6. Clan size: 30 members, as in the shop proposal (4e)? [Yes]
 7. Ended games' saves kept 30 days, the final records for ever? [Yes]
 8. Spending uses free gold before bought gold? [Yes]
 9. Under the gold: "Renews on (date)" while auto-renew is on, "Ends on (date)" otherwise? [Yes]

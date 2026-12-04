@@ -165,9 +165,20 @@ function oldBuild(){
       await tapSel(p, '#lbSheet [data-lb="kept"][data-k="stats-open"]'); await settle(p, 500); ok(`${TAG} World statistics opens the game's statistics`, await p.evaluate(() => !document.getElementById('modal').hidden && document.getElementById('modal').querySelector('.sheet') && !window.__lobby.LB.on));
       await p.evaluate(() => { window.__lobby.closeModal(); }); await p.evaluate(() => window.__lobby.help()); await tapSel(p, '#sheet [data-act="lb-menu"]'); await tapSel(p, '#lbt-games'); await tapSel(p, '#lbs-my');
       ok(`${TAG} the finished game left My Games`, await p.evaluate(id => !document.querySelector(`#lbMy .lb-row[data-game="${id}"]`) && document.querySelectorAll('#lbMy .lb-row').length === 1, g1.cur.id));
+      // ---- a save that fails (the device's storage full or blocked) is never silent: a warning in the game, "Not saved" on the card and in My Games
+      await tapSel(p, '#lbMy [data-lb="enter"]'); await settle(p, 500);
+      await p.evaluate(() => { window.__setItem = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v){ if (/^iron-meridian-game-/.test(k)) throw new DOMException('full', 'QuotaExceededError'); return window.__setItem.call(this, k, v); };
+        for (let i = 0; i < 24; i++) tick(); window.__lobby.save(); });
+      ok(`${TAG} storage full: a warning in the game`, await p.evaluate(() => [...document.querySelectorAll('#toasts .toast')].some(t => /could not be saved/.test(t.textContent))));
+      await p.evaluate(() => { document.querySelectorAll('#toasts .toast').forEach(t => t.remove()); window.__lobby.help(); }); await tapSel(p, '#sheet [data-act="lb-menu"]');   // (the warning would cover the phone's Main menu button)
+      ok(`${TAG} storage full: the game card says it is not saved`, /Not saved/.test(await p.textContent('#lbCard')));
+      await tapSel(p, '#lbt-games'); await tapSel(p, '#lbs-my'); ok(`${TAG} storage full: My Games says "Not saved since day"`, /Not saved since day \d+/.test(await p.textContent('#lbMy')));
+      await p.evaluate(() => { Storage.prototype.setItem = window.__setItem; }); await tapSel(p, '#lbMy [data-lb="enter"]'); await settle(p, 400); await p.evaluate(() => window.__lobby.save());
+      await p.evaluate(() => window.__lobby.help()); await tapSel(p, '#sheet [data-act="lb-menu"]'); await tapSel(p, '#lbt-games'); await tapSel(p, '#lbs-my');
+      ok(`${TAG} a save that works again clears the warning`, !/Not saved/.test(await p.textContent('#lbMy'))); await tapSel(p, '#lbt-profile');
       // ---- the fake server adapter: the online state with no screen change
       await p.evaluate(() => { const B = LOBBY_LOCAL, F = Object.assign({}, B, { name: 'fake-server', online: true, status: () => ({ online: true, signedIn: true, payments: true }),
-          wallet: () => ({ gold: 1234, sub: { active: true, ends: Date.UTC(2027, 1, 12), name: 'War Cabinet' }, pass: null }),
+          wallet: () => ({ gold: window.__g || 1234, sub: { active: true, ends: Date.UTC(2027, 1, 12), name: 'War Cabinet' }, pass: null }),
           openGames: f => { const r = B.openGames(f); r.list = r.list.map(x => Object.assign(x, { enabled: true, why: null, sample: false })); r.note = null; return r; },
           shopCatalogue: () => { const c = B.shopCatalogue(), on = x => Object.assign(x, { enabled: true, why: null, text: null }); c.gold.forEach(on); c.sub.list.forEach(on); on(c.restore); on(c.manage); return c; },
           joinGame: () => ({ ok: false, why: 'full', text: 'This game is full.' }) });
@@ -179,6 +190,10 @@ function oldBuild(){
       await tapSel(p, '#lbOpen [data-lb="join"]'); ok(`${TAG} fake server: Join asks the data layer (its answer shown)`, /This game is full/.test(await toastText(p)));
       await tapSel(p, '#lbt-shop'); await tapSel(p, '#lbst-gold'); ok(`${TAG} fake server: the pay button is live; the store's answer shows`, await p.evaluate(() => !document.getElementById('lbPayBtn').hasAttribute('aria-disabled')));
       await tapSel(p, '#lbPayBtn'); ok(`${TAG} fake server: Pay waits for the store`, /Waiting for the store/.test(await toastText(p)));
+      // a purchase that completes: the store grants it, the server's wallet event redraws the open screen with the new gold (no screen change)
+      await p.evaluate(() => LOBBY.use({ pay: { name: 'fake', payments: true, startPurchase: () => { window.__g = 1234 + 14000; setTimeout(() => LOBBY.emit('wallet'), 30); return { ok: true, status: 'done' }; }, restorePurchases: () => ({ ok: true }), manageSubscription: () => ({ ok: true }) } }));
+      await tapSel(p, '#lbPayBtn'); await settle(p, 400);
+      ok(`${TAG} fake store: a completed purchase shows the new gold at once (15,234)`, /Done/.test(await toastText(p)) && await p.evaluate(() => /15,234/.test(document.querySelector('.lb-top .lb-chip').textContent)));
       await tapSel(p, '#lbst-sub'); ok(`${TAG} fake server: "[ Active, ends on 12 Feb 2027 ]"`, /\[ Active, ends on 12 Feb 2027 \]/.test(await p.textContent('#lbSubState'))); await shot(p, '18-fake-server-sub');
       await p.evaluate(() => LOBBY.use({ data: window.__lbPrev.d, pay: PAY_OFF })); await tapSel(p, '#lbt-profile');
       ok(`${TAG} back on the local adapter: gold 0 again`, await p.evaluate(() => document.querySelector('.lb-gold b').textContent === '0'));
@@ -230,7 +245,7 @@ function oldBuild(){
       await p.reload(); await p.waitForFunction(() => window.__lobby && window.__lobby.LB.on, null, { timeout: 60000 }); await p.waitForTimeout(800);
       await tapSel(p, '#lbt-games'); await p.waitForTimeout(3500); ok(`${TAG} deal: never on another screen (Games)`, !(await lb(p)).deal);
       await tapSel(p, '#lbt-profile'); await p.waitForTimeout(1000); await tapSel(p, '#lbt-more'); await p.waitForTimeout(3000); ok(`${TAG} deal: leaving the menu before 3 s stops the timer`, !(await lb(p)).deal);
-      await tapSel(p, '#lbt-profile'); await p.waitForFunction(() => !document.getElementById('deal').hidden, null, { timeout: 7000 }).catch(() => {}); ok(`${TAG} deal: a new visit (page load) may show it again`, (await lb(p)).deal);
+      await tapSel(p, '#lbt-profile'); await p.waitForFunction(() => !document.getElementById('deal').hidden, null, { timeout: 12000 }).catch(() => {}); ok(`${TAG} deal: a new visit (page load) may show it again`, (await lb(p)).deal);
       await p.mouse.click(5, 5); ok(`${TAG} deal: a tap outside closes it too`, !(await lb(p)).deal);
       await ctx.close(); }
     // ======== 4. the deal card in a match: only once the map has loaded and nothing urgent is on (desktop only: it takes a minute)

@@ -23,7 +23,7 @@ const V = fs.existsSync(VJ) ? JSON.parse(fs.readFileSync(VJ, 'utf8')) : (fs.writ
     const opt = typeof dv === 'string' ? devices[dv] : dv, ctx = await b.newContext(opt), p = await ctx.newPage();
     p.on('pageerror', e => errors.push(dk + ': ' + e.message));
     await p.goto('file://' + path.join(ROOT, '.test/page.html')); await p.waitForTimeout(800);
-    await p.click('[data-act="pickscn"][data-k="world64"]'); await pickNation(p, 'France'); await p.click('[data-act="begin"]'); await p.waitForTimeout(800);
+    await pickNation.toPicker(p); await p.click('[data-act="pickscn"][data-k="world64"]'); await pickNation(p, 'France'); await p.click('[data-act="begin"]'); await p.waitForTimeout(800);
     if (await p.locator('[data-act="start"]').count()) await p.click('[data-act="start"]');
     await p.waitForFunction(() => window.__im && window.__im.S && !window.__im.camFly, null, { timeout: 90000 }); await p.waitForTimeout(1500);
     await p.evaluate(() => { document.querySelectorAll('.toast').forEach(t => t.remove()); const im = window.__im; im.S.speed = 0; im.SET.tipsOff = true; im.SET.saver = false; DEV.reveal = true; im.S.sunOff = 0; im.S.armies.length = 0; im.air.visibleSet(); im.redraw(); });

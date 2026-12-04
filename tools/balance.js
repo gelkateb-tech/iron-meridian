@@ -6,6 +6,7 @@ const { chromium } = require('playwright'); const path = require('path');
   for (let r = 0; r < runs; r++){
     const p = await b.newPage({ viewport: { width: 1000, height: 700 } }); p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + path.join(__dirname, '..', '.test', 'page.html')); await p.waitForTimeout(400);
+    if (await p.locator('#lobby:not([hidden])').count()){ const sk = p.locator('#lbTip:not([hidden]) [data-lb="tip-skip"]'); if (await sk.count()) await sk.click(); await p.click('#lbFind'); await p.click('#lbPlayNow'); await p.waitForSelector('[data-act="pick"]'); }   // (the lobby: main menu > Find New Games > Play now, docs/LOBBY.md)
     await p.click(`[data-act="pick"][data-p="${pick}"]`); await p.click('[data-act="begin"]'); await p.click('[data-act="start"]'); await p.click('#sp0');
     const res = await p.evaluate(d => { const im = window.__im, S = im.S, dead = {}, snap = {}; let prevO = S.owner.slice(), churn = 0;
       for (let i = 0; i < d*24 && !S.over; i++){ im.tick(); if (i % 24 === 23){ for (let q = 0; q < S.owner.length; q++) if (S.owner[q] !== prevO[q]) churn++; prevO = S.owner.slice(); } if (i % 24 === 23){ for (const n of S.nations) if (!n.alive && !dead[n.name]) dead[n.name] = Math.floor(S.hour/24); if ([20,40].includes(Math.floor(S.hour/24))) snap[Math.floor(S.hour/24)] = S.nations.filter(n=>n.alive).map(n => `${n.name.slice(0,6)}:${S.owner.filter(o => o === n.id).length}`).join(' '); } }

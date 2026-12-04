@@ -4,6 +4,7 @@ const { chromium } = require('playwright'); const path = require('path'), TEST =
 (async () => { const pages = process.argv.slice(2).filter(a => /\.html$/.test(a)), days = +(process.argv.slice(2).find(a => /^\d+$/.test(a)) || 6); const b = await chromium.launch();
   for (let rep = 0; rep < 2; rep++) for (const page of pages){ const errs = []; const p = await b.newPage({ viewport: { width: 1300, height: 820 } }); p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + path.join(TEST, page)); await p.waitForTimeout(800);
+    if (await p.locator('#lobby:not([hidden])').count()){ const sk = p.locator('#lbTip:not([hidden]) [data-lb="tip-skip"]'); if (await sk.count()) await sk.click(); await p.click('#lbFind'); await p.click('#lbPlayNow'); await p.waitForSelector('[data-act="pick"]'); }   // (the lobby: main menu > Find New Games > Play now, docs/LOBBY.md)
     if (await p.locator('[data-act="pick"]').count()){ await p.click('[data-act="pick"][data-p="0"]'); await p.click('[data-act="begin"]'); }
     await p.click('[data-act="start"]'); await p.waitForTimeout(500);
     await p.evaluate(() => { for (let i = 0; i < 72; i++) window.__im.tick(); });

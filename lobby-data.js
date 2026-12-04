@@ -141,25 +141,40 @@ function makeLocal(){
   function index(){
     if (IDX) return IDX;
     const ix = getJ(KEYS.index);
-    if (ix && Array.isArray(ix.list)){ IDX = ix; return IDX; }
+    if (ix && Array.isArray(ix.list)){ IDX = ix; if (adoptOld(IDX.list) + orphans(IDX.list)) put(KEYS.index, IDX); return IDX; }
     IDX = adopt(); return IDX;
   }
-  function adopt(){
-    const list = [], arch = archive(); let archChanged = false;
+  // a lobby game whose save is on this device but not in the index (the index was lost, unreadable, or not written when the device was full):
+  // its own entry again, from the save, so no game ever drops out of My Games. A finished one stays hidden (its record is in Archives).
+  function orphans(list){ let n = 0; const arch = archive().list;
+    for (const key of keys()){ if (!key || key.indexOf(KEYS.gamePre) !== 0 || list.some(e => e.key === key)) continue;
+      const id = key.slice(KEYS.gamePre.length); let d = null; try { d = JSON.parse(get(key)); } catch (e) {}
+      const m = d ? gameMeta(d) : null; if (!m){ list.push({id, key, made:null, bad:true, lastPlayed:0, nation:{name:'Cannot be read', color:'#777'}}); n++; continue; }
+      if (m.over && arch.some(r => r.keptSave === key || r.id === id)) continue;
+      list.push(Object.assign({id, key, made:m.savedAt || null, lastPlayed:m.savedAt || 0, endSeen:!!m.over, seenHour:null}, m)); n++; }
+    return n; }
+  // today's autosave and the three old slots, adopted where they are (nothing copied, renamed or deleted). Run at every first read of the index,
+  // so an old save that turns up later (an old page opened again) is adopted too; one already in the list is left alone.
+  function adoptOld(list){
+    const arch = archive(); let archChanged = false; const added = [];
     const found = [[KEYS.save, 'A-save', 'autosave'], ...[1, 2, 3].map(i => [KEYS.slot(i), 'A-slot' + i, 'slot ' + i])];
     for (const [key, id, label] of found){
+      if (list.some(e => e.key === key)) continue;
       const raw = get(key); if (!raw) continue;
       let d = null; try { d = JSON.parse(raw); } catch (e) {}
       const m = d ? gameMeta(d) : null;
       if (!m){ list.push({id, key, adopted:label, bad:true, made:null, lastPlayed:0, nation:{name:'Cannot be read', color:'#777'}}); continue; }
       const e = Object.assign({id, key, adopted:label, made:null, lastPlayed:m.savedAt || 0, endSeen:false, seenHour:null}, m);
       if (m.over && key === KEYS.save){ e.endSeen = true; if (!arch.list.some(r => r.id === id)){ const rec = recordOf(d, id, {keptSave:key, now:m.savedAt || now()}); if (rec){ arch.list.unshift(rec); archChanged = true; } } }
-      list.push(e);
+      list.push(e); added.push(e);
     }
     // an earlier copy of the same game (same seed and nation as an entry above it): its own entry, marked, so nothing is hidden
-    for (let i = 1; i < list.length; i++){ const e = list[i]; if (e.bad) continue; const o = list.slice(0, i).find(x => !x.bad && x.seed === e.seed && x.nation.name === e.nation.name); if (o) e.copyOf = o.id; }
-    const ix = {v:1, cur:list.length && !list[0].bad && !list[0].over ? list[0].id : null, list};
+    for (const e of added){ const i = list.indexOf(e); const o = list.slice(0, i).find(x => !x.bad && x.seed === e.seed && x.nation && x.nation.name === e.nation.name); if (o) e.copyOf = o.id; }
     if (archChanged) put(KEYS.archive, arch);
+    return added.length; }
+  function adopt(){
+    const list = []; adoptOld(list); orphans(list);
+    const ix = {v:1, cur:list.length && !list[0].bad && !list[0].over ? list[0].id : null, list};
     put(KEYS.index, ix);   // (last: if it fails the next start tries again)
     return ix;
   }
@@ -167,9 +182,9 @@ function makeLocal(){
   const entry = id => index().list.find(e => e.id === id) || null;
   const visible = e => !e.deleted && !(e.over && e.endSeen);
   const gameItem = e => { const need = e.bad ? {level:0, count:0, reason:'Cannot be read'} : needOf(e);
-    return {id:e.id, key:e.key, map:{key:e.map || 'world64', name:'World War III', thumb:'map-world64'}, nation:e.nation, day:e.day, hour:e.hour, vp:e.vp, vpNeed:e.vpNeed, place:e.place, of:e.of,
+    return {id:e.id, key:e.key, map:{key:e.map || 'world64', name:'World War III', thumb:'map-world64'}, nation:e.nation || {name:'Unknown', color:'#777'}, day:e.day, hour:e.hour, vp:e.vp, vpNeed:e.vpNeed, place:e.place, of:e.of,
       unread:e.unread || 0, need, over:e.over || null, result:e.result || null, endSeen:!!e.endSeen, local:true, adopted:e.adopted || null, copyOf:e.copyOf || null, bad:!!e.bad,
-      lastPlayed:e.lastPlayed || 0, saveFailed:e.saveFailed || null, seats:{taken:1, total:e.of || (e.map === 'world64' ? 68 : 15)}, enabled:!e.bad, why:e.bad ? 'error' : null}; };
+      lastPlayed:e.lastPlayed || 0, saveFailed:e.saveFailed != null ? e.saveFailed : null, seats:{taken:1, total:e.of || (e.map === 'world64' ? 68 : 15)}, enabled:!e.bad, why:e.bad ? 'error' : null}; };
   const lobbyMade = e => !e.adopted;
   const A = {
     name:'local', online:false,
@@ -243,8 +258,10 @@ function makeLocal(){
     local:{
       saved(id, key, meta, ok = true){ const ix = index(); let e = ix.list.find(x => x.id === id);
         if (!e){ e = {id, key, made:now(), endSeen:false, seenHour:null}; ix.list.unshift(e); }
-        if (!ok){ e.saveFailed = meta ? meta.day : e.day; writeIndex(); emit('games'); return; }
-        Object.assign(e, meta || {}, {key, lastPlayed:now()}); delete e.saveFailed; delete e.copyOf; ix.cur = id; writeIndex(); emit('games'); },
+        // a failed save: the entry keeps the figures of the last save that worked (a game never saved gets them now, with no save behind it),
+        // and the day of that last save, so My Games says "Not saved since day N" until a save works again
+        if (!ok){ if (!e.nation && meta) Object.assign(e, meta, {key, neverSaved:true}); if (!e.saveFailed) e.saveFailed = e.neverSaved ? 0 : e.day || 1; writeIndex(); emit('games'); return; }
+        Object.assign(e, meta || {}, {key, lastPlayed:now()}); delete e.saveFailed; delete e.neverSaved; delete e.copyOf; ix.cur = id; writeIndex(); emit('games'); },
       ended(id, rec){ const ix = index(), e = ix.list.find(x => x.id === id), a = archive();
         if (e){ e.over = rec.result === 'won' ? 'win' : 'lose'; e.result = rec.result; e.endSeen = true; }
         const old = a.list.find(x => x.id === id); if (old) a.list = a.list.filter(x => x.id !== id);

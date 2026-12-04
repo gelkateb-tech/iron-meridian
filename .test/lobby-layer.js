@@ -105,6 +105,27 @@ const KEYS = LOBBY.KEYS, T0 = Date.UTC(2026, 11, 4, 12);
   ok('a finished old autosave goes to Archives, and its save is kept where it is', (await LOBBY.archives()).length === 1 && (await LOBBY.archives())[0].result === 'won' && (await LOBBY.myGames()).length === 0 && !!st.getItem(KEYS.save));
   // the index can always be rebuilt from the keys
   st.setItem(KEYS.index, '{broken'); const Ee = makeLocal(); Ee.init({ store: st, now: () => now }); LOBBY.use({ data: Ee }); ok('a broken index is rebuilt from the keys', (await LOBBY.myGames()).length === 0 && (await LOBBY.archives()).length === 1);
+  // a lobby game whose save is on the device but not in the index (index lost, broken, or not written on a full device) comes back from its key
+  st = mkStore({ [KEYS.game('Lx1')]: save({ seed: 9, hour: 77 }) }); st.setItem(KEYS.index, '{broken'); const Ff = makeLocal(); Ff.init({ store: st, now: () => now }); LOBBY.use({ data: Ff });
+  ok('a broken index: a lobby game saved under its own key is still in My Games', (await LOBBY.myGames()).some(g => g.id === 'Lx1' && g.day === 4));
+  st.setItem(KEYS.index, JSON.stringify({ v: 1, cur: null, list: [] })); const Gg = makeLocal(); Gg.init({ store: st, now: () => now }); LOBBY.use({ data: Gg });
+  ok('an index that misses a game: the game is added back', (await LOBBY.myGames()).some(g => g.id === 'Lx1') && JSON.parse(st.getItem(KEYS.index)).list.some(e => e.id === 'Lx1'));
+  // an old save that turns up after the index was written (an old page opened again): adopted at the next start
+  st = mkStore(); const Ii = makeLocal(); Ii.init({ store: st, now: () => now }); LOBBY.use({ data: Ii }); await LOBBY.myGames();
+  st.setItem(KEYS.save, save({ seed: 31, hour: 90 })); const Jj = makeLocal(); Jj.init({ store: st, now: () => now }); LOBBY.use({ data: Jj });
+  ok('an old autosave written after the index exists is adopted at the next start', (await LOBBY.myGames()).some(g => g.id === 'A-save' && g.day === 4));
+  // a save that fails (storage full or blocked): never silent, and the screens never break
+  st = mkStore(); const Hh = makeLocal(); Hh.init({ store: st, now: () => now }); LOBBY.use({ data: Hh });
+  Hh.local.saved('Lnew', KEYS.game('Lnew'), LOBBY.gameMeta(JSON.parse(save({ hour: 30 }))), false);
+  let fl = (await LOBBY.myGames()).find(g => g.id === 'Lnew');
+  ok('a new game whose first save fails: listed with its nation and "never saved" (saveFailed 0)', fl && fl.nation.name === 'Germany' && fl.saveFailed === 0, fl);
+  Hh.local.saved('Lnew', KEYS.game('Lnew'), LOBBY.gameMeta(JSON.parse(save({ hour: 50 }))), true);
+  Hh.local.saved('Lnew', KEYS.game('Lnew'), LOBBY.gameMeta(JSON.parse(save({ hour: 150 }))), false);
+  Hh.local.saved('Lnew', KEYS.game('Lnew'), LOBBY.gameMeta(JSON.parse(save({ hour: 200 }))), false);
+  fl = (await LOBBY.myGames()).find(g => g.id === 'Lnew');
+  ok('later failed saves: "not saved since" the day of the last save that worked (day 3), the figures of that save', fl.saveFailed === 3 && fl.day === 3, fl);
+  Hh.local.saved('Lnew', KEYS.game('Lnew'), LOBBY.gameMeta(JSON.parse(save({ hour: 210 }))), true);
+  fl = (await LOBBY.myGames()).find(g => g.id === 'Lnew'); ok('a save that works again clears the warning', fl.saveFailed === null && fl.day === 9, fl);
   // ---- events: the screens listen
   let heard = 0; const off = LOBBY.on('games', () => heard++); LOBBY.use({ data: LOBBY_LOCAL }); off(); ok('LOBBY.use tells the screens (games, wallet, profile)', heard === 1);
   console.log(fails ? `FAILED (${fails})` : 'ALL PASS'); process.exit(fails ? 1 : 0);

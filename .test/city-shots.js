@@ -14,7 +14,7 @@ const { chromium, devices } = require('playwright'); const path = require('path'
   p.on('pageerror', e => errs.push('pageerror: ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
   await p.goto('file://' + path.join(__dirname, process.env.PAGE || 'page.html')); await p.waitForTimeout(900);
   const tap = sel => PHONE ? p.tap(sel) : p.click(sel);
-  await tap('[data-act="pickscn"][data-k="world64"]'); await p.waitForTimeout(300); await pickNation(p, process.env.NATION || 'Germany');
+  await pickNation.toPicker(p); await tap('[data-act="pickscn"][data-k="world64"]'); await p.waitForTimeout(300); await pickNation(p, process.env.NATION || 'Germany');
   await p.evaluate(() => document.querySelector('[data-act="begin"]').scrollIntoView()); await tap('[data-act="begin"]'); await p.waitForTimeout(1300);
   if (await p.locator('[data-act="start"]').count()) await tap('[data-act="start"]');
   for (let k = 0; k < 60; k++){ if (await p.evaluate(() => { const im = window.__im; if (!im || !im.S || !im.S.owner) return false; im.S.speed = 0; return true; })) break; await p.waitForTimeout(50); }
