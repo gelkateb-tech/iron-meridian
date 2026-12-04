@@ -13,7 +13,7 @@ Kept up to date as tasks start and finish. Everything goes to the **Dev Build** 
 - **Messages to the shots branch (owner, 2026-11-26, verbatim):** "Standing rule: every message you send me, also save word for word to the shots branch, in a separate top-level folder: messages/<date>/<HH-MM>-<job>.md, one file per message, with the folder names of any pictures it refers to. Keep the picture folders (shots/<date>/<job>/) pictures only. Same 14-day cleanup for both." Done with `python3 -I tools/push-shots.py --msg <date> <HH-MM> <job> <file.md> --pics <folders>` (times UTC), before the message is sent.
 - **New messages never cancel running jobs (owner, 2026-11-19):** a new message from the owner never cancels or replaces a running job unless the owner says "cancel" or "stop" with the job's name. Each new block is extra work added to the queue. If a message seems to change a running job, ask the owner before stopping it. Every job brief quotes the owner's request it comes from, so a worker never mistakes a newer, unrelated message for its own task.
 
-Last updated: 2026-11-29 (FABLE POLISH started on fable-polish; queued jobs wait until it is done; the missiles plan 2 merge and Naval Yards round 1 finish their current step)
+Last updated: 2026-12-04 23:15 (answers 6 and the owner's additions: order of work, city buildings test queued)
 
 ## Pace (owner, 2026-11-18, after the usage reset)
 
@@ -23,6 +23,13 @@ Gemini: log every batch with the running total since the top-up; stop and ask if
 ## Running
 
 **2026-12-04: CONTAINER REPLACED.** The four running jobs (art picks, mercenaries, anti-air job 1, lobby and shop) lost their unfinished steps and scratch files; every commit was already pushed (art-picks-1202 ee4f842, merc-build be6d8bd, aa-stacks 00816f5, lobby 18acbfc). Each was restarted from its pushed head for what was left: an independent check, at most two fix rounds, the owner's pictures and notes. No Gemini picture is made in these steps.
+
+**2026-12-04 23:15 status (owner's weekly usage at 96%; order verbatim: "Do the cheap things first: answers and merges, then the Tripo test, then the insignia colour plan, then the celebration styles. Whatever doesn't fit before the limit waits in the queue for the reset. Keep it all queued so nothing gets lost.")**
+- RUNNING: buildings round 3 (art-buildings-2), lobby fixes (lobby), anti-air rename + merge then job 3 Missile Defence (aa-job2, aa-job3), mercenary cushion (merc-build), XP focus ring fix (xp-build).
+- THEN MERGES in the owner's order: aa-job2, merc-build, lobby (after its quiet-machine rerun), xp-build (after the focus fix and the picked celebration), replays; art-buildings-1 + 2 together after the Airbase OK and a quiet pinpoint rerun.
+- THEN, IN ORDER: (1) TRIPO TEST (cloud session, waiting for the Tripo credits; at most 150 credits); (2) INSIGNIA COLOUR PLAN (xp-insignia 8e8dd79, paused with one sample made; resume, one sample per tier, then STOP for the owner's OK); (3) THREE CELEBRATION STYLES (xp-celeb-a/b/c; briefs: owner answers 6 item 1); (4) CITY BUILDINGS TEST, OPTION A ONLY (owner verbatim in docs/OWNER-NOTES-2026-12-04.md, additions to answers 6; cost about $0.55, at most $0.90, waits for the owner's OK of the cost; option B not made).
+- ALSO QUEUED: the small fix job for the five old failing tests (build-reqs, missiles, upgrades-live, v4research, v4research-oldsave); the sea test-only storm fix; a quiet overnight sea speed rerun; the map drawings of the Hospital, Field Hospital, Local Industry and province Bunker; delete the old Interceptor pictures and make the gun's picture after the Tripo test; art picks quiet phone speed run then merge, then C14.
+- Whatever does not fit before the limit waits for the reset (Tuesday 11 PM).
 
 **2026-12-04 17:00 status:** ALL JOBS DONE, WAITING FOR THE OWNER (no job running): lobby (War Cabinet, 6 questions), merc-build (4), art-buildings-1 (Airbase jet), art-buildings-2 (step 2: 36 of 42, Airbase 2-5 and Mercenary Outpost 2-3 held; 8 questions), replays (7, with Tripo), aa-job2 (ASF past the air-duel stop line; job 3 waits for question 1), xp-build (7; a stray blue focus outline on the Victory screen to fix before merging). Tripo blocked on API credits. Gemini balance estimate about $7.25.
 
