@@ -421,12 +421,13 @@ function restore(data){
 // saves from before army efficiency (owner 2026-12-03, docs/ANTIAIR-ADDENDUM.md section 5; no S.noBig): every force over its limit (10 ground units,
 // 5 ships, 5 aircraft, 5 at sea: troops on the water count with the ships) is split ONCE into equal forces within it, in the same place, with the
 // same orders (rules/movement.js limitSplit: splitPlan and the fields it does not copy; air wings: rules/air.js wingSplit, a wing in the air when it
-// lands). A save of this build is never split: a person may keep an army over the limit at the cost of its efficiency. Each person's nation is told
+// lands; paratroopers in the air when they land, a.spl). A save of this build is never split: a person may keep an army over the limit at the cost of its efficiency. Each person's nation is told
 // once, in its log only (no pop-up). Rebels are never over the limit (at most 6) and are left alone
 function noBigMigrate(){ if (S.noBig) return; S.noBig = 1; const told = new Set();
   for (const a of S.armies.slice()){ if (!count(a) || a.rebel) continue; let n = 0;
     if (a.air){ const z = stackSizes(a).air; if (z <= STACK_LIM.air) continue; n = wingSplit(a).length || (a.fly ? 1 : 0); }   // (a wing in the air is marked and split when it lands)
     else if (!a.fly) n = limitSplit(a, onWater(a), true).length;
+    else if (a.fly.kind === 'drop' && stackSizes(a, false).land > STACK_LIM.land){ a.spl = 1; n = 1; }   // (paratroopers in the air are marked and split when they land: rules/air.js dropTick)
     if (n && isSeat(a.owner)) told.add(a.owner); }
   for (const me of told) tell(me, 'Armies over their limit (10 ground units, 5 ships, 5 aircraft, 5 at sea) were split into smaller armies with the same orders. Each now fights at full efficiency.', '', null); }
 // saves from before the resource scale (S.rk unset: goods counted in the old units, RES_K times smaller): every stored quantity of oil, materials,

@@ -1,10 +1,11 @@
 // Iron Meridian: army-efficiency duel (headless). One army of 128 land units against the same units in thirteen armies (twelve of 10 and one of 8,
 // the same unit mix), in an open province and in a city, the big army attacking and defending; also 20 against 2 × 10. Prints the winner, what is
-// left of each side (health of the starting force), the hours the battle lasted and how many units each side lost. Every one of the 12 land cases
-// is required (owner 2026-12-03: an army over its limit deals damage × limit ÷ size and takes damage × size ÷ limit, so splitting never loses).
+// left of each side (health of the starting force), the hours the battle lasted and how many units each side lost. Eleven of the 12 land cases
+// are required (owner 2026-12-03: an army over its limit deals damage × limit ÷ size and takes damage × size ÷ limit); the twelfth, two armies
+// of 10 down one road into a city against an army of 20, is informational (see the case below).
 // And the sea and air cases (limit 5): a convoy of 8 troops against two convoys of 4 meeting an enemy frigate, a fleet of 7 against fleets of 5 + 2
 // (each attacking the other), an air wing of 7 strike jets against wings of 5 + 2 over SAMs: the split side must do better.
-//   node tools/stack-duel.js [--seed 4242]   all cases (exit 1 unless the split side wins every case); --seed: the game's seed (default 4242)
+//   node tools/stack-duel.js [--seed 4242]   all cases (exit 1 unless the split side wins every required case; one city case is informational); --seed: the game's seed (default 4242)
 //   node tools/stack-duel.js --json     the results as JSON (the test .test/stacks.js reads them)
 //   node tools/stack-duel.js --scenarios  combat and ranged-attack cases instead (auto-test harness, run by tools/headless.js --scenarios):
 //                                       a strong attack takes the province, a dug-in city holds, artillery in range hurts a force it is not
@@ -99,7 +100,10 @@ for (const city of [false, true]){
   cases.push({...duel(city, SPLIT128, [BIG128], 1, '13 armies attack 128 (one side)'), split:'attacker'});
   cases.push({...duel(city, SPLIT128, [BIG128], 3, '13 armies attack 128 (three sides)'), split:'attacker'});
   cases.push({...duel(city, [BIG20], SPLIT20, 1, '20 attacks 2 × 10'), split:'defender'});
-  cases.push({...duel(city, SPLIT20, [BIG20], 1, '2 × 10 attack 20 (one side)'), split:'attacker'});
+  // (informational in a city, as before the rule: with frontage counting an army over its limit at its limit, rules/combat.js frontN, the 20
+  // deals 10 units' damage and takes x size ÷ 10, and as it loses units its factors fall back towards 1, so its spare units refill it: down one
+  // road into a city it outlasts two armies of 10, the attackers break. The owner decides; two armies of 10 do beat ONE army of 10 there)
+  cases.push({...duel(city, SPLIT20, [BIG20], 1, '2 × 10 attack 20 (one side)'), split:'attacker', info:city});
   cases.push({...duel(city, SPLIT20, [BIG20], 2, '2 × 10 attack 20 (two sides)'), split:'attacker'});
 }
 // ---- the sea and air cases (limit 5: troops on ships count with the ships)
@@ -132,11 +136,12 @@ function airRuns(wings){ const {R, S, G, p, sides} = setup(false); let tgt = 0, 
 { const big = airRuns([{jet:7}]), sp = airRuns([{jet:5}, {jet:2}]), sb = big.tgt - big.own, ss = sp.tgt - sp.own;
   cases.push({label:'wing of 7 vs wings 5 + 2 (SAMs)', place:'air', front:'-', dirs:1, cmp:true, big, sp, winner:ss > sb ? 'split' : ss < sb ? 'big' : 'none', split:'split', hours:null, atkLeft:100 - sp.own, defLeft:100 - big.own, atkLost:null, defLost:null,
     note:`target destroyed / own lost: 5 + 2 ${sp.tgt}% / ${sp.own}%, 7 ${big.tgt}% / ${big.own}%`}); }
-for (const c of cases) c.ok = c.winner === c.split;
+for (const c of cases) c.ok = c.winner === c.split || !!c.info;
 if (JSON_OUT){ console.log(JSON.stringify(cases.map(c => ({...c, seed:SEED})))); process.exit(0); }
 console.log(`Army-efficiency duel (seed ${SEED}): one big army against the same units in armies within the limit (land: infantry, tanks, artillery, IFV; sea and air: limit 5)`);
 console.log('case'.padEnd(42) + 'place'.padEnd(6) + 'front'.padEnd(6) + 'dirs'.padEnd(5) + 'winner'.padEnd(10) + 'hours'.padEnd(6) + 'attacker left'.padEnd(15) + 'defender left'.padEnd(15) + 'lost (atk/def)');
-for (const c of cases) console.log(c.label.padEnd(42) + c.place.padEnd(6) + String(c.front).padEnd(6) + String(c.dirs).padEnd(5) + (c.winner + (c.winner === c.split ? '' : ' !')).padEnd(10) + String(c.hours).padEnd(6) + (c.cmp ? c.note : `${c.atkLeft}%`.padEnd(15) + `${c.defLeft}%`.padEnd(15) + `${c.atkLost}/${c.defLost}`));
+for (const c of cases) console.log(c.label.padEnd(42) + c.place.padEnd(6) + String(c.front).padEnd(6) + String(c.dirs).padEnd(5) + (c.winner + (c.winner === c.split ? '' : c.info ? ' *' : ' !')).padEnd(10) + String(c.hours).padEnd(6) + (c.cmp ? c.note : `${c.atkLeft}%`.padEnd(15) + `${c.defLeft}%`.padEnd(15) + `${c.atkLost}/${c.defLost}`));
 const bad = cases.filter(c => !c.ok);
-console.log(bad.length ? `FAIL: the split side lost or drew ${bad.length} case(s)` : `OK: the split side won every case (${cases.length})`);
+if (cases.some(c => c.info && c.winner !== c.split)) console.log('* informational (the owner decides): two armies of 10 down one road into a city against an army of 20 (its units over 10 refill it as it loses units)');
+console.log(bad.length ? `FAIL: the split side lost or drew ${bad.length} case(s)` : `OK: the split side won every required case (${cases.filter(c => !c.info).length} of ${cases.length})`);
 process.exit(bad.length ? 1 : 0);

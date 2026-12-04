@@ -261,9 +261,9 @@ function battleStep(hourly){
     const hz = hazFight(p);   // (a gas or radiation zone: every force here attacks and defends at x0.8 / x0.9, rules/air.js)
     for (const o of owners){
       const av = {soft:0, armored:0, air:0, naval:0}, r0 = K*BATTLE_DMG*(0.8 + rng()*0.4);
-      const nU = sides.get(o).reduce((s0, a) => s0 + count(a), 0), dirs = dirsOf(sides.get(o), p, o), F = sideFront(p, dirs);
-      const r = r0*frontScale(nU, F)*flankF(dirs);
-      const bs = B.s[o] || (B.s[o] = {peak:0, lost:{}, dirs:0, hp:[]}); bs.peak = Math.max(bs.peak, nU); bs.dirs = Math.max(bs.dirs, dirs); bs.dcur = dirs; bs.F = F; bs.n = nU;
+      const nU = sides.get(o).reduce((s0, a) => s0 + count(a), 0), nF = sides.get(o).reduce((s0, a) => s0 + frontN(a), 0), dirs = dirsOf(sides.get(o), p, o), F = sideFront(p, dirs);
+      const r = r0*frontScale(nF, F)*flankF(dirs);   // (nF: a force over its limit counts at its limit on the front, rules/combat.js frontN)
+      const bs = B.s[o] || (B.s[o] = {peak:0, lost:{}, dirs:0, hp:[]}); bs.peak = Math.max(bs.peak, nU); bs.dirs = Math.max(bs.dirs, dirs); bs.dcur = dirs; bs.F = F; bs.n = nU; if (nF < nU) bs.fn = Math.round(nF); else if (bs.fn != null) delete bs.fn;   // (fn: the units on the front when a force over its limit counts at its limit; the battle panel's "engaged")
       const sznA = o !== S.owner[p] && season(p) ? SEASON_FX[season(p)].atk : 1;
       for (const a of sides.get(o)){ const m = (a.landed != null && S.hour - a.landed < 24 ? rLandF(o) : 1)*sznA*hz, riv = o !== S.owner[p] && a.from != null && G.P[p].river.has(a.from) ? RIVER_ATK : 1;   // (riv: attacking across a river; an IFV with the Amphibious Kit is exempt)
         const mf = moraleF(a), se = stackEffs(a);   // se: stack efficiency per domain (over the stack limit the force's units deal less)

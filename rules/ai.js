@@ -21,7 +21,7 @@ function aiTrade(n){ const T = S.trade; if (!T || !S.nations[n].alive) return; c
   if (!warsOf(n).length){ for (const a of fleets) if (a.blk && a.blk.ai) delete a.blk; return; }
   const foe = T.routes.filter(r => r.kind === 'sea' && !trMine(r, n) && trHostile(r, n)); if (!foe.length) return;
   const zv = new Map(); for (const r of foe){ const v = ((r.va ? r.va.cash : 0) + (r.vb ? r.vb.cash : 0)); for (const z of r.path) zv.set(z, (zv.get(z) || 0) + v); }
-  const guardAt = (x, y, km) => { let g = 0; for (const l of SEAA.values()) for (const b of l) if (b.owner >= 0 && atWar(n, b.owner)){ const [bx, by] = armyXY(b); if (Math.hypot(bx - x, by - y)/KM_W <= km) g += navPw(b); } return g; };
+  const guardAt = (x, y, km) => { let g = 0; for (const l of SEAA.values()) for (const b of l) if (b.owner >= 0 && atWar(n, b.owner)){ const [bx, by] = armyXY(b); if (Math.hypot(bx - x, by - y)/KM_W <= km) g += navPw(b)*stackStr(b); } return g; };   // (army efficiency both ways, rules/combat.js stackStr)
   // 4. blockade: one fleet of frigates or cruisers (two for a navy of four fleets or more) closes the chokepoint, or the port approach, that
   // carries the most enemy trade within reach; it lifts the blockade when it has stopped nothing for four days or the war is over
   { for (const a of fleets) if (a.blk && a.blk.ai && S.hour - a.blk.t > 96 && !T.routes.some(r => r.bk === a.id)) delete a.blk;
@@ -32,14 +32,14 @@ function aiTrade(n){ const T = S.trade; if (!T || !S.nations[n].alive) return; c
         for (const [o, c] of ends){ if (o < 0 || !atWar(n, o)) continue; const C = trCells(); sites.push({x:C.cx[c], y:C.cy[c], z:G.prov[c], v:(r.va ? r.va.cash : 0) + (r.vb ? r.vb.cash : 0)}); } }
       for (const s of sites.sort((p, q) => q.v - p.v)){ if (have >= want) break; if (armiesOf(n).some(b => b.blk && b.dest && Math.hypot(b.dest.x - s.x, b.dest.y - s.y) < 1)) continue;
         let pick = null, bd = 1e9; for (const a of fleets){ if (a.escort != null || a.raid || a.blk || a.path.length || healthFrac(a) < 0.6 || !(a.u.frig || a.u.crui)) continue; const d = hexDist(G.P[a.at].cc, G.P[s.z].cc); if (d < bd && d < 30){ bd = d; pick = a; } }
-        if (!pick || guardAt(s.x, s.y, 300) > navPw(pick)*1.2 || !fleetGo(pick, s.z, s.x, s.y)) continue; pick.blk = {t:S.hour, ai:1}; have++; } } }
+        if (!pick || guardAt(s.x, s.y, 300) > navPw(pick)*stackStr(pick)*1.2 || !fleetGo(pick, s.z, s.x, s.y)) continue; pick.blk = {t:S.hour, ai:1}; have++; } } }
   let raiding = fleets.filter(a => a.raid).length; const cap = Math.max(1, Math.ceil(fleets.length*(threat.length ? 0.5 : 0.7)));
   for (const a of fleets){ if (raiding >= cap) break; if (a.escort != null || a.raid || a.blk || a.path.length || healthFrac(a) < 0.6 || !(a.u.sub || a.u.frig || a.u.crui)) continue;
     if (!G.P[a.at].sea && rng() < 0.4) continue;   // some fleets keep the old coastal patrol duty
-    const pw = navPw(a), seen = new Map([[a.at, 0]]), q = [a.at]; let best = -1, bs = 0;
+    const pw = navPw(a)*stackStr(a), seen = new Map([[a.at, 0]]), q = [a.at]; let best = -1, bs = 0;
     for (let h = 0; h < q.length; h++){ const u = q[h], du = seen.get(u); if (du >= 14) continue;
       for (const v of G.P[u].nbs){ if (seen.has(v) || !G.P[v].sea) continue; seen.set(v, du + 1); q.push(v); const val = zv.get(v); if (!val) continue;
-        let guard = 0; for (const w of [v, ...G.P[v].nbs]) for (const x of SEAA.get(w) || []) if (x.owner >= 0 && atWar(n, x.owner)) guard += navPw(x);
+        let guard = 0; for (const w of [v, ...G.P[v].nbs]) for (const x of SEAA.get(w) || []) if (x.owner >= 0 && atWar(n, x.owner)) guard += navPw(x)*stackStr(x);
         if (guard > pw*1.2) continue; const sc = val/(1 + du*0.25)*(a.u.sub ? 1.2 : 1); if (sc > bs){ bs = sc; best = v; } } }
     if (best < 0) continue; const fr = foe.find(r => r.path.includes(best)), sp = trSpot(fr, best) || {x:G.P[best].x, y:G.P[best].y};
     if (!fleetGo(a, best, sp.x, sp.y)) continue; a.raid = {r:fr.id, z:best, t:S.hour}; raiding++; } }

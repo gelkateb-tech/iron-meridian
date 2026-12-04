@@ -649,10 +649,20 @@ function armyUpkeep(prevBattles){
     if (inBattle && a.retreating && !(a.path && a.path.length)) a.retreating = false;
     if (inBattle && moraleEff(a) < limit && !a.retreating && !risingHold(a)){   // (a Bunker's garrison breaks later: moraleEff; a garrison holding its city against a rising never breaks: risingHold)
       // the nearest supplied own province the force has a route to (a fleet: an own naval city by sea; troops in an enemy port do not board there)
-      const seen = new Set([a.at]), q = [[a.at, 0]]; let dest = -1, rp = null;
+      // (a computer nation's ground force skips a province that already has 5 of its armies in or heading to it while a further one is in reach,
+      // the 5-army rule of rules/ai.js aiStkRoom: AI_ARMIES; the nearest is kept as the fallback)
+      const cpu = !isSeat(a.owner) && !a.air && groundN(a) > 0, full = v => { let k = 0; for (const b of S.armies) if (b !== a && b.owner === a.owner && !b.air && !b.fly && groundN(b) && (b.path.length ? b.path[b.path.length - 1] : b.to ?? b.at) === v && ++k >= AI_ARMIES) return true; return false; };
+      const seen = new Set([a.at]), q = [[a.at, 0]]; let dest = -1, rp = null, d0 = -1, rp0 = null;
       for (let h = 0; h < q.length && dest < 0; h++){ const [u, du] = q[h]; if (du >= 6) continue;
         for (const v of G.P[u].nbs){ if (seen.has(v) || !canEnter(a.owner, v)) continue; seen.add(v);
-          if (S.owner[v] === a.owner && SUP[a.owner] && SUP[a.owner][v] && !S.battles.includes(v)){ const pth = pathFor(a, a.at, v); if (pth.length){ dest = v; rp = pth; break; } } q.push([v, du + 1]); } }
+          if (S.owner[v] === a.owner && SUP[a.owner] && SUP[a.owner][v] && !S.battles.includes(v)){ const pth = pathFor(a, a.at, v); if (pth.length){ if (cpu && full(v)){ if (d0 < 0){ d0 = v; rp0 = pth; } } else { dest = v; rp = pth; break; } } } q.push([v, du + 1]); } }
+      if (dest < 0 && d0 >= 0){ dest = d0; rp = rp0; }
+      // (a computer nation's broken ground forces falling back from one province to the same place go as one force while it stays within its limits,
+      // so a lost battle does not send a column of remnants that breaks the 5-army rule, rules/ai.js aiStkRoom; batteries and fleets stay apart)
+      const gun = x => UT.every(t => !x.u[t] || RANGE_HIT[t] === 'land');
+      const with_ = dest >= 0 && !isSeat(a.owner) && !a.air && !shipsN(a) ? S.armies.find(b => b !== a && b.owner === a.owner && b.at === a.at && b.to === null && b.retreating && count(b) && !b.air && !b.fly && !shipsN(b)
+        && b.path.length && b.path[b.path.length - 1] === dest && gun(b) === gun(a) && !stackPenaltyIf(b, a).over) : null;
+      if (with_ && merge(with_, a) !== false) continue;
       if (dest >= 0){ a.path = rp; if (a.dest) a.dest = null; if (a.wp) delete a.wp; a.forced = true; a.retreating = true;
         if (isSeat(a.owner)) tell(a.owner, `${armyName(a)} broke at ${G.P[a.at].cityName || G.P[a.at].name} and is retreating to ${G.P[dest].cityName || G.P[dest].name}.`, 'bad', a.at); }
       else if (!supplied(a) && a.m < 10 && (() => { const mine = S.armies.filter(b => b.at === a.at && b.to === null && b.owner === a.owner).reduce((s0, b) => s0 + effHP(b), 0), foe = S.armies.filter(b => b.at === a.at && b.to === null && atWar(a.owner, b.owner)).reduce((s0, b) => s0 + effHP(b), 0); return mine < foe*0.5; })()){ if (isSeat(a.owner)) tell(a.owner, `Your encircled force at ${G.P[a.at].cityName || G.P[a.at].name} surrendered.`, 'bad', a.at); for (const t of UT) a.u[t] = 0; }

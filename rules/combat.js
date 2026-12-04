@@ -23,7 +23,8 @@ const sideFront = (p, dirs) => Math.round(frontage(p)*(1 + 0.5*Math.max(0, dirs 
    at stackSpdN of its speed (the worst domain sets the pace; on a land leg the land count, on a sea leg the sea count with the troops in it).
    Efficiency, shown in the army panel, is limit ÷ size of the domain furthest over its limit (100% at or under every limit).
    The efficiency scales each FORCE; frontage still scales each SIDE's damage in a province (frontScale), so several forces of 10 in one place fight
-   as before: splitting never loses. */
+   as before: splitting never loses. On the front a force over its limit counts at its limit (frontN): its units over the limit are not in the line or
+   the reserve, so frontage does not cut it a second time and an army of 20 hits exactly like a full army of 10. */
 const stackEffN = (n, L) => n <= L ? 1 : L/n;
 const stackTakeN = (n, L) => n <= L ? 1 : n/L;
 const stackSpdN = (n, L) => n <= L ? 1 : Math.max(STACK_SPD_FLOOR, 1 - STACK_SPD_K*(n - L)/L);
@@ -39,6 +40,11 @@ function stackSizes(a, wet = onWater(a)){ const r = {land:0, sea:0, air:0}; if (
 const STACK_ONE = Object.freeze({land:1, sea:1, air:1});
 const stackEffs = (a, w = onWater(a)) => { if (count(a) <= 5) return STACK_ONE; const z = stackSizes(a, w), s = stackEffN(z.sea, STACK_LIM.sea); return {land:w ? s : stackEffN(z.land, STACK_LIM.land), sea:s, air:stackEffN(z.air, STACK_LIM.air)}; };
 const stackTakes = (a, w = onWater(a)) => { if (count(a) <= 5) return STACK_ONE; const z = stackSizes(a, w), s = stackTakeN(z.sea, STACK_LIM.sea); return {land:w ? s : stackTakeN(z.land, STACK_LIM.land), sea:s, air:stackTakeN(z.air, STACK_LIM.air)}; };
+// the units a force puts on the front (frontScale, in battles and in the odds): each domain over its limit counts at its limit (a wing of 7 cards
+// at 5 ÷ 7 of its aircraft), so the units over the limit add nothing and take nothing from the side's frontage; wet as stackEffs
+function frontN(a, wet = onWater(a)){ const n = count(a); if (n <= 5) return n; const z = stackSizes(a, wet), c = {land:0, sea:0, air:0};
+  for (const t of UT){ const v = a.u[t]; if (!v) continue; const d = DOM_T[t]; c[wet && d === 'land' ? 'sea' : d] += v; }
+  let s = 0; for (const d of ['land', 'sea', 'air']) s += c[d] && z[d] > STACK_LIM[d] ? c[d]*STACK_LIM[d]/z[d] : c[d]; return s; }
 // the efficiency of a force, for the rules and the panels: the domain that is furthest over its limit (or the force's main domain), its limit and
 // size, the damage dealt factor (dmg = limit ÷ size: the Efficiency shown), the damage taken factor (take = size ÷ limit), the speed factor (1 = no
 // penalty), whether it is counted on the water, and the per-domain sizes. wet: counted on the water (default: where it is)
@@ -456,13 +462,13 @@ function stanceHour(){
 // unseen bunker's protection and its garrison's morale bonus; the computer reads it, as it reads every building)
 function oddsParts(a, t, foes, dirs, via = null){ if (dirs === undefined) dirs = plannedDirs(a, t, via);
   const bkR = bunkerLv(t), bk = bkR && isSeat(a.owner) && !bunkerSeen(t, a.owner) ? 0 : bkR, hid = bk !== bkR ? b => { const m = b.m ?? 80, e = moraleEff(b); return e === m ? 1 : (0.5 + 0.5*e/100)/(0.5 + 0.5*m/100); } : () => 1;
-  const F = frontage(t), fn = foes.reduce((s, b) => s + count(b), 0), raw = foes.reduce((s, b) => s + power(b)*stackStr(b)/digF(b)/hid(b), 0);   // (a dug-in defender: DIG_DEF)   // (army efficiency per force, damage dealt and taken: stackStr)
+  const F = frontage(t), fn = foes.reduce((s, b) => s + frontN(b), 0), raw = foes.reduce((s, b) => s + power(b)*stackStr(b)/digF(b)/hid(b), 0);   // (a dug-in defender: DIG_DEF)   // (army efficiency per force, damage dealt and taken: stackStr)
   const defOwn = foes.some(b => b.owner === S.owner[t]), ownBonus = (G.P[t].sea ? 1 : terr(t).def)*1.25/(1 - bunkerRed(bk));
   let d = raw*frontScale(fn, F)*(defOwn ? ownBonus : 1);
   const pv = via != null ? via : (a.to ?? a.at), river = !G.P[t].sea && G.P[t].river.has(pv) && S.owner[t] !== a.owner;
   const fitA = terrFit(a, t, S.owner[t] !== a.owner), fitD = foes.length ? foes.reduce((s, b) => s + power(b)*stackStr(b)/hid(b)*terrFit(b, t, S.owner[t] !== b.owner), 0)/Math.max(1e-6, raw) : 1; d *= fitD;
   const tw = !!G.P[t].sea, sk = stackPenalty(a, tw);   // (counted as it will fight there: troops landing on a coast at their land count, troops meeting a fleet at sea at the sea count)
-  return {stack:sk, mine:power(a)*stackStr(a, tw)*frontScale(count(a), sideFront(t, dirs))*flankF(dirs)*(river ? RIVER_ATK : 1)*(S.owner[t] === a.owner ? ownBonus : 1)*fitA, theirs:d, raw, river, dirs, defOwn, fitA, fitD, bunker:bk};
+  return {stack:sk, mine:power(a)*stackStr(a, tw)*frontScale(frontN(a, tw), sideFront(t, dirs))*flankF(dirs)*(river ? RIVER_ATK : 1)*(S.owner[t] === a.owner ? ownBonus : 1)*fitA, theirs:d, raw, river, dirs, defOwn, fitA, fitD, bunker:bk};
 }
 function odds(a, t, foes, dirs, via){
   if (!foes.length) return Infinity;
