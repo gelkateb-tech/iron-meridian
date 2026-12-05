@@ -2822,8 +2822,11 @@ def match(look):
 # RE-BASED 2026-12-04 night (insignia colour plan) on the standing figure "Gemini balance: about $7.25 before today's jobs ... NEVER let
 # your spend take the estimate below the $5 floor". This log (xp-insignia) then stood at 3145 calls, $67.516. Other jobs spend from the
 # same balance and their rows are not in this log, so the estimate here is the most it can be: the floor is $5 again.
-BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 67.516, 3145, 7.25, 0.0, 5.0
-BASELINE_NOTE = "the $7.25 before the 2026-12-04 night jobs"
+# RE-BASED 2026-12-05 (insignia colour plan, resumed): the owner added $10, so the estimate is about $17 before the 2026-12-05 night jobs.
+# The log stood at 3145 calls, $67.516 (the paused run's rank-4 sample, about $0.07, was then added as one row marked "estimated, run
+# stopped", so it counts against the $17). Floor $5.
+BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 67.516, 3145, 17.0, 0.0, 5.0
+BASELINE_NOTE = "the about $17 before the 2026-12-05 night jobs (after the owner's $10)"
 def spend_totals():
     rows = [json.loads(l) for l in open(LOG)] if os.path.exists(LOG) else []
     return sum(r.get('calls', 1) for r in rows), sum(r.get('usd_est', 0) for r in rows)

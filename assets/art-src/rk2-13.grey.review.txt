@@ -1,0 +1,3 @@
+FLAG
+- 1. The badge is circular rather than the requested upright oval shape.
+- 2. Lacks the distinct glossy specular shine on the upper left shown in the style references.
