@@ -1109,8 +1109,8 @@ float fbm(vec3 p){ return 0.5*n3(p) + 0.28*n3(p*2.07 + 7.1) + 0.14*n3(p*4.13 + 3
     return true;
   }
   const mapAt = {}; let mapDir = 'assets/units/';
-  function mapLevels(m, midCv, hiCv){ const dirs = m.dirs || 16, frames = m.frames || 1, H = {cols:4, w:m.w, h:m.h, ox:m.ox, oy:m.oy, ppm:m.ppm, bb:m.bb, air:!!m.air, sea:!!m.sea, dirs, frames, n:dirs*frames};   // (n cells: direction d, frame f at d*frames + f)
-    const M = {cv:midCv, lvl:0, cols:4, w:m.w/2, h:m.h/2, ox:m.ox/2, oy:m.oy/2, ppm:m.ppm/2, bb:m.bb.map(q => q.map(v => v/2)), air:!!m.air, sea:!!m.sea, dirs, frames, n:dirs*frames};
+  function mapLevels(m, midCv, hiCv){ const dirs = m.dirs || 16, frames = m.frames || 1, H = {cols:m.cols || 4, w:m.w, h:m.h, ox:m.ox, oy:m.oy, ppm:m.ppm, bb:m.bb, air:!!m.air, sea:!!m.sea, dirs, frames, n:dirs*frames};   // (n cells: direction d, frame f at d*frames + f)
+    const M = {cv:midCv, lvl:0, cols:m.cols || 4, w:m.w/2, h:m.h/2, ox:m.ox/2, oy:m.oy/2, ppm:m.ppm/2, bb:m.bb.map(q => q.map(v => v/2)), air:!!m.air, sea:!!m.sea, dirs, frames, n:dirs*frames};
     return {m:H, mid:M, hi:hiCv ? Object.assign({cv:hiCv, lvl:1}, H) : null, hiT:0, hiLoad:!!hiCv}; }
   function hiTrim(keep){ const on = Object.keys(mapAt).filter(t => mapAt[t] && mapAt[t].hi).sort((a, b) => mapAt[b].hiT - mapAt[a].hiT);
     for (const t of on.slice(4)) if (t !== keep){ mapAt[t].hi = null; mapAt[t].hiLoad = false; } }
@@ -1129,6 +1129,7 @@ float fbm(vec3 p){ return 0.5*n3(p) + 0.28*n3(p*2.07 + 7.1) + 0.14*n3(p*4.13 + 3
       if (!A) return null;
       if (lvl > 0){ A.hiT = performance.now(); if (A.hi) return A.hi;
         /*@TEST*/if (window.__BAKE) return null;/*@ENDTEST*/
+        if (!A.hiLoad && A.keep){ A.hiLoad = true; A.hi = Object.assign({cv:A.keep, lvl:1}, A.m); return A.hi; }   // (an added atlas: its full sheet is kept, never fetched)
         if (!A.hiLoad){ A.hiLoad = true; const im = new Image(); im.decoding = 'async'; im.onload = () => { if (A.hiLoad) A.hi = Object.assign({cv:im, lvl:1}, A.m); hiTrim(type); drawn(); }; im.onerror = () => {}; im.src = mapDir + 'm-' + type + '-hi.webp'; }
         return null; }
       return A.mid; },
@@ -1137,6 +1138,8 @@ float fbm(vec3 p){ return 0.5*n3(p) + 0.28*n3(p*2.07 + 7.1) + 0.14*n3(p*4.13 + 3
     // the map was not drawn for ms (nothing moved): the hi sheets' last use moves on with it, so a still map does not drop them
     mapShift(ms){ for (const t in mapAt){ const A = mapAt[t]; if (A && A.hiT) A.hiT += ms; } },
     mapTypes: () => Object.keys(MAPMETA), mapDir(d){ mapDir = d; },
+    // a map atlas from outside (the ?tripo=1 test: assets baked from the Tripo models): its meta, the half-size sheet and the full one
+    mapAdd(type, m, midIm, hiIm){ mapAt[type] = mapLevels(m, midIm, null); mapAt[type].keep = hiIm || null; drawn(); },
     // a type's baked sheet meta (hi level: ppm, ground origin, per-direction boxes) without loading the sheet
     mapMeta: type => MAPMETA[type] || (mapAt[type] && mapAt[type].m) || null,
     exportMap(type){ if (!mapFn) return null; const A = mapFn(type), meta = {w:A.w, h:A.h, ox:A.ox, oy:A.oy, ppm:A.ppm, air:A.air, sea:A.sea, bb:A.bb}; if (A.dirs) meta.dirs = A.dirs; if (A.frames) meta.frames = A.frames;

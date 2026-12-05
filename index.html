@@ -7948,6 +7948,21 @@ function tmFoot(ts){ const key = ts.join('.') + '|' + tmRW() + '|' + TMAS; let E
    Fog: an unidentified army ('?') shows a neutral figure (a grey tarp-covered load on land, a plain grey hull at sea) of one size, from the
    province alone, never its units, owner's kind of force or a docked fleet; its layout role is neutral too (roleOf). */
 const FIG1 = !/[?&]fig=0\b/.test(location.search);   // (one figure is the default (owner 2026-11-28); ?fig=0 shows the earlier formation of several figures, for comparison)
+// ---- The Tripo test (owner 2026-12-04; off by default, ?tripo=1 only): the player's tanks and rifle squads drawn from sheets baked from 3D models
+// made with Tripo (tools/tripo.js, tools/tripo-render.js, tools/tripo-pack.py; files in tripo-out/show/game). The squad is one rigged soldier drawn
+// three times, recoloured per doctrine; it walks on the move and kneels and fires in a battle; the tank rocks on the move and recoils with a muzzle
+// flash in a battle. Test hooks: window.TRIPO_IDS (a Set of force ids: only those use the test sheets; unset = all the player's), TRIPO_DOC
+// ({force id: doctrine}), TRIPO_FORCE ({force id: 'walk'|'drive'|'fire'}: the animation shown whatever the force does), TRIPO_ANG ({force id: heading in radians}); ?tripodoc=<doctrine>.
+const TRIPO = /[?&]tripo=1\b/.test(location.search), TRIPO_D = (location.search.match(/[?&]tripodoc=(\w+)/) || [])[1] || 'nato';
+// (the sheets' table is a script, tripo-out/show/game/tri.js (window.TRIPO_META), so the test also runs from a file:// page)
+if (TRIPO){ const sc = document.createElement('script'); sc.src = 'tripo-out/show/game/tri.js'; sc.onerror = () => console.warn('tripo test: tri.js not found');
+  sc.onload = function add(){ if (!window.U3D || !U3D.mapAdd){ setTimeout(add, 200); return; }
+    for (const [t, m] of Object.entries(window.TRIPO_META || {})){ let n = 0; const mid = new Image(), hi = new Image(), go = () => { if (++n === 2) U3D.mapAdd(t, m, mid, hi); };
+      mid.onload = hi.onload = go; mid.src = 'tripo-out/show/game/' + t + '.webp'; hi.src = 'tripo-out/show/game/' + t + '-hi.webp'; } };
+  document.head.appendChild(sc); }
+function tripoType(t, c){ if (!TRIPO || c.owner !== PLAYER || (t !== 'tank' && t !== 'sol' && t !== 'mot')) return null;   // (a rifle force stands as 'mot' (rifleman and transport) or 'sol')
+  const id = c.list[0].id; if (window.TRIPO_IDS && !TRIPO_IDS.has(id)) return null;
+  const n = t === 'tank' ? 'tri-tank' : 'tri-sol-' + ((window.TRIPO_DOC && TRIPO_DOC[id]) || TRIPO_D); return U3D.mapMeta(n) ? n : null; }
 if (FIG1){ Object.assign(TMG, {mot:[6.2, 0.74], motr:[6.2, 0.74], mots:[1.8, 0.42], unkg:[5.6, 0.74], unks:[7.4, 1.25]}); TM_FOOT.add('mots'); }
 const FIGM = {inf:'mot', para:'mots', mar:'mots'};   // a unit type's one figure where it is not its first model (TMM)
 const FIG_ORD = ['tank', 'ifv', 'art', 'mlrs', 'sam', 'at', 'spec', 'inf', 'para', 'mar'], FIG_HYS = 1.1, FIG_HOLD = 2000, FIG_XF = 300, FIG_MAN = 2;   // (FIG_MAN: the rifleman beside his transport, at twice its scale (owner 2026-11-28: a bit bigger, so he reads beside it at phone size))
@@ -8058,7 +8073,11 @@ function figQ(q, lut, now, nightK, clBox){ const c = q.c, ua = unitAnim(c.list, 
       animAmb(); } }
   if (dy){ q.y += dy; q.box = [q.box[0], q.box[1] + dy, q.box[2], q.box[3] + dy]; }
   let r = null, man = null;
-  if (q.art){ const a0 = q.ang; q.ang += rot; ctx.globalAlpha = q.a; if (tmArtDraw(q, nightK)) r = {box:q.box, lvl:'art'}; ctx.globalAlpha = 1; q.ang = a0; }
+  const TR = tripoType(q.t, c);
+  if (TR){ const M = U3D.mapMeta(TR), G = TRIPO_META[TR].groups, id = c.list[0].id, fo = window.TRIPO_FORCE && TRIPO_FORCE[id], mode = fo || (fight ? 'fire' : mv ? (G.walk ? 'walk' : 'drive') : null), g = mode && G[mode] ? G[mode] : [0, 1];
+    const k = mode && !calm ? Math.floor(now/1000*(mode === 'fire' ? 9 : 8) + (id % 7)*0.37) % g[1] : 0, [d0, rr] = figCell(TR, window.TRIPO_ANG && TRIPO_ANG[id] != null ? TRIPO_ANG[id] : q.ang); if (mode && !calm) animFast();
+    r = figDraw(TR, d0*M.frames + g[0] + k, q.x, q.y, q.t === 'tank' ? q.s : q.s*tmWpm('sol')/tmWpm(q.t), lut, now, q.a, rr + (q.art ? 0 : rot)); }   // (a rifle force standing as 'mot' is sized like the squads, 'sol')
+  else if (q.art){ const a0 = q.ang; q.ang += rot; ctx.globalAlpha = q.a; if (tmArtDraw(q, nightK)) r = {box:q.box, lvl:'art'}; ctx.globalAlpha = 1; q.ang = a0; }
   else { const t = q.t === 'mot' && mv ? 'motr' : q.t, [d0, rr, nf] = figCell(t, q.ang), ci = d0*nf + Math.min(nf - 1, fr);
     if (q.t === 'mot' && !mv){ man = figMan(q.ang, q.s, fight, q.id); man.x = q.x + man.dx; man.y = q.y + man.dy; const [md, mr, mf] = figCell('mots', q.ang); man.ci = md*mf + (fight ? 5 : 0);
       man.rr = mr + (fight || calm ? 0 : 0.026*Math.sin((now/1000 + (q.id % 17)*0.37)*Math.PI*2/3.2)); }

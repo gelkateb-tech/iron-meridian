@@ -9,7 +9,72 @@
         "pbr_model",
         "rendered_image"
       ],
-      "download_host": "tripo-data.rg1.data.tripo3d.com"
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/soldier-model.glb",
+      "balance_after": 410
+    },
+    "soldier-check": {
+      "task_id": "9deb3517-2204-44fd-b8e1-c72e17365910",
+      "expected_cost": 0,
+      "status": "success",
+      "created": "2026-12-04T23:26:29.046Z",
+      "output_keys": [
+        "riggable",
+        "rig_type",
+        "topology"
+      ],
+      "riggable": false,
+      "balance_after": 410
+    },
+    "soldier-rig": {
+      "task_id": "055c3f51-b1cf-47ca-b111-5116c824d559",
+      "expected_cost": 25,
+      "status": "success",
+      "created": "2026-12-04T23:26:35.270Z",
+      "output_keys": [
+        "model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/soldier-rig.glb",
+      "balance_after": 385
+    },
+    "soldier-walk": {
+      "task_id": "6fa01a19-9e59-478e-b0e0-0dd30856d9fa",
+      "expected_cost": 10,
+      "status": "success",
+      "created": "2026-12-04T23:30:26.111Z",
+      "output_keys": [
+        "model"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/soldier-walk.glb",
+      "balance_after": 375
+    },
+    "soldier-fire": {
+      "task_id": "0df00c61-3c56-4fb5-925b-854b8c107ce8",
+      "expected_cost": 10,
+      "status": "success",
+      "created": "2026-12-04T23:30:44.735Z",
+      "output_keys": [
+        "model"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/soldier-fire.glb",
+      "balance_after": 365
+    },
+    "tank-model": {
+      "task_id": "73895179-3926-4ccc-8566-257bfaed5d1f",
+      "expected_cost": 30,
+      "status": "success",
+      "created": "2026-12-04T23:31:16.409Z",
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/tank-model.glb",
+      "balance_after": 335
     }
   },
   "balance_checks": [
@@ -32,6 +97,18 @@
     {
       "at": "2026-12-04T22:55:55.454Z",
       "balance": 440
+    },
+    {
+      "at": "2026-12-04T23:26:26.278Z",
+      "balance": 410
+    },
+    {
+      "at": "2026-12-04T23:27:07.594Z",
+      "balance": 385
+    },
+    {
+      "at": "2026-12-04T23:30:25.442Z",
+      "balance": 385
     }
   ],
   "first_balance": 500,

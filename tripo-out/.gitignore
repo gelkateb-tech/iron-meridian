@@ -1,0 +1,2 @@
+# the full-size Tripo downloads (13-17 MB each) stay out of git; tripo-out/models has lighter copies (1024 px WebP textures, a quarter of the triangles)
+glb/

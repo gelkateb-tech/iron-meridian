@@ -17,7 +17,7 @@ const API = 'https://api.tripo3d.ai/v2/openapi';
 const OUT = path.join(__dirname, '..', 'tripo-out');
 const LOG = path.join(OUT, 'tripo-log.json');
 const GLB = path.join(OUT, 'glb');           // downloads only (untrusted)
-const CAP = 150;                               // owner cap for the whole test (2026-12-04 22:51)
+const CAP = 170;                               // owner cap for the whole test (150 on 2026-12-04 22:51; 170 at 23:23 because the first tank could not be recovered)
 const KEY = process.env.TRIPO_API_KEY;
 if (!KEY) { console.error('TRIPO_API_KEY is not set: stopping.'); process.exit(2); }
 const H = { Authorization: 'Bearer ' + KEY };
@@ -107,6 +107,7 @@ async function runStep(s) {
   if (!process.argv.includes('--go')) { console.log('Dry run: nothing spent. Add --go to run.'); return; }
   if (start < need) { console.log(`STOP: balance ${start} is below the expected ${need}. Nothing spent.`); process.exit(3); }
   if (log.first_balance == null) { log.first_balance = start; save(); }
+  const until = process.argv.includes('--until') ? process.argv[process.argv.indexOf('--until') + 1] : null;   // stop after this step
   for (const s of todo) {
     const b = await api('GET', '/user/balance'), spent = log.first_balance - b.balance;   // (balance already excludes credits held by a running task)
     if (spent + s.cost > CAP) { console.log(`STOP before ${s.id}: spent ${spent}, next ~${s.cost}, cap ${CAP}.`); process.exit(4); }
@@ -121,5 +122,6 @@ async function runStep(s) {
     const now = await balance();
     rec.balance_after = now; save();
     console.log(`${s.id}: ${rec.status}, file ${rec.file || '-'}, balance ${now}`);
+    if (s.id === until) break;
   }
 })().catch(e => { console.error('Error:', e.message); process.exit(1); });
