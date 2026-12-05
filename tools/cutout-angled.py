@@ -64,6 +64,18 @@ KEEP_ALL = {'ab-field-hospital-1': [[(438, 406), (517, 318), (618, 412), (546, 5
 KEEP['ab-bunker-1'] = [[(452, 196), (826, 346), (885, 430), (889, 580), (586, 792), (398, 750), (274, 682), (132, 575), (146, 455), (170, 396)]]   # (its shaded grey concrete wall)
 KEEP['ab-hq-latin-america-1'] = [[(140, 326), (300, 151), (422, 203), (388, 238), (470, 268), (535, 203), (613, 284), (696, 324), (692, 378), (840, 390),
     (965, 444), (962, 628), (808, 785), (688, 740), (686, 690), (578, 662), (560, 690), (508, 707), (340, 639), (342, 611), (370, 592), (370, 530), (262, 554), (140, 494)]]
+# hand-marked boxes (source px) in a cast shadow where every cool (sky-lit) pixel of shadow darkness is ground, whatever its tint: the deepest
+# blue of the Recruiting Office 2-5 shadows (and the people's small shadows) was a little too blue for SHADOW_LINE and stayed as pale specks on the
+# map (owner 2026-12-04: "Clean the pale specks on the Recruiting Office cut-outs"). Each box is drawn round one speck, a few px wide, off the
+# people and vehicles (two boxes cover faint seam lines in the background); only cool or plain grey pixels in it change (the olive
+# vehicles and sand walls are neither)
+SHADOW_BOX = {
+    'ab-merc-outpost-2': [(931, 645, 946, 658)], 'ab-merc-outpost-3': [(1001, 670, 1018, 692)],   # (round 3: a pickup's shadow bits)
+    'ab-recruiting-office-2': [(969, 520, 978, 696), (947, 567, 963, 583), (935, 579, 969, 612), (933, 597, 973, 679), (931, 607, 947, 625), (919, 637, 931, 649), (923, 642, 951, 676), (909, 657, 923, 675), (929, 672, 951, 689), (907, 673, 921, 687), (901, 682, 917, 697), (909, 683, 925, 699), (941, 688, 958, 705), (915, 693, 927, 707), (923, 699, 945, 727), (885, 704, 899, 717), (907, 715, 929, 735), (903, 729, 915, 747), (386, 735, 406, 747), (851, 735, 863, 750), (382, 741, 397, 753), (357, 759, 381, 776), (862, 766, 880, 775), (328, 781, 351, 796), (303, 809, 321, 820), (260, 837, 283, 850), (226, 863, 249, 875), (813, 914, 829, 928)],
+    'ab-recruiting-office-3': [(924, 493, 931, 529), (913, 495, 927, 515), (910, 527, 927, 547), (879, 531, 895, 547), (924, 537, 931, 589), (883, 557, 915, 587), (881, 577, 928, 685), (923, 586, 931, 685), (884, 591, 909, 607), (399, 712, 417, 724), (920, 722, 931, 741), (898, 726, 928, 841), (374, 734, 394, 744), (346, 754, 367, 766), (320, 779, 341, 790), (923, 793, 931, 836), (284, 805, 306, 819), (879, 812, 900, 835), (253, 828, 276, 839), (866, 835, 891, 857), (860, 845, 875, 862), (800, 846, 866, 902)],
+    'ab-recruiting-office-4': [(1003, 586, 1019, 599), (988, 604, 1002, 615), (971, 621, 986, 633), (955, 641, 968, 652), (408, 692, 427, 703), (385, 711, 406, 724), (899, 711, 917, 737), (361, 730, 382, 743), (889, 739, 905, 755), (875, 749, 912, 795), (333, 752, 358, 764), (907, 753, 922, 765), (305, 775, 327, 786), (861, 777, 879, 800), (278, 796, 300, 809), (829, 807, 843, 825), (791, 833, 807, 857)],
+    'ab-recruiting-office-5': [(969, 375, 978, 452), (896, 588, 944, 632), (967, 350, 977, 379), (955, 578, 969, 589), (939, 595, 954, 606), (924, 610, 938, 623), (909, 627, 923, 638), (416, 674, 436, 687), (373, 708, 395, 724), (354, 727, 374, 738), (857, 735, 876, 751), (847, 740, 861, 753), (325, 748, 346, 760), (839, 754, 852, 771), (301, 767, 321, 780), (763, 803, 779, 817)],
+}
 # hand-marked outlines (source px polygons) where only the SHADOW_LINE rule is off: the older shadow rules still apply, and the outline
 # follows the wall's foot, so the cast shadow on the ground beside it stays ground. army-hq-5: the shaded concrete buttresses on the right
 # face of the rear-right wing (the left face of the rear-left wing before the picture was mirrored) (the rule took them as shadow: dark slivers with see-through shadow between them)
@@ -191,6 +203,10 @@ def cut(a, name):
         x0, y0, x1, y1 = kp
         for m in (shadowish, lit, bridge, sline): m[y0:y1, x0:x1] = False
         bgish[y0:y1, x0:x1] &= d[y0:y1, x0:x1] < 2.5
+    if SHADOW_BOX.get(name):   # hand-marked shadow specks: cool pixels of shadow darkness there are ground
+        cool2 = (r[..., 2] >= r[..., 1] - 0.012) & (r[..., 1] >= r[..., 0] - 0.012)
+        for x0, y0, x1, y1 in SHADOW_BOX[name]:
+            sline[y0:y1, x0:x1] |= ((cool2 | (r.max(-1) - r.min(-1) < 0.08)) & (k > 0.3) & (k < 0.99))[y0:y1, x0:x1]   # (cool, or plain grey: the people's small shadows; no thin-line test: a small dark shadow counts as a line)
     for poly in KEEP_WALL.get(name, ()):
         pm = Image.new('L', (w, h), 0); ImageDraw.Draw(pm).polygon(poly, fill=1); sline &= ~np.asarray(pm, bool)
     ground = flood_from_border(bgish | shadowish | lit | bridge | sline)

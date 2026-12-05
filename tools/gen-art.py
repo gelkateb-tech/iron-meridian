@@ -770,7 +770,8 @@ SUBJECTS['v2-fortifications-map-1'] = (
 # ground patch, only a soft shadow"). OPTIONS ONLY: nothing here replaces assets/art/bn-fort-*. Level 1 of each option is a new picture
 # drawn with two anchor buildings attached as style references (BUNKER_REFS); level 5 is an EDIT of that option's level 1 (EDIT_V2).
 # Names v2-bunker-<a|b|c>-<level> -> assets/art-src/ba-v2-bunker-<a|b|c>-<level>.png
-BUNKER_REFS = ['ba-v2-recruiting-office-1.webp', 'ba-v2-hospital-1.webp']
+BUNKER_REFS = ['ba-v2-recruiting-office-1.webp', 'ba-ab-hospital-1.png']   # (the options were drawn with ba-v2-hospital-1.webp, a red-cross picture deleted
+# 2026-12-04 with the other red-cross sets at the owner's word; the green-cross Hospital I stands in for it)
 BUNKER_NOGROUND = (" The bunker is a solid 3D object standing alone on the plain grey background with only a soft shadow: no green "
                    "grass patch, no ground patch, no base slab, no tile, no dirt pad, no ring of ground around it; any earth or grass "
                    "belongs to the object itself and ends in its own clean silhouette.")
@@ -1036,6 +1037,27 @@ AB_REDOS = {
         "same size, in the same place on the same white square, but GREEN; the small crosses on the white ambulance (on its roof and its side) "
         "become the same small crosses in green. The green is " + _GREEN),
 }
+# ---- ROUND 3 (owner 2026-12-04, answers 6, item 4: "Airbase: one more try using our own made-up export fighter from the research cards as the
+# model ... If it still looks like a real plane, stop and tell me"). The step 1 redo's jet looked like a real F-15. This try attaches the game's own
+# made-up Export air superiority fighter, look 3 (ul-asf-export-3-side.webp: twin engines, two canted fins; the research card's scene of it is
+# ul-asf-export-3-scene.webp), as the SECOND picture: the model the new jet copies, in plain grey, parked, no weapons. It is an edit of the
+# current Airbase I (picture 1, a copy), so the building, its place in the frame and the cut-out's hand marks stay.
+#   python3 -I tools/gen-art.py --batch --review --force --redo <copy of ba-ab-airbase-1.png> ab-airbase-1 ...
+AB_REDO_MODEL = {'ab-airbase-1': ['ul-asf-export-3-side.webp']}   # in assets/art-src: attached after the picture being edited
+AB_EDIT_MODEL = ("Edit the FIRST attached picture, a building. The SECOND attached picture is a model only: copy the aircraft in it as "
+    "described below, and nothing else from it (not its camouflage, its weapons, its angle, its shadow or its background). Change only this: "
+    "{}. Keep everything else in the first picture exactly as it is: the same building, vehicles and props with the same designs, shapes, "
+    "positions, sizes and colours, the same camera angle, framing and scale, the same lighting and shadows, the same realistic rendering style "
+    "and the same plain flat light grey background. Do not add, move or remove anything else. No text, no letters, no numbers, no flags, no "
+    "logos and no other emblems.")
+AB_REDOS['ab-airbase-1'] = ("replace ONLY the fighter jet parked in front of the hangar with a copy of the jet in the model picture, which is "
+    "this game's own made-up export fighter: the same long pointed nose, cockpit canopy, angular air intakes on both sides below the cockpit, "
+    "broad swept wings, two tail fins canted outward, tailplanes and two engine exhausts side by side, the same outline seen from above; but "
+    "painted plain matte grey with no camouflage and no markings, parked on the ground on its landing gear, canopy closed, with no missiles, "
+    "bombs or fuel tanks under the wings. The new jet stands in the same place and at the same size as the old jet, nose toward the lower "
+    "left, seen from the first picture's camera, with its own soft shadow falling to the lower right like the rest of the picture. Copy the "
+    "model jet, not any real aircraft: it must NOT look like an F-15, F-16, F/A-18, F-22, F-35, Su-27, MiG-29, J-20, Rafale, Eurofighter, "
+    "Gripen or any other real plane")
 
 # ---- ALL BUILDINGS STEP 2: LEVELS 2 TO 5 (owner 2026-12-04, answer 10: "Start step 2 now: levels 2 to 5 of every building ... with the vehicle
 # sizes kept steady. Use the new Airbase and the green-cross Hospitals as the level 1 base for their levels"). Each city level is ONE edit of the
@@ -1122,8 +1144,11 @@ AB_LEVELS = {
         4: ("a long two-storey training block of the same pale sand concrete with dark olive trim and rows of windows, joined to the back of "
             "the right-hand wing and running back from it, so that from above the building forms an L shape; two short rows of recruits in "
             "olive-green uniforms standing at drill beside the training block, each the same size as the people already there"),
-        5: ("the main block made one storey taller again (four storeys), with the same windows and trim; a tall glass stair tower on its "
-            "front-left corner reaching the top floor; a wider glass and steel entrance canopy over the doors, in the same place; a slim steel "
+        5: ("the main block made one storey taller again: ONE NEW FLOOR built on top of its three storeys, so the main block has FOUR storeys "
+            "(four rows of windows one above the other, counted from the ground), clearly taller than the right-hand wing and the training block, "
+            "with the same windows and trim and its flat roof with a low parapet now one floor higher (redo, owner 2026-12-04: the first try "
+            "stayed at three storeys); a tall glass stair tower on its "
+            "front-left corner reaching the new top floor; a wider glass and steel entrance canopy over the doors, in the same place; a slim steel "
             "lattice radio mast on the main roof. The vehicles already there stay exactly where they are and exactly their size; no more "
             "vehicles")}),
     'bunker': ("a reinforced-concrete bunker seen from above on the surface", "olive-green army jeep", 0.95, "", "", {
@@ -1173,6 +1198,32 @@ AB_LEVELS = {
         "the grey patrol boat", 0.98, " Every new pier is parallel to the first and its free outer end points to the upper right; every ship "
         "lies parallel to its pier." + _AB_SHIP, "", _YARD_ADD(True)),
 }
+# Round 3 (owner 2026-12-04, answers 6, item 4): the Airbase levels, from the round 3 Airbase I (made only if its jet passes as made-up). The
+# Airbase starts big on the map (0.95, as the Naval Yard), so it shrinks only 0.97 a level and its additions fill the empty corners. The Art
+# Bible's "top level adds a swing-wing heavy bomber and flying-wing stealth bombers" is not drawn: at the jet's steady size a heavy bomber is
+# about three jets long (no room in the frame, and the map size would pass the HQ's), and a B-1 or B-2 style shape is a real plane's look.
+AB_LEVELS['airbase'] = ("an airbase: an arched aircraft hangar with an operations block, a parked fighter jet and a fuel truck",
+    "olive fuel bowser truck, and every aircraft exactly the same size as the grey fighter jet", 0.97, " Every aircraft is a copy of the made-up "
+    "grey fighter jet already in the picture (this game's own design: the same shape, the same plain matte grey, exactly the same size), parked "
+    "on the ground, nose toward the lower left, with no missiles or bombs; no other aircraft design, nothing that looks like a real plane.", "", {
+    2: ("a second arched aircraft hangar of the same weathered grey corrugated metal on low concrete side walls, a little smaller than the first, "
+        "standing close behind it to its upper right, its front doors closed and facing the lower left like the first; a second grey fighter jet, "
+        "a copy of the first, exactly the same design and exactly the same size, parked on the grey to the lower right of the first jet, its "
+        "nose toward the lower left"),
+    3: ("a tall, slim air traffic control tower of pale concrete with a glass-walled cab on top and a small radar antenna on its roof, standing on "
+        "its own close to the left of the operations block; two short round pale grey fuel tanks, each with a steel ladder up its side, standing "
+        "close together behind the operations block (toward the upper left)"),
+    4: ("a hardened aircraft shelter: a low, wide, rounded arch of thick grey concrete with a heavy grey steel door frame, its open end facing "
+        "the lower left, standing close to the right of the second hangar; a third grey fighter jet, a copy of the first, exactly the same design "
+        "and exactly the same size, standing in the shelter's open end, its nose toward the lower left"),
+    5: ("the finished airbase: a large white radar dome on a short square concrete base, standing behind the hangars (toward the top of the "
+        "picture); a slim steel lattice radio mast beside the operations block; a low line of grey precast concrete blast walls, about as tall "
+        "as the fuel truck, close along the front of the hangars, with openings in front of the jets. The jets and the vehicle already there "
+        "stay exactly where they are and exactly their size; no more jets and no more vehicles")})
+AB_LEVELS['naval-yard-up'][5][2] = AB_LEVELS['naval-yard-up'][5][2] + ("; and the EXISTING shipbuilding shed made longer: extended at its far "
+    "end, toward the upper left, in the same grey corrugated metal on concrete walls with the same pitched roof, so it stays ONE long shed. Do "
+    "NOT add a second shed, warehouse or hall: the building still has exactly one shed (redo, owner 2026-12-04: the first try added a second "
+    "warehouse instead of growing the first)")
 AB_LEVELS_PROV = {   # countryside: (what, the vehicle sentence, levels, shrink of level 1 by level, emblem note, cumulative additions by level)
     'bunker-prov': ("a plain countryside dugout of timber logs and sandbags", " (it has no vehicle and gets none)", 5,
         {2: 0.93, 3: 0.88, 4: 0.84, 5: 0.8}, "", {
@@ -1193,6 +1244,13 @@ AB_LEVELS_PROV = {   # countryside: (what, the vehicle sentence, levels, shrink 
         3: ["a second squat steel hopper on four legs with its own short covered conveyor from the sheds, and a second plain grey flatbed "
             "truck, the same model and exactly the same size as the first, parked at the new shed's door"]}),
 }
+AB_LEVELS_PROV['merc-outpost'] = ("a plain countryside mercenary outpost of stacked prefab containers", ", and a new vehicle is exactly the "
+    "same size as the khaki pickup truck", 3, {2: 0.9, 3: 0.82}, "", {   # (round 3, owner 2026-12-04: "they're buildings, not under the hold")
+    2: ["a second, single-storey block of the same stacked pale sand prefab steel shipping containers, with one door and one small window, "
+        "joined to the first block's left-hand side, and the short wall of earth-filled grey wire-mesh barrier blocks made longer, along the "
+        "front of the new block"],
+    3: ["a plain olive-green canvas tent beside the container blocks, a few stacked plain olive supply crates beside the tent, and a second "
+        "plain khaki pickup truck, the same model and exactly the same size as the first, parked beside the first"]})
 AB_GROWS = {}   # name: (the picture it is an edit of, its shrink, the prompt, the additions for the check)
 for _b, (_what, _veh, _s, _extra, _emb, _adds) in AB_LEVELS.items():
     for _lv, _add in _adds.items():
@@ -1204,8 +1262,12 @@ for _b, (_what, _veh, _mx, _sh, _emb, _adds) in AB_LEVELS_PROV.items():
         _all = '; '.join(x for l in range(2, _lv + 1) for x in _adds[l])
         AB_GROWS[f'ab-{_b}-{_lv}'] = (f'ab-{_b}-1', _sh[_lv], AB_GROW_PROV.format(what=_what, mx=_mx, lv=_lv, add=_all, veh=_veh, extra='',
             emb=_emb, where='in the middle of the frame, smaller than before, with empty light grey space around it'), _all)
-AB_HELD = ('ab-airbase-2', 'ab-airbase-3', 'ab-airbase-4', 'ab-airbase-5', 'ab-merc-outpost-2', 'ab-merc-outpost-3')   # not made (see above)
-assert len(AB_GROWS) == 36 and not set(AB_HELD) & set(AB_GROWS)
+# Round 3: Mercenary Outpost 2-3 made. Airbase 2-5 HELD again: the round 3 Airbase I's jet still looks like a real plane (an F-22, by the check
+# and by eye), so, as the owner said ("If it still looks like a real plane, stop and tell me"), its levels are not made. That try is kept as
+# assets/art-src/ba-ab-airbase-1.round3.png; ba-ab-airbase-1.png stays the step 1 redo. The Recruiting Office 5 and Naval Yard turned 2 redos
+# missed their asks (still 3 storeys; still a second shed), so they are kept beside the approved pictures as ba-ab-<name>.round3.png too.
+AB_HELD = ('ab-airbase-2', 'ab-airbase-3', 'ab-airbase-4', 'ab-airbase-5')   # not made (main() refuses them)
+assert len(AB_GROWS) == 42 and set(AB_HELD) <= set(AB_GROWS)
 
 def ab_shrunk(src, s):
     """the level below, shrunk to s in the middle of the frame on its own background grey (as shrunk() does with SHRINK), as PNG bytes"""
@@ -2772,6 +2834,10 @@ def review_kind(name):
 
 def review_what(name):
     if name in UNIT_LOOKS: return UNIT_LOOKS[name]['prefix'] + ' ' + UNIT_LOOKS[name]['subject']
+    if name in AB_REDO_MODEL and name in REF_USED: return ('An edit of picture 2 (the same building, everything kept); picture 3 is the model for '
+        'the new jet (this game\'s own made-up export fighter). The only change asked: ' + AB_REDOS[name] + '.\n\nFor point 6, compare the new '
+        'jet with real fighters (F-15, F-16, F/A-18, F-22, F-35, Su-27, MiG-29, J-20, Rafale, Eurofighter, Gripen): FLAG if it could be named as '
+        'one of them.\n\nThe building as a whole: ' + SUBJECTS[name])
     if name in AB_REDOS and name in REF_USED: return ('An edit of picture 2 (the same building, everything kept) with only this change: ' + AB_REDOS[name] + '.\n\nThe building as a whole: ' + SUBJECTS[name])
     if name in AB_GROWS: return ('A building level made by editing picture 2 (the level below, which was passed shrunk in the middle of the frame, so the '
         'new picture is drawn at a smaller scale than picture 2: that is intended). It must be the same building, clearly grown, with these additions: '
@@ -2964,7 +3030,7 @@ def request(name, refs, change=None):
     """the generateContent request body for a name (SUBJECTS or GROWS), or for an --edit (change set)"""
     if change is not None:
         REF_USED[name] = [os.path.relpath(x, ROOT) for x in refs if isinstance(x, str)]
-    if change is not None: text, images = (AB_EDIT if name in AB_REDOS else EDIT_V2 if name.startswith('v2-') else EDIT).format(change), refs
+    if change is not None: text, images = (AB_EDIT_MODEL if name in AB_REDO_MODEL else AB_EDIT if name in AB_REDOS else EDIT_V2 if name.startswith('v2-') else EDIT).format(change), refs
     elif name in AB_GROWS:   # all buildings, step 2: one edit of the level below (countryside: of level 1), shrunk to make room
         before, s, text, _ = AB_GROWS[name]; src = os.path.join(OUT, f'ba-{before}.png')
         if not os.path.exists(src):
@@ -3160,7 +3226,7 @@ def main(a):
         elif a[i] == '--edit': edits.append((a[i + 2], [a[i + 1]], a[i + 3])); i += 3
         elif a[i] == '--redo':   # one of the three redos of step 1: --redo <the step 1 picture (a copy)> <name>
             if a[i + 2] not in AB_REDOS: raise SystemExit(f'--redo: {a[i + 2]} is not in AB_REDOS')
-            edits.append((a[i + 2], [a[i + 1]], AB_REDOS[a[i + 2]])); i += 2
+            edits.append((a[i + 2], [a[i + 1]] + [os.path.join(OUT, m) for m in AB_REDO_MODEL.get(a[i + 2], [])], AB_REDOS[a[i + 2]])); i += 2
         elif a[i] in BUNKER_EDITS: edits.append((a[i], [os.path.join(OUT, f'ba-{BUNKER_EDITS[a[i]][0]}.png')], BUNKER_EDITS[a[i]][1]))
         elif a[i] in AB_HELD: raise SystemExit(f'{a[i]} is held by the owner: not made')
         elif a[i] in AB_GROWS or a[i] in SUBJECTS or a[i] in UNIT_LOOKS or a[i] in GROWS or a[i] in ICONS or a[i] in REDRAWS or a[i] in RES_ICONS or a[i] in R_BANNERS or a[i] in R_ICONS or a[i] in MOMENTS: names.append(a[i])   # repeat a name for more tries

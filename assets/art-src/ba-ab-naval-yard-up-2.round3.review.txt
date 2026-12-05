@@ -1,0 +1,3 @@
+FLAG
+- 1: Shed was duplicated as a second separate building instead of extending the existing one into a single shed.
+- 7: Contains an extra detached warehouse building instead of remaining exactly one single building structure.

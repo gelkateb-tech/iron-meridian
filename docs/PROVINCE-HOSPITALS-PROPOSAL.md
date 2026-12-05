@@ -184,9 +184,9 @@ rate = largest of:
 
 ### Pictures: the 5 we already have
 
-- The current-style set is ba-v2-hospital-1..5: a white clinic growing to a three-block hospital with a helipad, with a red cross.
+- The current-style set was ba-v2-hospital-1..5: a white clinic growing to a three-block hospital with a helipad, with a red cross. (Deleted 4 December 2026 at the owner's word, with every red-cross source set; the Hospital is now ba-ab-hospital-1..5, green cross.)
 - It is already cut out as `assets/art/bn-hospital-1..5.webp`, and its layout data is already in the game.
-- The old 13 November set (ba-hospital-1..5.png, a grey walled compound) is not used.
+- The old 13 November set (ba-hospital-1..5.png, a grey walled compound) was not used. (Deleted 4 December 2026, as above.)
 - **A defect to fix, free:** in levels 1-4 the pale grey roofs and awning were cut out as background, so the map shows through holes in the roof. The cutting tool's "pockets" rule caused it. A local re-cut with the roofs protected fixes it at $0 and needs no Gemini.
 - Like every city picture, these have the three pasted-on faults. You chose to use them anyway, because they match the other city pictures.
 - In the panels the Hospital uses its map picture.

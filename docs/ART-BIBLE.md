@@ -15,7 +15,7 @@ detail and finish must match them. They are passed as style references in Gemini
 - assets/art-src/ba-v2-missile-silo-1.webp
 - assets/art-src/ba-v2-arms-industry-1.webp
 - assets/art-src/ba-v2-recruiting-office-1.webp
-- assets/art-src/ba-v2-hospital-1.webp
+- assets/art-src/ba-ab-hospital-1.png (green cross; it replaces the red-cross ba-v2-hospital-1.webp, deleted 4 December 2026 with the old red-cross sets at the owner's word: "Delete the old red-cross source sets.")
 - assets/art-src/ba-v2-fortifications-1.webp
 
 ## Art style (STYLE_V2 in tools/gen-art.py)
@@ -34,7 +34,7 @@ Original generic designs. No text, letters, numbers, flags, emblems, logos or wa
 - Level 1 is the anchor. Each next level (2-5) is made by editing the previous level's picture (passed as the reference
   image), keeping the same building, angle, colours and lighting and only adding to it, so each level clearly reads as the
   same building growing.
-- Hospital: the cross is GREEN, never red. Owner, 4 December 2026: "no red cross on white anywhere. It's a protected emblem." This holds for every picture: buildings, ambulances, helicopters, tents. (Earlier pictures with a red cross stay on file until the owner decides; no new picture gets one.)
+- Hospital: the cross is GREEN, never red. Owner, 4 December 2026: "no red cross on white anywhere. It's a protected emblem." This holds for every picture: buildings, ambulances, helicopters, tents. (The old red-cross source sets, ba-hospital-1..5 and ba-v2-hospital-1..5, were deleted on 4 December 2026 at the owner's word; no new picture gets a red cross.)
 - Naval Yard: no coast or water drawn; piers point to the bottom right.
 - Fortifications has two pictures: the cutaway bunker for panels and menus (ba-v2-fortifications-N), and a flat surface view for the map (ba-v2-fortifications-map-N).
 - Fortifications: a cutaway bunker that grows with the level: deeper, more rooms, heavier concrete, more defences on top.
