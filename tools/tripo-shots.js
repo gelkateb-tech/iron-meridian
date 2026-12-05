@@ -64,7 +64,7 @@ const mode = (p, m) => p.evaluate(m => { TRIPO_TF.forEach((id, i) => { TRIPO_FOR
     for (const [zn, s] of Object.entries(ZOOM)) for (const m of zn === 'play' ? [null] : [null, 'move', 'fire']) {
       await aim(p, s, cx); await mode(p, m); await p.waitForTimeout(400);
       if (QUICK && process.env.TRIPO_DEBUG) console.log(JSON.stringify(await p.evaluate(() => { const A = U3D.map('tri-sol-nato'), H = U3D.map('tri-sol-nato', 1); return { mid: A && { w: A.w, h: A.h, cols: A.cols, ppm: A.ppm, nw: A.cv.naturalWidth, nh: A.cv.naturalHeight, ox: A.ox }, hi: H && { w: H.w, cols: H.cols, ppm: H.ppm, nw: H.cv.naturalWidth }, meta: Object.keys(U3D.mapMeta('tri-sol-nato')) }; })));
-      const n = `ankara-${dk}-${zn}${m ? '-' + m : ''}.png`; await p.screenshot({ path: path.join(SH, n) }); list.push(n); console.log(n); }
+      const n = `ankara-${dk}-${zn}${m ? '-' + m : ''}.jpg`; await p.screenshot({ path: path.join(SH, n), type: 'jpeg', quality: 88 }); list.push(n); console.log(n); }
     // speed: the time to draw a frame at the close zoom, Tripo sheets on and off (100 frames, all moving)
     await aim(p, 20, cx); await mode(p, 'move');
     const perf = await p.evaluate(async () => { const run = async () => { let n = 0; const t0 = performance.now(); await new Promise(res => { const f = () => { window.__im.redraw(); n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); }); return +((performance.now() - t0) / n).toFixed(1); };
