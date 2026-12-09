@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+// Tripo test, round 2 (Step 1c, 2026-12-09): the game with ?tripo=1 at Ankara, the Tripo units next to today's units, desktop (1440 x 900)
+// and phone (390 x 844), device scale 2. bash tools/mkpage.sh first. Pictures to tripo-out/show/shots2/, clips (mp4) to tripo-out/show/clips2/.
+//   node tools/tripo-shots2.js [ground|air|sea ...]
+// Scenes (Turkey; every force of the player removed first; fog off; the clock at local noon):
+//   ground: Eskisehir today's tank, Ankara the Tripo tank in Turkey's own doctrine camouflage (NATO), Bolu today's rifle squad, Karabuk the
+//           Tripo squad (NATO base colour); the other 4 doctrines' tanks at Kastamonu (Europe), Kirikkale (China), Aksaray (East), Konya (Export)
+//   air:    two Strike Fighter wings from Ankara's airbase on Patrol: the Tripo fighter over Bolu, today's over Kirikkale; shot at the far
+//           zoom (the owner's photo: hexPx 34 phone, 44 desktop), the play zoom and close in
+//   sea:    the Tripo Frigate in the sea zone off Karabuk (Mediterranean Sea VI, the Black Sea coast), today's Frigate in the Black Sea zone off Samsun; each shot on its own
+'use strict';
+const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), { execFileSync } = require('child_process');
+const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'tripo-out/show'), SH = path.join(OUT, 'shots2'), CL = path.join(OUT, 'clips2'), TMP = path.join(ROOT, '.test/tripo-video2');
+const pickNation = require(path.join(ROOT, '.test/pick-nation.js'));
+for (const d of [SH, CL, TMP]) fs.mkdirSync(d, { recursive: true });
+fs.rmSync(path.join(ROOT, '.test/tripo-out'), { recursive: true, force: true });
+fs.mkdirSync(path.join(ROOT, '.test/tripo-out/show'), { recursive: true });
+fs.cpSync(path.join(OUT, 'game'), path.join(ROOT, '.test/tripo-out/show/game'), { recursive: true });
+const ONLY = process.argv.slice(2), want = k => !ONLY.length || ONLY.includes(k);
+const SEA = 3303;
+const GROUND = [
+  { at: 1160, u: { tank: 1 }, tri: false, label: "Today's tank" },
+  { at: 1110, u: { tank: 1 }, tri: true, doc: 'nato', label: 'Tripo tank (NATO)' },
+  { at: 1109, u: { inf: 1 }, tri: false, label: "Today's squad" },
+  { at: 1078, u: { inf: 1 }, tri: true, doc: 'nato', label: 'Tripo squad (NATO)' },
+  { at: 1048, u: { tank: 1 }, tri: true, doc: 'europe', label: 'Europe' },
+  { at: 1161, u: { tank: 1 }, tri: true, doc: 'china', label: 'China' },
+  { at: 1215, u: { tank: 1 }, tri: true, doc: 'east', label: 'East' },
+  { at: 1213, u: { tank: 1 }, tri: true, doc: 'export', label: 'Export' }];
+const SHIPS = [{ at: SEA, u: { frig: 1 }, tri: true, label: 'Tripo frigate' }, { at: 3450, u: { frig: 1 }, tri: false, label: "Today's frigate" }];   // (two zones: two frigates in one zone show as one counter)
+const DEV = { desk: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, isMobile: false, hasTouch: false },
+  phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
+const errors = [];
+async function open(b, dk, video) {
+  const ctx = await b.newContext({ ...DEV[dk], ...(video ? { recordVideo: { dir: TMP, size: DEV[dk].viewport } } : {}) }), t0 = Date.now(), p = await ctx.newPage();
+  p.on('pageerror', e => errors.push(dk + ': ' + e.message));
+  await p.goto('file://' + path.join(ROOT, '.test/page.html') + '?tripo=1'); await p.waitForTimeout(800);
+  await pickNation(p, 'Turkey'); await p.click('[data-act="begin"]'); await p.waitForTimeout(800);
+  if (await p.locator('[data-act="start"]').count()) await p.click('[data-act="start"]');
+  await p.waitForFunction(() => window.__im && window.__im.S && !window.__im.camFly, null, { timeout: 90000 }); await p.waitForTimeout(1200);
+  await p.click('[data-act="tip-skip"]', { timeout: 1500 }).catch(() => {});
+  await p.waitForFunction(() => window.TRIPO_META && ['tri-tank-nato', 'tri-jet', 'tri-frig'].every(t => window.U3D.mapMeta(t) && window.U3D.map(t)), null, { timeout: 90000 });
+  const ids = await p.evaluate(([F, SHIPS, SEA]) => { document.querySelectorAll('.toast').forEach(t => t.remove()); const im = window.__im, S = im.S, G = im.G; S.speed = 0; im.SET.tipsOff = true; im.SET.saver = false; DEV.reveal = true; S.sunOff = 0;
+    S.hour = 227*24 + Math.round(((12 - 32.86/15) + 48) % 24);   // (local noon at Ankara)
+    for (let i = S.armies.length - 1; i >= 0; i--) if (S.armies[i].owner === 0) S.armies.splice(i, 1);
+    window.TRIPO_IDS = new Set(); window.TRIPO_DOC = {}; window.TRIPO_FORCE = {}; window.TRIPO_ANG = {}; const out = { ground: [], ships: [], jets: [] };
+    for (const f of F) { const a = im.addArmy(0, f.at, f.u); out.ground.push(a.id); if (f.tri) TRIPO_IDS.add(a.id); if (f.doc) TRIPO_DOC[a.id] = f.doc; }
+    for (const f of SHIPS) { const a = im.addArmy(0, f.at, f.u); out.ships.push(a.id); if (f.tri) TRIPO_IDS.add(a.id); }
+    // two Strike Fighter wings from Ankara's airbase on Patrol (as .test/patrol-loop-shots.js sets one up): the Tripo one over Bolu, today's over Kirikkale
+    for (const [tgt, tri] of [[1109, true], [1161, false]]) { const a = im.addArmy(0, 1110, { jet: 2 }); a.air = { base: 1110, cd: 0 }; a.m = 80; a.fly = { tgt, kind: 'patrol', ph: 'out', t: 0, hrs: 0 }; out.jets.push(a.id); if (tri) TRIPO_IDS.add(a.id); }
+    const W = out.jets.map(id => S.armies.find(a => a.id === id));
+    for (let i = 0; i < 16 && W.some(a => a.fly && a.fly.ph === 'out'); i++) im.tick();
+    for (const a of W) { if (a.fly) a.fly.hrs = 12; im.VW.delete(a.id); }
+    im.air.visibleSet(); im.redraw(); return out; }, [GROUND, SHIPS, SEA]);
+  return { ctx, p, t0, ids };
+}
+const keep = (p, ids) => p.evaluate(ids => { const S = window.__im.S; S.hour = 227*24 + Math.round(((12 - 32.86/15) + 48) % 24); for (const id of ids) { const a = S.armies.find(q => q.id === id); if (a && a.fly) a.fly.hrs = 12; } }, ids.jets);   // (the patrol kept going, the clock held at noon: the game runs for the planes to fly)
+const settle = async p => { for (let i = 0, ok = 0; i < 200 && ok < 3; i++) { await p.waitForTimeout(150); ok = await p.evaluate(() => { window.__im.redraw(); return !window.__im.mapBusy(); }) ? ok + 1 : 0; } };
+// the camera: world point (x, y) at view scale s, at the share cx of the map's width and cy of its height
+const cam = (p, x, y, s, cx = 0.5, cy = 0.5) => p.evaluate(([x, y, s, cx, cy]) => { const im = window.__im, v = im.view, r = document.getElementById('map').getBoundingClientRect(); v.s = s; v.x = r.width * cx - x * s; v.y = r.height * cy - y * s; im.redraw(); }, [x, y, s, cx, cy]);
+const labels = (p, list, ids, s) => p.evaluate(([F, ids, s]) => { const im = window.__im, r = document.getElementById('map').getBoundingClientRect(); document.querySelectorAll('.trilab').forEach(e => e.remove()); if (s < 4) return;
+  // (under the force's drawn picture, from the page's test hook __im.TM.dbg (one entry per figure drawn, with its box); else under its rules position)
+  im.redraw(); const drawn = (im.TM && im.TM.dbg ? im.TM.dbg : []).slice();
+  F.forEach((f, i) => { const a = im.S.armies.find(a => a.id === ids[i]); if (!a) return; const e = drawn.find(q => q.ids.includes(ids[i])), wp = im.armyPos(a);
+    let [x, y] = im.toScreen(wp[0] ?? wp.x, wp[1] ?? wp.y), dy = Math.max(14, 26 * s / 20); if (e) { x = (e.box[0] + e.box[2]) / 2; y = e.box[3]; dy = 4; }
+    const d = document.createElement('div'); d.className = 'trilab'; d.textContent = f.label;
+    d.style.cssText = `position:fixed;left:${r.left + x}px;top:${r.top + y + dy}px;transform:translateX(-50%);z-index:99999;pointer-events:none;font:600 ${s >= 12 ? 13 : 11}px system-ui,sans-serif;color:#fff;background:${f.tri ? 'rgba(170,60,20,.85)' : 'rgba(20,40,70,.85)'};padding:2px 6px;border-radius:3px;white-space:nowrap`;
+    document.body.appendChild(d); }); }, [list, ids, s]);
+const nolab = p => p.evaluate(() => document.querySelectorAll('.trilab').forEach(e => e.remove()));
+const mode = (p, ids, m) => p.evaluate(([ids, m]) => { ids.forEach(id => { const a = window.__im.S.armies.find(q => q.id === id); TRIPO_FORCE[id] = m ? (m === 'move' ? (a.u.inf ? 'walk' : 'drive') : 'fire') : undefined; }); window.__im.redraw(); }, [ids, m]);
+const pos = (p, id) => p.evaluate(id => { const im = window.__im, a = im.S.armies.find(q => q.id === id), v = im.VW.get(id); if (v) return [v.x, v.y]; const w = im.armyPos(a); return [w[0] ?? w.x, w[1] ?? w.y]; }, id);
+const P = (p, id) => p.evaluate(id => { const q = window.__im.G.P[id]; return [q.x, q.y]; }, id);
+const shot = async (p, n, list) => { await p.screenshot({ path: path.join(SH, n), type: 'jpeg', quality: 88 }); list.push(n); console.log(n); };
+
+(async () => {
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files'] }), list = [], log = {};
+  for (const dk of ['desk', 'phone']) {
+    const { ctx, p, ids } = await open(b, dk, false), cxG = dk === 'phone' ? 0.5 : 0.45, far = (dk === 'phone' ? 34 : 44) / 12;
+    if (want('ground')) { const [ax, ay] = await P(p, 1110);
+      for (const [zn, s] of [['play', 5], ['near', 12], ['close', 20]]) for (const m of zn === 'play' ? [null] : [null, 'move', 'fire']) {
+        await cam(p, ax - 4, ay - (s >= 20 ? 10 : 3), s, cxG); await settle(p); await mode(p, ids.ground, m); await labels(p, GROUND, ids.ground, s); await p.waitForTimeout(300);
+        await shot(p, `ground-${dk}-${zn}${m ? '-' + m : ''}.jpg`, list); }
+      await mode(p, ids.ground, null); await nolab(p); }
+    if (want('sea')) for (const [i, w] of [[0, 'tripo'], [1, 'today']]) { const [sx, sy] = await pos(p, ids.ships[i]);
+      for (const [zn, s] of [['play', 5], ['near', 12], ['close', 20]]) for (const m of zn === 'play' || w === 'today' ? [null] : [null, 'fire']) {
+        await cam(p, sx, sy, s); await settle(p); await mode(p, ids.ships, m); await labels(p, SHIPS, ids.ships, s); await p.waitForTimeout(300);
+        await shot(p, `sea-${dk}-${w}-${zn}${m ? '-' + m : ''}.jpg`, list); }
+      await mode(p, ids.ships, null); await nolab(p); }
+    if (want('air')) { await p.evaluate(() => { window.__im.S.speed = 1; });
+      const [bx, by] = await P(p, 1109), [kx, ky] = await P(p, 1161), mx = (bx + kx) / 2, my = (by + ky) / 2;
+      for (const [zn, s] of [['far', far], ['play', 5]]) { await keep(p, ids); await cam(p, mx, my, s); await settle(p); await p.waitForTimeout(2500); await cam(p, mx, my, s);
+        await shot(p, `air-${dk}-${zn}.jpg`, list);
+        // the same moment, cropped round each wing at 3x (the owner's complaint is about this size)
+        for (const [i, w] of [[0, 'tripo'], [1, 'today']]) { const [x, y] = await p.evaluate(id => { const b = window.__wingBadge && window.__wingBadge[id], r = document.getElementById('map').getBoundingClientRect(); return b ? [r.left + b.px, r.top + b.py - 14] : [0, 0]; }, ids.jets[i]);   // (the hook is in map coordinates: the page's are offset by the map's place)   // (the plane as drawn, from the page's test hook; a little up, so its badge is in the crop)
+          const vp = DEV[dk].viewport, cw = 140, ch = 140, cx = Math.max(0, Math.min(vp.width - cw, x - cw / 2)), cy = Math.max(0, Math.min(vp.height - ch, y - ch * 0.6));
+          await p.screenshot({ path: path.join(SH, `air-${dk}-${zn}-${w}-crop.png`), clip: { x: cx, y: cy, width: cw, height: ch } }); list.push(`air-${dk}-${zn}-${w}-crop.png`); } }
+      // close in: the camera on each wing in turn
+      for (const [i, w] of [[0, 'tripo'], [1, 'today']]) for (const [zn, s] of [['near', 12], ['close', 20]]) { await keep(p, ids); const [x, y] = await pos(p, ids.jets[i]); await cam(p, x, y, s); await settle(p);
+        const [x2, y2] = await pos(p, ids.jets[i]); await cam(p, x2, y2, s); await p.waitForTimeout(200); await shot(p, `air-${dk}-${zn}-${w}.jpg`, list); }
+      // where the badge stands from the plane (the test hook window.__wingBadge): the gap between the plane's drawn top and the badge's bottom
+      log[dk] = await p.evaluate(ids => ids.map(id => window.__wingBadge && window.__wingBadge[id]), ids.jets);
+      await p.evaluate(() => { window.__im.S.speed = 0; }); }
+    // speed: the time to draw a frame at the close zoom on the ground scene, Tripo sheets on and off
+    if (want('ground')) { const [ax, ay] = await P(p, 1110); await cam(p, ax - 4, ay - 10, 20, cxG); await settle(p); await mode(p, ids.ground, 'move');
+      const perf = await p.evaluate(async () => { const run = async () => { let n = 0; const t0 = performance.now(); await new Promise(res => { const f = () => { window.__im.redraw(); n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); }); return +((performance.now() - t0) / n).toFixed(1); };
+        const on = await run(); const keep = window.TRIPO_IDS; window.TRIPO_IDS = new Set(); const off = await run(); window.TRIPO_IDS = keep; return { ms_per_frame_tripo: on, ms_per_frame_today: off, note: 'headless, software graphics, this machine; a phone is slower' }; });
+      fs.writeFileSync(path.join(SH, `speed-${dk}.json`), JSON.stringify(perf)); console.log(dk, perf); }
+    await ctx.close();
+    // the clips: ground (move with the tank turning once round, then fire), air (the far zoom, then following the Tripo fighter close in), sea (turn, then fire)
+    for (const sc of ['ground', 'air', 'sea']) { if (!want(sc)) continue;
+      const v = await open(b, dk, true), q = v.p;
+      if (sc === 'ground') { const [ax, ay] = await P(q, 1110); await cam(q, ax - 4, ay - 10, 20, cxG); await settle(q); }
+      if (sc === 'sea') { const [sx, sy] = await pos(q, v.ids.ships[0]); await cam(q, sx, sy, 20); await settle(q); }
+      if (sc === 'air') { await q.evaluate(() => { window.__im.S.speed = 1; }); const [bx, by] = await P(q, 1109), [kx, ky] = await P(q, 1161); await cam(q, (bx + kx) / 2, (by + ky) / 2, far); await settle(q); }
+      const ss = (Date.now() - v.t0) / 1000;
+      if (sc === 'air') { await keep(q, v.ids); await q.waitForTimeout(5000); for (let i = 0; i < 50; i++) { if (i % 10 === 0) await keep(q, v.ids); const [x, y] = await pos(q, v.ids.jets[0]); await cam(q, x, y, i < 25 ? 12 : 20); await q.waitForTimeout(100); } }
+      else { const L = sc === 'ground' ? v.ids.ground : v.ids.ships, id = L[1 - (sc === 'sea' ? 1 : 0)] ?? L[0], turn = sc === 'sea' ? v.ids.ships[0] : v.ids.ground[1];
+        await mode(q, L, 'move'); for (let i = 0; i <= 40; i++) { await q.evaluate(([id, a]) => { TRIPO_ANG[id] = a; window.__im.redraw(); }, [turn, i / 40 * Math.PI * 2]); await q.waitForTimeout(100); }
+        await q.evaluate(id => { delete TRIPO_ANG[id]; }, turn); await mode(q, L, 'fire'); await q.waitForTimeout(3500); }
+      const vp = await q.video().path(); await v.ctx.close();
+      const mp4 = path.join(CL, `${sc}-${dk}.mp4`);
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', ss.toFixed(2), '-i', vp, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '24', '-movflags', '+faststart', mp4]);
+      console.log(mp4, fs.statSync(mp4).size); }
+  }
+  await b.close();
+  fs.writeFileSync(path.join(SH, 'list.json'), JSON.stringify(list)); fs.writeFileSync(path.join(SH, 'wing-badges.json'), JSON.stringify(log));
+  if (errors.length) { console.log('page errors:', errors.slice(0, 8)); process.exit(1); }
+})().catch(e => { console.error(e); process.exit(1); });

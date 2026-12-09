@@ -1,0 +1,88 @@
+{
+ "note": "Owner 2026-12-09, answers 3 and 5: one clear base colour per doctrine (China green, East brown, Europe grey, Export sand, NATO tan); tank camouflage per doctrine painted on our side (tools/tripo-render.html applyCamo). Soldiers: the base colour in three tones over the uniform's own pattern.",
+ "nato": {
+  "base": "#9b7d52",
+  "camo": {
+   "pattern": "blotch",
+   "tones": [
+    "#9b7d52",
+    "#5f4630",
+    "#34302a"
+   ],
+   "th": [
+    0.64,
+    0.75
+   ],
+   "scale": 0.42,
+   "seed": 1.0
+  }
+ },
+ "east": {
+  "base": "#6b4c33",
+  "camo": {
+   "pattern": "blotch",
+   "tones": [
+    "#6b4c33",
+    "#4b4e30",
+    "#2c2822"
+   ],
+   "th": [
+    0.53,
+    0.68
+   ],
+   "scale": 0.5,
+   "seed": 4.0
+  }
+ },
+ "china": {
+  "base": "#5b7440",
+  "camo": {
+   "pattern": "digital",
+   "tones": [
+    "#5b7440",
+    "#3c5230",
+    "#6e5c3e"
+   ],
+   "th": [
+    0.47,
+    0.6
+   ],
+   "scale": 0.95,
+   "seed": 7.0
+  }
+ },
+ "europe": {
+  "base": "#7a8187",
+  "camo": {
+   "pattern": "splinter",
+   "tones": [
+    "#7a8187",
+    "#505b52",
+    "#a4aaab"
+   ],
+   "th": [
+    0.4,
+    0.5
+   ],
+   "scale": 0.5,
+   "seed": 2.0
+  }
+ },
+ "export": {
+  "base": "#c2a771",
+  "camo": {
+   "pattern": "blotch",
+   "tones": [
+    "#c2a771",
+    "#8e7b56",
+    "#a99064"
+   ],
+   "th": [
+    0.62,
+    0.7
+   ],
+   "scale": 0.6,
+   "seed": 9.0
+  }
+ }
+}

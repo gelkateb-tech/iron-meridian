@@ -1,0 +1,131 @@
+# Tripo test, round 2 (Step 1c): report (9 December 2026)
+
+Branch `tripo-test`. Nothing is merged. The game only changes with `?tripo=1` in the address; without it, it is today's game.
+Model and effort: Opus, high (Rule 2: the Tripo-to-Blender pipeline is quality-critical).
+
+## In short
+
+- **New this round:** the **fighter** (the Strike Fighter, the plane that patrols) and the **Frigate**, both from our approved Europe pictures, normal quality.
+- **Your answers 3, 5 and 6 are applied on our side, free:** one clear base colour per doctrine for the squads; the tank painted in a **camouflage per doctrine**; turrets stay fixed (helicopter rotor blur: nothing to draw yet, no helicopter in this test).
+- **The patrolling plane, zoomed out** (your photo near New York): the Tripo fighter reads as a plane, with a thin dark edge when it is small, and its badge always stands above it, never on it.
+- **Waiting on your OK of the concept pictures** (sent 20:48): the transport (pick A or B) and a second try at the soldier (about $0.10). The in-game behaviour for the transport is written and waits for its model.
+- **Credits: 335 at the start of this round, 60 spent, 275 left.** Gemini: about $0.20 spent, balance about $16.52.
+
+## Credits
+
+| Step | Tripo task | Credits | Balance after |
+|---|---|---|---|
+| Start of round 2 | | | 335 |
+| Fighter (Europe picture) | image to 3D, normal | 30 | 305 |
+| Frigate (Europe picture) | image to 3D, normal | 30 | 275 |
+| **Round 2 so far** | | **60** | **275 left** |
+| Waiting for your OK: soldier again (model 30, rig 25, walk 10, fire 10) and transport (30) | | 105 | would leave 170 |
+
+Fetching the first test's full downloads again by their task ids cost nothing.
+
+## Full-quality originals (your Q7)
+
+Every Tripo download at full size, exactly as Tripo sent it, is on its own branch **`tripo-originals`** (never merged): the first test's tank, soldier, rig, walk and fire, and this round's fighter and frigate, 8 models and 6 Tripo previews (13-18 MB each). The lighter copies the game uses stay in `tripo-out/`. Every animation frame and every doctrine is kept.
+
+## What was made (files)
+
+All under `tripo-out/show/`:
+
+- `game/`: the in-game sheets, each in two sizes: `tri-tank-<doctrine>` (5 camouflages), `tri-sol-<doctrine>` (5 base colours), `tri-jet` (32 headings x level, banking left, banking right), `tri-frig` (16 headings x 2 under way + 4 firing). `tri.js` is their table. 17 MB for all 12 sheets.
+- `strips/`: looping strips with a clear background (and `-sheet` versions): every tank camouflage driving, the Europe tank turning and firing, the fighter turning (32 headings) and banking, the frigate turning and firing, the 5 squads walking and firing.
+- `contact-sheet.jpg`: every strip on one page.
+- `shots2/`: the game at Ankara with `?tripo=1`, desktop (1440 x 900) and phone (390 x 844), both at 2x: ground (play, near and close zoom; standing, moving, firing), sea (the Black Sea coast off Karabük), air (the far zoom of your photo, the play zoom, close in).
+- `sheets2/`: the pictures sent to you: doctrines, fighter (zoomed-out crops cut from the shots), frigate, Ankara on desktop and phone.
+- `../models/`: lighter copies of the fighter and frigate models (1024 px textures, a quarter of the triangles), like round 1's.
+- `clips2/`: `ground-*`, `air-*`, `sea-*` for desktop and phone.
+- `doctrine-paint.json`: the base colour and camouflage of each doctrine.
+
+## Your answers, as applied
+
+**3. One clear base colour per doctrine.** China green, East brown, Europe grey, Export sand, NATO tan. Each squad keeps its uniform's own light-and-dark pattern; only the colour is the doctrine's. They now tell apart at the near zoom.
+
+**5. Tank camouflage per doctrine, painted on our side.** The pattern is fixed to the tank itself, so it does not slide as the tank turns. Each doctrine has its own pattern as well as its colour:
+- NATO: tan with brown and black soft blotches.
+- East: brown with dark olive blotches.
+- China: green with a square "pixel" pattern.
+- Europe: grey with angular splinter patches.
+- Export: sand with a few darker touch-up patches.
+Tracks, wheels and the gun bore keep their own dark colour.
+
+**6. Fixed turrets, our own rotor blur.** The tank's turret stays fixed. There is no helicopter in this test, so no rotor yet; it will be drawn on our side when the helicopter is made.
+
+## The fighter
+
+- Rendered with the map's camera and sun like the tank, in 32 headings (it turns all the time on patrol), each level, banking left and banking right. It shows the right bank in a right turn, from its own 3D frames instead of today's squash.
+- Size: never smaller than parked and never larger than today's flight picture at its largest: about 35 css px long at your photo's zoom, up to about 115 close in.
+- **Zoomed out:** the cause of the "blob" in your photo was two things. Today's flight picture is drawn up to 2.4 times larger than the size its badge is placed from, so the badge sits on the plane; and a pale picture with no edge melts into the land when small. For the Tripo fighter, the badge is placed from the plane's real drawn outline, always above it, and a thin dark edge (1.6 px) shows round the plane when it is small (it fades out by about 110 px long). Its soft shadow falls on the ground below, further away the higher it flies.
+- The shots show today's fighter beside it at the same zoom, for comparison. **The same badge fix could also be applied to today's planes in a few lines; tell me if you want that before the Tripo roster.**
+
+## The frigate
+
+- 16 headings, under way (a slow pitch) and firing (the bow gun's flash). The hull below the waterline is cut away: the map's sea is its water, and the game's own wake still shows when it sails.
+- Tripo made it darker than its approved picture (dark navy instead of medium blue-grey); I lightened it on our side to match the picture.
+- It is the Europe model; in this test every doctrine uses it.
+
+## The transport (waiting for its model)
+
+Written and waiting for the model, behind `?tripo=1`: on the move only the vehicle shows (the 3 men are inside). When it stops or fights, the squad climbs out of the rear door, walks round the near side of the vehicle and stands in front of it, with the vehicle parked behind them; when it moves off they walk back in first (1.6 s each way). It starts working as soon as the transport's sheets exist; it is tested and shown then, in its own clip.
+
+## Checks
+
+- Golden (`bash tools/mkpage.sh && node tools/split-golden.js 10 12345`): **GOLDEN same**, errors none.
+- `rules/*.js`: unchanged.
+- Old saves: `mkt-oldsave` **ALL OK**. No save code changed.
+- Off by default: without `?tripo=1` none of the new code runs.
+- No page errors in the shots runs.
+- The key is in no file, commit, log or picture.
+
+## Speed
+
+The time to draw a frame at the closest zoom with every ground unit moving, Tripo sheets on and off (headless, software graphics, this machine; a real phone is slower in both columns, but the gap stays small: the pictures are drawn the same way as today's 3D units):
+
+| | Tripo sheets | Today's units |
+|---|---|---|
+| Desktop | 36.0 ms | 37.7 ms |
+| Phone size | 25.8 ms | 27.7 ms |
+
+## Honest notes
+
+- **The soldier is still the first test's soldier**, recoloured. The new one (rifle held away from the body) waits for a concept picture you OK.
+- **The frigate model is busier than our picture** (many small parts); at the near zoom it reads as a warship, close in it looks good.
+- **Sheet sizes:** about 1.4 MB per unit type and doctrine (both sizes). For the whole roster, see below.
+- **This environment has no graphics card:** everything was rendered in software, so speed numbers here are slower than a real device in both columns.
+
+## Full-roster plan and cost
+
+**What the roster needs (normal quality, look 1 per doctrine):**
+
+| Item | Models | Credits |
+|---|---|---|
+| Vehicles, aircraft and ships: 21 types x 5 doctrines = 105, minus the 3 made (Europe tank, fighter, frigate) | 102 | 3,060 |
+| Infantry transport, 5 doctrines, minus the 1 in this test | 4 | 120 |
+| Soldiers: Special Forces and Contract Riflemen (rigged, walk, fire: 75 each); Motorized Infantry is the one in this test; Paratroopers and Marines use the infantry soldier, recoloured | 2 | 150 |
+| Contract Guards, Air Defence and Drone Team vehicles (the same for every nation) | 3 | 90 |
+| **Subtotal** | **111** | **3,420** |
+| About 10% for failed tries | | about 340 |
+| **Total, normal quality** | | **about 3,760** |
+| HD for big ships and bombers, only if they look soft (Carrier, Cruiser, Heavy Bomber, Stealth Bomber, AWACS, Maritime Patrol: 30 models x 30 more) | | up to 900 more |
+
+- After this test finishes (if you OK the soldier and the transport), **170 credits** are left, so the roster needs a top-up of about **3,600 credits** (normal), up to about 4,500 with HD.
+- In money: Tripo's own price for credits must be checked on its site before buying. At the rate the first report quoted (about $1 per 100 credits, unverified), that is about $36 (normal), up to about $45.
+- **Looks 2 and 3** (the newer generations of every unit) would be another 210 models, about 6,900 credits with failed tries. Suggested: later, only once look 1 is in the game.
+
+**Gemini concept pictures first (your 12:32 rule), before any Tripo credit is spent on them:**
+- The Mobile Anti-Air Gun has no approved picture yet: 5 concept pictures, about $0.25.
+- The transport for the other 4 doctrines: 4 pictures, about $0.20.
+- The two soldiers posed for rigging (rifle away from the body), 5 doctrines each if each doctrine gets its own soldier, else 2: about $0.10 to $0.50.
+- Several unit pictures on the branch `unit-art-3` still wait for your decisions (the bomber redesign, the paratroopers' parachute gear, the patrol plane look-alikes). Tripo would model what you approve there.
+
+**Work order (Rule 1):** concept pictures and your OK; then Tripo per unit type, all 5 doctrines at once; then the renders (automatic, about 5-10 minutes per type here); then one in-game check sheet per unit type. Nothing is merged without your OK.
+
+## Memory and download for the whole roster (every frame and every doctrine kept, as you asked in Q7)
+
+- **Download:** about 1.4 MB per unit type and doctrine (both sizes), so about 170 MB for the whole roster (about 120 sheets). The small size alone, which is what the map shows first, is about 65 MB.
+- **Phone memory is the real limit, not the download.** A picture sheet takes far more room once the browser unpacks it to draw: the tank's small sheet is 11 MB unpacked, its big one 44 MB. All 120 small sheets unpacked at once would be over 1 GB, too much for a phone.
+- **The fix keeps every frame and every doctrine:** the game unpacks only the sheets of the units on screen and lets go of the ones it has not drawn for a while. It already does this for the big sheets today (at most 4 at a time). Nothing is made smaller and no doctrine is left out.
+- **The Dev Build host** takes at most 256 MB a version. The roster's 170 MB plus today's files may not fit in one version; to check before the roster goes in (the phone app on Netlify later has no such limit).

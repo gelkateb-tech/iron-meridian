@@ -16,7 +16,11 @@ WORK = sys.argv[1]
 OUT = os.path.join(ROOT, 'tripo-out', 'show'); GAME = os.path.join(OUT, 'game'); STR = os.path.join(OUT, 'strips')
 for d in (GAME, STR): os.makedirs(d, exist_ok=True)
 DOCS = ['china', 'east', 'europe', 'export', 'nato']
-SIZES = {'tank': {'near': 10.3, 'close': 17.1}, 'sol': {'near': 23.5, 'close': 39.2}}
+SIZES = {'tank': {'near': 10.3, 'close': 17.1}, 'sol': {'near': 23.5, 'close': 39.2},
+         # the Frigate: the game draws ships at the model scale of TMG.frig (7.4 m model, 1.25), 1.655 times a tank's px per metre
+         'frig': {'near': 17.0, 'close': 28.3},
+         # the fighter in flight: never smaller than parked, at most 2.4 times today's flight picture: about 35 css px long zoomed out, 115 close in
+         'jet': {'far': 4.4, 'close': 13.9}}
 COLS = 8
 
 def frames(job):
@@ -41,7 +45,7 @@ def game_sheet(name, job):
         b = c.getchannel('A').point(lambda v: 255 if v > 170 else 0).getbbox() or (0, 0, w, h); bb.append(list(b))
     mid = hi.resize((hi.width // 2, hi.height // 2), Image.LANCZOS)
     hi.save(os.path.join(GAME, name + '-hi.webp'), quality=88, method=6); mid.save(os.path.join(GAME, name + '.webp'), quality=90, method=6)
-    return {'w': w, 'h': h, 'ox': round(m['ox'] - x0, 2), 'oy': round(m['oy'] - y0, 2), 'ppm': m['ppm'], 'air': False, 'sea': False, 'bb': bb,
+    return {'w': w, 'h': h, 'ox': round(m['ox'] - x0, 2), 'oy': round(m['oy'] - y0, 2), 'ppm': m['ppm'], 'air': name == 'tri-jet', 'sea': name == 'tri-frig', 'bb': bb,
             'dirs': m['dirs'], 'frames': m['frames'], 'cols': COLS, 'groups': m['groups']}
 
 def scaled(ims, k):
@@ -68,14 +72,27 @@ for doc in DOCS:
         for z, ppm in SIZES['sol'].items():
             sh = strip(f'soldiers-{g}-{doc}-{z}', scaled(seq, ppm / m['ppm']), 125 if g == 'walk' else 110)
             strips.append((f'soldiers {g}, {doc}, {z} ({ppm} px/m)', sh))
-if os.path.exists(os.path.join(WORK, 'tank', 'meta.json')): meta['tri-tank'] = game_sheet('tri-tank', 'tank')
-if os.path.exists(os.path.join(WORK, 'tank-strips', 'meta.json')):
-    m, ims = frames('tank-strips')
+# the tank, one sheet per doctrine camouflage; the strips: every doctrine driving, and Europe also turning and firing
+for doc in DOCS:
+    if os.path.exists(os.path.join(WORK, 'tank-' + doc, 'meta.json')): meta['tri-tank-' + doc] = game_sheet('tri-tank-' + doc, 'tank-' + doc)
+    if not os.path.exists(os.path.join(WORK, 'tank-strips-' + doc, 'meta.json')): continue
+    m, ims = frames('tank-strips-' + doc)
     for g, (a, n) in m['groups'].items():
+        if doc != 'europe' and g != 'drive': continue
         seq = ims[a:a + n]
         for z, ppm in SIZES['tank'].items():
-            sh = strip(f'tank-{g}-{z}', scaled(seq, ppm / m['ppm']), {'drive': 120, 'turn': 160, 'fire': 90}[g])
-            strips.append((f'tank {g}, {z} ({ppm} px/m)', sh))
+            sh = strip(f'tank-{g}-{doc}-{z}', scaled(seq, ppm / m['ppm']), {'drive': 120, 'turn': 160, 'fire': 90}[g])
+            strips.append((f'tank {g}, {doc}, {z} ({ppm} px/m)', sh))
+for job, name, ms in (('jet', 'tri-jet', None), ('frig', 'tri-frig', None)):
+    if os.path.exists(os.path.join(WORK, job, 'meta.json')): meta[name] = game_sheet(name, job)
+for job, key, ms in (('jet-strips', 'jet', {'turn': 70, 'bank': 120}), ('frig-strips', 'frig', {'turn': 160, 'fire': 110})):
+    if not os.path.exists(os.path.join(WORK, job, 'meta.json')): continue
+    m, ims = frames(job)
+    for g, (a, n) in m['groups'].items():
+        for z, ppm in SIZES[key].items():
+            label = {'jet': 'fighter', 'frig': 'frigate'}[key]
+            sh = strip(f'{label}-{g}-{z}', scaled(ims[a:a + n], ppm / m['ppm']), ms[g])
+            strips.append((f'{label} {g}, {z} ({ppm} px/m)', sh))
 with open(os.path.join(GAME, 'tri.js'), 'w') as f:
     f.write('// The Tripo test sheets (tools/tripo-pack.py): read by index.html with ?tripo=1 only.\nwindow.TRIPO_META = ' + json.dumps(meta, separators=(',', ':')) + ';\n')
 
@@ -93,10 +110,14 @@ def row(cells):
     return r
 rows = []
 title = lambda t: (lambda im: (ImageDraw.Draw(im).text((12, 8), t, fill=(255, 230, 160, 255), font=big_font), im)[1])(Image.new('RGBA', (3900, 44), GROUND))
-rows.append(title('Tripo test: tank (Europe look) and rifle squad (one soldier drawn 3 times, 5 doctrine colours). Map camera and light; transparent in the files.'))
+rows.append(title('Tripo test round 2: tank in 5 doctrine camouflages, fighter, frigate, rifle squads in 5 base colours. Map camera and light; transparent in the files.'))
 for g in ['drive', 'turn', 'fire']:
-    k = [l for l in S if l.startswith('tank ' + g)]
-    if k: rows.append(row([cell(l, S[l]) for l in k] + ([cell(k[0].replace('near', 'near, 2x'), S[k[0]], 2)] if g != 'turn' else [])))
+    k = [l for l in S if l.startswith('tank ' + g) and (g == 'drive' or ', europe,' in l)]
+    if g == 'drive': k = [l for l in k if 'near' in l] + [l for l in k if 'close' in l and ', europe,' in l]
+    if k: rows.append(row([cell(l, S[l]) for l in k]))
+for pre in ['fighter turn', 'fighter bank', 'frigate turn', 'frigate fire']:
+    k = [l for l in S if l.startswith(pre)]
+    if k: rows.append(row([cell(l, S[l]) for l in k] + ([cell(k[0].replace('far', 'far, 2x'), S[k[0]], 2)] if pre.startswith('fighter') else [])))
 for doc in DOCS:
     k = [l for l in S if l.startswith('soldiers ') and (', ' + doc + ',') in l]
     k.sort(key=lambda l: ('close' in l, 'fire' in l))

@@ -8565,16 +8565,65 @@ const FIG1 = !/[?&]fig=0\b/.test(location.search);   // (one figure is the defau
 // three times, recoloured per doctrine; it walks on the move and kneels and fires in a battle; the tank rocks on the move and recoils with a muzzle
 // flash in a battle. Test hooks: window.TRIPO_IDS (a Set of force ids: only those use the test sheets; unset = all the player's), TRIPO_DOC
 // ({force id: doctrine}), TRIPO_FORCE ({force id: 'walk'|'drive'|'fire'}: the animation shown whatever the force does), TRIPO_ANG ({force id: heading in radians}); ?tripodoc=<doctrine>.
-const TRIPO = /[?&]tripo=1\b/.test(location.search), TRIPO_D = (location.search.match(/[?&]tripodoc=(\w+)/) || [])[1] || 'nato';
+const TRIPO = /[?&]tripo=1\b/.test(location.search), TRIPO_D = (location.search.match(/[?&]tripodoc=(\w+)/) || [])[1] || null;   // (round 2: without ?tripodoc a force wears its nation's own doctrine, ulGroup)
+// Round 2 (Step 1c, 2026-12-09): the tank in its doctrine's camouflage (tri-tank-<doctrine>), the squads in one clear base colour per doctrine,
+// the Frigate (tri-frig, the Europe model for every doctrine in this test) and the fighter in flight (tri-jet: 32 headings x level / banking left / right).
 // (the sheets' table is a script, tripo-out/show/game/tri.js (window.TRIPO_META), so the test also runs from a file:// page)
 if (TRIPO){ const sc = document.createElement('script'); sc.src = 'tripo-out/show/game/tri.js'; sc.onerror = () => console.warn('tripo test: tri.js not found');
   sc.onload = function add(){ if (!window.U3D || !U3D.mapAdd){ setTimeout(add, 200); return; }
     for (const [t, m] of Object.entries(window.TRIPO_META || {})){ let n = 0; const mid = new Image(), hi = new Image(), go = () => { if (++n === 2) U3D.mapAdd(t, m, mid, hi); };
       mid.onload = hi.onload = go; mid.src = 'tripo-out/show/game/' + t + '.webp'; hi.src = 'tripo-out/show/game/' + t + '-hi.webp'; } };
   document.head.appendChild(sc); }
-function tripoType(t, c){ if (!TRIPO || c.owner !== PLAYER || (t !== 'tank' && t !== 'sol' && t !== 'mot')) return null;   // (a rifle force stands as 'mot' (rifleman and transport) or 'sol')
-  const id = c.list[0].id; if (window.TRIPO_IDS && !TRIPO_IDS.has(id)) return null;
-  const n = t === 'tank' ? 'tri-tank' : 'tri-sol-' + ((window.TRIPO_DOC && TRIPO_DOC[id]) || TRIPO_D); return U3D.mapMeta(n) ? n : null; }
+const tripoDoc = (id, o) => (window.TRIPO_DOC && TRIPO_DOC[id]) || TRIPO_D || ulGroup(o);
+function tripoType(t, c){ if (!TRIPO || c.owner !== PLAYER || (t !== 'tank' && t !== 'sol' && t !== 'mot' && t !== 'frig')) return null;   // (a rifle force stands as 'mot' (rifleman and transport) or 'sol')
+  const id = c.list[0].id; if (window.TRIPO_IDS && !TRIPO_IDS.has(id)) return null; const d = tripoDoc(id, c.owner);
+  const n = t === 'tank' ? 'tri-tank-' + d : t === 'frig' ? 'tri-frig' : 'tri-sol-' + d; return U3D.mapMeta(n) ? n : null; }
+// INFANTRY WITH ITS TRANSPORT (owner 2026-12-09: "the 3 soldiers ride in it while moving, get out when stopped or fighting, and the vehicle stays
+// parked behind them"): a rifle force ('mot') whose doctrine has a Tripo transport sheet (tri-apc-<doctrine>). On the move only the vehicle shows
+// (the men are inside). When it stops or fights, the squad climbs out of the rear door, walks round the vehicle's near side and stands in front
+// of it (TRIPO_OUT s), the vehicle parked behind; when it moves off they walk back in first. Offsets in the transport's model metres (TMG.mot).
+const TRIPO_OUT = 1.6, TRIMNT = new Map();
+function tripoMount(q, c, TR, lut, now, mv, fight, calm, rot){ const d = TR.slice(8), V = 'tri-apc-' + d, MV = U3D.mapMeta(V); if (!MV) return undefined;
+  const id = c.list[0].id, fo = window.TRIPO_FORCE && TRIPO_FORCE[id], move = fo ? fo === 'drive' || fo === 'walk' : mv, fire = fo ? fo === 'fire' : fight;
+  let E = TRIMNT.get(id); if (!E){ E = {out:move ? 0 : 1, t:now}; TRIMNT.set(id, E); if (TRIMNT.size > 600) TRIMNT.delete(TRIMNT.keys().next().value); }
+  const dt = Math.min(0.1, Math.max(0, (now - E.t)/1000)); E.t = now; const goal = move ? 0 : 1; if (E.out !== goal){ E.out = calm ? goal : goal ? Math.min(1, E.out + dt/TRIPO_OUT) : Math.max(0, E.out - dt/TRIPO_OUT); animFast(); }
+  const ang = window.TRIPO_ANG && TRIPO_ANG[id] != null ? TRIPO_ANG[id] : q.ang, ca = Math.cos(ang), sa = Math.sin(ang), sv = q.s, at = (f, sd) => [q.x + (f*ca - sd*sa)*sv, q.y + (f*sa + sd*ca)*sv*TM_SIN_EL];
+  // the vehicle: driving frames on the move (and while the men get in or out: engine running), still when parked
+  const GV = TRIPO_META[V].groups, gv = move && GV.drive ? GV.drive : [0, 1], kv = move && !calm ? Math.floor(now/1000*8 + (id % 7)*0.37) % gv[1] : 0, [dv, rv] = figCell(V, ang);
+  // the squad's path, in the vehicle's metres (forward, side; side > 0 is the near side when it faces right): the rear door, beside the hull, in front
+  const sd = Math.sin(ang) >= 0 ? -1 : 1, P = [[-3.6, 0], [-1.2, 2.6*sd], [1.8, 2.6*sd], [5.2, 0.4*sd]], u = E.out*(P.length - 1), i = Math.min(P.length - 2, Math.floor(u)), f = u - i;
+  const pf = P[i][0] + (P[i + 1][0] - P[i][0])*f, ps = P[i][1] + (P[i + 1][1] - P[i][1])*f, [sx, sy] = at(pf, ps), walking = E.out > 0 && E.out < 1;
+  const seg = goal ? [P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]] : [P[i][0] - P[i + 1][0], P[i][1] - P[i + 1][1]], wa = Math.atan2(seg[0]*sa + seg[1]*ca, seg[0]*ca - seg[1]*sa);
+  const G = TRIPO_META[TR].groups, mode = walking ? 'walk' : fire ? 'fire' : null, g = mode && G[mode] ? G[mode] : [0, 1], k = mode && !calm ? Math.floor(now/1000*(mode === 'fire' ? 9 : 8) + (id % 7)*0.37) % g[1] : 0;
+  const [ds, rs] = figCell(TR, walking ? wa : ang), MS = U3D.mapMeta(TR), ss = q.s*tmWpm('sol')/tmWpm('mot'), sa0 = E.out <= 0 ? 0 : Math.min(1, E.out/0.12);
+  const drawV = () => figDraw(V, dv*MV.frames + gv[0] + kv, q.x, q.y, q.s, lut, now, q.a, rv + rot), drawS = () => sa0 > 0.01 ? figDraw(TR, ds*MS.frames + g[0] + k, sx, sy, ss, lut, now, q.a*sa0, rs) : null;
+  let rV, rS; if (sy < q.y){ rS = drawS(); rV = drawV(); } else { rV = drawV(); rS = drawS(); }   // (the nearer one, lower on the screen, drawn last)
+  if (rV && rS){ const a = rV.box, b = rS.box; rV.box = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]; }
+  return rV || rS; }
+// THE FIGHTER IN FLIGHT (owner 2026-12-09, 12:32 part 6: "Zoomed out, the patrolling plane must read as a plane and must not sit tangled with its
+// marker"). The cause, today: a wing's picture is drawn up to 2.4 times larger than the size its badge is placed from (Lf), so the badge sat on
+// the plane, and a pale top-down picture with no edge melts into the land when small. Here: the plane is the 3D model's own view for its heading
+// and bank (never smaller than parked, at most as today), with a dark casing that grows as it gets small (its outline reads as a plane on any
+// ground), its soft shadow on the ground below by its height; tripoAirDraw returns its real drawn box, and the badge is placed above that.
+const TRIBOX = new Map();   // (this frame's drawn box of each Tripo fighter, by wing id: its badge stands above it)
+function tripoJet(a){ if (!TRIPO || a.owner !== PLAYER || wingT(a) !== 'jet' || (window.TRIPO_IDS && !TRIPO_IDS.has(a.id))) return null; return U3D.mapMeta('tri-jet') ? 'tri-jet' : null; }
+function tripoAirDraw(t, a, x, y, Dp, ang, alt, bank, now, hexPx){ const M = U3D.mapMeta(t); if (!M) return null; const lut = tmLut(viewLight());
+  const sPark = tmScale('jet', hexPx), Lcss = Math.min(Math.max(16.5*sPark, Dp*1.6), Dp*1.6*2.4), s = Lcss/16.5, L = tmLevel(t, s*dpr); if (!L) return null;
+  const fr = bank > 0.35 ? 2 : bank < -0.35 ? 1 : 0, [d, rr] = figCell(t, ang), ci = d*M.frames + fr, E = tmCell(t, L, ci, lut, now), k = s/E.L.ppm, w = E.c.width*k, h = E.c.height*k;
+  // the casing: 1.6 css px of near-black round the silhouette when the plane is small on screen (under 70 css px long), fading out by 110 px
+  const cas = Math.max(0, Math.min(1, (110 - Lcss)/40)), rp = Math.max(1, Math.round(1.6/k)), key = 'c' + rp;
+  if (cas > 0.01 && !E[key]){ const c = document.createElement('canvas'), W = E.c.width + 2*rp, H = E.c.height + 2*rp; c.width = W; c.height = H; const g = c.getContext('2d'), sil = document.createElement('canvas'); sil.width = E.c.width; sil.height = E.c.height;
+    const gs = sil.getContext('2d'); gs.drawImage(E.c, 0, 0); gs.globalCompositeOperation = 'source-in'; gs.fillStyle = '#05080a'; gs.fillRect(0, 0, sil.width, sil.height);
+    for (let i = 0; i < 12; i++){ const an = i*Math.PI/6; g.drawImage(sil, rp + Math.cos(an)*rp, rp + Math.sin(an)*rp); } E[key] = c; }
+  if (!E.sh){ const q = 4, c = document.createElement('canvas'); c.width = Math.max(2, Math.ceil(E.c.width/q)); c.height = Math.max(2, Math.ceil(E.c.height/q)); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+    g.drawImage(E.c, 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); E.sh = c; }   // (a quarter size, drawn back up smoothed: a soft shadow without a blur filter)
+  const ga = ctx.globalAlpha, ox = E.L.ox*k, oy = E.L.oy*k, o = Lcss*(0.16 + 0.36*alt);
+  ctx.save(); ctx.globalAlpha = ga*0.3; ctx.imageSmoothingEnabled = true; ctx.translate(x + o*0.7, y + o); ctx.rotate(rr); ctx.scale(1, 0.85); ctx.drawImage(E.sh, -ox, -oy, w, h); ctx.restore();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rr);
+  if (cas > 0.01){ ctx.globalAlpha = ga*cas*0.9; ctx.drawImage(E[key], -ox - rp*k, -oy - rp*k, w + 2*rp*k, h + 2*rp*k); ctx.globalAlpha = ga; }
+  ctx.drawImage(E.c, -ox, -oy, w, h); ctx.restore();
+  const b = E.L.bb[ci] || E.L.bb[0], c0 = Math.cos(rr), s0 = Math.sin(rr), pts = [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].map(([u, v]) => { const px = (u - E.L.ox)*k, py = (v - E.L.oy)*k; return [x + px*c0 - py*s0, y + px*s0 + py*c0]; });
+  return {box:[Math.min(...pts.map(p => p[0])) - 2, Math.min(...pts.map(p => p[1])) - 2, Math.max(...pts.map(p => p[0])) + 2, Math.max(...pts.map(p => p[1])) + 2], L:Lcss}; }
 if (FIG1){ Object.assign(TMG, {mot:[6.2, 0.74], motr:[6.2, 0.74], mots:[1.8, 0.42], unkg:[5.6, 0.74], unks:[7.4, 1.25]}); TM_FOOT.add('mots'); }
 const FIGM = {inf:'mot', para:'mots', mar:'mots', mrif:'mcr'};   // a unit type's one figure where it is not its first model (TMM)
 // (the Contract Riflemen: one contractor on foot in mixed, unmarked kit and a boonie hat (units3d.js mRifleman('ctr'), baked to m-mcr), the same for
@@ -8691,7 +8740,8 @@ function figQ(q, lut, now, nightK, clBox){ const c = q.c, ua = unitAnim(c.list, 
   const TR = tripoType(q.t, c);
   if (TR){ const M = U3D.mapMeta(TR), G = TRIPO_META[TR].groups, id = c.list[0].id, fo = window.TRIPO_FORCE && TRIPO_FORCE[id], mode = fo || (fight ? 'fire' : mv ? (G.walk ? 'walk' : 'drive') : null), g = mode && G[mode] ? G[mode] : [0, 1];
     const k = mode && !calm ? Math.floor(now/1000*(mode === 'fire' ? 9 : 8) + (id % 7)*0.37) % g[1] : 0, [d0, rr] = figCell(TR, window.TRIPO_ANG && TRIPO_ANG[id] != null ? TRIPO_ANG[id] : q.ang); if (mode && !calm) animFast();
-    r = figDraw(TR, d0*M.frames + g[0] + k, q.x, q.y, q.t === 'tank' ? q.s : q.s*tmWpm('sol')/tmWpm(q.t), lut, now, q.a, rr + (q.art ? 0 : rot)); }   // (a rifle force standing as 'mot' is sized like the squads, 'sol')
+    const rm = q.t === 'mot' && TR.startsWith('tri-sol-') ? tripoMount(q, c, TR, lut, now, mv, fight, calm, q.art ? 0 : rot) : undefined;   // (with its transport, when its doctrine has one)
+    r = rm !== undefined ? rm : figDraw(TR, d0*M.frames + g[0] + k, q.x, q.y, q.t === 'sol' || q.t === 'mot' ? q.s*tmWpm('sol')/tmWpm(q.t) : q.s, lut, now, q.a, rr + (q.art ? 0 : rot)); }   // (a rifle force standing as 'mot' is sized like the squads, 'sol')
   else if (q.art){ const a0 = q.ang; q.ang += rot; ctx.globalAlpha = q.a; if (tmArtDraw(q, nightK)) r = {box:q.box, lvl:'art'}; ctx.globalAlpha = 1; q.ang = a0; }
   else { const t = q.t === 'mot' && mv ? 'motr' : q.t, [d0, rr, nf] = figCell(t, q.ang), ci = d0*nf + Math.min(nf - 1, fr);
     if (q.t === 'mot' && !mv){ man = figMan(q.ang, q.s, fight, q.id); man.x = q.x + man.dx; man.y = q.y + man.dy; const [md, mr, mf] = figCell('mots', q.ang); man.ci = md*mf + (fight ? 5 : 0);
@@ -14072,7 +14122,7 @@ function draw(now){ draw.now = now;
   FXM.PLATECLIP = null; FXM.PLATEBOX = plateBoxes(hits);   // (this frame's plates; the aircraft below are not in it)
   drawIntelLegend(vis, unkA.length);
   // aircraft in flight: formation of jets with contrails
-  const dtV = Math.min(0.1, (now - (draw.lastT || now))/1000), airLbl = []; draw.lastT = now; WBADGE.clear();
+  const dtV = Math.min(0.1, (now - (draw.lastT || now))/1000), airLbl = []; draw.lastT = now; WBADGE.clear(); TRIBOX.clear();
   for (const a of S.armies){ if (!a.air || !count(a)) continue; const v = wingVis(a, now, dtV); if (!v) continue; animFast();
     const pU = a.owner !== PLAYER && loWing(a) ? (c0 => c0 >= 0 ? G.prov[c0] : -1)(worldToCell(v.x, v.y)) : -1, lo = a.owner !== PLAYER && loHidden(a, PLAYER, pU), spot = pU >= 0 && !!a.fly && !lo;   // a foreign Stealth Bomber wing no SAM or jammer of yours is close to (spot: one is)
     if ((!armyVisible(a, vis) && !visAt(vis, v.x, v.y) && !spot) || (a.owner !== PLAYER && a.u.drone && uavLv(a.owner) >= 3 && !uavSpotted(v)) || lo){   // stealthy UAVs (III+) only show near your air defence or under your AWACS; stealth bombers only near your SAMs and jammers
@@ -14109,15 +14159,17 @@ function draw(now){ draw.now = now;
       // bank: the plane narrows across its heading while it turns, and its shadow slips sideways
       const bq = 1 - 0.2*Math.abs(bank), bsh = Math.max(3, 0.1*Dp)*bank, shx = -sa0*bsh, shy = ca0*bsh, banked = Math.abs(bank) > 0.02;
       if (banked){ ctx.save(); ctx.translate(px0, py0); ctx.rotate(ang); ctx.scale(1, bq); ctx.rotate(-ang); ctx.translate(-px0, -py0); }
-      if (!(hexPx >= 14 && (airLook(a, px0, py0, Dp, ang, alt, bank) || airPic(kind, px0, py0, Dp, ang, [shx + 2 + 7*alt, shy + 3 + 14*alt])))) flatAir(kind, px0, py0, Dp, ang, airTone(a.owner), [shx + 2 + 7*alt, shy + 3 + 14*alt]);
-      if (banked) ctx.restore(); }
+      const TJ = hexPx >= 14 ? tripoJet(a) : null; if (TJ && banked){ ctx.restore(); }   // (the Tripo fighter shows its bank in its own frames: no squash)
+      const tr = TJ ? tripoAirDraw(TJ, a, px0, py0, Dp, ang, alt, bank, now, hexPx) : null; if (tr) TRIBOX.set(a.id, tr.box);
+      if (!tr && !(hexPx >= 14 && (airLook(a, px0, py0, Dp, ang, alt, bank) || airPic(kind, px0, py0, Dp, ang, [shx + 2 + 7*alt, shy + 3 + 14*alt])))) flatAir(kind, px0, py0, Dp, ang, airTone(a.owner), [shx + 2 + 7*alt, shy + 3 + 14*alt]);
+      if (banked && !TJ) ctx.restore(); }
     if (a.owner === PLAYER){ ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(226,162,61,.5)'; ctx.lineWidth = 1.2; const [tx, ty] = toScreenFrom(v.x, x, T.x, T.y); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(...(phB ? toScreenFrom(v.x, x, B.x, B.y) : [tx, ty])); ctx.stroke(); ctx.restore(); }   // (from the wing's own copy: the line keeps to its flight)
     // the wing's badge (owner, 2026-11-30, item 6: "the same badge as every other unit: flag on top, then the count"): the flag at its real
     // proportions over the side-colour bar with the count and the type's tag, pinned PLATE_GAP px above the plane as a ground force's badge is above
     // its pictures; zoomed out the far marker (the side-colour square with the white diamond) just above it, the two cross-fading over the same band
     // of zoom as the ground badges (tmU). Badges of wings flying close together are stacked apart (never one over the other)
     { const wsel = a.id === sel.army || sel.group.includes(a.id), minor = a.owner !== PLAYER && (a.owner === NEUTRAL || !atWar(PLAYER, a.owner)), n = count(a), tk = forceSide(a), ic = ucIcon(wingT(a), a.owner);
-      const U = tmOn() ? tmU(hexPx) : 0, ta = ucTagA(U), da = ucDiaA(U), near = ta >= 0.5, D = plateDims(n, 1, minor, near), top = y + bob - Lf*0.5;
+      const U = tmOn() ? tmU(hexPx) : 0, ta = ucTagA(U), da = ucDiaA(U), near = ta >= 0.5, D = plateDims(n, 1, minor, near), tb = TRIBOX.get(a.id), top = tb ? Math.min(y + bob - Lf*0.5, tb[1] - 3) : y + bob - Lf*0.5;   // (the Tripo fighter: above its real drawn box)
       let by = top - (near ? PLATE_GAP + D.h/2 + 3 : 2 + D.h/2), bx = x; const bw = D.w + D.ox + 4, bh0 = D.h + 4;
       for (let t = 0; t < 4; t++){ const q = airLbl.find(r => Math.abs(r[0] - bx) < (r[2] + bw)/2 && Math.abs(r[1] - by) < (r[3] + bh0)/2); if (!q) break; by = q[1] - (q[3] + bh0)/2 - 1; }
       airLbl.push([bx, by, bw, bh0]); const ga = ctx.globalAlpha, rc = [], kA = counter.ang, kD = counter.dug; counter.ang = null; counter.dug = false;   // (no heading chevron, no dug-in shield in the air)
