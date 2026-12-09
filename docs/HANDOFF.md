@@ -1,9 +1,9 @@
-# Handoff: 2026-12-09 11:10 UTC (after Dev Build v84)
+# Handoff: 2026-12-09 10:50 UTC (after Dev Build v84)
 
 Start here in a fresh session. Read in this order:
 1. **docs/STANDING-RULES.md**: the owner's rules 1-3, verbatim (work order, model and effort, fresh sessions), plus every older standing rule. These override everything else.
 2. **This file**: where things stand and what to do next.
-3. **docs/QUEUE.md**: the full ordered list, under "Running", status 2026-12-09 11:05.
+3. **docs/QUEUE.md**: the full ordered list, under "Running", status 2026-12-09 10:45.
 4. **docs/OWNER-NOTES-2026-12-09.md**: the owner's 9 December list, the add-on and the Step 3 references, all verbatim.
 
 ## Where things stand
