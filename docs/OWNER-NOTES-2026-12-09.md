@@ -227,3 +227,13 @@ How it was applied:
 - Part 2: added to Step 1a, on the same branch and in the same before/after.
 - Part 3: Q7 and Q8 recorded in docs/QUEUE.md under Step 1c, to send to the Tripo session at Step 1c. The graphics setting is in LATER.md (it lives at the repository root, not in docs/).
 - Same docs push for parts 1 and 3.
+
+## 12:16 UTC, enemy red
+
+> Enemy red: go back to the OLD red, the one I picked when you showed me the before and after. Undo the darker red, including the "darker red" item in the Step 1 phone fix. Small change: Haiku, low effort.
+
+How it was applied:
+- The darker red code is removed: the deep wine coat on enemy land, and the darker red on the minimap and globe. The old red (the "before" pictures of 11:36) is back.
+- Kept: tap again to deselect (B1) and the phone long-press fix. Only the "darker red" item left Step 1a in docs/QUEUE.md.
+- B8 is closed. The red is not rechecked on the new map texture.
+- Done by a helper agent on Haiku, low effort; checked by the main session.
