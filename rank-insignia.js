@@ -9,7 +9,8 @@
       shield for the senior sergeants, an enamel tab for the warrant officers, bars, leaves and wings for the officers, 1-5 stars on a navy
       board for the generals, and a starred laurel medal for the Commander-in-Chief.
    3. The painted insignia (assets/art/rk-01 .. rk-30.webp, made with tools/gen-art.py from these drawings): behind a switch that is OFF
-      (ART below; the Dev Build's developer panel can turn it on). The code-drawn ones stay the default, and the fallback if a picture fails.
+      (ART below). They are left out of the builds (tools/build.js SKIP_FILES: the artifact host holds at most 511 files), so nothing turns it on now: the Dev Build's
+      switch says "Not in this build". The code-drawn ones are the insignia, and the fallback if a picture fails.
    Use: RankInsignia.RANKS, .levelXP(level), .levelOf(xp), .rankOfLevel(level), .svg(rankIndex), .url(rankIndex), .img(rankIndex, px, cls, title), .setArt(on) */
 (function(){ 'use strict';
 // [name, first level, last level, minimum XP] (the owner, 2026-12-03, verbatim)
