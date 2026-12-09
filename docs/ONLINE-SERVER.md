@@ -256,6 +256,16 @@ This is engineering under the screens, not a screen redesign. It is still weeks 
 - **Rewards at the end** are paid once, by the server, into the ledger (gold) and the profile (XP): LATER.md's finishing reward, winner bonus and coalition reward, with the amounts from GOLD.md 3.5 once the owner sets them.
 - **Until the server exists:** Archives keeps games finished on this device (owner's brief).
 
+### 9.1 The replay record (REPLAYS IN ARCHIVES, the owner, 4 December)
+
+Every finished game keeps its **replay record**: who held which province at the start, after each game day and at the end. Any device can replay any finished game from Archives.
+
+- **Format:** the packed record of docs/LOBBY.md 10.8 (`{v:1, map, scn, p, h, days, n, o, d, e}`, plain JSON text), the same on the device and on the server, made by `LOBBY.replayOf` (shared by both adapters) and read by `LOBBY.replayFrames`.
+- **Size:** about 5 KB fixed plus 10 to 50 bytes a game day for the 68-nation world: about 6 KB for 30 days, 6 to 7 KB for 60 days, 10.5 KB for 120 days (measured on headless games, docs/LOBBY.md 10.8), about 15 KB for 200 days (projected). Kept for ever with the final record (it is smaller than the end-of-game stats). Gzip on the wire.
+- **Where online:** the server already runs the game, so it builds the record itself from the game state when the game ends (the client uploads nothing for an online game) and stores it with the game's final record, one per game (all seats share it). A player who finished a game offline on a device uploads that device's record once, when the account is first connected (`POST /v1/me/archives/{id}/replay`), so it moves with the player.
+- **Calls:** `LOBBY.replay(id)` → `GET /v1/me/archives/{id}/replay` → `{ok, replay}` or `{ok:false, why:'no-replay'}`; `LOBBY.replayList()` comes from the archives list (each entry with `replay: true|false`). `replay-dropped` does not happen online.
+- **Until the server exists:** the record is kept on the device with the finished game (docs/LOBBY.md 10.8: `localStorage`, at most about 1 MB of records, the oldest dropped first when space is short).
+
 ---
 
 ## 10. Gold balance and the subscription end date
@@ -478,6 +488,9 @@ Marked **[SCREEN]**: called by a screen today; the name, arguments and answer fi
 | `LOBBY.archives()` | [SCREEN] | `[{id, ended, nation, result:'won'\|'lost'\|'defeated'\|'left', vp, vpNeed, place, of, xp, days, keptSave, summary}]` | from `iron-meridian-archive` | `GET /v1/me/archives` |
 | `LOBBY.archive(id)` | [SCREEN] | the full record: `{…, tiles:{days, taken, unitsKilled, unitsLost, peakArmy, techs, rareRes, bestRank}, bigBattle, chart, standings:[{place, name, color, score, me}]}` | from `iron-meridian-archive` | `GET /v1/me/archives/{id}` |
 | `LOBBY.archiveSave(id)` | [SCREEN] | `{ok, mode:'local', key, save}` (World statistics and Replay) | only the last finished game keeps its full save | the server keeps ended games' saves 30 days (section 9) |
+| `LOBBY.replay(id)` | [SCREEN] | `{ok, id, replay}` (the packed record, section 9.1) or `{ok:false, why:'no-replay'\|'replay-dropped', text}` | from `iron-meridian-replay-<id>`; a game finished before replays whose full save is kept gets its record from that save | `GET /v1/me/archives/{id}/replay` |
+| `LOBBY.replayList()` | [SCREEN] | `{notice, list:[{id, enabled, why, text, days, bytes}]}`: each Archives entry's Replay button, and the one-time "space" notice | from the replay index `iron-meridian-replays` | from the archives list; `notice` always null |
+| `LOBBY.replayTold()` | [SCREEN] | `{ok}` | marks the notice shown | nothing to do |
 | `LOBBY.shopCatalogue()` | [SCREEN] | `{gold:[{id, gold, bonus, image, best, price, enabled, why, text}], goldText, sub:{name, proposal, perks, note, list:[{id, days, image, best, price, enabled, why, text}]}, pass, looks, restore, manage}`; `price` = `{text, amount, currency}` | the proposed packs from the table in `lobby-data.js`, `price.text` the proposed USD price, every item `enabled:false, why:'payments-off'` | `GET /v1/shop`, with `price` filled from StoreKit, Play Billing or Stripe on the device |
 | `LOBBY.startPurchase(productId, {dealId})` | [LATER] | `{ok:true, status:'granted'\|'pending'}` or `{ok:false, why}` | `payments-off` | section 16.4 |
 | `LOBBY.restorePurchases()` | [LATER] | `{ok, restored}` | `payments-off` | Apple requires a Restore button for subscriptions; asks the store and the server |
@@ -487,7 +500,7 @@ Marked **[SCREEN]**: called by a screen today; the name, arguments and answer fi
 | `LOBBY.signIn(method)` / `LOBBY.signOut()` | [LATER] | `{ok}` | `offline`, with the accounts text | section 1 |
 | `LOBBY.on(event, fn)` | [SCREEN] | events `'wallet'`, `'games'`, `'profile'`, `'news'`; the screen asks the matching call again | fired after a local save, a game ending, a rename, an adapter switch | the live channel (16.3) |
 
-Three calls exist only on the local adapter, `LOBBY.local` (the page tells it about the game, because the data layer never reads the game state `S`): `saved(gameId, key, meta, ok)` after every save, `ended(gameId, record)` when a game ends, `seen(gameId, hour)` when the player leaves it. Online they are not called: the server knows. Two small helpers are shared by both adapters: `LOBBY.gameMeta(save)` (day, VP, placing and unread, from a save) and `LOBBY.rankOf(profile)` (the rank placeholder).
+Three calls exist only on the local adapter, `LOBBY.local` (the page tells it about the game, because the data layer never reads the game state `S`): `saved(gameId, key, meta, ok)` after every save, `ended(gameId, record)` when a game ends, `seen(gameId, hour)` when the player leaves it. Two more for replays: `replayKeep(gameId, replay)` right after `ended`, and `replayFree()` (the oldest replay record goes, so a game's save that failed for want of space can be written). Online they are not called: the server knows. Small helpers are shared by both adapters: `LOBBY.gameMeta(save)` (day, VP, placing and unread, from a save), `LOBBY.rankOf(profile)` (the rank placeholder), and `LOBBY.replayOf(save)`, `LOBBY.replayFrames(record)`, `LOBBY.replayOwners(frames, k)` (the replay record, section 9.1).
 
 **What the screens do themselves, not the data layer:** when the deal pop-up shows (about 3 s on the menu; in a match after 10 calm seconds with no battle of yours, no war warning in the last minute and no missile flying at you; at most once per page load), the first-visit tips, the filters' look, the bottom bar. Sorting is not one of them: My Games comes already ordered.
 

@@ -34,6 +34,8 @@ run lobby-layer node .test/lobby-layer.js     # (the lobby's data layer: every c
 run lobby node .test/lobby-screens.js         # (the screens outside the game on a desktop and a phone; makes .test/basec39 once, master c39d20c's page, for the old-save check)
 run xp-unit node .test/xp-unit.js           # (XP and ranks: the XP table against the formula, the rank table, a kill/building/win example, old profiles)
 run xp-page node .test/xp-page.js           # (XP and ranks in the page: old saves and profiles, the XP lines, the save, the reward celebration, skip, Battery saver, no Dev toggle in the public build)
+run replays node .test/replays.js             # (REPLAYS IN ARCHIVES: the record kept at a game's end, replays to the end owners, old entries, storage full)
+run replay-screens node .test/replay-screens.js   # (REPLAYS IN ARCHIVES on the page: the Replay buttons and the replay view, desktop and phone)
 # the balance checks, one after another too: balance plays in a browser, and run beside nations-balance on a loaded machine its page crashed
 # ('Target crashed', PINPOINT-3, 2026-11-27); eco-check and stack-duel are heavy plain Node runs, so they take their turn as well
 run balance node tools/balance.js

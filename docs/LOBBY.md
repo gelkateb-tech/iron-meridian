@@ -230,7 +230,9 @@ The same screen as today's end screen (`showEnd`), drawn from the archive record
 - the **score chart** (my score per day, up to 100 points);
 - **final standings**: the top 10 nations by score, and my line if I am lower;
 - **XP earned** (placeholder "—");
-- buttons: **World statistics** and **Replay** (only for the last finished game, whose full save is kept; for older games they are greyed: "Kept for your last finished game only"), and **Back**.
+- buttons: **World statistics** (only for the last finished game, whose full save is kept; for older games it is greyed: "Kept for your last finished game only"), **Replay** (every finished game with a replay record, section 10.8; greyed "No replay for this game." for games finished before records were kept), and **Back**.
+
+Each Archives row also has its own **Replay** button beside it (section 10.8), so a finished game plays in one tap.
 
 Online, `LOBBY.archive(id)` returns the same record from the server.
 
@@ -474,6 +476,8 @@ There is one live game (the autosave `iron-meridian-save-v5`), three manual snap
 | `iron-meridian-archive` (new) | **Finished games:** `{v:1, list:[record]}` (10.5), newest first | about 3 KB a game |
 | `iron-meridian-lobby` (new) | The lobby's own device record: `{v:1, name, firstVisit, tipsDone, deals:{id:{first, dismissed}}, lastTab}` | under 1 KB |
 | `iron-meridian-profile` | Owned by the XP plan (rank, XP, games' best XP). The lobby only reads it through `rankOf()` | small |
+| `iron-meridian-replay-<id>` (new) | **The replay record of one finished game** (section 10.8), `<id>` its Archives id | about 11 KB (30 days) to 21 KB (120 days) a game |
+| `iron-meridian-replays` (new) | **The replay index:** `{v:1, list:[{id, key, at, days, h, size, dropped}], drop, told}`, newest first | under 1 KB for 10 games |
 
 The game id: `'L' + Date.now().toString(36) + 4 random characters` (local games start with L; server games get the server's ids). **As built: the id is not written into the game.** Writing `S.gid` into the state changed the golden fingerprint from day 1 (the golden run hashes the whole saved state), so the page keeps the id beside the game it opened (`LB.cur`: id and key) and the save stays exactly as before. The XP plan's id (its section h) is `LB.cur.id`; if the XP plan needs the id inside the save, it must come with a new golden file, agreed with the owner.
 
@@ -493,7 +497,8 @@ From then on each game saves to **its own key**: `save()` writes to the current 
 - **Space check before a new game:** if the storage already used plus 1 MB would pass 4.5 MB, Play now says "Not enough space on this device for another game. Delete a game in My Games." The check measures the keys' lengths; it never deletes anything.
 - **A failed save never deletes anything.** If a write fails (storage full), the game shows today's toast ("Could not save: browser storage is full or blocked") and the lobby shows a red line on that game: "Not saved since day 14: free some space".
 - **Archives:** up to 300 records (about 1 MB at most). Beyond that the oldest record keeps only its summary line (date, nation, result, VP, placing, XP) and drops its stats and chart; records are never removed.
-- **The last finished game's full save** is kept for World statistics and Replay. When another game finishes, the older full save is deleted and its archive record stays.
+- **The last finished game's full save** is kept for World statistics. When another game finishes, the older full save is deleted and its archive record stays.
+- **Replay records** (section 10.8): all together at most about 1 MB (about 50 to 90 games). When space is short, the oldest records go first; a game or an Archives entry is never removed for them.
 
 ### 10.5 What is recorded when a game ends
 
@@ -520,6 +525,37 @@ Only the player deletes a game: My Games > ⋯ > Delete, with a confirmation tha
 ### 10.7 Online
 
 The server keeps the games and the archives; the device keeps only the lobby record and settings. The device's games stay playable offline as "Offline games" in My Games until the owner decides what happens to them (question 6).
+
+
+### 10.8 Replays in Archives (built 4 December 2026)
+
+The owner (4 December): "when a game ends, keep its replay record (who held which provinces each day) with the game in Archives, so any finished game can be replayed from Archives, online too."
+
+**What is kept.** The game already records who held each province: the start (`S.own0`) and, every game day, the provinces that changed owner (`S.rec.d`, `rules/tick.js` `recordStats`). That is what the old in-game replay view drew. When a game ends (`IM.on('over')`, after the Archives entry), the page packs it with `LOBBY.replayOf(S)` and hands it to `LOBBY.local.replayKeep(gameId, record)`. Nothing in the rules changes (the golden run is the same). The record holds only what the replay view needs:
+
+```
+{ v:1, map, scn, p (provinces), h (the hour the game ended), days (daily frames),
+  n: [[name, colour], ...]  the nations in id order (nation 0 is the player),
+  o: the owners at the start, run-length coded,
+  d: the changes of each day, the days split by ',',
+  e: the changes after the last full day, so the last frame is exactly the end }
+```
+
+Numbers are written in base 45 with 90 printable characters (none that JSON escapes), owners as owner + 2 (sea -2, independent land -1, nation k); a change is (provinces skipped since the last change that day, new owner). `LOBBY.replayFrames(record)` unpacks it; `LOBBY.replayOwners(frames, k)` gives the owners of frame k. A record this build cannot read is refused, never drawn wrong.
+
+**Size per game** (real headless games of the nations world, 68 nations, 3486 provinces; `.test/replay-size.js`): about 5 KB is fixed (start owners 2.5 KB, nation list 1.5 KB) plus 10 to 50 bytes a day. 30 days: 5.2 to 5.9 KB packed, 10.6 to 11.9 KB on the device. 60 days: 5.5 to 7.2 KB, 11.1 to 14.5 KB on the device. 120 days (the busy game): 10.5 KB, 21 KB on the device; 200 days would be about 15 KB, 29 KB on the device. The same days in the save as plain JSON take 22 to 27 KB. (A browser counts 2 bytes a character, so "on the device" is twice the packed size.)
+
+**Where it is kept.** In `localStorage` (the store the page hands to `LOBBY.init`), one key per game (`iron-meridian-replay-<id>`) and an index (`iron-meridian-replays`), beside the Archives entry with the same id. A separate key keeps the Archives list small to read (the list is read on every lobby screen).
+
+**When the device is full.** All records together stay under about 1 MB (`RP_MAX`). A new record that does not fit pushes out the **oldest** records first; the newest games keep theirs. If a write fails because the browser's storage is full, older records are removed until it fits. Play now, when space is short, also removes the oldest records before it says "Not enough space"; and a game's save that fails for want of space removes the oldest record, one at a time, and tries again. **A game or an Archives entry is never removed for a replay.** A removed record leaves its entry with a greyed Replay: "Replay removed to make room on this device. The newest games keep theirs." The first time records are removed, Archives shows once: "This device was running short of space, so the replays of your oldest finished games were removed. The games stay in Archives."
+
+**Old entries and old saves.** An Archives entry from before this build has no record: it loads as before and its Replay is greyed, "No replay for this game." The last finished game whose full save is still kept (for example an adopted finished autosave) gets its record made from that save the first time Replay is pressed. Saves are unchanged.
+
+**The screens.** Archives: each row has a **Replay** button beside it (on a phone the label sits under the triangle), and the game's sheet has one too; greyed ones say why. Replay opens the replay view over the lobby; the game is not loaded and nothing in My Games changes. The view (the same one the end screen's **Watch replay** uses) shows the world map coloured by owner, **Play/Pause**, a **day slider** ("Day 31 of 61", the last frame "Day N, the end"), the top 8 nations with their province counts, the **speed** (1x a day every 140 ms, 2x, 4x) and **Close**, which returns to Archives. Works on a desktop and a phone.
+
+**The data layer calls.** `LOBBY.replay(id)` → `{ok, replay}` or a refusal (`no-replay`, `replay-dropped`); `LOBBY.replayList()` → `{notice, list:[{id, enabled, why, text, days, bytes}]}` for the Archives buttons; `LOBBY.replayTold()` after the notice is shown; the local hooks `LOBBY.local.replayKeep(id, record)` and `LOBBY.local.replayFree()`. Online: docs/ONLINE-SERVER.md 9.1.
+
+**Checks.** `.test/replays.js` (Node: the record written at the end, every day and the end replay to the same owners, a real headless game, old entries, storage full, the budget, Play now making room), `.test/replay-screens.js` (the page on a desktop and a phone), `.test/replay-size.js` (the sizes), `.test/replay-shots.js` (the pictures).
 
 ---
 

@@ -3827,6 +3827,14 @@ html.lb-phtag .lb-art.ph::after{content:"placeholder"; position:absolute; right:
 .lb-kind{font:800 10.5px/1 var(--body); letter-spacing:.06em; text-transform:uppercase; padding:3px 6px 2px; border-radius:3px; background:rgba(255,255,255,.07); color:#cfd6d8; white-space:nowrap}
 .lb-kind.k-solo{color:#ffd65a; background:rgba(232,185,58,.14)} .lb-kind.k-coalition{color:#9fd9e2; background:rgba(79,208,222,.12)} .lb-kind.k-defeat{color:#e9a29b; background:rgba(224,87,79,.12)}
 .lb-empty{margin:24px 0; padding:20px; text-align:center; border-radius:6px; background:rgba(12,18,22,.7); color:#cfd9dc}
+/* REPLAYS IN ARCHIVES (docs/LOBBY.md 10.8): each Archives row with its Replay button beside it; the replay view's speed buttons */
+.lb-arow{display:flex; align-items:stretch; gap:8px; min-width:0}
+.lb-arow > .lb-row{flex:1 1 auto; min-width:0}
+.lb-arow > .lb-row.res{order:0; width:auto; height:auto; overflow:visible; justify-content:flex-start; gap:10px}   /* (the game bar's phone rule for .res, order 5 and 38 px high, must not reach the Archives rows) */
+@media (max-width: 560px){ .lb-arow > .lb-rp{flex-direction:column; gap:3px; padding:0 8px; font-size:11px!important} }
+.lb-arow > .lb-rp{flex:none; min-height:auto; padding:0 12px; gap:5px; font-size:13px!important; letter-spacing:.06em}
+.lb-rp svg{width:14px; height:14px}
+.rp-ctl .btn.on{background:rgba(79,208,222,.22); box-shadow:inset 0 0 0 1px rgba(79,208,222,.7)}
 .lb-empty .lb-btn{margin-top:12px}
 .lb-note{margin-top:12px; padding:9px 12px; border-radius:4px; background:rgba(79,208,222,.1); box-shadow:inset 0 0 0 1px rgba(79,208,222,.4); font:600 12.5px/1.35 var(--body); color:#d9f4f8}
 .lb-play{margin-top:14px; padding:14px; border-radius:6px; background:linear-gradient(135deg, rgba(36,96,108,.95), rgba(22,52,60,.96)); box-shadow:inset 0 0 0 1px rgba(79,208,222,.5), 0 6px 16px rgba(0,0,0,.45)}
@@ -6183,7 +6191,7 @@ function dtWork(idle, tv){ if (!idle || !layer) return; const s = tv ? tv.s : vi
   DT.ms += performance.now() - t0; }
 
 const PRE = {};
-function save(){ if (!S || !S.started) return; S.savedAt = Date.now(); const c = lbCur(); let ok = true; try { localStorage.setItem(c.key, xpSaveJSON()); } catch (e) { ok = false; } lbSaved(ok); xpStore();
+function save(){ if (!S || !S.started) return; S.savedAt = Date.now(); const c = lbCur(); let ok = true, js = null; try { js = xpSaveJSON(); localStorage.setItem(c.key, js); } catch (e) { ok = js != null && /quota/i.test(e && e.name || '') && lbRpRetry(c.key, js); } lbSaved(ok); xpStore();
   // a save that fails (the device's storage full or blocked) is never silent: a warning in the game (at most once a minute) and "Not saved" in My Games
   if (!ok && !gOver() && Date.now() - (save.warnAt || 0) > 60000){ save.warnAt = Date.now(); try { toast('This game could not be saved: this device\'s storage is full or blocked. Free some space (delete a game in My Games) or allow this site to store data.', 'bad', null); } catch (e) {} }
   if (ok) save.warnAt = 0; }   // (each game saves to its own key, LB.cur: docs/LOBBY.md 10; the game's id stays with the page, so the save and the golden fingerprint are unchanged)
@@ -15876,26 +15884,35 @@ function statsHTML(){
     ${achHTML()}
     <div class="row"><button class="btn primary" data-act="resume">Back to the map</button><button class="btn" data-act="replay-open" ${S.rec && S.rec.d.length ? '' : 'disabled title="Available after the first day"'}>Watch replay</button></div>`;
 }
-let REPLAY = null;
-function replayHTML(){ const n = S.rec ? S.rec.d.length : 0;
-  return `<div class="eyebrow">${S.nations[PLAYER].name} · ${SCENARIOS[SCN].name}</div><h1>Campaign replay</h1>
-    <canvas id="replay" width="800" height="420" style="width:100%;height:auto;border-radius:6px;background:#060c0f"></canvas>
-    <div class="row" style="align-items:center"><button class="btn primary" data-act="rp-play" id="rpplay">Pause</button><input type="range" id="rpslider" min="0" max="${n}" value="0" style="flex:1"><span id="rpday" class="small" style="min-width:90px;text-align:right">Day 1</span></div>
+let REPLAY = null, REPLAY_F = null;
+// the replay view: a day-by-day map of who held each province, drawn from a replay record's frames (lobby-data.js replayFrames; docs/LOBBY.md 10.8):
+// the game in play (Watch replay: its own record, made from S as the record kept in Archives is) or a finished game from Archives (lbReplay, over
+// the lobby, without loading the game). Play/Pause, a day slider and the speed (1x is the old pace, a day every 140 ms).
+const RP_SPEEDS = [1, 2, 4], RP_MS = 140;
+function replaySrc(){ try { return S && S.rec ? LOBBY.replayFrames(LOBBY.replayOf(S)) : null; } catch (e) { return null; } }
+const rpLabel = (F, k) => F.end && k === F.frames.length ? `Day ${Math.floor(F.h/24) + 1}, the end` : `Day ${k + 1}`;
+const rpLast = F => F.end ? Math.floor(F.h/24) + 1 : F.frames.length + 1;
+function replayHTML(F = replaySrc(), me = PLAYER){ REPLAY_F = F; const n = F ? F.frames.length : 0, N0 = F && F.nations[me], scn = F && SCENARIOS[F.scn];
+  return `<div class="eyebrow">${N0 ? `${flagHTML(N0.name, 12)} ${lbEsc(N0.name)}` : ''}${scn ? ' · ' + scn.name : ''}</div><h1>Campaign replay</h1>
+    <canvas id="replay" width="800" height="420" style="display:block;width:100%;max-width:calc(54vh*800/420);height:auto;margin:0 auto;border-radius:6px;background:#060c0f"></canvas>
+    ${F ? '' : '<p class="small">This replay cannot be shown.</p>'}
+    <div class="row rp-ctl" style="align-items:center"><button class="btn primary" data-act="rp-play" id="rpplay">Pause</button><input type="range" id="rpslider" min="0" max="${n}" value="0" style="flex:1;min-width:0" aria-label="Day"><span id="rpday" class="small" style="min-width:96px;text-align:right">Day 1</span></div>
     <div class="legend small" id="rplegend"></div>
-    <div class="row"><button class="btn" data-act="resume">Close</button></div>`; }
-function replayStart(){ const cv0 = document.getElementById('replay'); if (!cv0 || !S.rec) return; const c = cv0.getContext('2d'), img = c.createImageData(W, H), own = S.own0.slice(), n = S.rec.d.length;
-  const col = S.nations.map(N => [parseInt(N.color.slice(1, 3), 16), parseInt(N.color.slice(3, 5), 16), parseInt(N.color.slice(5, 7), 16)]);
+    <div class="row rp-ctl" style="align-items:center"><span class="small muted">Speed</span>${RP_SPEEDS.map(v => `<button class="btn ${v === 1 ? 'on' : ''}" data-act="rp-speed" data-v="${v}" aria-pressed="${v === 1}">${v}x</button>`).join('')}<span style="flex:1"></span><button class="btn" data-act="resume">Close</button></div>`; }
+function replayStart(){ const cv0 = document.getElementById('replay'), F = REPLAY_F, g = F && mapOf(F.map); if (!cv0 || !F || !g || g.P.length !== F.own0.length) return;
+  const c = cv0.getContext('2d'), img = c.createImageData(W, H), n = F.frames.length, hex = h => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h || '')), v = m ? parseInt(m[1], 16) : 0x777777; return [v >> 16, (v >> 8) & 255, v & 255]; };
+  const col = F.nations.map(N => hex(N.color));
   const off = document.createElement('canvas'); off.width = W; off.height = H; const oc = off.getContext('2d');
-  REPLAY = {day:0, playing:true, t0:performance.now()};
-  const draw = d => { own.splice(0, own.length, ...S.own0); for (let i = 0; i < d && i < n; i++){ const df = S.rec.d[i]; for (let j = 0; j < df.length; j += 2) own[df[j]] = df[j + 1]; }
-    for (let i = 0; i < W*H; i++){ const pv = G.prov[i], o = i*4; if (pv < 0 || G.P[pv].sea){ img.data[o] = 8; img.data[o + 1] = 18; img.data[o + 2] = 26; img.data[o + 3] = 255; continue; }
-      const ow = own[pv], k = ow >= 0 ? col[ow] : [62, 64, 58]; img.data[o] = k[0]; img.data[o + 1] = k[1]; img.data[o + 2] = k[2]; img.data[o + 3] = 255; }
+  REPLAY = {day:0, playing:true, t0:performance.now(), speed:1};
+  const draw = d => { const own = LOBBY.replayOwners(F, d);
+    for (let i = 0; i < W*H; i++){ const pv = g.prov[i], o = i*4; if (pv < 0 || g.P[pv].sea){ img.data[o] = 8; img.data[o + 1] = 18; img.data[o + 2] = 26; img.data[o + 3] = 255; continue; }
+      const ow = own[pv], k = ow >= 0 && col[ow] ? col[ow] : [62, 64, 58]; img.data[o] = k[0]; img.data[o + 1] = k[1]; img.data[o + 2] = k[2]; img.data[o + 3] = 255; }
     oc.putImageData(img, 0, 0); c.imageSmoothingEnabled = true; c.fillStyle = '#060c0f'; c.fillRect(0, 0, cv0.width, cv0.height); c.drawImage(off, 0, 0, cv0.width, cv0.height);
-    const cnt = S.nations.map(N => own.filter(o => o === N.id).length), lg = document.getElementById('rplegend');
-    if (lg) lg.innerHTML = S.nations.map((N, i) => [N, cnt[i]]).filter(e => e[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, 8).map(([N, k]) => `<span style="margin-right:12px">${flagHTML(N.id, 12)} ${N.name} ${k}</span>`).join('');
-    const dl = document.getElementById('rpday'); if (dl) dl.textContent = `Day ${d + 1} of ${n + 1}`; const sl = document.getElementById('rpslider'); if (sl && +sl.value !== d) sl.value = d; };
+    const cnt = F.nations.map(() => 0); for (const o of own) if (o >= 0 && o < cnt.length) cnt[o]++; const lg = document.getElementById('rplegend');
+    if (lg) lg.innerHTML = F.nations.map((N, i) => [N, cnt[i]]).filter(e => e[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, 8).map(([N, k]) => `<span style="margin-right:12px;white-space:nowrap">${flagHTML(N.name, 12)} ${lbEsc(N.name)} ${k}</span>`).join('');
+    const dl = document.getElementById('rpday'); if (dl) dl.textContent = `${rpLabel(F, d)} of ${rpLast(F)}`; const sl = document.getElementById('rpslider'); if (sl && +sl.value !== d) sl.value = d; };
   draw(0);
-  const step = now => { if (!REPLAY || !document.getElementById('replay')) { REPLAY = null; return; } if (REPLAY.playing && now - REPLAY.t0 > 140){ REPLAY.t0 = now; if (REPLAY.day < n){ REPLAY.day++; draw(REPLAY.day); } else { REPLAY.playing = false; const b = document.getElementById('rpplay'); if (b) b.textContent = 'Replay'; } }
+  const step = now => { if (!REPLAY || !document.getElementById('replay')) { REPLAY = null; return; } if (REPLAY.playing && now - REPLAY.t0 > RP_MS/REPLAY.speed){ REPLAY.t0 = now; if (REPLAY.day < n){ REPLAY.day++; draw(REPLAY.day); } else { REPLAY.playing = false; const b = document.getElementById('rpplay'); if (b) b.textContent = 'Replay'; } }
     requestAnimationFrame(step); };
   requestAnimationFrame(step);
   const sl = document.getElementById('rpslider'); if (sl) sl.oninput = () => { REPLAY.day = +sl.value; REPLAY.playing = false; const b = document.getElementById('rpplay'); if (b) b.textContent = 'Play'; draw(REPLAY.day); };
@@ -16652,6 +16669,7 @@ document.addEventListener('click', e => {
     case 'mob': S.nations[PLAYER].mob = +b.dataset.v; setHTML($('sheet'), prodHTML()); renderSide(true); break;
     case 'replay-open': openModal(replayHTML(), 'replay'); setTimeout(replayStart, 30); break;
     case 'rp-play': if (REPLAY){ if (REPLAY.day >= REPLAY.n){ REPLAY.day = 0; } REPLAY.playing = !REPLAY.playing; b.textContent = REPLAY.playing ? 'Pause' : 'Play'; } break;
+    case 'rp-speed': if (REPLAY){ REPLAY.speed = +b.dataset.v || 1; for (const x of document.querySelectorAll('[data-act="rp-speed"]')){ const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); } } break;
     case 'set-ui': SET.ui = +b.dataset.v; saveSet(); openModal(settingsHTML(), 'settings'); break;
     case 'slot-save': { try { localStorage.setItem(SLOT_KEY(+b.dataset.v), xpSaveJSON()); toast(`Saved to slot ${b.dataset.v}.`, 'good', null); } catch (e) { toast('Could not save: browser storage is full or blocked.', 'bad', null); } openModal(settingsHTML(), 'settings'); break; }
     case 'slot-load': { try { const d = JSON.parse(localStorage.getItem(SLOT_KEY(+b.dataset.v))); if (d && restore(d)){ applyPalette(); geoDirty = true; save(); closeModal(); clearSel(); goHome(); toast(`Loaded slot ${b.dataset.v}: ${S.nations[PLAYER].name}, ${localClock(S.hour)}.`, 'good', null); endOnLoad(); } else toast(restore.why || 'That save could not be loaded.', 'bad', null); } catch (e) { toast('That save could not be loaded.', 'bad', null); } break; }
@@ -17932,7 +17950,7 @@ async function lbArchSheet(id){ const r = await LOBBY.archive(id); if (!r.ok){ l
     ${chart ? `<div class="small muted">Your score by day</div>${chart}` : ''}
     ${r.standings && r.standings.length ? `<table class="lb-stand">${r.standings.map(x => `<tr class="${x.me ? 'me' : ''}"><td>${x.place}.</td><td>${flagHTML(x.name, 12)} ${lbEsc(x.name)}</td><td>${fmt(x.score)}</td></tr>`).join('')}</table>` : ''}
     <div class="btns"><button class="lb-btn line ${r.keptSave ? '' : 'is-off'}" data-lb="${r.keptSave ? 'kept' : 'why'}" data-k="stats-open" data-id="${r.id}" ${r.keptSave ? '' : lbOff('error', 'Kept for your last finished game only.')}>World statistics</button>
-    <button class="lb-btn line ${r.keptSave ? '' : 'is-off'}" data-lb="${r.keptSave ? 'kept' : 'why'}" data-k="replay-open" data-id="${r.id}" ${r.keptSave ? '' : lbOff('error', 'Kept for your last finished game only.')}>Replay</button><button class="lb-btn teal" data-lb="sheet-x">Back</button></div>`); }
+    ${lbRpBtn(r.id, 'lbRpSheet')}<button class="lb-btn teal" data-lb="sheet-x">Back</button></div>`); }
 function lbCreateSheet(){ lbSheet(`<h1>Create your own game</h1><p class="small">${lobbyArt('sub-badge').replace('class="lb-art', 'style="display:inline-block;width:20px;height:20px;vertical-align:-5px;background:none" class="lb-art')} A War Cabinet perk. Needs the server.</p>
   <form class="lb-form" onsubmit="return false"><fieldset disabled><label>Map<select><option>World War III (68 nations)</option></select></label><label>Speed<select><option>1x: a game day is a real day</option><option>2x</option><option>4x</option></select></label>
   <label>Number of players<select><option>68</option><option>30</option><option>10</option></select></label><label>Private game with a code<select><option>No</option><option>Yes</option></select></label><label>Gold-free game<select><option>No</option><option>Yes</option></select></label></fieldset>
@@ -18042,6 +18060,7 @@ function lbTap(e){
     case 'del-ask': LOBBY.myGames().then(L => { const g = L.find(x => x.id === id); if (g) lbDelAsk(id, g.nation.name, g.day); }); break;
     case 'del': LOBBY.deleteGame(id).then(r => { lbSheet(null); if (!r.ok) lbToast(r.text); else { if (LB.cur && LB.cur.id === id){ LB.cur = null; if (S) S.started = false; } lbToast('Game deleted. It is kept in Archives as Left.'); } lbRender(); }); break;
     case 'arch': lbArchSheet(id); break;
+    case 'rp': lbReplay(id); break;   // (a finished game's replay, over the lobby: docs/LOBBY.md 10.8)
     case 'kept': { const act = b.dataset.k; LOBBY.archiveSave(id).then(r => { if (!r.ok){ lbToast(r.text); return; } lbSheet(null); lbLoad(r, id, () => { setSpeed(0); openModal(act === 'replay-open' ? replayHTML() : statsHTML(), act === 'replay-open' ? 'replay' : 'stats'); if (act === 'replay-open') setTimeout(replayStart, 30); }); }); break; }
     case 'create': lbCreateSheet(); break;
     case 'join': LOBBY.joinGame(id).then(r => lbToast(r.ok ? 'Joined.' : r.text)); break;
@@ -18097,6 +18116,24 @@ LOBBY.on('wallet', () => wcSync()); setInterval(() => { if (S && S.started) wcSy
 function lbSaved(ok){ try { if (!LOBBY.local || !S) return; const c = lbCur(), m = LOBBY.gameMeta(S, landNeed(PLAYER)); LOBBY.local.saved(c.id, c.key, m, ok); } catch (e) {} }
 function lbEnded(){ try { if (!LOBBY.local || !S) return; const c = lbCur();
   const x = xpRec(), rec = LOBBY.recordOf(S, c.id, {vpNeed:landNeed(PLAYER), keptSave:c.key, xp:x && !x.dev ? x.xp : null, win:x ? x.winKind : null}); if (rec) LOBBY.local.ended(c.id, rec); } catch (e) {} }
+// ---- REPLAYS IN ARCHIVES (docs/LOBBY.md 10.8): the replay record is kept with the finished game; every Archives entry with one gets a Replay button
+// (on its row and in its sheet) that plays it over the lobby, without loading the game. Kept apart from the Archives rows' own markup: the rows get
+// their button after each render (lbRpRows), the sheet asks lbRpBtn.
+const LB_RP = new Map();   // Archives id -> {enabled, why, text} (from LOBBY.replayList, refreshed with each Archives render)
+function lbRpEnded(){ try { if (!LOBBY.local || !S) return; const c = lbCur(), rec = LOBBY.replayOf(S); if (rec) LOBBY.local.replayKeep(c.id, rec); } catch (e) {} }
+// a save that failed for want of space: the oldest replay records make room, one at a time (never a game or an Archives entry)
+function lbRpRetry(key, js){ try { while (LOBBY.local && LOBBY.local.replayFree()){ try { localStorage.setItem(key, js); return true; } catch (e) {} } } catch (e) {} return false; }
+function lbRpBtn(id, elId = ''){ const x = LB_RP.get(id) || {enabled:true};
+  return `<button class="lb-btn line lb-rp ${x.enabled ? '' : 'is-off'}" data-lb="${x.enabled ? 'rp' : 'why'}" data-id="${lbEsc(id)}" ${elId ? `id="${elId}"` : ''} ${x.enabled ? '' : lbOff(x.why, x.text)}>${lbIco('play')}Replay</button>`; }
+function lbRpRows(){ const L = $('lbArch'); if (!L || L.dataset.rp) return; L.dataset.rp = '1';
+  LOBBY.replayList().then(R => { for (const x of R.list) LB_RP.set(x.id, x); if (!L.isConnected) return;
+    for (const row of L.querySelectorAll(':scope > .lb-row[data-lb="arch"]')){ const w = document.createElement('div'); w.className = 'lb-arow'; row.replaceWith(w); w.appendChild(row); w.insertAdjacentHTML('beforeend', lbRpBtn(row.dataset.id)); }
+    if (R.notice){ lbToast(R.notice); LOBBY.replayTold(); } }).catch(() => {}); }
+new MutationObserver(() => lbRpRows()).observe($('lbFrame'), {childList:true});
+async function lbReplay(id){ const r = await LOBBY.replay(id); if (!r.ok){ lbToast(r.text); return; }
+  const F = LOBBY.replayFrames(r.replay), g = F && mapOf(F.map); if (!F || !g || g.P.length !== F.own0.length){ lbToast('This replay needs a newer version of the game.'); return; }
+  openModal(replayHTML(F, 0), 'replay'); setTimeout(replayStart, 30); }
+/*@TEST*/if (location.protocol === 'file:') window.__replay = {get R(){ return REPLAY; }, get F(){ return REPLAY_F; }, LB_RP};/*@ENDTEST*/
 /*@TEST*/if (location.protocol === 'file:') window.__wc = {selectArmy, selectProv, openModal, closeModal, armyHTML, mobHTML, cbldHTML, rallyXHTML, centerOn, setSpeed, wcSync, renderSide, redraw, get view(){ return view; }, get modalKind(){ return modalKind; }};/*@ENDTEST*/
 /*@TEST*/if (location.protocol === 'file:') window.__lobby = {LB, render:lbRender, show:lbShow, hide:lbHide, dealShow, dealClose, get DEAL_VISIT(){ return DEAL_VISIT; }, set DEAL_VISIT(v){ DEAL_VISIT = v; }, calm:dealCalm, LOBBY_ART, lobbyArt, save:() => save(), help:() => showHelp(), settings:() => openModal(settingsHTML(), 'settings'), setSpeed:v => setSpeed(v), closeModal:r => closeModal(r)};/*@ENDTEST*/
 function start(data){
@@ -18376,6 +18413,7 @@ function xpLead(e){ if (e.kind === 'promo') return RankInsignia.img(e.rank || 0,
 // the game is decided: the win bonus (solo or coalition), the last XP lines, the profile kept. Before the save and the archive record
 function xpOver(){ try { const r = xpRec(); if (!r) return; if (S.over === 'win') XPM.win(PLAYER, S.overReason === 'coalition' ? 'coalition' : 'solo'); else XPM.end(PLAYER); xpStore(); } catch (e) {} }
 IM.on('over', () => { setSpeed(0); xpOver(); save(); lbEnded(); showEnd(); });   // (the XP first, then the archive record: docs/LOBBY.md 10.5)
+IM.on('over', lbRpEnded);   // (after the Archives entry: the game's replay record goes with it, docs/LOBBY.md 10.8)
 const boot = data => preload().then(() => start(data));
 if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
 })();
