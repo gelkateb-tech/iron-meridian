@@ -7,7 +7,9 @@ Two kinds of picture:
 - ICONS: map icons, a full prompt each (or ICON_EDITS: an edit of another icon), drawn on grey and saved as
   assets/art-src/<name>.grey.png plus a transparent cut-out <name>.png
 - RES_ICONS: resource icons for the top bar (assets/art-src/icon-<name>.png, raw on light grey: tools/prep-res.py cuts them
-  out), drawn in the style of the owner's icon-iron.png and icon-electronics.png, sent as references
+  out), drawn in the style of the owner's icon-iron.png and icon-electronics.png, sent as references (RES_REFS_BY: an icon
+  drawn from other references, e.g. the gold candidates icon-gold-coins and icon-gold-ingot from icon-iron.png alone; RES_STYLE_BY:
+  an icon with its own style paragraph, e.g. the C14 painted sets icon-g1-<resource> .. icon-g3-<resource>, RES_SETS)
 - RESEARCH: the research screen's art (R_BANNERS: one wide scene per category, 21:9 at 2K; R_ICONS: one square scene per
   category, unit unlock, unique upgrade and shared upgrade type (R_SHARE), 1K), every one with the same R_STYLE paragraph
   and each unit's R_LOOK; sources saved as webp q92; --prep-research crops and shrinks them into assets/art/ (banners
@@ -202,6 +204,7 @@ RES_STYLE = ("Match exactly the attached reference icons: the same realistic, gl
              "(one object, centred, filling most of the frame with a small even margin) and the same plain, flat, uniform light "
              "grey background with only a faint soft contact shadow under the object. One single object, cropped tight. No text, "
              "no letters, no numbers, no logos, no symbols, no portraits, no watermark. Square 1:1 image.")
+RES_REFS_BY = {}   # a resource icon drawn from other references than RES_REFS (name: [files in assets/art-src/])
 RES_ICONS = {
     'icon-cash': ("A game resource icon for money: one neat stack of green banknotes held together by a plain cream paper band "
                   "around the middle, seen at a three-quarter angle so the top and two sides of the stack show. The notes are "
@@ -210,6 +213,135 @@ RES_ICONS = {
                  "handle and a short spout cap on top, the embossed X-shaped stiffening ribs on its side, glossy red paint with "
                  "a few small worn edges, standing upright at a three-quarter angle."),
 }
+# GOLD (owner, 2 December 2026: "Gold: a Gemini icon similar in style to the iron icon"): the premium currency of the top bar, drawn
+# from the iron icon alone, so it shares its outline, light, angle and detail. Two candidates; prep-res.py makes res-gold (the pick)
+# and res-gold-b (the other) for the test switch ?gold=1|2. It must never look like the money icon (green banknotes).
+GOLD_TAIL = (" Warm, rich, polished yellow gold (deep honey-gold in the shadows, bright pale-gold highlights), clearly precious metal "
+             "and never green, never paper, never silver or grey. Draw it exactly like the attached iron-ingot icon: the same "
+             "product-render finish with the same crisp rounded edges and bevels, the same soft studio light from the upper left, "
+             "the same three-quarter view from slightly above, the same level of detail with only a few fine surface scratches, "
+             "and the same size in the frame. It must read clearly at 26 pixels in a game's top bar.")
+RES_ICONS['icon-gold-coins'] = (
+    "A game resource icon for gold, the premium currency: a short neat stack of three thick gold coins lying flat, slightly offset "
+    "from one another, seen at a three-quarter angle so the top face of the top coin and the reeded (finely ridged) edges of all "
+    "three show. Each coin face carries only a plain raised, simple pattern of a globe with a few curved meridian and latitude "
+    "lines and a raised rim; no portrait, no letters, no numbers, no real currency." + GOLD_TAIL)
+RES_ICONS['icon-gold-ingot'] = (
+    "A game resource icon for gold, the premium currency: one single thick gold ingot (a bar with a trapezoid section and bevelled "
+    "edges, plain and unstamped) lying at a three-quarter angle, with one thick gold coin leaning against its front side. The coin "
+    "has a raised rim, reeded (finely ridged) edges and a plain raised globe with a few curved meridian lines on its face; no "
+    "portrait, no letters, no numbers, no real currency. Only these two objects, touching, as one compact group." + GOLD_TAIL)
+RES_REFS_BY.update({'icon-gold-coins': ['icon-iron.png'], 'icon-gold-ingot': ['icon-iron.png']})
+
+# C14 PAINTED SETS (owner, 30 November 2026: "Resource and manpower icons: remake them modern and a bit cartoonish, easy on the eyes";
+# 2 December: "make them with Gemini"; go of 3 December). Three clearly different styles of all 7 icons, for the owner to pick one:
+# g1 soft painted, g2 glossy, g3 flat and calm. Names icon-<set>-<resource>; prep-res.py makes res-<resource>.<set>.webp (64 px, @2x
+# 128 px), shown only by the test switch ?opt14=g1|g2|g3. The subjects carry the C14 fixes: oil shows an oil drop (no X ribs that read
+# as "cancel"), iron is light blue steel that does not vanish on the dark bar, every icon fills its place, money and iron are wider.
+# Made in two batches: the style test (iron and oil of each set, no reference), then the other 5 of each set with that set's two
+# test icons attached (RES_REFS_BY), so a set keeps one angle, light, outline weight and fill of the frame.
+RES_SETS = ('g1', 'g2', 'g3')
+RES_SET_FRAME = (" It is a resource icon for the top bar of a strategy game, drawn on its own. One single object (or one compact group), "
+                 "centred, filling about 85 percent of the frame with a small even margin, nothing cut off. It must read clearly at 26 "
+                 "pixels on a dark navy top bar: a bold, simple silhouette, a few large shapes, strong contrast between light and dark "
+                 "parts, no fine detail and no thin parts. Background: a plain, flat, uniform light grey (#D9D9D9) everywhere, with no "
+                 "shadow, no glow, no ground and no gradient. Square 1:1 image. No text, no letters, no numbers, no logos, no flags, no "
+                 "watermark, no frame, no badge, no circle or tile behind the object.")
+RES_SET_STYLE = {
+    'g1': ("Style: a soft painted cartoon icon, modern and friendly, easy on the eyes. Slightly chunky, rounded, simplified "
+           "proportions. Smooth hand-painted shading with gentle colour gradients (no hard bands), warm soft light from the upper "
+           "left: a gentle highlight on the upper-left surfaces and a soft darker tone toward the lower right. A clean, even, dark "
+           "charcoal-brown outline (about 2 percent of the icon's width) around the whole silhouette and the main inner shapes. "
+           "Medium-bright, slightly warm colours, never neon. Seen in a three-quarter view from slightly above, so the top and the "
+           "front of the object show." + RES_SET_FRAME),
+    'g2': ("Style: a glossy, polished mobile-game item icon, modern and a bit cartoonish. Smooth, clean, slightly rounded shapes "
+           "with rich, saturated but not neon colours. Glossy shading: a bright soft shine on the upper left of each main surface, "
+           "a deeper tone toward the lower right, and a thin bright light rim along the upper and left edges of the object, just "
+           "inside a crisp, thin, dark navy outline that runs around the whole silhouette. Shiny and inviting but simple. Seen in a "
+           "three-quarter view from slightly above, light from the upper left." + RES_SET_FRAME),
+    'g3': ("Style: a flat-shaded modern icon in a calm, muted palette (soft sage greens, dusty brick reds, slate blues, warm sand, "
+           "muted gold), quiet and easy on the eyes. Simple geometric shapes with flat colour fills: two or three flat tones per "
+           "colour only (a lit side, a base tone and one shadow tone, with hard edges), no gradients, no texture, no shine. A thin, "
+           "even, dark slate outline around the whole silhouette and the main inner shapes. Seen straight from the front, a flat "
+           "front view with no perspective, showing a little of the top only where the object needs it to read. Clean and minimal, "
+           "like the illustrations of a modern app." + RES_SET_FRAME),
+}
+RES_SET_SUBJ = {
+    'money': ("A game resource icon for money: a thick bundle of green banknotes held by one yellow-gold paper band around its middle, "
+              "with a second bundle fanned slightly behind it, so the icon is about 1.4 times as wide as it is tall. The notes are "
+              "plain green with only a simple oval panel and a border: no faces, no numbers, no real currency."),
+    'oil': ("A game resource icon for oil: a red fuel jerry can (the classic metal fuel canister) with its carrying handle and a "
+            "short spout cap on top. Its side is a smooth flat panel (no X-shaped ribs, no cross) with one large glossy black oil "
+            "drop shape on it, so the icon clearly reads as oil."),
+    'materials': ("A game resource icon for building materials: one sturdy closed supply crate, a cube, olive green with lighter "
+                  "green plank lines, darker green corner guards and one simple latch on the front. Plain: no stencils, no markings."),
+    'iron': ("A game resource icon for iron and steel: a neat stack of three steel ingots, two side by side at the bottom and one on "
+             "top, about 1.4 times as wide as tall. Light, bright, slightly blue steel (pale blue-silver with bright highlights), "
+             "never dark grey, so it stands out on a dark background. Plain unstamped bars with bevelled edges."),
+    'electronics': ("A game resource icon for electronics: one square green circuit-board chip: a dark grey-black processor square "
+                    "in the middle, a few simple gold circuit lines from it to the edges, and a row of short gold pins along each "
+                    "of the four sides."),
+    'rare-materials': ("A game resource icon for rare materials: one sealed glass capsule (a short glass cylinder with rounded "
+                       "dark steel caps at both ends) lying diagonally from the lower left to the upper right, filled with glowing "
+                       "orange crystal shards (the glow stays inside the glass), and one small four-pointed white sparkle near its "
+                       "upper end."),
+    'manpower': ("A game resource icon for manpower (soldiers): the head and shoulders of one generic, friendly cartoon soldier "
+                 "facing the viewer: an olive-green combat helmet with a simple chin strap, a simple face with minimal features "
+                 "(two small dark dot eyes and a short line for the mouth) in a neutral warm skin tone, and an olive uniform collar "
+                 "and shoulders. No insignia, no badges, no flag, not a real person."),
+}
+RES_SET_TEST = ('iron', 'oil')   # the style test: these two of each set first, then the other five with them attached
+RES_SET_LEAD = ("The attached icons are two icons of the same set. Match them exactly in style: the same outline colour and weight, "
+                "the same shading, light and shine, the same angle of view, the same colour saturation and the same size in the "
+                "frame. Draw the object described here, not theirs.\n\n")
+RES_STYLE_BY = {}   # a resource icon with its own style paragraph (else RES_STYLE)
+for _g in RES_SETS:
+    for _n, _t in RES_SET_SUBJ.items():
+        _k = f'icon-{_g}-{_n}'; RES_STYLE_BY[_k] = RES_SET_STYLE[_g]
+        RES_ICONS[_k] = _t if _n in RES_SET_TEST else RES_SET_LEAD + _t
+        RES_REFS_BY[_k] = [] if _n in RES_SET_TEST else [f'icon-{_g}-{t}.png' for t in RES_SET_TEST]
+
+# GOLD IN STYLE 2 (owner, 3 December 2026: "c14 go with style 2 (glossy)", then "make a new gold icon matching my decision and show me"):
+# the two gold candidates (coin stack, ingot with a coin) redrawn in the glossy C14 set, with that set's iron and money icons attached so
+# gold sits in the same family (outline, shine, angle, fill). prep-res.py makes res-gold.g2 and res-gold-b.g2; ?opt14=g2&gold=1|2 shows them.
+GOLD_G2_TAIL = (" Warm, rich, glossy yellow gold (deep honey-gold in the shadows, a bright pale-gold shine), clearly precious metal: never "
+                "green, never paper, never silver, grey or blue, so it can never be mistaken for the money icon (green banknotes) or the "
+                "iron icon (pale blue steel ingots).")
+RES_ICONS['icon-g2-gold-coins'] = (RES_SET_LEAD +
+    "A game resource icon for gold, the premium currency: a short neat stack of three thick gold coins lying flat, slightly offset "
+    "from one another, seen at a three-quarter angle so the top face of the top coin and the ridged edges of all three show, about "
+    "1.2 times as wide as it is tall. Each coin face carries only a plain raised globe with a few curved meridian and latitude lines "
+    "and a raised rim; no portrait, no letters, no numbers, no real currency." + GOLD_G2_TAIL)
+RES_ICONS['icon-g2-gold-ingot'] = (RES_SET_LEAD +
+    "A game resource icon for gold, the premium currency: one single thick gold ingot (a bar with a trapezoid section and bevelled "
+    "edges, plain and unstamped) lying at a three-quarter angle, with one thick gold coin leaning against its front side, about 1.3 "
+    "times as wide as it is tall. The coin has a raised rim, ridged edges and a plain raised globe with a few curved meridian lines "
+    "on its face; no portrait, no letters, no numbers, no real currency. Only these two objects, touching, as one compact group." + GOLD_G2_TAIL)
+# GOLD, ITS OWN SHAPE (owner, 3 December 2026: "Gold icon: it can't be told from iron by colour alone. Keep the style, but give it its own
+# shape at phone size, like a small stack of gold bars or bars with a stamped face and a soft shine. Show me it next to the iron icon at
+# phone size."): the Style 2 iron icon is a wide 2+1 stack of flat bars, so each candidate gets a silhouette that is NOT a wide low stack.
+# Drawn with Style 2's money and oil attached (no bars among the references, so the iron shape does not leak in).
+GOLD_OWN = (" It must NOT look like a wide, low stack of three flat bars lying side by side (that is the iron icon): its outline at 24 "
+            "pixels must be clearly different.")
+RES_ICONS['icon-g2-gold-upright'] = (RES_SET_LEAD +
+    "A game resource icon for gold, the premium currency: one single thick gold bar standing UPRIGHT on its short end, slightly turned, "
+    "so the icon is taller than wide (about 0.8 times as wide as tall). On its large front face, a deep stamped recessed panel with a "
+    "plain raised globe of a few curved meridian and latitude lines inside it. One soft four-pointed white shine sparkle near its upper "
+    "corner. No letters, no numbers, no real hallmark." + GOLD_G2_TAIL + GOLD_OWN)
+RES_ICONS['icon-g2-gold-crossed'] = (RES_SET_LEAD +
+    "A game resource icon for gold, the premium currency: a small, chunky criss-cross stack of four short, thick gold bars, two lying "
+    "side by side at the bottom and two lying across them on top at a right angle, like a little log pile, so the whole stack is a compact "
+    "near-cube, about as wide as it is tall. Each top bar has a stamped recessed panel on its upper face with a tiny plain globe mark. "
+    "One soft four-pointed white shine sparkle on the top. No letters, no numbers, no real hallmark." + GOLD_G2_TAIL + GOLD_OWN)
+RES_ICONS['icon-g2-gold-stamped'] = (RES_SET_LEAD +
+    "A game resource icon for gold, the premium currency: one single big, thick gold bar seen from steeply above, so its broad top face "
+    "fills most of the icon, with a bold stamped recessed panel holding a large plain raised globe of a few curved meridian and latitude "
+    "lines, and a raised bevelled rim all round. A soft white shine across the top face and one four-pointed sparkle at its upper right "
+    "corner. Only this one bar. No letters, no numbers, no real hallmark." + GOLD_G2_TAIL + GOLD_OWN)
+for _k in ('icon-g2-gold-upright', 'icon-g2-gold-crossed', 'icon-g2-gold-stamped'):
+    RES_STYLE_BY[_k] = RES_SET_STYLE['g2']; RES_REFS_BY[_k] = ['icon-g2-money.png', 'icon-g2-oil.png']
+for _k in ('icon-g2-gold-coins', 'icon-g2-gold-ingot'):
+    RES_STYLE_BY[_k] = RES_SET_STYLE['g2']; RES_REFS_BY[_k] = ['icon-g2-iron.png', 'icon-g2-money.png']
 
 ICON_EDITS = {
     'icon-infantry-motorized': ('icon-infantry',
@@ -263,6 +395,16 @@ GROWS = {
     'fortifications-5': ('fortifications-4',
         "turn it into a strong fortified line: more concrete bunkers along a longer line, more connecting trenches, and a "
         "long row of concrete anti-tank barriers (dragon's teeth) in front"),
+    'v2-local-industry-2': ('v2-local-industry-1',   # Local Industry II (see LOCAL INDUSTRY below)
+        "a second, larger processing hall clad in the same grey corrugated steel with the same teal-green doors, built beside the "
+        "first shed; a long covered conveyor gantry on steel trestles running from the hopper to the new hall; a row of three more "
+        "upright storage tanks of the same kind; one small two-storey office block of pale concrete with a flat roof; and a second "
+        "grey flatbed truck of the same kind"),
+    'v2-local-industry-3': ('v2-local-industry-2',   # Local Industry III
+        "turn it into a big processing plant: a tall, slim steel process tower with external pipework and small platforms, "
+        "standing between the halls; a third large hall of the same kind; a group of three tall round steel silos joined to the "
+        "halls by an overhead covered conveyor; pipe racks between the tanks; and a short straight rail siding along one edge of "
+        "the site with three plain grey covered hopper wagons on it"),
     'hospital-2': ('hospital-1',
         "a larger clinic: an extension wing built onto the side of the building, one white ambulance parked by the entrance, "
         "and a round concrete helipad with a plain painted circle marking beside the clinic"),
@@ -1143,6 +1285,35 @@ SUBJECTS['v2-fortifications-map-1'] = (
     "floating chunk of ground, no cutaway, no cross-section): a low reinforced-concrete bunker entrance set into a patch of "
     "green grass, surrounded by a ring of khaki sandbags, with a short earth trench running from it. Materials and colours "
     "like the attached cutaway bunker. The grass patch has natural irregular edges and fades into the plain background." + V2_SCALE)
+
+# ---- LOCAL INDUSTRY (owner, 2 December 2026: "one look for every resource. The bubble on top shows which resource it produces ... make one
+# building as good as any other building in the game, with Gemini, for all 3 levels"; go of 3 December, batch 3). Proposal D18
+# (docs/RESOURCE-PROVINCES.md): a province building that raises a resource province's output, levels I-III. One generic processing works
+# that shows no one good (the game draws the resource bubble above it). STYLE_V2 and its camera, like bn-arms-* (the owner's words set
+# aside the province rule's plainer look and camera for this building only); the province rule's "no ground of its own" stays.
+# Level 1 is drawn with two style anchors attached (LI_REFS, given as --ref); levels 2 and 3 GROW from the level before (GROWS), so
+# they share its pieces. Sources assets/art-src/ba-v2-local-industry-<1..3>; the map picture bn-local-<n> (tools/cutout-angled.py)
+# and the build-menu card b-local-industry-<n> (tools/prep-local.py) are both made from that one picture, at no cost.
+#   python3 -I tools/gen-art.py --batch --review --ref assets/art-src/ba-v2-arms-industry-1.webp --ref assets/art-src/ba-v2-hospital-1.webp v2-local-industry-1
+#   python3 -I tools/gen-art.py --batch --review v2-local-industry-2      (then the same for -3)
+LI_REFS = ['ba-v2-arms-industry-1.webp', 'ba-v2-hospital-1.webp']   # in assets/art-src/
+LI_NOGROUND = (" Every piece stands directly on the plain grey background with only its own soft shadow: no ground pad, no slab, no paved "
+               "yard, no patch of earth or grass, no outline around the site.")
+SUBJECTS['v2-local-industry-1'] = (
+    "A small generic industrial processing works in the countryside, level 1 of 3. It raises the output of a raw-material province "
+    "and stands for any kind of good, so it must not show any one resource: no oil derricks, no pumpjacks, no mine headframe, no "
+    "ore heaps, no logs, no visible goods or cargo. Pieces: one medium processing shed clad in pale grey corrugated steel with a "
+    "low pitched roof and a loading bay with a roller door; a short, inclined, covered conveyor running from the shed's side up "
+    "to a squat steel hopper on four legs; two small upright cylindrical storage tanks of pale grey metal beside the shed, joined "
+    "by a short pipe; one slim steel exhaust stack; and one plain grey flatbed truck at the loading bay. Neutral colours (grey "
+    "cladding, pale concrete, brushed steel) with one muted accent colour: dull teal-green doors and trim. Clean and compact, "
+    "a little plainer than a city factory: no crowd of vehicles, no fence, no office tower." + LI_NOGROUND + V2_SCALE)
+GROW_END['v2-local-industry'] = (": new pieces line up with the existing ones along the same diagonal axes, in the same clean, polished "
+    "3D game-model look and the same neutral colours (grey cladding, pale concrete, brushed steel, the same dull teal-green trim). "
+    "Still a generic works that shows no one resource: no oil derricks, no pumpjacks, no headframes, no ore heaps, no visible "
+    "goods. Every piece stands on the plain flat uniform light grey background with only its own soft shadow: no ground pad, "
+    "slab, paved yard, patch of earth or outline around the site. No text, no letters, no numbers, no flags, no emblems, no logos.")
+LI_NAMES = ('v2-local-industry-1', 'v2-local-industry-2', 'v2-local-industry-3')
 
 # ---- BUNKER MAP-VIEW OPTIONS (owner 2026-11-18: "flat and cartoonish next to the new buildings"; the green patch breaks the rule "no
 # ground patch, only a soft shadow"). OPTIONS ONLY: nothing here replaces assets/art/bn-fort-*. Level 1 of each option is a new picture
@@ -3368,6 +3539,7 @@ REVIEW_PROMPT = (
     "Use PASS only if all seven points are fine (reasons may then be empty). Use FLAG if any point fails or you are unsure, and "
     "name each failed point by its number and a short plain reason (under 20 words each).")
 
+REVIEW_STYLE_3D = REVIEW_PROMPT[REVIEW_PROMPT.index('2. STYLE:'):REVIEW_PROMPT.index('3. BACKGROUND:')]   # (replaced for the painted icon sets)
 REVIEW_P3 = "the background is a plain, flat, uniform light grey with at most a faint soft shadow; no base slab, ground, terrain, horizon or other objects."
 REVIEW_P4 = ("the whole unit is inside the frame, nothing cut off, centred, filling about 90 percent of the frame along its length, "
              "seen from the same angle and at the same size as the reference or the rest of its set (for units: exactly straight down, nose up).")
@@ -3410,6 +3582,7 @@ def review_what(name):
     if name in PROV_EDITS: return 'an edit of level 1 of the same countryside outpost (picture 2), grown: ' + PROV_EDITS[name][1]
     if name in HQ_EDITS: return 'an edit of the same headquarters building (one level of a building growing from level 1 to 5): ' + HQ_EDITS[name][1]
     if name in GROWS: return 'a building level: ' + GROWS[name][1]
+    if name in RES_ICONS: return 'a resource icon for the top bar of a game (one object or one compact group, not a unit): ' + RES_ICONS[name]
     return name
 
 def review_refs(name):
@@ -3418,7 +3591,8 @@ def review_refs(name):
     if name in LOBBY_PICS: return list(LOBBY_PICS[name]['refs'])   # (a batch collected in a later run: the lobby picture's own references)
     if name in UNIT_LOOKS: return [os.path.relpath(p, ROOT) for p in (ul_path(r) for r in UNIT_LOOKS[name]['refs']) if p]
     if name in GROWS:
-        q = os.path.join(OUT, f'ba-{GROWS[name][0]}.png'); return [os.path.relpath(q, ROOT)] if os.path.exists(q) else []
+        q = grow_src(GROWS[name][0]); return [os.path.relpath(q, ROOT)] if os.path.exists(q) else []
+    if name in RES_ICONS: return [os.path.relpath(os.path.join(OUT, r), ROOT) for r in RES_REFS_BY.get(name, RES_REFS)]
     return []
 
 def review(name, path):
@@ -3433,11 +3607,15 @@ def review(name, path):
     elif name in MERC_NAMES: rtxt = ('Picture 2 is a CAMERA reference only (a screenshot of the game map with its city blocks): the new picture must have its camera '
                                      '(from the south, steeply from above, square to the picture, not a 45-degree corner view), not its content.'
                                      + (' Picture 3 is another building of the game, for materials and colours only: not its camera, layout or pieces.' if len(refs) > 1 else ''))
+    elif name in LI_NAMES and name in GROWS: rtxt = ('Picture 2 is the level before, which the new picture was grown from: it must be the same site, with every piece of picture 2 '
+                                                     'kept in the same design, colours and layout, and new pieces added around it.')
+    elif name in LI_NAMES: rtxt = 'The other attached pictures are style anchors (other buildings of the same game): compare style, camera, light and finish only, not the subject.'
+    elif name in RES_ICONS: rtxt = 'The other attached picture(s) are the style reference icon(s) it must match in style only (finish, light, angle, outline, detail, framing), not in subject or colour.'
     else: rtxt = 'The other attached picture(s) are the reference(s) it was made from.'
     p3, p4 = (review_kind(name) if name in UNIT_LOOKS else (REVIEW_P3, REVIEW_P4))
     if name in MERC_NAMES: p4 = ("the whole outpost is inside the frame, nothing cut off, centred, filling about 85 to 90 percent of the frame, seen from the city-block "
                                  "camera: from the south, steeply from above (about 60 degrees down), square to the picture, its walls running level and upright in the picture, NOT a 45-degree corner (diamond) view.")
-    text = REVIEW_PROMPT.format(refs=rtxt, what=review_what(name), p3=p3, p4=p4, style=UNIT_LOOKS[name]['style'] if name in UNIT_LOOKS else STYLE_V2_PROV if name in MERC_NAMES else STYLE_V2)
+    text = REVIEW_PROMPT.format(refs=rtxt, what=review_what(name), p3=p3, p4=p4, style=UNIT_LOOKS[name]['style'] if name in UNIT_LOOKS else STYLE_V2_PROV if name in MERC_NAMES else RES_STYLE_BY.get(name, RES_STYLE) if name in RES_ICONS else STYLE_V2)
     if name in LOBBY_PICS: text = lb_review_text(name, refs)
     if name in MOMENTS: text = M_REVIEW.format(refs='Picture 2 is the reference: the room of the start screen. Compare the room and the look only, not the camera or the people.' if refs else 'There is no reference picture.', what=MOMENTS[name])
     if name in MERC_NAMES:   # a building, not a unit: points 1, 2 and 7 in a province building's words
@@ -3449,6 +3627,15 @@ def review(name, path):
     if name in UNIT_LOOKS and UNIT_LOOKS[name].get('unit_key') in MERC_PEOPLE:   # a contract unit: its own people are part of it, not extras
         k = UNIT_LOOKS[name]['unit_key']; x = 'no people, no buildings.'; assert x in text
         text = text.replace(x, f'no people other than {MERC_PEOPLE[k]}, no buildings.').replace('The one soldier is', 'The three men are' if k == 'mrif' else 'The one soldier is')
+    if name in RES_STYLE_BY:   # a painted icon set (C14): point 2 is its own style, and a soldier's bust is the subject, not an extra
+        for x, y in ((REVIEW_STYLE_3D, '2. STYLE: it matches the style described above (a painted icon, not a 3D model render), and the style of its set\'s reference icons when they are attached.\n'),
+                     ('no people, no buildings', 'no other people or buildings than asked')):
+            assert x in text; text = text.replace(x, y)
+    if name in LI_NAMES:   # a building, not a unit: points 1 and 7 in a building's words
+        for x, y in (('1. SAME UNIT: it shows the kind of unit that was asked for.', '1. SAME BUILDING: it shows the building that was asked for, a generic processing works that shows no one resource (no oil derricks, pumpjacks, headframes, ore heaps or visible goods).'),
+                     ('exactly the one unit asked for (or the set asked for); no extra, duplicated, partial or background units, no people, no buildings.',
+                      'only the pieces of the one site asked for (its buildings, tanks, conveyors and vehicles); no people, no ground pad or slab, no second site.')):
+            assert x in text; text = text.replace(x, y)
     parts = [{'text': text}, image_part(path)] + [image_part(os.path.join(ROOT, r)) for r in refs]
     body = {'contents': [{'parts': parts}], 'generationConfig': {'responseMimeType': 'application/json'}}
     verdict, reasons, usd, tok = 'FLAG', ['the check could not run or its answer was unreadable: look at the picture yourself'], 0.0, {}
@@ -3557,7 +3744,9 @@ def match(look):
 # $12.09 too, so it is added to the baseline; its picture redo of 2026-12-04 (14 calls, about $0.266, after 07:07, on hold) counts as spend.
 # TOP-UP 2026-12-04 evening, owner verbatim: "Gemini: I've just added $10, so the balance is about $17 before these jobs." Counted here.
 # (The insignia samples on xp-insignia, about $0.39, are not in this log yet: the estimate is that much high until it merges.)
-BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 67.965, 3143, 12.09, 10.0, 5.0
+# MERGED 2026-12-09 (art-gold-g2's tool settings): its 4 gold-shape rows of 2026-12-03 (about $0.085) are inside the owner's $12.09 too,
+# so they are added to the baseline.
+BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 68.050, 3147, 12.09, 10.0, 5.0
 BASELINE_NOTE = "the owner's $12.09 (2026-12-04)"
 def spend_totals():
     rows = [json.loads(l) for l in open(LOG)] if os.path.exists(LOG) else []
@@ -3640,7 +3829,7 @@ def request(name, refs, change=None):
         k = MERC_REFS[name]; images = [os.path.join(OUT, PROV_CAM_REF)] + ([os.path.join(OUT, PROV_ANCHOR)] if k == 'cam+anchor' else [])
         text = PROV_INTRO[k] + prompt(name); REF_USED[name] = [os.path.relpath(x, ROOT) for x in images]
     elif name in GROWS:
-        before, add = GROWS[name]; src = os.path.join(OUT, f'ba-{before}.png')
+        before, add = GROWS[name]; src = grow_src(before)
         if not os.path.exists(src): raise SystemExit(f'{name} grows from {os.path.relpath(src, ROOT)}, which is not there yet')
         text, images = GROW_TEXT.get(building(name), GROW).format(add, GROW_END.get(building(name), GROW_END['recruiting-office'])), [shrunk(src)]
     elif name in REDRAWS:
@@ -3665,7 +3854,11 @@ def request(name, refs, change=None):
         if not os.path.exists(src): raise SystemExit(f'{name} is made from {os.path.relpath(src, ROOT)}, which is not there yet')
         images = [src]
     elif name in ICONS: text, images = ICONS[name], []
-    elif name in RES_ICONS: text, images = RES_ICONS[name] + '\n\n' + RES_STYLE, [os.path.join(OUT, r) for r in RES_REFS]
+    elif name in RES_ICONS:
+        text, images = RES_ICONS[name] + '\n\n' + RES_STYLE_BY.get(name, RES_STYLE), [os.path.join(OUT, r) for r in RES_REFS_BY.get(name, RES_REFS)]
+        miss = [os.path.relpath(x, ROOT) for x in images if not os.path.exists(x)]
+        if miss and not PRINT_ONLY: raise SystemExit(f'{name} is drawn with {miss} attached, which are not there yet: make them first (a batch before)')
+        images = [x for x in images if os.path.exists(x)]
     elif name in MOMENTS:   # a big-moment scene: the start screen's war room (--ref) at another moment
         REF_USED[name] = [os.path.relpath(os.path.abspath(x), ROOT) for x in refs]
         return {'contents': [{'parts': [{'text': MOMENTS[name] + '\n\n' + M_STYLE}] + [image_part(r) for r in refs]}],
@@ -3680,6 +3873,7 @@ def request(name, refs, change=None):
         text = (AB_PROV_INTRO if name in AB_PROV else AB_INTRO) + prompt(name); REF_USED[name] = [os.path.relpath(x, ROOT) for x in images]
     else:
         text, images = prompt(name), refs
+        if name in LI_NAMES and refs: REF_USED[name] = [os.path.relpath(os.path.abspath(x), ROOT) for x in refs]   # (the check compares style with them)
         if refs and building(name) in REF_INTRO: text = REF_INTRO[building(name)] + text
         elif refs and building(name) in STYLES:   # a detail reference only (e.g. a top-down crop of another base)
             text = ('The attached picture is a top-down detail crop of another military base. Match only its realistic level of '
