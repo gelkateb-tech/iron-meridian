@@ -67,6 +67,11 @@ Each one needs pictures later, in the same angled style as the other buildings: 
   - Enemies can capture or destroy it.
   - Needs its own pictures later.
 
+## Graphics setting (owner 2026-12-09; not now)
+- A graphics setting with Low, Medium, High and Very High. It covers animation frames, picture sharpness, waves, effects, shadows and clouds, and frame rate.
+- Full quality stays the default.
+- This is why every Tripo model and render keeps its full-quality original: lower-quality versions can be made later without redoing any art.
+
 ## Final visual polish pass (the last week before launch; don't start earlier)
 Owner, 2026-11-15. Model: Fable 5.2 (the owner's explicit choice for this pass).
 - Scope: the whole game's look and theme, not just the sea: the map (land textures, a sea with lots of moving waves, coasts, borders, cities, lighting, day and night), the UI panels, colours, fonts, icons and animations, so everything feels like one premium, expensive-looking game.

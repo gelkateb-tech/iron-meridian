@@ -27,9 +27,10 @@ Gemini: log every batch with the running total since the top-up; stop and ask if
 **2026-12-09 10:45 status: Dev Build v84 published (master 3fc465f), with every finished job merged (owner list part A) and the research icons packed to fit the host's file limit. No job is running. Next: Step 1 in a fresh session (docs/HANDOFF.md).**
 The order is the owner's, verbatim in docs/OWNER-NOTES-2026-12-09.md ("THE ORDER for my 9 December list"). Each step follows docs/STANDING-RULES.md.
 - **STEP 1, foundations:**
-  - a. Darker enemy red (B8; reference con-map-enemy-red-zoom.png) and tap again to deselect (B1).
+  - a. Darker enemy red (B8; reference con-map-enemy-red-zoom.png), tap again to deselect (B1), and the phone long-press fix (owner 2026-12-09 11:09 part 2: no text selection, long-press callout or tap highlight on the game screen; every text box still selects and types). RUNNING 2026-12-09 on claude/youthful-franklin-151xqj.
+  - Gold price table (owner 11:09 part 1): table only, no code, docs/GOLD-PRICES-1209.md; RUNNING 2026-12-09 (Sonnet, high effort). Wait for the owner's OK; then one job applies every price (Sonnet, medium) before any other gold feature, with old-save gold multiplied by the same factor and an old-save check.
   - b. Map texture upgrade and zoom (owner add-on item 2). First the free part: a slow zoom recording on desktop and phone, every switch point and why. Then 2-3 ways to make the texture (Blender from public-domain data / Gemini / mix; can Blender run in the cloud?), tested on Ankara. Cost first; before/after zoom clip; wait for the pick.
-  - c. Tripo (part D), in the cloud session session_01KVGBbxoZSQMXwsnZRLkN9S on branch tripo-test, 335 credits left. Owner answers 1-6 are in the add-on. Add the infantry transport vehicle with the 3 soldiers getting in and out, and remake the soldier (about 75 credits). Questions 7 (fewer frames, load only the doctrines in the game) and 8 (one aircraft and one ship in the next test) are open. Show the test, then the full-roster plan and cost, then wait.
+  - c. Tripo (part D), in the cloud session session_01KVGBbxoZSQMXwsnZRLkN9S on branch tripo-test, 335 credits left. Owner answers 1-6 are in the add-on. Add the infantry transport vehicle with the 3 soldiers getting in and out, and remake the soldier (about 75 credits). Owner 11:09 part 3: Q7 no to both (keep every animation frame, keep loading every doctrine; keep the full-quality originals of every Tripo model and render); Q8 yes (one aircraft and one ship in the next test, within the 335 credits; no top-up until the owner has seen the test and OKs it). Show the test, then the full-roster plan and cost, then wait.
   - d. Name and logo (G): 3 logos, 3 app icons, a gold-bar emblem. Cost first.
   - e. Coalition flags (H7): about 20, Gemini. Cost first, then the sheet.
   - f. Casualty counting rules (H1): men per unit type, the wounded counted, totals never go down.
@@ -49,7 +50,7 @@ The order is the owner's, verbatim in docs/OWNER-NOTES-2026-12-09.md ("THE ORDER
   - the sea test-only storm fix;
   - a small follow-up merge of art-gold-g2's tool settings and proposals-1202's three docs.
 - **WITH TRIPO:** the Anti-Air Gun picture; delete the old Interceptor pictures.
-- **WAITING ON THE OWNER:** gold's real-dollar value (every gold price is a placeholder); Tripo questions 7-8; the War Cabinet Extras button at the Mercenary Outpost.
+- **WAITING ON THE OWNER:** the gold price table (once sent); the War Cabinet Extras button at the Mercenary Outpost. (Gold's value is decided, 2026-12-09: about 1,400 gold per $1, ECO-18. Tripo questions 7-8 answered.)
 - **Balances:** Gemini about $16.3-16.7 (floor $5). Tripo 335 credits.
 
 **Step 3 references** (owner's CoN screenshots; layout and features only, never CoN's art, names or text)
