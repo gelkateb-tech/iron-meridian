@@ -3649,8 +3649,6 @@ html:not(.reduced) .fp-rel{outline:2px solid rgba(214,250,253,.95); outline-offs
 /* (short landscape phones: a first-time tip is set at the left of the map, short of the rail; with the command panel open beside the map, short of the panel too) */
 @media (max-height: 500px){ #ftip{left:8px; transform:none; width:min(440px, calc(100vw - 76px))} }
 @media (max-height: 500px) and (min-width: 821px){ #ftip{width:min(440px, calc(100vw - 430px))} }
-/* C14 option p (resource icons; still open): a stand-in for painted cartoon pictures (today's pictures, brighter, more colour, a light sticker rim) */
-body.o14p img.ri:not(.crate){filter:saturate(1.45) brightness(1.13) contrast(1.1) drop-shadow(0 0 .6px rgba(255,255,255,.95)) drop-shadow(0 0 .6px rgba(255,255,255,.95)) drop-shadow(0 1.5px 1.5px rgba(0,0,0,.55))}
 </style>
 <script src="world.js"></script>
 <script src="nations.js"></script>
@@ -3981,79 +3979,6 @@ const UICON_D = {
   truck:'M8.54 17.06L8.83 17.24L9.33 17.66L9.83 17.24L10.13 17.06L14.76 17.06L15.06 17.24L15.59 17.69L16.04 18.22L16.4 18.82L16.67 19.46L16.85 20.39L21.81 20.39L22 19.46L22.26 18.82L22.63 18.22L23.08 17.69L23.61 17.24L24.2 16.87L24.85 16.61L25.53 16.44L26.22 16.39L26.92 16.44L27.6 16.61L28.24 16.87L28.83 17.24L29.36 17.69L29.82 18.22L30.18 18.82L30.45 19.46L30.63 20.39L31 20.39L31 12.61L27.67 8.61L24.33 8.61L23.22 9.72L23.22 16.83L21.78 16.83L21.78 7.72L1.11 7.72L1.11 16.83L1 16.83L1 20.39L1.81 20.39L2 19.46L2.26 18.82L2.63 18.22L3.08 17.69L3.61 17.24L3.91 17.06ZM25 13.5L25 10.39L27.22 10.39L29.67 13.5ZM2.67 9.5L20.22 9.5L20.22 10.72L2.67 10.72ZM26.76 17.43L26.22 17.39L25.68 17.43L25.16 17.56L24.66 17.76L24.2 18.05L23.79 18.4L23.44 18.81L23.15 19.27L22.95 19.77L22.82 20.29L22.78 20.83L22.82 21.37L22.95 21.9L23.15 22.4L23.44 22.86L23.79 23.27L24.2 23.62L24.66 23.9L25.16 24.11L25.68 24.24L26.22 24.28L26.76 24.24L27.29 24.11L27.79 23.9L28.25 23.62L28.66 23.27L29.01 22.86L29.29 22.4L29.5 21.9L29.62 21.37L29.67 20.83L29.62 20.29L29.5 19.77L29.29 19.27L29.01 18.81L28.66 18.4L28.25 18.05L27.79 17.76L27.29 17.56ZM27.2 21.81L26.65 22.14L26.22 22.21L25.8 22.14L25.25 21.81L24.91 21.26L24.84 20.83L24.91 20.41L25.25 19.86L25.6 19.61L26.22 19.46L26.85 19.61L27.2 19.86L27.53 20.41L27.6 20.83L27.53 21.26ZM6.22 17.39L5.68 17.43L5.16 17.56L4.66 17.76L4.2 18.05L3.79 18.4L3.44 18.81L3.15 19.27L2.95 19.77L2.82 20.29L2.78 20.83L2.82 21.37L2.95 21.9L3.15 22.4L3.44 22.86L3.79 23.27L4.2 23.62L4.66 23.9L5.16 24.11L5.68 24.24L6.22 24.28L6.76 24.24L7.29 24.11L7.79 23.9L8.25 23.62L8.66 23.27L9.01 22.86L9.33 22.3L9.66 22.86L10.01 23.27L10.42 23.62L10.88 23.9L11.38 24.11L11.91 24.24L12.44 24.28L12.98 24.24L13.51 24.11L14.01 23.9L14.47 23.62L14.88 23.27L15.23 22.86L15.51 22.4L15.72 21.9L15.85 21.37L15.89 20.83L15.85 20.29L15.72 19.77L15.51 19.27L15.23 18.81L14.88 18.4L14.47 18.05L14.01 17.76L13.51 17.56L12.98 17.43L12.44 17.39L11.91 17.43L11.38 17.56L10.88 17.76L10.42 18.05L10.01 18.4L9.66 18.81L9.33 19.37L9.01 18.81L8.66 18.4L8.25 18.05L7.79 17.76L7.29 17.56L6.76 17.43ZM13.42 21.81L12.87 22.14L12.44 22.21L12.02 22.14L11.47 21.81L11.13 21.26L11.07 20.83L11.22 20.21L11.47 19.86L11.82 19.61L12.44 19.46L13.07 19.61L13.42 19.86L13.75 20.41L13.82 20.83L13.75 21.26ZM7.03 21.95L6.44 22.19L6.01 22.19L5.6 22.06L5.11 21.64L4.91 21.26L4.86 20.62L4.99 20.21L5.41 19.72L6.01 19.47L6.44 19.47L7.03 19.72L7.34 20.02L7.53 20.41L7.58 21.05L7.34 21.64Z',
 };
 // @UICON-END
-const OPTQ = k => { try { return (new URLSearchParams(location.search).get(k) || '').toLowerCase(); } catch (e) { return ''; } };
-/* Owner notes 2026-11-30, art option C14 (resource and manpower icons), drawn in code, behind a URL switch; without it nothing changes:
-   ?opt14=a|b|c (resource and manpower icons, drawn in code) or ?opt14=p (stand-in for the Gemini picture route). (C12 bottom bar B and C13 right rail
-   C were picked on 2026-12-02 and are now the page's own markup and style.) */
-const OPT14 = OPTQ('opt14');
-// C14: the resource icons, drawn in code (32 x 32): each a list of parts [kind, data, colour]; kind f = a filled shape, l = a line (width), h = a highlight
-// (white), d = a darker detail. The three looks draw the same parts: A sticker (dark outline, flat bright fills), B soft (gradients, no outline),
-// C flat calm (muted flat fills, no outline, no shine)
-const OPT_RESG = {
-  cash:[['f', '<rect x="2.6" y="7.4" width="23" height="14" rx="2.2" transform="rotate(-9 14 14)"/>', '#5c9a45'],
-        ['f', '<rect x="5.6" y="11" width="24" height="14.4" rx="2.2"/>', '#7fc35b'],
-        ['d', '<rect x="7.8" y="13.2" width="19.6" height="10" rx="1.4" fill="none" stroke-width="1.1"/>', '#4f8a3a'],
-        ['f', '<circle cx="17.6" cy="18.2" r="3.6"/>', '#b6e39a'],
-        ['d', '<path d="M17.6 15.6v5.2M16.1 16.8c0-.7.7-1 1.5-1s1.5.4 1.5 1-.7.9-1.5 1.1-1.5.5-1.5 1.1.7 1 1.5 1 1.5-.3 1.5-1" fill="none" stroke-width="1" stroke-linecap="round"/>', '#3f7a2c'],
-        ['f', '<rect x="10.6" y="10.2" width="4.4" height="16" rx=".8"/>', '#f2c94c'],
-        ['h', '<rect x="16.2" y="12" width="12" height="1.6" rx=".8"/>', '']],
-  oil:[['f', '<path d="M12 6.2h11a3 3 0 0 1 3 3v17.2a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V11.4z"/>', '#e0443a'],
-       ['f', '<path d="M14.6 2.6h8.2a1.6 1.6 0 0 1 1.6 1.6v4.4h-3.2V5.8h-5.2v2.8h-3V4.2a1.6 1.6 0 0 1 1.6-1.6z"/>', '#b8302a'],
-       ['f', '<path d="M3.4 6.2 6.6 3l5 5.2L8.4 11.4z"/>', '#9aa6ad'],
-       ['f', '<path d="M16.8 11.6c3 3.9 5.1 6.7 5.1 9.2a5.1 5.1 0 0 1-10.2 0c0-2.5 2.1-5.3 5.1-9.2z"/>', '#2a2321'],   // (an oil drop on the can's face: no cross, which read as 'cancel')
-       ['h', '<path d="M14.6 20.4c0-1.2.7-2.6 1.6-3.8" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>', ''],
-       ['h', '<rect x="9.2" y="12.6" width="1.8" height="12" rx=".9"/>', '']],
-  metal:[['f', '<path d="M3.6 12.2 8 7.2h20.4L24 12.2z"/>', '#a8c45a'],
-         ['f', '<path d="M24 12.2l4.4-5v16.6L24 28.8z"/>', '#5f7d2a'],
-         ['f', '<rect x="3.6" y="12.2" width="20.4" height="16.6" rx="1"/>', '#86a63e'],
-         ['d', '<path d="M3.6 18h20.4M3.6 23.4h20.4M7.4 12.2v16.6M20.2 12.2v16.6" fill="none" stroke-width="1.5"/>', '#5f7d2a'],
-         ['f', '<rect x="10.4" y="17.2" width="6.8" height="3.6" rx=".6"/>', '#dfe7b0'],
-         ['h', '<path d="M5.4 11.2 8.8 8h7.4l-3 3.2z"/>', '']],
-  iron:[['f', '<path d="M1.6 29.4 4.4 19.6h10.4l2.8 9.8z"/>', '#8fabc4'],   // (three steel ingots, lighter and bluer than the bar behind them)
-        ['f', '<path d="M14.4 29.4l2.8-9.8h10.4l2.8 9.8z"/>', '#8fabc4'],
-        ['f', '<path d="M8 19.2l2.8-9.8h10.4l2.8 9.8z"/>', '#a6c1d8'],
-        ['f', '<path d="M4.4 19.6h10.4l.9 3.2H3.5zM17.2 19.6h10.4l.9 3.2H16.3zM10.8 9.4h10.4l.9 3.2H9.9z"/>', '#eef5fa'],
-        ['d', '<path d="M3 27.2h13.2M15.8 27.2H29M9.4 17h13.2" fill="none" stroke-width="1.1"/>', '#5a7590'],
-        ['h', '<path d="M5.6 20.4h3.4l-.2 1H5.4zM18.4 20.4h3.4l-.2 1h-3.4zM12 10.2h3.4l-.2 1h-3.4z"/>', '']],
-  elec:[['f', '<rect x="3.4" y="3.4" width="25.2" height="25.2" rx="3.4"/>', '#3aa56a'],
-        ['d', '<path d="M6.6 8.6h4M6.6 16h4M6.6 23.4h4M21.4 8.6h4M21.4 16h4M21.4 23.4h4M9.4 6.4v4M16 6.4v4M22.6 6.4v4M9.4 21.6v4M16 21.6v4M22.6 21.6v4" fill="none" stroke-width="1.6" stroke-linecap="round"/>', '#e8b923'],
-        ['f', '<rect x="9.4" y="9.4" width="13.2" height="13.2" rx="1.8"/>', '#2c3a44'],
-        ['f', '<circle cx="12.6" cy="12.6" r="1.2"/>', '#6c7f8c'],
-        ['h', '<rect x="11.2" y="19.4" width="9.6" height="1.4" rx=".7"/>', '']],
-  rare:[['f', '<g transform="rotate(35 16 16)"><rect x="12.2" y="3.6" width="7.6" height="25" rx="3.8"/></g>', '#d7edf4'],
-        ['f', '<g transform="rotate(35 16 16)"><path d="M12.2 15.4h7.6v9.4a3.8 3.8 0 0 1-7.6 0z"/></g>', '#ff8a2a'],
-        ['f', '<g transform="rotate(35 16 16)"><rect x="11.2" y="2.2" width="9.6" height="4.4" rx="1.2"/></g>', '#5b6b76'],
-        ['f', '<path d="M25.6 2.8l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6L22 6.4l2.6-1z"/>', '#ffd166'],
-        ['h', '<g transform="rotate(35 16 16)"><rect x="13.6" y="7.4" width="1.6" height="16" rx=".8"/></g>', '']],
-  mp:[['f', '<path d="M7.6 28.6c.8-4 3.9-6 8.4-6s7.6 2 8.4 6z"/>', '#6f8a3e'],
-      ['f', '<circle cx="16" cy="17.4" r="5.6"/>', '#f1c08a'],
-      ['f', '<path d="M6.4 15.8C6.4 9 10.6 4.6 16 4.6S25.6 9 25.6 15.8z"/>', '#7a9846'],
-      ['f', '<rect x="4.6" y="14.6" width="22.8" height="3.2" rx="1.6"/>', '#5b7530'],
-      ['d', '<path d="M11 17.8c0 3.6 2.4 5.6 5 5.6s5-2 5-5.6" fill="none" stroke-width="1.3"/>', '#3e5220'],
-      ['h', '<path d="M9.6 12.6c.6-3.4 2.8-5.6 5.6-6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>', '']]};
-// each icon's box, cropped to the drawing so it fills its place like today's pictures (about 90% of the height; the wide ones drawn wider, as RES_WIDE): [x, y, w, h, width/height]
-const OPT_RESVB = {"cash":[-0.02,4.12,31.79,24.01,1.324],"oil":[-1.1,0.27,31.46,31.46,1.0],"metal":[1.6,5.03,28.8,25.94,1.11],"iron":[-0.58,7.37,33.15,24.01,1.381],"elec":[1.1,1.1,29.8,29.8,1.0],"rare":[3.76,0.14,28.97,28.97,1.0],"mp":[1.79,2.41,28.42,28.42,1.0]};
-function resSvgOpt(look, k){
-  const L = OPT_RESG[k]; if (!L) return null; const mix = (c, t, f) => { const a = parseInt(c.slice(1), 16), b = parseInt(t.slice(1), 16), ch = s => Math.round(((a >> s) & 255)*(1 - f) + ((b >> s) & 255)*f);
-    return '#' + ((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1); };
-  const calm = c => mix(c, '#9aa3a8', 0.16);
-  let defs = '', body = '', gi = 0;
-  for (const [kind, d, col] of L){
-    if (kind === 'h'){ if (look === 'c') continue; body += d.replace(/^<(\w+)/, `<$1 opacity="${look === 'a' ? .5 : .6}"` + (/fill=/.test(d) ? '' : ' fill="#fff"')); continue; }
-    if (kind === 'd'){ const c = look === 'c' ? calm(col) : col; body += d.replace(/^<(\w+)/, `<$1 stroke="${c}"` + (/fill="none"/.test(d) ? '' : ` fill="${c}"`)); continue; }
-    let fill = col, extra = '';
-    if (look === 'a') extra = ' stroke="#1d2a33" stroke-width="1.5" stroke-linejoin="round"';
-    else if (look === 'b'){ const id = 'rg' + k + (gi++); defs += `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(col, '#ffffff', 0.32)}"/><stop offset="1" stop-color="${mix(col, '#000000', 0.22)}"/></linearGradient>`; fill = `url(#${id})`; extra = ` stroke="${mix(col, '#000000', 0.38)}" stroke-width=".7"`; }
-    else fill = calm(col);
-    body += d.includes('<g ') ? d.replace(/<(rect|path|circle)/, `<$1 fill="${fill}"${extra}`) : d.replace(/^<(\w+)/, `<$1 fill="${fill}"${extra}`); }
-  const vb = OPT_RESVB[k] || [0, 0, 32, 32]; return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.slice(0, 4).join(' ')}">${defs ? '<defs>' + defs + '</defs>' : ''}${body}</svg>`; }
-const OPT_RESC = new Map();
-const resOptSrc = k => { if (!/^[abc]$/.test(OPT14)) return null; let u = OPT_RESC.get(k); if (u === undefined){ const s = resSvgOpt(OPT14, k); u = s ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s) : null; OPT_RESC.set(k, u); } return u; };
-function applyArtOpts(){
-  const b = document.body; if (!b) return;
-  if (OPT14 === 'p') b.classList.add('o14p');   // C14 picture route, stand-in only: today's pictures given the planned brighter, cleaner treatment (the real route: new Gemini pictures)
-}
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyArtOpts); else applyArtOpts();
 // which icon a type uses ('inf' is named Motorized Infantry in the game; it and the Paratroopers show the plain helmet: owner, 2026-11-18, no wheel and no parachute icon anywhere)
 const UICON_INF = 'inf';   // owner, 2026-11-18 (final): no wheel; every infantry type shows the owner's plain helmet
 const UICON_OF = {inf:UICON_INF, para:'inf', mar:'inf', convoy:'cargo', cargo:'cargo', bomb2:'bomb', drone4:'drone4'};
@@ -4148,12 +4073,13 @@ const leadT = a => { let best = null, bv = -1; for (const t in a.u) if (a.u[t] >
 const UNAMES = Object.keys(UNITS).map(t => [t, UNITS[t].name.toLowerCase()]).sort((x, y) => y[1].length - x[1].length);
 function textUnit(text, sz = 'xs'){ if (!text) return ''; const lo = String(text).toLowerCase(); let best = null, at = 1e9;
   for (const [t, n] of UNAMES){ const k = lo.indexOf(n); if (k >= 0 && k < at){ at = k; best = t; } } return best ? unitPic(best, sz) : ''; }
-/* The resource pictures (the owner's: assets/art/res-*.webp, 64 px and @2x 128 px): the one place every resource icon in the page comes from. icon(k, sz) is the
+/* The resource pictures (the owner's: assets/art/res-<name>.g2.webp, Style 2 of C14, 64 px high and @2x 128 px): the one place every resource icon in the page comes from. icon(k, sz) is the
    picture at sz css px; the browser picks the 64 or the 128 px file by sz and the screen's pixel ratio (srcset by width), so it is sharp on phones without
    upscaling. Keys are the game's resource keys (cash, oil, metal, iron, elec, rare, mp) and 'storage' (the strip's first button). */
-const RES_PIC = {cash:'money', oil:'oil', metal:'materials', iron:'iron', elec:'electronics', rare:'rare-materials', mp:'manpower', storage:'storage'};
-const RES_WIDE = {elec:163/128, iron:162/128, cash:159/128};   // pictures wider than tall (as tall as the others: the page shows them at their own width, img.ri.wide)
-const icon = (k, sz = 14, cls = '') => { const ou = resOptSrc(k); if (ou){ const wr = OPT_RESVB[k] && OPT_RESVB[k][4] > 1.05 ? OPT_RESVB[k][4] : 0; return `<img class="ri${wr ? ' wide' : ''}${cls ? ' ' + cls : ''}" src="${ou}" width="${wr ? Math.round(sz*wr) : sz}" height="${sz}" alt="" draggable="false">`; }   // (C14 options)
+const RES_PIC = {cash:'money.g2', oil:'oil.g2', metal:'materials.g2', iron:'iron.g2', elec:'electronics.g2', rare:'rare-materials.g2', mp:'manpower.g2', storage:'storage',
+  gold:'gold-x.g2'};   // C14 Style 2 (glossy), the owner's pick of 2026-12-03 (ART-8); the missiles crate keeps its picture. 'gold' (the 2x2 stack, ART-10) waits for gold in the rules: nothing asks for it yet
+const RES_WIDE = {elec:148/128, iron:161/128, cash:156/128, gold:147/128};   // pictures wider than tall (as tall as the others: the page shows them at their own width, img.ri.wide; measured on the 128 px files)
+const icon = (k, sz = 14, cls = '') => {
   const f = RES_PIC[k], wr = RES_WIDE[k] || 0, w = wr ? Math.round(sz*wr) : sz; return f ? `<img class="ri${wr ? ' wide' : ''}${cls ? ' ' + cls : ''}" src="assets/art/res-${f}.webp" srcset="assets/art/res-${f}.webp ${Math.round(64*(wr || 1))}w, assets/art/res-${f}@2x.webp ${Math.round(128*(wr || 1))}w" sizes="${w}px" width="${w}" height="${sz}" alt="" draggable="false">` : ''; };
 const upkTxt = t => { const U = UNITS[t], k = U.pack || 1, m = MAINT[t], f = x => +(x*k).toFixed(2), g = x => (+(x*k).toFixed(1)).toLocaleString('en-US'); return `Daily upkeep${k > 1 ? ' per card' : ''}: ` + [`$${f(U.upk)}M`, U.fuel ? `${g(U.fuel)} oil` : '', m.iron ? `${g(m.iron)} iron` : '', m.elec ? `${g(m.elec)} electronics` : ''].filter(Boolean).join(', ') + '.'; };
 const TICON = {

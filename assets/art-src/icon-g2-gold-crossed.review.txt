@@ -1,0 +1,2 @@
+FLAG
+- 1. Bars are stacked parallel to each other instead of criss-crossed at a right angle.
