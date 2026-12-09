@@ -1,0 +1,2 @@
+FLAG (flagged: top)
+- Point 1 (top): Antenna masts are missing, the mid-roof antenna mount is absent, and the hood geometry is distorted and asymmetrical.

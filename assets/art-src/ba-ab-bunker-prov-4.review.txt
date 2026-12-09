@@ -1,0 +1,3 @@
+FLAG
+- 1: The dugout features a single widened aperture rather than a distinct second firing slit.
+- 4: The subject fills significantly less than 90 percent of the frame.

@@ -17,7 +17,7 @@ const out = n => __dirname + '/stealth-' + n + '.png';
   ck('tree: Strategic Bomber Upgrade is open after the Heavy Bomber', n2 && /st-open/.test(n2.cls), n2);
   ck('tree: the Stealth Bomber is locked and names both prerequisites (no label on the node: in its tooltip)', n3 && /st-lock/.test(n3.cls) && /Needs Strategic Bomber Upgrade and Stealth Airframes/.test(n3.title) && !n3.text, n3);
   ck('tree: the Stealth Bomber sits below the Strategic Bomber Upgrade', n3 && n2 && +n3.row > +n2.row, [n2 && n2.row, n3 && n3.row]);
-  ck('tree: no connector lines across columns (one straight line per column)', await p.evaluate(() => !document.querySelector('.rs-lines') && document.querySelectorAll('.rk-vl').length === 4));
+  ck('tree: no connector lines across columns (one straight line per column)', await p.evaluate(() => !document.querySelector('.rs-lines') && document.querySelectorAll('.rk-vs.s-end').length === 4));
   await p.click('.rnode[data-id="u_stealth"]'); await p.waitForTimeout(250);
   const det = await p.evaluate(() => ({ req: [...document.querySelectorAll('.rs-card .rc-need .rs-dr')].map(e => e.innerText.trim()).filter(t => /^Needs/.test(t)), btn: (document.querySelector('.rs-card .rs-db') || {}).innerText }));
   ck('detail: two "Needs" lines and a disabled button that says why', det.req.length === 2 && /Strategic Bomber Upgrade/.test(det.req[0]) && /Stealth Airframes/.test(det.req[1]) && /needs/i.test(det.btn || ''), det);

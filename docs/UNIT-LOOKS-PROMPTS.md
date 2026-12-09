@@ -1295,6 +1295,8 @@ Each prompt is `prefix` + blank line + `subject` + blank line + `style`, exactly
 
 ### Interceptor (a fast high-altitude fighter) (`int`): 45 prompts, built from these words
 
+*(The Interceptor left the game in anti-air job 2. Its pictures stay in the repository but are left out of the builds.)*
+
 Class of picture: `air`. Files: `assets/art-src/ul-int-<group>-<look>-<side|scene|top>.webp`. Batches: 1 = the 5 look-1 side views, 2 = the 10 look-2 and look-3 side views, 3 = the 30 scenes and top-downs (each from its own side view).
 
 Each prompt is `prefix` + blank line + `subject` + blank line + `style`, exactly as `python3 -I tools/gen-art.py --dry-run ul-int-nato-1-side` prints it. The prefix, the style and the class frames are the shared blocks of the section "The other units" above; what is unit-specific is below.

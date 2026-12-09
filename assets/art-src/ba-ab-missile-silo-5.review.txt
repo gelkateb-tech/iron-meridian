@@ -1,0 +1,2 @@
+FLAG
+- Point 1: Only one silo half-door opened instead of both doors folding back.

@@ -17,6 +17,8 @@
 //                             wars (start, end, length), economy per nation per day, stocks piling up, idle hours per nation, ms per game day
 //   --provoke K               every 10 days the harness makes K pairs of neighbouring computer nations at peace declare war (the computer never
 //                             starts one, AI_STARTS_WARS), so there is fighting to measure. Uses the harness's own dice, never the rules'
+//   --xp                      the player XP (xp.js, docs/XP-RANKS-PROPOSAL.md) every nation would earn as if it were a person: kills, buildings
+//                             and the win bonus, per nation and in total (the measurement of the owner's "how much of the 800 comes from buildings")
 //   --json <file>             the whole report as JSON;  --check (with the flags above): the first seed is also played with no observer and
 //                             the state hashes must be equal (observation changes nothing and uses none of the rules' dice)
 //   --selftest                faults put on purpose into copies of a saved game (a ship on land, NaN money, a never-ending timer, a bad
@@ -81,13 +83,13 @@ const XN = ['count', 'groundN', 'shipsN', 'shipsOnly', 'ground', 'shipPlaceOk', 
   'trStatus', 'trState0', 'computeBlockade', 'stopsEta', 'legH', 'natPower', 'QUEUE_MAX', 'rLevel', 'has', 'buildCost', 'DOM_T', 'RANGE_KM', 'rangedOf', 'rangeOf', 'orderBombard', 'bombardInfo',
   'tradeIncome', 'RES_K', 'cmdList', 'removeEmpty', 'armyHP', 'effHP', 'rng', 'warsOf0', 'portOk', 'landOk', 'canEnter', 'moraleOf', 'unrestOf', 'morOf', 'occSt', 'popOf', 'rPack', 'canBuildHere', 'linkCheck',
   'frontage', 'atMove', 'airCheck', 'canDrop', 'rNextLv', 'rOpen', 'nextLvl', 'canRecruit', 'queueWhy', 'warTerms', 'friendly', 'trSpot', 'trDetour', 'armyXY', 'kmBetween', 'seaIndex'];
-const XRET = '\nreturn {IM, X:{' + XN.map(n => `${n}: typeof ${n} === 'undefined' ? undefined : ${n}`).join(', ') + '}};', SRCX = SRC.replace(/\nreturn IM;$/, XRET);
+const XRET = '\nreturn {IM, X:{' + XN.map(n => `${n}: typeof ${n} === 'undefined' ? undefined : ${n}`).join(', ') + '}, get:n => eval(n)};', SRCX = SRC.replace(/\nreturn IM;$/, XRET);
 // a rule mutant (--selftest): the same source with one text in one rules file replaced, in memory only (the files on disk are not touched).
 // n: how many times the text was found (it must be 1: a rule that changed since the mutant was written shows as "mutation point not found")
 function mutSrc(file, from, to){ let n = 0; const src = "'use strict';\n" + FILES.map(f => { let t = fs.readFileSync(path.join(ROOT, f), 'utf8'); if (f === file){ n = t.split(from).length - 1; t = t.replace(from, () => to); } return t; }).join('\n') + XRET;
   return {n, srcx:src}; }
 const has = k => process.argv.includes('--' + k), sarg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 && process.argv[i + 1] !== undefined ? process.argv[i + 1] : d; };
-const MULTI = ['games', 'seeds', 'invariants', 'stats', 'json', 'provoke'].some(has);
+const MULTI = ['games', 'seeds', 'invariants', 'stats', 'json', 'provoke', 'xp'].some(has);
 
 // relations read from the table only (rel() and atWar() of the rules create a missing entry: the observer never calls them)
 const rk = (a, b) => a < b ? a + ',' + b : b + ',' + a;
@@ -365,6 +367,7 @@ function playWatched(seed, days, o = {}){ const R = new Function(SRCX)(), api = 
   const nw = !o.classic; if (nw) api.useScenario('world64');
   api.newGame(seed, 0, []); const S = api.S; S.started = true;
   const W = o.watch === false ? null : makeWatch(R, {inv:o.inv, stats:o.stats, rtEvery:o.rtEvery}); if (W) W.start();
+  let XPM = null; if (o.xp){ require(path.join(ROOT, 'rank-insignia.js')); const {makeXP} = require(path.join(ROOT, 'xp.js')); XPM = makeXP(R.get, R.IM); S.nations.forEach((N, n) => XPM.track(n, null, null, {id:'g' + n})); }   // (--xp: every nation's XP, as if each were a person)
   const rnd = lcg(seed ^ 0x5bd1e995), provoked = [];
   let hours = 0, msRules = 0, wallRules = 0, err = null; const t0 = Date.now();
   while (hours < days*24 && !S.over){
@@ -377,6 +380,8 @@ function playWatched(seed, days, o = {}){ const R = new Function(SRCX)(), api = 
     names:S.nations.map(N => N.name), alive:S.nations.map(N => N.alive), ms:{total:Date.now() - t0, rules:Math.round(msRules), rulesWall:wallRules, watch:W ? W.wms : 0, roundtrip:W ? W.rtms : 0, roundtrips:W ? W.rt : 0, part:W ? W.part : null, perDay:Math.round(msRules/Math.max(1, hours/24)), perDayWall:Math.round(wallRules/Math.max(1, hours/24))},
     hash:(lines[lines.length - 1] || '').replace('state hash ', ''), summary:lines, provoked, captures:events.fxCapture || 0, units:X.UT.slice(), cost:Object.fromEntries(X.UT.map(t => [t, X.UNITS[t].cost]))};
   if (W){ rep.violations = W.violations(); if (o.stats) rep.stats = W.st; }
+  if (XPM){ rep.xp = S.nations.map((N, n) => { XPM.end(n); const r = XPM.get(n).rec; return {n, name:N.name, alive:N.alive !== false, mil:r.mil, eco:r.eco, xp:r.xp,
+    built:Object.keys(r.built).filter(k => /^\d/.test(k)).length, links:Object.keys(r.built).filter(k => k[0] === 'L').length, annex:Object.keys(r.built).filter(k => k[0] === 'A').length, war:provoked.some(w => w.by === n || w.to === n)}; }); }
   return rep; }
 
 // ---- many games' reports put together (the text report)
@@ -385,6 +390,11 @@ function aggregate(reps, o){ const out = [], U = reps[0].units, cost = reps[0].c
   out.push(`games ${reps.length} (${reps[0].world === 'world64' ? 'nations world' : 'classic world'}), seeds ${reps.map(r => r.seed).join(',')}, ${o.days} days each${o.provoke ? `, ${o.provoke} wars provoked every 10 days` : ''}`);
   out.push(`time: ${(o.wall/1000).toFixed(1)} s wall for all (${o.jobs} at once); CPU per game day: rules ${Math.round(reps.reduce((s, r) => s + r.ms.rules, 0)/days)} ms (wall ${Math.round(reps.reduce((s, r) => s + (r.ms.rulesWall || 0), 0)/days)} ms on this machine now), observer ${Math.round(reps.reduce((s, r) => s + r.ms.watch, 0)/days)} ms per game day (save/load round trips ${Math.round(reps.reduce((s, r) => s + r.ms.roundtrip, 0)/days)} of it${reps[0].ms.part ? '; ' + Object.keys(reps[0].ms.part).map(k => k + ' ' + Math.round(reps.reduce((s, r) => s + r.ms.part[k], 0)/days)).join(', ') : ''})`);
   for (const r of reps) out.push(`  seed ${r.seed}: day ${(r.hours/24).toFixed(1)}${r.over ? `, game over (${r.over.what}: ${r.over.who}) on day ${r.over.day}` : ''}${r.error ? ', EXCEPTION ' + r.error : ''}, rules ${r.ms.perDay} ms CPU/day, ${r.captures} captures, ${r.provoked.length} wars provoked, ${r.alive.filter(x => x).length} nations alive, state hash ${r.hash}`);
+  if (reps[0].xp){ const r0 = (x, d = 0) => x.toFixed(d), med = v => { const w = v.slice().sort((a, b) => a - b); return w.length ? w[w.length >> 1] : 0; };
+    out.push(`PLAYER XP (xp.js; every nation as if it were a person; win bonus not included: +${require(path.join(ROOT, 'xp.js')).WIN_COALITION} a coalition member, +${require(path.join(ROOT, 'xp.js')).WIN_SOLO} a solo win):`);
+    out.push('  game          nations  kills XP  building XP  building share | nations at war: median kills XP, median building XP, best (kills + buildings)');
+    for (const r of reps){ const L = r.xp, W = L.filter(x => x.war), sm = k => L.reduce((s0, x) => s0 + x[k], 0), best = L.slice().sort((a, b) => (b.mil + b.eco) - (a.mil + a.eco))[0];
+      out.push(`  seed ${String(r.seed).padEnd(8)} ${String(L.length).padStart(7)} ${r0(sm('mil')).padStart(9)} ${r0(sm('eco')).padStart(12)} ${(100*sm('eco')/Math.max(1, sm('eco') + sm('mil'))).toFixed(0).padStart(13)}% | ${W.length} at war: ${r0(med(W.map(x => x.mil)))}, ${r0(med(W.map(x => x.eco)))}, ${best.name} ${r0(best.mil)} + ${r0(best.eco)}`); } }
   if (reps[0].violations){ const by = new Map(); for (const r of reps) for (const v of r.violations){ const b = by.get(v.type) || by.set(v.type, {n:0, k:0, games:new Set(), ex:[]}).get(v.type); b.n++; b.k += v.k; b.games.add(r.seed); if (b.ex.length < 3) b.ex.push(`seed ${r.seed} day ${v.day} ${v.nation ? v.nation + ': ' : ''}${v.d}${v.k > 1 ? ` (seen ${v.k} times, until day ${(v.last/24).toFixed(1)})` : ''}`); }
     out.push(`INVARIANTS: ${by.size ? [...by.values()].reduce((s, b) => s + b.n, 0) + ' distinct violations of ' + by.size + ' kinds' : 'no violation'}`);
     for (const [t, b] of [...by].sort((x, y) => y[1].n - x[1].n)){ out.push(`  ${t}: ${b.n} distinct (${b.k} sightings) in ${b.games.size} of ${reps.length} games`); for (const e of b.ex) out.push('     ' + e.slice(0, 280)); } }
@@ -426,7 +436,7 @@ function aggregate(reps, o){ const out = [], U = reps[0].units, cost = reps[0].c
 
 // ---- a pool of child processes, one game each (each prints its report as one JSON line)
 function runChild(seed, o){ const cp = require('child_process'), argv = [__filename, '--child', '--seed', String(seed), '--days', String(o.days)];
-  if (o.inv) argv.push('--invariants'); if (o.stats) argv.push('--stats'); if (o.classic) argv.push('--classic'); if (o.provoke) argv.push('--provoke', String(o.provoke)); if (o.rtEvery != null) argv.push('--rt', String(o.rtEvery)); if (o.watch === false) argv.push('--nowatch');
+  if (o.inv) argv.push('--invariants'); if (o.stats) argv.push('--stats'); if (o.classic) argv.push('--classic'); if (o.provoke) argv.push('--provoke', String(o.provoke)); if (o.xp) argv.push('--xp'); if (o.rtEvery != null) argv.push('--rt', String(o.rtEvery)); if (o.watch === false) argv.push('--nowatch');
   return new Promise((res, rej) => cp.execFile(process.execPath, argv, {maxBuffer:1 << 28}, (e, so, se) => { if (e) return rej(new Error((se || '') + e.message)); try { res(JSON.parse(so.trim().split('\n').pop())); } catch (x){ rej(x); } })); }
 async function pool(tasks, n){ const out = new Array(tasks.length); let i = 0; await Promise.all(Array.from({length:Math.min(n, tasks.length)}, async () => { while (i < tasks.length){ const k = i++; out[k] = await tasks[k](); } })); return out; }
 
@@ -564,10 +574,10 @@ if (require.main === module){
       if (!r.ok) bad++; console.log(`  ${r.ok ? 'CAUGHT' : 'MISSED'}  ${r.name.padEnd(76)} -> ${r.expect}${r.ok ? '' : r.why ? ' (' + r.why + ')' : ''}${r.extra ? ' (that kind is in the control too)' : ''}${r.d ? '   [' + String(r.d).slice(0, r.ok ? 160 : 300) + ']' : ''}`); }
     console.log(bad ? `SELFTEST FAILED: ${bad} fault(s) not flagged` : `SELFTEST OK: all ${res.length - 1} faults flagged (${((Date.now() - t0)/1000).toFixed(1)} s)`); process.exit(bad ? 1 : 0); }
   else if (has('scenarios')) scenarios();
-  else if (has('child')){ const j = JSON.stringify(playWatched(SEED, DAYS, {inv:has('invariants'), stats:has('stats'), classic:has('classic'), provoke:arg('provoke', 0), rtEvery:arg('rt', 1), watch:!has('nowatch')}));
+  else if (has('child')){ const j = JSON.stringify(playWatched(SEED, DAYS, {inv:has('invariants'), stats:has('stats'), classic:has('classic'), provoke:arg('provoke', 0), rtEvery:arg('rt', 1), watch:!has('nowatch'), xp:has('xp')}));
     process.stdout.write(j + '\n', () => process.exit(0)); }   // (a large report: exit only once the pipe has it all)
   else if (MULTI){ (async () => { const seeds = has('seeds') ? sarg('seeds', '').split(',').filter(Boolean).map(Number) : Array.from({length:arg('games', 1)}, (_, i) => SEED + i*1009);
-      const o = {days:DAYS, inv:has('invariants'), stats:has('stats'), classic:has('classic'), provoke:arg('provoke', 0), rtEvery:arg('rt', 1), jobs:arg('jobs', 2)}, t0 = Date.now();
+      const o = {days:DAYS, inv:has('invariants'), stats:has('stats'), classic:has('classic'), provoke:arg('provoke', 0), rtEvery:arg('rt', 1), jobs:arg('jobs', 2), xp:has('xp')}, t0 = Date.now();
       const reps = (seeds.length === 1 && !CHECK ? [playWatched(seeds[0], DAYS, o)] : await pool(seeds.map(s => () => runChild(s, o).catch(e => { console.error(`seed ${s}: the game process failed: ${short(e)}`); return null; })), o.jobs)).filter(Boolean);
       if (!reps.length){ console.error('no game finished'); process.exit(2); }
       let same = null, checkLine = ''; if (CHECK){ const plain = await runChild(seeds[0], {...o, watch:false}); same = plain.hash === reps[0].hash;
@@ -631,8 +641,8 @@ function mechanics(srcx = SRCX){ const t0 = Date.now(), R = new Function(srcx)()
     const r1b = act('recruit a second inf (no membership: one at a time)', () => api.recruit(n, p, 'inf'), () => X.queueWhy(n, p));
     check('mobilize', 'without a membership a seat\'s city trains one unit at a time and refuses a second, with a reason', r1b.r === false && /one unit at a time/i.test(r1b.e.why), r1b.e.kind + ': ' + r1b.e.why);
     api.setMember(n, true);
-    const r2 = act('recruit a second inf (member)', () => api.recruit(n, p, 'inf')), r3 = act('recruit a third inf (queue limit 2)', () => api.recruit(n, p, 'inf'), () => X.queueWhy(n, p));
-    check('mobilize', 'a member\'s training queue holds 2 and refuses a third, with a reason', r2.r === true && r3.r === false && /queue/i.test(r3.e.why), r3.e.kind + ': ' + r3.e.why);
+    const r2 = act('recruit a second inf (War Cabinet)', () => api.recruit(n, p, 'inf')); api.recruit(n, p, 'inf'); api.recruit(n, p, 'inf'); const r3 = act('recruit a fifth inf (queue limit 4)', () => api.recruit(n, p, 'inf'), () => X.queueWhy(n, p));
+    check('mobilize', 'a War Cabinet training queue holds 4 and refuses a fifth, with a reason', r2.r === true && S.queue[p].length === 4 && r3.r === false && /queue/i.test(r3.e.why), r3.e.kind + ': ' + r3.e.why); S.queue[p].splice(2);
     const h = hours(need + 2, () => countAt(S, n, p, 'inf') > inf0); check('mobilize', `the unit is ready in its time (${need} h) at the city`, countAt(S, n, p, 'inf') === inf0 + 1 && Math.abs(h - need) <= 1, `took ${h} h, infantry ${inf0} -> ${countAt(S, n, p, 'inf')}`);
     const q = G.P.find(P => S.owner[P.id] === n && !P.city && !P.sea); if (q){ const a = act(`recruit inf in ${q.name} (not a city)`, () => api.recruit(n, q.id, 'inf'), () => X.canMobilize(n, q.id, 'inf')); check('mobilize', 'outside a city it is refused, with a reason', a.r === false && a.e.why, a.e.kind + ': ' + a.e.why); }
     const t = X.UT.find(u => X.UNITS[u].tech && !X.unlocked(n, u) && X.UNITS[u].cls !== 'air'); if (t){ const a = act(`recruit ${t} (not researched)`, () => api.recruit(n, p, t), () => X.canMobilize(n, p, t)); check('mobilize', 'a unit not researched is refused, with a reason', a.r === false && /Research/.test(a.e.why), a.e.kind + ': ' + a.e.why); } }

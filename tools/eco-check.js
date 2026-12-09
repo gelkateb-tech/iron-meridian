@@ -103,7 +103,7 @@ for (const scn of Object.keys(R.SCENARIOS)){ const Q = load(); Q.useScenario(scn
 { const Q = load(), a2 = Q.IM.api; a2.newGame(11, 0, [0]); const T = a2.S, N = T.nations[0]; T.started = true; N.oil = 200*K; N.cash = 500;
   ok(a2.postOffer(0, 'oil', 60*K, 90, 'sell') === 60*K && a2.postOffer(0, 'iron', 40*K, 0.1, 'buy') === 40*K && N.oil === 140*K && near(N.cash, 496), 'posting the two offers');
   for (let h = 0; h < 96; h++) a2.tick(); const L = a2.desk(0).log.map(e => e.text).filter(t => /expired/.test(t));
-  ok(!T.book.some(o => o.seller === 0) && L.length === 2 && L.some(t => /^Your sell offer of 60,000 oil at \$90\.00M per 1,000 barrels expired unsold\. The 60,000 oil are back in your stock/.test(t)) && L.some(t => /^Your buy offer for 40,000 iron at \$0\.10M per 1,000 tons expired unfilled\. The \$4M held for it is back in your treasury\.$/.test(t)), 'expired offers: ' + JSON.stringify(L));
+  ok(!T.book.some(o => o.seller === 0) && L.length === 2 && L.some(t => /^Your sell offer of 60,000 oil at \$90\.0M per 1,000 barrels expired unsold\. The 60,000 oil are back in your stock/.test(t)) && L.some(t => /^Your buy offer for 40,000 iron at \$0\.1M per 1,000 tons expired unfilled\. The \$4M held for it is back in your treasury\.$/.test(t)), 'expired offers: ' + JSON.stringify(L));
   const mid = T.nations.filter(M => M.mid).map(M => M.name).sort().join(), sm = T.nations.filter(M => M.small && M.mid).length;
   ok(mid === 'France,Iran,Turkey' && !sm, 'medium powers: ' + mid); }
 

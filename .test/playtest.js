@@ -39,7 +39,7 @@ const tag = (LABEL ? LABEL + '-' : '') + (PHONE ? 'phone' : 'desk') + '-' + NATI
   const shot = n => p.screenshot({ path: path.join(OUT, `pt-${tag}-${n}.png`) }).catch(() => {});
   const T = {}; const tl0 = Date.now();
   // ---- the start screen
-  await p.goto('file://' + PAGE + '?start=nations'); await p.waitForSelector('[data-act="pick"]', { timeout: 60000 }); T.startScreenMs = Date.now() - tl0;
+  await p.goto('file://' + PAGE + '?start=nations'); await require('./pick-nation.js').toPicker(p); T.startScreenMs = Date.now() - tl0;
   const regs = await p.$$eval('[data-act="pickreg"]', a => a.map(x => x.dataset.k)); ok('start screen: no region tabs, one search box', regs.length === 0 && await p.locator('#pickq').count() === 1, regs);
   await shot('start');
   // one list of every nation, the biggest powers first (35b2c23): by provinces, then cities, then name (as .test/nat-world.js checks it)
@@ -106,10 +106,11 @@ const tag = (LABEL ? LABEL + '-' : '') + (PHONE ? 'phone' : 'desk') + '-' + NATI
         return { none: true, tried, ids, branches: brs.length }; });
       ok('start a research project', r.on, r); }
     await esc(); }
-  // save to slot 1 and load it back (Settings)
-  { await p.keyboard.press('o'); await p.waitForTimeout(400); const h0 = (await st()).hour, has = await p.locator('[data-act="slot-save"]').count();
-    if (has){ await p.locator('[data-act="slot-save"]').first().click(); await p.waitForTimeout(400); await p.locator('[data-act="slot-load"]').first().click(); await p.waitForTimeout(1500); }
-    const s = await st(); ok('save to a slot and load it', has > 0 && s.hour === h0 && (await p.evaluate(() => window.__im.S.nations.find(N => !N.ai).name)) === NATION, { has, h0, s }); await esc(); }
+  // leave to the main menu and come back from My Games (Settings > Main menu; the lobby: the save slots became My Games entries)
+  { await p.keyboard.press('o'); await p.waitForTimeout(400); const h0 = (await st()).hour, has = await p.locator('#sheet [data-act="lb-menu"]').count();
+    if (has){ await p.locator('#sheet [data-act="lb-menu"]').first().click(); await p.waitForTimeout(600); await p.click('#lbt-games'); await p.waitForTimeout(300); await p.click('#lbs-my'); await p.waitForTimeout(400);
+      await p.locator('#lbMy [data-lb="enter"]').first().click(); await p.waitForTimeout(1500); }
+    const s = await st(); ok('leave to the main menu and continue from My Games', has > 0 && s.hour === h0 && (await p.evaluate(() => window.__im.S.nations.find(N => !N.ai).name)) === NATION && await p.evaluate(() => document.getElementById('lobby').hidden), { has, h0, s }); await esc(); }
   await p.click('#sp0').catch(() => {}); await center(me.cap, 2); await p.waitForTimeout(500);
   // ---- the clock: N game days at each speed
   const runs = [];

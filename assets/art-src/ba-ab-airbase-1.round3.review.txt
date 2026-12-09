@@ -1,0 +1,3 @@
+FLAG
+- 1: The jet lacks key design features of reference 3, such as the forward canards.
+- 6: The replacement jet closely resembles a real F-22 Raptor.

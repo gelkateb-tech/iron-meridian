@@ -6,7 +6,7 @@ const OUT = process.argv[2] || __dirname;
   for (const [name, vp, mob] of [['desk', { width: 1440, height: 900 }, false], ['phone', { width: 390, height: 844 }, true]]){
     const ctx = await b.newContext({ viewport: vp, isMobile: mob, hasTouch: mob, deviceScaleFactor: mob ? 2 : 1 }); const p = await ctx.newPage();
     p.on('pageerror', e => errs.push(name + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(name + ' console: ' + m.text()); });
-    await p.goto('file://' + __dirname + '/page.html'); await p.waitForTimeout(500);
+    await p.goto('file://' + __dirname + '/page.html'); await p.waitForTimeout(500); await require('./pick-nation.js').toPicker(p);
     await p.click('[data-act="pick"][data-p="0"]'); await p.click('[data-act="begin"]'); await p.click('[data-act="start"]');
     await p.waitForFunction(() => window.__im && !window.__im.camFly, null, { timeout: 15000 }).catch(() => {});
     const info = await p.evaluate(() => { const im = window.__im, S = im.S, N = S.nations[0], cap = N.capital;

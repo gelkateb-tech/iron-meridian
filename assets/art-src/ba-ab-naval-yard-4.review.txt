@@ -1,0 +1,3 @@
+FLAG
+- 4: Subject is not centred, leaving excessive empty space in the lower half of the frame.
+- 1: Inconsistent progression from reference as the second pier crane is missing.

@@ -22,7 +22,7 @@ function aggregate(prof){ const byId = new Map(); prof.nodes.forEach(n => byId.s
   await ctx.addInitScript(() => { let a = 12345; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0)/4294967296; }; });
   const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   const cdp = await ctx.newCDPSession(p), tap = sel => PHONE ? p.tap(sel) : p.click(sel);
-  await p.goto('file://' + (path.isAbsolute(PAGE) ? PAGE : path.join(__dirname, PAGE))); await p.waitForTimeout(800);
+  await p.goto('file://' + (path.isAbsolute(PAGE) ? PAGE : path.join(__dirname, PAGE))); await p.waitForTimeout(800); await require('./pick-nation.js').toPicker(p);
   await tap('[data-act="pickscn"][data-k="world64"]'); await p.waitForTimeout(300);
   const i = await p.evaluate(() => SCENARIOS.world64.powers.findIndex(P => P.name === 'Germany')); await tap(`[data-act="pick"][data-p="${i}"]`); await p.waitForTimeout(200);
   await p.evaluate(() => document.querySelector('[data-act="begin"]').scrollIntoView()); await tap('[data-act="begin"]'); await p.waitForTimeout(1300);

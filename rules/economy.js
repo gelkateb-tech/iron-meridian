@@ -59,6 +59,15 @@ function convoyDay(){ CONVOY_LOST = new Set(); S.convoys = (S.convoys || []).fil
   if (S.convoys.length > 60) S.convoys.splice(0, S.convoys.length - 60); }
 // storage: goods RES_K times 400 + 15 per province; manpower (k = 'mp', in thousands of people, not scaled) 400 + 15 per province
 const stockCap = (n, k) => (k === 'mp' ? 1 : RES_K)*(400 + 15*ownedBy(n).length);
+/* Money or manpower ran short at the day change (MERCENARIES question 12 (a), owner 2026-12-03): one mercenary leaves that day, the most wounded
+   first (the force and kind whose wounds are the largest share of their health; ties: the older force, then MERC_T order), taking the worst of
+   the kind's pooled wounds with it. The outpost stays. Only in a mercenary game (S.mc): no dice drawn */
+function mercLeave(n){ if (!mercOn()) return null; let best = null, bw = -1;
+  for (const a of armiesOf(n)) for (const t of MERC_T){ const q = a.u[t]; if (!q) continue; const w = (a.w[t] || 0)/(q*UNITS[t].hp); if (w > bw){ bw = w; best = {a, t}; } }
+  if (!best) return null; const {a, t} = best, hp = UNITS[t].hp;
+  a.u[t]--; a.w[t] = a.u[t] ? Math.max(0, (a.w[t] || 0) - Math.min(a.w[t] || 0, hp*0.99)) : 0;
+  const N = S.nations[n]; tell(n, `A ${UNITS[t].name} unit left your service: ${N.short && N.short.cash ? 'the treasury could not pay it' : 'not enough manpower for the mercenaries’ upkeep'}. Your ${BUILD.merc.name} stays.`, 'bad', a.at);
+  removeEmpty(); IM.emit('mercLeft', n, t); return t; }
 const SHORT_MSG = {oil:'Oil shortage: Armor and Strike Jets are slowed and weakened.', iron:'Iron shortage: armor, artillery and warships go without spare parts (-20% attack, -15% defence). Buy iron on the Market (T) or build an Arms Industry in an iron city.', elec:'Electronics shortage: aircraft, drones, air defence and warships go without spares (-20% attack, -10% defence). Buy electronics on the Market (T) or build an Arms Industry in an electronics city.', cash:'Treasury empty: upkeep is unpaid.'};
 let INCC = {v:-1, S:null, m:[]};
 function income(n){ if (!keep()) return (INCC.v === tickVer && INCC.S === S && INCC.m[n]) || income0(n); if (INCC.v !== tickVer || INCC.S !== S) INCC = {v:tickVer, S, m:[]}; return INCC.m[n] || (INCC.m[n] = income0(n)); }
@@ -77,8 +86,8 @@ function income0(n){
   if (!isSeat(n) && S.diff){ const dm = diffOf().inc; for (const k in g) g[k] *= dm; }
   if (S.rel){ const tired = warsOf(n).filter(m => S.hour - rel(n, m).since > 240).length; g.cash *= 1 - Math.min(0.2, 0.05*tired); }
   const trade = tradeIncome(n); for (const k of DEAL_K) g[k] += trade[k];   // trade routes (after the administration and difficulty factors)
-  for (const a of armiesOf(n)) for (const t of UT){ const q = a.u[t]; if (!q) continue; u.cash += q*UNITS[t].upk; u.oil += q*UNITS[t].fuel; u.iron += q*MAINT[t].iron; u.elec += q*MAINT[t].elec; }
-  for (const p of ownedBy(n)){ const l = S.bld[p].fort; if (l > 0) u.cash += BUNKER_LV[Math.min(BUNKER_LV.length - 1, l)].upk; }   // the Bunker's upkeep (money a day; the only building with one)
+  for (const a of armiesOf(n)) for (const t of UT){ const q = a.u[t]; if (!q) continue; u.cash += q*UNITS[t].upk; u.oil += q*UNITS[t].fuel; u.iron += q*MAINT[t].iron; u.elec += q*MAINT[t].elec; const um = UNITS[t].upkMp; if (um) u.mp += q*um; }   // (upkMp: the mercenaries' manpower a day)
+  for (const p of ownedBy(n)){ const l = S.bld[p].fort; if (l > 0) u.cash += BUNKER_LV[Math.min(BUNKER_LV.length - 1, l)].upk; const m = S.bld[p].merc; if (m > 0) u.mp += mercUpk(m); }   // the Bunker's upkeep (money a day); the Mercenary Outpost's (manpower a day, MERC_LV upkMp: paid whether or not mercenaries are alive)
   { const dd = n >= 0 && S.nations[n] ? DOCTRINES[S.nations[n].doc] : null; if (dd && dd.upk) u.cash *= dd.upk; }
   const net = {}; for (const k in g) net[k] = g[k] - u[k];
   return {gross:g, upkeep:u, net, eff, cash:g.cash, upk:u.cash, trade};
@@ -172,11 +181,11 @@ function bookNote(o, n, r, pr = o.price){ const B = S.nations[o.seller]; if (o.q
   if (isSeat(o.seller)) tell(o.seller, isBid(o) ? `${S.nations[n].name} sold you ${fmt(r)} ${rlbl(o.res)} through your buy offer for $${fmt(lotCash(r, pr))}M.` : `${S.nations[n].name} bought ${fmt(r)} ${rlbl(o.res)} from your offer for $${fmt(lotCash(r, pr))}M.`, 'good', null); }
 // a computer nation's sell offer of good k that ran out unsold makes its next one 5% cheaper (six steps at most, never below 0.72x); a sale resets it
 function mkStep(N, k, unsold){ const U = N.mkU || (N.mkU = {}); if (unsold) U[k] = Math.min(6, (U[k] || 0) + 1); else delete U[k]; if (!Object.keys(U).length) delete N.mkU; }
-// a computer nation's price for a new offer of good k, kept clear of its own offers on the other side: a buy offer a cent under its cheapest
-// sell offer of k, a sell offer a cent over its highest buy offer of k (its own two offers never trade, so a seat could otherwise buy from it
+// a computer nation's price for a new offer of good k, on the price step (MKT_STEP, 0.1) and kept clear of its own offers on the other side: a buy
+// offer a step under its cheapest sell offer of k, a sell offer a step over its highest buy offer of k (its own two offers never trade, so a seat could otherwise buy from it
 // and sell straight back to it at a profit). 0: no price fits (a buy offer is then not posted)
 function ownPx(n, k, bid, p){ let v = bid ? 1e9 : 0; for (const o of S.book || []) if (o.seller === n && o.res === k && o.qty > 0 && isBid(o) !== bid) v = bid ? Math.min(v, o.price) : Math.max(v, o.price);
-  const r = bid ? Math.min(p, v - 0.01) : Math.max(p, v + 0.01); return r >= BOOK_MIN_PRICE ? +r.toFixed(2) : 0; }
+  const r = pxR(bid ? Math.min(p, v - MKT_STEP) : Math.max(p, v + MKT_STEP)); return r >= BOOK_MIN_PRICE ? r : 0; }
 // a computer nation buys up to q units of good k from sell offers priced at most maxP (cheapest first); returns what it got
 function bookTake(n, k, q, maxP){ const N = S.nations[n]; let got = 0;
   for (const o of (S.book || []).filter(o => !isBid(o) && o.res === k && o.qty > 0 && o.price <= maxP && bookOK(n, o)).sort(byAsk)){
@@ -223,8 +232,8 @@ function bookDay(){ const M = mkt(); S.book = (S.book || []).filter(o => o.qty >
     for (const k of MKT_K.slice().sort((a, b) => N[b]/hiOf(b) - N[a]/hiOf(a))){ if (mine >= 5) break;
       const hi = hiOf(k), lo = Math.min(cap*0.35, BOOK_LO[k] || 1e9);   // a metal hoard is listed from 900 units (sold nation to nation: no effect on the world price)
       if (N[k] > hi && rng() < 0.45 && !S.book.some(o => o.seller === N.id && o.res === k && !isBid(o))){ const big = N[k] > 2*hi, qty = kRound(Math.min(N[k] - lo, 250*RES_K, (30 + rng()*60)*RES_K + 0.25*(N[k] - hi))); if (qty < 10*RES_K) continue;
-        N[k] -= qty; mine++; S.book.push({id:S.nid++, type:'sell', seller:N.id, res:k, qty, q0:qty, price:ownPx(N.id, k, false, +(M.p[k]*Math.max(0.72, (big ? 0.86 + rng()*0.18 : 0.92 + rng()*0.25) - 0.05*((N.mkU || {})[k] || 0))).toFixed(2)), exp:S.hour + 72}); }
-      else if (N[k] < bidLine(N, k) && N.cash - aiFloor(N) > 7.5*M.p[k] && rng() < 0.5 && !S.book.some(o => o.seller === N.id && o.res === k && isBid(o))){ const L = bidLine(N, k), urg = Math.max(0, Math.min(1, 1 - N[k]/L)), price = ownPx(N.id, k, true, +(M.p[k]*(0.9 + 0.12*urg + 0.04*mkH(N.id, S.hour, MKT_K.indexOf(k)))).toFixed(2)); if (!price) continue;
+        N[k] -= qty; mine++; S.book.push({id:S.nid++, type:'sell', seller:N.id, res:k, qty, q0:qty, price:ownPx(N.id, k, false, pxR(M.p[k]*Math.max(0.72, (big ? 0.86 + rng()*0.18 : 0.92 + rng()*0.25) - 0.05*((N.mkU || {})[k] || 0)))), exp:S.hour + 72}); }
+      else if (N[k] < bidLine(N, k) && N.cash - aiFloor(N) > 7.5*M.p[k] && rng() < 0.5 && !S.book.some(o => o.seller === N.id && o.res === k && isBid(o))){ const L = bidLine(N, k), urg = Math.max(0, Math.min(1, 1 - N[k]/L)), price = ownPx(N.id, k, true, pxR(M.p[k]*(0.9 + 0.12*urg + 0.04*mkH(N.id, S.hour, MKT_K.indexOf(k))))); if (!price) continue;
         const lots = Math.floor(Math.min(40, (L - N[k])/MKT_LOT, (N.cash - aiFloor(N))*0.4/price, (cap - N[k])/MKT_LOT)), qty = lots*MKT_LOT; if (lots < 3) continue;
         N.cash -= lots*price; mine++; S.book.push({id:S.nid++, type:'buy', seller:N.id, res:k, qty, q0:qty, price, exp:S.hour + 72}); } } }
   aiAllowance();
@@ -270,7 +279,7 @@ function aiAllowance(){ const M = mkt();
     const line = k => Math.min(0.6*cap, Math.max(2*AI_SHORT[k], 20*Math.max(0, inc.upkeep[k]))); let k = MKT_K.slice().sort((a, b) => N[a]/line(a) - N[b]/line(b) || MKT_K.indexOf(a) - MKT_K.indexOf(b))[0], f, room;
     if (N[k] < line(k)){ f = 0.84 + 0.10*mkH(N.id, S.hour, 7); room = line(k) - N[k]; }
     else { const d = Math.floor(S.hour/72); k = null; for (let i = 0; i < MKT_K.length; i++){ const kk = MKT_K[(N.id + d + i) % MKT_K.length]; if (N[kk] < 0.75*cap){ k = kk; break; } } if (!k) continue; f = 0.72 + 0.08*mkH(N.id, S.hour, 9); room = 0.75*cap - N[k]; }
-    const price = ownPx(N.id, k, true, +(M.p[k]*f).toFixed(2)); if (!price) continue; const V = Math.min(N.cash - 10, 0.25*Math.max(0, inc.gross.cash)), lots = Math.floor(Math.min(V/price, room/MKT_LOT, 40)); if (lots < 2) continue;
+    const price = ownPx(N.id, k, true, pxR(M.p[k]*f)); if (!price) continue; const V = Math.min(N.cash - 10, 0.25*Math.max(0, inc.gross.cash)), lots = Math.floor(Math.min(V/price, room/MKT_LOT, 40)); if (lots < 2) continue;
     N.cash -= lots*price; S.book.push({id:S.nid++, type:'buy', seller:N.id, res:k, qty:lots*MKT_LOT, q0:lots*MKT_LOT, price, exp:S.hour + 72, stock:1}); } }
 // the depth floor: every good has at least 3 computer offers on each side. A side with fewer gets bargain bids (2-8 lots at 0.74-0.82x the world price,
 // at most 6% of the bidder's money above $10M) from the richest computer nations with room (under 75% of their storage) and no bid of their own for it,
@@ -278,25 +287,35 @@ function aiAllowance(){ const M = mkt();
 // week nobody has a surplus yet (every nation starts below its shortage line): small lots at 1.25-1.35x (5,000 from a nation whose cities make the good and
 // that holds 20,000 or more; else 5-10K, a third of the stock above its low line AI_LOW), dear enough that the computer nations
 // do not buy them back (they pay 1.15x at most), so a person can buy a little from day 1. Marked depth:1; they do not count toward a nation's five listings. Also run once at the start
-// of a game (bookOpen), so the first day's market is not empty. A depth bid stays a cent under the cheapest sell offer its bidder could take, a depth ask a cent
-// over the highest buy offer (bookEdge), so the floor adds depth without crossing the book (bookCross covers the rest). No rng(): the prices are jittered by mkH
+// of a game (bookOpen), so the first day's market is not empty. A depth bid stays a price step (0.1) under the cheapest sell offer its bidder could take, a depth ask
+// a step over the highest buy offer (bookEdge), so the floor adds depth without crossing the book (bookCross covers the rest). No rng(): the prices are jittered by mkH
 // the best price on the other side of good k that nation n could trade with: the cheapest sell offer (bid false) or the highest buy offer (bid true)
 // (n's own offers count too: a nation's own sell offer is never cheaper than its own buy offer for the same good, see ownEdge)
 const bookEdge = (n, k, bid) => { let v = bid ? 0 : 1e9; for (const o of S.book) if (o.res === k && isBid(o) === bid && o.qty > 0 && (o.seller === n || (!atWar(n, o.seller) && !embargoed(n, o.seller) && canSee(o, n)))) v = bid ? Math.max(v, o.price) : Math.min(v, o.price); return v; };
 function depthFloor(open){ const M = mkt(), AIs = S.nations.filter(N => N.alive && !isSeat(N.id)), early = open || S.hour < 24*7; if (!S.book) S.book = [];
   for (const k of MKT_K){ const ai = o => o.res === k && !isSeat(o.seller); let nb = S.book.filter(o => ai(o) && isBid(o)).length, na = S.book.filter(o => ai(o) && !isBid(o)).length;
     if (nb < 3) for (const N of AIs.slice().sort((a, b) => b.cash - a.cash || a.id - b.id)){ if (nb >= 3) break; const cap = stockCap(N.id); if (N[k] >= 0.75*cap || S.book.some(o => o.seller === N.id && o.res === k && isBid(o))) continue;
-      const lo = bookEdge(N.id, k, false), price = +Math.max(0.01, Math.min(M.p[k]*(0.74 + 0.08*mkH(N.id, S.hour, 17)), lo - 0.01)).toFixed(2), lots = Math.floor(Math.min(8, 0.06*(N.cash - 10)/price, (0.75*cap - N[k])/MKT_LOT)); if (lots < 2) continue;
+      const lo = bookEdge(N.id, k, false), price = pxR(Math.max(BOOK_MIN_PRICE, Math.min(M.p[k]*(0.74 + 0.08*mkH(N.id, S.hour, 17)), lo - MKT_STEP))), lots = Math.floor(Math.min(8, 0.06*(N.cash - 10)/price, (0.75*cap - N[k])/MKT_LOT)); if (lots < 2) continue;
       N.cash -= lots*price; const o = {id:S.nid++, type:'buy', seller:N.id, res:k, qty:lots*MKT_LOT, q0:lots*MKT_LOT, price, exp:S.hour + 72, depth:1}; S.book.push(o); bookCross(o); if (o.qty > 0) nb++; }
     const asks = pre => { for (const N of AIs.slice().sort((a, b) => b[k] - a[k] || a.id - b.id)){ if (na >= 3) break; if (S.book.some(o => o.seller === N.id && o.res === k)) continue;
       const sur = pre ? (N[k] >= 20*RES_K && aiMains(N.id).has(k) ? 15*RES_K : N[k] - AI_LOW[k]) : N[k] - AI_SHORT[k] - 15*Math.max(0, income(N.id).upkeep[k]), q = kFloor(Math.min(pre ? 10*RES_K : 30*RES_K, sur/3)); if (q < (pre ? 5 : 10)*RES_K) continue;
-      N[k] -= q; const o = {id:S.nid++, type:'sell', seller:N.id, res:k, qty:q, q0:q, price:+Math.max(M.p[k]*(pre ? 1.25 + 0.10*mkH(N.id, S.hour, 19) : 1.06 + 0.10*mkH(N.id, S.hour, 19)), bookEdge(N.id, k, true) + 0.01).toFixed(2), exp:S.hour + 72, depth:1}; S.book.push(o); bookCross(o); if (o.qty > 0) na++; } };
+      N[k] -= q; const o = {id:S.nid++, type:'sell', seller:N.id, res:k, qty:q, q0:q, price:pxR(Math.max(M.p[k]*(pre ? 1.25 + 0.10*mkH(N.id, S.hour, 19) : 1.06 + 0.10*mkH(N.id, S.hour, 19)), bookEdge(N.id, k, true) + MKT_STEP)), exp:S.hour + 72, depth:1}; S.book.push(o); bookCross(o); if (o.qty > 0) na++; } };
     if (na < 3) asks(early); if (na < 3 && !early) asks(true); } }   // (after the first week too: a scarce good, iron in the classic world, still shows small premium lots rather than none)
 // a new game (newGame, rules/state.js): the depth floor, so the Market shows offers from the first hour. M.bk marks a market that has its
 // depth floor (every new game: mkt() sets it); a save from before it (restore, rules/state.js) gets one at load (bookMigrate), so its Market is not
 // empty until the next daily step. A save that has it changes nothing at load
 function bookOpen(){ mkt(); depthFloor(true); }
 function bookMigrate(){ const had = S.mkt && S.mkt.bk, M = mkt(); if (had) return; M.bk = 1; depthFloor(false); }
+// a save from before the price step (MKT_STEP, owner 2026-11-30 B2) holds offers priced in cents: at load (restore, rules/state.js, before bookMigrate)
+// each moves onto the step. A sell offer rounds up (it holds goods, not money, so nothing moves), a buy offer rounds down and its maker gets back the
+// money held above the new price (rounding a buy offer up would need money it never held). So nothing is made or lost, and no two offers cross that did
+// not cross before (asks only rise, bids only fall). A buy offer under the lowest price (0.1) keeps the lots its money pays for at 0.1, the rest goes
+// back. A save already on the step changes nothing
+function pxMigrate(){ if (!S.book) return; let cut = false;
+  for (const o of S.book){ if (!(o.qty > 0)) continue; const bid = isBid(o), p = Math.max(BOOK_MIN_PRICE, bid ? pxDn(o.price) : pxUp(o.price)); if (p === o.price) continue;
+    if (bid){ const held = lotCash(o.qty, o.price), q = Math.min(o.qty, lotsFor(held + 1e-9, p)); S.nations[o.seller].cash += held - lotCash(q, p); if (o.q0 != null) o.q0 = Math.max(q, o.q0 - (o.qty - q)); if (q < o.qty) cut = true; o.qty = q; }
+    o.price = p; }
+  if (cut) S.book = S.book.filter(o => o.qty > 0); }
 // the stock below which an AI takes a sell listing: oil about 25 days of fuel for a big consumer, twice the usual line when the listing is cheap
 function aiBookNeed(N, ask){ return (ask.res === 'oil' ? Math.max(AI_NEED.oil, 25*income(N.id).upkeep.oil) : AI_NEED[ask.res] || 70*RES_K)*(ask.price < MKT_BASE[ask.res]*0.85 ? 2 : 1); }
 // nation n takes q units of order-book offer id (buys from a sell offer, sells into a buy offer); returns the amount traded. It takes what it asked for,
@@ -320,10 +339,11 @@ function topOffers(n, k, side, cnt = 3){ const L = (S.book || []).filter(o => o.
 function cancelOffer(n, id){ const o = (S.book || []).find(x => x.id === id); if (!o || o.seller !== n || !(o.qty > 0)) return 0; const N = S.nations[n], q = o.qty;
   if (isBid(o)) N.cash += lotCash(q, o.price); else N[o.res] += q; S.book = S.book.filter(x => x !== o); return q; }
 // nation n posts an offer on the order book; returns the quantity listed (what it holds or can pay for), 0 when nothing was
-// (the price is rounded to whole cents first and the money held at that price, so the listing, its fills and its refund all use one price; below BOOK_MIN_PRICE nothing is listed)
-const BOOK_MIN_PRICE = 0.01;   // the lowest price per lot an offer can carry ($M per MKT_LOT units)
+// (the price is rounded to the price step first, MKT_STEP: 0.1, and the money held at that price, so the listing, its fills and its refund all use one
+// price; below BOOK_MIN_PRICE nothing is listed)
+const BOOK_MIN_PRICE = MKT_STEP;   // the lowest price per lot an offer can carry ($M per MKT_LOT units): one step, $0.1M
 function postOffer(n, k, qty, price, type = 'sell', priv = false){ const N = S.nations[n]; if (!(price > 0) || !(qty > 0) || !MKT_BASE[k] || (type !== 'sell' && type !== 'buy')) return 0;   // (market goods only; a sell or a buy offer)
-  const pr = Math.round(price*100)/100; if (!(pr >= BOOK_MIN_PRICE)) return 0;
+  const pr = pxR(price); if (!(pr >= BOOK_MIN_PRICE)) return 0;
   qty = kFloor(qty);   // whole lots of MKT_LOT units, priced per lot
   if (type === 'sell'){ qty = Math.min(qty, kFloor(N[k])); if (qty <= 0) return 0; N[k] -= qty; }
   else { qty = Math.min(qty, lotsFor(N.cash, pr)); if (qty <= 0) return 0; N.cash -= lotCash(qty, pr); }
@@ -449,7 +469,7 @@ function rebelRise(p, o){ const n = rebelSize(p), g = garrisonOf(p, o), nm = pla
 // its troops, at least 2 infantry; its morale is that of land liberated), otherwise independent (the rebels stay as its garrison). As on a
 // capture: the production queue and any construction are lost (an annexing too, with its cost), the Bunker loses a level, air wings escape
 function rebelFlip(p, o, n, how){ const nm = placeNm(p), home = S.home[p], to = home >= 0 && home !== o && S.nations[home] && S.nations[home].alive ? home : NEUTRAL, c = S.cons[p];
-  S.owner[p] = to; ownChanged(); S.cap[p] = null; S.queue[p] = []; S.cons[p] = null; S.bld[p].fort = Math.max(0, (S.bld[p].fort || 0) - 1); bunkerFull(p);
+  mercWreck(p, S.owner[p]); S.owner[p] = to; ownChanged(); S.cap[p] = null; S.queue[p] = []; S.cons[p] = null; S.bld[p].fort = Math.max(0, (S.bld[p].fort || 0) - 1); bunkerFull(p);
   if (S.occ) S.occ[p] = null; if (S.anx) delete S.anx[p]; if (to >= 0) setMor(p, MOR.lib);
   let left = false; for (const a of S.armies) if (a.rebel && a.at === p && count(a) > 0){ if (to >= 0){ for (const t of UT){ a.u[t] = 0; a.w[t] = 0; } } else { delete a.rebel; left = true; } }
   if (to >= 0) addArmy(to, p, {inf:Math.max(2, n)}); else if (!left) addArmy(NEUTRAL, p, {inf:n});

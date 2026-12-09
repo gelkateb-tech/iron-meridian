@@ -1,0 +1,3 @@
+FLAG
+- 1. The building is rotated at an angle instead of facing straight forward with walls parallel to frame edges.
+- 4. The subject fills only about 65 percent of the frame rather than the required 90 percent.

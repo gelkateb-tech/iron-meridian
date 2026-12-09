@@ -1,0 +1,2 @@
+FLAG
+- 4. FRAMING: The compound is rotated into a diamond view instead of being square and parallel to the frame.

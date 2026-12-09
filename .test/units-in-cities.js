@@ -22,6 +22,9 @@
 //      point on screen) is drawn within 3 px of master's spot, with its naval anchor where master has one; none added, none dropped. Master's
 //      places are in .test/fixtures/uc-names-master.json, captured from origin/master's page (440 x 956): to refresh it, build master's page and
 //      run UC_NAMES_SAVE=1 UC_PAGE=<master>/.test/page.html node .test/units-in-cities.js. The markers give way to the names, never the reverse
+//      (Both fixtures were captured again on 2026-12-03 from branch art-picks-1202: the owner's right rail C sits centred between the bars with
+//      bigger plates, and names give way to the rail. With the old rail put back by CSS, that branch's names matched the old fixtures but for one
+//      name beside the rail (1 of 1147), and the mid-zoom check passed: the name placement itself did not change.)
 //  (M) mid zoom (hex 12 and 20), a holder on the point and a second army of its side 4 km off it in 8 directions, at Berlin, Szczecin, Poznan, Munich
 //      and Hamburg: the second army's counter stands in its own city's area: its middle nearer its own city's point than any other city's, or (where the
 //      city has no room for a second counter: out at hex 12 its own ground is narrower than two counters) joined to the city's counter, its dot still
@@ -33,17 +36,29 @@
 //      where it stands, no ring
 //  (B) Hamburg held at hex 12 (mid zoom, every city's name up): "Berlin" is drawn nearer Berlin's point than Hamburg's (a held ring never
 //      reads as Berlin's)
+//  (P) province names (owner 2026-11-30, B3), on the same empty map: at hex 9, 12, 16, 20, 25 and 30 round Berlin, Paris and Warsaw no plain province's
+//      name is drawn (the city and capital names keep their rules: (A)); a tapped (selected) province shows its name, and loses it once let go
+//  (C) country names (owner 2026-11-30, B4): zoomed out (hex 4.5, 6 and 7.5, round Baghdad, Ankara and Berlin) no capital's name is drawn; round
+//      Baghdad and Ankara the names of Turkey, Iraq and Saudi Arabia are, round Berlin Germany's (hex 6 and 7.5); every name drawn (country, city,
+//      province) clear of every other; round Baghdad and Ankara a bigger country's name never smaller than a smaller one's beside it (Saudi Arabia,
+//      Turkey and Iran against Iraq and Syria); from hex 8 in the capitals' names are back (Berlin, Ankara, Baghdad); far off (hex 5.26 and 6, round
+//      Mayotte, Martinique, Las Palmas and Puerto Rico, the main body at the screen's edge) a country's name stands on its main body of land or
+//      within 40 px of it, never far overseas
 //  (E) no console or page error
 const pickNation = require('./pick-nation.js'); const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
 const W = +(process.argv[2] || 440), H = +(process.argv[3] || 956), DPR = +(process.argv[4] || 2), PHONE = W <= 820;
 const MID_FIX = path.join(__dirname, 'fixtures', 'uc-mid-master.json'), MID_CITIES = ['Berlin', 'Szczecin', 'Poznań', 'Munich', 'Hamburg'], MID_HEX = [12, 20, 30], D8 = {N:[0, -1], NE:[1, -1], E:[1, 0], SE:[1, 1], S:[0, 1], SW:[-1, 1], W:[-1, 0], NW:[-1, -1]};
 const NAMES_FIX = path.join(__dirname, 'fixtures', 'uc-names-master.json'), NAMES_AT = ['Berlin', 'Paris', 'Warsaw'], NAMES_HEX = [8, 12, 16, 20, 25, 30];
+// (P) and (C): every name drawn this frame (the label pass's test hook): k 'cap', 'city' or 'prov' (with its province), and the country names
+const allNames = p => p.evaluate(() => new Promise(res => { window.__dbgBoxes = {}; window.__im.redraw(); requestAnimationFrame(() => requestAnimationFrame(() => { const D = window.__dbgBoxes || {};
+  res({hp:window.__im.view.s*12, lab:(D.lab || []).map(l => ({t:l.t, p:l.p, k:l.k, b:l.b})), pn:(D.pn || []).filter(q => !q.none).map(q => ({t:q.n, ind:q.ind, sz:q.sz, b:q.b}))}); })); }));
+const boxOv = (a, b) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 1 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 1;
 // (A) and (B): a game of its own (Germany, the clock paused at noon, every force removed; Math.random seeded so master and branch draw alike)
 async function namesOpen(b, page){ const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DPR, isMobile: PHONE, hasTouch: PHONE }), p = await ctx.newPage(); p.errs = [];
   p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); });
   await p.addInitScript(() => { let s = 0x2f6b1d3; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0)/4294967296; }; });
   await p.goto('file://' + page); await p.waitForTimeout(600);
-  await p.click('[data-act="pickscn"][data-k="world64"]'); await pickNation(p, 'Germany'); await p.click('[data-act="begin"]'); await p.waitForTimeout(800);
+  await pickNation.toPicker(p); await p.click('[data-act="pickscn"][data-k="world64"]'); await pickNation(p, 'Germany'); await p.click('[data-act="begin"]'); await p.waitForTimeout(800);
   if (await p.locator('[data-act="start"]').count()) await p.click('[data-act="start"]');
   await p.waitForFunction(() => window.__im && window.__im.S && !window.__im.camFly, null, { timeout: 90000 }); await p.waitForTimeout(1000);
   // (the clock is paused here, so the Paused tab shows; the names keep clear of it since the owner's notes of 2026-12-02, which master's names in the
@@ -84,7 +99,7 @@ async function midAll(p){ const out = [], KW = await p.evaluate(() => KM_W);
   const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DPR, isMobile: PHONE, hasTouch: PHONE }); const p = await ctx.newPage();
   p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await p.goto('file://' + path.join(__dirname, 'page.html')); await p.waitForTimeout(600);
-  await p.click('[data-act="pickscn"][data-k="world64"]'); await pickNation(p, 'Germany'); await p.click('[data-act="begin"]'); await p.waitForTimeout(800);
+  await pickNation.toPicker(p); await p.click('[data-act="pickscn"][data-k="world64"]'); await pickNation(p, 'Germany'); await p.click('[data-act="begin"]'); await p.waitForTimeout(800);
   if (await p.locator('[data-act="start"]').count()) await p.click('[data-act="start"]');
   await p.waitForFunction(() => window.__im && window.__im.S && !window.__im.camFly, null, { timeout: 90000 }); await p.waitForTimeout(1000);
   const ids = await p.evaluate(() => { document.querySelectorAll('.toast').forEach(t => t.remove()); const im = window.__im, S = im.S, G = im.G; S.speed = 0; im.SET.tipsOff = true;
@@ -242,6 +257,49 @@ async function midAll(p){ const out = [], KW = await p.evaluate(() => KM_W);
     out.heldHamburg = h; if (!h.ring) fail('B Hamburg held: its ring', h);
     if (!h.berlin || !(h.berlin.own < h.berlin.hamburg)) fail('B Hamburg held: "Berlin" nearer Berlin\'s point than Hamburg\'s', h.berlin);
     errors.push(...q.errs); await q.context().close(); }
+  // (P) province names only for a tapped province; (C) country names zoomed out, in place of the capitals'
+  if (!process.env.UC_NO_PROV){ const q = await namesOpen(b, path.join(__dirname, 'page.html')); out.prov = {views:0, provNames:0}; out.countries = {};
+    for (const at of NAMES_AT) for (const hp of [9, 12, 16, 20, 25, 30]){ await namesView(q, at, hp); const n = await allNames(q); out.prov.views++;
+      const pr = n.lab.filter(l => l.k === 'prov'); out.prov.provNames += pr.length; if (pr.length) fail('P no plain province name unless tapped', {k:`${at} hex ${hp}`, names:pr.slice(0, 4).map(l => l.t)}); }
+    // a tap: the biggest plain province near Berlin at hex 20 (as a tap does: selectProv), then let go
+    await namesView(q, 'Berlin', 20);
+    const tp = await q.evaluate(() => { const im = window.__im, G = im.G, r = document.getElementById('map').getBoundingClientRect(); let best = null;
+      for (const P of G.P){ if (P.sea || P.city) continue; const [x, y] = im.toScreen(P.x, P.y); if (Math.hypot(x - r.width/2, y - r.height/2) > 140) continue; if (!best || P.cells.length > best.cells.length) best = P; }
+      im.selectProv(best.id); document.querySelectorAll('.toast').forEach(t => t.remove()); return {p:best.id, t:best.name}; });
+    await namesView(q, 'Berlin', 20); const n1 = await allNames(q), on = n1.lab.find(l => l.p === tp.p && l.k === 'prov');
+    await q.evaluate(() => { const im = window.__im; im.sel.prov = null; im.redraw(); }); const n2 = await allNames(q), off = n2.lab.find(l => l.p === tp.p && l.k === 'prov');
+    out.prov.tapped = {t:tp.t, shown:!!on, afterLetGo:!!off};
+    if (!on) fail('P a tapped province shows its name', tp); if (off) fail('P its name goes once the province is let go', tp);
+    // (C) zoomed out: country names, no capital names, nothing overlapping; from hex 8 the capitals back
+    const NEED = {Baghdad:['Turkey', 'Iraq', 'Saudi Arabia'], Ankara:['Turkey', 'Iraq', 'Saudi Arabia'], Berlin:[]};
+    for (const at of ['Baghdad', 'Ankara', 'Berlin']) for (const hp of [4.5, 6, 7.5, 8, 9]){ await namesView(q, at, hp); const n = await allNames(q), k = `${at} hex ${hp}`, cn = new Map(n.pn.map(c => [c.t, c]));
+      out.countries[k] = {countries:n.pn.length, caps:n.lab.filter(l => l.k === 'cap').map(l => l.t)};
+      const all = n.lab.map(l => [l.t, l.b]).concat(n.pn.map(c => [c.t, c.b])); let ovs = 0;
+      for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) if (boxOv(all[i][1], all[j][1])){ ovs++; if (ovs <= 3) fail('C no two names overlap', {k, a:all[i][0], b:all[j][0]}); }
+      if (hp < 8){ const caps = n.lab.filter(l => l.k === 'cap'); if (caps.length) fail('C zoomed out: no capital name (its country\'s name instead)', {k, caps:caps.map(l => l.t)});
+        const need = NEED[at].concat(at === 'Berlin' && hp >= 6 ? ['Germany'] : []).map(t => t.toUpperCase()), miss = need.filter(t => !n.pn.some(c => c.t.toUpperCase() === t));
+        if (miss.length) fail('C zoomed out: the country names drawn', {k, miss});
+        if (at !== 'Berlin') for (const [big, small] of [['Saudi Arabia', 'Iraq'], ['Turkey', 'Syria'], ['Iran', 'Iraq']]){ const B = cn.get(big), S0 = cn.get(small); if (B && S0 && B.sz < S0.sz) fail('C a bigger country\'s name never smaller', {k, big, bsz:B.sz, small, ssz:S0.sz}); } }
+      else if (!n.lab.some(l => l.k === 'cap' && l.t === at)) fail('C from hex 8 the capital\'s name is back', {k}); }
+    // (C) far off: a country's name stands on its main body of land (its biggest connected group of provinces) or close by it, never on a piece far
+    // overseas (France by Mayotte or Martinique, Spain on the Canaries, the United States by Puerto Rico): views round those pieces, each shifted
+    // east and west so the main body lies at the screen's edge
+    out.countries.far = {views:0, names:0};
+    for (const at of ['Mayotte', 'Martinique', 'Las Palmas', 'Puerto Rico']) for (const hp of [5.26, 6]) for (const dx of [-0.25, 0, 0.25]){
+      const fv = await q.evaluate(([at, hp, dx]) => { const im = window.__im, Q = im.G.P.find(q => q.name === at && !q.sea), r = document.getElementById('map').getBoundingClientRect(), v = im.view, s = hp/12; if (!Q) return null;
+        v.s = s; v.x = r.width/2 - Q.x*s + dx*r.width*2; v.y = r.height/2 - Q.y*s - r.height*0.2; im.redraw(); return true; }, [at, hp, dx]); if (!fv){ fail('C far: no province ' + at); continue; }
+      await q.waitForTimeout(450);
+      const r = await q.evaluate(() => new Promise(res => { window.__dbgBoxes = {}; window.__im.redraw(); requestAnimationFrame(() => requestAnimationFrame(() => { const im = window.__im, G = im.G, S = im.S, v = im.view, D = window.__dbgBoxes || {}; window.__dbgBoxes = null;
+        let mx = 0; for (const P of G.P) mx = Math.max(mx, P.x); const WD = window.WORLD.W*window.WORLD.GS*(mx > window.WORLD.W*1.5 ? 1 : 1/window.WORLD.GS), bad = []; let n = 0;
+        for (const c of D.pn || []){ if (c.none || c.ind) continue; const N = S.nations.findIndex(q => q.name === c.n); if (N < 0) continue; n++;
+          const seen = new Set(); let main = null, mc = 0; for (const P of G.P){ if (P.sea || S.owner[P.id] !== N || seen.has(P.id)) continue; const comp = [P.id]; seen.add(P.id); let k = 0;
+            for (let i = 0; i < comp.length; i++){ k += G.P[comp[i]].cells.length; for (const w of G.P[comp[i]].nbs) if (!seen.has(w) && S.owner[w] === N){ seen.add(w); comp.push(w); } } if (k > mc){ mc = k; main = new Set(comp); } }
+          const cx = ((c.b[0] + c.b[2])/2 - v.x)/v.s, cy = ((c.b[1] + c.b[3])/2 - v.y)/v.s; let best = -1, bd = Infinity, dm = Infinity;
+          for (const k of [-2, -1, 0, 1, 2]) for (const p of seen){ const P = G.P[p], d = Math.hypot(P.x - cx - k*WD, P.y - cy); if (d < bd){ bd = d; best = p; } if (main.has(p)) dm = Math.min(dm, d); }
+          if (!main.has(best) && dm*v.s > 40) bad.push({n:c.n, near:G.P[best].name, px:Math.round(dm*v.s)}); }
+        res({n, bad}); })); }));
+      out.countries.far.views++; out.countries.far.names += r.n; for (const x of r.bad) fail('C far: a country\'s name on its main body of land, not far overseas', {at, hp, dx, ...x}); }
+    errors.push(...q.errs); await q.context().close(); }
   if (errors.length) fail('E errors', errors.slice(0, 5));
-  console.log(JSON.stringify({fails, lines:out.lines, sheet:out.sheet, heart:out.heart, close:out.close, dirs:out.dirs, land:out.land, mid:out.mid, solo:out.solo, names:out.names, empty:out.empty, heldHamburg:out.heldHamburg}, null, 1)); console.log(fails.length ? 'FAIL' : 'PASS');
+  console.log(JSON.stringify({fails, lines:out.lines, sheet:out.sheet, heart:out.heart, close:out.close, dirs:out.dirs, land:out.land, mid:out.mid, solo:out.solo, names:out.names, empty:out.empty, heldHamburg:out.heldHamburg, prov:out.prov, countries:out.countries}, null, 1)); console.log(fails.length ? 'FAIL' : 'PASS');
   await b.close(); process.exit(fails.length ? 1 : 0); })();

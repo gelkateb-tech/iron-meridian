@@ -1,0 +1,3 @@
+FLAG
+- 7. Image contains four contractors instead of the requested squad of three.
+- 1. Layout does not match the required three-man squad from the reference.

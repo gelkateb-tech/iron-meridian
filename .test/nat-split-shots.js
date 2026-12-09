@@ -6,9 +6,9 @@ const { chromium } = require('playwright'); const path = require('path');
   const VIEWS = [['israel', 'Israel', 9, 0], ['greece', 'Greece', 4.5, 0], ['cuba', 'Cuba', 4.5, 8], ['belarus', 'Belarus', 3.3, 0]];
   const run = async (vp, tag, fn) => { const p = await b.newPage({ viewport: vp, deviceScaleFactor: vp.dpr || 1, isMobile: !!vp.mobile, hasTouch: !!vp.mobile });
     p.on('pageerror', e => errs.push(tag + ' pageerror: ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(tag + ' console: ' + m.text()); });
-    await p.goto('file://' + path.join(__dirname, 'page.html')); await p.waitForTimeout(900); await fn(p); await p.close(); };
+    await p.goto('file://' + path.join(__dirname, 'page.html')); await p.waitForTimeout(900); await require('./pick-nation.js').toPicker(p); await fn(p); await p.close(); };
   // a new campaign from the start screen (the world's first nation), the briefing closed
-  const start = async (p, scn) => { if (!(await p.locator('[data-act="pickscn"]').count())){ await p.evaluate(() => document.querySelector('[data-act="newgame"]') || 0); }
+  const start = async (p, scn) => { if (!(await p.locator('[data-act="pickscn"]').count())){ await require('./pick-nation.js').toPicker(p); }
     await p.click(`[data-act="pickscn"][data-k="${scn}"]`); await p.waitForTimeout(200); await p.click('[data-act="begin"]'); await p.waitForTimeout(1200);
     if (await p.locator('[data-act="start"]').count()) await p.click('[data-act="start"]'); await p.waitForTimeout(3000); };
   const again = async p => { await p.evaluate(() => { const b = document.createElement('button'); b.dataset.act = 'newgame'; b.id = 'ng-x'; document.body.appendChild(b); }); await p.click('#ng-x'); await p.waitForTimeout(400); };

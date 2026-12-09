@@ -52,7 +52,7 @@ Nothing needs a node from another unit line, with two exceptions that exist toda
 - **The missile line** (category Strategic Weapons): Ballistic Missiles and Reconnaissance Satellites need Cruise Missiles; the Anti-Missile Shield needs Ballistic Missiles.
 - **The Stealth Bomber** needs the Heavy Bomber's Strategic Bomber Upgrade and the Strike Fighter's Stealth Airframes (today: `bomb2` and `air3`).
 
-**Sideways lines.** The screen also draws a dashed line from a unit to a related one that came out of it: Motorized Infantry to Special Forces, Mobile Artillery to Rocket Artillery, Interceptor to Air Superiority Fighter, Recon UAV to Strike Drone, Cruiser to Aircraft Carrier. A dashed line is a family tie only; it is **not** a requirement. The two real cross-line requirements of the Stealth Bomber are drawn solid.
+**Sideways lines.** The screen also draws a dashed line from a unit to a related one that came out of it: Motorized Infantry to Special Forces, Mobile Artillery to Rocket Artillery, Recon UAV to Strike Drone, Cruiser to Aircraft Carrier. A dashed line is a family tie only; it is **not** a requirement. The two real cross-line requirements of the Stealth Bomber are drawn solid.
 
 ### 2.5 Slots
 
@@ -74,7 +74,7 @@ Ten categories, each a wide banner with a diamond icon, the name, a one-line rol
 | 2 | **Armoured Forces** | Breaks the line and carries the infantry forward | Infantry Fighting Vehicle (1), Main Battle Tank (1) | Armored |
 | 3 | **Artillery & Air Defence** | Long reach on the ground, a roof over the army | Mobile Artillery (1), Mobile SAM (1), Mobile Jammer (3), Rocket Artillery (5) | Support |
 | 4 | **Air Assault** | Short reach from the air: gunships and airborne troops | Attack Helicopter (1), Paratroopers (3, elite) | Helicopters (and the airmobile infantry) |
-| 5 | **Tactical Air** | Fighters and strike jets, medium reach | Interceptor (1), Strike Fighter (1), Air Superiority Fighter (4, elite) | Fighters |
+| 5 | **Tactical Air** | Fighters and strike jets, medium reach | Strike Fighter (1), Air Superiority Fighter (1, elite) | Fighters |
 | 6 | **Unmanned Systems** | Cheap eyes and expendable strikes | Recon UAV (1), Swarm Drones (4), Strike Drone (6) | the UAV line of Fighters; our drones deserve their own page |
 | 7 | **Strategic Air** | Bombers and the big sensors, long reach | Maritime Patrol Aircraft (2), AWACS (5), Heavy Bomber (6), Stealth Bomber (14, elite) | Heavies |
 | 8 | **Navy** | Sea control, convoys and the silent service | Frigate (1), Cruiser (1), Attack Submarine (1), Aircraft Carrier (7) | Naval and Submarines |
@@ -98,78 +98,78 @@ Each category starts with its day grid (what the screen shows: one column per li
 
 *Takes ground and holds it.* Banner picture: `rbs-inf` (a wide scene made with tools/gen-art.py).
 
-| Day | Motorized Infantry | Anti-Tank Infantry | Special Forces (elite) |
+| Day | Motorized Infantry | Special Forces (elite) | Marines |
 |---|---|---|---|
-| 1 | (standard); Ceramic Body Armour | (standard); Ceramic Body Armour |  |
-| 3 | Firepower 1 | Firepower 1 |  |
-| 4 | Protection 1 | Protection 1 | UNLOCK |
-| 5 | Infantry Kit 1 | Tandem Warheads 1 |  |
-| 6 | Rough-Ground Drills 1 |  | Firepower 1 |
-| 7 |  |  | Protection 1; Mountain & Arctic Training 1 |
-| 8 |  | Thermal Sights | Night Optics |
+| 1 | (standard); Ceramic Body Armour |  |  |
+| 3 | Firepower 1 |  | UNLOCK |
+| 4 | Protection 1 | UNLOCK | Ceramic Body Armour |
+| 5 | Infantry Kit 1 |  | Firepower 1 |
+| 6 | Rough-Ground Drills 1 | Firepower 1 | Protection 1 |
+| 7 |  | Protection 1; Mountain & Arctic Training 1 |  |
+| 8 |  | Night Optics | Assault Kit 1 |
 | 9 | GEN 2 |  |  |
-| 10 | Firepower 2 | Firepower 2 | Air-Transportable |
-| 11 | Protection 2 | Protection 2; Tandem Warheads 2 |  |
-| 12 | Rough-Ground Drills 2 | GEN 2 |  |
-| 13 |  |  | Firepower 2; Mountain & Arctic Training 2 |
-| 14 | Infantry Kit 2 |  | Protection 2 |
-| 16 | Firepower 3 | Firepower 3 | GEN 2 |
-| 17 | Protection 3; GEN 3 | Protection 3 |  |
-| 19 |  |  | Firepower 3 |
-| 20 |  |  | Protection 3 |
+| 10 | Firepower 2 | Air-Transportable |  |
+| 11 | Protection 2 |  |  |
+| 12 | Rough-Ground Drills 2 |  | Firepower 2; GEN 2 |
+| 13 |  | Firepower 2; Mountain & Arctic Training 2 | Protection 2; Assault Kit 2 |
+| 14 | Infantry Kit 2 | Protection 2 |  |
+| 16 | Firepower 3 | GEN 2 |  |
+| 17 | Protection 3; GEN 3 |  |  |
+| 18 |  |  | Firepower 3 |
+| 19 |  | Firepower 3 | Protection 3 |
+| 20 |  | Protection 3 |  |
 
-**Motorized Infantry**: 13 steps, 207 rare materials, $878M, 45 research days in all.
+**Motorized Infantry**: 13 steps, 207000 rare materials, $878M, 45 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
 | 1 | Motorized Infantry (`u_inf`) | Unlock | standard issue: known from day one | free | - |
-| 1 | Ceramic Body Armour (`inf_armor`) | Upgrade | defense +1 | $40M, 20 mat, 13 rare | 3 |
-| 3 | Firepower 1/3 (`inf_fp`) | Levels | attack +12% in all | $40M, 12 mat, 3 rare | 2 |
-| 4 | Protection 1/3 (`inf_pr`) | Levels | defense +12% in all | $40M, 12 mat, 3 rare | 2 |
-| 5 | Infantry Kit 1/2 (`inf_kit`) | Upgrade | health +2 | $40M, 20 mat, 13 rare | 3 |
-| 6 | Rough-Ground Drills 1/2 (`inf_terr`) | Upgrade | half the speed penalty in forest and hills | $40M, 20 mat, 13 rare | 3 |
-| 9 | Mechanized Infantry (`inf_g2`), picture `u-inf-2` | Generation | attack +2, speed +1, health +2 | $115M, 50 mat, 36 rare | 6 |
-| 10 | Firepower 2/3 (`inf_fp`) | Levels | attack +25% in all | $60M, 18 mat, 5 rare | 2 |
-| 11 | Protection 2/3 (`inf_pr`) | Levels | defense +25% in all | $60M, 18 mat, 5 rare | 2 |
-| 12 | Rough-Ground Drills 2/2 (`inf_terr`) | Upgrade | and in mountains and jungle. Needs generation 2 | $55M, 30 mat, 19 rare | 4 |
-| 14 | Infantry Kit 2/2 (`inf_kit`) | Upgrade | light anti-tank and anti-air missiles: damage to armor 0.5x to 0.7x, to aircraft 0.2x to 0.35x. Needs generation 2 | $55M, 30 mat, 19 rare | 4 |
-| 16 | Firepower 3/3 (`inf_fp`) | Levels | attack +40% in all. Needs generation 2 | $80M, 24 mat, 8 rare | 3 |
-| 17 | Protection 3/3 (`inf_pr`) | Levels | defense +40% in all. Needs generation 2 | $80M, 24 mat, 8 rare | 3 |
-| 17 | Assault Infantry (`inf_g3`), picture `u-inf-3` | Generation | attack +1, defense +1, health +2. Needs Mechanized Infantry | $173M, 80 mat, 62 rare | 8 |
+| 1 | Ceramic Body Armour (`inf_armor`) | Upgrade | defense +1 | $40M, 20000 mat, 13000 rare | 3 |
+| 3 | Firepower 1/3 (`inf_fp`) | Levels | attack +12% in all | $40M, 12000 mat, 3000 rare | 2 |
+| 4 | Protection 1/3 (`inf_pr`) | Levels | defense +12% in all | $40M, 12000 mat, 3000 rare | 2 |
+| 5 | Infantry Kit 1/2 (`inf_kit`) | Upgrade | health +2 | $40M, 20000 mat, 13000 rare | 3 |
+| 6 | Rough-Ground Drills 1/2 (`inf_terr`) | Upgrade | half the speed penalty in forest and hills | $40M, 20000 mat, 13000 rare | 3 |
+| 9 | Mechanized Infantry (`inf_g2`), picture `u-inf-2` | Generation | attack +2, speed +1, health +2 | $115M, 50000 mat, 36000 rare | 6 |
+| 10 | Firepower 2/3 (`inf_fp`) | Levels | attack +25% in all | $60M, 18000 mat, 5000 rare | 2 |
+| 11 | Protection 2/3 (`inf_pr`) | Levels | defense +25% in all | $60M, 18000 mat, 5000 rare | 2 |
+| 12 | Rough-Ground Drills 2/2 (`inf_terr`) | Upgrade | and in mountains and jungle. Needs generation 2 | $55M, 30000 mat, 19000 rare | 4 |
+| 14 | Infantry Kit 2/2 (`inf_kit`) | Upgrade | light anti-tank and anti-air missiles: damage to armor 0.5x to 0.7x, to aircraft 0.2x to 0.35x. Needs generation 2 | $55M, 30000 mat, 19000 rare | 4 |
+| 16 | Firepower 3/3 (`inf_fp`) | Levels | attack +40% in all. Needs generation 2 | $80M, 24000 mat, 8000 rare | 3 |
+| 17 | Protection 3/3 (`inf_pr`) | Levels | defense +40% in all. Needs generation 2 | $80M, 24000 mat, 8000 rare | 3 |
+| 17 | Assault Infantry (`inf_g3`), picture `u-inf-3` | Generation | attack +1, defense +1, health +2, and trains 15% faster. Needs Mechanized Infantry | $173M, 80000 mat, 62000 rare | 8 |
 
-**Anti-Tank Infantry** (removed 2026-11-27, BUILD-REQS: its line is gone; old saves carry it over or refund it, docs/ECONOMY.md section 15): 11 steps, 132 rare materials, $785M, 33 research days in all.
-
-| Day | Node (id) | Type | Effect | Price | Days |
-|---|---|---|---|---|---|
-| 1 | Anti-Tank Infantry (`u_at`) | Unlock | standard issue: known from day one | free | - |
-| 1 | Ceramic Body Armour (`at_armor`) | Upgrade | defense +1 | $44M, 20 mat, 14 rare | 3 |
-| 3 | Firepower 1/3 (`at_fp`) | Levels | attack +12% in all | $51M, 15 mat, 3 iron, 3 rare | 2 |
-| 4 | Protection 1/3 (`at_pr`) | Levels | defense +12% in all | $51M, 15 mat, 3 iron, 3 rare | 2 |
-| 5 | Tandem Warheads 1/2 (`at_warhead`) | Upgrade | attack +1 | $44M, 20 mat, 14 rare | 3 |
-| 8 | Thermal Sights (`at_eye`) | Upgrade | sees half a province farther | $44M, 20 mat, 14 rare | 3 |
-| 10 | Firepower 2/3 (`at_fp`) | Levels | attack +25% in all | $77M, 23 mat, 5 iron, 5 rare | 2 |
-| 11 | Protection 2/3 (`at_pr`) | Levels | defense +25% in all | $77M, 23 mat, 5 iron, 5 rare | 2 |
-| 11 | Tandem Warheads 2/2 (`at_warhead`) | Upgrade | attack +1 more | $63M, 30 mat, 20 rare | 4 |
-| 12 | Guided Missile Teams (`at_g2`), picture `u-at-2` | Generation | attack +1, health +2, damage to armor 3.5x to 4x | $130M, 50 mat, 6 iron, 38 rare | 6 |
-| 16 | Firepower 3/3 (`at_fp`) | Levels | attack +40% in all. Needs generation 2 | $102M, 30 mat, 6 iron, 8 rare | 3 |
-| 17 | Protection 3/3 (`at_pr`) | Levels | defense +40% in all. Needs generation 2 | $102M, 30 mat, 6 iron, 8 rare | 3 |
-
-**Special Forces** (elite badge): 12 steps, 166 rare materials, $1215M, 37 research days in all. Family line (dashed, no requirement) from the Motorized Infantry.
+**Special Forces** (elite badge): 12 steps, 166000 rare materials, $1215M, 37 research days in all. Family line (dashed, no requirement) from the Motorized Infantry.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
-| 4 | Special Forces (`u_spec`) | Unlock | unlocks the Special Forces | $75M, 20 mat, 25 rare | 4 |
-| 6 | Firepower 1/3 (`spec_fp`) | Levels | attack +12% in all. Needs Special Forces | $80M, 17 mat, 2 elec, 3 rare | 2 |
-| 7 | Protection 1/3 (`spec_pr`) | Levels | defense +12% in all. Needs Special Forces | $80M, 17 mat, 2 elec, 3 rare | 2 |
-| 7 | Mountain & Arctic Training 1/2 (`spec_terr`) | Upgrade | rough-terrain attack bonus 40% to 50%. Needs Special Forces | $55M, 20 mat, 15 rare | 3 |
-| 8 | Night Optics (`spec_eye`) | Upgrade | sees half a province farther. Needs Special Forces | $55M, 20 mat, 15 rare | 3 |
-| 10 | Air-Transportable (`spec_airlift`) | Upgrade | can be air-dropped from an airbase province, up to 6 hexes. Needs Special Forces | $55M, 20 mat, 15 rare | 3 |
-| 13 | Firepower 2/3 (`spec_fp`) | Levels | attack +25% in all | $120M, 26 mat, 2 elec, 5 rare | 2 |
-| 13 | Mountain & Arctic Training 2/2 (`spec_terr`) | Upgrade | to 60% | $85M, 30 mat, 21 rare | 4 |
-| 14 | Protection 2/3 (`spec_pr`) | Levels | defense +25% in all | $120M, 26 mat, 2 elec, 5 rare | 2 |
-| 16 | Tier-One Operators (`spec_g2`), picture `u-spec-2` | Generation | attack +2, defense +1, health +2. Needs Special Forces | $170M, 50 mat, 4 elec, 43 rare | 6 |
-| 19 | Firepower 3/3 (`spec_fp`) | Levels | attack +40% in all. Needs generation 2 | $160M, 34 mat, 3 elec, 8 rare | 3 |
-| 20 | Protection 3/3 (`spec_pr`) | Levels | defense +40% in all. Needs generation 2 | $160M, 34 mat, 3 elec, 8 rare | 3 |
+| 4 | Special Forces (`u_spec`) | Unlock | unlocks the Special Forces | $75M, 20000 mat, 25000 rare | 4 |
+| 6 | Firepower 1/3 (`spec_fp`) | Levels | attack +12% in all. Needs Special Forces | $80M, 17000 mat, 2000 elec, 3000 rare | 2 |
+| 7 | Protection 1/3 (`spec_pr`) | Levels | defense +12% in all. Needs Special Forces | $80M, 17000 mat, 2000 elec, 3000 rare | 2 |
+| 7 | Mountain & Arctic Training 1/2 (`spec_terr`) | Upgrade | rough-terrain attack bonus 40% to 50%. Needs Special Forces | $55M, 20000 mat, 15000 rare | 3 |
+| 8 | Night Optics (`spec_eye`) | Upgrade | sees 50% farther. Needs Special Forces | $55M, 20000 mat, 15000 rare | 3 |
+| 10 | Air-Transportable (`spec_airlift`) | Upgrade | can be air-dropped from an airbase province, up to 6 hexes. Needs Special Forces | $55M, 20000 mat, 15000 rare | 3 |
+| 13 | Firepower 2/3 (`spec_fp`) | Levels | attack +25% in all | $120M, 26000 mat, 2000 elec, 5000 rare | 2 |
+| 13 | Mountain & Arctic Training 2/2 (`spec_terr`) | Upgrade | to 60% | $85M, 30000 mat, 21000 rare | 4 |
+| 14 | Protection 2/3 (`spec_pr`) | Levels | defense +25% in all | $120M, 26000 mat, 2000 elec, 5000 rare | 2 |
+| 16 | Tier-One Operators (`spec_g2`), picture `u-spec-2` | Generation | attack +2, defense +1, health +2. Needs Special Forces | $170M, 50000 mat, 4000 elec, 43000 rare | 6 |
+| 19 | Firepower 3/3 (`spec_fp`) | Levels | attack +40% in all. Needs generation 2 | $160M, 34000 mat, 3000 elec, 8000 rare | 3 |
+| 20 | Protection 3/3 (`spec_pr`) | Levels | defense +40% in all, and trains 15% faster. Needs generation 2 | $160M, 34000 mat, 3000 elec, 8000 rare | 3 |
+
+**Marines**: 11 steps, 140000 rare materials, $842M, 33 research days in all. Family line (dashed, no requirement) from the Motorized Infantry.
+
+| Day | Node (id) | Type | Effect | Price | Days |
+|---|---|---|---|---|---|
+| 3 | Marines (`u_mar`) | Unlock | unlocks the Marines | $61M, 20000 mat, 21000 rare | 3 |
+| 4 | Ceramic Body Armour (`mar_armor`) | Upgrade | defense +1. Needs Marines | $45M, 20000 mat, 14000 rare | 3 |
+| 5 | Firepower 1/3 (`mar_fp`) | Levels | attack +12% in all. Needs Marines | $54M, 15000 mat, 2000 iron, 3000 rare | 2 |
+| 6 | Protection 1/3 (`mar_pr`) | Levels | defense +12% in all. Needs Marines | $54M, 15000 mat, 2000 iron, 3000 rare | 2 |
+| 8 | Assault Kit 1/2 (`mar_kit`) | Upgrade | attack +1. Needs Marines | $45M, 20000 mat, 14000 rare | 3 |
+| 12 | Firepower 2/3 (`mar_fp`) | Levels | attack +25% in all | $82M, 23000 mat, 3000 iron, 5000 rare | 2 |
+| 12 | Amphibious Assault Battalion (`mar_g2`), picture `u-mar-2` | Generation | attack +1, defense +1, health +2. Needs Marines | $135M, 50000 mat, 4000 iron, 39000 rare | 6 |
+| 13 | Protection 2/3 (`mar_pr`) | Levels | defense +25% in all | $82M, 23000 mat, 3000 iron, 5000 rare | 2 |
+| 13 | Assault Kit 2/2 (`mar_kit`) | Upgrade | health +2. Needs generation 2 | $66M, 30000 mat, 20000 rare | 4 |
+| 18 | Firepower 3/3 (`mar_fp`) | Levels | attack +40% in all. Needs generation 2 | $109M, 30000 mat, 4000 iron, 8000 rare | 3 |
+| 19 | Protection 3/3 (`mar_pr`) | Levels | defense +40% in all, and trains 15% faster. Needs generation 2 | $109M, 30000 mat, 4000 iron, 8000 rare | 3 |
 
 ### Armoured Forces
 
@@ -193,128 +193,143 @@ Each category starts with its day grid (what the screen shows: one column per li
 | 18 |  | Protection 3 |
 | 22 |  | GEN 3 |
 
-**Infantry Fighting Vehicle**: 11 steps, 132 rare materials, $781M, 32 research days in all.
+**Infantry Fighting Vehicle**: 11 steps, 132000 rare materials, $781M, 32 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
-| 1 | Infantry Fighting Vehicle (`u_ifv`) | Unlock | unlocks the Infantry Fighting Vehicle | $59M, 20 mat, 20 rare | 3 |
-| 3 | Firepower 1/3 (`ifv_fp`) | Levels | attack +12% in all. Needs Infantry Fighting Vehicle | $51M, 16 mat, 7 iron, 3 rare | 2 |
-| 4 | Protection 1/3 (`ifv_pr`) | Levels | defense +12% in all. Needs Infantry Fighting Vehicle | $51M, 16 mat, 7 iron, 3 rare | 2 |
-| 5 | 30 mm Autocannon (`ifv_gun`) | Upgrade | attack +2. Needs Infantry Fighting Vehicle | $44M, 20 mat, 14 rare | 3 |
-| 8 | Uprated Powerpack (`ifv_spd`) | Upgrade | speed +1. Needs Infantry Fighting Vehicle | $44M, 20 mat, 14 rare | 3 |
-| 10 | Firepower 2/3 (`ifv_fp`) | Levels | attack +25% in all | $77M, 24 mat, 11 iron, 5 rare | 2 |
-| 10 | Amphibious Kit (`ifv_terr`) | Upgrade | no penalty for attacking across a river. Needs Infantry Fighting Vehicle | $44M, 20 mat, 14 rare | 3 |
-| 11 | Protection 2/3 (`ifv_pr`) | Levels | defense +25% in all | $77M, 24 mat, 11 iron, 5 rare | 2 |
-| 13 | Heavy IFV (`ifv_g2`), picture `u-ifv-2` | Generation | attack +1, defense +1, health +3. Needs Infantry Fighting Vehicle | $130M, 50 mat, 14 iron, 38 rare | 6 |
-| 16 | Firepower 3/3 (`ifv_fp`) | Levels | attack +40% in all. Needs generation 2 | $102M, 32 mat, 14 iron, 8 rare | 3 |
-| 17 | Protection 3/3 (`ifv_pr`) | Levels | defense +40% in all. Needs generation 2 | $102M, 32 mat, 14 iron, 8 rare | 3 |
+| 1 | Infantry Fighting Vehicle (`u_ifv`) | Unlock | unlocks the Infantry Fighting Vehicle | $59M, 20000 mat, 20000 rare | 3 |
+| 3 | Firepower 1/3 (`ifv_fp`) | Levels | attack +12% in all. Needs Infantry Fighting Vehicle | $51M, 16000 mat, 7000 iron, 3000 rare | 2 |
+| 4 | Protection 1/3 (`ifv_pr`) | Levels | defense +12% in all. Needs Infantry Fighting Vehicle | $51M, 16000 mat, 7000 iron, 3000 rare | 2 |
+| 5 | 30 mm Autocannon (`ifv_gun`) | Upgrade | attack +2. Needs Infantry Fighting Vehicle | $44M, 20000 mat, 14000 rare | 3 |
+| 8 | Uprated Powerpack (`ifv_spd`) | Upgrade | speed +1. Needs Infantry Fighting Vehicle | $44M, 20000 mat, 14000 rare | 3 |
+| 10 | Firepower 2/3 (`ifv_fp`) | Levels | attack +25% in all | $77M, 24000 mat, 11000 iron, 5000 rare | 2 |
+| 10 | Amphibious Kit (`ifv_terr`) | Upgrade | no penalty for attacking across a river. Needs Infantry Fighting Vehicle | $44M, 20000 mat, 14000 rare | 3 |
+| 11 | Protection 2/3 (`ifv_pr`) | Levels | defense +25% in all | $77M, 24000 mat, 11000 iron, 5000 rare | 2 |
+| 13 | Heavy IFV (`ifv_g2`), picture `u-ifv-2` | Generation | attack +1, defense +1, health +3. Needs Infantry Fighting Vehicle | $130M, 50000 mat, 14000 iron, 38000 rare | 6 |
+| 16 | Firepower 3/3 (`ifv_fp`) | Levels | attack +40% in all. Needs generation 2 | $102M, 32000 mat, 14000 iron, 8000 rare | 3 |
+| 17 | Protection 3/3 (`ifv_pr`) | Levels | defense +40% in all, and trains 15% faster. Needs generation 2 | $102M, 32000 mat, 14000 iron, 8000 rare | 3 |
 
-**Main Battle Tank**: 12 steps, 196 rare materials, $1142M, 40 research days in all.
+**Main Battle Tank**: 12 steps, 196000 rare materials, $1142M, 40 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
 | 1 | Main Battle Tank (`u_tank`) | Unlock | standard issue: known from day one | free | - |
-| 1 | Composite Armour (`tank_armor`) | Upgrade | defense +2 | $49M, 20 mat, 14 rare | 3 |
-| 3 | Firepower 1/3 (`tank_fp`) | Levels | attack +12% in all | $64M, 17 mat, 11 iron, 3 rare | 2 |
-| 4 | Protection 1/3 (`tank_pr`) | Levels | defense +12% in all | $64M, 17 mat, 11 iron, 3 rare | 2 |
-| 7 | Smoothbore Main Gun (`tank_gun`) | Upgrade | attack +3 | $49M, 20 mat, 14 rare | 3 |
-| 9 | Wide Tracks (`tank_terr`) | Upgrade | half the speed penalty on rough ground | $49M, 20 mat, 14 rare | 3 |
-| 10 | Firepower 2/3 (`tank_fp`) | Levels | attack +25% in all | $96M, 26 mat, 17 iron, 5 rare | 2 |
-| 11 | Protection 2/3 (`tank_pr`) | Levels | defense +25% in all | $96M, 26 mat, 17 iron, 5 rare | 2 |
-| 11 | Turbine Engines (`tank_eng`) | Upgrade | speed +2, attack +1 | $49M, 20 mat, 14 rare | 3 |
-| 14 | Third-Generation MBT (`tank_g2`), picture `u-tank-2` | Generation | defense +1, health +4 | $148M, 50 mat, 22 iron, 40 rare | 6 |
-| 17 | Firepower 3/3 (`tank_fp`) | Levels | attack +40% in all. Needs generation 2 | $128M, 34 mat, 22 iron, 8 rare | 3 |
-| 18 | Protection 3/3 (`tank_pr`) | Levels | defense +40% in all. Needs generation 2 | $128M, 34 mat, 22 iron, 8 rare | 3 |
-| 22 | Next-Generation MBT (`tank_g3`), picture `u-tank-3` | Generation | attack +2, defense +1, health +3. Needs Third-Generation MBT | $222M, 80 mat, 22 iron, 68 rare | 8 |
+| 1 | Composite Armour (`tank_armor`) | Upgrade | defense +2 | $49M, 20000 mat, 14000 rare | 3 |
+| 3 | Firepower 1/3 (`tank_fp`) | Levels | attack +12% in all | $64M, 17000 mat, 11000 iron, 3000 rare | 2 |
+| 4 | Protection 1/3 (`tank_pr`) | Levels | defense +12% in all | $64M, 17000 mat, 11000 iron, 3000 rare | 2 |
+| 7 | Smoothbore Main Gun (`tank_gun`) | Upgrade | attack +3 | $49M, 20000 mat, 14000 rare | 3 |
+| 9 | Wide Tracks (`tank_terr`) | Upgrade | half the speed penalty on rough ground | $49M, 20000 mat, 14000 rare | 3 |
+| 10 | Firepower 2/3 (`tank_fp`) | Levels | attack +25% in all | $96M, 26000 mat, 17000 iron, 5000 rare | 2 |
+| 11 | Protection 2/3 (`tank_pr`) | Levels | defense +25% in all | $96M, 26000 mat, 17000 iron, 5000 rare | 2 |
+| 11 | Turbine Engines (`tank_eng`) | Upgrade | speed +1, attack +1 | $49M, 20000 mat, 14000 rare | 3 |
+| 14 | Third-Generation MBT (`tank_g2`), picture `u-tank-2` | Generation | defense +1, health +4 | $148M, 50000 mat, 22000 iron, 40000 rare | 6 |
+| 17 | Firepower 3/3 (`tank_fp`) | Levels | attack +40% in all. Needs generation 2 | $128M, 34000 mat, 22000 iron, 8000 rare | 3 |
+| 18 | Protection 3/3 (`tank_pr`) | Levels | defense +40% in all. Needs generation 2 | $128M, 34000 mat, 22000 iron, 8000 rare | 3 |
+| 22 | Next-Generation MBT (`tank_g3`), picture `u-tank-3` | Generation | attack +2, defense +1, health +3, and trains 15% faster. Needs Third-Generation MBT | $222M, 80000 mat, 22000 iron, 68000 rare | 8 |
 
 ### Artillery & Air Defence
 
 *Long reach on the ground, a roof over the army.* Banner picture: `rbs-sup` (a wide scene made with tools/gen-art.py).
 
-| Day | Mobile Artillery | Rocket Artillery | Mobile SAM | Mobile Jammer |
-|---|---|---|---|---|
-| 1 | (standard); Counter-Battery Radar |  | (standard) |  |
-| 3 | Firepower 1 |  | Firepower 1 | UNLOCK |
-| 4 | Protection 1 |  | Protection 1; Improved Seekers 1 |  |
-| 5 |  | UNLOCK |  | Firepower 1 |
-| 6 |  |  |  | Protection 1 |
-| 7 |  | Firepower 1 | Shoot-and-Scoot | Wideband Jamming 1 |
-| 8 | Extended-Range Shells | Protection 1 |  |  |
-| 9 |  | Rapid Reload |  |  |
-| 10 | Firepower 2 |  | Firepower 2; Improved Seekers 2 |  |
-| 11 | Protection 2 |  | Protection 2 |  |
-| 12 |  | Extended-Range Rockets |  | Firepower 2 |
-| 13 | Guided Shells |  | GEN 2 | Protection 2; Wideband Jamming 2 |
-| 14 |  | Firepower 2 |  |  |
-| 15 | GEN 2 | Protection 2 |  |  |
-| 16 |  | GEN 2 | Firepower 3 | GEN 2 |
-| 17 |  |  | Protection 3 |  |
-| 18 | Firepower 3 |  |  |  |
-| 19 | Protection 3 |  |  | Firepower 3 |
-| 20 |  | Firepower 3 |  | Protection 3 |
-| 21 |  | Protection 3 |  |  |
+| Day | Mobile Artillery | Rocket Artillery | Mobile SAM | Mobile Anti-Air Gun | Mobile Jammer |
+|---|---|---|---|---|---|
+| 1 | (standard); Counter-Battery Radar |  | (standard) | (standard) |  |
+| 3 | Firepower 1 |  | Firepower 1 | Firepower 1; Radar Fire Control 1 | UNLOCK |
+| 4 | Protection 1 |  | Protection 1; Improved Seekers 1 | Protection 1 |  |
+| 5 |  | UNLOCK |  |  | Firepower 1 |
+| 6 |  |  |  |  | Protection 1 |
+| 7 |  | Firepower 1 | Shoot-and-Scoot |  | Wideband Jamming 1 |
+| 8 | Extended-Range Shells | Protection 1 |  | Radar Fire Control 2 |  |
+| 9 |  | Rapid Reload |  |  |  |
+| 10 | Firepower 2 |  | Firepower 2; Improved Seekers 2 | Firepower 2; GEN 2 |  |
+| 11 | Protection 2 |  | Protection 2 | Protection 2 |  |
+| 12 |  | Extended-Range Rockets |  |  | Firepower 2 |
+| 13 | Guided Shells |  | GEN 2 |  | Protection 2; Wideband Jamming 2 |
+| 14 |  | Firepower 2 |  |  |  |
+| 15 | GEN 2 | Protection 2 |  |  |  |
+| 16 |  | GEN 2 | Firepower 3 | Firepower 3 | GEN 2 |
+| 17 |  |  | Protection 3 | Protection 3 |  |
+| 18 | Firepower 3 |  |  |  |  |
+| 19 | Protection 3 |  |  |  | Firepower 3 |
+| 20 |  | Firepower 3 |  |  | Protection 3 |
+| 21 |  | Protection 3 |  |  |  |
 
-**Mobile Artillery**: 10 steps, 113 rare materials, $798M, 29 research days in all.
+**Mobile Artillery**: 10 steps, 113000 rare materials, $798M, 29 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
 | 1 | Mobile Artillery (`u_art`) | Unlock | standard issue: known from day one | free | - |
-| 1 | Counter-Battery Radar (`art_radar`) | Upgrade | attack +2 | $47M, 20 mat, 14 rare | 3 |
-| 3 | Firepower 1/3 (`art_fp`) | Levels | attack +12% in all | $58M, 16 mat, 7 iron, 3 rare | 2 |
-| 4 | Protection 1/3 (`art_pr`) | Levels | defense +12% in all | $58M, 16 mat, 7 iron, 3 rare | 2 |
-| 8 | Extended-Range Shells (`art_shell`) | Upgrade | attack +3, defense +2 | $47M, 20 mat, 14 rare | 3 |
-| 10 | Firepower 2/3 (`art_fp`) | Levels | attack +25% in all | $86M, 24 mat, 11 iron, 5 rare | 2 |
-| 11 | Protection 2/3 (`art_pr`) | Levels | defense +25% in all | $86M, 24 mat, 11 iron, 5 rare | 2 |
-| 13 | Guided Shells (`art_guided`) | Upgrade | attack +2, speed +1 | $47M, 20 mat, 14 rare | 3 |
-| 15 | Long-Barrel Howitzer (`art_g2`), picture `u-art-2` | Generation | attack +1, health +3 | $139M, 50 mat, 14 iron, 39 rare | 6 |
-| 18 | Firepower 3/3 (`art_fp`) | Levels | attack +40% in all. Needs generation 2 | $115M, 32 mat, 14 iron, 8 rare | 3 |
-| 19 | Protection 3/3 (`art_pr`) | Levels | defense +40% in all. Needs generation 2 | $115M, 32 mat, 14 iron, 8 rare | 3 |
+| 1 | Counter-Battery Radar (`art_radar`) | Upgrade | attack +2 | $47M, 20000 mat, 14000 rare | 3 |
+| 3 | Firepower 1/3 (`art_fp`) | Levels | attack +12% in all | $58M, 16000 mat, 7000 iron, 3000 rare | 2 |
+| 4 | Protection 1/3 (`art_pr`) | Levels | defense +12% in all | $58M, 16000 mat, 7000 iron, 3000 rare | 2 |
+| 8 | Extended-Range Shells (`art_shell`) | Upgrade | attack +3, defense +2 | $47M, 20000 mat, 14000 rare | 3 |
+| 10 | Firepower 2/3 (`art_fp`) | Levels | attack +25% in all | $86M, 24000 mat, 11000 iron, 5000 rare | 2 |
+| 11 | Protection 2/3 (`art_pr`) | Levels | defense +25% in all | $86M, 24000 mat, 11000 iron, 5000 rare | 2 |
+| 13 | Guided Shells (`art_guided`) | Upgrade | attack +2, speed +0.5 | $47M, 20000 mat, 14000 rare | 3 |
+| 15 | Long-Barrel Howitzer (`art_g2`), picture `u-art-2` | Generation | attack +1, health +3 | $139M, 50000 mat, 14000 iron, 39000 rare | 6 |
+| 18 | Firepower 3/3 (`art_fp`) | Levels | attack +40% in all. Needs generation 2 | $115M, 32000 mat, 14000 iron, 8000 rare | 3 |
+| 19 | Protection 3/3 (`art_pr`) | Levels | defense +40% in all, and trains 15% faster. Needs generation 2 | $115M, 32000 mat, 14000 iron, 8000 rare | 3 |
 
-**Rocket Artillery**: 10 steps, 130 rare materials, $1111M, 30 research days in all. Family line (dashed, no requirement) from the Mobile Artillery.
+**Rocket Artillery**: 10 steps, 130000 rare materials, $1111M, 30 research days in all. Family line (dashed, no requirement) from the Mobile Artillery.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
-| 5 | Rocket Artillery (`u_mlrs`) | Unlock | unlocks the Rocket Artillery | $77M, 20 mat, 25 rare | 4 |
-| 7 | Firepower 1/3 (`mlrs_fp`) | Levels | attack +12% in all. Needs Rocket Artillery | $83M, 17 mat, 10 iron, 2 elec, 3 rare | 2 |
-| 8 | Protection 1/3 (`mlrs_pr`) | Levels | defense +12% in all. Needs Rocket Artillery | $83M, 17 mat, 10 iron, 2 elec, 3 rare | 2 |
-| 9 | Rapid Reload (`mlrs_reload`) | Upgrade | attack +2. Needs Rocket Artillery | $56M, 20 mat, 15 rare | 3 |
-| 12 | Extended-Range Rockets (`mlrs_rng`) | Upgrade | range 150 to 200 km (attack range, docs/COMBAT.md). Needs Rocket Artillery | $56M, 20 mat, 15 rare | 3 |
-| 14 | Firepower 2/3 (`mlrs_fp`) | Levels | attack +25% in all | $125M, 26 mat, 15 iron, 4 elec, 5 rare | 2 |
-| 15 | Protection 2/3 (`mlrs_pr`) | Levels | defense +25% in all | $125M, 26 mat, 15 iron, 4 elec, 5 rare | 2 |
-| 16 | Guided Rocket System (`mlrs_g2`), picture `u-mlrs-2` | Generation | attack +2, health +2, damage to armor 0.9x to 1.2x. Needs Rocket Artillery | $174M, 50 mat, 20 iron, 6 elec, 43 rare | 6 |
-| 20 | Firepower 3/3 (`mlrs_fp`) | Levels | attack +40% in all. Needs generation 2 | $166M, 34 mat, 20 iron, 5 elec, 8 rare | 3 |
-| 21 | Protection 3/3 (`mlrs_pr`) | Levels | defense +40% in all. Needs generation 2 | $166M, 34 mat, 20 iron, 5 elec, 8 rare | 3 |
+| 5 | Rocket Artillery (`u_mlrs`) | Unlock | unlocks the Rocket Artillery | $77M, 20000 mat, 25000 rare | 4 |
+| 7 | Firepower 1/3 (`mlrs_fp`) | Levels | attack +12% in all. Needs Rocket Artillery | $83M, 17000 mat, 10000 iron, 2000 elec, 3000 rare | 2 |
+| 8 | Protection 1/3 (`mlrs_pr`) | Levels | defense +12% in all. Needs Rocket Artillery | $83M, 17000 mat, 10000 iron, 2000 elec, 3000 rare | 2 |
+| 9 | Rapid Reload (`mlrs_reload`) | Upgrade | attack +2. Needs Rocket Artillery | $56M, 20000 mat, 15000 rare | 3 |
+| 12 | Extended-Range Rockets (`mlrs_rng`) | Upgrade | range 150 to 200 km. Needs Rocket Artillery | $56M, 20000 mat, 15000 rare | 3 |
+| 14 | Firepower 2/3 (`mlrs_fp`) | Levels | attack +25% in all | $125M, 26000 mat, 15000 iron, 4000 elec, 5000 rare | 2 |
+| 15 | Protection 2/3 (`mlrs_pr`) | Levels | defense +25% in all | $125M, 26000 mat, 15000 iron, 4000 elec, 5000 rare | 2 |
+| 16 | Guided Rocket System (`mlrs_g2`), picture `u-mlrs-2` | Generation | attack +2, health +2, damage to armor 0.9x to 1.2x. Needs Rocket Artillery | $174M, 50000 mat, 20000 iron, 6000 elec, 43000 rare | 6 |
+| 20 | Firepower 3/3 (`mlrs_fp`) | Levels | attack +40% in all. Needs generation 2 | $166M, 34000 mat, 20000 iron, 5000 elec, 8000 rare | 3 |
+| 21 | Protection 3/3 (`mlrs_pr`) | Levels | defense +40% in all, and trains 15% faster. Needs generation 2 | $166M, 34000 mat, 20000 iron, 5000 elec, 8000 rare | 3 |
 
-**Mobile SAM**: 10 steps, 121 rare materials, $971M, 30 research days in all.
+**Mobile SAM**: 10 steps, 121000 rare materials, $971M, 30 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
 | 1 | Mobile SAM (`u_sam`) | Unlock | standard issue: known from day one | free | - |
-| 3 | Firepower 1/3 (`sam_fp`) | Levels | attack +12% in all | $70M, 18 mat, 3 iron, 6 elec, 3 rare | 2 |
-| 4 | Protection 1/3 (`sam_pr`) | Levels | defense +12% in all | $70M, 18 mat, 3 iron, 6 elec, 3 rare | 2 |
-| 4 | Improved Seekers 1/2 (`sam_seek`) | Upgrade | attack +1 | $51M, 20 mat, 14 rare | 3 |
-| 7 | Shoot-and-Scoot (`sam_spd`) | Upgrade | speed +1, defense +1 | $51M, 20 mat, 14 rare | 3 |
-| 10 | Firepower 2/3 (`sam_fp`) | Levels | attack +25% in all | $106M, 27 mat, 5 iron, 8 elec, 5 rare | 2 |
-| 10 | Improved Seekers 2/2 (`sam_seek`) | Upgrade | attack +1 more | $78M, 30 mat, 20 rare | 4 |
-| 11 | Protection 2/3 (`sam_pr`) | Levels | defense +25% in all | $106M, 27 mat, 5 iron, 8 elec, 5 rare | 2 |
-| 13 | Long-Range SAM (`sam_g2`), picture `u-sam-2` | Generation | attack +2, health +2, covers neighbouring provinces at full strength | $157M, 50 mat, 6 iron, 14 elec, 41 rare | 6 |
-| 16 | Firepower 3/3 (`sam_fp`) | Levels | attack +40% in all. Needs generation 2 | $141M, 36 mat, 6 iron, 11 elec, 8 rare | 3 |
-| 17 | Protection 3/3 (`sam_pr`) | Levels | defense +40% in all. Needs generation 2 | $141M, 36 mat, 6 iron, 11 elec, 8 rare | 3 |
+| 3 | Firepower 1/3 (`sam_fp`) | Levels | attack +12% in all | $70M, 18000 mat, 3000 iron, 6000 elec, 3000 rare | 2 |
+| 4 | Protection 1/3 (`sam_pr`) | Levels | defense +12% in all | $70M, 18000 mat, 3000 iron, 6000 elec, 3000 rare | 2 |
+| 4 | Improved Seekers 1/2 (`sam_seek`) | Upgrade | attack +1 | $51M, 20000 mat, 14000 rare | 3 |
+| 7 | Shoot-and-Scoot (`sam_spd`) | Upgrade | speed +0.5, defense +1 | $51M, 20000 mat, 14000 rare | 3 |
+| 10 | Firepower 2/3 (`sam_fp`) | Levels | attack +25% in all | $106M, 27000 mat, 5000 iron, 8000 elec, 5000 rare | 2 |
+| 10 | Improved Seekers 2/2 (`sam_seek`) | Upgrade | attack +1 more | $78M, 30000 mat, 20000 rare | 4 |
+| 11 | Protection 2/3 (`sam_pr`) | Levels | defense +25% in all | $106M, 27000 mat, 5000 iron, 8000 elec, 5000 rare | 2 |
+| 13 | Long-Range SAM (`sam_g2`), picture `u-sam-2` | Generation | attack +2, health +2, covers neighbouring provinces at full strength | $157M, 50000 mat, 6000 iron, 14000 elec, 41000 rare | 6 |
+| 16 | Firepower 3/3 (`sam_fp`) | Levels | attack +40% in all. Needs generation 2 | $141M, 36000 mat, 6000 iron, 11000 elec, 8000 rare | 3 |
+| 17 | Protection 3/3 (`sam_pr`) | Levels | defense +40% in all, and trains 15% faster. Needs generation 2 | $141M, 36000 mat, 6000 iron, 11000 elec, 8000 rare | 3 |
 
-**Mobile Jammer**: 10 steps, 126 rare materials, $797M, 30 research days in all.
+**Mobile Anti-Air Gun**: 9 steps, 101000 rare materials, $588M, 27 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
-| 3 | Mobile Jammer (`u_jam`) | Unlock | unlocks the Mobile Jammer | $61M, 20 mat, 21 rare | 3 |
-| 5 | Firepower 1/3 (`jam_fp`) | Levels | attack +12% in all. Needs Mobile Jammer | $54M, 16 mat, 6 elec, 3 rare | 2 |
-| 6 | Protection 1/3 (`jam_pr`) | Levels | defense +12% in all. Needs Mobile Jammer | $54M, 16 mat, 6 elec, 3 rare | 2 |
-| 7 | Wideband Jamming 1/2 (`jam_band`) | Upgrade | downs and jams 20% more drones. Needs Mobile Jammer | $45M, 20 mat, 14 rare | 3 |
-| 12 | Firepower 2/3 (`jam_fp`) | Levels | attack +25% in all | $82M, 24 mat, 8 elec, 5 rare | 2 |
-| 13 | Protection 2/3 (`jam_pr`) | Levels | defense +25% in all | $82M, 24 mat, 8 elec, 5 rare | 2 |
-| 13 | Wideband Jamming 2/2 (`jam_band`) | Upgrade | 40% more | $66M, 30 mat, 20 rare | 4 |
-| 16 | Counter-UAV Laser (`jam_g2`), picture `u-jam-2` | Generation | attack +2, defense +1, health +2. Needs Mobile Jammer | $135M, 50 mat, 14 elec, 39 rare | 6 |
-| 19 | Firepower 3/3 (`jam_fp`) | Levels | attack +40% in all. Needs generation 2 | $109M, 32 mat, 11 elec, 8 rare | 3 |
-| 20 | Protection 3/3 (`jam_pr`) | Levels | defense +40% in all. Needs generation 2 | $109M, 32 mat, 11 elec, 8 rare | 3 |
+| 1 | Mobile Anti-Air Gun (`u_maa`) | Unlock | standard issue: known from day one | free | - |
+| 3 | Firepower 1/3 (`maa_fp`) | Levels | attack +12% in all | $42M, 16000 mat, 4000 iron, 2000 elec, 3000 rare | 2 |
+| 3 | Radar Fire Control 1/2 (`maa_radar`) | Upgrade | attack +1 | $41M, 20000 mat, 13000 rare | 3 |
+| 4 | Protection 1/3 (`maa_pr`) | Levels | defense +12% in all | $42M, 16000 mat, 4000 iron, 2000 elec, 3000 rare | 2 |
+| 8 | Radar Fire Control 2/2 (`maa_radar`) | Upgrade | attack +1 more | $56M, 30000 mat, 19000 rare | 4 |
+| 10 | Firepower 2/3 (`maa_fp`) | Levels | attack +25% in all | $62M, 24000 mat, 6000 iron, 4000 elec, 5000 rare | 2 |
+| 10 | Gun-Missile System (`maa_g2`), picture `u-maa-2` | Generation | attack +2, health +2, downs 25% more drones over its province | $117M, 50000 mat, 8000 iron, 6000 elec, 37000 rare | 6 |
+| 11 | Protection 2/3 (`maa_pr`) | Levels | defense +25% in all | $62M, 24000 mat, 6000 iron, 4000 elec, 5000 rare | 2 |
+| 16 | Firepower 3/3 (`maa_fp`) | Levels | attack +40% in all. Needs generation 2 | $83M, 32000 mat, 8000 iron, 5000 elec, 8000 rare | 3 |
+| 17 | Protection 3/3 (`maa_pr`) | Levels | defense +40% in all, and trains 15% faster. Needs generation 2 | $83M, 32000 mat, 8000 iron, 5000 elec, 8000 rare | 3 |
+
+**Mobile Jammer**: 10 steps, 126000 rare materials, $797M, 30 research days in all.
+
+| Day | Node (id) | Type | Effect | Price | Days |
+|---|---|---|---|---|---|
+| 3 | Mobile Jammer (`u_jam`) | Unlock | unlocks the Mobile Jammer | $61M, 20000 mat, 21000 rare | 3 |
+| 5 | Firepower 1/3 (`jam_fp`) | Levels | attack +12% in all. Needs Mobile Jammer | $54M, 16000 mat, 6000 elec, 3000 rare | 2 |
+| 6 | Protection 1/3 (`jam_pr`) | Levels | defense +12% in all. Needs Mobile Jammer | $54M, 16000 mat, 6000 elec, 3000 rare | 2 |
+| 7 | Wideband Jamming 1/2 (`jam_band`) | Upgrade | downs and jams 20% more drones. Needs Mobile Jammer | $45M, 20000 mat, 14000 rare | 3 |
+| 12 | Firepower 2/3 (`jam_fp`) | Levels | attack +25% in all | $82M, 24000 mat, 8000 elec, 5000 rare | 2 |
+| 13 | Protection 2/3 (`jam_pr`) | Levels | defense +25% in all | $82M, 24000 mat, 8000 elec, 5000 rare | 2 |
+| 13 | Wideband Jamming 2/2 (`jam_band`) | Upgrade | 40% more | $66M, 30000 mat, 20000 rare | 4 |
+| 16 | Counter-UAV Laser (`jam_g2`), picture `u-jam-2` | Generation | attack +2, defense +1, health +2. Needs Mobile Jammer | $135M, 50000 mat, 14000 elec, 39000 rare | 6 |
+| 19 | Firepower 3/3 (`jam_fp`) | Levels | attack +40% in all. Needs generation 2 | $109M, 32000 mat, 11000 elec, 8000 rare | 3 |
+| 20 | Protection 3/3 (`jam_pr`) | Levels | defense +40% in all, and trains 15% faster. Needs generation 2 | $109M, 32000 mat, 11000 elec, 8000 rare | 3 |
 
 ### Air Assault
 
@@ -339,109 +354,88 @@ Each category starts with its day grid (what the screen shows: one column per li
 | 18 | Protection 3 | Firepower 3 |
 | 19 |  | Protection 3 |
 
-**Attack Helicopter**: 11 steps, 153 rare materials, $1279M, 34 research days in all.
+**Attack Helicopter**: 11 steps, 153000 rare materials, $1279M, 34 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
-| 1 | Attack Helicopter (`u_heli`) | Unlock | unlocks the Attack Helicopter | $80M, 20 mat, 26 rare | 4 |
-| 3 | Firepower 1/3 (`heli_fp`) | Levels | attack +12% in all. Needs Attack Helicopter | $90M, 20 mat, 6 elec, 3 rare | 2 |
-| 4 | Protection 1/3 (`heli_pr`) | Levels | defense +12% in all. Needs Attack Helicopter | $90M, 20 mat, 6 elec, 3 rare | 2 |
-| 6 | Long-Range Tanks 1/2 (`heli_rng`) | Upgrade | range +1 hex (7). Needs Attack Helicopter | $59M, 20 mat, 15 rare | 3 |
-| 8 | Fire-and-Forget Missiles (`heli_atgm`) | Upgrade | attack +1. Needs Attack Helicopter | $59M, 20 mat, 15 rare | 3 |
-| 10 | Firepower 2/3 (`heli_fp`) | Levels | attack +25% in all | $134M, 30 mat, 8 elec, 5 rare | 2 |
-| 11 | Protection 2/3 (`heli_pr`) | Levels | defense +25% in all | $134M, 30 mat, 8 elec, 5 rare | 2 |
-| 12 | Long-Range Tanks 2/2 (`heli_rng`) | Upgrade | range +1 more (8) | $92M, 30 mat, 21 rare | 4 |
-| 14 | Heavy Gunship (`heli_g2`), picture `u-heli-2` | Generation | attack +2, defense +1, health +3. Needs Attack Helicopter | $183M, 50 mat, 14 elec, 44 rare | 6 |
-| 17 | Firepower 3/3 (`heli_fp`) | Levels | attack +40% in all. Needs generation 2 | $179M, 40 mat, 11 elec, 8 rare | 3 |
-| 18 | Protection 3/3 (`heli_pr`) | Levels | defense +40% in all. Needs generation 2 | $179M, 40 mat, 11 elec, 8 rare | 3 |
+| 1 | Attack Helicopter (`u_heli`) | Unlock | unlocks the Attack Helicopter | $80M, 20000 mat, 26000 rare | 4 |
+| 3 | Firepower 1/3 (`heli_fp`) | Levels | attack +12% in all. Needs Attack Helicopter | $90M, 20000 mat, 6000 elec, 3000 rare | 2 |
+| 4 | Protection 1/3 (`heli_pr`) | Levels | defense +12% in all. Needs Attack Helicopter | $90M, 20000 mat, 6000 elec, 3000 rare | 2 |
+| 6 | Long-Range Tanks 1/2 (`heli_rng`) | Upgrade | range +1 hex (7). Needs Attack Helicopter | $59M, 20000 mat, 15000 rare | 3 |
+| 8 | Fire-and-Forget Missiles (`heli_atgm`) | Upgrade | attack +1. Needs Attack Helicopter | $59M, 20000 mat, 15000 rare | 3 |
+| 10 | Firepower 2/3 (`heli_fp`) | Levels | attack +25% in all | $134M, 30000 mat, 8000 elec, 5000 rare | 2 |
+| 11 | Protection 2/3 (`heli_pr`) | Levels | defense +25% in all | $134M, 30000 mat, 8000 elec, 5000 rare | 2 |
+| 12 | Long-Range Tanks 2/2 (`heli_rng`) | Upgrade | range +1 more (8) | $92M, 30000 mat, 21000 rare | 4 |
+| 14 | Heavy Gunship (`heli_g2`), picture `u-heli-2` | Generation | attack +2, defense +1, health +3. Needs Attack Helicopter | $183M, 50000 mat, 14000 elec, 44000 rare | 6 |
+| 17 | Firepower 3/3 (`heli_fp`) | Levels | attack +40% in all. Needs generation 2 | $179M, 40000 mat, 11000 elec, 8000 rare | 3 |
+| 18 | Protection 3/3 (`heli_pr`) | Levels | defense +40% in all, and trains 15% faster. Needs generation 2 | $179M, 40000 mat, 11000 elec, 8000 rare | 3 |
 
-**Paratroopers** (elite badge): 10 steps, 126 rare materials, $834M, 31 research days in all.
+**Paratroopers** (elite badge): 10 steps, 126000 rare materials, $834M, 31 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
-| 3 | Paratroopers (`u_para`) | Unlock | unlocks the Paratroopers | $62M, 20 mat, 21 rare | 4 |
-| 5 | Firepower 1/3 (`para_fp`) | Levels | attack +12% in all. Needs Paratroopers | $58M, 16 mat, 3 rare | 2 |
-| 6 | Protection 1/3 (`para_pr`) | Levels | defense +12% in all. Needs Paratroopers | $58M, 16 mat, 3 rare | 2 |
-| 7 | Long-Range Airlift 1/2 (`para_airlift`) | Upgrade | drop range 9 to 11 hexes. Needs Paratroopers | $47M, 20 mat, 14 rare | 3 |
-| 12 | Firepower 2/3 (`para_fp`) | Levels | attack +25% in all | $86M, 24 mat, 5 rare | 2 |
-| 13 | Protection 2/3 (`para_pr`) | Levels | defense +25% in all | $86M, 24 mat, 5 rare | 2 |
-| 13 | Long-Range Airlift 2/2 (`para_airlift`) | Upgrade | to 13 hexes | $68M, 30 mat, 20 rare | 4 |
-| 15 | Air Assault Brigade (`para_g2`), picture `u-para-2` | Generation | attack +1, defense +1, health +2. Needs Paratroopers | $139M, 50 mat, 39 rare | 6 |
-| 18 | Firepower 3/3 (`para_fp`) | Levels | attack +40% in all. Needs generation 2 | $115M, 32 mat, 8 rare | 3 |
-| 19 | Protection 3/3 (`para_pr`) | Levels | defense +40% in all. Needs generation 2 | $115M, 32 mat, 8 rare | 3 |
+| 3 | Paratroopers (`u_para`) | Unlock | unlocks the Paratroopers | $62M, 20000 mat, 21000 rare | 4 |
+| 5 | Firepower 1/3 (`para_fp`) | Levels | attack +12% in all. Needs Paratroopers | $58M, 16000 mat, 3000 rare | 2 |
+| 6 | Protection 1/3 (`para_pr`) | Levels | defense +12% in all. Needs Paratroopers | $58M, 16000 mat, 3000 rare | 2 |
+| 7 | Long-Range Airlift 1/2 (`para_airlift`) | Upgrade | drop range 9 to 11 hexes. Needs Paratroopers | $47M, 20000 mat, 14000 rare | 3 |
+| 12 | Firepower 2/3 (`para_fp`) | Levels | attack +25% in all | $86M, 24000 mat, 5000 rare | 2 |
+| 13 | Protection 2/3 (`para_pr`) | Levels | defense +25% in all | $86M, 24000 mat, 5000 rare | 2 |
+| 13 | Long-Range Airlift 2/2 (`para_airlift`) | Upgrade | to 13 hexes | $68M, 30000 mat, 20000 rare | 4 |
+| 15 | Air Assault Brigade (`para_g2`), picture `u-para-2` | Generation | attack +1, defense +1, health +2. Needs Paratroopers | $139M, 50000 mat, 39000 rare | 6 |
+| 18 | Firepower 3/3 (`para_fp`) | Levels | attack +40% in all. Needs generation 2 | $115M, 32000 mat, 8000 rare | 3 |
+| 19 | Protection 3/3 (`para_pr`) | Levels | defense +40% in all, and trains 15% faster. Needs generation 2 | $115M, 32000 mat, 8000 rare | 3 |
 
 ### Tactical Air
 
 *Fighters and strike jets, medium reach.* Banner picture: `rbs-tac` (a wide scene made with tools/gen-art.py).
 
-| Day | Interceptor | Strike Fighter | Air Superiority Fighter (elite) |
-|---|---|---|---|
-| 1 | UNLOCK | UNLOCK |  |
-| 3 | Firepower 1 | Firepower 1 |  |
-| 4 | Protection 1 | Protection 1 | UNLOCK |
-| 5 | Radar-Guided Missiles | Precision Munitions |  |
-| 6 |  |  | Firepower 1 |
-| 7 | Drop Tanks 1 | Drop Tanks 1 | Protection 1 |
-| 8 |  |  | Drop Tanks 1 |
-| 10 | Firepower 2 | Firepower 2; Stealth Airframes | Look-Down Radar |
-| 11 | Protection 2 | Protection 2 |  |
-| 12 | GEN 2 |  |  |
-| 13 | Drop Tanks 2 | Drop Tanks 2 | Firepower 2 |
-| 14 |  | GEN 2 | Protection 2; Drop Tanks 2 |
-| 16 | Firepower 3 |  |  |
-| 17 | Protection 3 | Firepower 3 | GEN 2 |
-| 18 |  | Protection 3 |  |
-| 20 |  |  | Firepower 3 |
-| 21 |  |  | Protection 3 |
+| Day | Strike Fighter | Air Superiority Fighter (elite) |
+|---|---|---|
+| 1 | UNLOCK | UNLOCK |
+| 3 | Firepower 1 | Firepower 1 |
+| 4 | Protection 1 | Protection 1 |
+| 5 | Precision Munitions | Radar-Guided Missiles |
+| 7 | Drop Tanks 1 | Drop Tanks 1 |
+| 10 | Firepower 2; Stealth Airframes | Firepower 2; Look-Down Radar |
+| 11 | Protection 2 | Protection 2 |
+| 13 | Drop Tanks 2 | Drop Tanks 2 |
+| 14 | GEN 2 | GEN 2 |
+| 17 | Firepower 3 | Firepower 3 |
+| 18 | Protection 3 | Protection 3 |
 
-**Interceptor**: 11 steps, 157 rare materials, $1397M, 34 research days in all.
+**Strike Fighter**: 12 steps, 180000 rare materials, $1625M, 37 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
-| 1 | Interceptor (`u_int`) | Unlock | unlocks the Interceptor | $86M, 20 mat, 28 rare | 4 |
-| 3 | Firepower 1/3 (`int_fp`) | Levels | attack +12% in all. Needs Interceptor | $99M, 20 mat, 6 elec, 3 rare | 2 |
-| 4 | Protection 1/3 (`int_pr`) | Levels | defense +12% in all. Needs Interceptor | $99M, 20 mat, 6 elec, 3 rare | 2 |
-| 5 | Radar-Guided Missiles (`int_msl`) | Upgrade | attack +2. Needs Interceptor | $62M, 20 mat, 15 rare | 3 |
-| 7 | Drop Tanks 1/2 (`int_rng`) | Upgrade | range +1 hex. Needs Interceptor | $62M, 20 mat, 15 rare | 3 |
-| 10 | Firepower 2/3 (`int_fp`) | Levels | attack +25% in all | $149M, 30 mat, 10 elec, 5 rare | 2 |
-| 11 | Protection 2/3 (`int_pr`) | Levels | defense +25% in all | $149M, 30 mat, 10 elec, 5 rare | 2 |
-| 12 | Fourth-Generation Interceptor (`int_g2`), picture `u-int-2` | Generation | attack +1, defense +1, health +2, speed +2. Needs Interceptor | $196M, 50 mat, 16 elec, 46 rare | 6 |
-| 13 | Drop Tanks 2/2 (`int_rng`) | Upgrade | range +1 more. Needs generation 2 | $99M, 30 mat, 21 rare | 4 |
-| 16 | Firepower 3/3 (`int_fp`) | Levels | attack +40% in all. Needs generation 2 | $198M, 40 mat, 13 elec, 8 rare | 3 |
-| 17 | Protection 3/3 (`int_pr`) | Levels | defense +40% in all. Needs generation 2 | $198M, 40 mat, 13 elec, 8 rare | 3 |
+| 1 | Strike Fighter (`u_jet`) | Unlock | unlocks the Strike Fighter | $93M, 20000 mat, 30000 rare | 4 |
+| 3 | Firepower 1/3 (`jet_fp`) | Levels | attack +12% in all. Needs Strike Fighter | $112M, 22000 mat, 8000 elec, 3000 rare | 2 |
+| 4 | Protection 1/3 (`jet_pr`) | Levels | defense +12% in all. Needs Strike Fighter | $112M, 22000 mat, 8000 elec, 3000 rare | 2 |
+| 5 | Precision Munitions (`jet_pgm`) | Upgrade | attack +2. Needs Strike Fighter | $67M, 20000 mat, 16000 rare | 3 |
+| 7 | Drop Tanks 1/2 (`jet_rng`) | Upgrade | range +1 hex. Needs Strike Fighter | $67M, 20000 mat, 16000 rare | 3 |
+| 10 | Firepower 2/3 (`jet_fp`) | Levels | attack +25% in all | $168M, 33000 mat, 12000 elec, 5000 rare | 2 |
+| 10 | Stealth Airframes (`jet_lo`) | Upgrade | defense +3; with the Strategic Bomber Upgrade it opens the Stealth Bomber. Needs Strike Fighter | $67M, 20000 mat, 16000 rare | 3 |
+| 11 | Protection 2/3 (`jet_pr`) | Levels | defense +25% in all | $168M, 33000 mat, 12000 elec, 5000 rare | 2 |
+| 13 | Drop Tanks 2/2 (`jet_rng`) | Upgrade | range +1 more | $109M, 30000 mat, 22000 rare | 4 |
+| 14 | Multirole Strike Fighter (`jet_g2`), picture `u-jet-2` | Generation | attack +2, health +2, damage to armor 1.6x to 1.8x. Needs Strike Fighter | $214M, 50000 mat, 20000 elec, 48000 rare | 6 |
+| 17 | Firepower 3/3 (`jet_fp`) | Levels | attack +40% in all. Needs generation 2 | $224M, 44000 mat, 16000 elec, 8000 rare | 3 |
+| 18 | Protection 3/3 (`jet_pr`) | Levels | defense +40% in all, and trains 15% faster. Needs generation 2 | $224M, 44000 mat, 16000 elec, 8000 rare | 3 |
 
-**Strike Fighter**: 12 steps, 180 rare materials, $1625M, 37 research days in all.
-
-| Day | Node (id) | Type | Effect | Price | Days |
-|---|---|---|---|---|---|
-| 1 | Strike Fighter (`u_jet`) | Unlock | unlocks the Strike Fighter | $93M, 20 mat, 30 rare | 4 |
-| 3 | Firepower 1/3 (`jet_fp`) | Levels | attack +12% in all. Needs Strike Fighter | $112M, 22 mat, 8 elec, 3 rare | 2 |
-| 4 | Protection 1/3 (`jet_pr`) | Levels | defense +12% in all. Needs Strike Fighter | $112M, 22 mat, 8 elec, 3 rare | 2 |
-| 5 | Precision Munitions (`jet_pgm`) | Upgrade | attack +2. Needs Strike Fighter | $67M, 20 mat, 16 rare | 3 |
-| 7 | Drop Tanks 1/2 (`jet_rng`) | Upgrade | range +1 hex. Needs Strike Fighter | $67M, 20 mat, 16 rare | 3 |
-| 10 | Firepower 2/3 (`jet_fp`) | Levels | attack +25% in all | $168M, 33 mat, 12 elec, 5 rare | 2 |
-| 10 | Stealth Airframes (`jet_lo`) | Upgrade | defense +3; with the Strategic Bomber Upgrade it opens the Stealth Bomber. Needs Strike Fighter | $67M, 20 mat, 16 rare | 3 |
-| 11 | Protection 2/3 (`jet_pr`) | Levels | defense +25% in all | $168M, 33 mat, 12 elec, 5 rare | 2 |
-| 13 | Drop Tanks 2/2 (`jet_rng`) | Upgrade | range +1 more | $109M, 30 mat, 22 rare | 4 |
-| 14 | Multirole Strike Fighter (`jet_g2`), picture `u-jet-2` | Generation | attack +2, health +2, damage to armor 1.6x to 1.8x. Needs Strike Fighter | $214M, 50 mat, 20 elec, 48 rare | 6 |
-| 17 | Firepower 3/3 (`jet_fp`) | Levels | attack +40% in all. Needs generation 2 | $224M, 44 mat, 16 elec, 8 rare | 3 |
-| 18 | Protection 3/3 (`jet_pr`) | Levels | defense +40% in all. Needs generation 2 | $224M, 44 mat, 16 elec, 8 rare | 3 |
-
-**Air Superiority Fighter** (elite badge): 11 steps, 168 rare materials, $1719M, 35 research days in all. Family line (dashed, no requirement) from the Interceptor.
+**Air Superiority Fighter** (elite badge): 12 steps, 184000 rare materials, $1791M, 38 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
-| 4 | Air Superiority Fighter (`u_asf`) | Unlock | unlocks the Air Superiority Fighter | $100M, 20 mat, 32 rare | 5 |
-| 6 | Firepower 1/3 (`asf_fp`) | Levels | attack +12% in all. Needs Air Superiority Fighter | $125M, 24 mat, 10 elec, 3 rare | 2 |
-| 7 | Protection 1/3 (`asf_pr`) | Levels | defense +12% in all. Needs Air Superiority Fighter | $125M, 24 mat, 10 elec, 3 rare | 2 |
-| 8 | Drop Tanks 1/2 (`asf_rng`) | Upgrade | range +1 hex. Needs Air Superiority Fighter | $72M, 20 mat, 16 rare | 3 |
-| 10 | Look-Down Radar (`asf_radar`) | Upgrade | attack +1. Needs Air Superiority Fighter | $72M, 20 mat, 16 rare | 3 |
-| 13 | Firepower 2/3 (`asf_fp`) | Levels | attack +25% in all | $187M, 36 mat, 14 elec, 5 rare | 2 |
-| 14 | Protection 2/3 (`asf_pr`) | Levels | defense +25% in all | $187M, 36 mat, 14 elec, 5 rare | 2 |
-| 14 | Drop Tanks 2/2 (`asf_rng`) | Upgrade | range +1 more | $119M, 30 mat, 22 rare | 4 |
-| 17 | Fifth-Generation Fighter (`asf_g2`), picture `u-asf-2` | Generation | attack +2, defense +2, health +2. Needs Air Superiority Fighter | $232M, 50 mat, 24 elec, 50 rare | 6 |
-| 20 | Firepower 3/3 (`asf_fp`) | Levels | attack +40% in all. Needs generation 2 | $250M, 48 mat, 19 elec, 8 rare | 3 |
-| 21 | Protection 3/3 (`asf_pr`) | Levels | defense +40% in all. Needs generation 2 | $250M, 48 mat, 19 elec, 8 rare | 3 |
+| 1 | Air Superiority Fighter (`u_asf`) | Unlock | unlocks the Air Superiority Fighter | $100M, 20000 mat, 32000 rare | 5 |
+| 3 | Firepower 1/3 (`asf_fp`) | Levels | attack +12% in all. Needs Air Superiority Fighter | $125M, 24000 mat, 12000 elec, 3000 rare | 2 |
+| 4 | Protection 1/3 (`asf_pr`) | Levels | defense +12% in all. Needs Air Superiority Fighter | $125M, 24000 mat, 12000 elec, 3000 rare | 2 |
+| 5 | Radar-Guided Missiles (`asf_msl`) | Upgrade | attack +2. Needs Air Superiority Fighter | $72M, 20000 mat, 16000 rare | 3 |
+| 7 | Drop Tanks 1/2 (`asf_rng`) | Upgrade | range +1 hex. Needs Air Superiority Fighter | $72M, 20000 mat, 16000 rare | 3 |
+| 10 | Firepower 2/3 (`asf_fp`) | Levels | attack +25% in all | $187M, 36000 mat, 18000 elec, 5000 rare | 2 |
+| 10 | Look-Down Radar (`asf_radar`) | Upgrade | attack +1. Needs Air Superiority Fighter | $72M, 20000 mat, 16000 rare | 3 |
+| 11 | Protection 2/3 (`asf_pr`) | Levels | defense +25% in all | $187M, 36000 mat, 18000 elec, 5000 rare | 2 |
+| 13 | Drop Tanks 2/2 (`asf_rng`) | Upgrade | range +1 more | $119M, 30000 mat, 22000 rare | 4 |
+| 14 | Fifth-Generation Fighter (`asf_g2`), picture `u-asf-2` | Generation | attack +2, defense +2, health +2. Needs Air Superiority Fighter | $232M, 50000 mat, 30000 elec, 50000 rare | 6 |
+| 17 | Firepower 3/3 (`asf_fp`) | Levels | attack +40% in all. Needs generation 2 | $250M, 48000 mat, 24000 elec, 8000 rare | 3 |
+| 18 | Protection 3/3 (`asf_pr`) | Levels | defense +40% in all, and trains 15% faster. Needs generation 2 | $250M, 48000 mat, 24000 elec, 8000 rare | 3 |
 
 ### Unmanned Systems
 
@@ -450,20 +444,20 @@ Each category starts with its day grid (what the screen shows: one column per li
 | Day | Recon UAV | Swarm Drones | Strike Drone |
 |---|---|---|---|
 | 1 | UNLOCK |  |  |
-| 3 | Firepower 1 |  |  |
+| 3 | Wide-Area Sensors 1 |  |  |
 | 4 | Protection 1 | UNLOCK |  |
 | 5 | GEN 2 |  |  |
 | 6 |  | Firepower 1 | UNLOCK |
 | 7 |  | Protection 1 |  |
 | 8 |  | Booster Rockets 1 | Firepower 1 |
 | 9 | GEN 3 | Thermobaric Warheads | Protection 1 |
-| 10 | Firepower 2 |  | Satellite Link 1 |
+| 10 | Wide-Area Sensors 2 |  | Satellite Link 1 |
 | 11 | Protection 2 |  |  |
 | 12 |  |  | Bunker-Buster Warhead |
 | 13 | GEN 4 | Firepower 2 |  |
 | 14 |  | Protection 2; Booster Rockets 2 |  |
 | 15 |  | GEN 2 | Firepower 2; Satellite Link 2 |
-| 16 | Firepower 3 |  | Protection 2 |
+| 16 | Firepower 1 |  | Protection 2 |
 | 17 | Protection 3 |  | GEN 2 |
 | 18 | GEN 5 |  |  |
 | 19 |  | Firepower 3 |  |
@@ -471,53 +465,53 @@ Each category starts with its day grid (what the screen shows: one column per li
 | 21 |  |  | Firepower 3 |
 | 22 |  |  | Protection 3 |
 
-**Recon UAV**: 11 steps, 325 rare materials, $1235M, 48 research days in all.
+**Recon UAV**: 11 steps, 325000 rare materials, $1235M, 48 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
-| 1 | Recon UAV (`u_drone`) | Unlock | unlocks the Recon UAV | $53M, 20 mat, 19 rare | 3 |
-| 3 | Firepower 1/3 (`drone_fp`) | Levels | attack +12% in all. Needs Recon UAV | $42M, 16 mat, 4 elec, 3 rare | 2 |
-| 4 | Protection 1/3 (`drone_pr`) | Levels | defense +12% in all. Needs Recon UAV | $42M, 16 mat, 4 elec, 3 rare | 2 |
-| 5 | UAV II · Long-Endurance Optics (`drone_g2`), picture `u-drone-2` | Generation | sees farther, loiters 16 h, reaches farther, harder to shoot down. Needs Recon UAV | $117M, 50 mat, 10 elec, 37 rare | 6 |
-| 9 | UAV III · Low-Observable Airframe (`drone_g3`), picture `u-drone-3` | Generation | loiters 20 h, wider view, air defences hit 40% less. Needs UAV II · Long-Endurance Optics | $176M, 80 mat, 10 elec, 62 rare | 8 |
-| 10 | Firepower 2/3 (`drone_fp`) | Levels | attack +25% in all | $62M, 24 mat, 6 elec, 5 rare | 2 |
-| 11 | Protection 2/3 (`drone_pr`) | Levels | defense +25% in all | $62M, 24 mat, 6 elec, 5 rare | 2 |
-| 13 | UAV IV · Armed UAV (`drone_g4`), picture `u-drone-4` | Generation | light missiles: one salvo per sortie. Needs UAV III · Low-Observable Airframe | $234M, 80 mat, 10 elec, 80 rare | 8 |
-| 16 | Firepower 3/3 (`drone_fp`) | Levels | attack +40% in all. Needs generation 2 | $83M, 32 mat, 8 elec, 8 rare | 3 |
-| 17 | Protection 3/3 (`drone_pr`) | Levels | defense +40% in all. Needs generation 2 | $83M, 32 mat, 8 elec, 8 rare | 3 |
-| 18 | UAV V · Hunter-Killer (`drone_g5`), picture `u-drone-5` | Generation | two salvos, heavier missiles, longer range and loiter. Needs UAV IV · Armed UAV | $281M, 80 mat, 10 elec, 95 rare | 9 |
+| 1 | Recon UAV (`u_drone`) | Unlock | unlocks the Recon UAV | $53M, 20000 mat, 19000 rare | 3 |
+| 3 | Wide-Area Sensors 1/2 (`drone_sens`) | Upgrade | on station it sees 15% farther. Needs Recon UAV | $42M, 16000 mat, 4000 elec, 3000 rare | 2 |
+| 4 | Protection 1/3 (`drone_pr`) | Levels | defense +12% in all. Needs Recon UAV | $42M, 16000 mat, 4000 elec, 3000 rare | 2 |
+| 5 | UAV II · Long-Endurance Optics (`drone_g2`), picture `u-drone-2` | Generation | sees farther, loiters 16 h, reaches farther, harder to shoot down. Needs Recon UAV | $117M, 50000 mat, 10000 elec, 37000 rare | 6 |
+| 9 | UAV III · Low-Observable Airframe (`drone_g3`), picture `u-drone-3` | Generation | loiters 20 h, wider view, air defences hit 40% less. Needs UAV II · Long-Endurance Optics | $176M, 80000 mat, 10000 elec, 62000 rare | 8 |
+| 10 | Wide-Area Sensors 2/2 (`drone_sens`) | Upgrade | 30% farther | $62M, 24000 mat, 6000 elec, 5000 rare | 2 |
+| 11 | Protection 2/3 (`drone_pr`) | Levels | defense +25% in all | $62M, 24000 mat, 6000 elec, 5000 rare | 2 |
+| 13 | UAV IV · Armed UAV (`drone_g4`), picture `u-drone-4` | Generation | light missiles: one salvo per sortie. Needs UAV III · Low-Observable Airframe | $234M, 80000 mat, 10000 elec, 80000 rare | 8 |
+| 16 | Firepower (`drone_fp3`) | Levels | attack +40% in all. Needs Recon UAV and UAV II · Long-Endurance Optics | $83M, 32000 mat, 8000 elec, 8000 rare | 3 |
+| 17 | Protection 3/3 (`drone_pr`) | Levels | defense +40% in all. Needs generation 2 | $83M, 32000 mat, 8000 elec, 8000 rare | 3 |
+| 18 | UAV V · Hunter-Killer (`drone_g5`), picture `u-drone-5` | Generation | two salvos, heavier missiles, longer range and loiter, and trains 15% faster. Needs UAV IV · Armed UAV | $281M, 80000 mat, 10000 elec, 95000 rare | 9 |
 
-**Swarm Drones**: 11 steps, 142 rare materials, $961M, 34 research days in all.
-
-| Day | Node (id) | Type | Effect | Price | Days |
-|---|---|---|---|---|---|
-| 4 | Swarm Drones (`u_swarm`) | Unlock | unlocks the Swarm Drones | $66M, 20 mat, 22 rare | 4 |
-| 6 | Firepower 1/3 (`swarm_fp`) | Levels | attack +12% in all. Needs Swarm Drones | $64M, 16 mat, 4 elec, 3 rare | 2 |
-| 7 | Protection 1/3 (`swarm_pr`) | Levels | defense +12% in all. Needs Swarm Drones | $64M, 16 mat, 4 elec, 3 rare | 2 |
-| 8 | Booster Rockets 1/2 (`swarm_rng`) | Upgrade | range +1 hex. Needs Swarm Drones | $49M, 20 mat, 14 rare | 3 |
-| 9 | Thermobaric Warheads (`swarm_tb`) | Upgrade | attack +0.2, health +0.4. Needs Swarm Drones | $49M, 20 mat, 14 rare | 3 |
-| 13 | Firepower 2/3 (`swarm_fp`) | Levels | attack +25% in all | $96M, 24 mat, 6 elec, 5 rare | 2 |
-| 14 | Protection 2/3 (`swarm_pr`) | Levels | defense +25% in all | $96M, 24 mat, 6 elec, 5 rare | 2 |
-| 14 | Booster Rockets 2/2 (`swarm_rng`) | Upgrade | range +1 more | $73M, 30 mat, 20 rare | 4 |
-| 15 | Networked Swarm (`swarm_g2`), picture `u-swarm-2` | Generation | attack +0.6, health +1, damage to armor 0.35x to 0.6x. Needs Swarm Drones | $148M, 50 mat, 10 elec, 40 rare | 6 |
-| 19 | Firepower 3/3 (`swarm_fp`) | Levels | attack +40% in all. Needs generation 2 | $128M, 32 mat, 8 elec, 8 rare | 3 |
-| 20 | Protection 3/3 (`swarm_pr`) | Levels | defense +40% in all. Needs generation 2 | $128M, 32 mat, 8 elec, 8 rare | 3 |
-
-**Strike Drone**: 11 steps, 146 rare materials, $1122M, 34 research days in all. Family line (dashed, no requirement) from the Recon UAV.
+**Swarm Drones**: 11 steps, 142000 rare materials, $961M, 34 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
-| 6 | Strike Drone (`u_sdrone`) | Unlock | unlocks the Strike Drone | $73M, 20 mat, 24 rare | 4 |
-| 8 | Firepower 1/3 (`sdrone_fp`) | Levels | attack +12% in all. Needs Strike Drone | $77M, 18 mat, 6 elec, 3 rare | 2 |
-| 9 | Protection 1/3 (`sdrone_pr`) | Levels | defense +12% in all. Needs Strike Drone | $77M, 18 mat, 6 elec, 3 rare | 2 |
-| 10 | Satellite Link 1/2 (`sdrone_rng`) | Upgrade | range +2 hexes. Needs Strike Drone | $54M, 20 mat, 14 rare | 3 |
-| 12 | Bunker-Buster Warhead (`sdrone_hit`) | Upgrade | knocks a building out for 36 h (was 24 h). Needs Strike Drone | $54M, 20 mat, 14 rare | 3 |
-| 15 | Firepower 2/3 (`sdrone_fp`) | Levels | attack +25% in all | $115M, 27 mat, 8 elec, 5 rare | 2 |
-| 15 | Satellite Link 2/2 (`sdrone_rng`) | Upgrade | range +2 more | $83M, 30 mat, 20 rare | 4 |
-| 16 | Protection 2/3 (`sdrone_pr`) | Levels | defense +25% in all | $115M, 27 mat, 8 elec, 5 rare | 2 |
-| 17 | Low-Observable Strike Drone (`sdrone_g2`), picture `u-sdrone-2` | Generation | attack +2, health +2, air defences hit 30% less. Needs Strike Drone | $166M, 50 mat, 14 elec, 42 rare | 6 |
-| 21 | Firepower 3/3 (`sdrone_fp`) | Levels | attack +40% in all. Needs generation 2 | $154M, 36 mat, 11 elec, 8 rare | 3 |
-| 22 | Protection 3/3 (`sdrone_pr`) | Levels | defense +40% in all. Needs generation 2 | $154M, 36 mat, 11 elec, 8 rare | 3 |
+| 4 | Swarm Drones (`u_swarm`) | Unlock | unlocks the Swarm Drones | $66M, 20000 mat, 22000 rare | 4 |
+| 6 | Firepower 1/3 (`swarm_fp`) | Levels | attack +12% in all. Needs Swarm Drones | $64M, 16000 mat, 4000 elec, 3000 rare | 2 |
+| 7 | Protection 1/3 (`swarm_pr`) | Levels | defense +12% in all. Needs Swarm Drones | $64M, 16000 mat, 4000 elec, 3000 rare | 2 |
+| 8 | Booster Rockets 1/2 (`swarm_rng`) | Upgrade | range +1 hex. Needs Swarm Drones | $49M, 20000 mat, 14000 rare | 3 |
+| 9 | Thermobaric Warheads (`swarm_tb`) | Upgrade | attack +0.2, health +0.4. Needs Swarm Drones | $49M, 20000 mat, 14000 rare | 3 |
+| 13 | Firepower 2/3 (`swarm_fp`) | Levels | attack +25% in all | $96M, 24000 mat, 6000 elec, 5000 rare | 2 |
+| 14 | Protection 2/3 (`swarm_pr`) | Levels | defense +25% in all | $96M, 24000 mat, 6000 elec, 5000 rare | 2 |
+| 14 | Booster Rockets 2/2 (`swarm_rng`) | Upgrade | range +1 more | $73M, 30000 mat, 20000 rare | 4 |
+| 15 | Networked Swarm (`swarm_g2`), picture `u-swarm-2` | Generation | attack +0.6, health +1, damage to armor 0.35x to 0.6x. Needs Swarm Drones | $148M, 50000 mat, 10000 elec, 40000 rare | 6 |
+| 19 | Firepower 3/3 (`swarm_fp`) | Levels | attack +40% in all. Needs generation 2 | $128M, 32000 mat, 8000 elec, 8000 rare | 3 |
+| 20 | Protection 3/3 (`swarm_pr`) | Levels | defense +40% in all, and trains 15% faster. Needs generation 2 | $128M, 32000 mat, 8000 elec, 8000 rare | 3 |
+
+**Strike Drone**: 11 steps, 146000 rare materials, $1122M, 34 research days in all. Family line (dashed, no requirement) from the Recon UAV.
+
+| Day | Node (id) | Type | Effect | Price | Days |
+|---|---|---|---|---|---|
+| 6 | Strike Drone (`u_sdrone`) | Unlock | unlocks the Strike Drone | $73M, 20000 mat, 24000 rare | 4 |
+| 8 | Firepower 1/3 (`sdrone_fp`) | Levels | attack +12% in all. Needs Strike Drone | $77M, 18000 mat, 6000 elec, 3000 rare | 2 |
+| 9 | Protection 1/3 (`sdrone_pr`) | Levels | defense +12% in all. Needs Strike Drone | $77M, 18000 mat, 6000 elec, 3000 rare | 2 |
+| 10 | Satellite Link 1/2 (`sdrone_rng`) | Upgrade | range +2 hexes. Needs Strike Drone | $54M, 20000 mat, 14000 rare | 3 |
+| 12 | Bunker-Buster Warhead (`sdrone_hit`) | Upgrade | knocks a building out for 36 h (was 24 h). Needs Strike Drone | $54M, 20000 mat, 14000 rare | 3 |
+| 15 | Firepower 2/3 (`sdrone_fp`) | Levels | attack +25% in all | $115M, 27000 mat, 8000 elec, 5000 rare | 2 |
+| 15 | Satellite Link 2/2 (`sdrone_rng`) | Upgrade | range +2 more | $83M, 30000 mat, 20000 rare | 4 |
+| 16 | Protection 2/3 (`sdrone_pr`) | Levels | defense +25% in all | $115M, 27000 mat, 8000 elec, 5000 rare | 2 |
+| 17 | Low-Observable Strike Drone (`sdrone_g2`), picture `u-sdrone-2` | Generation | attack +2, health +2, air defences hit 30% less. Needs Strike Drone | $166M, 50000 mat, 14000 elec, 42000 rare | 6 |
+| 21 | Firepower 3/3 (`sdrone_fp`) | Levels | attack +40% in all. Needs generation 2 | $154M, 36000 mat, 11000 elec, 8000 rare | 3 |
+| 22 | Protection 3/3 (`sdrone_pr`) | Levels | defense +40% in all, and trains 15% faster. Needs generation 2 | $154M, 36000 mat, 11000 elec, 8000 rare | 3 |
 
 ### Strategic Air
 
@@ -547,63 +541,63 @@ Each category starts with its day grid (what the screen shows: one column per li
 | 29 |  | Firepower 3 |  |  |
 | 30 |  | Protection 3 |  |  |
 
-**Heavy Bomber**: 10 steps, 178 rare materials, $2607M, 32 research days in all.
+**Heavy Bomber**: 10 steps, 178000 rare materials, $2607M, 32 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
-| 6 | Heavy Bomber (`u_bomb`) | Unlock | unlocks the Heavy Bomber | $149M, 20 mat, 45 rare | 6 |
-| 8 | Firepower 1/3 (`bomb_fp`) | Levels | attack +12% in all. Needs Heavy Bomber | $211M, 36 mat, 6 iron, 11 elec, 3 rare | 2 |
-| 9 | Protection 1/3 (`bomb_pr`) | Levels | defense +12% in all. Needs Heavy Bomber | $211M, 36 mat, 6 iron, 11 elec, 3 rare | 2 |
-| 9 | Defensive Jammers (`bomb_ecm`) | Upgrade | defense +2. Needs Heavy Bomber | $104M, 20 mat, 19 rare | 3 |
-| 11 | Strategic Bomber Upgrade (`bomb_up`) | Upgrade | range +4 hexes (+720 km), attack +1; with Stealth Airframes it opens the Stealth Bomber. Needs Heavy Bomber | $104M, 20 mat, 19 rare | 3 |
-| 15 | Firepower 2/3 (`bomb_fp`) | Levels | attack +25% in all | $317M, 54 mat, 9 iron, 17 elec, 5 rare | 2 |
-| 16 | Protection 2/3 (`bomb_pr`) | Levels | defense +25% in all | $317M, 54 mat, 9 iron, 17 elec, 5 rare | 2 |
-| 17 | Supersonic Bomber (`bomb_g2`), picture `u-bomb-2` | Generation | attack +2, health +3, speed +3. Needs Heavy Bomber | $350M, 50 mat, 12 iron, 28 elec, 63 rare | 6 |
-| 21 | Firepower 3/3 (`bomb_fp`) | Levels | attack +40% in all. Needs generation 2 | $422M, 72 mat, 12 iron, 22 elec, 8 rare | 3 |
-| 22 | Protection 3/3 (`bomb_pr`) | Levels | defense +40% in all. Needs generation 2 | $422M, 72 mat, 12 iron, 22 elec, 8 rare | 3 |
+| 6 | Heavy Bomber (`u_bomb`) | Unlock | unlocks the Heavy Bomber | $149M, 20000 mat, 45000 rare | 6 |
+| 8 | Firepower 1/3 (`bomb_fp`) | Levels | attack +12% in all. Needs Heavy Bomber | $211M, 36000 mat, 6000 iron, 11000 elec, 3000 rare | 2 |
+| 9 | Protection 1/3 (`bomb_pr`) | Levels | defense +12% in all. Needs Heavy Bomber | $211M, 36000 mat, 6000 iron, 11000 elec, 3000 rare | 2 |
+| 9 | Defensive Jammers (`bomb_ecm`) | Upgrade | defense +2. Needs Heavy Bomber | $104M, 20000 mat, 19000 rare | 3 |
+| 11 | Strategic Bomber Upgrade (`bomb_up`) | Upgrade | range +4 hexes (+720 km), attack +1; with Stealth Airframes it opens the Stealth Bomber. Needs Heavy Bomber | $104M, 20000 mat, 19000 rare | 3 |
+| 15 | Firepower 2/3 (`bomb_fp`) | Levels | attack +25% in all | $317M, 54000 mat, 9000 iron, 17000 elec, 5000 rare | 2 |
+| 16 | Protection 2/3 (`bomb_pr`) | Levels | defense +25% in all | $317M, 54000 mat, 9000 iron, 17000 elec, 5000 rare | 2 |
+| 17 | Supersonic Bomber (`bomb_g2`), picture `u-bomb-2` | Generation | attack +2, health +3, speed +3 (flies 33% faster). Needs Heavy Bomber | $350M, 50000 mat, 12000 iron, 28000 elec, 63000 rare | 6 |
+| 21 | Firepower 3/3 (`bomb_fp`) | Levels | attack +40% in all. Needs generation 2 | $422M, 72000 mat, 12000 iron, 22000 elec, 8000 rare | 3 |
+| 22 | Protection 3/3 (`bomb_pr`) | Levels | defense +40% in all, and trains 15% faster. Needs generation 2 | $422M, 72000 mat, 12000 iron, 22000 elec, 8000 rare | 3 |
 
-**Stealth Bomber** (elite badge): 9 steps, 185 rare materials, $5525M, 29 research days in all.
-
-| Day | Node (id) | Type | Effect | Price | Days |
-|---|---|---|---|---|---|
-| 14 | Stealth Bomber (`u_stealth`) | Unlock | unlocks the Stealth Bomber. Needs Strategic Bomber Upgrade (Heavy Bomber) and Stealth Airframes (Strike Fighter) | $327M, 20 mat, 95 rare | 9 |
-| 16 | Firepower 1/3 (`stealth_fp`) | Levels | attack +12% in all. Needs Stealth Bomber | $528M, 46 mat, 6 iron, 32 elec, 3 rare | 2 |
-| 17 | Protection 1/3 (`stealth_pr`) | Levels | defense +12% in all. Needs Stealth Bomber | $528M, 46 mat, 6 iron, 32 elec, 3 rare | 2 |
-| 19 | Enlarged Bomb Bay (`stealth_bay`) | Upgrade | bomb load 60% to 75% of a Heavy Bomber’s. Needs Stealth Bomber | $223M, 20 mat, 29 rare | 3 |
-| 21 | Flying-Wing Tanks (`stealth_rng`) | Upgrade | range +4 hexes. Needs Stealth Bomber | $223M, 20 mat, 29 rare | 3 |
-| 23 | Firepower 2/3 (`stealth_fp`) | Levels | attack +25% in all | $792M, 69 mat, 9 iron, 48 elec, 5 rare | 2 |
-| 24 | Protection 2/3 (`stealth_pr`) | Levels | defense +25% in all | $792M, 69 mat, 9 iron, 48 elec, 5 rare | 2 |
-| 29 | Firepower 3/3 (`stealth_fp`) | Levels | attack +40% in all | $1056M, 92 mat, 12 iron, 64 elec, 8 rare | 3 |
-| 30 | Protection 3/3 (`stealth_pr`) | Levels | defense +40% in all | $1056M, 92 mat, 12 iron, 64 elec, 8 rare | 3 |
-
-**Maritime Patrol Aircraft**: 11 steps, 166 rare materials, $1638M, 34 research days in all.
+**Stealth Bomber** (elite badge): 9 steps, 185000 rare materials, $5525M, 29 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
-| 2 | Maritime Patrol Aircraft (`u_mpa`) | Unlock | unlocks the Maritime Patrol Aircraft | $97M, 20 mat, 31 rare | 4 |
-| 4 | Firepower 1/3 (`mpa_fp`) | Levels | attack +12% in all. Needs Maritime Patrol Aircraft | $118M, 24 mat, 9 elec, 3 rare | 2 |
-| 5 | Protection 1/3 (`mpa_pr`) | Levels | defense +12% in all. Needs Maritime Patrol Aircraft | $118M, 24 mat, 9 elec, 3 rare | 2 |
-| 8 | Sonobuoy Field 1/2 (`mpa_sonar`) | Upgrade | detection radius +20%. Needs Maritime Patrol Aircraft | $69M, 20 mat, 16 rare | 3 |
-| 10 | Homing Torpedoes (`mpa_torp`) | Upgrade | attack +2. Needs Maritime Patrol Aircraft | $69M, 20 mat, 16 rare | 3 |
-| 11 | Firepower 2/3 (`mpa_fp`) | Levels | attack +25% in all | $178M, 36 mat, 13 elec, 5 rare | 2 |
-| 12 | Protection 2/3 (`mpa_pr`) | Levels | defense +25% in all | $178M, 36 mat, 13 elec, 5 rare | 2 |
-| 14 | Sonobuoy Field 2/2 (`mpa_sonar`) | Upgrade | +40% | $114M, 30 mat, 22 rare | 4 |
-| 15 | Long-Endurance Patrol Aircraft (`mpa_g2`), picture `u-mpa-2` | Generation | attack +1, health +2, patrols 18 h (was 12 h). Needs Maritime Patrol Aircraft | $223M, 50 mat, 22 elec, 49 rare | 6 |
-| 18 | Firepower 3/3 (`mpa_fp`) | Levels | attack +40% in all. Needs generation 2 | $237M, 48 mat, 18 elec, 8 rare | 3 |
-| 19 | Protection 3/3 (`mpa_pr`) | Levels | defense +40% in all. Needs generation 2 | $237M, 48 mat, 18 elec, 8 rare | 3 |
+| 14 | Stealth Bomber (`u_stealth`) | Unlock | unlocks the Stealth Bomber. Needs Strategic Bomber Upgrade (Heavy Bomber) and Stealth Airframes (Strike Fighter) | $327M, 20000 mat, 95000 rare | 9 |
+| 16 | Firepower 1/3 (`stealth_fp`) | Levels | attack +12% in all. Needs Stealth Bomber | $528M, 46000 mat, 6000 iron, 32000 elec, 3000 rare | 2 |
+| 17 | Protection 1/3 (`stealth_pr`) | Levels | defense +12% in all. Needs Stealth Bomber | $528M, 46000 mat, 6000 iron, 32000 elec, 3000 rare | 2 |
+| 19 | Enlarged Bomb Bay (`stealth_bay`) | Upgrade | bomb load 60% to 75% of a Heavy Bomber’s. Needs Stealth Bomber | $223M, 20000 mat, 29000 rare | 3 |
+| 21 | Flying-Wing Tanks (`stealth_rng`) | Upgrade | range +4 hexes. Needs Stealth Bomber | $223M, 20000 mat, 29000 rare | 3 |
+| 23 | Firepower 2/3 (`stealth_fp`) | Levels | attack +25% in all | $792M, 69000 mat, 9000 iron, 48000 elec, 5000 rare | 2 |
+| 24 | Protection 2/3 (`stealth_pr`) | Levels | defense +25% in all | $792M, 69000 mat, 9000 iron, 48000 elec, 5000 rare | 2 |
+| 29 | Firepower 3/3 (`stealth_fp`) | Levels | attack +40% in all | $1056M, 92000 mat, 12000 iron, 64000 elec, 8000 rare | 3 |
+| 30 | Protection 3/3 (`stealth_pr`) | Levels | defense +40% in all, and trains 15% faster | $1056M, 92000 mat, 12000 iron, 64000 elec, 8000 rare | 3 |
 
-**AWACS**: 8 steps, 163 rare materials, $1384M, 28 research days in all.
+**Maritime Patrol Aircraft**: 11 steps, 166000 rare materials, $1638M, 34 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
-| 5 | AWACS (`u_awacs`) | Unlock | unlocks the AWACS | $116M, 20 mat, 36 rare | 5 |
-| 8 | Protection 1/3 (`awacs_pr`) | Levels | defense +12% in all. Needs AWACS | $154M, 26 mat, 14 elec, 3 rare | 2 |
-| 9 | High-Power Radar 1/2 (`awacs_radar`) | Upgrade | radar radius +15%. Needs AWACS | $83M, 20 mat, 17 rare | 3 |
-| 12 | Fighter Data Link (`awacs_link`) | Upgrade | fighters under it fight 35% better (was 25%). Needs AWACS | $83M, 20 mat, 17 rare | 3 |
-| 15 | Protection 2/3 (`awacs_pr`) | Levels | defense +25% in all | $230M, 39 mat, 22 elec, 5 rare | 2 |
-| 15 | High-Power Radar 2/2 (`awacs_radar`) | Upgrade | +30% | $140M, 30 mat, 23 rare | 4 |
-| 17 | Phased-Array AWACS (`awacs_g2`), picture `u-awacs-2` | Generation | defense +1, health +2, identifies forces within half its radius. Needs AWACS | $271M, 50 mat, 36 elec, 54 rare | 6 |
-| 21 | Protection 3/3 (`awacs_pr`) | Levels | defense +40% in all. Needs generation 2 | $307M, 52 mat, 29 elec, 8 rare | 3 |
+| 2 | Maritime Patrol Aircraft (`u_mpa`) | Unlock | unlocks the Maritime Patrol Aircraft | $97M, 20000 mat, 31000 rare | 4 |
+| 4 | Firepower 1/3 (`mpa_fp`) | Levels | attack +12% in all. Needs Maritime Patrol Aircraft | $118M, 24000 mat, 9000 elec, 3000 rare | 2 |
+| 5 | Protection 1/3 (`mpa_pr`) | Levels | defense +12% in all. Needs Maritime Patrol Aircraft | $118M, 24000 mat, 9000 elec, 3000 rare | 2 |
+| 8 | Sonobuoy Field 1/2 (`mpa_sonar`) | Upgrade | detection radius +20%. Needs Maritime Patrol Aircraft | $69M, 20000 mat, 16000 rare | 3 |
+| 10 | Homing Torpedoes (`mpa_torp`) | Upgrade | attack +2. Needs Maritime Patrol Aircraft | $69M, 20000 mat, 16000 rare | 3 |
+| 11 | Firepower 2/3 (`mpa_fp`) | Levels | attack +25% in all | $178M, 36000 mat, 13000 elec, 5000 rare | 2 |
+| 12 | Protection 2/3 (`mpa_pr`) | Levels | defense +25% in all | $178M, 36000 mat, 13000 elec, 5000 rare | 2 |
+| 14 | Sonobuoy Field 2/2 (`mpa_sonar`) | Upgrade | +40% | $114M, 30000 mat, 22000 rare | 4 |
+| 15 | Long-Endurance Patrol Aircraft (`mpa_g2`), picture `u-mpa-2` | Generation | attack +1, health +2, patrols 18 h (was 12 h). Needs Maritime Patrol Aircraft | $223M, 50000 mat, 22000 elec, 49000 rare | 6 |
+| 18 | Firepower 3/3 (`mpa_fp`) | Levels | attack +40% in all. Needs generation 2 | $237M, 48000 mat, 18000 elec, 8000 rare | 3 |
+| 19 | Protection 3/3 (`mpa_pr`) | Levels | defense +40% in all, and trains 15% faster. Needs generation 2 | $237M, 48000 mat, 18000 elec, 8000 rare | 3 |
+
+**AWACS**: 8 steps, 163000 rare materials, $1384M, 28 research days in all.
+
+| Day | Node (id) | Type | Effect | Price | Days |
+|---|---|---|---|---|---|
+| 5 | AWACS (`u_awacs`) | Unlock | unlocks the AWACS | $116M, 20000 mat, 36000 rare | 5 |
+| 8 | Protection 1/3 (`awacs_pr`) | Levels | defense +12% in all. Needs AWACS | $154M, 26000 mat, 14000 elec, 3000 rare | 2 |
+| 9 | High-Power Radar 1/2 (`awacs_radar`) | Upgrade | radar radius +15%. Needs AWACS | $83M, 20000 mat, 17000 rare | 3 |
+| 12 | Fighter Data Link (`awacs_link`) | Upgrade | fighters under it fight 35% better (was 25%). Needs AWACS | $83M, 20000 mat, 17000 rare | 3 |
+| 15 | Protection 2/3 (`awacs_pr`) | Levels | defense +25% in all | $230M, 39000 mat, 22000 elec, 5000 rare | 2 |
+| 15 | High-Power Radar 2/2 (`awacs_radar`) | Upgrade | +30% | $140M, 30000 mat, 23000 rare | 4 |
+| 17 | Phased-Array AWACS (`awacs_g2`), picture `u-awacs-2` | Generation | defense +1, health +2, identifies forces within half its radius. Needs AWACS | $271M, 50000 mat, 36000 elec, 54000 rare | 6 |
+| 21 | Protection 3/3 (`awacs_pr`) | Levels | defense +40% in all, and trains 15% faster. Needs generation 2 | $307M, 52000 mat, 29000 elec, 8000 rare | 3 |
 
 ### Navy
 
@@ -630,165 +624,190 @@ Each category starts with its day grid (what the screen shows: one column per li
 | 22 |  |  | Firepower 3 |  |
 | 23 |  |  | Protection 3 |  |
 
-**Frigate**: 10 steps, 120 rare materials, $1090M, 29 research days in all.
+**Frigate**: 10 steps, 120000 rare materials, $1090M, 29 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
 | 1 | Frigate (`u_frig`) | Unlock | standard issue: known from day one | free | - |
-| 1 | Naval Gunnery (`frig_gun`) | Upgrade | attack +1 | $56M, 20 mat, 15 rare | 3 |
-| 3 | Firepower 1/3 (`frig_fp`) | Levels | attack +12% in all | $83M, 18 mat, 12 iron, 3 elec, 3 rare | 2 |
-| 4 | Protection 1/3 (`frig_pr`) | Levels | defense +12% in all | $83M, 18 mat, 12 iron, 3 elec, 3 rare | 2 |
-| 6 | Towed Sonar (`frig_sonar`) | Upgrade | hears submarines two sea zones away | $56M, 20 mat, 15 rare | 3 |
-| 9 | Area Air Defence (`frig_aa`) | Upgrade | defense +1, damage to aircraft 1.8x to 2.1x | $56M, 20 mat, 15 rare | 3 |
-| 10 | Firepower 2/3 (`frig_fp`) | Levels | attack +25% in all | $125M, 27 mat, 18 iron, 5 elec, 5 rare | 2 |
-| 11 | Protection 2/3 (`frig_pr`) | Levels | defense +25% in all | $125M, 27 mat, 18 iron, 5 elec, 5 rare | 2 |
-| 14 | Guided-Missile Frigate (`frig_g2`), picture `u-frig-2` | Generation | attack +2, defense +1, health +3 | $174M, 50 mat, 24 iron, 8 elec, 43 rare | 6 |
-| 17 | Firepower 3/3 (`frig_fp`) | Levels | attack +40% in all. Needs generation 2 | $166M, 36 mat, 24 iron, 6 elec, 8 rare | 3 |
-| 18 | Protection 3/3 (`frig_pr`) | Levels | defense +40% in all. Needs generation 2 | $166M, 36 mat, 24 iron, 6 elec, 8 rare | 3 |
+| 1 | Naval Gunnery (`frig_gun`) | Upgrade | attack +1 | $56M, 20000 mat, 15000 rare | 3 |
+| 3 | Firepower 1/3 (`frig_fp`) | Levels | attack +12% in all | $83M, 18000 mat, 12000 iron, 3000 elec, 3000 rare | 2 |
+| 4 | Protection 1/3 (`frig_pr`) | Levels | defense +12% in all | $83M, 18000 mat, 12000 iron, 3000 elec, 3000 rare | 2 |
+| 6 | Towed Sonar (`frig_sonar`) | Upgrade | hears submarines two sea zones away | $56M, 20000 mat, 15000 rare | 3 |
+| 9 | Area Air Defence (`frig_aa`) | Upgrade | defense +1, damage to aircraft 1.8x to 2.1x | $56M, 20000 mat, 15000 rare | 3 |
+| 10 | Firepower 2/3 (`frig_fp`) | Levels | attack +25% in all | $125M, 27000 mat, 18000 iron, 5000 elec, 5000 rare | 2 |
+| 11 | Protection 2/3 (`frig_pr`) | Levels | defense +25% in all | $125M, 27000 mat, 18000 iron, 5000 elec, 5000 rare | 2 |
+| 14 | Guided-Missile Frigate (`frig_g2`), picture `u-frig-2` | Generation | attack +2, defense +1, health +3 | $174M, 50000 mat, 24000 iron, 8000 elec, 43000 rare | 6 |
+| 17 | Firepower 3/3 (`frig_fp`) | Levels | attack +40% in all. Needs generation 2 | $166M, 36000 mat, 24000 iron, 6000 elec, 8000 rare | 3 |
+| 18 | Protection 3/3 (`frig_pr`) | Levels | defense +40% in all, and trains 15% faster. Needs generation 2 | $166M, 36000 mat, 24000 iron, 6000 elec, 8000 rare | 3 |
 
-**Cruiser**: 9 steps, 109 rare materials, $1285M, 26 research days in all.
+**Cruiser**: 9 steps, 109000 rare materials, $1285M, 26 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
 | 1 | Cruiser (`u_crui`) | Unlock | standard issue: known from day one | free | - |
-| 3 | Firepower 1/3 (`crui_fp`) | Levels | attack +12% in all | $106M, 22 mat, 20 iron, 5 elec, 3 rare | 2 |
-| 3 | Naval Gunnery (`crui_gun`) | Upgrade | attack +2 | $65M, 20 mat, 15 rare | 3 |
-| 4 | Protection 1/3 (`crui_pr`) | Levels | defense +12% in all | $106M, 22 mat, 20 iron, 5 elec, 3 rare | 2 |
-| 10 | Firepower 2/3 (`crui_fp`) | Levels | attack +25% in all | $158M, 33 mat, 30 iron, 7 elec, 5 rare | 2 |
-| 11 | Protection 2/3 (`crui_pr`) | Levels | defense +25% in all | $158M, 33 mat, 30 iron, 7 elec, 5 rare | 2 |
-| 11 | Long-Range Bombardment (`crui_rng`) | Upgrade | coastal bombardment 30% stronger (a cruiser's ranged fire at forces on land) | $65M, 20 mat, 15 rare | 3 |
-| 15 | Missile Cruiser (`crui_g2`), picture `u-crui-2` | Generation | attack +2, health +4 | $205M, 50 mat, 40 iron, 12 elec, 47 rare | 6 |
-| 18 | Firepower 3/3 (`crui_fp`) | Levels | attack +40% in all. Needs generation 2 | $211M, 44 mat, 40 iron, 10 elec, 8 rare | 3 |
-| 19 | Protection 3/3 (`crui_pr`) | Levels | defense +40% in all. Needs generation 2 | $211M, 44 mat, 40 iron, 10 elec, 8 rare | 3 |
+| 3 | Firepower 1/3 (`crui_fp`) | Levels | attack +12% in all | $106M, 22000 mat, 20000 iron, 5000 elec, 3000 rare | 2 |
+| 3 | Naval Gunnery (`crui_gun`) | Upgrade | attack +2 | $65M, 20000 mat, 15000 rare | 3 |
+| 4 | Protection 1/3 (`crui_pr`) | Levels | defense +12% in all | $106M, 22000 mat, 20000 iron, 5000 elec, 3000 rare | 2 |
+| 10 | Firepower 2/3 (`crui_fp`) | Levels | attack +25% in all | $158M, 33000 mat, 30000 iron, 7000 elec, 5000 rare | 2 |
+| 11 | Protection 2/3 (`crui_pr`) | Levels | defense +25% in all | $158M, 33000 mat, 30000 iron, 7000 elec, 5000 rare | 2 |
+| 11 | Long-Range Bombardment (`crui_rng`) | Upgrade | coastal bombardment 30% stronger | $65M, 20000 mat, 15000 rare | 3 |
+| 15 | Missile Cruiser (`crui_g2`), picture `u-crui-2` | Generation | attack +2, health +4 | $205M, 50000 mat, 40000 iron, 12000 elec, 47000 rare | 6 |
+| 18 | Firepower 3/3 (`crui_fp`) | Levels | attack +40% in all. Needs generation 2 | $211M, 44000 mat, 40000 iron, 10000 elec, 8000 rare | 3 |
+| 19 | Protection 3/3 (`crui_pr`) | Levels | defense +40% in all, and trains 15% faster. Needs generation 2 | $211M, 44000 mat, 40000 iron, 10000 elec, 8000 rare | 3 |
 
-**Aircraft Carrier**: 11 steps, 196 rare materials, $2633M, 36 research days in all. Family line (dashed, no requirement) from the Cruiser.
+**Aircraft Carrier**: 11 steps, 196000 rare materials, $2633M, 36 research days in all. Family line (dashed, no requirement) from the Cruiser.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
-| 7 | Aircraft Carrier (`u_carr`) | Unlock | unlocks the Aircraft Carrier | $142M, 20 mat, 43 rare | 6 |
-| 9 | Firepower 1/3 (`carr_fp`) | Levels | attack +12% in all. Needs Aircraft Carrier | $198M, 27 mat, 32 iron, 8 elec, 3 rare | 2 |
-| 10 | Protection 1/3 (`carr_pr`) | Levels | defense +12% in all. Needs Aircraft Carrier | $198M, 27 mat, 32 iron, 8 elec, 3 rare | 2 |
-| 11 | Close-In Defence 1/2 (`carr_ciws`) | Upgrade | defense +1. Needs Aircraft Carrier | $99M, 20 mat, 18 rare | 3 |
-| 13 | Nuclear Propulsion (`carr_spd`) | Upgrade | speed +0.8. Needs Aircraft Carrier | $99M, 20 mat, 18 rare | 3 |
-| 16 | Firepower 2/3 (`carr_fp`) | Levels | attack +25% in all | $298M, 41 mat, 48 iron, 12 elec, 5 rare | 2 |
-| 16 | Close-In Defence 2/2 (`carr_ciws`) | Upgrade | damage to aircraft 1.4x to 1.8x | $174M, 30 mat, 24 rare | 4 |
-| 17 | Protection 2/3 (`carr_pr`) | Levels | defense +25% in all | $298M, 41 mat, 48 iron, 12 elec, 5 rare | 2 |
-| 18 | Supercarrier (`carr_g2`), picture `u-carr-2` | Generation | defense +2, health +6. Needs Aircraft Carrier | $333M, 50 mat, 64 iron, 20 elec, 61 rare | 6 |
-| 22 | Firepower 3/3 (`carr_fp`) | Levels | attack +40% in all. Needs generation 2 | $397M, 54 mat, 64 iron, 16 elec, 8 rare | 3 |
-| 23 | Protection 3/3 (`carr_pr`) | Levels | defense +40% in all. Needs generation 2 | $397M, 54 mat, 64 iron, 16 elec, 8 rare | 3 |
+| 7 | Aircraft Carrier (`u_carr`) | Unlock | unlocks the Aircraft Carrier | $142M, 20000 mat, 43000 rare | 6 |
+| 9 | Firepower 1/3 (`carr_fp`) | Levels | attack +12% in all. Needs Aircraft Carrier | $198M, 27000 mat, 32000 iron, 8000 elec, 3000 rare | 2 |
+| 10 | Protection 1/3 (`carr_pr`) | Levels | defense +12% in all. Needs Aircraft Carrier | $198M, 27000 mat, 32000 iron, 8000 elec, 3000 rare | 2 |
+| 11 | Close-In Defence 1/2 (`carr_ciws`) | Upgrade | defense +1. Needs Aircraft Carrier | $99M, 20000 mat, 18000 rare | 3 |
+| 13 | Nuclear Propulsion (`carr_spd`) | Upgrade | speed +0.8. Needs Aircraft Carrier | $99M, 20000 mat, 18000 rare | 3 |
+| 16 | Firepower 2/3 (`carr_fp`) | Levels | attack +25% in all | $298M, 41000 mat, 48000 iron, 12000 elec, 5000 rare | 2 |
+| 16 | Close-In Defence 2/2 (`carr_ciws`) | Upgrade | damage to aircraft 1.4x to 1.8x | $174M, 30000 mat, 24000 rare | 4 |
+| 17 | Protection 2/3 (`carr_pr`) | Levels | defense +25% in all | $298M, 41000 mat, 48000 iron, 12000 elec, 5000 rare | 2 |
+| 18 | Supercarrier (`carr_g2`), picture `u-carr-2` | Generation | defense +2, health +6. Needs Aircraft Carrier | $333M, 50000 mat, 64000 iron, 20000 elec, 61000 rare | 6 |
+| 22 | Firepower 3/3 (`carr_fp`) | Levels | attack +40% in all. Needs generation 2 | $397M, 54000 mat, 64000 iron, 16000 elec, 8000 rare | 3 |
+| 23 | Protection 3/3 (`carr_pr`) | Levels | defense +40% in all, and trains 15% faster. Needs generation 2 | $397M, 54000 mat, 64000 iron, 16000 elec, 8000 rare | 3 |
 
-**Attack Submarine**: 11 steps, 142 rare materials, $1132M, 34 research days in all.
+**Attack Submarine**: 11 steps, 142000 rare materials, $1132M, 34 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
 | 1 | Attack Submarine (`u_sub`) | Unlock | standard issue: known from day one | free | - |
-| 2 | Heavy Torpedoes 1/2 (`sub_torp`) | Upgrade | attack +1 | $54M, 20 mat, 14 rare | 3 |
-| 3 | Firepower 1/3 (`sub_fp`) | Levels | attack +12% in all | $77M, 17 mat, 10 iron, 3 elec, 3 rare | 2 |
-| 4 | Protection 1/3 (`sub_pr`) | Levels | defense +12% in all | $77M, 17 mat, 10 iron, 3 elec, 3 rare | 2 |
-| 7 | Quiet Drive 1/2 (`sub_quiet`) | Upgrade | defense +1 | $54M, 20 mat, 14 rare | 3 |
-| 10 | Firepower 2/3 (`sub_fp`) | Levels | attack +25% in all | $115M, 26 mat, 15 iron, 5 elec, 5 rare | 2 |
-| 10 | Heavy Torpedoes 2/2 (`sub_torp`) | Upgrade | attack +1 more | $83M, 30 mat, 20 rare | 4 |
-| 11 | Protection 2/3 (`sub_pr`) | Levels | defense +25% in all | $115M, 26 mat, 15 iron, 5 elec, 5 rare | 2 |
-| 13 | Quiet Drive 2/2 (`sub_quiet`) | Upgrade | defense +1 more | $83M, 30 mat, 20 rare | 4 |
-| 14 | Nuclear Attack Submarine (`sub_g2`), picture `u-sub-2` | Generation | attack +1, health +3, speed +1.2 | $166M, 50 mat, 20 iron, 8 elec, 42 rare | 6 |
-| 17 | Firepower 3/3 (`sub_fp`) | Levels | attack +40% in all. Needs generation 2 | $154M, 34 mat, 20 iron, 6 elec, 8 rare | 3 |
-| 18 | Protection 3/3 (`sub_pr`) | Levels | defense +40% in all. Needs generation 2 | $154M, 34 mat, 20 iron, 6 elec, 8 rare | 3 |
+| 2 | Heavy Torpedoes 1/2 (`sub_torp`) | Upgrade | attack +1 | $54M, 20000 mat, 14000 rare | 3 |
+| 3 | Firepower 1/3 (`sub_fp`) | Levels | attack +12% in all | $77M, 17000 mat, 10000 iron, 3000 elec, 3000 rare | 2 |
+| 4 | Protection 1/3 (`sub_pr`) | Levels | defense +12% in all | $77M, 17000 mat, 10000 iron, 3000 elec, 3000 rare | 2 |
+| 7 | Quiet Drive 1/2 (`sub_quiet`) | Upgrade | defense +1 | $54M, 20000 mat, 14000 rare | 3 |
+| 10 | Firepower 2/3 (`sub_fp`) | Levels | attack +25% in all | $115M, 26000 mat, 15000 iron, 5000 elec, 5000 rare | 2 |
+| 10 | Heavy Torpedoes 2/2 (`sub_torp`) | Upgrade | attack +1 more | $83M, 30000 mat, 20000 rare | 4 |
+| 11 | Protection 2/3 (`sub_pr`) | Levels | defense +25% in all | $115M, 26000 mat, 15000 iron, 5000 elec, 5000 rare | 2 |
+| 13 | Quiet Drive 2/2 (`sub_quiet`) | Upgrade | defense +1 more | $83M, 30000 mat, 20000 rare | 4 |
+| 14 | Nuclear Attack Submarine (`sub_g2`), picture `u-sub-2` | Generation | attack +1, health +3, speed +1.2 | $166M, 50000 mat, 20000 iron, 8000 elec, 42000 rare | 6 |
+| 17 | Firepower 3/3 (`sub_fp`) | Levels | attack +40% in all. Needs generation 2 | $154M, 34000 mat, 20000 iron, 6000 elec, 8000 rare | 3 |
+| 18 | Protection 3/3 (`sub_pr`) | Levels | defense +40% in all, and trains 15% faster. Needs generation 2 | $154M, 34000 mat, 20000 iron, 6000 elec, 8000 rare | 3 |
 
 ### Strategic Weapons
 
 *Missiles, the shield against them, eyes in orbit.* Banner picture: `rbs-msl` (a wide scene made with tools/gen-art.py).
 
-| Day | Cruise Missile | Ballistic Missile | Missile Defence | Satellites |
-|---|---|---|---|---|
-| 1 | UNLOCK |  |  |  |
-| 5 |  |  |  | Reconnaissance Satellites 1 |
-| 6 |  | UNLOCK |  |  |
-| 7 | Cruise Missile Range 1 |  |  |  |
-| 9 | Cruise Missile Speed 1 |  | Anti-Missile Shield 1 |  |
-| 11 |  | Ballistic Missile Range 1 |  | Reconnaissance Satellites 2 |
-| 13 | Cruise Missile Range 2 |  |  |  |
-| 14 |  | Heavier Warhead |  |  |
-| 15 | Cruise Missile Speed 2 |  | Anti-Missile Shield 2 |  |
-| 17 |  | Ballistic Missile Range 2 |  | Reconnaissance Satellites 3 |
-| 21 |  |  | Anti-Missile Shield 3 |  |
+| Day | Cruise Missile | Ballistic Missile | Chemical Missile | Nuclear Missile | Missile Defence | Satellites |
+|---|---|---|---|---|---|---|
+| 1 | UNLOCK |  |  |  |  |  |
+| 5 |  |  |  |  |  | Reconnaissance Satellites 1 |
+| 6 |  | UNLOCK |  |  |  |  |
+| 7 | Cruise Missile Range 1 |  |  |  |  |  |
+| 9 | Cruise Missile Speed 1 |  |  |  | Anti-Missile Shield 1 |  |
+| 10 |  |  | UNLOCK |  |  |  |
+| 11 |  | Ballistic Missile Range 1 |  |  |  | Reconnaissance Satellites 2 |
+| 13 | Cruise Missile Range 2 |  |  |  |  |  |
+| 14 |  | Heavier Warhead |  |  |  |  |
+| 15 | Cruise Missile Speed 2 |  |  |  | Anti-Missile Shield 2 |  |
+| 16 |  |  | Persistent Agent |  |  |  |
+| 17 |  | Ballistic Missile Range 2 |  |  |  | Reconnaissance Satellites 3 |
+| 20 |  |  |  | UNLOCK |  |  |
+| 21 |  |  |  |  | Anti-Missile Shield 3 |  |
 
-**Cruise Missile**: 5 steps, 131 rare materials, $536M, 24 research days in all.
-
-| Day | Node (id) | Type | Effect | Price | Days |
-|---|---|---|---|---|---|
-| 1 | Cruise Missiles (`msl1`) | Unlock | Missile Silos can build Cruise Missiles | $96M, 20 mat, 31 rare | 6 |
-| 7 | Cruise Missile Range 1/2 (`cm_rng`) | Upgrade | range 28 to 32 hexes. Needs Cruise Missiles | $90M, 30 mat, 20 rare | 4 |
-| 9 | Cruise Missile Speed 1/2 (`cm_spd`) | Upgrade | speed 9 to 11: less time for the defences. Needs Cruise Missiles | $90M, 30 mat, 20 rare | 4 |
-| 13 | Cruise Missile Range 2/2 (`cm_rng`) | Upgrade | to 36 hexes | $130M, 45 mat, 30 rare | 5 |
-| 15 | Cruise Missile Speed 2/2 (`cm_spd`) | Upgrade | to 13 | $130M, 45 mat, 30 rare | 5 |
-
-**Ballistic Missile**: 4 steps, 188 rare materials, $644M, 25 research days in all.
+**Cruise Missile**: 5 steps, 131000 rare materials, $536M, 24 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
-| 6 | Ballistic Missiles (`msl2`) | Unlock | Silos can build Ballistic Missiles. Needs Cruise Missiles | $144M, 35 mat, 64 rare | 8 |
-| 11 | Ballistic Missile Range 1/2 (`bm_rng`) | Upgrade | range 90 to 102 hexes. Needs Ballistic Missiles | $140M, 45 mat, 34 rare | 5 |
-| 14 | Heavier Warhead (`bm_pow`) | Upgrade | power 16 to 19. Needs Ballistic Missiles | $170M, 60 mat, 44 rare | 6 |
-| 17 | Ballistic Missile Range 2/2 (`bm_rng`) | Upgrade | to 114 hexes | $190M, 60 mat, 46 rare | 6 |
+| 1 | Cruise Missiles (`msl1`) | Unlock | any city with an Army Base, Airbase or Naval Yard (or a Missile Silo) builds Cruise Missiles | $96M, 20000 mat, 31000 rare | 6 |
+| 7 | Cruise Missile Range 1/2 (`cm_rng`) | Upgrade | range 2,880 to 3,240 km (every cruise missile). Needs Cruise Missiles | $90M, 30000 mat, 20000 rare | 4 |
+| 9 | Cruise Missile Speed 1/2 (`cm_spd`) | Upgrade | speed 1,620 to 1,980 km/h (every cruise missile): sooner there and harder to hit. Needs Cruise Missiles | $90M, 30000 mat, 20000 rare | 4 |
+| 13 | Cruise Missile Range 2/2 (`cm_rng`) | Upgrade | to 3,600 km | $130M, 45000 mat, 30000 rare | 5 |
+| 15 | Cruise Missile Speed 2/2 (`cm_spd`) | Upgrade | to 2,340 km/h | $130M, 45000 mat, 30000 rare | 5 |
 
-**Missile Defence**: 3 steps, 236 rare materials, $522M, 20 research days in all.
-
-| Day | Node (id) | Type | Effect | Price | Days |
-|---|---|---|---|---|---|
-| 9 | Anti-Missile Shield 1/3 (`msl3`) | Upgrade | your SAMs and Frigates intercept missiles twice as well. Needs Ballistic Missiles | $132M, 60 mat, 96 rare | 7 |
-| 15 | Anti-Missile Shield 2/3 (`msl3`) | Upgrade | 2.5 times as well | $170M, 60 mat, 60 rare | 6 |
-| 21 | Anti-Missile Shield 3/3 (`msl3`) | Upgrade | 3 times as well | $220M, 80 mat, 80 rare | 7 |
-
-**Satellites**: 3 steps, 173 rare materials, $470M, 17 research days in all.
+**Ballistic Missile**: 4 steps, 188000 rare materials, $644M, 25 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
-| 5 | Reconnaissance Satellites 1/3 (`sat1`) | Upgrade | launch up to 3 spy satellites from a silo or your capital: each sweeps the globe once a day. Needs Cruise Missiles | $120M, 35 mat, 61 rare | 6 |
-| 11 | Reconnaissance Satellites 2/3 (`sat1`) | Upgrade | up to 4 satellites | $150M, 50 mat, 48 rare | 5 |
-| 17 | Reconnaissance Satellites 3/3 (`sat1`) | Upgrade | up to 5, each with a wider swath | $200M, 70 mat, 64 rare | 6 |
+| 6 | Conventional Warhead (`msl2`) | Unlock | Missile Silos can be built; silos build Ballistic Missiles. Needs Cruise Missiles | $144M, 35000 mat, 64000 rare | 8 |
+| 11 | Ballistic Missile Range 1/2 (`bm_rng`) | Upgrade | range 4,680 to 5,220 km (every ballistic missile). Needs Conventional Warhead | $140M, 45000 mat, 34000 rare | 5 |
+| 14 | Heavier Warhead (`bm_pow`) | Upgrade | power 16 to 19 (the Ballistic Missile). Needs Conventional Warhead | $170M, 60000 mat, 44000 rare | 6 |
+| 17 | Ballistic Missile Range 2/2 (`bm_rng`) | Upgrade | to 5,760 km | $190M, 60000 mat, 46000 rare | 6 |
+
+**Chemical Missile**: 2 steps, 85000 rare materials, $313M, 12 research days in all.
+
+| Day | Node (id) | Type | Effect | Price | Days |
+|---|---|---|---|---|---|
+| 10 | Chemical Warhead (`msl_chem`) | Unlock | Missile Silos build Chemical Cruise and Chemical Ballistic Missiles. Needs Conventional Warhead | $183M, 40000 mat, 55000 rare | 7 |
+| 16 | Persistent Agent (`chem_long`) | Upgrade | gas lasts half as long again: 12 hours instead of 8 (cruise), 18 instead of 12 (ballistic). Needs Chemical Warhead | $130M, 45000 mat, 30000 rare | 5 |
+
+**Nuclear Missile**: 1 steps, 112000 rare materials, $390M, 10 research days in all.
+
+| Day | Node (id) | Type | Effect | Price | Days |
+|---|---|---|---|---|---|
+| 20 | Nuclear Warhead (`msl_nuc`) | Unlock | Missile Silos build Nuclear Cruise Missiles. Silos II and up also build Nuclear Ballistic Missiles. Needs Heavier Warhead | $390M, 90000 mat, 112000 rare | 10 |
+
+**Missile Defence**: 3 steps, 236000 rare materials, $522M, 20 research days in all.
+
+| Day | Node (id) | Type | Effect | Price | Days |
+|---|---|---|---|---|---|
+| 9 | Anti-Missile Shield 1/3 (`msl3`) | Upgrade | your air defences hit missiles 25% more often. Needs Conventional Warhead | $132M, 60000 mat, 96000 rare | 7 |
+| 15 | Anti-Missile Shield 2/3 (`msl3`) | Upgrade | 50% more often | $170M, 60000 mat, 60000 rare | 6 |
+| 21 | Anti-Missile Shield 3/3 (`msl3`) | Upgrade | 80% more often | $220M, 80000 mat, 80000 rare | 7 |
+
+**Satellites**: 3 steps, 173000 rare materials, $470M, 17 research days in all.
+
+| Day | Node (id) | Type | Effect | Price | Days |
+|---|---|---|---|---|---|
+| 5 | Reconnaissance Satellites 1/3 (`sat1`) | Upgrade | launch up to 3 spy satellites from a silo or your capital: each sweeps the globe once a day. Needs Cruise Missiles | $120M, 35000 mat, 61000 rare | 6 |
+| 11 | Reconnaissance Satellites 2/3 (`sat1`) | Upgrade | up to 4 satellites | $150M, 50000 mat, 48000 rare | 5 |
+| 17 | Reconnaissance Satellites 3/3 (`sat1`) | Upgrade | up to 5, each with a wider swath | $200M, 70000 mat, 64000 rare | 6 |
 
 ### Command & Logistics
 
 *Advantages for every force you field.* Banner picture: `rbs-cmd` (a wide scene made with tools/gen-art.py).
 
-| Day | Supply | Engineers | Landings | Medical |
-|---|---|---|---|---|
-| 1 | Motorized Supply 1 |  |  |  |
-| 2 |  | Combat Engineers 1 |  |  |
-| 3 |  |  | Amphibious Doctrine 1 |  |
-| 4 |  |  |  | Field Hospitals 1 |
-| 10 | Motorized Supply 2 |  |  |  |
-| 11 |  | Combat Engineers 2 |  |  |
-| 12 |  |  | Amphibious Doctrine 2 |  |
-| 13 |  |  |  | Field Hospitals 2 |
+| Day | Supply | Engineers | Landings | Medical | CBRN |
+|---|---|---|---|---|---|
+| 1 | Motorized Supply 1 |  |  |  |  |
+| 2 |  | Combat Engineers 1 |  |  |  |
+| 3 |  |  | Amphibious Doctrine 1 |  |  |
+| 4 |  |  |  | Field Hospitals 1 |  |
+| 9 |  |  |  |  | CBRN Defence 1 |
+| 10 | Motorized Supply 2 |  |  |  |  |
+| 11 |  | Combat Engineers 2 |  |  |  |
+| 12 |  |  | Amphibious Doctrine 2 |  |  |
+| 13 |  |  |  | Field Hospitals 2 |  |
+| 17 |  |  |  |  | CBRN Defence 2 |
 
-**Supply**: 2 steps, 57 rare materials, $176M, 9 research days in all.
+**Supply**: 2 steps, 57000 rare materials, $176M, 9 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
-| 1 | Motorized Supply 1/2 (`log1`) | Upgrade | all forces move 20% faster; opens high-speed rail | $66M, 20 mat, 27 rare | 4 |
-| 10 | Motorized Supply 2/2 (`log1`) | Upgrade | all forces move 30% faster | $110M, 30 mat, 30 rare | 5 |
+| 1 | Motorized Supply 1/2 (`log1`) | Upgrade | all forces move 20% faster; opens high-speed rail | $66M, 20000 mat, 27000 rare | 4 |
+| 10 | Motorized Supply 2/2 (`log1`) | Upgrade | all forces move 30% faster | $110M, 30000 mat, 30000 rare | 5 |
 
-**Engineers**: 2 steps, 61 rare materials, $198M, 10 research days in all.
-
-| Day | Node (id) | Type | Effect | Price | Days |
-|---|---|---|---|---|---|
-| 2 | Combat Engineers 1/2 (`log2`) | Upgrade | troops embark at ports 30% faster; forts cost half; roads and railways 25% cheaper and faster to build | $78M, 20 mat, 29 rare | 5 |
-| 11 | Combat Engineers 2/2 (`log2`) | Upgrade | troops embark 40% faster; roads and railways 35% cheaper and faster to build | $120M, 30 mat, 32 rare | 5 |
-
-**Landings**: 2 steps, 70 rare materials, $254M, 13 research days in all.
+**Engineers**: 2 steps, 61000 rare materials, $198M, 10 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
-| 3 | Amphibious Doctrine 1/2 (`nav3`) | Upgrade | landings from the sea take half the time, and the troops fight at 90% instead of 67% on their first day ashore | $114M, 20 mat, 34 rare | 7 |
-| 12 | Amphibious Doctrine 2/2 (`nav3`) | Upgrade | they fight at full strength on their first day | $140M, 30 mat, 36 rare | 6 |
+| 2 | Combat Engineers 1/2 (`log2`) | Upgrade | troops embark at ports 30% faster; bunkers cost half; roads and railways 25% cheaper and faster to build | $78M, 20000 mat, 29000 rare | 5 |
+| 11 | Combat Engineers 2/2 (`log2`) | Upgrade | troops embark 40% faster; roads and railways 35% cheaper and faster to build | $120M, 30000 mat, 32000 rare | 5 |
 
-**Medical**: 2 steps, 72 rare materials, $252M, 14 research days in all.
+**Landings**: 2 steps, 70000 rare materials, $254M, 13 research days in all.
 
 | Day | Node (id) | Type | Effect | Price | Days |
 |---|---|---|---|---|---|
-| 4 | Field Hospitals 1/2 (`log3`) | Upgrade | your forces take 15% less damage | $102M, 20 mat, 32 rare | 7 |
-| 13 | Field Hospitals 2/2 (`log3`) | Upgrade | 20% less damage | $150M, 30 mat, 40 rare | 7 |
+| 3 | Amphibious Doctrine 1/2 (`nav3`) | Upgrade | landings from the sea take half the time, and the troops fight at 90% instead of 67% on their first day ashore | $114M, 20000 mat, 34000 rare | 7 |
+| 12 | Amphibious Doctrine 2/2 (`nav3`) | Upgrade | they fight at full strength on their first day | $140M, 30000 mat, 36000 rare | 6 |
+
+**Medical**: 2 steps, 72000 rare materials, $252M, 14 research days in all.
+
+| Day | Node (id) | Type | Effect | Price | Days |
+|---|---|---|---|---|---|
+| 4 | Field Hospitals 1/2 (`log3`) | Upgrade | your forces take 15% less damage | $102M, 20000 mat, 32000 rare | 7 |
+| 13 | Field Hospitals 2/2 (`log3`) | Upgrade | 20% less damage | $150M, 30000 mat, 40000 rare | 7 |
+
+**CBRN**: 2 steps, 75000 rare materials, $270M, 11 research days in all.
+
+| Day | Node (id) | Type | Effect | Price | Days |
+|---|---|---|---|---|---|
+| 9 | CBRN Defence 1/2 (`cbrn`) | Upgrade | gas and radiation hurt your forces 50% less; your cities lose a quarter fewer people to them | $110M, 40000 mat, 30000 rare | 5 |
+| 17 | CBRN Defence 2/2 (`cbrn`) | Upgrade | gas and radiation hurt your forces 75% less; your cities lose half as many people to them | $160M, 60000 mat, 45000 rare | 6 |
 
 <!-- TREE:END -->
 
@@ -815,39 +834,39 @@ Why these shapes:
 Totals, by category:
 
 <!-- BALANCE:BEGIN (written by tools/research-proto.js --write) -->
-Whole tree: 170 nodes, 289 research steps, 4967 rare materials, $38996M, 9002 materials, 973 research days (487 days with both slots never idle).
+Whole tree: 174 nodes, 293 research steps, 5207000 rare materials, $39289M, 9221000 materials, 1002 research days (501 days with both slots never idle).
 The tree before the redesign: 38 projects, 1962 rare materials, $3774M, 228 research days.
 
 | Category | Lines | Steps | Rare materials | Money | Research days |
 |---|---|---|---|---|---|
-| Infantry Corps | 3 | 36 | 505 | $2878M | 115 |
-| Armoured Forces | 2 | 23 | 328 | $1923M | 72 |
-| Artillery & Air Defence | 4 | 40 | 490 | $3677M | 119 |
-| Air Assault | 2 | 21 | 279 | $2113M | 65 |
-| Tactical Air | 3 | 34 | 505 | $4741M | 106 |
-| Unmanned Systems | 3 | 33 | 613 | $3318M | 116 |
-| Strategic Air | 4 | 38 | 692 | $11154M | 123 |
-| Navy | 4 | 41 | 567 | $6140M | 125 |
-| Strategic Weapons | 4 | 15 | 728 | $2172M | 86 |
-| Command & Logistics | 4 | 8 | 260 | $880M | 46 |
+| Infantry Corps | 3 | 36 | 513000 | $2935M | 115 |
+| Armoured Forces | 2 | 23 | 328000 | $1923M | 72 |
+| Artillery & Air Defence | 5 | 49 | 591000 | $4265M | 146 |
+| Air Assault | 2 | 21 | 279000 | $2113M | 65 |
+| Tactical Air | 2 | 24 | 364000 | $3416M | 75 |
+| Unmanned Systems | 3 | 33 | 613000 | $3318M | 116 |
+| Strategic Air | 4 | 38 | 692000 | $11154M | 123 |
+| Navy | 4 | 41 | 567000 | $6140M | 125 |
+| Strategic Weapons | 6 | 18 | 925000 | $2875M | 108 |
+| Command & Logistics | 5 | 10 | 335000 | $1150M | 57 |
 
 | Plan | Nation | Steps done by day 30 | Of the chosen line by day 30 | Line finished on day | Steps done by day 60 |
 |---|---|---|---|---|---|
-| Armor power: unlock IFV, Interceptor, Gunship and Rocket Artillery, then the whole Main Battle Tank line | No rare-earth city (2 a day) | 3 of 16 | 0 of 12 (0%) | not by day 60 | 7 of 16 |
-| Armor power: unlock IFV, Interceptor, Gunship and Rocket Artillery, then the whole Main Battle Tank line | Typical, one rare-earth city (8 a day) | 12 of 16 | 8 of 12 (67%) | 50 | 16 of 16 |
-| Armor power: unlock IFV, Interceptor, Gunship and Rocket Artillery, then the whole Main Battle Tank line | Rich, two rare-earth cities (18 a day) | 15 of 16 | 11 of 12 (92%) | 35 | 16 of 16 |
-| Air power: unlock Interceptor, Strike Fighter, UAV and Air Superiority Fighter, then the whole Strike Fighter line | No rare-earth city (2 a day) | 3 of 15 | 1 of 12 (8%) | not by day 60 | 6 of 15 |
-| Air power: unlock Interceptor, Strike Fighter, UAV and Air Superiority Fighter, then the whole Strike Fighter line | Typical, one rare-earth city (8 a day) | 11 of 15 | 8 of 12 (67%) | 47 | 15 of 15 |
-| Air power: unlock Interceptor, Strike Fighter, UAV and Air Superiority Fighter, then the whole Strike Fighter line | Rich, two rare-earth cities (18 a day) | 15 of 15 | 12 of 12 (100%) | 28 | 15 of 15 |
-| Hone what you field: no unlocks; Firepower and Protection 1 and 2 for Infantry and Artillery, then the whole Main Battle Tank line | No rare-earth city (2 a day) | 12 of 20 | 4 of 12 (33%) | not by day 60 | 16 of 20 |
-| Hone what you field: no unlocks; Firepower and Protection 1 and 2 for Infantry and Artillery, then the whole Main Battle Tank line | Typical, one rare-earth city (8 a day) | 16 of 20 | 8 of 12 (67%) | 46 | 20 of 20 |
-| Hone what you field: no unlocks; Firepower and Protection 1 and 2 for Infantry and Artillery, then the whole Main Battle Tank line | Rich, two rare-earth cities (18 a day) | 19 of 20 | 11 of 12 (92%) | 36 | 20 of 20 |
+| Armor power: unlock IFV, Gunship and Rocket Artillery, then the whole Main Battle Tank line | No rare-earth city (2 a day) | 0 of 15 | 0 of 12 (0%) | not by day 60 | 0 of 15 |
+| Armor power: unlock IFV, Gunship and Rocket Artillery, then the whole Main Battle Tank line | Typical, one rare-earth city (8 a day) | 0 of 15 | 0 of 12 (0%) | not by day 60 | 0 of 15 |
+| Armor power: unlock IFV, Gunship and Rocket Artillery, then the whole Main Battle Tank line | Rich, two rare-earth cities (18 a day) | 0 of 15 | 0 of 12 (0%) | not by day 60 | 0 of 15 |
+| Air power: unlock Strike Fighter, UAV and Air Superiority Fighter, then the whole Strike Fighter line | No rare-earth city (2 a day) | 0 of 14 | 0 of 12 (0%) | not by day 60 | 0 of 14 |
+| Air power: unlock Strike Fighter, UAV and Air Superiority Fighter, then the whole Strike Fighter line | Typical, one rare-earth city (8 a day) | 0 of 14 | 0 of 12 (0%) | not by day 60 | 0 of 14 |
+| Air power: unlock Strike Fighter, UAV and Air Superiority Fighter, then the whole Strike Fighter line | Rich, two rare-earth cities (18 a day) | 0 of 14 | 0 of 12 (0%) | not by day 60 | 0 of 14 |
+| Hone what you field: no unlocks; Firepower and Protection 1 and 2 for Infantry and Artillery, then the whole Main Battle Tank line | No rare-earth city (2 a day) | 0 of 20 | 0 of 12 (0%) | not by day 60 | 0 of 20 |
+| Hone what you field: no unlocks; Firepower and Protection 1 and 2 for Infantry and Artillery, then the whole Main Battle Tank line | Typical, one rare-earth city (8 a day) | 0 of 20 | 0 of 12 (0%) | not by day 60 | 0 of 20 |
+| Hone what you field: no unlocks; Firepower and Protection 1 and 2 for Infantry and Artillery, then the whole Main Battle Tank line | Rich, two rare-earth cities (18 a day) | 0 of 20 | 0 of 12 (0%) | not by day 60 | 0 of 20 |
 
 | Everything, as it opens | Steps by day 30 | Steps by day 60 | Share of the tree by day 60 |
 |---|---|---|---|
-| No rare-earth city (2 a day) | 5 | 7 | 2% |
-| Typical, one rare-earth city (8 a day) | 10 | 26 | 9% |
-| Rich, two rare-earth cities (18 a day) | 16 | 42 | 15% |
+| No rare-earth city (2 a day) | 0 | 0 | 0% |
+| Typical, one rare-earth city (8 a day) | 0 | 0 | 0% |
+| Rich, two rare-earth cities (18 a day) | 0 | 0 | 0% |
 
 <!-- BALANCE:END -->
 
@@ -916,8 +935,8 @@ Done once when an old save is loaded (a migration next to `ecoMigrate` in `rules
 | `art1` Counter-Battery Radar | `art_radar` |
 | `art2` Rocket Artillery | `art_shell`, `u_mlrs` |
 | `art3` Guided Shells | `art_guided` |
-| `air1` Jet Engines | `u_jet`, `u_int` |
-| `air2` Precision Munitions | `jet_pgm`, `int_msl` |
+| `air1` Jet Engines | `u_jet`, `u_asf` |
+| `air2` Precision Munitions | `jet_pgm`, `asf_msl` |
 | `air3` Stealth Airframes | `jet_lo` |
 | `nav1` Naval Gunnery | `frig_gun`, `crui_gun` |
 | `nav2` Carrier Aviation | `u_carr` |
@@ -979,16 +998,15 @@ Ten banners in the order of section 3. Each: diamond icon on the left, name, rol
 ### 9.3 Inside a category: the grid
 
 ```
- DAY |  Interceptor   Strike Fighter   Air Superiority (elite)
------+---------------------------------------------------------
+ DAY |  Strike Fighter   Air Superiority (elite)
+-----+-------------------------------------------
   1  |    <U>              <U>
-  3  |    <F>3             <F>3
-  4  |    <P>3             <P>3  . . . . . . .  <U>*      (dashed: family line from the Interceptor)
+  3  |    <F>3
+  4  |    <P>3
   5  |    <m>              <m>
   7  |    <r>2             <r>2
- 10  |                     <s> ======>  (solid: to the Stealth Bomber, shown as a tag at the column edge)
- 12  |    <G2>
- 14  |                     <G2>
+ 10  |    <s> ======>  (solid: to the Stealth Bomber, shown as a tag at the column edge)
+ 14  |    <G2>             <G2>
 ```
 
 - **Day column** on the left, sticky. Only days that hold a node get a row (the grid would otherwise be mostly empty), with a thin gap mark where days are skipped. The row of today's day is highlighted and labelled "Today"; rows above it are fully lit, rows below are dimmer.

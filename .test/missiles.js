@@ -61,8 +61,8 @@ function siloAt(n, nm, l = 1){ const P = city(n, nm); S.bld[P.id].silo = l; retu
   ok(W.chem.mem.join() === '-30,-15,-8' && W.nuc.mem.join() === '-60,-35,-15' && W.nuc.fallout === -40 && W.chem.mark.v === -25 && W.chem.mark.days === 50 && W.nuc.mark.v === -55 && W.nuc.mark.days === 60 && W.nuc.noPeace === 72, 'diplomacy numbers by warhead (every nuclear missile the same: F.4): -30/-15/-8, -60/-35/-15, fallout -40, marks -25 50 d, -55 60 d, no peace 72 h');
   const C = f('MSL_CAR'), D = f('MSL_DEF');
   ok(C.cm.hp === 12 && C.bm.hp === 16 && C.icbm.hp === 24 && C.cm.hit.join() === '0.25,0.23,0.21' && C.bm.hit.join() === '0.2' && C.icbm.hit.join() === '0.1' && C.cm.max === 6 && C.bm.max === 10 && C.icbm.max === 16, 'C.1: HP 12 / 16 / 24; hit 25% (23, 21 with Speed), 20%, 10%; at most 6 / 10 / 16 shots');
-  ok(D.sam.shots === 2 && D.sam.dmg === 6 && D.crui.shots === 3 && D.crui.dmg === 6 && D.frig.shots === 2 && D.frig.dmg === 4 && D.int.shots === 1 && D.int.dmg === 6 && D.asf.shots === 1 && D.asf.air && D.int.air && D.sam.nbFull === 'sam_g2', 'C.1 4: SAM 2 x 6, Cruiser 3 x 6, Frigate 2 x 4, fighters on patrol 1 x 6; the Long-Range SAM counts fully next door');
-  ok(D.sam.vs.join() === 'cm,bm,icbm' && D.crui.vs.join() === 'cm,bm,icbm' && D.frig.vs.join() === 'cm,bm' && D.int.vs.join() === 'cm' && !D.tank && !D.inf && !D.jam && !D.awacs && !D.carr, 'C.1 3: who can shoot which body; tanks, infantry, jammers, AWACS and carriers cannot');
+  ok(D.sam.shots === 2 && D.sam.dmg === 6 && D.crui.shots === 3 && D.crui.dmg === 6 && D.frig.shots === 2 && D.frig.dmg === 4 && D.asf.shots === 1 && D.asf.dmg === 6 && D.asf.air && !D.int && D.sam.nbFull === 'sam_g2', 'C.1 4: SAM 2 x 6, Cruiser 3 x 6, Frigate 2 x 4, fighters on patrol 1 x 6; the Long-Range SAM counts fully next door');
+  ok(D.sam.vs.join() === 'cm,bm,icbm' && D.crui.vs.join() === 'cm,bm,icbm' && D.frig.vs.join() === 'cm,bm' && D.asf.vs.join() === 'cm' && !D.tank && !D.inf && !D.jam && !D.awacs && !D.carr, 'C.1 3: who can shoot which body; tanks, infantry, jammers, AWACS and carriers cannot');
   ok(Object.values(D).every(d => typeof d.dmg === 'number' && typeof d.shots === 'number' && typeof d.hit === 'number'), 'the defenders are a data table (unit type -> HP damage per shot, shots an hour, hit chance): a later unit is one more entry');
   ok(f('MSL_SHIELD').join() === '1,1.25,1.5,1.8', 'C.1 6: Anti-Missile Shield x1.25 / 1.5 / 1.8');
   const nd = (i, day, cash, metal, rare, days, req) => { const n = RN[i], c = n && n.lv[0].c; return !!n && n.lv[0].day === day && c.cash === cash && c.metal === metal*K && c.rare === rare*K && c.days === days && JSON.stringify(n.req) === JSON.stringify(req); };
@@ -470,7 +470,7 @@ const PLAN2 = {};   // the measured numbers, printed at the end
   grant(PL, 'cm_spd'); ok(near(L('cm')[0][1], 0.23), 'Cruise Missile Speed I: 23% a shot'); f('rGrant')(S.nations[PL], 'cm_spd', 2); ok(near(L('cm')[0][1], 0.21), 'Speed II: 21%');
   grant(DE, 'msl3'); ok(near(L('bm')[0][1], 0.25), 'Anti-Missile Shield I: 20% x1.25'); f('rGrant')(S.nations[DE], 'msl3', 3); ok(near(L('bm')[0][1], 0.36) && near(L('cm')[0][1], 0.21*1.8), 'Shield III: x1.8 (36% ballistic)');
   // fighters on patrol over the target count against cruise missiles only; parked ones do not
-  strip(q); const base = city(DE, 'Berlin').id, wg = f('addArmy')(DE, base, {int:2, asf:2}); wg.air = {base, cd:0};
+  strip(q); const base = city(DE, 'Berlin').id, wg = f('addArmy')(DE, base, {asf:4}); wg.air = {base, cd:0};
   ok(L('cm').length === 0, 'fighters parked at their airbase do not shoot'); wg.fly = {kind:'patrol', ph:'patrol', tgt:q, t:0, hrs:12};
   ok(L('cm').length === 4 && L('bm').length === 0, 'four fighters on patrol over the target: 4 shots at a cruise missile, none at a ballistic one'); wg.fly = null;
   // swarm drones' saturation weakens the defence
@@ -489,7 +489,7 @@ const ICBM = () => X("MISSILES.icbm_t = {...MISSILES.nuc, car:'icbm', name:'test
   // ships and fighters, no shield and Shield III
   const row = () => { ICBM(); const r = ['cm', 'bm', 'icbm_t'].map(k => Math.round(100*(1 - f('mslOdds')(-1, 0, q, k, PL).p))).join('/'); ICBM0(); return r; }, both = () => { S.nations[DE].tech.msl3 = 0; const a = row(); S.nations[DE].tech.msl3 = 3; const b = row(); S.nations[DE].tech.msl3 = 0; return a + ' then ' + b; };
   strip(q); f('addArmy')(DE, q, {frig:2}); const r1 = both(); strip(q); f('addArmy')(DE, q, {crui:2}); const r2 = both(); f('addArmy')(DE, q, {frig:2}); const r3 = both();
-  strip(q); const base = city(DE, 'Berlin').id, wg = f('addArmy')(DE, base, {int:4}); wg.air = {base, cd:0}; wg.fly = {kind:'patrol', ph:'patrol', tgt:q, t:0, hrs:12}; const r4 = both(); wg.u.int = 0; f('removeEmpty')();
+  strip(q); const base = city(DE, 'Berlin').id, wg = f('addArmy')(DE, base, {asf:4}); wg.air = {base, cd:0}; wg.fly = {kind:'patrol', ph:'patrol', tgt:q, t:0, hrs:12}; const r4 = both(); wg.u.asf = 0; f('removeEmpty')();
   PLAN2.ships = {frig2:r1, crui2:r2, crui2frig2:r3, fighters4:r4};
   ok(r1 === '5/0/0 then 24/2/0' && r2 === '47/10/0 then 84/37/1' && r3 === '47/26/0 then 84/68/1' && r4 === '26/0/0 then 61/0/0', 'C.2 ships and fighters: 2 Frigates 5/0/0 then 24/2/0; 2 Cruisers 47/10/0 then 84/37/1; both 47/26/0 then 84/68/1; 4 fighters 26% then 61%, nothing else: ' + JSON.stringify(PLAN2.ships)); }
 // C.3 the worked examples: exact, and measured with the rules' own dice (mslDefend) over many seeded trials

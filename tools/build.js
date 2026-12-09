@@ -12,14 +12,21 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 
 const ROOT = path.join(__dirname, '..'), DIST = path.join(ROOT, 'dist');
-const BASE_SCRIPTS = ['world.js', 'nations.js', 'lines.js', 'coast.js', 'coast-hi.js', 'borders.js', 'borders-hi.js', 'units3d.js', 'fx.js'];
+const BASE_SCRIPTS = ['world.js', 'nations.js', 'lines.js', 'coast.js', 'coast-hi.js', 'borders.js', 'borders-hi.js', 'units3d.js', 'fx.js', 'lobby-data.js', 'rank-insignia.js', 'xp.js'];
 let SCRIPTS = BASE_SCRIPTS;   // main() adds the rules files the page loads (<script src="rules/x.js">)
 const QUIET = process.argv.includes('--quiet');
 const SKIP_ASSETS = new Set(['art-src']);   // source art for tools/prep-art.py: never loaded by the game, so left out of both builds
+// Files kept in the repository but left out of both builds (the artifact host holds at most 511 files per version, so FILE_LIMIT below stops a build with more than 500):
+//   ula-int-*, ri-u_int   pictures of a unit that left the game (the Interceptor, anti-air job 2)
+//   ri-*                  the research pictures one by one: the page draws them from the packed sheets assets/art/ria-*.webp (tools/riatlas.py; the check in main() fails the build when a file is not in the table)
+//   rk-NN, rk-NN@2x      the painted rank insignia: rank-insignia.js has ART = false and nothing turns it on (the Dev Build's switch says "not in this build"); the page never asks for them
+//   res-<name>, @2x      the old resource icons (electronics iron manpower materials money oil rare-materials): the page's RES_PIC asks only for the .g2 ones, res-storage and res-gold-x.g2
+const SKIP_FILES = /^(ula-int-(pic|scene)|ri-.+|rk-\d\d(@2x)?|res-(electronics|iron|manpower|materials|money|oil|rare-materials)(@2x)?)\.webp$/;
+const FILE_LIMIT = 500;   // the most files one build folder may hold (the artifact host refuses more than 511)
 // names that exist only in developer mode or the test hooks: none of them may survive in the public build
 const DEV_NAMES = ['DEV', 'DEV_KEY', 'DEV_FILL', 'DEV_SPEEDS', 'DEV_TOG', 'DEVUI', 'devSave', 'devFill', 'devDone', 'devHour', 'devResearchAll', 'devSpawn', 'devSpawnOk',
   'devPanel', 'devPanelHTML', 'devRender', 'devSync', 'devTap', 'devKey', 'devbadge', 'devpanel', 'devsp', 'devpick', 'devb', 'devp', 'iron-meridian-dev', 'sp5', 'sp6', 'sp7',
-  '__im', '__glog', '__dbgAll', '__dbgBoxes', 'tagDbg', 'pnDbg', 'labDbg', 'TMDBG', 'PGHOST', 'LAYEV', 'devCfx', 'DEV_CFX', '__BAKE', 'artall', 'PLAY_MS', 'PLAY_N', 'DBGBOX', 'Developer mode', 'Membership (your nation)', 'devPeople', 'DEV_PEOPLE', 'devPerson', 'devWrite', 'devOffer', 'devAnswer', 'devDiplo', 'devDiploHTML', 'devdp', '@DEV', '@ENDDEV', '@TEST', '@ENDTEST'];
+  '__im', '__xp', 'devFlag', 'im-dev-goldreel', 'im-dev-rkart', 'Victory gold reel', 'Rank insignia, new art', '__glog', '__dbgAll', '__dbgBoxes', 'tagDbg', 'pnDbg', 'labDbg', 'TMDBG', 'PGHOST', 'LAYEV', 'devCfx', 'DEV_CFX', '__BAKE', 'artall', 'PLAY_MS', 'PLAY_N', 'DBGBOX', 'Developer mode', 'Membership (your nation)', 'War Cabinet (Dev Build)', 'devSub', 'devPeople', 'DEV_PEOPLE', 'devPerson', 'devWrite', 'devOffer', 'devAnswer', 'devDiplo', 'devDiploHTML', 'devdp', '@DEV', '@ENDDEV', '@TEST', '@ENDTEST'];
 // window.__<name> globals are test / debug switches by convention: the public build may not read or set any of them (this list stays empty
 // unless a real game global with that prefix is ever added)
 const PUBLIC_GLOBALS_OK = [];
@@ -66,7 +73,7 @@ function linkTree(from, to, top = true){ let n = 0, bytes = 0; fs.mkdirSync(to, 
   for (const e of fs.readdirSync(from, {withFileTypes:true})){ const a = path.join(from, e.name), b = path.join(to, e.name);
     if (top && SKIP_ASSETS.has(e.name)) continue;
     if (e.isDirectory()){ const r = linkTree(a, b, false); n += r.n; bytes += r.bytes; continue; }
-    if (!e.isFile()) continue;
+    if (!e.isFile() || SKIP_FILES.test(e.name)) continue;
     try { fs.linkSync(a, b); } catch (err) { fs.copyFileSync(a, b); }
     n++; bytes += fs.statSync(b).size; }
   return {n, bytes}; }
@@ -81,6 +88,7 @@ function writeBuild(name, html, js){ const dir = path.join(DIST, name); fs.rmSyn
 // the document skeleton the Artifact host adds at publish time (the same one tools/mkpage.sh adds for the tests)
 const SKELETON = ['<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>\n', '\n</body></html>\n'];
 const kb = n => (n/1024).toFixed(1) + ' KB';
+const countFiles = d => fs.readdirSync(d, {withFileTypes:true}).reduce((n, e) => n + (e.isDirectory() ? countFiles(path.join(d, e.name)) : 1), 0);
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // the unit look atlases that exist (assets/art/ula-*.webp) are described in the page's table (UL_MAN in index.html, from assets/art-src/ul-atlas): the page asks only for those,
@@ -120,7 +128,14 @@ function main(){
     while ((m = G.exec(code))) if (!PUBLIC_GLOBALS_OK.includes(m[1])) fails.push(`public build: debug global window.${m[1]} left in ${f} (line ${lineOf(code, m.index)})`); }
   for (const e of parseErrors(pub.html)) fails.push('public build: ' + e);
   if (!(pub.html.length < test.html.length)) fails.push('public build is not smaller than the test build');
+  // every research picture the builds leave out as a single file must be in the sheets' table, and its sheet must exist (else the page would ask for a file that is not there)
+  { const art = path.join(ROOT, 'assets', 'art'), mf = path.join(ROOT, 'assets', 'art-src', 'ri-atlas.json'), M = fs.existsSync(mf) ? JSON.parse(fs.readFileSync(mf, 'utf8')) : {}, have = new Set();
+    for (const [n, [, , C]] of Object.entries(M)){ if (!fs.existsSync(path.join(art, n + '.webp'))) fails.push(`research sheet assets/art/${n}.webp is missing (python3 -I tools/riatlas.py)`); for (const k of Object.keys(C)) have.add(k); }
+    for (const f of fs.existsSync(art) ? fs.readdirSync(art) : []){ const m = /^ri-(.+)\.webp$/.exec(f); if (m && m[1] !== 'u_int' && !have.has(m[1])) fails.push(`assets/art/${f} is not in the research sheets' table (run python3 -I tools/riatlas.py)`); } }
   const T = writeBuild('test', test.html, jsT), P = writeBuild('public', pub.html, jsP);
+  const nT = countFiles(T.dir), nP = countFiles(P.dir);
+  const filesLine = `  files      dist/test ${nT}, dist/public ${nP} (limit ${FILE_LIMIT}; the artifact host refuses more than 511 a version)`;
+  for (const [nm, c] of [['dist/test', nT], ['dist/public', nP]]) if (c > FILE_LIMIT) fails.push(`${nm} holds ${c} files, over the limit of ${FILE_LIMIT} (the artifact host refuses more than 511 a version): leave more files out of the build (SKIP_FILES) or pack them`);
   const n = k => test.B.filter(b => b.kind === k).length, nl = k => test.B.filter(b => b.kind === k).reduce((s, b) => s + b.lines, 0);
   if (!QUIET || fails.length){
     console.log(`Iron Meridian build (${new Date().toISOString().slice(0, 19)}Z)`);
@@ -128,8 +143,10 @@ function main(){
     console.log(`  test       ${path.relative(ROOT, T.dir)}/index.html ${kb(Buffer.byteLength(test.html))}  (developer mode + test hooks)`);
     console.log(`  public     ${path.relative(ROOT, P.dir)}/index.html ${kb(Buffer.byteLength(pub.html))}  (${test.B.length} blocks stripped, ${kb(Buffer.byteLength(test.html) - Buffer.byteLength(pub.html))} smaller)`);
     console.log(`  each build + play.html (local run) + ${BASE_SCRIPTS.join(' ')} + ${RULES.length} rules file${RULES.length === 1 ? '' : 's'} (${RULES.join(' ') || 'none'}) + assets/ without art-src (${T.assets.n} files, ${(T.assets.bytes/1048576).toFixed(1)} MB, hard-linked where possible)`);
+    console.log(filesLine);
     console.log(fails.length ? 'VERIFY FAILED\n  ' + fails.join('\n  ') : `  verify     public build OK: no markers, none of ${DEV_NAMES.length} developer/test names, ${inlineScripts(pub.html).length} inline scripts and ${Object.keys(jsP).join(' ') || 'no'} stripped scripts parse, no window.__ debug globals, smaller than test`);
     console.log('  publish    dist/public'); }
+  else console.log(filesLine.trim());
   if (fails.length){ fs.rmSync(P.dir, {recursive:true, force:true}); console.log('  dist/public removed: fix the source and build again'); process.exit(1); }   // never leave a failed public build to publish
 }
 try { main(); } catch (e) { console.error('BUILD FAILED: ' + e.message); process.exit(1); }

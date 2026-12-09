@@ -21,7 +21,7 @@ async function run(phone){
   const clip = CLIP && !phone, ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: phone, isMobile: false, ...(clip ? { recordVideo: { dir: OUT, size: { width: 960, height: 600 } } } : {}) });
   const p = await ctx.newPage(), errors = [], t0 = Date.now(); p.setDefaultTimeout(15000); p.on('pageerror', e => errors.push(e.message));
   const cdp = phone ? await ctx.newCDPSession(p) : null;
-  await p.goto('file://' + PAGE + '?start=nations'); await p.waitForSelector('[data-act="pick"]', { timeout: 60000 }); await p.waitForTimeout(800);
+  await p.goto('file://' + PAGE + '?start=nations'); await require('./pick-nation.js').toPicker(p); await p.waitForTimeout(800);
   await pickNation(p, 'Russia'); await p.click('[data-act="begin"]'); await p.click('[data-act="start"]');
   await p.waitForFunction(() => window.__im && window.__im.S && !window.__im.camFly, null, { timeout: 60000 }); await p.waitForTimeout(1500);
   const press = async q => { if (phone){ await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: q[0], y: q[1] }] }); await p.waitForTimeout(100); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }

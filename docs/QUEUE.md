@@ -3,6 +3,8 @@
 Kept up to date as tasks start and finish. Everything goes to the **Dev Build** first
 (https://claude.ai/artifact/EKDR7pckn3hPkoJVuxoe7R); the public build changes only when the owner says "move to public".
 
+**Standing rules: docs/STANDING-RULES.md wins over anything below (owner rules 1-3 of 2026-12-09: work order, model and effort, fresh sessions).**
+
 **Rules for running jobs (owner, 2026-11-11 and 2026-11-13):**
 - **Models:** Opus for big features and design, Sonnet for routine work, no new Fable tasks unless the owner says so.
 - **Limits (owner, 2026-11-18):** at most 5 jobs at once, and only jobs that don't touch the same files or systems run together (for example map and cities wait for each other); overlapping jobs wait in the queue. (Was 2 to 3.) Small tasks get one pass; big ones one review and at most one repair.
@@ -13,7 +15,7 @@ Kept up to date as tasks start and finish. Everything goes to the **Dev Build** 
 - **Messages to the shots branch (owner, 2026-11-26, verbatim):** "Standing rule: every message you send me, also save word for word to the shots branch, in a separate top-level folder: messages/<date>/<HH-MM>-<job>.md, one file per message, with the folder names of any pictures it refers to. Keep the picture folders (shots/<date>/<job>/) pictures only. Same 14-day cleanup for both." Done with `python3 -I tools/push-shots.py --msg <date> <HH-MM> <job> <file.md> --pics <folders>` (times UTC), before the message is sent.
 - **New messages never cancel running jobs (owner, 2026-11-19):** a new message from the owner never cancels or replaces a running job unless the owner says "cancel" or "stop" with the job's name. Each new block is extra work added to the queue. If a message seems to change a running job, ask the owner before stopping it. Every job brief quotes the owner's request it comes from, so a worker never mistakes a newer, unrelated message for its own task.
 
-Last updated: 2026-11-29 (FABLE POLISH started on fable-polish; queued jobs wait until it is done; the missiles plan 2 merge and Naval Yards round 1 finish their current step)
+Last updated: 2026-12-09 10:45 (Dev Build v84: all finished jobs merged; the owner's order of 9 December)
 
 ## Pace (owner, 2026-11-18, after the usage reset)
 
@@ -22,7 +24,62 @@ Gemini: log every batch with the running total since the top-up; stop and ask if
 
 ## Running
 
+**2026-12-09 12:40 status: Dev Build v85 published (master 2796c2b): Step 1a (deselect, phone long-press fix, old red), art-gold-g2's tool settings, proposals-1202's docs. No job is running. Next: Step 1b (with the owner's part 3 additions) in a fresh session (docs/HANDOFF.md).**
+The order is the owner's, verbatim in docs/OWNER-NOTES-2026-12-09.md ("THE ORDER for my 9 December list"). Each step follows docs/STANDING-RULES.md.
+- **STEP 1, foundations:**
+  - a. Tap again to deselect (B1) and the phone long-press fix (owner 2026-12-09 11:09 part 2: no text selection, long-press callout or tap highlight on the game screen; every text box still selects and types). DONE 2026-12-09, waiting for the owner: claude/youthful-franklin-151xqj. Tap again releases a province, city or foreign force (your forces already did); a long press never. New check .test/deselect-tap.js (in checks.sh). Golden same.
+    - The darker enemy red (B8) was built, then UNDONE at the owner's word (12:16: "go back to the OLD red, the one I picked when you showed me the before and after. Undo the darker red"). The map, minimap and globe keep the old red (#d9534a tint). B8 is closed: no darker red, and no red recheck on the new map texture.
+  - Gold price table (owner 11:09 part 1): table only, no code, docs/GOLD-PRICES-1209.md; DONE 2026-12-09 (Sonnet, high effort), sent, waiting for the owner's OK and answers to its 10 questions (factor 11.67; 3 CoN rows confirmed from the owner's shop picture, 2 partly, 34 unconfirmed). Wait for the owner's OK; then one job applies every price (Sonnet, medium) before any other gold feature, with old-save gold multiplied by the same factor and an old-save check.
+  - b. Map texture upgrade and zoom (owner add-on item 2). First the free part: a slow zoom recording on desktop and phone, every switch point and why. Then 2-3 ways to make the texture (Blender from public-domain data / Gemini / mix; can Blender run in the cloud?), tested on Ankara. Cost first; before/after zoom clip; wait for the pick.
+    - Added by the owner 2026-12-09 12:32 (part 3; Opus, high effort; folded in before the map job goes further, so the map and zoom are reworked once): remove the city diamonds (overrides UNI-15); one bubble kind for the whole map (every city and countryside province: a small bubble with the C14 glossy icon of what it mainly produces; replaces the city diamonds, the dark circle province markers and the zoomed-out city bubbles of 30 November note 19; fades in closer; refs CoN pictures 2-3 of 30 November, v83-province-marker-road-loop.jpg); declutter zoomed out (only capitals and big cities named, small names fade in; v83-zoomed-out-clutter.jpg); port anchors much closer in; clouds realistic like satellite photos in the new ground's style, on the globe too, fading out sooner close in (fully gone before blurry), kept on the globe; day/night: a soft fade instead of the hard line, keep the purple-to-yellow glow (v83-day-night-line-atlantic.jpg); map reloading: new texture first, then preload each zoom level and keep it in memory, tuned once on the final texture; snow with detail; roads round two (dead ends in a dot, stubs, crossings with no junction, the spur loop to the province marker; v83-roads-dead-ends.jpg, v83-province-marker-road-loop.jpg). Photos: shots/2026-12-09/owner-refs/.
+  - c. Tripo (part D; owner 12:32 part 6: zoomed out, the patrolling plane reads as a plane and is not tangled with its marker, v83-plane-blob-diamonds-anchors-new-york.jpg), in the cloud session session_01KVGBbxoZSQMXwsnZRLkN9S on branch tripo-test, 335 credits left. Owner answers 1-6 are in the add-on. Add the infantry transport vehicle with the 3 soldiers getting in and out, and remake the soldier (about 75 credits). Owner 11:09 part 3: Q7 no to both (keep every animation frame, keep loading every doctrine; keep the full-quality originals of every Tripo model and render); Q8 yes (one aircraft and one ship in the next test, within the 335 credits; no top-up until the owner has seen the test and OKs it). Show the test, then the full-roster plan and cost, then wait.
+  - d. Name and logo (G): 3 logos, 3 app icons, a gold-bar emblem. Cost first.
+  - e. Coalition flags (H7): about 20, Gemini. Cost first, then the sheet.
+  - f. Casualty counting rules (H1): men per unit type, the wounded counted, totals never go down.
+  - g. Step 1 quick fixes (owner 12:32 part 4; one small job; Sonnet, medium): the crosshair cursor only while picking a target for an order; remove the "Rare materials drive research" box; the research header bar and Slot #1/#2 labels pale on the left fading into our blue, a waving banner end with the doctrine badge as it is (con-research-header-gradient.png, v84-research-blue-header.jpg); a bottom-left button with the last unit tapped (tap: jump back and select it; stays while scrolling or zooming; goes when a province is tapped or a screen opens).
+  - h. One Gemini art pass, glossy style (owner 12:32 part 5; cost first, then the sheet; Sonnet, medium for prompts and wiring): the airplane icon in the unit marker (closer to CoN pictures 2-3 of 30 November); the four side buttons as shield frames with a painted advisor portrait (con-more-menu.png, v83-side-buttons.jpg); the dug-in icon at full resolution; the profile: remove the realistic spinning globe, animate the hologram globe in the picture as a seamless loop; hide the shop's placeholder sections (Command Pass; looks, flags, frames and badges; achievements). After the new gold prices only: the 23-hour deal popup art (no code shapes, a simple shine; tapping the deal opens the shop), then the shop's art in the same pass.
+- **STEP 2:**
+  - Smooth movement (B2), on the Tripo test units without waiting for the full roster.
+  - Infantry with its vehicle (C), Tripo version only.
+  - B4 (no aircraft or ships in the Airbase and Naval Yard pictures; cost first), then B3 (grounded aircraft on the Airbase, or a small airstrip).
+  - Insignia (B7: Staff Sergeant sample, then all 23; more blue for officers; crisper; Commander-in-Chief the most impressive; full sheet first), then the 3 celebration styles (xp-celeb-a/b/c).
+  - City textures test A on Ankara on the new map (about $0.55, at most $0.90), then damaged cities (E7).
+  - Cargo ships shown by default (B6), with the Tripo ships.
+  - Also here: Missile Defence rules (aa-job3), and the map drawings of the Hospital, Field Hospital, Local Industry and province Bunker, after the new map texture.
+  - With the job that parks aircraft on the Airbase (B3), owner 12:32 part 7: planes land only at an airbase, a city with an airfield or a carrier, and go back to base after a patrol or a strike.
+  - After the Missile Defence rules, owner 12:32 part 8: NUCLEAR SUBMARINE proposal (Opus, high; proposal first, wait): the regular submarine stays torpedoes only; the Nuclear Submarine launches any ballistic missile, nuclear ones included, one every 24 hours, reloading at sea, its own research line; propose stats, cost and research; then the Gemini concept picture, the owner's OK, Tripo.
+- **STEP 3, screens:** Diplomacy live list and coalition screens (H6, H7), then the newspaper and articles (H1, H2), Social (H5), search (H4), Contact Support (H3), the Administration screen (E6).
+- **STEP 4, proposals only:** globe view and turning loading globe (E1, B5; owner 12:32 part 9: keep the owner colours, your empire bright green and enemies red, add satellites orbiting and missiles in arcs, spin it freely with a finger; keep it simple), satellites (E2), stealth (E4), elite units (E3), daily login rewards (E5).
+- **ANY TIME (cheap):**
+  - the anti-cheat recap (F) and the Intel check (H8);
+  - the old failing tests (build-reqs incl. the contract units, missiles, upgrades-live, v4research, v4research-oldsave, x1000-oldsave, bunker, hqflags, bldangled's old picture name);
+  - the sea test-only storm fix;
+- **WITH TRIPO:** the Anti-Air Gun picture; delete the old Interceptor pictures.
+- **WAITING ON THE OWNER:** the gold price table's 10 questions (sent 11:36; the owner answers separately, not applied yet); closing xp-ranks, polish-final, art-gemini-1203, quick-fixes-1130 and qf-badges (the session's permission guard refused the deletes); the War Cabinet Extras button at the Mercenary Outpost. (Gold's value is decided, 2026-12-09: about 1,400 gold per $1, ECO-18. Tripo questions 7-8 answered.)
+- **Balances:** Gemini about $16.3-16.7 (floor $5). Tripo 335 credits.
+
+**Step 3 references** (owner's CoN screenshots; layout and features only, never CoN's art, names or text)
+On the shots branch at shots/2026-12-08/owner-refs/ (commit 654014e; all open, 1320x2868):
+- con-administration-cities-tab.png: Administration building screen (E6)
+- con-more-menu.png: More menu (Contact Support, Game Settings, Chat, Newspaper, Search, Intel, Social) (H3, H4, H5, H8)
+- con-contact-support.png: Contact Support (H3)
+- con-social-friend-activity.png, con-social-requests.png, con-social-friends.png: Social (H5); ignore the phone notification banner on requests
+- con-newspaper-overview.png: Index of Nations (H6)
+- con-newspaper-articles-1/2/3.png: articles, casualties, "fallen", surprise attack, missile strikes (H1)
+- con-newspaper-trending.png, con-newspaper-largest-economies.png: day rankings (H1)
+- con-newspaper-publish.png: player articles (H2)
+- con-map-enemy-red-zoom.png: enemy red and borders (for the map texture job; B8's darker red was undone 2026-12-09, the old red stays)
+- con-diplomacy-information.png: live Diplomacy list (H6)
+- con-coalition-create.png, con-coalitions-list.png, con-coalition-full.png: coalition screens (H7)
+
 **2026-12-04: CONTAINER REPLACED.** The four running jobs (art picks, mercenaries, anti-air job 1, lobby and shop) lost their unfinished steps and scratch files; every commit was already pushed (art-picks-1202 ee4f842, merc-build be6d8bd, aa-stacks 00816f5, lobby 18acbfc). Each was restarted from its pushed head for what was left: an independent check, at most two fix rounds, the owner's pictures and notes. No Gemini picture is made in these steps.
+
+**2026-12-04 23:15 status (owner's weekly usage at 96%; order verbatim: "Do the cheap things first: answers and merges, then the Tripo test, then the insignia colour plan, then the celebration styles. Whatever doesn't fit before the limit waits in the queue for the reset. Keep it all queued so nothing gets lost.")**
+- RUNNING: buildings round 3 (art-buildings-2), lobby fixes (lobby), anti-air rename + merge then job 3 Missile Defence (aa-job2, aa-job3), mercenary cushion (merc-build), XP focus ring fix (xp-build).
+- THEN MERGES in the owner's order: aa-job2, merc-build, lobby (after its quiet-machine rerun), xp-build (after the focus fix and the picked celebration), replays; art-buildings-1 + 2 together after the Airbase OK and a quiet pinpoint rerun.
+- THEN, IN ORDER: (1) TRIPO TEST (cloud session, waiting for the Tripo credits; at most 150 credits); (2) INSIGNIA COLOUR PLAN (xp-insignia 8e8dd79, paused with one sample made; resume, one sample per tier, then STOP for the owner's OK); (3) THREE CELEBRATION STYLES (xp-celeb-a/b/c; briefs: owner answers 6 item 1); (4) CITY BUILDINGS TEST, OPTION A ONLY (owner verbatim in docs/OWNER-NOTES-2026-12-04.md, additions to answers 6; cost about $0.55, at most $0.90, waits for the owner's OK of the cost; option B not made).
+- ALSO QUEUED: the small fix job for the five old failing tests (build-reqs, missiles, upgrades-live, v4research, v4research-oldsave); the sea test-only storm fix; a quiet overnight sea speed rerun; the map drawings of the Hospital, Field Hospital, Local Industry and province Bunker; delete the old Interceptor pictures and make the gun's picture after the Tripo test; art picks quiet phone speed run then merge, then C14.
+- Whatever does not fit before the limit waits for the reset (Tuesday 11 PM).
 
 **2026-12-04 17:00 status:** ALL JOBS DONE, WAITING FOR THE OWNER (no job running): lobby (War Cabinet, 6 questions), merc-build (4), art-buildings-1 (Airbase jet), art-buildings-2 (step 2: 36 of 42, Airbase 2-5 and Mercenary Outpost 2-3 held; 8 questions), replays (7, with Tripo), aa-job2 (ASF past the air-duel stop line; job 3 waits for question 1), xp-build (7; a stray blue focus outline on the Victory screen to fix before merging). Tripo blocked on API credits. Gemini balance estimate about $7.25.
 

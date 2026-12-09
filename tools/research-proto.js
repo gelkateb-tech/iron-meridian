@@ -72,7 +72,7 @@ for (const n of NODES){
 for (const T of TECH){ const m = LEGACY[T.id]; if (!m){ errs.push(`today's project ${T.id} has no equivalent`); continue; }
   const got = {}; for (const s of m){ const {id, l} = ref(s), n = BY[id]; if (!n || !n.lv[l - 1]){ errs.push(`${T.id}: no node ${s}`); continue; }
     if (n.u){ const fx = n.lv[l - 1].fx, g = got[n.u] || (got[n.u] = {}); for (const k in fx) g[k] = (g[k] || 0) + fx[k]; } }
-  for (const u in T.fx) for (const k in T.fx[u]) if (!((got[u] || {})[k] >= T.fx[u][k])) errs.push(`${T.id}: gives ${u} ${k} +${T.fx[u][k]}, its nodes give ${(got[u] || {})[k] || 0}`);
+  for (const u in T.fx) if (UNITS[u]) for (const k in T.fx[u]) if (!((got[u] || {})[k] >= T.fx[u][k])) errs.push(`${T.id}: gives ${u} ${k} +${T.fx[u][k]}, its nodes give ${(got[u] || {})[k] || 0}`);
   for (const u of T.unl) if (UNITS[u] && !m.includes('u_' + u)) errs.push(`${T.id} unlocked ${u}, its nodes do not`); }
 for (const u in UNITS){ if (!BY['u_' + u]) errs.push(`unit ${u} has no line`); if (!BY[u + '_pr']) errs.push(`unit ${u} has no Protection node for its Marks`); }
 PCT.forEach((p, i) => { if (Math.abs(1 + p/100 - MARK_F[i + 2]) > 0.006) errs.push(`Mark ${i + 2} is x${MARK_F[i + 2]}, level ${i + 1} gives +${p}%`); });
@@ -111,8 +111,8 @@ const lineAll = u => steps.filter(s => s.n.line === u).sort((a, b) => a.l.day - 
 const plan = (unl, u, extra = []) => [...new Set([...unl.map(stepOf), ...extra, ...lineAll(u)])];
 const engOf = (u, l) => ['fp', 'pr'].map(k => stepOf(`${u}_${k}@${l}`));
 const PLANS = {
-  'Armor power: unlock IFV, Interceptor, Gunship and Rocket Artillery, then the whole Main Battle Tank line':plan(['u_ifv', 'u_int', 'u_heli', 'u_mlrs'], 'tank'),
-  'Air power: unlock Interceptor, Strike Fighter, UAV and Air Superiority Fighter, then the whole Strike Fighter line':plan(['u_int', 'u_jet', 'u_drone', 'u_asf'], 'jet'),
+  'Armor power: unlock IFV, Gunship and Rocket Artillery, then the whole Main Battle Tank line':plan(['u_ifv', 'u_heli', 'u_mlrs'], 'tank'),
+  'Air power: unlock Strike Fighter, UAV and Air Superiority Fighter, then the whole Strike Fighter line':plan(['u_jet', 'u_drone', 'u_asf'], 'jet'),
   'Hone what you field: no unlocks; Firepower and Protection 1 and 2 for Infantry and Artillery, then the whole Main Battle Tank line':plan([], 'tank', [...engOf('inf', 1), ...engOf('art', 1), ...engOf('inf', 2), ...engOf('art', 2)]),
 };
 // plan C: research everything, cheapest rare first: how much of the tree a nation can reach

@@ -1,0 +1,4 @@
+FLAG
+- 1. SUBJECT: Shows an extra fourth rocker segment at the bottom instead of exactly three.
+- 2. STYLE: Does not match picture 2's part count due to the additional curved bar at the bottom.
+- 6. CLEAN: Broken badge geometry with an extra rocker-like element attached below the bottom rocker.

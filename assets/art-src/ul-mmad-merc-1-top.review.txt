@@ -1,0 +1,3 @@
+FLAG
+- 3. Cast shadows are visible on the plain grey background to the left of the vehicle.
+- 1. Hood geometry and cargo arrangement differ noticeably from the reference image.

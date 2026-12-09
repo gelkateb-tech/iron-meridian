@@ -1,0 +1,3 @@
+FLAG
+- 1. The added side tents do not match the requested size of the main tent.
+- 4. Subject does not fill 90 percent of the frame.

@@ -47,7 +47,7 @@ const fails = [], ok = (c, m, extra) => { if (!c) fails.push(m + (extra !== unde
 
   // the aircraft cap: a power full of strike jets that is being bombed still picks air-superiority fighters (and AWACS) at an Airbase II
   const a = await p.evaluate(() => { const im = window.__im, S = im.S, G = im.G, cn = S.nations.findIndex(N => N.name === 'China'), jp = S.nations.findIndex(N => N.name === 'Japan'), N = S.nations[cn], g = o => { for (const k in o) if (k !== 'cash') o[k] *= RES_K; return o; };
-    for (const id of ['u_jet', 'u_int', 'jet_pgm', 'int_msl', 'u_asf', 'u_awacs', 'u_bomb', 'u_mpa']) N.tech[id] = 1; N.cash = 300;
+    for (const id of ['u_jet', 'jet_pgm', 'asf_msl', 'u_asf', 'u_awacs', 'u_bomb', 'u_mpa']) N.tech[id] = 1; N.cash = 300;
     const P = G.P.find(q => S.owner[q.id] === cn && q.city); S.bld[P.id].air = 3;   /* (AWACS: Airbase III since BUILD-REQS) */ S.bld[P.id].fac = Math.max(1, S.bld[P.id].fac || 0); S.bld[P.id].rec = 1;   /* infantry needs a Recruiting Office (mobilization rule) */
     if (!im.fix.atWar(cn, jp)) S.rel[[cn, jp].sort((x, y) => x - y).join(',')] = {st:'war', since:S.hour, until:null};
     // the wing is a stand-in counted by the pick (not a flying wing): it is removed before the next tick
@@ -55,11 +55,11 @@ const fails = [], ok = (c, m, extra) => { if (!c) fails.push(m + (extra !== unde
       // stocks for the heavy aircraft (AWACS and ASF need electronics and rare materials; without them the pick is a coin toss), and a fixed random stream
       (S.airHit || (S.airHit = {}))[cn] = {drone:0, bomb:3, air:1}; Object.assign(N, g({cash:300, oil:600, metal:600, iron:600, elec:800, rare:400})); S.rs = 20261106;
       const c = {}; for (let i = 0; i < 600; i++){ const t = im.aiPickUnit(cn, P.id); c[t] = (c[t] || 0) + 1; } return c; };
-    const c1 = tally({jet:150, int:50}), c2 = tally({jet:150, int:50, asf:6, awacs:1}); S.armies = S.armies.filter(x => x !== wing);
+    const c1 = tally({jet:200}), c2 = tally({jet:200, asf:6, awacs:1});   // (the Interceptor left the game: anti-air job 2) S.armies = S.armies.filter(x => x !== wing);
     return {c1, c2}; });
   console.log('picks', JSON.stringify(a));
   ok((a.a = (a.c1.asf || 0)) >= 60, 'bombed power over the manned cap still builds ASF', a.c1);
-  ok((a.c1.asf || 0) > (a.c1.int || 0), 'ASF are the first answer to bombers', a.c1);
+  ok((a.c1.asf || 0) > (a.c1.jet || 0), 'ASF are the first answer to bombers (before more Strike Fighters)', a.c1);
   ok((a.c1.awacs || 0) >= 5, 'an AWACS is wanted while none flies', a.c1);
   ok((a.c2.asf || 0) < (a.c1.asf || 0)*0.6 && !(a.c2.awacs > 3), 'the cap applies again once the quota is met', a.c2);
 

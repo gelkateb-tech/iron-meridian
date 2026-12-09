@@ -53,7 +53,7 @@ const CMP = `(sv) => { const o = JSON.parse(sv), K = RES_K, G0 = ['oil', 'metal'
   for (const scn of ['world', 'world64']){ const sv = saves[scn], O = JSON.parse(sv), n = await mk(NEW);   // (a page of its own: its own local storage)
     ck(`${scn}: the base save has no scale marker and a pending computer declaration`, O.rk === undefined && O.decl.length === 1, {kb:Math.round(sv.length/1024), hour:O.hour, book:(O.book || []).length, routes:O.trade && O.trade.routes.length});
     // through the real Continue button: the page's own load
-    await n.evaluate(s => localStorage.setItem('iron-meridian-save-v5', s), sv); await n.reload(); await n.waitForTimeout(700); await n.click('[data-act="continue"]'); await n.waitForTimeout(300);
+    await n.evaluate(s => localStorage.setItem('iron-meridian-save-v5', s), sv); await n.reload(); await n.waitForTimeout(700); await require('./pick-nation.js').playCard(n); await n.waitForTimeout(300);
     const cont = await n.evaluate(sv => { const O = JSON.parse(sv), N = S.nations[1], N0 = O.nations[1]; return {rk:S.rk, scn:S.scn, hour:S.hour, oilRatio:N.oil/N0.oil, ironRatio:N.iron/N0.iron, cash:[N.cash, N0.cash]}; }, sv);
     ck(`${scn}: Continue loads the base save scaled once (S.rk ${cont.rk}, oil and iron about ${Math.round(cont.oilRatio)} times the save's)`, cont.rk === 1000 && cont.scn === scn && cont.oilRatio > 900 && cont.oilRatio < 1100 && cont.ironRatio > 900 && cont.ironRatio < 1100, cont);
     // the same save restored directly (the function Continue calls), compared field by field at once

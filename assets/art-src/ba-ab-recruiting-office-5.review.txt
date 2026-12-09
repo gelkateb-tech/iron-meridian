@@ -1,0 +1,3 @@
+FLAG
+- 1: Main block was not made four storeys tall as requested; it remains three storeys.
+- 3: Visible rectangular seams and compositing edges appear in the grey background.

@@ -18,7 +18,8 @@ const PAGE = process.env.PAGE || 'page.html', DIR = __dirname, quick = process.a
 const VPS = { desktop: { viewport: { width: 1400, height: 860 } }, phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true } };
 const errs = [], OFF = {};   // OFF: the saver-off results per device (the machine's own limit for a case)
 // pick a nation card by name; on the nations world (http pages) the cards sit behind region tabs, so try each tab until it shows
-async function pickNation(p, name){ const card = () => p.locator('[data-act="pick"]').filter({ has: p.locator('b', { hasText: new RegExp('^' + name + '$') }) });
+async function pickNation(p, name){ await require('./pick-nation.js').toPicker(p);   // (the lobby first: main menu > Find New Games > Play now)
+  const card = () => p.locator('[data-act="pick"]').filter({ has: p.locator('b', { hasText: new RegExp('^' + name + '$') }) });
   if (!await card().count()) throw new Error('no card for ' + name);
   if (!await card().first().isVisible()) await p.fill('#pickq', name);
   await card().first().click(); }

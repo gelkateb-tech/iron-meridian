@@ -1,6 +1,7 @@
 // Battles you can see and feel (the polish job, round 2): node .test/fp-battle.js   (run bash tools/mkpage.sh first; prints PASS/FAIL lines; exit 1 on a failure or a page error)
 //   a battle of the player's lights an ember and flares once with its own sound; the ember is ambient motion (it asks for frames as the storms do, never
-//   for fast ones) and paused it asks for none (the still glow); a battle the player wins rings 'won', a force lost rings 'fallen', a battle
+//   for fast ones) and paused it asks for none (the still glow); a battle the player wins and a force lost make no sound and leave no mark on the map
+//   any more (XP and ranks, owner 2026-12-04: they are dispatch lines, "Battle won in ..." with its XP line under it); a battle
 //   between others the player only sees makes no sound; war declared on the player pulses the map and beats the drum; Effects Off draws nothing and Reduced
 //   motion leaves no marks (the sounds stay); the new sounds are short and none is louder than the explosion; the rules' state is never touched.
 const pickNation = require('./pick-nation.js');
@@ -9,7 +10,7 @@ const log = [], errors = []; let bad = 0; const ok = (k, v, info) => { if (!v) b
 (async () => { const b = await chromium.launch({ args: ['--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required'] });
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await ctx.newPage();
   p.on('pageerror', e => errors.push('pageerror: ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|net::/.test(m.text())) errors.push('console: ' + m.text()); });
-  await p.goto('file://' + __dirname + '/page.html?start=nations'); await p.waitForSelector('[data-act="pick"]'); await p.waitForTimeout(500);
+  await p.goto('file://' + __dirname + '/page.html?start=nations'); await require('./pick-nation.js').toPicker(p); await p.waitForTimeout(500);
   await pickNation(p, 'Germany'); await p.click('[data-act="begin"]'); await p.click('[data-act="start"]');
   await p.waitForFunction(() => window.__im && window.__im.S && window.__im.S.started !== false && !window.__im.camFly, null, { timeout: 60000 }); await p.waitForTimeout(1500);
   await p.evaluate(() => { const k = document.querySelector('[data-act="tip-skip"]'); if (k) k.click(); const im = window.__im; im.S.speed = 0; im.S.storms = []; im.SET.saver = true; im.SET.fx = 'high'; document.querySelectorAll('.toast').forEach(t => t.remove()); }); await p.waitForTimeout(800);
@@ -35,15 +36,17 @@ const log = [], errors = []; let bad = 0; const ok = (k, v, info) => { if (!v) b
   const why = await tally(2500, 1), fast = Object.keys(why).filter(k => k === 'f' + ln || k === 'r' + ln);
   ok('running, the ember asks for ambient frames only', why[key] > 0 && !fast.length, [key, why]);
   // the battle is won: the ring and the two notes, a moment later
-  const n1 = (await heard()).length; await p.evaluate(() => { S.speed = 1; }); let won = false; for (let i = 0; i < 60 && !won; i++){ await ticks(1); await p.waitForTimeout(700); h = (await heard()).slice(n1); won = h.includes('won'); }
-  ok('a battle won rings', won, h); ok('and its ember goes out', !(await embers()).includes(sc.A), await embers());
+  const n1 = (await heard()).length, L1 = await p.evaluate(() => S.log.length); await p.evaluate(() => { S.speed = 1; }); let won = false; for (let i = 0; i < 60 && !won; i++){ await ticks(1); await p.waitForTimeout(700); won = await p.evaluate(L1 => S.log.slice(0, S.log.length - L1).some(e => /^Battle won in /.test(e.text)), L1); }
+  h = (await heard()).slice(n1); m = await seen();
+  ok('a battle won: its dispatch line "Battle won in ..."', won, h); ok('no sound and no mark on the map for it (XP and ranks)', !h.includes('won') && !m.includes('won'), [h, m]); ok('and its ember goes out', !(await embers()).includes(sc.A), await embers());
+  ok('its XP line follows it in the dispatches', await p.evaluate(() => { const f = window.__xp.feed(20), i = f.findIndex(e => /^Battle won in /.test(e.text)); return i >= 0 && f[i + 1] && f[i + 1].kind === 'xp' && /^\+\d+ XP for defeating enemy /.test(f[i + 1].text); }));
   // a force of ours destroyed in the enemy's province: the falling note
   // (the battle's own events, sent as the rules send them: whether the computer stays to finish a weak force is its own business)
   await look(sc.B, 60); const n2 = (await heard()).length;
   await p.evaluate(sc => { S.speed = 0; const mine = addArmy(0, sc.B, {inf:1}), en = addArmy(sc.foe, sc.B, {inf:10, tank:10, art:6}), sides = new Map([[0, [mine]], [sc.foe, [en]]]); S.battles.push(sc.B); IM.emit('fxBattle', sc.B, [0, sc.foe], sides, [mine, en]); window.__im.redraw(0);
     setTimeout(() => { for (const t in mine.u) mine.u[t] = 0; IM.emit('fxWreck', sc.B, [0, sc.foe], mine); removeEmpty(); S.battles = S.battles.filter(q => q !== sc.B); window.__im.redraw(0); }, 400); }, sc);
   await seen(); await p.waitForTimeout(3500); h = (await heard()).slice(n2); m = await seen();
-  ok('a force lost: one falling note', h.filter(x => x === 'fallen').length === 1, h); ok('and its red ring', m.includes('fallen'), m);
+  ok('a force lost: no falling note any more', !h.includes('fallen'), h); ok('and no red ring', !m.includes('fallen'), m);
   // a battle between two others that the player sees: an ember, no flare, no sound
   const n2b = (await heard()).length; const oth = await p.evaluate(sc => { const cz = S.nations.find(n => n.name === 'Czechia'); if (!cz) return null; const a1 = addArmy(cz.id, sc.A, {inf:3}), a2 = addArmy(sc.foe, sc.A, {inf:3}), sides = new Map([[cz.id, [a1]], [sc.foe, [a2]]]);
     S.battles.push(sc.A); IM.emit('fxBattle', sc.A, [cz.id, sc.foe], sides, [a1, a2]); const lit = window.__fp.FPB.has(sc.A) && !window.__fp.FPB.get(sc.A).mine, mk = window.__fp.FPM.some(q => q.k === 'con' && q.e && q.e.p === sc.A);
@@ -63,7 +66,8 @@ const log = [], errors = []; let bad = 0; const ok = (k, v, info) => { if (!v) b
   await p.emulateMedia({ reducedMotion: 'reduce' }); await p.waitForTimeout(1800); const n4 = (await heard()).length; await seen(); await p.evaluate(() => { const it = S.nations.find(n => n.name === 'Italy'); IM.emit('war', 0, it.id); }); m = await seen(); h = (await heard()).slice(n4);
   ok('reduced motion: no pulse', !m.includes('war'), m); ok('reduced motion: the drum stays', h.includes('wardrum'), h); await p.emulateMedia({ reducedMotion: 'no-preference' });
   // the sounds by numbers
-  const snd = await p.evaluate(async () => { const out = {}; for (const n of ['contact', 'won', 'fallen', 'wardrum', 'boom', 'battle', 'capture', 'lose']){ let pk = 0, len = 0; for (let k = 0; k < 3; k++){ const d = await window.__fp.render(n); let last = 0; for (let i = 0; i < d.length; i++){ const v = Math.abs(d[i]); if (v > pk) pk = v; if (v > 0.002) last = i; } len = Math.max(len, last/44100); } out[n] = [+pk.toFixed(3), +len.toFixed(2)]; } return out; });
-  for (const n of ['contact', 'won', 'fallen', 'wardrum']){ ok(`${n}: not louder than the explosion, nor than the battle rumble`, snd[n][0] < snd.boom[0] && snd[n][0] <= snd.battle[0], snd); ok(`${n}: short`, snd[n][1] > 0.05 && snd[n][1] < 1.2, snd[n]); }
-  ok('won is quieter and shorter than the capture fanfare', snd.won[0] < snd.capture[0] && snd.won[1] < snd.capture[1], snd);
+  const snd = await p.evaluate(async () => { const out = {}; for (const n of ['contact', 'wardrum', 'boom', 'battle', 'capture', 'lose', 'promo', 'coin', 'tick', 'stamp']){ let pk = 0, len = 0; for (let k = 0; k < 3; k++){ const d = await window.__fp.render(n); let last = 0; for (let i = 0; i < d.length; i++){ const v = Math.abs(d[i]); if (v > pk) pk = v; if (v > 0.002) last = i; } len = Math.max(len, last/44100); } out[n] = [+pk.toFixed(3), +len.toFixed(2)]; } return out; });
+  for (const n of ['contact', 'wardrum', 'coin', 'tick', 'stamp']){ ok(`${n}: not louder than the explosion, nor than the battle rumble`, snd[n][0] < snd.boom[0] && snd[n][0] <= snd.battle[0], snd); ok(`${n}: short`, snd[n][1] > 0.005 && snd[n][1] < 1.2, snd[n]); }
+  ok('promo (a promotion): not louder than the explosion, under 1.6 s', snd.promo[0] < snd.boom[0] && snd.promo[1] > 0.3 && snd.promo[1] < 1.6, snd.promo);
+  ok('the won and fallen notes are gone', await p.evaluate(() => !window.__fp.SFX.won && !window.__fp.SFX.fallen));
   console.log(log.join('\n')); console.log('sounds [peak, seconds]:', JSON.stringify(snd)); if (errors.length) console.log('PAGE ERRORS:\n' + errors.join('\n')); console.log(bad || errors.length ? 'FAILED' : 'ALL PASS'); await b.close(); process.exit(bad || errors.length ? 1 : 0); })();

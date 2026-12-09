@@ -1,0 +1,73 @@
+# Handoff: 2026-12-09 12:45 UTC (after Dev Build v85)
+
+Start here in a fresh session. Read in this order:
+1. **docs/STANDING-RULES.md**: the owner's rules 1-3 and the 12:32 unit-concept rule, verbatim, plus every older standing rule. These override everything else.
+2. **This file**: where things stand and what to do next.
+3. **docs/QUEUE.md**: the full ordered list, under "Running", status 2026-12-09 12:40.
+4. **docs/OWNER-NOTES-2026-12-09.md**: every owner message of 9 December, verbatim (04:45 list, add-on, 06:51 references, 11:09 gold/phone/Tripo, 12:16 red undo, 12:32 part 2).
+
+## Where things stand
+
+- **master = 2796c2b** (plus a docs commit on top for this handoff), pushed. The session branch claude/youthful-franklin-151xqj is the same.
+- **Dev Build = version 85**, https://claude.ai/artifact/EKDR7pckn3hPkoJVuxoe7R (453 files; play.html is never published). See RELEASES.md "Dev Build v85". The owner is told v85.
+- **No job is running.** No helper agents, no workflows. The Tripo cloud session is idle. Nothing is half done.
+- Golden unchanged: `bash tools/mkpage.sh && node tools/split-golden.js 10 12345` prints `GOLDEN same`.
+
+## What 9 December decided (short; verbatim in the owner notes)
+
+- Step 1a done and in v85: tap again to deselect (B1), the phone long-press fix. The darker enemy red (B8) was built and then **undone at the owner's word (12:16)**: the old red stays; B8 is closed, no recheck on the new map.
+- Gold: about 1,400 gold per $1, like CoN (ECO-18). The price table is docs/GOLD-PRICES-1209.md (sent 11:36, 10 questions). **The owner answers separately. Do not apply it yet.** After the OK: one job (Sonnet, medium) applies every price before any other gold feature, old-save gold x the same factor, with an old-save check.
+- Tripo Q7: no to both (keep every frame, load every doctrine; keep full-quality originals). Q8: yes, one aircraft and one ship in the next test, within the 335 credits, no top-up before the owner's OK.
+- New standing rule (12:32): every new unit gets a Gemini concept picture first, in its doctrine's style; the owner OKs it; then Tripo.
+- UNI-15's city diamonds are overridden (remove them; Step 1b).
+
+## Publishing the Dev Build (works this way)
+
+- `node tools/build.js` (stops over 500 files; the host refuses more than 511 a version).
+- `mcp__claude-artifacts__list_files` on slug 6bd1d78a-c5c9-4731-b332-bcda47e0b348 (its output is large: it is saved to a file; compare its sha256 with dist/test by script).
+- `mcp__claude-artifacts__publish_files` with slug, base_version (get_artifact), and only the changed/added files (`as` = path under dist/test, `path` = absolute path), `remove` for removed ones. At most 255 entries a publish. index.html's hash never matches (the host wraps it). Copy each changed file onto itself first (no hard links into the repository). Then `rm -rf dist`.
+
+## Jobs and branches
+
+| Item | Branch / place | Status |
+|---|---|---|
+| Step 1b, map texture and zoom, with the owner's part 3 additions | new branch from master | NEXT. Opus, high. Scope in docs/QUEUE.md Step 1 b |
+| Step 1 quick fixes (part 4) | new branch | Queued (Step 1 g). Sonnet, medium |
+| Gemini art pass (part 5) | new branch | Queued (Step 1 h). Cost first, then the sheet. Sonnet, medium |
+| Tripo test (Step 1c) | cloud session `session_01KVGBbxoZSQMXwsnZRLkN9S`, branch `tripo-test` 32a6068 | Idle. Send it answers 1-6 (owner notes add-on), Q7/Q8 (11:09), the zoomed-out plane note (12:32 part 6), and the new concept-picture rule. 335 credits |
+| Missile Defence rules | `aa-job3` | Step 2 |
+| Insignia (B7) | `xp-insignia` 552c7de (~$0.39 sample, not in the log until merged) | Step 2 |
+| 3 celebration styles | `xp-celeb-a/b/c` | Step 2, after the insignia |
+| Nuclear Submarine proposal (part 8) | none yet | After the Missile Defence rules. Opus, high |
+| art-gold-g2 | `art-gold-g2` 8f734dc | Tools ported to master (v85). Keep the branch: it holds Styles 1 and 3 |
+| proposals-1202 | `proposals-1202` | Merged (v85). Can be closed |
+| To close (owner OK 12:32) | xp-ranks, polish-final, art-gemini-1203, quick-fixes-1130, qf-badges | **Not closed**: this session's permission guard refused the branch deletes and archive tags. polish-final (5 commits) and art-gemini-1203 (4) are not in master; the others are. The owner can delete them on GitHub, or allow it |
+
+## The next steps, exactly
+
+1. **Step 1b: map texture and zoom** (Opus, high). Free part first: a slow zoom recording globe to close-up, desktop and phone, every switch point and why. Then 2-3 ways to make the texture (Blender from public-domain data / Gemini / mix; can Blender run in the cloud container?), tested on Ankara at every zoom, desktop and phone, file size and phone speed. Cost first, before/after zoom clip, **wait for the owner's pick**. The part 3 additions (city diamonds out, one resource bubble everywhere, decluttered names, later port anchors, satellite-photo clouds also on the globe and fading sooner, soft day/night edge keeping the glow, preloaded zoom levels tuned on the final texture, snow detail, roads round two) are in its scope now, so the map and zoom are reworked once. Photos: shots/2026-12-09/owner-refs/ (fetch shots with an explicit refspec).
+2. Then the rest of Step 1 in docs/QUEUE.md order (1c Tripo, 1d name and logo, 1e flags, 1f casualties, 1g quick fixes, 1h art pass). 1g and 1h do not depend on the map and can run beside 1b if the owner wants speed.
+
+## Open questions for the owner
+
+- The gold table's 10 questions (they answer separately).
+- Closing the five old branches (blocked here).
+- The War Cabinet Extras button at the Mercenary Outpost (untested, left out).
+
+## Balances
+
+- **Gemini:** about $16.7 (tools/gen-art.py guard; floor $5; cost first; stop and ask past $12 in one job).
+- **Tripo:** 335 credits.
+
+## Rules a new session must keep (short; full text in docs/STANDING-RULES.md)
+
+- Every owner message and every reply, word for word, to the shots branch: messages/<date>/<HH-MM>-reply-<job>.md and <HH-MM>-owner-<topic>.md (UTC), pushed with any pictures, verified with `git fetch -q origin shots && git ls-tree --name-only origin/shots messages/<date>/`. Pictures: shots/<date>/<job>/, JPG, at most 1600 px.
+- A new owner message never cancels a running job unless it says cancel/stop with the job's name. Briefs quote the owner verbatim.
+- Model and effort per job by Rule 2; say which in each report. No fan-out for small jobs.
+- "NEW SESSION TIME" first line after each big milestone; write this file first.
+- Code: rules/*.js separate; golden unchanged unless a rules change is approved; old saves load.
+- Hands off: approved city look, province outlines, roads (except the owner's roads round two in 1b), the sea, city sheet tiles.
+- Art: never redo a picture unasked; the Gemini check only flags; no red cross on white; CoN references for layout only, never committed to the game.
+- Security: never read or print the Gemini key or TRIPO_API_KEY; the owner's email is private; no model names in commits or code except the trailers.
+- Downloads in their own empty folder, Python on them with `python3 -I`.
+- Commit trailers last: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and the session's own `Claude-Session:` line.

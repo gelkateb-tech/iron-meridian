@@ -1,0 +1,3 @@
+FLAG
+- Point 1: The first rocker is fused to the chevrons rather than set clearly apart.
+- Point 2: Not in three-quarter view from slightly above; it is nearly front-facing with extrusion from below.

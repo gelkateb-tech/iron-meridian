@@ -29,11 +29,11 @@ const near = (a, b) => Math.abs(a - b) < 1e-9;
 
 // ---- 1. every unit's base and level (the owner's lists, 2026-11-27; units they do not name keep their place)
 const OWNER = {
-  fac:{1:['inf', 'art'], 2:['ifv', 'tank', 'para', 'swarm'], 3:['mlrs', 'sam', 'spec', 'jam'], 4:[], 5:[]},
+  fac:{1:['inf', 'art'], 2:['ifv', 'tank', 'maa', 'para', 'swarm'], 3:['mlrs', 'sam', 'spec', 'jam'], 4:[], 5:[]},
   air:{1:['drone', 'heli', 'asf'], 2:['jet', 'sdrone'], 3:['mpa', 'awacs', 'bomb'], 4:[], 5:['stealth']},
   yard:{1:['frig'], 2:[], 3:['crui', 'sub'], 4:[], 5:['carr']}};   // (round 2; the Corvette, Destroyer and Ballistic Missile Submarine are SLOTS)
-const KEPT = {mar:['fac', 1], int:['air', 1]};
-const SLOTS = {rcn:['fac', 1], maa:['fac', 2], mdef:['fac', 5], corv:['yard', 1], dest:['yard', 2], ssbn:['yard', 5]};   // marked slots: no such unit yet
+const KEPT = {mar:['fac', 1]};   // (the Interceptor left the game: anti-air job 2)
+const SLOTS = {rcn:['fac', 1], mdef:['fac', 5], corv:['yard', 1], dest:['yard', 2], ssbn:['yard', 5]};   // marked slots: no such unit yet
 const ROM = ['', 'I', 'II', 'III', 'IV', 'V'];
 { const R = load(), api = R.IM.api; api.useScenario('world64'); api.newGame(12345, 0, [0]); const S = R.S, G = R.G;
   const want = {}; for (const b in OWNER) for (const l in OWNER[b]) for (const t of OWNER[b][l]) want[t] = [b, +l]; for (const t in KEPT) want[t] = KEPT[t];
@@ -53,6 +53,8 @@ const ROM = ['', 'I', 'II', 'III', 'IV', 'V'];
   // the wording (owner 2026-11-27, point 4): Roman numerals on every base, like the Airbase and the Naval Yard; never "level 2"
   B.fac = B.air = B.yard = 0; ok(R.canMobilize(0, city, 'inf') === 'Needs Army Base I', 'no Army Base: infantry says "Needs Army Base I"', R.canMobilize(0, city, 'inf'));
   B.fac = 1; ok(R.canMobilize(0, city, 'tank') === 'Needs Army Base II' && R.canMobilize(0, city, 'ifv') === 'Needs Army Base II', 'Army Base I: tanks and IFVs say "Needs Army Base II"', [R.canMobilize(0, city, 'tank'), R.canMobilize(0, city, 'ifv')]);
+  B.fac = 1; ok(R.canMobilize(0, city, 'maa') === 'Needs Army Base II', 'Army Base I: the Mobile Anti-Air gun says "Needs Army Base II" (anti-air job 2)', R.canMobilize(0, city, 'maa'));
+  B.fac = 2; ok(R.canMobilize(0, city, 'maa') === '', 'Army Base II: the Mobile Anti-Air gun trains, with no research', R.canMobilize(0, city, 'maa'));
   B.fac = 2; ok(R.canMobilize(0, city, 'sam') === 'Needs Army Base III', 'Army Base II: Mobile SAMs say "Needs Army Base III"', R.canMobilize(0, city, 'sam'));
   B.yard = 1; ok(R.canMobilize(0, city, 'sub') === 'Needs Naval Yard III' && R.canMobilize(0, city, 'crui') === 'Needs Naval Yard III' && R.canMobilize(0, city, 'carr') === 'Needs Naval Yard V' && R.canMobilize(0, city, 'frig') === '', 'Naval Yard I: frigates train, submarines and cruisers say "Needs Naval Yard III", carriers "Needs Naval Yard V"', ['sub', 'crui', 'carr', 'frig'].map(t => R.canMobilize(0, city, t)));
   B.yard = 0; ok(/^Build a Naval Yard first$/.test(R.canMobilize(0, city, 'frig')), 'no Naval Yard: a frigate says to build one', R.canMobilize(0, city, 'frig'));
@@ -62,9 +64,9 @@ const ROM = ['', 'I', 'II', 'III', 'IV', 'V'];
   B.air = 1; ok(R.canMobilize(0, city, 'para') === '', 'and with an Airbase I they train');
   // the building texts: every level's units, the speed of IV and V
   const D = R.BUILD.fac.desc, A = R.BUILD.air.desc, Y = R.BUILD.yard.desc;
-  ok(/Level I: Motorized Infantry, Mobile Artillery/.test(D) && /Level II: Infantry Fighting Vehicle, Main Battle Tank, Paratroopers \(also need an Airbase\), Swarm Drones/.test(D)
+  ok(/Level I: Motorized Infantry, Mobile Artillery/.test(D) && /Level II: Infantry Fighting Vehicle, Main Battle Tank, Mobile Anti-Air Gun, Paratroopers \(also need an Airbase\), Swarm Drones/.test(D)
     && /Level III: Rocket Artillery, Mobile SAM, Special Forces, Mobile Jammer/.test(D) && /Level IV: no new units; units train 10% faster here/.test(D) && /Level V: no new units; units train 20% faster here/.test(D) && !/Anti-Tank/.test(D), 'the Army Base text lists every level', D);
-  ok(/Level I: Recon UAV, Attack Helicopter, Air Superiority Fighter, Interceptor/.test(A) && /Level II: Strike Fighter, Strike Drone/.test(A) && /Level III: Maritime Patrol Aircraft, AWACS, Heavy Bomber/.test(A)
+  ok(/Level I: Recon UAV, Attack Helicopter, Air Superiority Fighter\. /.test(A) && /Level II: Strike Fighter, Strike Drone/.test(A) && /Level III: Maritime Patrol Aircraft, AWACS, Heavy Bomber/.test(A)
     && /Level IV: no new units; units train 10% faster/.test(A) && /Level V: Stealth Bomber; units train 20% faster/.test(A), 'the Airbase text lists every level', A);
   ok(/Level I: Frigate\. /.test(Y) && /Level II: no new units\. /.test(Y) && /Level III: Cruiser, Attack Submarine\. /.test(Y) && /Level IV: no new units; units train 10% faster/.test(Y) && /Level V: Aircraft Carrier; units train 20% faster/.test(Y)
     && !/Corvette|Destroyer|Ballistic/.test(Y), 'the Naval Yard text lists every level (round 2), the marked slots left out', Y);
@@ -86,10 +88,10 @@ const ROM = ['', 'I', 'II', 'III', 'IV', 'V'];
   for (const b of ['fac', 'air', 'yard']){ ok(R.BUILD[b].max === 5, `${b} goes up to level V`);
     for (let l = 1; l <= 5; l++){ const c = R.buildCost(0, b, l, city); ok(c.cash > 0 && c.h > 0, `${b} level ${l} has a price and a time`, c); } }
   B.fac = 5; S.cons[city] = null; S.nations[0].cash = 9e4; ok(R.build(0, city, 'fac') === false, 'no level VI');
-  // research days and prices of the unlocks (owner: keep them): as recorded on master 9f01407 (day, days, money)
-  const RES = {ifv:[1, 3, 59], spec:[4, 4, 75], jam:[3, 3, 61], mar:[3, 3, 61], para:[3, 4, 62], mlrs:[5, 4, 77], swarm:[4, 4, 66], drone:[1, 3, 53], heli:[1, 4, 80], jet:[1, 4, 93], int:[1, 4, 86], sdrone:[6, 4, 73], mpa:[2, 4, 97], asf:[4, 5, 100], bomb:[6, 6, 149], awacs:[5, 5, 116], stealth:[14, 9, 327], carr:[7, 6, 142]};
+  // research days and prices of the unlocks (owner: keep them): as recorded on master 9f01407 (day, days, money); the ASF's opens on day 1 since anti-air job 2
+  const RES = {ifv:[1, 3, 59], spec:[4, 4, 75], jam:[3, 3, 61], mar:[3, 3, 61], para:[3, 4, 62], mlrs:[5, 4, 77], swarm:[4, 4, 66], drone:[1, 3, 53], heli:[1, 4, 80], jet:[1, 4, 93], sdrone:[6, 4, 73], mpa:[2, 4, 97], asf:[1, 5, 100], bomb:[6, 6, 149], awacs:[5, 5, 116], stealth:[14, 9, 327], carr:[7, 6, 142]};
   for (const t in RES){ const L = R.RN['u_' + t].lv[0]; ok(L.day === RES[t][0] && L.c.days === RES[t][1] && L.c.cash === RES[t][2], `${t}: research day ${RES[t][0]}, ${RES[t][1]} days, $${RES[t][2]}M as before`, [L.day, L.c.days, L.c.cash]); }
-  ok(['inf', 'art', 'tank', 'sam', 'frig', 'sub', 'crui'].every(t => !R.UNITS[t].tech), 'the standard-issue units stay standard issue'); }
+  ok(['inf', 'art', 'tank', 'sam', 'maa', 'frig', 'sub', 'crui'].every(t => !R.UNITS[t].tech), 'the standard-issue units stay standard issue (the Mobile Anti-Air gun is one: anti-air job 2)'); }
 
 // ---- 3. Anti-Tank Infantry is gone
 { const R = load(), api = R.IM.api; api.useScenario('world64'); api.newGame(12345, 0, []); const S = R.S;

@@ -24,9 +24,9 @@ const HASH = `s => { let h1 = 0x811c9dc5, h2 = 0x1b873593; for (let i = 0; i < s
     const norm = JSON.stringify(o, (k, v) => typeof v === 'number' ? +v.toPrecision(10) : typeof v === 'string' && k === 'text' ? v.replace(/[\d][\d,.]*/g, '#') : v);
     return {ok, hour:S.hour, scn:S.scn, w64:!!S.w64, nations:S.nations.length, tier:S.nations[0].tier || null, caps:WIN_CAPS, need:landNeed(0), cities:G.P.filter(P => P.city).length, wars:Object.values(S.rel).filter(r => r.st === 'war').length, hash:(${HASH})(norm)}; }`;
   const ro = await o.evaluate(`(${play})(${JSON.stringify(save)})`);
-  // the current build: through the real Continue button, then the same 5 days
+  // the current build: through the real Play button of the main menu's game card (the lobby; was the start screen's Continue), then the same 5 days
   const n = await mk(NEW); await n.evaluate(sv => localStorage.setItem('iron-meridian-save-v5', sv), save); await n.reload(); await n.waitForTimeout(700);
-  await n.click('[data-act="continue"]'); await n.waitForTimeout(500);
+  await pickNation.playCard(n); await n.waitForTimeout(500);
   // the Diplomacy screens (point 14) on the old save: every view opens and writes nothing (no S.ppl, deals, mute or friends in the save)
   const dip = await n.evaluate(() => { S.speed = 0; const s0 = saveJSON(), D = window.__im.dp;   // (paused: opening a window pauses the game)
     D.open(); const t = []; for (const k of ['info', 'coal', 'msg']){ D.DV.tab = k; D.render(); t.push(document.querySelectorAll('#sheet .dp-tab').length === 3); }

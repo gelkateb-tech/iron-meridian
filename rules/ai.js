@@ -61,7 +61,7 @@ function aiDroneTarget(n, B, r, T){ const plan = S.plans && S.plans[n]; let best
 function aiBombTarget(n, B, r){ let best = -1, bs = 0;
   for (const P of G.P){ const o = S.owner[P.id]; if (o < 0 || o === n || !atWar(n, o) || !P.city || hexDist(B.cc, P.cc) > r || stormAt(P.id)) continue;   // a storm over the city would ground the raid: pick another
     let sc = BK.reduce((s0, k) => s0 + BLD_VAL[k]*S.bld[P.id][k], 0) + (isCapital(P.id) ? 6 : 0); const foes = stationaryAt(P.id).filter(b => atWar(n, b.owner)); sc += foes.reduce((s0, b) => s0 + power(b), 0)*0.15;
-    const sam = foes.reduce((s0, b) => s0 + (b.u.sam || 0), 0), cap = capOver(P.id, n).reduce((s0, b) => s0 + count(b), 0); sc /= 1 + 0.35*sam + 1.5*cap;
+    const sam = foes.reduce((s0, b) => s0 + (b.u.sam || 0) + 0.5*(b.u.maa || 0), 0), cap = capOver(P.id, n).reduce((s0, b) => s0 + count(b), 0); sc /= 1 + 0.35*sam + 1.5*cap;   // (a Mobile Anti-Air gun counts half a SAM: x2.0 on bombers, a SAM x4.0)
     if (sc > bs){ bs = sc; best = P.id; } }
   return bs >= 6 ? best : -1; }
 // UAV: watch the planned objective (or the busiest enemy front province) that nothing is revealing yet; armed UAVs prefer provinces with enemies
@@ -363,13 +363,13 @@ function enemyMix(n){
   const r = enemyMix0(n); if (keep()) EMC[n] = {v:tickVer, S, r}; return r;
 }
 function enemyMix0(n){
-  const m = {soft:0, armored:0, air:0, naval:0}, c = {drone:0, bomb:0, sub:0, ad:0, sup:0, all:0}; let mm = 0;
+  const m = {soft:0, armored:0, air:0, naval:0}, c = {drone:0, bomb:0, sub:0, ad:0, sup:0, heli:0, all:0}; let mm = 0;
   for (const a of S.armies){ if (a.owner < 0 || !atWar(n, a.owner)) continue; for (const t of UT){ const k = a.u[t]; if (!k) continue; m[UNITS[t].cls] += k*UNITS[t].hp; if (UNITS[t].cls === 'air' && !UNITS[t].dr) mm += k*UNITS[t].hp; const v = k*UNITS[t].cost/(UNITS[t].pack || 1); c.all += v;
-      if (UNITS[t].dr) c.drone += v; else if (isBmb(t)) c.bomb += v; else if (t === 'sub') c.sub += v; else if (t === 'sam' || t === 'jam') c.ad += v; else if (t === 'awacs' || t === 'mpa') c.sup += v; } }
+      if (UNITS[t].dr) c.drone += v; else if (isBmb(t)) c.bomb += v; else if (t === 'sub') c.sub += v; else if (t === 'sam' || t === 'jam' || t === 'maa' || t === 'mmad') c.ad += v; else if (t === 'awacs' || t === 'mpa') c.sup += v; else if (t === 'heli') c.heli += v; } }
   const tot = m.soft + m.armored + m.air + m.naval || 1, ct = c.all || 1;
-  // cost shares of the kinds the counter-picks care about: drones, bombers, subs, air defence (SAM + jammers), support aircraft
+  // cost shares of the kinds the counter-picks care about: drones, bombers, subs, air defence (SAM, Mobile Anti-Air, jammers), support aircraft, helicopters
   // airm: manned aircraft only (drones have their own counters: jammers, SAMs; counted in 'drone')
-  return {soft:m.soft/tot, armored:m.armored/tot, air:m.air/tot, airm:mm/tot, naval:m.naval/tot, drone:c.drone/ct, bomb:c.bomb/ct, sub:c.sub/ct, ad:c.ad/ct, sup:c.sup/ct};
+  return {soft:m.soft/tot, armored:m.armored/tot, air:m.air/tot, airm:mm/tot, naval:m.naval/tot, drone:c.drone/ct, bomb:c.bomb/ct, sub:c.sub/ct, ad:c.ad/ct, sup:c.sup/ct, heli:c.heli/ct};
 }
 // how rough the ground is where this nation fights (enemy and foreign land next to its own): 0 open steppe .. 1 marsh and mountains
 const FRC = {};
@@ -384,9 +384,15 @@ function airMine(n){ const kp = keep(); if (kp && (AIRM.v !== tickVer || AIRM.S 
 const AI_SCARCE = ['iron', 'elec', 'rare'];
 let AIPC = {v:-1, S:null, m:[]};
 function aiCountsOf(n){ const kp = keep(); if (kp && (AIPC.v !== tickVer || AIPC.S !== S)) AIPC = {v:tickVer, S, m:[]}; let c = AIPC.v === tickVer && AIPC.S === S ? AIPC.m[n] : undefined; if (c) return c;
-  let ships = 0, allU = 0, jamN = 0; for (const a of S.armies) if (a.owner === n){ ships += shipsN(a); allU += count(a); jamN += a.u.jam || 0; } c = {ships, allU, jamN}; if (kp) AIPC.m[n] = c; return c; }
+  let ships = 0, allU = 0, jamN = 0, landN = 0, maaN = 0; for (const a of S.armies) if (a.owner === n){ ships += shipsN(a); allU += count(a); jamN += a.u.jam || 0; if (!a.air && groundN(a) > 0){ landN++; maaN += a.u.maa || 0; } }
+  c = {ships, allU, jamN, landN, maaN}; if (kp) AIPC.m[n] = c; return c; }
+// the Mobile Anti-Air gun (anti-air job 2, proposal section 1 "how the computer uses them"): at most one in each of its land armies, so it builds
+// one only while it has fewer (in service and queued) than land armies; and one never goes with tanks or IFVs (it would slow them to 3): aiMaaOk,
+// whether forces a and b may be one force (the computer's packing, and where its new units join: spawn, rules/production.js)
+function aiMaaRoom(n){ const c = aiCountsOf(n); let q = 0; for (const p of ownedBy(n)) for (const it of S.queue[p]) if (it.t === 'maa') q++; return c.maaN + q < c.landN; }
+const aiMaaOk = (b, a) => { const m = (b.u.maa || 0) + (a.u.maa || 0); return m === 0 || (m === 1 && !((b.u.tank || 0) + (b.u.ifv || 0) + (a.u.tank || 0) + (a.u.ifv || 0))); };
 function aiPickUnit(n, p){
-  const mix = enemyMix(n), am = mix.airm ?? mix.air, w = {inf:4.5, art:1.5, sam:0.3 + 8*am + 3*mix.drone, ifv:1.2, tank:2.7 + 3*mix.armored, jet:2.6 + 3*mix.armored, int:1.2 + 6*am, frig:1.2, sub:1.6 + 4*mix.naval, crui:0.8};   // (sub 1.6, was 0.5: since BUILD-REQS round 2 only a Naval Yard III trains them, about half as many cities as had a yard I)
+  const mix = enemyMix(n), am = mix.airm ?? mix.air, w = {inf:4.5, art:1.5, sam:0.3 + 8*am + 3*mix.drone, ifv:1.2, tank:2.7 + 3*mix.armored, jet:2.6 + 3*mix.armored, frig:1.2, sub:1.6 + 4*mix.naval, crui:0.8};   // (sub 1.6, was 0.5: since BUILD-REQS round 2 only a Naval Yard III trains them, about half as many cities as had a yard I)
   // terrain counter-pick: rough fronts (forest, hills, mountains, marsh, ice) want infantry and special forces, open ones armor
   { const rg = frontRough(n); w.tank *= 1 - 0.5*rg; w.ifv *= 1 - 0.5*rg; w.inf *= 1 + 0.5*rg; w.art *= 1 - 0.2*rg; w.spec = 0.3 + 2.2*rg; }
   // trade war: convoys sunk lately want frigates (escorts); enemy trade routes in the world invite submarines (raiders)
@@ -406,22 +412,23 @@ function aiPickUnit(n, p){
     const rich = S.nations[n].cash > 400, wars = warsOf(n).length > 0, coast = G.P[p].coast;
     w.jam = 0.15 + 12*mix.drone + 1.2*Math.min(4, H.drone); if (jamN > Math.max(8, allU*0.07)) w.jam *= 0.3;   // jammers cannot fight: a screen, not an army
     w.sam += 5*mix.bomb + 0.8*Math.min(4, H.bomb + H.air);
-    w.int += 3*mix.bomb + 2*mix.drone + 2*mix.sup;
-    w.asf = 2 + 6*am + 6*mix.bomb + 4*mix.drone + 3*mix.sup + 1.2*Math.min(4, H.bomb + H.air);
+    // (the Interceptor is gone, anti-air job 2: its terms, 1.2 + 6am + 3 bomb + 2 drone + 2 sup and 2 a bombing below, are folded into the ASF's)
+    w.asf = 3.2 + 12*am + 9*mix.bomb + 6*mix.drone + 5*mix.sup + 1.2*Math.min(4, H.bomb + H.air);
+    // the Mobile Anti-Air gun (anti-air job 2): when the enemy fields helicopters, drones or swarms; at most one in each of its land armies
+    // (aiMaaRoom), never with tanks or IFVs (aiMaaOk: packing and new units)
+    w.maa = (wars || mix.heli + mix.drone > 0) && aiMaaRoom(n) ? 8*mix.heli + 5*mix.drone + 0.8*Math.min(4, H.drone) : 0;
     w.swarm = wars ? 1.2 + 9*mix.ad + 1.5*mix.soft : 0.2;
     w.sdrone = wars ? 0.7 + 3*mix.armored + 5*mix.ad : 0.2;   // (Anti-Tank Infantry is gone: its anti-armour weight went to the tank, the strike drone and, above, infantry's share; BUILD-REQS)
     w.drone = (mine.drone || 0) < 2 ? 1.4 : 0.1;
     w.bomb = wars && (mine.bomb || 0) < 4 ? (rich ? 2.5 : 2) : 0.05;
-    if (H.bomb > 0){ const hb = Math.min(3, H.bomb); w.int += 2*hb; w.sam += 2.5*hb; w.asf += 6*hb; }   // being bombed: air-superiority fighters (the real counter), interceptors and SAMs where none can be built
+    if (H.bomb > 0){ const hb = Math.min(3, H.bomb); w.sam += 2.5*hb; w.asf += 8*hb; }   // being bombed: air-superiority fighters (the real counter), and SAMs where none can be built
     w.mpa = coast && (mine.mpa || 0) < 3 ? 0.25 + 8*mix.sub + 1.2*trHit : 0;
     w.awacs = wars && !(mine.awacs) ? 1.5 + 2*mix.airm : 0;
-    // where an Air Superiority Fighter can be built it takes over most of the interceptor's share: it covers seven provinces, not one
-    if (unlocked(n, 'asf') && bldOk(p, 'asf') && (mine.asf || 0) < 12){ w.asf += 0.6*w.int; w.int *= 0.4; }
     if ((mine.swarm || 0) > 48) w.swarm *= 0.2; if ((mine.sdrone || 0) > 8) w.sdrone *= 0.3; if ((mine.asf || 0) > 12) w.asf *= 0.4;
-    const manned = ['int', 'asf', 'jet', 'bomb', 'stealth', 'awacs', 'mpa', 'heli'].reduce((s0, t) => s0 + (mine[t] || 0), 0);
+    const manned = ['asf', 'jet', 'bomb', 'stealth', 'awacs', 'mpa', 'heli'].reduce((s0, t) => s0 + (mine[t] || 0), 0);
     if (manned > Math.max(4, allU*(H.bomb + H.air > 1 ? 0.16 : 0.1))){ const quota = {asf:H.bomb + H.air > 0 ? 6 : 4, awacs:1, mpa:2};
-      for (const t of ['int', 'asf', 'jet', 'awacs', 'mpa', 'heli']) if (!((mine[t] || 0) < (quota[t] || 0))) w[t] = (w[t] || 0)*0.25; w.sam *= 0.7; } }
-  { const N = S.nations[n], inc = income(n); if (inc.net.oil < 0 || (N.short && N.short.oil)){ w.tank *= 0.3; w.jet *= 0.3; w.int *= 0.5; w.crui *= 0.5; w.ifv *= 0.5; w.bomb *= 0.2; w.asf *= 0.5; w.mpa *= 0.5; w.awacs *= 0.5; }
+      for (const t of ['asf', 'jet', 'awacs', 'mpa', 'heli']) if (!((mine[t] || 0) < (quota[t] || 0))) w[t] = (w[t] || 0)*0.25; w.sam *= 0.7; } }
+  { const N = S.nations[n], inc = income(n); if (inc.net.oil < 0 || (N.short && N.short.oil)){ w.tank *= 0.3; w.jet *= 0.3; w.crui *= 0.5; w.ifv *= 0.5; w.bomb *= 0.2; w.asf *= 0.5; w.mpa *= 0.5; w.awacs *= 0.5; }
     else if (N.oil > 450*RES_K && inc.net.oil > 4*RES_K){ w.tank *= 1.35; w.ifv *= 1.35; w.jet *= 1.3; w.frig *= 1.2; w.crui *= 1.2; } }   // fuel to spare: more of the units that burn it
   { const N = S.nations[n], inc = income(n);   // iron or electronics running out (a shortage, or maintenance eating the last two weeks of stock): fewer of the units that use most of it
     for (const k of ['iron', 'elec']){ const d = -inc.net[k]; if (!((N.short && N.short[k]) || (d > 0 && N[k] < 14*d))) continue; for (const t in w) if (MAINT[t]) w[t] *= MAINT[t][k] >= (k === 'iron' ? 0.24 : 0.12)*RES_K ? 0.3 : MAINT[t][k] > 0 ? 0.65 : 1.15; } }   // the heavy users: 6 or more of it in the price
@@ -541,7 +548,7 @@ function aiAsfWant(n, provs, inc){ if (!has(n, 'u_asf') || !warsOf(n).length || 
   const goal = Math.min(provs > 160 ? 8 : 6, 2 + Math.round(Math.min(4, thr))), have = (airMine(n).asf || 0) + S.queue.reduce((s0, q, pp) => s0 + (S.owner[pp] === n ? q.filter(j => j.t === 'asf').length : 0), 0);
   return Math.max(0, goal - have); }
 // what the AI holds back: the link project it saves for (cash), and the counter unit it saves for (all of its costs)
-const AI_CTR = new Set(['jam', 'sam', 'int', 'asf', 'mpa', 'frig', 'bomb', 'awacs', 'stealth']);   // counters, and the heavy aircraft it rarely picks: saved for, not swapped
+const AI_CTR = new Set(['jam', 'sam', 'asf', 'mpa', 'frig', 'bomb', 'awacs', 'stealth']);   // counters, and the heavy aircraft it rarely picks: saved for, not swapped
 // an AI buys from sell listings on the order book, other AIs' and a person's alike (cheapest first, up to 1.15x the world price; never an enemy's or an
 // embargoing power's; a person is told of each sale):
 // goods change hands between nations without moving the world price. Returns what it got.
@@ -613,7 +620,7 @@ function aiFacWant(n, p, N){ const l = S.bld[p].fac || 0; if (l < 1 || l >= 3) r
   if (!k || N.cash < c + (l === 1 ? AI_FAC.oth2 : war ? AI_FAC.warO3 : AI_FAC.oth3)) return false;
   const i = aiFacRank(n).indexOf(p); return i >= 0 && i < k && rng() < 0.25; }
 // the Airbase level the nation's aircraft research calls for: II for Strike Fighters and Strike Drones, III for Heavy Bombers and AWACS (and for
-// Maritime Patrol Aircraft in a nation with a coast); the Air Superiority Fighter, the Interceptor, the Recon UAV and the Attack Helicopter need only I
+// Maritime Patrol Aircraft in a nation with a coast); the Air Superiority Fighter, the Recon UAV and the Attack Helicopter need only I
 const aiAirNeed = n => has(n, 'u_bomb') || has(n, 'u_awacs') || (has(n, 'u_mpa') && ownedBy(n).some(navalCity)) ? 3 : has(n, 'u_jet') || has(n, 'u_sdrone') ? 2 : 0;
 // city p's Airbase to the next level, up to what the research calls for, at most two Airbases at each level
 function aiAirUp(n, p, N){ const l = S.bld[p].air || 0, need = aiAirNeed(n); if (l < 1 || l >= 3 || l + 1 > need) return false;
@@ -701,8 +708,8 @@ function aiResearch(n){ const N = S.nations[n]; if (!rFree(N)) return;
   const awv = (() => { const foes = warsOf(n), heavy = foes.filter(e => has(e, 'u_bomb') || has(e, 'u_awacs')).length; return (wr ? 2.5 : 0) + 14*mx.bomb + 12*mx.sup + 8*mx.drone + 3*Math.min(2, heavy) + (H.bomb + H.air > 0 ? 4 : 0); })();
   const pgm = (wr ? 4.2 : 2.6) + 4*(mx.bomb + mx.air) + 2*Math.min(3, H.bomb) + hb, jamW = 0.8 + 14*mx.drone + 2*Math.min(3, H.drone);
   // the weights the projects had before the redesign, carried over to the nodes they became
-  const NW = {u_jet:3, u_int:3, jet_pgm:pgm, int_msl:pgm, u_drone:2.5, drone_g2:2, drone_g3:1.5, drone_g4:2, drone_g5:1.5, u_swarm:3, u_sdrone:2.5, u_jam:jamW, jam_band:jamW,
-    u_asf:3 + 5*(mx.air + mx.bomb) + Math.min(3, H.bomb) + hb + 8*mx.bomb + awv, u_mpa:0.5 + 8*mx.sub + 1.2*Math.min(3, (S.trade && S.trade.hit[n]) || 0), u_awacs:wr ? 2.2 : 1.5, u_bomb:wr ? (ab2 ? 11 : 8) : 3,
+  const NW = {u_jet:3, jet_pgm:pgm, asf_msl:pgm, u_drone:2.5, drone_g2:2, drone_g3:1.5, drone_g4:2, drone_g5:1.5, u_swarm:3, u_sdrone:2.5, u_jam:jamW, jam_band:jamW,
+    u_asf:6 + 5*(mx.air + mx.bomb) + Math.min(3, H.bomb) + hb + 8*mx.bomb + awv, u_mpa:0.5 + 8*mx.sub + 1.2*Math.min(3, (S.trade && S.trade.hit[n]) || 0), u_awacs:wr ? 2.2 : 1.5, u_bomb:wr ? (ab2 ? 11 : 8) : 3,
     bomb_up:0.8, u_stealth:aiStealthOk(n) ? 3 : 0.15, ...AI_MSLW[wr ? 1 : 0], ...(NAVAL_CITIES ? {u_mar:ownedBy(n).some(navalCity) ? (wr ? 1.2 : 0.6) : 0.05} : {})};   // (Marines: for a nation with a coast)   // stealth bombers: only late, at war with a power that fields SAM stacks
   // what the nation fields: units in service and in training, and their money value (the old Mark rule: count x unit price)
   const cnt = {}; let val = 0; for (const a of armiesOf(n)) for (const t of UT) if (a.u[t]) cnt[t] = (cnt[t] || 0) + a.u[t];
@@ -785,9 +792,64 @@ let AIT = null;
 function aiTurn(n){ const N = S.nations[n]; if (!N.alive) return; const prev = AIT; AIT = {n, foeTr:undefined, gar:new Set()}; try { aiTurn0(n, N); } finally { AIT = prev; } }
 // no Army Base in the capital (every nation at the start of a game, or a new capital after the old one fell): level I there before anything else
 // (it costs little and takes a day), so no computer nation waits long to train infantry. A capital busy with another building waits for it
+/* ---------------- Mercenaries (MERCENARIES 5; the numbers: MERC, rules/data.js) ----------------
+   Only in a game with mercenaries (S.mc), only at war with a nation that holds land, from day MERC.aiDay. Builds the outpost (level I) with
+   MERC.aiMp manpower and MERC.aiCash money above its reserve, short of no good; raises it to II with its cap full (alive), MERC.aiMp2 and aiCash2;
+   to III only as a tier S or A nation, from day aiDay3, with aiMp3 and aiCash3 (Recruit difficulty: level I only). Hires up to the cap, keeping
+   MERC.aiKeepMp manpower and its reserves. No dice: the classic world and peaceful games draw exactly what they drew before */
+// land steps from the provinces in src over land (no sea legs), as far as lim (a Map: province -> steps)
+function mercSteps(src, lim){ const d = new Map(), q = []; for (const p of src){ if (!d.has(p)){ d.set(p, 0); q.push(p); } }
+  for (let i = 0; i < q.length; i++){ const p = q[i], k = d.get(p); if (k >= lim) continue; for (const v of G.P[p].nbs) if (!G.P[v].sea && !d.has(v)){ d.set(v, k + 1); q.push(v); } }
+  return d; }
+// where nation n builds its outpost (-1: nowhere): its allowed sites (mercSites) at least MERC.aiBack land steps from any land of a nation it is at
+// war with and with no enemy force within MERC.aiFoeR; among them the one closest to its main front (the land of its strongest enemy). With none
+// that far back: the allowed site farthest from the front. Ties: the lower province number
+function aiMercSite(n){ const wars = warsOf(n), sites = mercSites(n).filter(p => !mercSiteWhy(n, p)); if (!sites.length || !wars.length) return -1;
+  const foeLand = [], foeArmy = [], str = new Map(); for (const p of G.P) if (!p.sea && S.owner[p.id] >= 0 && wars.includes(S.owner[p.id])) foeLand.push(p.id);
+  for (const a of S.armies) if (a.owner >= 0 && wars.includes(a.owner) && count(a)){ foeArmy.push(a.at); str.set(a.owner, (str.get(a.owner) || 0) + count(a)); }
+  let main = wars[0]; for (const m of wars) if ((str.get(m) || 0) > (str.get(main) || 0)) main = m;
+  const far = 999, dAll = mercSteps(foeLand, 60), dFoe = mercSteps(foeArmy, MERC.aiFoeR), dMain = mercSteps(foeLand.filter(p => S.owner[p] === main), 60);
+  const ok = sites.filter(p => !dFoe.has(p)), back = ok.filter(p => (dAll.has(p) ? dAll.get(p) : far) >= MERC.aiBack);
+  let best = -1, bv = Infinity;
+  if (back.length){ for (const p of back){ const v = dMain.has(p) ? dMain.get(p) : far; if (v < bv || (v === bv && p < best)){ bv = v; best = p; } } return best; }
+  bv = -1; for (const p of ok){ const v = dAll.has(p) ? dAll.get(p) : far; if (v > bv || (v === bv && p < best)){ bv = v; best = p; } } return best; }
+function aiMerc(n, N){ if (!S.mc || S.hour < MERC.aiDay*24) return;
+  const wars = warsOf(n); if (!wars.length || !wars.some(m => ownedBy(m).length)) return;   // (at war with a nation that holds land; in peace it keeps what it has)
+  const op = mercAt(n), l = op >= 0 ? mercLv(op) : 0, cash = N.cash - aiReserve(n), mp = N.mp - aiReserve(n, 'mp'), day = S.hour/24;
+  let net = income(n).net.cash;   // (money a day after upkeep: no outpost, level or hire unless it stays above MERC.aiNet; headless runs, MERCENARIES "Built" E)
+  if (op < 0){ if (mp >= MERC.aiMp && cash >= MERC.aiCash && net > MERC.aiNet && !Object.keys(N.short || {}).length){ const p = aiMercSite(n); if (p >= 0) build(n, p, 'merc'); } return; }
+  if (!S.cons[op] && l > 0 && l < BUILD.merc.max){ const alive = armiesOf(n).reduce((s0, a) => s0 + (a.u.mrif || 0) + (a.u.mgrd || 0) + (a.u.mmad || 0) + (a.u.mdrn || 0), 0);
+    if (l === 1 && alive >= mercCap(1) && mp >= MERC.aiMp2 && cash >= MERC.aiCash2 && net > MERC.aiNet && S.diff !== 'recruit') build(n, op, 'merc');
+    else if (l === 2 && (N.tier === 'S' || N.tier === 'A') && day >= MERC.aiDay3 && mp >= MERC.aiMp3 && cash >= MERC.aiCash3 && net > MERC.aiNet && S.diff !== 'recruit') build(n, op, 'merc'); }
+  // hiring: also keeps MERC.aiCushion money above its reserve, its money a day above MERC.aiNet after the new upkeep, and mercenaries at most
+  // MERC.aiShare of its units, at least one (a small nation's whole army is never mostly contractors)
+  let k = mercCount(n), tot = aiCountsOf(n).allU + ownedBy(n).reduce((s0, p) => s0 + S.queue[p].length, 0);
+  if (l > 0) for (let i = 0; i < 2; i++){ const t = aiMercPick(n, l); if (!t || !canRecruit(n, op, t)) break; const c = ucost(n, t);
+    if (N.mp - c.mp < MERC.aiKeepMp + aiReserve(n, 'mp') || !aiSpare(n, t, false)) break;
+    if (N.cash - c.cash < aiReserve(n) + MERC.aiCushion || net - UNITS[t].upk <= MERC.aiNet || k + 1 > Math.max(1, MERC.aiShare*(tot + 1))) break;
+    if (recruit(n, op, t)){ net -= UNITS[t].upk; k++; tot++; } else break; } }
+// which mercenary nation n hires next at an outpost of level l: Guards one in MERC.aiGrd (the first is the outpost's guard), Drone Teams (III)
+// while more than MERC.aiArm of the enemy's strength is armour and Air Defence (II+) while more than MERC.aiAir is aircraft, each up to half of
+// the rest; Riflemen otherwise
+function aiMercPick(n, l){ const k = {mrif:0, mgrd:0, mmad:0, mdrn:0}; for (const a of armiesOf(n)) for (const t of MERC_T) k[t] += a.u[t] || 0;
+  for (const p of ownedBy(n)) for (const it of S.queue[p]) if (!it.msl && isMerc(it.t)) k[it.t]++;
+  const tot = k.mrif + k.mgrd + k.mmad + k.mdrn; if (k.mgrd*MERC.aiGrd <= tot) return 'mgrd';
+  const mix = enemyMix(n), rest = tot - k.mgrd;
+  if (l >= 3 && mix.armored > MERC.aiArm && k.mdrn*2 <= rest) return 'mdrn';
+  if (l >= 2 && mix.air > MERC.aiAir && k.mmad*2 <= rest) return 'mmad';
+  return 'mrif'; }
+// the outpost's guard (MERCENARIES 5: the first Guards unit stays at the outpost): one Contract Guards unit of a force standing there, set apart
+// as a force of its own (a.mg) that the planner leaves where it is
+function aiMercGuard(n, idleBy){ if (!S.mc) return; const op = mercAt(n); if (op < 0 || !mercLv(op)) return;
+  if (armiesOf(n).some(a => a.mg && a.at === op && count(a))) return;
+  const L = idleBy.get(op) || [], a = L.find(b => b.u.mgrd > 0 && !b.air); if (!a) return;
+  const q = a.u.mgrd, w = q > 1 ? (a.w.mgrd || 0)/q : a.w.mgrd || 0;
+  if (count(a) === 1){ a.mg = 1; L.splice(L.indexOf(a), 1); if (AIT) AIT.gar.add(a); return; }
+  const g = addArmy(n, op, {mgrd:1}); g.w.mgrd = w; g.m = a.m ?? 80; g.mg = 1; a.u.mgrd--; a.w.mgrd = a.u.mgrd ? Math.max(0, (a.w.mgrd || 0) - w) : 0; if (AIT) AIT.gar.add(g); }
 function aiCapBase(n, N){ const c = N.capital; if (S.owner[c] === n && G.P[c].city && !S.bld[c].fac && !S.cons[c] && canBuildHere(c, 'fac')) build(n, c, 'fac'); }
 function aiTurn0(n, N){
   aiCapBase(n, N);
+  aiMerc(n, N);   // (the Mercenary Outpost and its hires: only in a game with mercenaries, at war)
   aiAnnex(n, N);   // (Annex City in its occupied cities: habit 2)
   aiResearch(n);
   const inc = income(n), provs = ownedBy(n).length;
@@ -826,7 +888,7 @@ function aiTurn0(n, N){
       if (sur >= 30*RES_K && (inc.net.metal >= 0 || hoard) && M.p.metal >= floor){ const q = kFloor(Math.min(sur, cap - (N.sold || 0), (hoard ? 40 : 30)*RES_K)); if (q >= 10*RES_K) N.sold = (N.sold || 0) - trade(n, 'metal', -q); } }
     // structural trade, good by good. What one of its own cities produces and it holds too much of (above AI_XKEEP, what it saves for and
     // 25 days of upkeep) is offered while the world price is at least AI_XPX of the base: one listing of up to 120 on the order book just under the
-    // world price (nation to nation: exports are never dumped on the world market, which flattened prices for everyone). What none of its cities produce is bought up to the
+    // world price (0.98x, on the nearest price step: MKT_STEP) (nation to nation: exports are never dumped on the world market, which flattened prices for everyone). What none of its cities produce is bought up to the
     // shortage line (plus what it saves for and 10 days of upkeep) while the price is at most 1.5x the base: other powers' listings first, then the
     // world market, AI_IMP a day at most and never below $120M
     // (a good its cities do produce, but less than its forces use, is imported the same way: Australia's one oil city does not fuel a navy)
@@ -834,7 +896,7 @@ function aiTurn0(n, N){
       for (const k of MKT_K){ const px = M.p[k]/MKT_BASE[k];
         if (mains.has(k) && inc.net[k] >= 0){ const res = aiReserve(n, k), upk = Math.max(0, inc.upkeep[k]), over = N[k] - AI_XKEEP[k] - res - 25*upk, E = AI_XEARLY[k], early = E && inc.net[k] >= E.net ? N[k] - E.keep - res - 10*upk : 0;
           const q = over >= 15*RES_K ? kFloor(Math.min(over, 120*RES_K)) : early >= 10*RES_K ? kFloor(Math.min(early, E.lot)) : 0; if (!q || px < AI_XPX) continue;
-          if (!(S.book || []).some(o => o.seller === n && o.res === k && !isBid(o)) && (S.book || []).filter(o => o.seller === n).length < 5){ N[k] -= q; const o = {id:S.nid++, type:'sell', seller:n, res:k, qty:q, price:ownPx(n, k, false, +(M.p[k]*0.98).toFixed(2)), exp:S.hour + 72}; (S.book || (S.book = [])).push(o); bookCross(o); } }   // (a buy offer it crosses fills at once: bookCross, rules/economy.js)
+          if (!(S.book || []).some(o => o.seller === n && o.res === k && !isBid(o)) && (S.book || []).filter(o => o.seller === n).length < 5){ N[k] -= q; const o = {id:S.nid++, type:'sell', seller:n, res:k, qty:q, price:ownPx(n, k, false, pxR(M.p[k]*0.98)), exp:S.hour + 72}; (S.book || (S.book = [])).push(o); bookCross(o); } }   // (a buy offer it crosses fills at once: bookCross, rules/economy.js)
         else { const want = AI_SHORT[k] + aiReserve(n, k) + 10*Math.max(0, inc.upkeep[k]); if (N[k] >= want || px > 1.5) continue;
           const q = kFloor(Math.min(want - N[k], AI_IMP[k] - (N.xB[k] || 0), (N.cash - 120)/buyPrice(n, k)*MKT_LOT)); if (q >= 5*RES_K){ const got = aiBookBuy(n, k, q); N.xB[k] = (N.xB[k] || 0) + got + (q - got >= 5*RES_K ? trade(n, k, q - got) : 0); } } } }
     // hoarded cash buys the scarce resources on the world market (up to 1.4× the going price)
@@ -889,7 +951,7 @@ function aiTurn0(n, N){
       else if (S.bld[p].fort < aiBunkerWant(n, p, N, provs) && (p === N.capital || rng() < 0.25)) build(n, p, 'fort');
       else if (INF_NEEDS.includes('rec') && !S.bld[p].rec && N.cash > (p === N.capital ? 40 : 80) && (p === N.capital || rng() < 0.3)) build(n, p, 'rec');   // (INF_NEEDS with 'rec': infantry also needs a Recruiting Office)
       else if (!S.bld[p].fac && (p === N.capital ? N.cash > 40 : N.cash > 110 && (S.bld[p].rec || rng() < 0.15) && aiBases(n) < Math.max(2, Math.ceil(ownedBy(n).filter(p => G.P[p].city).length*AI_BASE_Q)))) build(n, p, 'fac');   // infantry and every ground unit come from an Army Base: the capital first (a capital moved after a loss gets one at once), then about one city in three (they pay nothing), Recruiting Office cities first
-      else if ((has(n, 'u_jet') || has(n, 'u_int')) && !S.bld[p].air && N.cash > 140 && ownedBy(n).filter(p => S.bld[p].air).length < 2) build(n, p, 'air');
+      else if ((has(n, 'u_jet') || has(n, 'u_asf')) && !S.bld[p].air && N.cash > 140 && ownedBy(n).filter(p => S.bld[p].air).length < 2) build(n, p, 'air');
       else if (has(n, 'msl2') && p === site && !S.bld[p].silo && (!anySilo || aiSiloFar(n)) && (N.cash > 260 || (warsOf(n).length && N.cash > 160)) && rng() < 0.3) build(n, p, 'silo');   // (the silo needs Conventional Warhead: owner point 12)
       else if (has(n, 'msl_nuc') && S.bld[p].silo === 1 && N.cash > 500 && rng() < 0.3) build(n, p, 'silo');   // Silo II only for the nuclear missile
       else if (canBuildHere(p, 'yard') && !S.bld[p].yard && N.cash > 170 && ownedBy(n).filter(p => S.bld[p].yard).length < 2 && rng() < 0.3) build(n, p, 'yard');
@@ -927,10 +989,12 @@ function aiTurn0(n, N){
   // (best fit, the biggest first, each into the fullest stack it still fits in: 87 units make 9 armies, not 12 as first fit did, proposal 4 C 6.
   // Batteries stay batteries and fleets stay fleets; ground units never join a force holding ships, nor ships one holding ground units: such a
   // force would count its troops at sea once it sails, addendum section 5)
-  const idleBy = new Map();
+  // (the mercenary outpost's guard, a.mg, is never packed: it stays at the outpost and is set apart, aiMercGuard)
+  const idleBy = new Map(), mg = S.mc ? mercAt(n) : -1;
   for (const a of armiesOf(n)){ if (a.to !== null || a.path.length || a.air || S.owner[a.at] !== n || !count(a)) continue;
+    if (a.mg){ if (a.at === mg){ AIT.gar.add(a); continue; } delete a.mg; }   // (the outpost's guard stays: aiMercGuard)
     let list = idleBy.get(a.at); if (!list) idleBy.set(a.at, list = []); list.push(a); }
-  const packOk = (b, a) => gunsOnly(b) === gunsOnly(a) && (shipsOnly(b) ? shipsOnly(a) : !shipsN(b) && !shipsN(a));
+  const packOk = (b, a) => gunsOnly(b) === gunsOnly(a) && (shipsOnly(b) ? shipsOnly(a) : !shipsN(b) && !shipsN(a)) && aiMaaOk(b, a);
   for (const [p, list] of idleBy){ if (list.length < 2) continue; const out = [];
     for (const a of list.slice().sort((x, y) => count(y) - count(x) || x.id - y.id)){ let into = null;
       for (const b of out) if (packOk(b, a) && !stackPenaltyIf(b, a).over && (!into || count(b) > count(into))) into = b;
@@ -940,6 +1004,7 @@ function aiTurn0(n, N){
   for (const list of idleBy.values()){ for (const a of list.slice()) list.push(...aiSplitToLimit(a)); }
   if (AIT){ AIT.capKeep = aiCapKeep(n, idleBy); AIT.stk = aiStacksAt(n); }   // (the armies a threatened capital keeps: aiCapKeep; own land armies in or heading to each province: the 5-army rule)
   aiGarrison(n, idleBy);   // (burning cities and cities with rebels keep their garrison: habit 1)
+  aiMercGuard(n, idleBy);
   // MISSILES PLAN 2 (E): the Mobile SAMs it keeps against enemy missiles stay at its capital and its silo cities, up to AI_SAM_WANT each (set apart
   // from the idle lists like the capital's garrison, so neither the offensive nor the idle moves take them)
   { const thr = aiMslThreat(n), kept = new Map(); if (thr) for (const p of aiMslSites(n)){ const list = idleBy.get(p); if (!list) continue; const want = AI_SAM_WANT[thr]; let got = 0;

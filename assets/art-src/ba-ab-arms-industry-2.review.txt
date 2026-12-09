@@ -1,0 +1,2 @@
+FLAG
+- 1. Second loading dock placed on the side wall instead of the front wall.

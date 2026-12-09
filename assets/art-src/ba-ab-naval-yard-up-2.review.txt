@@ -1,0 +1,3 @@
+FLAG
+- Point 1: Added an unrequested duplicate warehouse building instead of expanding the original structure as requested.
+- Point 7: Contains an extra duplicated warehouse building not asked for in the prompt.

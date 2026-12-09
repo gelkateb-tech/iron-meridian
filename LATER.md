@@ -38,6 +38,11 @@ Plan the code for these, but don't build them yet. (Owner's spec; this replaces 
 ## Seasonal art
 - A script that makes each season's skins and flags with Google's Gemini API (Nano Banana) and waits for the owner's approval before they go live.
 
+## Officers (a later season)
+- Officers: a later season (season 2 to 4); the main menu keeps room for the button. The main menu's tile row is laid out on six columns
+  and holds five tiles today, so the Officers tile takes the sixth column then with no change to the screen (docs/LOBBY.md 2.1).
+  Source: owner, 2026-12-03: "No Officers button. Officers come in a later season (season 2 to 4): add that to LATER.md, and leave room for the button then."
+
 ## New buildings (planned, don't build yet; these don't need the multiplayer server)
 Each one needs pictures later, in the same angled style as the other buildings: one picture per level for each of them.
 - **Radar station.** Buildable in any province, not only in cities. About 300 km vision, more with each level. Enemies can see it, target it and destroy it, so players have to build their vision and protect it.
@@ -61,6 +66,23 @@ Each one needs pictures later, in the same angled style as the other buildings: 
   - Heals slower than a city Hospital.
   - Enemies can capture or destroy it.
   - Needs its own pictures later.
+
+## Graphics setting (owner 2026-12-09; not now)
+- A graphics setting with Low, Medium, High and Very High. It covers animation frames, picture sharpness, waves, effects, shadows and clouds, and frame rate.
+- Full quality stays the default.
+- This is why every Tripo model and render keeps its full-quality original: lower-quality versions can be made later without redoing any art.
+
+## Owner 2026-12-09 12:32, part 10 (not now)
+- Waves: today they only move when the map redraws (when you zoom). Later, realistic waves rendered in Blender as a seamless loop that plays continuously over the sea, with Battery saver on too, for the higher graphics settings. The current waves stay as the Low setting.
+- Research icons: render them from the Tripo models once those exist. Before redoing the research trees and icons, ask the owner for a screenshot of each research tree in CoN.
+- SPACE FORCE (after the globe work and radar stations; a proposal with numbers first; combined with the paid satellite unit of Step 4: level 5 Airbase, level 2 missile silo, shown in the shop with its level, HP and radar range):
+  - Satellites build on the satellites already in the code (the Space section); they are the easier part. Anti-satellite missiles are the hard part: late-game, hard to research, expensive.
+  - Satellites are hidden. Only radar stations can spot them.
+  - Jamming: radar stations get it at level 4 of 5 (an expensive one-time upgrade); AWACS with a late research upgrade. Same flow as a missile launch: tap the unit, a Jam button on the right, pick a target.
+  - Targets: satellites, enemy radar stations, enemy AWACS and enemy anti-air (which misses more often while jammed). A jam lasts 2 hours, with a 12-hour cooldown per jammer.
+  - Whoever jams first wins: a jammed radar or AWACS can't jam back until its 2 hours are up. Several jammers can take turns.
+  - Each jam costs a medium amount of resources (to propose). Each extra radar station costs more than the last, and so does each extra AWACS.
+  - Not in: no spaceport, no orbital strike, no separate jamming unit, no other space extras.
 
 ## Final visual polish pass (the last week before launch; don't start earlier)
 Owner, 2026-11-15. Model: Fable 5.2 (the owner's explicit choice for this pass).

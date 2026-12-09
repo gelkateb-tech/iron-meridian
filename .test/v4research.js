@@ -53,10 +53,10 @@ const T0 = Date.now();
   ck('layout: one column per line, the unlock on top; the day-1 upgrade beside the unlock takes the next row (one node per cell)', mbt.row === 0 && mbt.col === 1 && arm.row === 1 && arm.col === 1 && g2.col === 1 && fp.col === 1 && g2.row > fp.row, [mbt, arm, g2.row, fp.row]);
   ck('nodes carry no labels, locks or badges (the card names them)', [mbt, ifv, g2, fp, arm].every(x => !x.text && !x.badge), [mbt.text, fp.text]);
   // ---- the CoN grid: one straight line per column, white symbols by kind of upgrade (the same symbol everywhere), the today band and the dimmed rows
-  ck('lines: one straight vertical line per column, no horizontal or dashed connectors', await p.evaluate(() => document.querySelectorAll('.rk-vl').length === 2 && !document.querySelector('.rs-lines, .rk-grid > svg')), null);
+  ck('lines: one straight vertical line per column (in pieces coloured by what is researched, C16 B), no horizontal or dashed connectors', await p.evaluate(() => document.querySelectorAll('.rk-vs.s-end').length === 2 && !document.querySelector('.rk-vl, .rs-lines, .rk-grid > svg')), null);
   ck('symbols: Firepower a crosshair, Protection a shield, engines speed, Wide Tracks terrain, Composite Armour a defence upgrade; the IFV\'s Firepower the same symbol as the tank\'s; no picture in an upgrade', await p.evaluate(() => { const k = id => { const s = document.querySelector(`.rnode[data-id="${id}"] svg.rk-sym`); return s ? s.getAttribute('class') : ''; }; return /s-fire\b/.test(k('tank_fp')) && /s-fire\b/.test(k('ifv_fp')) && /s-shield\b/.test(k('tank_pr')) && /s-speed/.test(k('tank_eng')) && /s-terrain/.test(k('tank_terr')) && /s-shieldUp/.test(k('tank_armor')) && !document.querySelector('.rnode.k-kit img, .rnode.k-eng img, .rnode.k-kit .rk-scn, .rnode.k-eng .rk-scn'); }), null);
   ck('today: a glowing line under today\'s rows, a tinted band above it, the rows below dimmed, a DAY tag at its left end', await p.evaluate(() => { const n = document.querySelector('.rk-now'), b = document.querySelector('.rk-band'), d = document.querySelector('.rk-dim'), tg = document.querySelector('.rk-dtag'); if (!n || !b || !d || !tg) return false; const N = n.getBoundingClientRect(), B = b.getBoundingClientRect(), D = d.getBoundingClientRect(), T = tg.getBoundingClientRect(); return Math.abs(B.bottom - N.top - 2) < 2 && Math.abs(D.top - N.top - 2) < 2 && getComputedStyle(n).boxShadow !== 'none' && T.top >= N.top - 1 && T.right <= N.left + 1; }), null);
-  ck('grid: alternating column shading and + marks at the inner cell corners', await p.evaluate(() => /repeating-linear-gradient/.test(getComputedStyle(document.querySelector('.rk-colbg')).backgroundImage) && document.querySelectorAll('.rk-pl').length === +getComputedStyle(document.querySelector('.rk-tree')).getPropertyValue('--rows')), null);
+  ck('grid (owner 2026-12-02, C16 B): one calm background with a hairline between columns, no alternating shading, no + marks', await p.evaluate(() => !/repeating-linear-gradient/.test(getComputedStyle(document.querySelector('.rk-colbg')).backgroundImage) && !document.querySelector('.rk-pl')), null);
   // ---- detail card and the two slots
   await p.click('.rnode[data-id="u_ifv"]'); await p.waitForTimeout(250);
   let c = await card();
@@ -65,16 +65,16 @@ const T0 = Date.now();
   ifv = await node('u_ifv');
   const s1 = await p.evaluate(() => ({ slot: document.querySelector('#rslot1').innerText.replace(/\s+/g, ' '), R: { ...window.__im.S.nations[0].research }, cash: window.__im.S.nations[0].cash }));
   ck('slot #1: the project starts there, is paid for, the card closes and the node shows it runs', /Infantry Fighting Vehicle/.test(s1.slot) && s1.R.id === 'u_ifv' && s1.R.lv === 1 && s1.R.h === 72 && Math.round(s1.cash) === 4000 - 59 && /st-run/.test(ifv.cls) && /c-green/.test(ifv.cls) && !(await card()), [s1, ifv.cls]);
-  await cat('tac'); await p.click('.rnode[data-id="u_int"]'); await p.waitForTimeout(200); c = await card();
+  await cat('tac'); await p.click('.rnode[data-id="u_asf"]'); await p.waitForTimeout(200); c = await card();
   ck('card: the next project offers slot #2', /^start$/i.test(c.btn.trim()) && /slot #2/i.test(c.title), c);
   await p.click('.rs-card .rs-db .btn'); await p.waitForTimeout(300);
-  const s2 = await p.evaluate(() => ({ slot: document.querySelector('#rslot2').innerText.replace(/\s+/g, ' '), R2: { ...window.__im.S.nations[0].research2 } })); const int = await node('u_int');
-  ck('slot #2: runs at the same time', /Interceptor/.test(s2.slot) && s2.R2.id === 'u_int' && /st-run/.test(int.cls) && / q/.test(int.cls), [s2, int.cls]);
+  const s2 = await p.evaluate(() => ({ slot: document.querySelector('#rslot2').innerText.replace(/\s+/g, ' '), R2: { ...window.__im.S.nations[0].research2 } })); const a2 = await node('u_asf');
+  ck('slot #2: runs at the same time', /Air Superiority Fighter/.test(s2.slot) && s2.R2.id === 'u_asf' && /st-run/.test(a2.cls) && / q/.test(a2.cls), [s2, a2.cls]);
   await p.click('.rnode[data-id="u_jet"]'); await p.waitForTimeout(200); c = await card();
   ck('card: with both slots busy the button gives the reason from the rules', c.dis && /Both slots busy/.test(c.btn), c.btn);
   const asf = await node('u_asf');
-  ck('elite: the Air Superiority Fighter keeps its gold star badge in its column header, none on the diamond', !asf.badge && await p.evaluate(() => !!document.querySelectorAll('.rk-hd')[2].querySelector('.relite') && document.querySelectorAll('.rk-hd')[2].classList.contains('elite')), asf);
-  ck('connectors: no family or elbow lines, one straight line per column (three columns)', await p.evaluate(() => document.querySelectorAll('.rk-vl').length === 3 && !document.querySelector('.rs-lines')), null);
+  ck('elite: the Air Superiority Fighter keeps its gold star badge in its column header, none on the diamond', !asf.badge && await p.evaluate(() => !!document.querySelectorAll('.rk-hd')[1].querySelector('.relite') && document.querySelectorAll('.rk-hd')[1].classList.contains('elite')), asf);
+  ck('connectors: no family or elbow lines, one straight line per column (two columns: the Interceptor\'s left in anti-air job 2)', await p.evaluate(() => document.querySelectorAll('.rk-vs.s-end').length === 2 && !document.querySelector('.rs-lines')), null);
   await shut(); await p.waitForTimeout(150);
   await p.click('#rslot1'); await p.waitForTimeout(250);
   ck('tapping a running slot opens that node in its category', await p.evaluate(() => /Armoured Forces/i.test(document.querySelector('.rs-thead > b').innerText) && /sel/.test(document.querySelector('.rnode[data-id="u_ifv"]').className)), null);
@@ -136,12 +136,12 @@ const T0 = Date.now();
     return o; });
   ck('computer players fill both slots: one with science, one with engineering', A.kinds.every(k => k[0] && k[1] && (k[0] === 'eng') !== (k[1] === 'eng')), A.kinds);
   await p.close();
-  // ---- phone: four columns fit beside the day column (no sideways scroll), the headers and the day column stay put, the card is a box over the tree
+  // ---- phone: five support columns fit beside the day column (no sideways scroll), the headers and the day column stay put, the card is a box over the tree
   const q = await boot({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await q.emulateMedia({ reducedMotion: 'reduce' });
   await q.evaluate(() => { window.__im.S.hour = 5*24; }); await q.click('[data-act="research-open"]'); await q.waitForTimeout(350); await q.click('[data-act="rbranch"][data-b="sup"]'); await q.waitForTimeout(300);
   const ph0 = await q.evaluate(() => { const sc = document.getElementById('rtscroll'); return { sw: sc.scrollWidth, cw: sc.clientWidth, pageW: document.documentElement.scrollWidth, card: !!document.querySelector('.rs-card'), cols: document.querySelectorAll('.rk-hd').length }; });
-  ck('phone: four columns fit the phone beside the day column, nothing scrolls sideways', ph0.cols === 4 && ph0.sw <= ph0.cw + 1 && ph0.pageW <= 431 && !ph0.card, ph0);
+  ck('phone: the five support columns (four before the Mobile Anti-Air gun) fit the phone beside the day column, nothing scrolls sideways', ph0.cols === 5 && ph0.sw <= ph0.cw + 1 && ph0.pageW <= 431 && !ph0.card, ph0);
   await q.evaluate(() => { document.getElementById('rtscroll').scrollTop = 120; }); await q.waitForTimeout(100);
   const ph1 = await q.evaluate(() => { const sc = document.getElementById('rtscroll').getBoundingClientRect(), d = document.querySelector('.rk-days').getBoundingClientRect(), h = document.querySelector('.rk-hds').getBoundingClientRect(); return { dayLeft: Math.round(d.left - sc.left), headTop: Math.round(h.top - sc.top) }; });
   ck('phone: the column headers stay in place while the tree scrolls, the day column at the left edge', ph1.dayLeft === 0 && ph1.headTop === 0, ph1);
@@ -164,6 +164,33 @@ const T0 = Date.now();
       let bad = 0, dup = 0; for (const n of document.querySelectorAll('.rnode')){ const r = n.querySelector('.dm').getBoundingClientRect(), k = getComputedStyle(n).getPropertyValue('--c') + ':' + getComputedStyle(n).getPropertyValue('--r'); if (cells.has(k)) dup++; cells.add(k); if (r.left < d.right - 2 || r.right > W) bad++; }
       return { c, bad, dup, side: sc.scrollWidth > sc.clientWidth + 1 }; }, c)); }
   ck('phone 390: in every category one node per cell, every diamond inside the screen and clear of the day column, no sideways scroll', lab.length === 10 && lab.every(x => !x.bad && !x.dup && !x.side), lab);
+  // every picture INSIDE its node's diamond (owner 2026-12-02, C16: "Keep every picture inside its box"): in every category, on desktops of 1440 and 1280, a 390 px
+  // and a 360 px phone, the screen is taken with the pictures and icons hidden and shown (grown 4% as on hover); every pixel that changes must lie inside the diamond of
+  // its nearest node (|dx| + |dy| <= the half-diagonal, 2 px to spare for the soft shadow), at the top and the bottom of each category's tree
+  const PICS = '.rnode .rk-cut, .rnode .rk-uic svg, .rnode .rk-face > svg';
+  const shot = async (pg, on) => { await pg.evaluate(([P, on]) => { for (const e of document.querySelectorAll(P)){ e.style.visibility = on ? '' : 'hidden'; e.style.transform = on ? 'scale(1.04)' : ''; e.style.transition = 'none'; } }, [PICS, on]);
+    await pg.waitForTimeout(60); return 'data:image/png;base64,' + (await pg.screenshot()).toString('base64'); };
+  const inside = async pg => { const out = []; await pg.evaluate(() => { const r = document.querySelector('[data-act="rbranch"]'); if (!document.querySelector('[data-act="rback"]') && !(r && r.offsetParent)) document.querySelector('[data-act="research-open"]').click(); }); await pg.waitForTimeout(400);
+    for (const c of ['inf', 'arm', 'sup', 'aas', 'tac', 'uns', 'str', 'nav', 'msl', 'cmd']){ await pg.evaluate(() => { const x = document.querySelector('[data-act="rback"]'); if (x) x.click(); }); await pg.waitForTimeout(120); await pg.click(`[data-act="rbranch"][data-b="${c}"]`); await pg.waitForTimeout(400);
+      for (const end of [0, 1]){ await pg.evaluate(end => { const s = document.querySelector('.rk-scroll'); if (s) s.scrollTop = end ? s.scrollHeight : 0; }, end); await pg.waitForTimeout(150);
+        const A = await shot(pg, false), B = await shot(pg, true);
+        out.push(await pg.evaluate(async ([A, B, c, end]) => { const ld = u => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.src = u; });
+          const [a, b] = await Promise.all([ld(A), ld(B)]), W = a.naturalWidth, H = a.naturalHeight, k = W/innerWidth;
+          const px = im => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); x.drawImage(im, 0, 0); return x.getImageData(0, 0, W, H).data; };
+          const pa = px(a), pb = px(b), N = [...document.querySelectorAll('.rnode')].map(n => { const r = n.querySelector('.dm').getBoundingClientRect(); return { id: n.dataset.id, x: (r.left + r.right)/2, y: (r.top + r.bottom)/2, R: r.width/2, worst: 0, n: 0 }; });
+          let seen = 0;
+          for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ const i = (y*W + x)*4; if (Math.max(Math.abs(pa[i] - pb[i]), Math.abs(pa[i + 1] - pb[i + 1]), Math.abs(pa[i + 2] - pb[i + 2])) < 40) continue;
+            const X = (x + .5)/k, Y = (y + .5)/k; let m = null, md = 1e9; for (const n of N){ const d = Math.hypot(X - n.x, Y - n.y); if (d < md){ md = d; m = n; } }
+            if (!m || md > m.R*2) continue; seen++; m.n++; const o = Math.abs(X - m.x) + Math.abs(Y - m.y) - m.R; if (o > m.worst) m.worst = o; }
+          const bad = N.filter(n => n.worst > 2).map(n => [n.id, +n.worst.toFixed(1)]);
+          return { c, end, nodes: N.filter(n => n.n).length, seen, bad }; }, [A, B, c, end])); } }
+    await pg.evaluate(P => { for (const e of document.querySelectorAll(P)){ e.style.visibility = e.style.transform = e.style.transition = ''; } }, PICS);
+    return out; };
+  // (one page at a time: four game pages at once can run the machine out of memory)
+  for (const [nm, vp] of [['phone 390', null], ['desktop 1440', { viewport: { width: 1440, height: 900 } }], ['desktop 1280', { viewport: { width: 1280, height: 720 } }], ['phone 360', { viewport: { width: 360, height: 800 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }]]){
+    const pg = vp ? await boot(vp) : r3; await pg.evaluate(() => { const x = document.querySelector('.rs-card [data-act="rcard-x"]'); if (x) x.click(); });
+    const L = await inside(pg); ck(`pictures inside their diamonds (${nm}): no pixel of a node's picture or icon, grown as on hover, falls outside its diamond`, L.length === 20 && L.every(x => !x.bad.length) && L.reduce((a, x) => a + x.nodes, 0) > 150, L.filter(x => x.bad.length).concat([{ nodes: L.reduce((a, x) => a + x.nodes, 0) }]));
+    if (vp) await pg.close(); }
   await r3.close();
   await q.close();
   const bad = checks.filter(c => !c.ok);

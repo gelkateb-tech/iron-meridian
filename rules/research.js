@@ -74,6 +74,7 @@ const rSpecTerr = (n, f) => f > 1 ? 1 + (f - 1)*[1, 1.25, 1.5][rLevel(n, 'spec_t
 const rSightF = (n, t) => n >= 0 && t === 'spec' && has(n, 'spec_eye') ? 1.5 : 1;   // Night Optics: Special Forces see 50% farther
 const rRangeKm = (n, t) => (RANGE_KM[t] || 0) + (t === 'mlrs' && n >= 0 && has(n, 'mlrs_rng') ? RANGE_ER : 0);   // attack range in km (RANGE_KM); Extended-Range Rockets: Rocket Artillery +50 km
 const rSamNear = n => has(n, 'sam_g2') ? 1 : 0.35;                                                    // Long-Range SAM: neighbouring provinces at full strength
+const rMaaF = n => n >= 0 && has(n, 'maa_g2') ? 1.25 : 1;                                             // Gun-Missile System (Mobile Anti-Air gun): downs 25% more drones
 const rJamF = n => [1, 1.2, 1.4][rLevel(n, 'jam_band')] || 1;                                         // Wideband Jamming
 const rPack = (n, t) => UNITS[t].pack || 1;                                                          // units per card: six swarm drones, the same for every card, new or fielded (Bigger Salvo is gone)
 const rKoHours = n => has(n, 'sdrone_hit') ? 36 : 24;                                                 // Bunker-Buster Warhead
@@ -84,8 +85,8 @@ const rUavSightK = n => [1, 1.15, 1.3][rLevel(n, 'drone_sens')] || 1;   // Wide-
 const rMarkLv = (n, t, e) => n >= 0 && S && S.nations[n] ? rMarkT(S.nations[n].tech || {}, t, e) : 0;   // Firepower / Protection level 0 to 3
 const rAewK = n => [1, 1.15, 1.3][rLevel(n, 'awacs_radar')] || 1, rAewR = n => AEW_R*rAewK(n), rAewF = n => has(n, 'awacs_link') ? 1.35 : 1.25;   // High-Power Radar; Fighter Data Link
 const rDeckRate = n => 0.2;                                                                           // repairs aboard a carrier, per day (Flight-Deck Crews is gone: the base rate)
-// flight speed: an aircraft type's research speed bonus (the fx spd of its line: Fourth-Generation Interceptor +2 of 20, Supersonic Bomber +3 of 9) as
-// a factor on its flight speed (wingSpd, rules/air.js): +10% and +33%. Shortages do not slow aircraft (st() would: a ground rule)
+// flight speed: an aircraft type's research speed bonus (the fx spd of its line: Supersonic Bomber +3 of 9) as
+// a factor on its flight speed (wingSpd, rules/air.js): +33%. Shortages do not slow aircraft (st() would: a ground rule)
 function rAirSpdF(n, t){ const b = UNITS[t].spd; if (n < 0 || !b || !S || !S.nations[n]) return 1; const T = S.nations[n].tech || {}; let v = 0;
   for (const nd of RNODES_U[t] || []){ const l = +T[nd.id] || 0; for (let i = 0; i < l && i < nd.lv.length; i++) v += nd.lv[i].fx.spd || 0; }
   return 1 + v/b; }

@@ -4,7 +4,7 @@
 //   const SC = require('./rebels2-scene.js'); await SC.start(page, 'Poland'); const s = await SC.dresden(page, {mor:28, inf:2, hour:...});
 const pickNation = require('./pick-nation.js');
 exports.start = async function start(p, nation = 'Poland', page){
-  await p.goto('file://' + page + '?start=nations'); await p.waitForSelector('[data-act="pick"]'); await p.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
+  await p.goto('file://' + page + '?start=nations'); await require('./pick-nation.js').toPicker(p); await p.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
   await pickNation(p, nation); await p.click('[data-act="begin"]'); await p.click('[data-act="start"]');
   await p.waitForFunction(() => window.__im && window.__im.S && !window.__im.camFly, null, {timeout:60000}); await p.waitForTimeout(400);
   await p.addStyleTag({content:'#ftip{display:none !important}'}); p._hideToasts = await p.addStyleTag({content:'#toasts, .toast, #toast{display:none !important}'});

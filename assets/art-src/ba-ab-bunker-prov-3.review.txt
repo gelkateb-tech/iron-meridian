@@ -1,0 +1,3 @@
+FLAG
+- 3. Background shows visible square inpainting seams and uneven shading in the upper left.
+- 4. Subject is not cropped tight, filling significantly less than 90 percent of the frame.
