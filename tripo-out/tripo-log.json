@@ -75,6 +75,34 @@
       "download_host": "tripo-data.rg1.data.tripo3d.com",
       "file": "glb/tank-model.glb",
       "balance_after": 335
+    },
+    "jet-model": {
+      "task_id": "d5bd649b-3310-4bf0-8323-27a954ae773c",
+      "expected_cost": 30,
+      "status": "success",
+      "created": "2026-12-09T20:42:07.595Z",
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/jet-model.glb",
+      "render": "glb/jet-model-render.img",
+      "balance_after": 305
+    },
+    "frig-model": {
+      "task_id": "233f73d0-443d-4cd0-a02e-6ae26bea6e57",
+      "expected_cost": 30,
+      "status": "success",
+      "created": "2026-12-09T20:43:19.942Z",
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/frig-model.glb",
+      "render": "glb/frig-model-render.img",
+      "balance_after": 275
     }
   },
   "balance_checks": [
@@ -109,6 +137,18 @@
     {
       "at": "2026-12-04T23:30:25.442Z",
       "balance": 385
+    },
+    {
+      "at": "2026-12-09T20:41:45.063Z",
+      "balance": 335
+    },
+    {
+      "at": "2026-12-09T20:41:45.290Z",
+      "balance": 335
+    },
+    {
+      "at": "2026-12-09T20:42:04.571Z",
+      "balance": 335
     }
   ],
   "first_balance": 500,

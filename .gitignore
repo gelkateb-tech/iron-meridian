@@ -2,3 +2,7 @@
 node_modules/
 dist/
 __pycache__/
+
+# Tripo downloads (untrusted, full size): kept on the tripo-originals branch, never here
+tripo-out/glb/
+tripo-out/orig/

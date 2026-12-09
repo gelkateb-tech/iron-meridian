@@ -38,7 +38,7 @@ BR = 'shots'
 MAXW = 1600
 KEEP_DAYS = 14
 TRAILER = ('Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n'
-           'Claude-Session: https://claude.ai/code/session_01KVGBc2Umi6eiR6tSvLXXtJ')
+           'Claude-Session: ' + os.environ.get('SHOTS_SESSION', 'https://claude.ai/code/session_01KVGBc2Umi6eiR6tSvLXXtJ'))
 README = """# Screenshots and messages for the owner
 
 This branch only holds the screenshots, sheets and messages sent to the owner,
