@@ -21,7 +21,7 @@ function aiTrade(n){ const T = S.trade; if (!T || !S.nations[n].alive) return; c
   if (!warsOf(n).length){ for (const a of fleets) if (a.blk && a.blk.ai) delete a.blk; return; }
   const foe = T.routes.filter(r => r.kind === 'sea' && !trMine(r, n) && trHostile(r, n)); if (!foe.length) return;
   const zv = new Map(); for (const r of foe){ const v = ((r.va ? r.va.cash : 0) + (r.vb ? r.vb.cash : 0)); for (const z of r.path) zv.set(z, (zv.get(z) || 0) + v); }
-  const guardAt = (x, y, km) => { let g = 0; for (const l of SEAA.values()) for (const b of l) if (b.owner >= 0 && atWar(n, b.owner)){ const [bx, by] = armyXY(b); if (Math.hypot(bx - x, by - y)/KM_W <= km) g += navPw(b); } return g; };
+  const guardAt = (x, y, km) => { let g = 0; for (const l of SEAA.values()) for (const b of l) if (b.owner >= 0 && atWar(n, b.owner)){ const [bx, by] = armyXY(b); if (Math.hypot(bx - x, by - y)/KM_W <= km) g += navPw(b)*stackStr(b); } return g; };   // (army efficiency both ways, rules/combat.js stackStr)
   // 4. blockade: one fleet of frigates or cruisers (two for a navy of four fleets or more) closes the chokepoint, or the port approach, that
   // carries the most enemy trade within reach; it lifts the blockade when it has stopped nothing for four days or the war is over
   { for (const a of fleets) if (a.blk && a.blk.ai && S.hour - a.blk.t > 96 && !T.routes.some(r => r.bk === a.id)) delete a.blk;
@@ -32,14 +32,14 @@ function aiTrade(n){ const T = S.trade; if (!T || !S.nations[n].alive) return; c
         for (const [o, c] of ends){ if (o < 0 || !atWar(n, o)) continue; const C = trCells(); sites.push({x:C.cx[c], y:C.cy[c], z:G.prov[c], v:(r.va ? r.va.cash : 0) + (r.vb ? r.vb.cash : 0)}); } }
       for (const s of sites.sort((p, q) => q.v - p.v)){ if (have >= want) break; if (armiesOf(n).some(b => b.blk && b.dest && Math.hypot(b.dest.x - s.x, b.dest.y - s.y) < 1)) continue;
         let pick = null, bd = 1e9; for (const a of fleets){ if (a.escort != null || a.raid || a.blk || a.path.length || healthFrac(a) < 0.6 || !(a.u.frig || a.u.crui)) continue; const d = hexDist(G.P[a.at].cc, G.P[s.z].cc); if (d < bd && d < 30){ bd = d; pick = a; } }
-        if (!pick || guardAt(s.x, s.y, 300) > navPw(pick)*1.2 || !fleetGo(pick, s.z, s.x, s.y)) continue; pick.blk = {t:S.hour, ai:1}; have++; } } }
+        if (!pick || guardAt(s.x, s.y, 300) > navPw(pick)*stackStr(pick)*1.2 || !fleetGo(pick, s.z, s.x, s.y)) continue; pick.blk = {t:S.hour, ai:1}; have++; } } }
   let raiding = fleets.filter(a => a.raid).length; const cap = Math.max(1, Math.ceil(fleets.length*(threat.length ? 0.5 : 0.7)));
   for (const a of fleets){ if (raiding >= cap) break; if (a.escort != null || a.raid || a.blk || a.path.length || healthFrac(a) < 0.6 || !(a.u.sub || a.u.frig || a.u.crui)) continue;
     if (!G.P[a.at].sea && rng() < 0.4) continue;   // some fleets keep the old coastal patrol duty
-    const pw = navPw(a), seen = new Map([[a.at, 0]]), q = [a.at]; let best = -1, bs = 0;
+    const pw = navPw(a)*stackStr(a), seen = new Map([[a.at, 0]]), q = [a.at]; let best = -1, bs = 0;
     for (let h = 0; h < q.length; h++){ const u = q[h], du = seen.get(u); if (du >= 14) continue;
       for (const v of G.P[u].nbs){ if (seen.has(v) || !G.P[v].sea) continue; seen.set(v, du + 1); q.push(v); const val = zv.get(v); if (!val) continue;
-        let guard = 0; for (const w of [v, ...G.P[v].nbs]) for (const x of SEAA.get(w) || []) if (x.owner >= 0 && atWar(n, x.owner)) guard += navPw(x);
+        let guard = 0; for (const w of [v, ...G.P[v].nbs]) for (const x of SEAA.get(w) || []) if (x.owner >= 0 && atWar(n, x.owner)) guard += navPw(x)*stackStr(x);
         if (guard > pw*1.2) continue; const sc = val/(1 + du*0.25)*(a.u.sub ? 1.2 : 1); if (sc > bs){ bs = sc; best = v; } } }
     if (best < 0) continue; const fr = foe.find(r => r.path.includes(best)), sp = trSpot(fr, best) || {x:G.P[best].x, y:G.P[best].y};
     if (!fleetGo(a, best, sp.x, sp.y)) continue; a.raid = {r:fr.id, z:best, t:S.hour}; raiding++; } }
@@ -306,16 +306,17 @@ function aiGarrison(n, idleBy){ const want = [], gar = AIT ? AIT.gar : new Set()
     if (got >= need) continue;
     // the nearest idle stacks over its own land (within 6 provinces, two days' march), not the capital's garrison when it is threatened
     const seen = new Map([[p, 0]]), q = [p];
-    for (let h = 0; h < q.length && got < need; h++){ const u = q[h], du = seen.get(u); if (du >= 6) continue;
+    for (let h = 0; h < q.length && got < need && aiStkRoom(p); h++){ const u = q[h], du = seen.get(u); if (du >= 6) continue;   // (at most 5 own armies in or heading to p: aiStkRoom)
       for (const v of G.P[u].nbs){ if (seen.has(v) || G.P[v].sea || S.owner[v] !== n) continue; seen.set(v, du + 1); q.push(v);
-        if (v === S.nations[n].capital && threatNear(v, n)) continue; if (S.battles.includes(v)) continue;
-        const L = idleBy.get(v) || []; for (const a of L.filter(ok)){ if (got >= need) break; if (G.P[v].city && morShown(v) <= MOR.aiGar) continue;   // (not from another burning city)
+        if (S.battles.includes(v)) continue;
+        const L = idleBy.get(v) || []; for (const a of L.filter(a0 => ok(a0) && !capKept(a0))){   // (not the armies a threatened capital keeps: aiCapKeep) if (got >= need) break; if (G.P[v].city && morShown(v) <= MOR.aiGar) continue;   // (not from another burning city)
           const pth = pathFor(a, a.at, p); if (!pth.length || pth.some(w => G.P[w].sea) || etaHours(a, pth) > 48) continue; const g = groundN(a), w0 = need - got;
-          if (g - w0 >= CAP_MIN + 1){ const [b] = splitPlan(a, [aiTakeN(a, w0)]); if (b){ b.path = pth; b.forced = true; got += groundN(b); keep(b, null); } }
-          else { a.path = pth; a.forced = true; got += g; keep(a, L); } } } } } }
+          if (!aiStkRoom(p)) break;
+          if (g - w0 >= CAP_MIN + 1){ const [b] = splitPlan(a, [aiTakeN(a, w0)]); if (b){ b.path = pth; b.forced = true; got += groundN(b); keep(b, null); aiStkGo(b, b.at, p); } }
+          else { a.path = pth; a.forced = true; got += g; keep(a, L); aiStkGo(a, a.at, p); } } } } } }
 /* ---------------- AI ---------------- */
 let PPC = {v:-1, m:null};
-function provPowers(){ if (PPC.v !== tickVer || PPC.S !== S || !keep()){ if (PPC.v === tickVer && PPC.S === S) return PPC.m; const m = new Map(); for (const a of S.armies){ if (a.to !== null || a.fly) continue; let e = m.get(a.at); if (!e) m.set(a.at, e = []); e.push([a.owner, power(a), 1/digF(a)]); } if (!keep()) return m; PPC = {v:tickVer, S, m}; } return PPC.m; }
+function provPowers(){ if (PPC.v !== tickVer || PPC.S !== S || !keep()){ if (PPC.v === tickVer && PPC.S === S) return PPC.m; const m = new Map(); for (const a of S.armies){ if (a.to !== null || a.fly) continue; let e = m.get(a.at); if (!e) m.set(a.at, e = []); e.push([a.owner, power(a)*stackStr(a), 1/digF(a)]); } if (!keep()) return m; PPC = {v:tickVer, S, m}; } return PPC.m; }
 function defPower(p, n){
   let d = 0; for (const [o, pw, dg] of (provPowers().get(p) || [])) if (o !== n) d += pw*(dg || 1);   // (dg: 1/DIG_DEF for a dug-in defender)
   if (S.owner[p] !== n){ d *= 1.25/(1 - bunkerRed(bunkerLv(p)))*(G.P[p].sea ? 1 : terr(p).def); }   // (the computer reads a foreign Bunker, as it reads every building)   // the AI reads terrain: dug in on a mountain counts for more
@@ -324,10 +325,38 @@ function defPower(p, n){
 // the Bunker level the computer wants in its city p (levels 1-5): its capital, once enemy forces stand next to it, level 3 (5 for an empire
 // of over 150 provinces, 4 with money to spare; the old Fortifications II and III), and level 1 whenever it is at war (2 with money to spare); another city with
 // buildings worth shielding (a Missile Silo, Airbase II, Naval Yard II, Army Base III) level 1 when enemies stand next to it and money allows
-function aiBunkerWant(n, p, N, provs){ const thr = threatNear(p, n);
+function aiBunkerWant(n, p, N, provs){ const thr = aiThreat(p, n) > 0;
   if (p === N.capital) return thr ? (provs > 150 ? 5 : N.cash > 500 ? 4 : 3) : warsOf(n).length ? (N.cash > 350 ? 2 : N.cash > 90 ? 1 : 0) : 0;
   const B = S.bld[p]; return thr && N.cash > 250 && (B.silo > 0 || B.air >= 2 || B.yard >= 2 || B.fac >= 3) ? 1 : 0; }
-function threatNear(p, n){ return G.P[p].nbs.some(v => (byAt(v) || S.armies).some(a => a.at === v && a.owner >= 0 && atWar(n, a.owner) && count(a) > 0)); }
+// THE "128" FIX (anti-air plan job 1, docs/ANTIAIR-SPEEDS-STACKS-PROPOSAL.md section 4 C): the threat to province p is a number, the enemy LAND
+// power standing in and next to it (troops on ships count at 70%, ships and aircraft not at all), with the number of those enemy land forces.
+// Before, a yes / no test (any enemy force next door, three frigates or a column of 4 passing by) froze every army in the capital while new ones
+// kept arriving: 132 units in 14 armies at Oslo on day 100
+const landPw = a => { const V = a.owner < 0 ? ST_NEU : stRows(a.owner); let s = 0; for (const t of GROUND_T){ const v = a.u[t]; if (v){ const r = V[t]; s += v*(r.atk + r.def)*r.hp/10; } } return s*moraleF(a); };
+let THC = {v:-1, S:null, m:null};
+function aiThreatOf(p, n){ if (THC.v !== tickVer || THC.S !== S || !keep()) THC = {v:tickVer, S, m:new Map()}; const key = n*1e6 + p; let r = THC.m.get(key); if (r) return r;
+  r = {pw:0, k:0}; for (const v of [p, ...G.P[p].nbs]) for (const a of byAt(v) || S.armies){ if (a.at !== v || a.owner < 0 || a.air || a.fly || !atWar(n, a.owner) || !groundN(a)) continue;
+    r.pw += landPw(a)*stackStr(a)*(onWater(a) ? 0.7 : 1); r.k++; }   // (army efficiency both ways: an army of 40 threatens like 10)
+  if (keep()) THC.m.set(key, r); return r; }
+const aiThreat = (p, n) => aiThreatOf(p, n).pw;
+// a threatened province not yet held strongly enough: own land power standing there under 1.5 x the threat + 10 (the capital's call for infantry)
+function aiCapShort(n, p){ const T = aiThreat(p, n); if (!(T > 0)) return false; let have = 0; for (const a of stationaryAt(p)) if (a.owner === n) have += landPw(a); return have < 1.5*T + 10; }
+// the armies the capital keeps while threatened (proposal 4 C 2): its idle land armies, strongest first, until the power standing there reaches
+// 1.5 x the threat + 10, and at most max(5, the enemy land armies in and next to it) of them. The rest are free for attacks, front defence and spreading out
+function aiCapKeep(n, idleBy){ const cap = S.nations[n].capital, kept = new Set(); if (cap == null || S.owner[cap] !== n) return kept;
+  const T = aiThreatOf(cap, n); if (!(T.pw > 0)) return kept;
+  const list = (idleBy.get(cap) || []).filter(a => count(a) && !a.air && groundN(a) && !shipsN(a)).sort((x, y) => landPw(y) - landPw(x) || x.id - y.id);
+  let have = 0; for (const a of stationaryAt(cap)) if (a.owner === n && !list.includes(a)) have += landPw(a);   // (the infantry garrison and forces passing through)
+  const need = 1.5*T.pw + 10, most = Math.max(AI_ARMIES, T.k);
+  for (const a of list){ if (have >= need || kept.size >= most) break; kept.add(a); have += landPw(a); }
+  return kept; }
+const capKept = a => !!(AIT && AIT.capKeep && AIT.capKeep.has(a));
+// the computer's own land forces standing in or heading to each province (the 5-army rule, proposal 4 C 3; sea provinces with troops on board count
+// too): kept up to date as orders are given (aiStkGo)
+function aiStacksAt(n){ const m = new Map(); for (const a of armiesOf(n)) if (!a.air && !a.fly && groundN(a) && count(a)){ const p = a.path.length ? a.path[a.path.length - 1] : a.to ?? a.at; m.set(p, (m.get(p) || 0) + 1); } return m; }
+const aiStkN = p => AIT && AIT.stk ? AIT.stk.get(p) || 0 : 0;
+const aiStkRoom = p => aiStkN(p) < AI_ARMIES;
+function aiStkGo(a, from, to){ if (!AIT || !AIT.stk || from === to) return; AIT.stk.set(from, Math.max(0, (AIT.stk.get(from) || 1) - 1)); AIT.stk.set(to, (AIT.stk.get(to) || 0) + 1); }
 const EMC = {};
 function enemyMix(n){
   const ck = EMC[n]; if (ck && ck.v === tickVer && ck.S === S) return ck.r;
@@ -425,30 +454,41 @@ function aiPlan(n){ const P0 = (S.plans || (S.plans = {}))[n];
   for (const p0 of ownedBy(foe)){ const P = G.P[p0]; if (P.sea) continue; const stage = P.nbs.filter(v => S.owner[v] === n && !G.P[v].sea); if (!stage.length) continue;
     const v = (P.city ? 3 : 1) + (isCapital(P.id) ? 4 : 0) + (P.oil ? 1 : 0) + stage.length*0.6, dp = defPower(P.id, n), rx = stage.filter(s0 => riverX(s0, P.id)).length/stage.length, sc = v/(8 + dp)*(1 - 0.2*rx); if (sc > bv){ bv = sc; best = {tgt:P.id, stage, foe, made:S.hour}; } }
   if (best) S.plans[n] = best; else delete S.plans[n]; return best; }
+// (a force's strength as the computer reckons it: its power times its army efficiency, both ways, rules/combat.js stackStr)
+const pwS = a => power(a)*stackStr(a);
 function aiOperate(n, idle){ const plan = aiPlan(n), N = S.nations[n], used = new Set();
   // 1. front defence: send the nearest idle reserve to an own border province that faces a much stronger enemy stack
-  for (const p0 of ownedBy(n)){ const P = G.P[p0]; if (P.sea) continue; let threat = 0; for (const v of P.nbs){ if (S.owner[v] >= 0 && atWar(n, S.owner[v])) threat += stationaryAt(v).filter(b => b.owner === S.owner[v]).reduce((s0, b) => s0 + power(b), 0); }
+  for (const p0 of ownedBy(n)){ const P = G.P[p0]; if (P.sea) continue; let threat = 0; for (const v of P.nbs){ if (S.owner[v] >= 0 && atWar(n, S.owner[v])) threat += stationaryAt(v).filter(b => b.owner === S.owner[v]).reduce((s0, b) => s0 + pwS(b), 0); }
     if (P.id === N.capital){ const r2 = new Set(); for (const v of P.nbs) for (const w of G.P[v].nbs) if (w !== P.id && !P.nbs.includes(w)) r2.add(w);   // and the ring beyond, at 60%
-      for (const b of S.armies) if (r2.has(b.at) && b.owner >= 0 && b.owner !== n && !b.air && atWar(n, b.owner) && count(b)) threat += 0.6*power(b); }
-    if (P.city && S.battles.includes(P.id)) threat += stationaryAt(P.id).filter(b => b.owner >= 0 && atWar(n, b.owner)).reduce((s0, b) => s0 + power(b), 0)*1.5;   // a city already under attack
+      for (const b of S.armies) if (r2.has(b.at) && b.owner >= 0 && b.owner !== n && !b.air && atWar(n, b.owner) && count(b)) threat += 0.6*pwS(b); }
+    if (P.city && S.battles.includes(P.id)) threat += stationaryAt(P.id).filter(b => b.owner >= 0 && atWar(n, b.owner)).reduce((s0, b) => s0 + pwS(b), 0)*1.5;   // a city already under attack
     // the capital is defended against any raid (small strike groups now race along captured rail lines), and from further away
-    const capP = P.id === N.capital; if (threat < (capP ? 5 : 20)) continue; const here = stationaryAt(P.id).filter(b => b.owner === n).reduce((s0, b) => s0 + power(b), 0) + armiesOf(n).filter(b => b.path.length && b.path[b.path.length - 1] === P.id).reduce((s0, b) => s0 + power(b), 0);
+    const capP = P.id === N.capital; if (threat < (capP ? 5 : 20)) continue; const here = stationaryAt(P.id).filter(b => b.owner === n).reduce((s0, b) => s0 + pwS(b), 0) + armiesOf(n).filter(b => b.path.length && b.path[b.path.length - 1] === P.id).reduce((s0, b) => s0 + pwS(b), 0);
     // (stacks stay within the stack limit, so up to four of the nearest are sent until the province is held strongly enough)
-    let have = here; const tried = new Set(); for (let k = 0; k < 4 && have < threat*(capP ? 1.4 : 0.8); k++){
-      let pick = null, bd = 1e9; for (const a of idle){ if (used.has(a) || tried.has(a) || a.at === P.id || a.at === N.capital && threatNear(a.at, n) || power(a) < (capP ? 6 : 10)) continue; const d = hexDist(G.P[a.at].cc, P.cc); if (d < bd && d <= (capP ? 16 : 8)){ bd = d; pick = a; } }
-      if (!pick) break; tried.add(pick); const pth = pathFor(pick, pick.at, P.id); if (pth.length){ pick.path = pth; used.add(pick); have += power(pick); } } }
+    // (and at most 5 own armies standing in or heading to the province: aiStkRoom)
+    let have = here; const tried = new Set(); for (let k = 0; k < 4 && have < threat*(capP ? 1.4 : 0.8) && aiStkRoom(P.id); k++){
+      let pick = null, bd = 1e9; for (const a of idle){ if (used.has(a) || tried.has(a) || a.at === P.id || capKept(a) || power(a) < (capP ? 6 : 10)) continue; const d = hexDist(G.P[a.at].cc, P.cc); if (d < bd && d <= (capP ? 16 : 8)){ bd = d; pick = a; } }
+      if (!pick) break; tried.add(pick); const pth = pathFor(pick, pick.at, P.id); if (pth.length){ aiStkGo(pick, pick.at, P.id); pick.path = pth; used.add(pick); have += power(pick); } } }
   if (!plan) return used;
   // 2. gather at the staging provinces, then strike together from every side once strong enough
   const stage = plan.stage.filter(v => S.owner[v] === n); if (!stage.length){ delete S.plans[n]; return used; }
   const atStage = armiesOf(n).filter(a => !a.air && a.to === null && !a.path.length && stage.includes(a.at) && count(a) && (a.at !== N.capital || idle.includes(a)) && !(AIT && AIT.gar.has(a)));   // (not the capital's garrison, nor a burning city's: aiGarrison)
-  const massed = atStage.reduce((s0, a) => s0 + power(a)*terrFit(a, plan.tgt, true)*(riverX(a.at, plan.tgt) ? RIVER_ATK : 1), 0), need = defPower(plan.tgt, n)*1.5 + 10;
-  if (massed >= need){ for (const a of atStage){ const m = aiGunsStay(a, plan.tgt); if (m) orderMove(m, plan.tgt); used.add(a); } plan.launched = S.hour;   // (guns that can shell the target stay behind)
-    { const eta = atStage.filter(a => a.path.length).map(a => [a, etaHours(a)]), slow = Math.max(0, ...eta.map(e => e[1])); for (const [a, h] of eta) if (slow - h >= 3) a.delay = Math.min(36, Math.round(slow - h)); }   // all arrive together
-    if (isSeat(S.owner[plan.tgt])) tell(S.owner[plan.tgt], `${N.name} launches a coordinated assault on ${G.P[plan.tgt].cityName || G.P[plan.tgt].name} from ${(n0 => n0 + (n0 === 1 ? ' direction' : ' directions'))(new Set(atStage.map(a => a.at)).size)}!`, 'bad', plan.tgt);
+  const massed = atStage.reduce((s0, a) => s0 + pwS(a)*terrFit(a, plan.tgt, true)*(riverX(a.at, plan.tgt) ? RIVER_ATK : 1), 0), need = defPower(plan.tgt, n)*1.5 + 10;
+  // (at most 5 own armies in or heading to the target, the strongest first: the others hold one step back, in the staging provinces, and follow as
+  // room frees while the battle there goes on, proposal 4 C 7)
+  const wave = plan.launched != null && S.hour - plan.launched < 72 && S.battles.includes(plan.tgt);
+  if (massed >= need || wave){ const sent = [];
+    for (const a of atStage.slice().sort((x, y) => power(y) - power(x) || x.id - y.id)){ used.add(a); if (!aiStkRoom(plan.tgt)) continue; const m = aiGunsStay(a, plan.tgt); if (m){ orderMove(m, plan.tgt); if (m.path.length){ aiStkGo(m, m.at, plan.tgt); sent.push(m); } } }   // (guns that can shell the target stay behind)
+    if (!wave) plan.launched = S.hour;
+    { const eta = sent.map(a => [a, etaHours(a)]), slow = Math.max(0, ...eta.map(e => e[1])); for (const [a, h] of eta) if (slow - h >= 3) a.delay = Math.min(36, Math.round(slow - h)); }   // all arrive together
+    if (!wave && sent.length && isSeat(S.owner[plan.tgt])) tell(S.owner[plan.tgt], `${N.name} launches a coordinated assault on ${G.P[plan.tgt].cityName || G.P[plan.tgt].name} from ${(n0 => n0 + (n0 === 1 ? ' direction' : ' directions'))(new Set(sent.map(a => a.at)).size)}!`, 'bad', plan.tgt);
     return used; }
-  let i = 0; for (const a of idle){ if (used.has(a) || stage.includes(a.at) || power(a) < 14 || (a.at === N.capital && threatNear(a.at, n))) continue;
-    const st = stage[i++ % stage.length], d = hexDist(G.P[a.at].cc, G.P[st].cc); if (d > 14) continue;
-    const pth = pathFor(a, a.at, st); if (pth.length){ a.path = pth; used.add(a); } }
+  // (round-robin over the staging provinces that still have room for another army: at most 5 in or heading to each, aiStkRoom; with all of them
+  // full the rest wait where they are. plan.stage is every own province next to the target, so the extra armies gather on its other sides)
+  let i = 0; for (const a of idle){ if (used.has(a) || stage.includes(a.at) || power(a) < 14 || capKept(a)) continue;
+    let st = -1; for (let j = 0; j < stage.length; j++){ const v = stage[(i + j) % stage.length]; if (aiStkRoom(v)){ st = v; i += j + 1; break; } } if (st < 0) break;
+    const d = hexDist(G.P[a.at].cc, G.P[st].cc); if (d > 14) continue;
+    const pth = pathFor(a, a.at, st); if (pth.length){ aiStkGo(a, a.at, st); a.path = pth; used.add(a); } }
   for (const a of atStage) used.add(a);       // forces already in position wait for the rest
   return used; }
 // AI transport works, rate-limited (one new project a day at most, 1-2 running, a cash reserve kept): rails from the capital toward its fronts,
@@ -920,7 +960,7 @@ function aiTurn0(n, N){
     else if (S.bld[p].silo && S.queue[p].length < 2 && N.cash > aiMslCash(n, 'cm') && rng() < 0.25){ const k = has(n, 'msl2') && rng() < 0.4 ? 'bm' : 'cm'; if (mstock(p)[k] < 3 && N.cash > aiMslCash(n, k)) buildMissile(n, p, k); }
     if (S.bld[p].silo && S.queue[p].length < 2) aiWmdBuild(n, p, N);
     else if (!S.bld[p].silo && S.queue[p].length < 2 && warsOf(n).length && N.cash > aiMslCash(n, 'cm') && has(n, MISSILES.cm.tech) && mslHost(p) && rng() < 0.1 && mstock(p).cm < MSL_CITY) buildMissile(n, p, 'cm');   // cruise missiles without a silo too (AI-1: owner point 12), at war only
-    if (p === N.capital && S.queue[p].length < 3 && (threatNear(p, n) || enemiesAt(p, n)) && canAfford(n, 'inf')) recruit(n, p, 'inf');   // capital under threat: infantry first, savings or not
+    if (p === N.capital && S.queue[p].length < 3 && (aiCapShort(n, p) || enemiesAt(p, n)) && canAfford(n, 'inf')) recruit(n, p, 'inf');   // capital under threat (and not yet held strongly enough: aiCapShort): infantry first, savings or not
     else if (p === N.capital && S.queue[p].length < 2 && warsOf(n).length && canAfford(n, 'inf') && N.cash > 60){ const keep = Math.max(4, Math.min(12, Math.round(units*0.07)));   // at war: keep the garrison topped up
       if (stationaryAt(p).filter(b => b.owner === n && !b.air).reduce((s0, b) => s0 + count(b), 0) + S.queue[p].length < keep) recruit(n, p, 'inf'); }
     // MISSILES PLAN 2 (E): enemy missiles can reach it, or were fired at it: Mobile SAMs at its capital and its silo cities, 2 to 4 each (a silo city
@@ -937,15 +977,25 @@ function aiTurn0(n, N){
         if (t && aiSpare(n, t, true)) recruit(n, p, t); }
     }
   }
-  // idle forces per own province, packed into stacks within the stack limit (STACK_LIM): forces merge only while the result stays within it, and an
-  // idle stack over the limit (an old save, units built before the limit) is split into limit-sized forces. idleBy: province -> its idle stacks
+  // idle forces per own province, packed into stacks within their limits (STACK_LIM): forces merge only while the result stays within them, and an
+  // idle stack over a limit (an old save) is split into limit-sized forces. idleBy: province -> its idle stacks
+  // (best fit, the biggest first, each into the fullest stack it still fits in: 87 units make 9 armies, not 12 as first fit did, proposal 4 C 6.
+  // Batteries stay batteries and fleets stay fleets; ground units never join a force holding ships, nor ships one holding ground units: such a
+  // force would count its troops at sea once it sails, addendum section 5)
+  // (the mercenary outpost's guard, a.mg, is never packed: it stays at the outpost and is set apart, aiMercGuard)
   const idleBy = new Map(), mg = S.mc ? mercAt(n) : -1;
   for (const a of armiesOf(n)){ if (a.to !== null || a.path.length || a.air || S.owner[a.at] !== n || !count(a)) continue;
     if (a.mg){ if (a.at === mg){ AIT.gar.add(a); continue; } delete a.mg; }   // (the outpost's guard stays: aiMercGuard)
-    let list = idleBy.get(a.at); if (!list) idleBy.set(a.at, list = []);
-    const into = list.find(b => count(b) && gunsOnly(b) === gunsOnly(a) && shipsOnly(b) === shipsOnly(a) && !stackPenaltyIf(b, a).over); if (into) merge(into, a); else list.push(a); }   // (batteries stay batteries, fleets stay fleets)
+    let list = idleBy.get(a.at); if (!list) idleBy.set(a.at, list = []); list.push(a); }
+  const packOk = (b, a) => gunsOnly(b) === gunsOnly(a) && (shipsOnly(b) ? shipsOnly(a) : !shipsN(b) && !shipsN(a));
+  for (const [p, list] of idleBy){ if (list.length < 2) continue; const out = [];
+    for (const a of list.slice().sort((x, y) => count(y) - count(x) || x.id - y.id)){ let into = null;
+      for (const b of out) if (packOk(b, a) && !stackPenaltyIf(b, a).over && (!into || count(b) > count(into))) into = b;
+      if (into) merge(into, a); else out.push(a); }
+    idleBy.set(p, out); }
   removeEmpty();
   for (const list of idleBy.values()){ for (const a of list.slice()) list.push(...aiSplitToLimit(a)); }
+  if (AIT){ AIT.capKeep = aiCapKeep(n, idleBy); AIT.stk = aiStacksAt(n); }   // (the armies a threatened capital keeps: aiCapKeep; own land armies in or heading to each province: the 5-army rule)
   aiGarrison(n, idleBy);   // (burning cities and cities with rebels keep their garrison: habit 1)
   aiMercGuard(n, idleBy);
   // MISSILES PLAN 2 (E): the Mobile SAMs it keeps against enemy missiles stay at its capital and its silo cities, up to AI_SAM_WANT each (set apart
@@ -985,6 +1035,7 @@ function aiTurn0(n, N){
     const seen = new Set([a.at]), q = [a.at]; let dest = -1;
     for (let h = 0; h < q.length && dest < 0; h++) for (const v of G.P[q[h]].nbs){ if (seen.has(v)) continue; seen.add(v); if (S.owner[v] === n){ dest = v; break; } q.push(v); }
     const pth = dest >= 0 ? pathFor(a, a.at, dest) : []; if (pth.length){ a.path = pth; a.dest = null; a.forced = true; } }
+  if (AIT) AIT.stk = aiStacksAt(n);   // (counted again: the splits above made new armies)
   const planned = aiOperate(n, idleAll().filter(a => !a.air && !shipsOnly(a) && !gunsOnly(a) && !G.P[a.at].sea && S.owner[a.at] === n && (a.m ?? 80) >= 50));
   // NAVAL CITIES: ground forces left idle at sea (a landing refused on the way, a route planned again to none: rules/tick.js) are in no own province,
   // so the stacks above never hold them: they head for the nearest own province over the water, coming ashore at a naval city (landOk)
@@ -992,6 +1043,7 @@ function aiTurn0(n, N){
   // in case one opens, then disbands: it would otherwise sit at sea for good, paying upkeep)
   if (NAVAL_CITIES) for (const a of armiesOf(n)){ if (a.air || !ground(a) || !count(a)) continue;
     if (a.to !== null || a.path.length || a.sail || !G.P[a.at].sea){ if (a.seaIdle != null) delete a.seaIdle; continue; }
+    aiSplitToLimit(a, true);   // (a force idle at sea over 5, troops and ships counted together, splits where it stands: each share heads home below)
     const seen = new Set([a.at]), q = [a.at]; let dest = -1;
     for (let h = 0; h < q.length && dest < 0 && h < 4000; h++) for (const v of G.P[q[h]].nbs){ if (seen.has(v) || !canEnter(n, v) || (G.P[q[h]].sea && !G.P[v].sea && !landOk(a, v))) continue; seen.add(v); if (S.owner[v] === n){ dest = v; break; } q.push(v); }
     if (dest >= 0) a.path = pathFor(a, a.at, dest);
@@ -1011,7 +1063,7 @@ function aiTurn0(n, N){
     }
     if (S.owner[a.at] !== n){   // land it is taking: a force standing off the province's heart (after a clash on the road) walks to the city, which takes it
       if (!a.sail && !S.battles.includes(a.at) && capturable(n, a.at) && !atHeart(a) && ground(a)) orderSpot(a, G.P[a.at].x, G.P[a.at].y); continue; }
-    if (a.at === N.capital && threatNear(a.at, n)) continue;
+    if (capKept(a)) continue;
     if ((a.m ?? 80) < 50 || (a.resting && a.m < 70)){ a.resting = true; continue; } a.resting = false;
     if (gunsOnly(a)) continue;   // batteries fire from range (aiGuns), they do not march into battles
     ready.push(a); }
@@ -1021,7 +1073,7 @@ function aiTurn0(n, N){
   const used = new Set(), byAt = new Map(); for (const a of ready){ let l = byAt.get(a.at); if (!l) byAt.set(a.at, l = []); l.push(a); }
   for (const [p0, grp0] of byAt){ let left = grp0.filter(a => !used.has(a));
     for (let round = 0; round < 3 && left.length; round++){
-      const pw = left.reduce((s0, a) => s0 + power(a)*stackDmg(a), 0); if (pw < 14) break;
+      const pw = left.reduce((s0, a) => s0 + power(a)*stackStr(a), 0); if (pw < 14) break;
       const lead = left.reduce((x, y) => power(y) > power(x) ? y : x, left[0]);
       const maxD = warsOf(n).length ? 10 : 7, fw = fitW(lead), cold = !arctic(n), fc = {}, foc = focusOf(n);
       const fitAt = v => { const k = G.P[v].terrain || 'plains'; return fc[k] ?? (fc[k] = fitOf(fw, k, true, cold)); };
@@ -1035,12 +1087,13 @@ function aiTurn0(n, N){
         if (g0){ addArmy(n, p0, {inf:2}); g0.u.inf -= 2; }
         else { const keep = left.filter(a => (a.u.inf || 0) >= 2).sort((x, y) => count(x) - count(y) || x.id - y.id)[0]; if (!keep) break;   // (no stack holds 2: all stay home until they merge)
           used.add(keep); left = left.filter(a => a !== keep);
-          if (!left.length || left.reduce((s0, a) => s0 + power(a)*stackDmg(a), 0) < 14) break; } }
+          if (!left.length || left.reduce((s0, a) => s0 + power(a)*stackStr(a), 0) < 14) break; } }
       // the force: strongest stacks first, until about twice what the target needs (the rest stay for another target), then helpers from other sides
-      const need = defPower(best, n)*1.3 + 4, go = []; let sent = 0;
-      for (const a of left.slice().sort((x, y) => power(y) - power(x) || x.id - y.id)){ if (sent >= need*2) break; go.push(a); sent += power(a)*stackDmg(a); }
+      // (at most 5 own armies in or heading to the target, those already on their way counted: proposal 4 C 3)
+      const need = defPower(best, n)*1.3 + 4, go = [], room = AI_ARMIES - aiStkN(best); let sent = 0; if (room <= 0){ targeted.add(best); continue; }
+      for (const a of left.slice().sort((x, y) => power(y) - power(x) || x.id - y.id)){ if (sent >= need*2 || go.length >= room) break; go.push(a); sent += power(a)*stackStr(a); }
       if (sent < need*2.5) for (const v of G.P[best].nbs){ if (v === p0 || S.owner[v] !== n || G.P[v].sea) continue;
-        for (const a of byAt.get(v) || []){ if (used.has(a) || sent >= need*2.5) continue; go.push(a); sent += power(a)*stackDmg(a); } }
+        for (const a of byAt.get(v) || []){ if (used.has(a) || sent >= need*2.5 || go.length >= room) continue; go.push(a); sent += power(a)*stackStr(a); } }
       // approaches: the natural last step first, then the target's other own (or weakly held hostile) neighbours
       const direct = new Map(go.map(a => [a, pathFor(a, a.at, best)])); if (!direct.get(go[0]).length){ targeted.add(best); continue; }   // (no route: try another target)
       const nat = (pth, a) => pth.length > 1 ? pth[pth.length - 2] : a.at;
@@ -1049,18 +1102,23 @@ function aiTurn0(n, N){
       for (const a of go){ used.add(a); let pth = direct.get(a); if (!pth.length || !aiGunsStay(a, best)) continue;   // (guns that can shell the target stay behind)
         const own = a.at !== p0 && G.P[best].nbs.includes(a.at);   // a helper next to the target attacks from where it stands
         if (!own && go.length > 1){ const w = sides[k++ % Math.min(3, sides.length)]; if (w !== nat(pth, a)){ const alt = w === a.at ? [] : pathFor(a, a.at, w); if ((alt.length || w === a.at) && alt.length + 1 <= pth.length + 3) pth = alt.concat([best]); } }
-        a.path = pth; legs.push([a, etaHours(a, pth)]); }
+        aiStkGo(a, a.at, best); a.path = pth; legs.push([a, etaHours(a, pth)]); }
       if (legs.length){ targeted.add(best); if (S.owner[best] < 0 && S.home[best] !== n) freeLeft--; }
       const slow = Math.max(0, ...legs.map(e => e[1])); for (const [a, h] of legs) if (slow - h >= 3) a.delay = Math.min(36, Math.round(slow - h));
       left = left.filter(a => !used.has(a)); } }
-  // the rest spread out: a province holding more than two idle stacks sends the extra ones to nearby own provinces (front line first) that hold fewer
-  const stacksAt = new Map(); for (const a of armiesOf(n)) if (!a.air && ground(a) && count(a)){ const p = a.path.length ? a.path[a.path.length - 1] : a.to ?? a.at; stacksAt.set(p, (stacksAt.get(p) || 0) + 1); }
-  for (const [p0, list] of idleBy){ const rest = list.filter(a => count(a) && !used.has(a) && !planned.has(a) && !a.path.length && a.to === null && ground(a) && !shipsOnly(a)); if (rest.length <= 2 || S.battles.includes(p0) || enemiesAt(p0, n) || (G.P[p0].city && threatNear(p0, n))) continue;   // a threatened city keeps its stacks
+  // the rest spread out: a province holding more than two idle stacks sends the extra ones to nearby own provinces (front line first) that hold fewer.
+  // A province with more than 5 own armies in or heading to it (the 5-army rule, proposal 4 C 5) looks 4 steps out instead of 2 and takes provinces
+  // holding fewer than 3. A threatened city keeps the stacks it needs (power up to 1.5 x the threat + 10, the strongest first), the others may go
+  const stacksAt = AIT && AIT.stk ? AIT.stk : aiStacksAt(n);
+  for (const [p0, list] of idleBy){ let rest = list.filter(a => count(a) && !used.has(a) && !planned.has(a) && !a.path.length && a.to === null && ground(a) && !shipsOnly(a) && !capKept(a)); if (rest.length <= 2 || S.battles.includes(p0) || enemiesAt(p0, n)) continue;
+    let keepN = 2; if (G.P[p0].city){ const T = aiThreat(p0, n); if (T > 0){ rest.sort((x, y) => landPw(y) - landPw(x) || x.id - y.id); let have = 0; for (const a of stationaryAt(p0)) if (a.owner === n && !rest.includes(a)) have += landPw(a);
+        let k = 0; while (k < rest.length && have < 1.5*T + 10){ have += landPw(rest[k]); k++; } keepN = Math.max(2, k); if (rest.length <= keepN) continue; } }
+    const many = (stacksAt.get(p0) || 0) > AI_ARMIES, depth = many ? 4 : 2, accept = many ? 3 : 2;
     const front = v => G.P[v].nbs.some(w => !G.P[w].sea && S.owner[w] >= 0 && S.owner[w] !== n && (atWar(n, S.owner[w]) || (AI_STARTS_WARS && !warsOf(n).length))) || (!AI_STARTS_WARS && aiBorderThreat(n, v));
     const seen = new Map([[p0, 0]]), q = [p0], cand = [];
-    for (let h = 0; h < q.length; h++){ const u = q[h], du = seen.get(u); if (du >= 2) continue; for (const v of G.P[u].nbs){ if (seen.has(v) || G.P[v].sea || S.owner[v] !== n) continue; seen.set(v, du + 1); q.push(v); if (!S.battles.includes(v)) cand.push(v); } }
-    for (const a of rest.slice(2)){ let bv = -1e9, dst = -1; for (const v of cand){ const c = stacksAt.get(v) || 0; if (c >= 2) continue; const sc = (front(v) ? 2 : 0) + (G.P[v].city ? 0.5 : 0) - seen.get(v)*0.4 - c; if (sc > bv){ bv = sc; dst = v; } }
-      if (dst < 0) break; const pth = pathFor(a, a.at, dst); if (!pth.length) continue; a.path = pth; stacksAt.set(dst, (stacksAt.get(dst) || 0) + 1); stacksAt.set(p0, (stacksAt.get(p0) || 1) - 1); } }
+    for (let h = 0; h < q.length; h++){ const u = q[h], du = seen.get(u); if (du >= depth) continue; for (const v of G.P[u].nbs){ if (seen.has(v) || G.P[v].sea || S.owner[v] !== n) continue; seen.set(v, du + 1); q.push(v); if (!S.battles.includes(v)) cand.push(v); } }
+    for (const a of rest.slice(keepN)){ let bv = -1e9, dst = -1; for (const v of cand){ const c = stacksAt.get(v) || 0; if (c >= accept) continue; const sc = (front(v) ? 2 : 0) + (G.P[v].city ? 0.5 : 0) - seen.get(v)*0.4 - c; if (sc > bv){ bv = sc; dst = v; } }
+      if (dst < 0) break; const pth = pathFor(a, a.at, dst); if (!pth.length) continue; a.path = pth; stacksAt.set(dst, (stacksAt.get(dst) || 0) + 1); stacksAt.set(p0, Math.max(0, (stacksAt.get(p0) || 1) - 1)); } }
   aiGuns(n);   // batteries and fleets: firing spots
 }
 /* Ranged units (rules/combat.js rangedStep: guns and warships fire at what they can see within their range). The AI fires from range and keeps its guns
@@ -1109,9 +1167,9 @@ function aiGuns(n){ if (!warsOf(n).length) return;
     const seen = new Map([[a.at, 0]]), q = [a.at]; let dst = -1, guarded = false;
     for (let h = 0; h < q.length && !guarded; h++){ const u = q[h], du = seen.get(u); if (du >= 4) continue;
       for (const v of G.P[u].nbs){ if (seen.has(v) || G.P[v].sea || S.owner[v] !== n) continue; seen.set(v, du + 1); q.push(v);
-        if (!front(v) || S.battles.includes(v)) continue; const g0 = armiesOf(n).some(b => b.at === v && b.to === null && !b.air && !gunsOnly(b) && groundN(b) >= 3);
+        if (!front(v) || S.battles.includes(v) || !aiStkRoom(v)) continue; const g0 = armiesOf(n).some(b => b.at === v && b.to === null && !b.air && !gunsOnly(b) && groundN(b) >= 3);
         if (dst < 0 || (g0 && !guarded)){ dst = v; guarded = g0; if (g0) break; } } }
-    if (dst >= 0){ const pth = pathFor(a, a.at, dst); if (pth.length && pth.length <= 5) a.path = pth; } } }
+    if (dst >= 0){ const pth = pathFor(a, a.at, dst); if (pth.length && pth.length <= 5){ aiStkGo(a, a.at, dst); a.path = pth; } } } }   // (front provinces with 5 own armies in or heading to them are skipped: aiStkRoom)
 // (AI_STARTS_WARS false) a border with a nation at peace is no front: the computer stages nothing there and moves no reserves up to it (Canada
 // massed on the United States border by day 5 with the old rule). It may defend its borders: an own province next to a foreign force (not an ally's)
 // stronger than its own there, 1.2 times and over 20, counts as a front for its spare stacks
@@ -1120,9 +1178,6 @@ function aiBorderThreat(n, v){ const pp = provPowers(); let mine = 0, foe = 0; f
   return foe > 20 && foe > mine*1.2; }
 // the healthiest k units of type t of force a, as a split plan (row keys, see splitRows)
 function aiTakePlan(a, t, k){ const g = {}; for (const r of splitRows(a).filter(r0 => r0.t === t).sort((x, y) => y.hf - x.hf)){ if (k <= 0) break; const v = Math.min(r.n, k); g[r.k] = v; k -= v; } return g; }
-// a force over its stack limit split into limit-sized forces (the new ones are returned; the force itself keeps one share)
-function aiSplitToLimit(a){ const z = stackSizes(a), need = Math.max(Math.ceil(z.land/STACK_LIM.land), Math.ceil(z.sea/STACK_LIM.sea));
-  if (need < 2 || a.air) return [];
-  const plan = Array.from({length:need - 1}, () => ({})); let off = 0;   // evenly, every unit type spread over the shares (as evenPlan, without its limit of 8)
-  for (const r of splitRows(a)){ const base = Math.floor(r.n/need), ex = r.n % need; for (let gi = 0; gi < need; gi++){ const v = base + (((gi - off) % need + need) % need < ex ? 1 : 0); if (gi > 0 && v) plan[gi - 1][r.k] = v; } off = (off + ex) % need; }
-  return splitPlan(a, plan); }
+// a force over a limit split into equal forces within its limits (the new ones are returned; the force itself keeps one share), counted where it
+// stands or for `wet` (troops on the water count to sea, addendum section 5): rules/movement.js limitSplit, which also copies the orders
+function aiSplitToLimit(a, wet = onWater(a)){ if (a.air || a.fly) return []; return limitSplit(a, wet); }

@@ -97,6 +97,7 @@ function newGame(seed, pick, humans = []){ tickFinish();   // (an hour the page 
   S.bk = 1;   // made under the Bunker rule (levels 1-5; see bunkerMigrate)
   S.mv = 1;   // made under the morale rule (owner points 8-11; see moraleMigrate)
   S.noAt = 1;   // made after Anti-Tank Infantry was removed (BUILD-REQS; see atMigrate)
+  S.noBig = 1;   // made under army efficiency (owner 2026-12-03): no force is split on load (see noBigMigrate)
   S.yl = 1;   // made under the Naval Yard levels of BUILD-REQS round 2 (see yardMigrate)
   if (NAVAL_CITIES) S.nc = 1;   // made under the naval-cities rule (see restore: a save without it keeps routes given before the rule)
   if (T){ S.w64 = W64; S.mode = mode; if (G.map) S.map = G.map; }   // (S.map: the map the save needs; absent for world.js)   // the nations world: its cities travel with the save, so a save keeps its own world when nations.js grows
@@ -413,10 +414,23 @@ function restore(data){
     if (!off) continue; if (G.P[a.at].sea || (a.to !== null && G.P[a.to].sea)){ a.oldLand = 1; continue; }
     const q = pathFor(a, a.to ?? a.at, a.path[a.path.length - 1]); if (q.length) a.path = q; }
   if (NAVAL_CITIES) S.nc = 1;
+  noBigMigrate();   // forces over their limit split once (after the NAVAL CITIES moves above, so a fleet put out to sea is split where it now is)
   bookMigrate();   // last: a save from before the Market's depth floor gets its first computer offers now (rules/economy.js)
   IM.emit('restored');
   return true;
 }
+// saves from before army efficiency (owner 2026-12-03, docs/ANTIAIR-ADDENDUM.md section 5; no S.noBig): every force over its limit (10 ground units,
+// 5 ships, 5 aircraft, 5 at sea: troops on the water count with the ships) is split ONCE into equal forces within it, in the same place, with the
+// same orders (rules/movement.js limitSplit: splitPlan and the fields it does not copy; air wings: rules/air.js wingSplit, a wing in the air when it
+// lands; paratroopers in the air when they land, a.spl). A save of this build is never split: a person may keep an army over the limit at the cost of its efficiency. Each person's nation is told
+// once, in its log only (no pop-up). Rebels are never over the limit (at most 6) and are left alone
+function noBigMigrate(){ if (S.noBig) return; S.noBig = 1; const told = new Set();
+  for (const a of S.armies.slice()){ if (!count(a) || a.rebel) continue; let n = 0;
+    if (a.air){ const z = stackSizes(a).air; if (z <= STACK_LIM.air) continue; n = wingSplit(a).length || (a.fly ? 1 : 0); }   // (a wing in the air is marked and split when it lands)
+    else if (!a.fly) n = limitSplit(a, onWater(a), true).length;
+    else if (a.fly.kind === 'drop' && stackSizes(a, false).land > STACK_LIM.land){ a.spl = 1; n = 1; }   // (paratroopers in the air are marked and split when they land: rules/air.js dropTick)
+    if (n && isSeat(a.owner)) told.add(a.owner); }
+  for (const me of told) tell(me, 'Armies over their limit (10 ground units, 5 ships, 5 aircraft, 5 at sea) were split into smaller armies with the same orders. Each now fights at full efficiency.', '', null); }
 // saves from before the resource scale (S.rk unset: goods counted in the old units, RES_K times smaller): every stored quantity of oil, materials,
 // iron, electronics and rare materials is multiplied, once (S.rk records the scale, so a save is never scaled twice): the nations' stocks and the
 // computer's daily trade counters, Market listings (their lots; prices stay, they are per MKT_LOT units as they were per unit), the Market's
@@ -527,7 +541,7 @@ const healthFrac = a => { const hp = armyHP(a); return hp ? 1 - UT.reduce((s, t)
 // remaining strength against the force's recent peak (units lost count, not just wounds)
 const strengthFrac = a => { const cur = effHP(a), pk = Math.max(a.peak || 0, cur); return pk ? cur/pk : 0; };
 const power = a => { const u = a.u, V = a.owner < 0 ? ST_NEU : stRows(a.owner); let s = 0; if (UT_ROLL){ let v, r; v = u.inf; if (v){ r = V.inf; s += v*(r.atk + r.def)*r.hp/10; } v = u.art; if (v){ r = V.art; s += v*(r.atk + r.def)*r.hp/10; } v = u.sam; if (v){ r = V.sam; s += v*(r.atk + r.def)*r.hp/10; } v = u.ifv; if (v){ r = V.ifv; s += v*(r.atk + r.def)*r.hp/10; } v = u.tank; if (v){ r = V.tank; s += v*(r.atk + r.def)*r.hp/10; } v = u.jet; if (v){ r = V.jet; s += v*(r.atk + r.def)*r.hp/10; } v = u.int; if (v){ r = V.int; s += v*(r.atk + r.def)*r.hp/10; } v = u.frig; if (v){ r = V.frig; s += v*(r.atk + r.def)*r.hp/10; } v = u.sub; if (v){ r = V.sub; s += v*(r.atk + r.def)*r.hp/10; } v = u.crui; if (v){ r = V.crui; s += v*(r.atk + r.def)*r.hp/10; } v = u.mlrs; if (v){ r = V.mlrs; s += v*(r.atk + r.def)*r.hp/10; } v = u.spec; if (v){ r = V.spec; s += v*(r.atk + r.def)*r.hp/10; } v = u.carr; if (v){ r = V.carr; s += v*(r.atk + r.def)*r.hp/10; } v = u.heli; if (v){ r = V.heli; s += v*(r.atk + r.def)*r.hp/10; } v = u.drone; if (v){ r = V.drone; s += v*(r.atk + r.def)*r.hp/10; } v = u.para; if (v){ r = V.para; s += v*(r.atk + r.def)*r.hp/10; } v = u.swarm; if (v){ r = V.swarm; s += v*(r.atk + r.def)*r.hp/10; } v = u.sdrone; if (v){ r = V.sdrone; s += v*(r.atk + r.def)*r.hp/10; } v = u.jam; if (v){ r = V.jam; s += v*(r.atk + r.def)*r.hp/10; } v = u.bomb; if (v){ r = V.bomb; s += v*(r.atk + r.def)*r.hp/10; } v = u.mpa; if (v){ r = V.mpa; s += v*(r.atk + r.def)*r.hp/10; } v = u.awacs; if (v){ r = V.awacs; s += v*(r.atk + r.def)*r.hp/10; } v = u.asf; if (v){ r = V.asf; s += v*(r.atk + r.def)*r.hp/10; } v = u.stealth; if (v){ r = V.stealth; s += v*(r.atk + r.def)*r.hp/10; } v = u.mar; if (v){ r = V.mar; s += v*(r.atk + r.def)*r.hp/10; } v = u.mrif; if (v){ r = V.mrif; s += v*(r.atk + r.def)*r.hp/10; } v = u.mgrd; if (v){ r = V.mgrd; s += v*(r.atk + r.def)*r.hp/10; } v = u.mmad; if (v){ r = V.mmad; s += v*(r.atk + r.def)*r.hp/10; } v = u.mdrn; if (v){ r = V.mdrn; s += v*(r.atk + r.def)*r.hp/10; } } else for (let i = 0; i < UT.length; i++){ const t = UT[i], v = u[t]; if (v){ const r = V[t]; s += v*(r.atk + r.def)*r.hp/10; } } return s*(typeof moraleF === 'function' && S && S.armies ? moraleF(a) : 1); };
-const landSpeed = a => Math.min(...UT.filter(t => a.u[t] > 0).map(t => st(a.owner, t, 'spd')), 99)*rMoveF(a.owner)*(1 + 0.15*cmdF(a, 'blitz'))*stackSpd(a);   // (stackSpd: over the stack limit, slower)
+const landSpeed = a => Math.min(...UT.filter(t => a.u[t] > 0).map(t => st(a.owner, t, 'spd')), 99)*rMoveF(a.owner)*(1 + 0.15*cmdF(a, 'blitz'))*stackSpd(a, 'land');   // (stackSpd: over its limit (land count), slower)
 const armyById = id => S.armies.find(a => a.id === id);
 const nationName = o => o === NEUTRAL ? 'Independent' : o === SEA ? 'Open sea' : S.nations[o].name;
 const placeOwner = p => G.P[p].sea ? 'Open sea' : S.owner[p] === NEUTRAL ? `${G.countries[G.P[p].country].name} · Independent` : S.nations[S.owner[p]].name;
