@@ -33,6 +33,10 @@ How it is applied:
 - In workflow scripts, every `agent()` call sets `model` and `effort` by Rule 2 (default to Opus high when unsure).
 - Every report to the owner names the model and effort of each step.
 
+## The owner's rule of 9 December 2026, 12:32 (verbatim)
+
+> Every new unit gets a Gemini concept picture first, in its doctrine's style. I OK it. Then Tripo makes the 3D model from it.
+
 ## Older standing rules that still hold
 
 **Messages and pictures (shots branch)**
