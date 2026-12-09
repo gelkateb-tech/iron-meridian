@@ -16,6 +16,7 @@ run uic node .test/units-in-cities.js
 run pinpoint node .test/pinpoint.js
 run waypoints node .test/waypoints.js
 run pinpoint-guard node .test/pinpoint-guard.js   # (PINPOINT-3: moves, waypoints, fleets and drags end on the tapped spot on a map with garrisons)
+run deselect-tap node .test/deselect-tap.js .test/page.html   # (B1: a province, a city, your force and a foreign one tapped again are released; a long press never; no page text selection outside the text boxes)
 run controls node .test/controls.js
 run rebels2 node .test/rebels2.js
 run d10 node .test/d10.js
