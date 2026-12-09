@@ -170,15 +170,17 @@ def _ifv():
     return U(hull.difference(gap).difference(slit), tur, gun, tyres((5.6, 12.0, 18.4, 24.8), 23.2, 2.9, 0.36))
 I['ifv'] = _ifv()
 
-# SELF-PROPELLED ARTILLERY: tracked, big rear turret, long barrel raised high
+# ARTILLERY: a towed field howitzer: one big wheel, a tall gun shield, the trail on the ground, the barrel raised high (owner 2026-12-02, C11
+# artillery option B; drawn bolder than the other ground icons so it reads at badge size)
 def _art():
-    t = track(2.0, 26.6, 21.0, 28.0, 5, 0.40)
-    hull = Polygon([(1.0, 21.0), (2.4, 17.4), (26.4, 17.4), (28.6, 21.0)])
-    tur = Polygon([(2.2, 17.6), (2.2, 11.0), (4.0, 9.6), (15.6, 9.6), (18.2, 12.4), (18.2, 17.6)])
-    gun = L([(14.4, 13.0), (29.4, 3.4)], 2.0, 'flat')
-    muz = L([(27.6, 4.6), (30.4, 2.8)], 3.2, 'flat')
-    slot = R(4.2, 12.8, 9.6, 1.2)
-    return U(t, hull, tur.difference(slot), gun, muz)
+    wheel = C(14.0, 23.4, 7.0).difference(C(14.0, 23.4, 2.4))
+    trail = L([(12.0, 21.0), (1.8, 29.4)], 3.4, 'round')
+    spade = Polygon([(0.2, 27.2), (4.0, 27.2), (4.0, 31.0), (0.2, 31.0)])
+    shield = Polygon([(15.8, 8.6), (19.6, 8.6), (21.4, 19.6), (17.6, 19.6)])
+    breech = RR(8.2, 13.4, 9.6, 6.2, 1.6)
+    gun = L([(9.4, 18.0), (28.8, 4.2)], 3.2, 'flat')
+    muz = L([(26.6, 5.8), (31.0, 2.6)], 4.8, 'flat')
+    return U(wheel, trail, spade, shield.difference(C(14.0, 23.4, 7.9)), breech, gun, muz)
 I['art'] = _art()
 
 # ROCKET ARTILLERY: a truck carrying a raised launch pod, its tube mouths showing
@@ -228,18 +230,23 @@ def _jam():
 I['jam'] = _jam()
 
 # ---- aircraft, seen from above, nose up (drawn half and mirrored about x 16)
-# STRIKE FIGHTER: swept wings carrying two bombs, twin tails
+# The Strike Fighter and the Air Superiority Fighter share one bold style (owner 2026-12-02, C11 aircraft option B): a fat fuselage, big wings and tailplanes, few parts, so each
+# reads at badge size (about 15 css px); each keeps its own wing shape.
+def fighter_half(fus=2.9, wing_tip=(30.6, 20.2), wing_root=(16, 9.0), tail=True):
+    """half a bold fighter seen from above, nose up at y 0.6: a fat fuselage, a big swept wing, a large tailplane"""
+    w = fus
+    body = Polygon([(16, 0.6), (16 + w*0.55, 4.2), (16 + w, 9.0), (16 + w, 27.0), (16 + w*0.6, 30.6), (16, 30.6)])
+    wing = Polygon([(16 + w - 0.2, 9.4), (wing_tip[0], wing_tip[1]), (wing_tip[0], wing_tip[1] + 3.2), (16 + w - 0.2, 20.4)])
+    tp = Polygon([(16 + w - 0.2, 23.0), (25.2, 28.0), (25.2, 30.8), (16 + w - 0.2, 29.6)]) if tail else None
+    return U(body, wing, tp) if tail else U(body, wing)
+
+# STRIKE FIGHTER: the bold fighter, nose straight up, a swept wing and a large tailplane
 def _jet():
-    # a swept wing, a small tailplane, and a bomb hanging behind each wing (set apart by a clear gap): the fighter that drops bombs
-    half = U(Polygon([(16, 1.0), (17.8, 5.0), (18.4, 9.6), (18.2, 26.4), (16, 28.4)]),
-             Polygon([(18.0, 9.6), (30.8, 19.0), (30.8, 21.0), (18.0, 18.6)]),
-             Polygon([(18.0, 24.0), (22.2, 27.4), (22.2, 29.2), (17.8, 28.4)]))
-    bomb = U(RR(23.0, 21.6, 3.0, 7.4, 1.5), Polygon([(23.0, 27.4), (26.0, 27.4), (26.8, 30.4), (22.2, 30.4)]))
-    gap = L([(18.0, 18.6), (30.8, 21.0)], 2.2).union(Polygon([(18.0, 24.0), (22.2, 27.4), (22.2, 29.2), (17.8, 28.4)]).buffer(1.0))
-    return sym(U(half, bomb.difference(gap)))
+    return sym(fighter_half(2.9))
 I['jet'] = _jet()
 
 # INTERCEPTOR: a long needle-nosed fuselage, canards behind the cockpit and a small pure delta at the tail (taller than it is wide)
+# (unchanged on 2026-12-02: the Interceptor is to be removed by the anti-air plan, so it gets no new icon)
 def _int():
     half = U(Polygon([(16, 0.4), (17.0, 4.2), (18.0, 9.0), (18.0, 27.6), (16, 29.6)]),
              Polygon([(17.6, 13.6), (27.2, 26.4), (27.2, 28.4), (17.6, 28.4)]),
@@ -247,13 +254,15 @@ def _int():
     return sym(half).difference(L([(16, 24.6), (16, 30.0)], 0.0001))
 I['int'] = _int()
 
-# AIR SUPERIORITY FIGHTER: trapezoid wings, twin canted fins, big diamond tailplanes
+# AIR SUPERIORITY FIGHTER: a wide twin-engine body, broad trapezoid wings with square-cut tips, two fins standing out beside the engines
+# and big diamond tailplanes set apart from the wing by a clear notch
 def _asf():
-    half = U(Polygon([(16, 1.0), (17.6, 4.8), (19.0, 9.0), (19.0, 26.8), (16, 27.6)]),
-             Polygon([(18.8, 10.4), (29.6, 17.8), (29.6, 20.6), (18.8, 20.6)]),
-             Polygon([(18.8, 21.2), (26.2, 25.0), (26.2, 27.4), (22.2, 28.8), (18.8, 27.6)]),
-             Polygon([(19.4, 16.4), (21.6, 17.2), (22.6, 23.4), (20.6, 23.6)]))
-    return sym(half)
+    w = 3.4
+    body = Polygon([(16, 0.6), (16 + w*0.5, 4.4), (16 + w*0.8, 8.4), (16 + w, 11.0), (16 + w, 28.0), (16 + w*0.7, 30.8), (16, 30.8)])
+    wing = Polygon([(16 + w - 0.2, 9.6), (30.8, 17.0), (30.8, 21.4), (16 + w - 0.2, 21.4)])
+    tp = Polygon([(16 + w - 0.2, 23.8), (27.4, 27.2), (27.4, 29.4), (24.0, 31.2), (16 + w - 0.2, 30.4)])
+    fin = Polygon([(16 + w + 0.6, 19.6), (16 + w + 2.6, 20.4), (16 + w + 3.6, 26.6), (16 + w + 1.4, 26.8)])
+    return sym(U(body, wing, tp, fin))
 I['asf'] = _asf()
 
 # HEAVY BOMBER: long fuselage, broad swept wings with four engines, swept tail
@@ -477,10 +486,12 @@ def path_d(g, tol=0.035):
             out.append('M' + 'L'.join(f(x) + ' ' + f(y) for x, y in cs) + 'Z')
     return ''.join(out)
 
+MARGIN = {'art':0.6, 'jet':0.6, 'asf':0.6}   # (owner 2026-12-02, C11 B: the picked shapes fill their box as they were shown)
+
 def table():
     rows = []
     for k in ORDER:
-        g = fit(I[k])
+        g = fit(I[k], MARGIN.get(k, 1.0))
         rows.append("  %s:'%s'," % (k if re.match(r'^[a-z_]\w*$', k) else repr(k), path_d(g)))
     return 'const UICON_D = {\n' + '\n'.join(rows) + '\n};'
 
@@ -495,6 +506,6 @@ if __name__ == '__main__':
         open(fn, 'w', encoding='utf-8').write(src)
         print('wrote', len(js), 'chars')
     elif '--json' in sys.argv:
-        import json; print(json.dumps({k: path_d(fit(I[k])) for k in ORDER}))
+        import json; print(json.dumps({k: path_d(fit(I[k], MARGIN.get(k, 1.0))) for k in ORDER}))
     else:
         print(js)

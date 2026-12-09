@@ -1,23 +1,62 @@
-"""Packs the flag renders of tools/build-flags.js into one atlas.
-usage: python3 -I tools/pack-flags.py <work dir from build-flags.js> <out dir: assets/art>
-writes flags.webp (16 columns of 96x72 cells, in the order of index.json: country names sorted) and flags.json {"cell":[96,72],"cols":16,"names":[...],"iso":[...]}
+"""Packs the flag renders of tools/build-flags.js into two atlases with the same layout, every flag at its REAL proportions (owner, 2026-11-30).
+usage: python3 -I tools/pack-flags.py <work dir from build-flags.js> <out dir: assets/art> [--write index.html]
+writes
+  flags.webp     rows CH = 64 px high: every flag 64 px high and round(64 x its ratio) wide, left to right in the order of index.json (country
+                 names sorted), a 4 px gutter after each one filled with the flag's own edge pixels (so a scaled flag never picks up its
+                 neighbour's colour), rows of at most 1024 px. The map (badges, HQ flags) and every flag up to 21 css px high use it.
+  flags-hi.webp  the same layout K = 2 times larger (rows 128 px): the large flags of the panels (22 css px high and more) use it, so they
+                 stay crisp on a phone (3 device px a css px) up to about 43 css px and only a little soft above that (K = 3 would make a
+                 13.8 megapixel picture, 55 MB once decoded on a phone: too much for a few large flags). It is only fetched when such a flag
+                 is shown (a CSS background).
+  flags.json     {"cell":[0, 64], "k":2, "size":[W, H], "names":[...], "iso":[...], "ratio":[...], "xy":[[x, y], ...]} (base atlas px)
+  --write f      also replaces the generated table between // @FLAGS-BEGIN and // @FLAGS-END in the page f (FLAG_NAMES, FLAG_R, FLAG_XY, FLAG_AW,
+                 FLAG_AH, FLAG_CH, FLAG_K), the same way tools/icons.py writes the unit icons
 """
-import sys, os, json
+import sys, os, json, math, re
 from PIL import Image
 
 SRC, OUT = sys.argv[1], sys.argv[2]
-CW, CH, COLS = 96, 72, 16
-BACK = (214, 211, 202)   # neutral backing for transparent parts of a flag
+WRITE = sys.argv[sys.argv.index('--write') + 1] if '--write' in sys.argv else None
+CH, GUT, AW, K = 64, 4, 1024, 2
+BACK = (214, 211, 202)   # neutral backing for transparent parts of a flag (Nepal's double pennant)
 idx = json.load(open(os.path.join(SRC, 'index.json'), encoding='utf-8'))
-rows = (len(idx) + COLS - 1)//COLS
-atlas = Image.new('RGBA', (COLS*CW, rows*CH), (0, 0, 0, 0))
-for i in range(len(idx)):
-    im = Image.open(os.path.join(SRC, '%03d.png' % i)).convert('RGBA').resize((CW, CH), Image.LANCZOS)
-    # a flag that does not fill its 4:3 cell (Nepal's double pennant) sits on a neutral light backing instead of turning black in RGB
-    bg = Image.new('RGBA', (CW, CH), BACK + (255,)); bg.alpha_composite(im)
-    atlas.paste(bg, ((i % COLS)*CW, (i//COLS)*CH))
-atlas = atlas.convert('RGB')
-atlas.save(os.path.join(OUT, 'flags.webp'), 'WEBP', quality=94, method=6)
-json.dump({'cell': [CW, CH], 'cols': COLS, 'names': [e['name'] for e in idx], 'iso': [e['iso'] for e in idx]},
-          open(os.path.join(OUT, 'flags.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-print(len(idx), 'flags ->', os.path.getsize(os.path.join(OUT, 'flags.webp')), 'bytes')
+# the layout (base px): slot = ceil(CH x ratio) + gutter, rows of at most AW
+xy, x, y = [], 0, 0
+for e in idx:
+    sw = math.ceil(CH*e['r']) + GUT
+    if x + sw > AW: x, y = 0, y + CH + GUT
+    xy.append([x, y]); x += sw
+AH = y + CH + GUT
+
+def build(k):
+    ch, gut = CH*k, GUT*k
+    atlas = Image.new('RGB', (AW*k, AH*k), BACK)
+    for i, e in enumerate(idx):
+        w = round(ch*e['r'])
+        im = Image.open(os.path.join(SRC, '%03d.png' % i)).convert('RGBA').resize((w, ch), Image.LANCZOS)
+        bg = Image.new('RGBA', (w, ch), BACK + (255,)); bg.alpha_composite(im); f = bg.convert('RGB')
+        X, Y = xy[i][0]*k, xy[i][1]*k
+        # the flag with its edge pixels pulled out into the gutter round it (right and bottom; the left and top are the previous slot's gutter)
+        pad = Image.new('RGB', (w + gut, ch + gut)); pad.paste(f, (0, 0))
+        pad.paste(f.crop((w - 1, 0, w, ch)).resize((gut, ch)), (w, 0)); pad.paste(pad.crop((0, ch - 1, w + gut, ch)).resize((w + gut, gut)), (0, ch))
+        atlas.paste(pad, (X, Y))
+        if X >= gut: atlas.paste(f.crop((0, 0, 1, ch)).resize((gut//2, ch)), (X - gut//2, Y))   # (and half a gutter to the left and above: the neighbours keep their own half)
+        if Y >= gut: atlas.paste(f.crop((0, 0, w, 1)).resize((w, gut//2)), (X, Y - gut//2))
+    return atlas
+
+for k, name in ((1, 'flags.webp'), (K, 'flags-hi.webp')):
+    build(k).save(os.path.join(OUT, name), 'WEBP', quality=92 if k == 1 else 90, method=6)
+    print(name, AW*k, 'x', AH*k, '->', os.path.getsize(os.path.join(OUT, name)), 'bytes')
+meta = {'cell': [0, CH], 'k': K, 'size': [AW, AH], 'names': [e['name'] for e in idx], 'iso': [e['iso'] for e in idx], 'ratio': [e['r'] for e in idx], 'xy': xy}
+json.dump(meta, open(os.path.join(OUT, 'flags.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+if WRITE:
+    s = open(WRITE, encoding='utf-8').read()
+    a, b = s.index('// @FLAGS-BEGIN'), s.index('// @FLAGS-END')
+    blk = ('// @FLAGS-BEGIN (generated by tools/pack-flags.py --write; see tools/build-flags.js)\n'
+           'const FLAG_NAMES = ' + json.dumps(meta['names'], ensure_ascii=False, separators=(',', ':')) + ';\n'
+           'const FLAG_R = ' + json.dumps(meta['ratio'], separators=(',', ':')) + ';   // each flag\'s real width / height\n'
+           'const FLAG_XY = ' + json.dumps(xy, separators=(',', ':')) + ';   // its top left corner in flags.webp (px; flags-hi.webp: x FLAG_K)\n'
+           'const FLAG_AW = %d, FLAG_AH = %d, FLAG_CH = %d, FLAG_K = %d;   // flags.webp\'s size, its rows\' height (every flag FLAG_CH px high), flags-hi.webp\'s scale\n' % (AW, AH, CH, K))
+    s = s[:a] + blk + s[b:]
+    open(WRITE, 'w', encoding='utf-8').write(s)
+    print('wrote the FLAG table into', WRITE)

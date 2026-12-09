@@ -29,6 +29,8 @@
 // its full length at hex 240, a tank seen a little end-on). (3), with either look (owner 2026-11-30, E1): a place name drawn at under half
 // strength (the one-figure look fades a name while a figure stands under it) does not count as covering a figure; a name at half strength or
 // more still does (overlap.fadedNamesOverFigures counts the samples left out).
+// (3) also checks the names themselves on every frame (owner 2026-11-30, B3 and B4): no plain province name while no province is tapped, no capital's name
+// below hex 8 (its country's name stands there), and no two names drawn (place names and country names) overlapping (overlap.names).
 // Scene (seeded): Germany. Berlin: three German stacks + a British stack + a parked jet and helicopter; Wiesbaden (631): a battle, German
 // vs French; a French stack at Karlsruhe (632); ships off Jutland (North Sea III, 3346); Munich: a garrison and a stack that departs;
 // Sachsen-Anhalt (564): a lone mixed stack.
@@ -108,7 +110,7 @@ const med = v => v.slice().sort((a, b) => a - b)[v.length >> 1];
         return { k: own.join(',') + (h.tag ? 'T' : ''), ids: h.ids, own, r: [h.x, h.y, h.x + h.w, h.y + h.h], d: h.d, c: [h.cx, h.cy], w: [wx, wy], a: h.a == null ? 1 : h.a, mv: moving(own) ? 1 : 0, inP: (al.has(pv) || lend(al, pv)) && !across(al, wx, wy) ? 1 : 0, pv, tag: h.tag ? 1 : 0, heart: h.heart ? 1 : 0 }; });
       const models = im.TM.dbg.map(q => { const a = S.armies.find(z => z.id === q.id), al = allowed(q.ids), pv = provW(q.wx, q.wy);
         return { k: q.id + ':' + q.t, id: q.id, ids: q.ids, t: q.t, at: a && a.at, cut: q.cut, x: q.x, y: q.y, w: [q.wx, q.wy], box: q.box, len: q.len, a: q.a, tiny: q.tiny, owner: q.owner, mv: q.moving, air: q.air, sea: q.sea, inP: (al.has(pv) || lend(al, pv)) && !across(al, q.wx, q.wy) ? 1 : 0, pv }; });
-      return { hp: v.s*12, v: [v.x, v.y, v.s], plates, models, hud: hud(), lab: (D.lab || []).filter(l => !(l.a < 0.5)).map(l => l.b), labFaded: (D.lab || []).filter(l => l.a < 0.5).map(l => l.b),   /* (a place name drawn at under half strength, as one fades over a figure, is not over it: owner 2026-11-30, E1) */ pn: (D.pn || []).filter(q => q.b).map(q => q.b), mk: (D.mk || []).map(m => [m[0] - m[2], m[1] - m[2], m[0] + m[2], m[1] + m[2]]), hq: D.tb && (D.tba == null || D.tba > 0.5) ? D.tb : null, bbar: D.bbar || [] }; };
+      return { hp: v.s*12, v: [v.x, v.y, v.s], plates, models, hud: hud(), lab: (D.lab || []).filter(l => !(l.a < 0.5)).map(l => l.b), labFaded: (D.lab || []).filter(l => l.a < 0.5).map(l => l.b),   /* (a place name drawn at under half strength, as one fades over a figure, is not over it: owner 2026-11-30, E1) */ pn: (D.pn || []).filter(q => q.b).map(q => q.b), nm: (D.lab || []).map(l => ({t: l.t, k: l.k, b: l.b})).concat((D.pn || []).filter(q => q.b).map(q => ({t: q.n, k: 'country', b: q.b}))), selP: im.sel.prov, mk: (D.mk || []).map(m => [m[0] - m[2], m[1] - m[2], m[0] + m[2], m[1] + m[2]]), hq: D.tb && (D.tba == null || D.tba > 0.5) ? D.tb : null, bbar: D.bbar || [] }; };
     window.__acUnits = ids => { const u = {}; for (const id of ids){ const a = S.armies.find(q => q.id === id); if (a) for (const t in a.u) if (a.u[t] > 0) u[t] = (u[t] || 0) + a.u[t]; } return u; };
     // a continuous zoom through the game's own wheel handler: one wheel tick every frame (dy css px of wheel delta) until hp1 is reached and
     // the glide has settled; captures the frame drawn before each tick
@@ -232,6 +234,16 @@ const med = v => v.slice().sort((a, b) => a - b)[v.length >> 1];
         for (let i = 0; i < os.length; i++) for (let j = i + 1; j < os.length; j++){ const a = u(sides[os[i]]), bb = u(sides[os[j]]); gaps.push([r1(c.hp), r1(Math.max(bb[0] - a[2], a[0] - bb[2], bb[1] - a[3], a[1] - bb[3])), bp]); } } }
     M.ownership = { checked: own, bad: ownBad, examples: ownEx };
     M.overlap = { pairs: grpPairs, groupBad: grpBad, groupExamples: grpEx, models: cov, coverBad: covBad, coverKinds: kinds, coverExamples: covEx, fadedNamesOverFigures: fadedOver };
+    // the names (B3, B4): every frame, not only those with figures
+    { let frames = 0, prov = 0, capN = 0, nov = 0; const ex = [];
+      for (const c of caps){ if (!c.nm) continue; frames++; const nm = c.nm.filter(q => VIS(q.b));
+        for (const q of nm){ if (q.k === 'prov' && c.selP == null){ prov++; if (ex.length < 8) ex.push(`${c.mode}@${r1(c.hp)} province name ${q.t}`); }
+          if (q.k === 'cap' && c.hp < 7.99){ capN++; if (ex.length < 8) ex.push(`${c.mode}@${r1(c.hp)} capital name ${q.t}`); } }
+        for (let i = 0; i < nm.length; i++) for (let j = i + 1; j < nm.length; j++){ const a = nm[i].b, d = nm[j].b; if (Math.min(a[2], d[2]) - Math.max(a[0], d[0]) > 1 && Math.min(a[3], d[3]) - Math.max(a[1], d[1]) > 1){ nov++; if (ex.length < 8) ex.push(`${c.mode}@${r1(c.hp)} ${nm[i].t} over ${nm[j].t}`); } } }
+      M.overlap.names = { frames, provinceNames: prov, capitalNamesZoomedOut: capN, namesOverNames: nov, examples: ex };
+      if (prov) fails.push(`(3) ${prov} plain province names drawn with no province tapped`);
+      if (capN) fails.push(`(3) ${capN} capital names drawn below hex 8 (the country's name belongs there)`);
+      if (nov) fails.push(`(3) ${nov} names drawn over another name`); }
     M.battle = { samples: gaps.length, minGap: gaps.length ? Math.min(...gaps.map(g => g[1])) : null, bad: gaps.filter(g => g[1] < LIM.battleGap).length };
     if (ownBad) fails.push(`(2) ${ownBad}/${own} model samples nearer another plate than their own`);
     if (!own) fails.push('(2) no model matched to its plate');
