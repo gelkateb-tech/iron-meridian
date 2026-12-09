@@ -15,7 +15,7 @@ detail and finish must match them. They are passed as style references in Gemini
 - assets/art-src/ba-v2-missile-silo-1.webp
 - assets/art-src/ba-v2-arms-industry-1.webp
 - assets/art-src/ba-v2-recruiting-office-1.webp
-- assets/art-src/ba-v2-hospital-1.webp
+- assets/art-src/ba-ab-hospital-1.png (green cross; it replaces the red-cross ba-v2-hospital-1.webp, deleted 4 December 2026 with the old red-cross sets at the owner's word: "Delete the old red-cross source sets.")
 - assets/art-src/ba-v2-fortifications-1.webp
 
 ## Art style (STYLE_V2 in tools/gen-art.py)
@@ -34,7 +34,7 @@ Original generic designs. No text, letters, numbers, flags, emblems, logos or wa
 - Level 1 is the anchor. Each next level (2-5) is made by editing the previous level's picture (passed as the reference
   image), keeping the same building, angle, colours and lighting and only adding to it, so each level clearly reads as the
   same building growing.
-- Hospital: the cross is RED (owner's choice); the green version stays on file (ba-v2-hospital-1.green.webp).
+- Hospital: the cross is GREEN, never red. Owner, 4 December 2026: "no red cross on white anywhere. It's a protected emblem." This holds for every picture: buildings, ambulances, helicopters, tents. (The old red-cross source sets, ba-hospital-1..5 and ba-v2-hospital-1..5, were deleted on 4 December 2026 at the owner's word; no new picture gets a red cross.)
 - Naval Yard: no coast or water drawn; piers point to the bottom right.
 - Fortifications has two pictures: the cutaway bunker for panels and menus (ba-v2-fortifications-N), and a flat surface view for the map (ba-v2-fortifications-map-N).
 - Fortifications: a cutaway bunker that grows with the level: deeper, more rooms, heavier concrete, more defences on top.
@@ -73,7 +73,7 @@ The light stays as today: from the north-west, with the shadow to the south-east
 ### Making them
 
 - Level 1 is made first and shown to the owner. Every higher level is an **edit of level 1** (as Bunker option C was), not of the level before, so the higher levels can go in one batch.
-- No flags and no emblems, as everywhere. The one exception is the **red cross** on hospital pictures (the owner's choice, the Hospital line in Building rules): the prompt says so explicitly, with the same override wording as SUBJECTS['v2-hospital-1'].
+- No flags and no emblems, as everywhere. The one exception is a plain **green cross** on hospital pictures (the Hospital line in Building rules). Never a red cross: the owner, 4 December 2026, "no red cross on white anywhere. It's a protected emblem." The prompt says so explicitly, with the same override wording as SUBJECTS['v2-hospital-1'].
 - Gemini only flags a picture (the flag-only check); it never redoes one by itself.
 - Acceptance checks for every new province picture: no ground under it; the city-block camera; little detail; and an **alpha-hole check** (the cut-out must not punch holes in pale roofs, canvas or the white square behind the cross). Pale areas at risk are protected with a mask in the local cut (tools/cutout-angled.py), at no Gemini cost. Then tools/bn-foot.py writes BNMETA and BNFOOT, and the footprint anchor is checked by eye, because the tool was tuned on corner views.
 
@@ -86,7 +86,7 @@ The rule itself is the owner's and holds now. The details below (picture names, 
 | Bunker (fort) | concrete pillbox set bn-fort-1..5 (option C version 1), cutaways bn-fortcut-1..5 in the panels | sandbags and a dugout, bn-fortp-1..5, on the map and in the panels |
 | Recruiting Office (rec) | bn-rec-1..5 | none: the office is city-only |
 | Hospital (hosp) | bn-hospital-1..5 | none: city-only |
-| Field Hospital (fhosp) | none: countryside only | a small tent with a red cross, bn-fhosp-1..3 |
+| Field Hospital (fhosp) | none: countryside only | a small tent with a green cross (never red: a protected emblem), bn-fhosp-1..3 |
 | Any building going up | crane and scaffolding (bn-crane, bn-build-1..3) | its province level-1 picture, faded |
 
 ## Unit pictures (owner's decisions 2026-11-18; prompts in docs/UNIT-LOOKS-PROMPTS.md)

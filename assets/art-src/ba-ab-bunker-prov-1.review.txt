@@ -1,0 +1,2 @@
+FLAG
+- 4. Does not fill 90 percent of frame and is rotated at an angle rather than facing front.

@@ -1,0 +1,3 @@
+FLAG
+- 1. Building is rotated diagonally rather than aligned parallel to the bottom edge as requested.
+- 4. The outpost does not fill 90 percent of the frame.

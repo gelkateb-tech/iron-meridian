@@ -1,0 +1,2 @@
+FLAG
+- 2. STYLE: lighting comes from the lower left casting shadows to the upper right instead of upper left.

@@ -1,0 +1,3 @@
+FLAG
+- 1: The new warship's bow points lower-left instead of towards the upper-right.
+- 5: Helipad boundary markings are visible on the stern of the new warship.

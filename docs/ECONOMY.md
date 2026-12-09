@@ -537,8 +537,8 @@ Every building left in the game has its pictures:
 | Building | Pictures | Status |
 |---|---|---|
 | Army Base I-V | b-military-base-1..5 | have (kept from the Arms Factory) |
-| Arms Industry I-V | b-arms-industry-1..5 | have, already registered |
-| Airbase, Naval Yard, Missile Silo I-V | b-airfield, b-naval-port, b-missile-silo 1..5 | have |
+| Arms Industry I-V | b-arms-industry-2..5 | have, already registered (level I: the angled bn-arms-1, 2026-12-04) |
+| Airbase, Naval Yard, Missile Silo I-V | b-airfield, b-naval-port, b-missile-silo 2..5 | have (level I: the angled bn-air-1, bn-yard-1, bn-silo-1 on the map and the cards since the all-buildings step 1, 2026-12-04; the old level I scenes were dropped) |
 | Fortifications I-III (now the Bunker 1-5: the angled bn-fort-1..5 on the map, bn-fortcut-1..5 in panels) | b-fortifications-1..3 | have |
 | Recruiting Office | b-recruiting-office-1 | have for its single level; levels II-V would be needed only if the 5-level rework is approved |
 

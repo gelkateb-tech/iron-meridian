@@ -1,0 +1,3 @@
+FLAG
+- 1: Jet lacks requested design features (has pointed nose and side intakes instead of blunt nose and chin intake).
+- 6: Jet closely resembles a real F-15 fighter rather than an original, generic design.

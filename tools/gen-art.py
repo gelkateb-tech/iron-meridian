@@ -27,6 +27,8 @@ generativelanguage.googleapis.com (header x-goog-api-key). Run elsewhere, set GE
 usage: python3 -I tools/gen-art.py [options] <name> [<name> ...]     e.g. naval-yard-1
        python3 -I tools/gen-art.py --list | --cost
        python3 -I tools/gen-art.py [--batch] --edit <picture> <name> "<change>"   a small change, everything else kept
+       python3 -I tools/gen-art.py --batch --review --force --redo <picture> <name>   one of the step 1 redos (AB_REDOS), an edit of <picture>
+       python3 -I tools/gen-art.py --batch --review ab-arms-industry-2 ...   all buildings step 2 (AB_GROWS): levels 2-5, one batch a level
 options: --batch         send the pictures as one batch job (half price, slower; waits for it; --collect if interrupted)
          --collect <job> save the pictures of a batch job sent earlier (batches/...)
          --force         overwrite an existing picture (otherwise the new one is saved as ba-<name>.v2.png, .v3 ...)
@@ -143,8 +145,8 @@ SUBJECTS['fortifications-1'] = (
     "A small military defensive position, level 1 of 5: one short straight line of stacked khaki sandbag walls, about chest "
     "high, and at one end of it one small square bunker of sandbags and timber with a low roof and a narrow firing slit.")
 SUBJECTS['hospital-1'] = (
-    "A small military clinic, level 1 of 5: one single-storey building of pale concrete with a flat roof, a red cross on a "
-    "white square painted on the roof, a covered entrance with double doors, and a short paved path in front.")
+    "A small military clinic, level 1 of 5: one single-storey building of pale concrete with a flat roof, a GREEN cross on a "
+    "white square painted on the roof (never a red cross: a red cross on white is a protected emblem, owner 2026-12-04), a covered entrance with double doors, and a short paved path in front.")
 SUBJECTS['recruiting-office-1'] = (
     "A small military recruiting office, level 1 of 5: one single-storey office building of pale concrete with a flat roof, "
     "a glass front entrance with a short canopy and a blank sign board above the door (no lettering), a few steps and a "
@@ -265,10 +267,10 @@ GROWS = {
         "a larger clinic: an extension wing built onto the side of the building, one white ambulance parked by the entrance, "
         "and a round concrete helipad with a plain painted circle marking beside the clinic"),
     'hospital-3': ('hospital-2',
-        "replace the clinic with a two-storey military hospital building of pale concrete in the same place, with the red "
-        "cross on its roof, keeping the helipad, and two more white ambulances parked by the entrance"),
+        "replace the clinic with a two-storey military hospital building of pale concrete in the same place, with the green "
+        "cross on its roof (never a red cross), keeping the helipad, and two more white ambulances parked by the entrance"),
     'hospital-4': ('hospital-3',
-        "an extra two-storey wing joined to the hospital, and a medical helicopter, painted olive green with a red cross, "
+        "an extra two-storey wing joined to the hospital, and a medical helicopter, painted olive green with a small green cross (never red), "
         "standing on the helipad"),
     'hospital-5': ('hospital-4',
         "turn it into a big military medical centre: two more wings joined around a small courtyard, a second helipad, and a "
@@ -1126,9 +1128,9 @@ SUBJECTS['v2-recruiting-office-1'] = (
     "and a large glass front, a covered entrance, a flagpole without a flag, a short paved path in front with a small "
     "green lawn strip, and one parked olive-green jeep." + V2_SCALE)
 SUBJECTS['v2-hospital-1'] = (
-    "A small military field hospital, level 1 of 5: one single-storey white building with a flat roof and a large RED "
-    "cross on a white square on the roof (owner's choice, 2026-11-16), a covered ambulance entrance, one white ambulance with a red "
-    "stripe parked in front, and a short paved path." + V2_SCALE)
+    "A small military field hospital, level 1 of 5: one single-storey white building with a flat roof and a large GREEN "
+    "cross on a white square on the roof (owner's choice: never a red cross, a red cross on white is a protected emblem, 2026-12-04), "
+    "a covered ambulance entrance, one white ambulance with a green stripe parked in front, and a short paved path." + V2_SCALE)
 SUBJECTS['v2-fortifications-1'] = (
     "A defensive fortification as a cutaway, level 1 of 5: a rounded chunk of ground lifted out and cut open on its front "
     "faces to show the underground concrete bunker inside (a corridor, a command room with a table and a small ammunition "
@@ -1146,7 +1148,8 @@ SUBJECTS['v2-fortifications-map-1'] = (
 # ground patch, only a soft shadow"). OPTIONS ONLY: nothing here replaces assets/art/bn-fort-*. Level 1 of each option is a new picture
 # drawn with two anchor buildings attached as style references (BUNKER_REFS); level 5 is an EDIT of that option's level 1 (EDIT_V2).
 # Names v2-bunker-<a|b|c>-<level> -> assets/art-src/ba-v2-bunker-<a|b|c>-<level>.png
-BUNKER_REFS = ['ba-v2-recruiting-office-1.webp', 'ba-v2-hospital-1.webp']
+BUNKER_REFS = ['ba-v2-recruiting-office-1.webp', 'ba-ab-hospital-1.png']   # (the options were drawn with ba-v2-hospital-1.webp, a red-cross picture deleted
+# 2026-12-04 with the other red-cross sets at the owner's word; the green-cross Hospital I stands in for it)
 BUNKER_NOGROUND = (" The bunker is a solid 3D object standing alone on the plain grey background with only a soft shadow: no green "
                    "grass patch, no ground patch, no base slab, no tile, no dirt pad, no ring of ground around it; any earth or grass "
                    "belongs to the object itself and ends in its own clean silhouette.")
@@ -1228,6 +1231,431 @@ _CROP_NEW = ("Cropped and centred so the unit's full length (nose to tail, inclu
              "of the picture's height, nothing cut off. ")
 assert _CAM_OLD in STYLE_V2 and _CROP_OLD in STYLE_V2
 STYLE_V2_UNIT = STYLE_V2.replace(_CAM_OLD, _CAM_NEW).replace(_CROP_OLD, _CROP_NEW)
+# ---- ALL BUILDINGS IN THE ARMY BASE LOOK, STEP 1 (the owner's plan docs/ALL-BUILDINGS-PLAN-OWNER-2026-12-03.md, decision ART-11; owner 2026-12-04:
+# "start step 1 now ... Army Base level 1 (B, mirrored) is already picked, and that's all step 1 needs as its style anchor"). Level 1 of every
+# building, 19 pictures: ONE chunky building per type, no fence, lawn or ground patch, each told apart by its shape and one or two signature details.
+# The style anchor ba-army-hq-1.png (the Army Base level 1, variation B mirrored: light from the top left like the city; copied from branch
+# art-army-base-test) is attached to every one. SCALE: every picture is drawn at the anchor's scale (its vehicles as big as the anchor's tank), so
+# the map can keep the vehicles one size at every level (owner, Army Base redo 2026-12-04: "keep every vehicle the same size as on level 1, at every
+# level"). City buildings and the HQs: STYLES['ab'] (the anchor's own style, STYLES['army-single'] on art-army-base-test, made general). Province
+# buildings (province Bunker, Field Hospital, Local Industry, Mercenary Outpost): the province rule (docs/ART-BIBLE.md "Province buildings"),
+# STYLE_V2_PROV as on branch merc-build: plainer, the city-block camera (the camera reference ref-city-blocks-cam.png from merc-build, attached first),
+# the anchor second for its materials, colours and finish only. Names ab-<building>-1 -> assets/art-src/ba-ab-<building>-1.png; the map
+# pictures bn-<key>-1 (tools/cutout-angled.py strips the 'ab-'), which the build menu shows too (the owner's answer of 3 December).
+#   python3 -I tools/gen-art.py --batch --review ab-airbase-1 ... (refs per name: AB_REFS; no --ref needed)
+AB_ANCHOR = 'ba-army-hq-1.png'                 # in assets/art-src
+STYLES['ab'] = STYLE_REAL.replace("No text, no letters, no numbers, no emblems, no logos, no watermark.",
+    "One single building with its few props, not a compound: no fence, no wall around it, no lawn, no grass, no trees, no paved yard, no "
+    "apron, no ground patch, no road, no base slab. No text, no letters, no numbers, no flags, no emblems, no logos, no watermark.").replace(
+    "Cropped tight and centred: the facility fills about 85 percent of the frame and every piece is fully inside it with a small margin, nothing cut off.",
+    "Centred, every piece fully inside the frame with a margin, nothing cut off; keep the attached picture's scale even where that leaves more "
+    "empty grey around a smaller building.").replace(
+    "; paved areas such as yards and parade grounds are separate flat pieces lying on the grey", "")
+assert STYLES['ab'] != STYLE_REAL and 'keep the attached' in STYLES['ab'] and 'paved areas' not in STYLES['ab']
+AB_INTRO = ("The attached picture is this game's Army Base, level 1: the STYLE ANCHOR for all of its buildings. Match it closely in: its realistic "
+    "rendering, weathered materials and textures, muted military colours, lighting (soft daylight from the upper left, shadows falling to the "
+    "right and lower right), soft shadows, camera (a three-quarter view from above, about 45 degrees down, looking at the building's front-left "
+    "corner, so its walls run diagonally across the frame) and its plain flat light grey background with no ground. SCALE: draw the new "
+    "building at exactly the same scale as the Army Base: storeys, doors, windows and soldiers the same size, and every road vehicle the same "
+    "size as its tank (a truck, jeep, car or ambulance about as long as the tank's hull, about a fifth of the picture's width). Do NOT copy the "
+    "Army Base itself: no olive headquarters block, no tank, no sandbag walls, no roof flag, unless they are asked for below.\n\n")
+# the Airbase's jet (owner 2026-12-04: "redo it once with a generic, made-up twin-tail jet that doesn't look like any real plane"; the step 1
+# jet looked like a real F-16). Kept made-up by an unusual mix no real fighter has (twin engines and two fins standing straight up, but ONE
+# chin intake under the cockpit and no side intakes, a plain trapezoid wing, no canards, no weapons) and by naming the planes it must not be.
+AB_JET = ("a generic, made-up twin-tail fighter jet of this game's own design that does not look like any real aircraft, in plain matte "
+    "grey with no markings: a broad, flat body with two engines side by side ending in two round exhausts; a short, blunt, rounded nose "
+    "with a small cockpit canopy; ONE wide, flat rectangular air intake under the cockpit (a chin intake) and no intakes on the sides; a "
+    "plain, straight-edged trapezoid wing with square-cut tips, swept back only a little; TWO small tail fins standing straight up (not "
+    "tilted), set far apart at the two rear corners of the body, and two small flat tailplanes; no canards; no missiles, bombs or fuel "
+    "tanks under the wings. It must NOT look like an F-16, F-15, F/A-18, F-22, F-35, Su-27, MiG-29, J-20, Rafale or any other real plane")
+AB_SUBJECTS = {
+    'ab-airbase-1': (
+        "Airbase, level 1 of 5, as ONE chunky realistic military aircraft hangar: a large arched hangar of weathered grey corrugated metal on "
+        "low concrete side walls, its big front doors wide open, facing the lower left; built onto the hangar's left side, a small flat-roofed "
+        "two-storey operations block of pale concrete with a glass-walled control cab on its roof and a short radio mast. One grey fighter jet "
+        "parked in front of the open doors, nose toward the lower left, the jet about twice as long as the tank and clearly visible: " + AB_JET + "; "
+        "one small olive fuel bowser truck beside it."),
+    'ab-arms-industry-1': (
+        "Arms Industry, level 1 of 5, as ONE chunky realistic arms factory: a large industrial hall of weathered pale concrete and grey "
+        "corrugated metal with a sawtooth roof of north-light windows, and ONE tall round smokestack of dark red brick with a steel band at its "
+        "top rising from the hall's back corner, a thin wisp of grey smoke at its top. At the front, a loading dock with a raised roller door, a "
+        "few stacked olive-green ammunition crates on pallets beside it, and one olive-green army cargo truck backed up to the dock."),
+    'ab-recruiting-office-1': (
+        "Recruiting Office, level 1 of 5, as ONE chunky realistic military recruiting office: a compact two-storey office block of pale sand "
+        "concrete with dark olive trim and rows of windows, a flat roof with a low parapet, a small air-conditioning unit and a short radio "
+        "antenna on the roof. At the front, a wide glass entrance under a concrete canopy with a few steps, a blank dark sign board above the "
+        "door with no lettering, a short queue of four young recruits in plain civilian clothes waiting at the door with one soldier in "
+        "uniform, and one olive-green army jeep parked beside the entrance."),
+    'ab-bunker-1': (
+        "Bunker, level 1 of 5, as ONE chunky realistic reinforced-concrete bunker seen from above on the surface (not a cutaway): a low, massive "
+        "block of thick weathered grey concrete with sloped walls and rounded edges, two long dark firing slits in its front face, a heavy steel "
+        "blast door in a recessed entrance at its front with a short L-shaped wall of khaki sandbags beside it, a thick flat roof with a squat "
+        "periscope housing, two mushroom-capped ventilation stacks and a small radio antenna, and a draped olive camouflage net over the back "
+        "half of the roof. One olive-green army jeep parked beside it."),
+    'ab-missile-silo-1': (
+        "Missile Silo, level 1 of 5, as ONE chunky realistic missile silo: a large round silo hatch (a thick circular concrete collar standing a "
+        "little above the ground, closed by a heavy round steel blast lid made of two half-doors, with yellow and black hazard stripes round its "
+        "rim) joined to the side of a low, heavily armoured concrete control building with a flat roof, a steel door and a small radar dish on "
+        "its roof. One olive-green military transporter truck carrying a long covered missile canister, parked beside the hatch. No visible "
+        "missile out of its canister."),
+    'ab-hospital-1': (
+        "Hospital, level 1 of 5, as ONE chunky realistic military hospital: a compact two-storey building of clean white-painted concrete with "
+        "pale grey trim, rows of windows and a flat roof with a low parapet; on the roof a large GREEN cross on a white square (the owner's choice: "
+        "this plain green cross is the one allowed emblem; never a red cross, which is a protected emblem). At the front, a covered ambulance "
+        "entrance under a concrete canopy, and one white military ambulance with a small green cross on its side parked at the entrance. No red "
+        "cross anywhere."),
+    'ab-naval-yard-1': (
+        "Naval Yard, level 1 of 5, as ONE chunky realistic naval dockyard building with its pier: a large shipbuilding shed of grey corrugated "
+        "metal on concrete walls with a pitched roof, standing at the UPPER LEFT of the picture, and ONE long, straight, wide concrete pier "
+        "running out from the shed's lower-right end toward the LOWER RIGHT of the picture: the pier's long axis runs from the upper left down "
+        "to the lower right, its free outer end at the lower right. On the pier, one tall dockside crane of yellow and grey steel. Moored along "
+        "the pier's side, one small grey naval patrol boat (a generic, original design with no markings, about twice as long as the tank), its "
+        "bow toward the lower right. One olive-green army truck parked by the shed. The plain grey background stands in for both land and sea: "
+        "no water, no waves, no coast, no beach."),
+    'ab-naval-yard-up-1': (
+        "Naval Yard, level 1 of 5, turned (its pier points to the UPPER RIGHT), as ONE chunky realistic naval dockyard building with its pier: a "
+        "large shipbuilding shed of grey corrugated metal on concrete walls with a pitched roof, standing at the LOWER LEFT of the picture, and "
+        "ONE long, straight, wide concrete pier running out from the shed's upper-right end toward the UPPER RIGHT of the picture: the pier's "
+        "long axis runs from the lower left up to the upper right, its free outer end at the upper right. On the pier, one tall dockside crane "
+        "of yellow and grey steel. Moored along the pier's side, one small grey naval patrol boat (a generic, original design with no markings, "
+        "about twice as long as the tank), its bow toward the upper right. One olive-green army truck parked by the shed. The plain grey "
+        "background stands in for both land and sea: no water, no waves, no coast, no beach."),
+}
+AB_HQ = ("Capital headquarters for {}, as ONE chunky, imposing, realistic government building (the nation's war ministry): {}. Three to four "
+    "storeys, wider and grander than the Army Base but at the same scale (its storeys, doors and windows the same size). In front of it, at "
+    "the LOWER LEFT of the picture: two short rows of four thin, dark grey metal flagpoles standing straight up on the grey, all the same "
+    "height, a little taller than the building's ground floor, with NO flags on them (bare poles: the game adds the flags). One dark olive "
+    "military staff car parked at the entrance steps.")
+AB_HQ_STYLES = {
+    'western': ('western Europe and North America', "a neoclassical building of pale stone with a columned portico at the entrance, a large "
+                "central dome and long symmetrical wings with flat roofs"),
+    'eastern-europe': ('eastern Europe', "a Stalinist-style building of pale stone: a massive symmetrical stepped block whose tall central tower "
+                       "rises in tiers to a slim spire, tall vertical pilasters along the walls and a pillared main entrance"),
+    'middle-east': ('the Middle East', "a palace of sand-coloured stone with a large central dome and smaller domes on the wings, rows of pointed "
+                    "arches along the facades and a tall arched main entrance"),
+    'africa': ('Africa', "a modern building of warm ochre and sand-coloured stone, with a tall row of slim columns across the front under a flat "
+               "projecting roof, and clean modern lines"),
+    'south-asia': ('South Asia', "a grand building of red sandstone with a large pale stone central dome, small domed pavilions on the corners of "
+                   "the wings, and arched colonnades along the front"),
+    'east-asia': ('East Asia', "a government hall with layered, gently curved dark grey tiled roofs, stacked in two tiers on the central hall and "
+                  "single curved roofs on the wings, red-brown columns along the front and a wide stone staircase at the entrance"),
+    'latin-america': ('Latin America', "a colonial-style palace with white and pale yellow walls, a central dome, a portico of columns at the "
+                      "entrance, terracotta tile roofs on the wings and arched windows"),
+}
+for _st, (_reg, _arch) in AB_HQ_STYLES.items(): AB_SUBJECTS[f'ab-hq-{_st}-1'] = AB_HQ.format(_reg, _arch)
+# the province rule (docs/ART-BIBLE.md "Province buildings"): STYLE_V2_PROV, word for word as on branch merc-build (the Mercenary Outpost job)
+_DETAIL_OLD = ("Slightly realistic materials: real concrete, brushed metal, asphalt and grass with subtle wear and weathering; not toy-like, "
+               "not a photograph. ")
+_DETAIL_PROV = ("Plain, simple materials with little detail: earth, sand-filled wire mesh, canvas, timber, sandbags and plain painted steel, a "
+                "few large simple shapes that still read when the picture is tiny on a map; no fine clutter, no small props; not toy-like, not a "
+                "photograph. ")
+_CAM_PROV = ("Camera: the same fixed view for every picture, the camera of the game's map and its city blocks: seen from the south (a little "
+             "west of south), looking steeply down from high above (about 65 degrees down, steeper than a usual game view), square to the picture: the fronts of the pieces "
+             "face the bottom edge of the picture, so their roofs show most and only a narrow strip of their south walls shows below the "
+             "roofs, and tall parts lean slightly toward the upper right. NOT a 45-degree corner view, not a diamond: the walls and roof "
+             "edges run level and upright in the picture, at the same scale. ")
+assert _DETAIL_OLD in STYLE_V2 and _CAM_OLD in STYLE_V2
+STYLE_V2_PROV = STYLE_V2.replace(_DETAIL_OLD, _DETAIL_PROV).replace(_CAM_OLD, _CAM_PROV)
+PROV_CAM_REF = 'ref-city-blocks-cam.png'       # in assets/art-src (from branch merc-build: Munich's city blocks at close zoom)
+AB_PROV_INTRO = ("The FIRST attached picture is a CAMERA reference only: a screenshot of the game's own map with its city blocks. Copy only its "
+    "camera: seen from the south, steeply from above, square to the picture (block fronts face the bottom edge, roofs show most, tall parts "
+    "lean a little to the upper right). Do NOT copy anything in it: no green ground, grass, trees, roads, rivers or city blocks. The SECOND "
+    "attached picture is this game's Army Base, for its materials, colours, weathering and light only (light from the upper left), and for "
+    "its SCALE (a road vehicle about as long as its tank's hull). Do NOT copy its camera angle (it is a 45-degree corner view, which is wrong "
+    "here), its building or its pieces. This is a countryside building: plainer, smaller and lower-key than a city building.\n\n")
+AB_PROV_TAIL = (" No ground of its own: every piece stands directly on the plain flat light grey background with only its own soft shadow. No pad, "
+    "no slab, no patch of earth, sand, gravel or grass, no mound, no apron, no yard, no fence. The building is NOT turned: its front wall runs "
+    "exactly parallel to the bottom edge of the picture and its side walls run straight up the picture, not a diamond and not rotated at all."
+    + V2_SCALE)
+AB_SUBJECTS.update({
+    'ab-bunker-prov-1': (
+        "A countryside Bunker, level 1 of 5, as ONE plain low dugout: a squat rectangular bunker of dark timber logs and stacked khaki "
+        "sandbags with a flat roof of logs covered in sandbags, one dark firing slit in its front face, a narrow entrance at its right side "
+        "and a short curved sandbag wall in front of it. No vehicle." + AB_PROV_TAIL),
+    'ab-field-hospital-1': (
+        "A countryside Field Hospital, level 1 of 3, as ONE plain field hospital tent: a long olive-green canvas ridge tent with a large GREEN "
+        "cross on a white square on its roof (the owner's choice: this plain green cross is the one allowed emblem; never a red cross, which is a "
+        "protected emblem), its front flap rolled up, a small canvas supply tent joined to its side, and one white military ambulance with a "
+        "small green cross on its side parked in front. No red cross anywhere."
+        + AB_PROV_TAIL),
+    'ab-local-industry-1': (
+        "A countryside Local Industry, level 1 of 3, as ONE plain small processing works that stands for any raw material, so it shows no one "
+        "resource (no oil derricks, no pumpjacks, no mine headframe, no ore heaps, no logs, no goods): one plain shed of pale grey corrugated "
+        "steel with a low pitched roof and a roller door, a short covered conveyor from its side up to a squat steel hopper on four legs, one "
+        "small upright storage tank and one slim exhaust stack, and one plain grey flatbed truck at the door." + AB_PROV_TAIL),
+    'ab-merc-outpost-1': (
+        "A countryside Mercenary Outpost, level 1 of 3, as ONE plain contractors' command post: a two-storey block of stacked prefab steel "
+        "shipping containers painted pale sand, with a few doors and small windows and an outside steel stair, one short thin dark antenna on "
+        "its roof, a short straight wall of earth-filled grey wire-mesh barrier blocks in front of it, and one plain khaki pickup truck parked "
+        "beside it. No flag, no tower, no signs, no markings." + AB_PROV_TAIL),
+})
+AB_PROV = ('ab-bunker-prov-1', 'ab-field-hospital-1', 'ab-local-industry-1', 'ab-merc-outpost-1')
+for _n in AB_SUBJECTS: STYLES[_n.rsplit('-', 1)[0]] = STYLE_V2_PROV if _n in AB_PROV else STYLES['ab']
+SUBJECTS.update(AB_SUBJECTS)
+AB_REFS = {n: ([PROV_CAM_REF] if n in AB_PROV else []) + [AB_ANCHOR] for n in AB_SUBJECTS}   # the pictures attached to each, in assets/art-src
+# ---- THE THREE REDOS OF STEP 1 (owner 2026-12-04, answers 2 and 3: "Airbase: redo it once with a generic, made-up twin-tail jet that doesn't
+# look like any real plane"; "no red cross on white anywhere. It's a protected emblem. Redo the Hospital and Field Hospital with a green cross
+# instead, same design otherwise"). Each is ONE edit of its step 1 picture (attached), so the building, its design, size and place in the frame
+# stay and the cut-out's hand marks still fit; only the change below is made. The step 1 picture is passed as a copy (it is overwritten with
+# --force, and the check compares the new picture with that copy):
+#   python3 -I tools/gen-art.py --batch --review --force --redo <copy of ba-ab-airbase-1.png> ab-airbase-1 --redo ... ab-hospital-1 ...
+AB_EDIT = ("Edit the attached picture of a building. Change only this: {}. Keep everything else exactly as it is: the same building, vehicles "
+    "and props with the same designs, shapes, positions, sizes and colours, the same camera angle, framing and scale, the same lighting and "
+    "shadows, the same realistic rendering style and the same plain flat light grey background. Do not add, move or remove anything else. "
+    "No text, no letters, no numbers, no flags, no logos and no other emblems.")
+_GREEN = ("a medium green, like a first-aid sign, instead of red. Nothing red is left on the white square or on the ambulance: no red cross and "
+    "no red on white anywhere (a red cross on white is a protected emblem)")
+AB_REDOS = {
+    'ab-airbase-1': ("replace ONLY the fighter jet parked in front of the hangar with " + AB_JET + ". The new jet stands in the same place, at "
+        "the same size, nose toward the lower left, with its own soft shadow falling to the lower right like the rest of the picture"),
+    'ab-hospital-1': ("repaint ONLY the crosses. The large cross on the white square on the roof stays the same cross, the same size, in the "
+        "same place on the same white square, but GREEN; the small crosses on the white ambulance (on its roof and its side) become the same "
+        "small crosses in green. The green is " + _GREEN),
+    'ab-field-hospital-1': ("repaint ONLY the crosses. The large cross on the white square on the big tent's roof stays the same cross, the "
+        "same size, in the same place on the same white square, but GREEN; the small crosses on the white ambulance (on its roof and its side) "
+        "become the same small crosses in green. The green is " + _GREEN),
+}
+# ---- ROUND 3 (owner 2026-12-04, answers 6, item 4: "Airbase: one more try using our own made-up export fighter from the research cards as the
+# model ... If it still looks like a real plane, stop and tell me"). The step 1 redo's jet looked like a real F-15. This try attaches the game's own
+# made-up Export air superiority fighter, look 3 (ul-asf-export-3-side.webp: twin engines, two canted fins; the research card's scene of it is
+# ul-asf-export-3-scene.webp), as the SECOND picture: the model the new jet copies, in plain grey, parked, no weapons. It is an edit of the
+# current Airbase I (picture 1, a copy), so the building, its place in the frame and the cut-out's hand marks stay.
+#   python3 -I tools/gen-art.py --batch --review --force --redo <copy of ba-ab-airbase-1.png> ab-airbase-1 ...
+AB_REDO_MODEL = {'ab-airbase-1': ['ul-asf-export-3-side.webp']}   # in assets/art-src: attached after the picture being edited
+AB_EDIT_MODEL = ("Edit the FIRST attached picture, a building. The SECOND attached picture is a model only: copy the aircraft in it as "
+    "described below, and nothing else from it (not its camouflage, its weapons, its angle, its shadow or its background). Change only this: "
+    "{}. Keep everything else in the first picture exactly as it is: the same building, vehicles and props with the same designs, shapes, "
+    "positions, sizes and colours, the same camera angle, framing and scale, the same lighting and shadows, the same realistic rendering style "
+    "and the same plain flat light grey background. Do not add, move or remove anything else. No text, no letters, no numbers, no flags, no "
+    "logos and no other emblems.")
+AB_REDOS['ab-airbase-1'] = ("replace ONLY the fighter jet parked in front of the hangar with a copy of the jet in the model picture, which is "
+    "this game's own made-up export fighter: the same long pointed nose, cockpit canopy, angular air intakes on both sides below the cockpit, "
+    "broad swept wings, two tail fins canted outward, tailplanes and two engine exhausts side by side, the same outline seen from above; but "
+    "painted plain matte grey with no camouflage and no markings, parked on the ground on its landing gear, canopy closed, with no missiles, "
+    "bombs or fuel tanks under the wings. The new jet stands in the same place and at the same size as the old jet, nose toward the lower "
+    "left, seen from the first picture's camera, with its own soft shadow falling to the lower right like the rest of the picture. Copy the "
+    "model jet, not any real aircraft: it must NOT look like an F-15, F-16, F/A-18, F-22, F-35, Su-27, MiG-29, J-20, Rafale, Eurofighter, "
+    "Gripen or any other real plane")
+
+# ---- ALL BUILDINGS STEP 2: LEVELS 2 TO 5 (owner 2026-12-04, answer 10: "Start step 2 now: levels 2 to 5 of every building ... with the vehicle
+# sizes kept steady. Use the new Airbase and the green-cross Hospitals as the level 1 base for their levels"). Each city level is ONE edit of the
+# level below it (ba-ab-<building>-<n-1>.png), the way the Army Base levels grew: the same building growing, same camera, light from the top left,
+# same scale. Each countryside level is ONE edit of its level 1 (the province rule, docs/ART-BIBLE.md), its text naming everything added up to that
+# level. SCALE (owner, Army Base levels: "every vehicle the size of level 1's on the map"): the level below is passed shrunk to AB_GROWS' factor in
+# the middle of the frame (room for the additions, as GROWS did with SHRINK) and every vehicle is kept at its size there; the map then draws each
+# level at the size that puts its vehicles at level 1's (bnF in index.html, from the vehicles measured on the cut-outs). HELD, not made: Airbase
+# 2-5 (the owner has not decided on the level 1 jet) and Mercenary Outpost 2-3 (the owner's hold on mercenary pictures). City levels go one batch
+# a level (a level needs the one below it); the countryside levels go with level 2.
+#   python3 -I tools/gen-art.py --batch --review ab-arms-industry-2 ab-recruiting-office-2 ... (then -3, -4, -5)
+AB_GROW = ("The attached picture shows {what}: level {lv0} of 5 of a building in a strategy game, one realistic building with its few props, "
+    "drawn {where} on a plain light grey background. Make level {lv} of 5: the SAME building, clearly bigger and stronger. Keep everything "
+    "already there exactly as it is, where it is and at exactly its current size, shape and colour (the building, its roof details, its props "
+    "and every vehicle), and build the additions onto it and in the empty grey space close around it; every piece stays fully inside the frame "
+    "with a margin, none touching or crossing its edge. Do not zoom in or out: the picture keeps exactly its current scale. Add: {add}. SCALE: "
+    "new parts have exactly the same scale as the existing ones (storeys, doors, windows and people the same size), and every vehicle, new or "
+    "old, is exactly the same size as the {veh} already in the picture; nothing already there is made bigger or smaller. Keep the same "
+    "realistic rendering, weathered materials and textures, colours, camera angle and height (the same three-quarter view from above as the "
+    "attached picture), the lighting from the upper left with soft shadows falling to the lower right, and the plain flat light grey "
+    "background. One single building with its few props, not a compound: no fence, no perimeter wall at a distance, no lawn, no grass, no "
+    "trees, no paved yard, no ground patch, no road, no base slab.{extra} No text, no letters, no numbers, no flags, no logos, no emblems{emb}, "
+    "no watermark.")
+AB_GROW_PROV = ("The attached picture shows {what}: level 1 of {mx} of a COUNTRYSIDE building in a strategy game, plain and low-key, drawn {where} "
+    "on a plain light grey background. Make level {lv} of {mx}: the same building, a little bigger and stronger, and still plain and low-key. "
+    "Keep everything already there exactly as it is, where it is and at exactly its current size, shape and colour, and build the additions "
+    "close around it; every piece stays fully inside the frame with a margin, none touching or crossing its edge. Do not zoom in or out: the "
+    "picture keeps exactly its current scale. Add: {add}. SCALE: new parts have exactly the same scale as the existing ones{veh}; nothing "
+    "already there is made bigger or smaller. Countryside rule: few large, simple shapes that read when tiny on a map; plain earth, canvas, "
+    "timber, logs, sandbags and plain painted steel; no concrete towers, no fences, no helipads, no paved yard, no crowd of vehicles, no fine "
+    "clutter. No ground of its own: every piece stands directly on the plain flat light grey background with only its own soft shadow (no pad, "
+    "no slab, no patch of earth, sand, gravel or grass, no mound, no apron). Keep the same realistic rendering, materials, colours, camera "
+    "angle and height as the attached picture, the lighting from the upper left with soft shadows falling to the lower right, and the plain "
+    "flat light grey background.{extra} No text, no letters, no numbers, no flags, no logos, no emblems{emb}, no watermark.")
+_AB_CROSS = (" (the one allowed emblem is the plain GREEN cross on a white square, as already in the picture, and a small GREEN cross on an "
+    "ambulance: never a red cross, which is a protected emblem; nothing red on white anywhere)")
+_AB_SHIP = (" Every ship is a generic, made-up design that does not look like any real ship or ship class, with no markings, no hull numbers "
+    "and no flags. The plain grey background stands in for both land and sea: no water, no waves, no coast, no beach.")
+# per building: (what it is, the vehicle every vehicle keeps the size of, shrink per level (city: of the level below; countryside: of level 1 for
+# levels 2, 3, 4, 5), extra rule, emblem note, {level: additions}). The shrink was set from the level 1 cut-outs (they fill their frames) and the
+# map's size limit (no building as big as the HQ's 1.08): a building that starts big (Naval Yard 0.95) hardly grows in size, it fills its corners.
+_YARD_ADD = lambda up: {
+    2: ("a second long, straight, wide concrete pier exactly parallel to the first, running out from the shed's " + ("upper-right" if up else "right-hand")
+        + " end toward the " + ("UPPER" if up else "LOWER") + " RIGHT of the picture, on the " + ("lower-right" if up else "upper-right") + " side of the "
+        "first pier with a strip of empty grey between them, a little shorter than the first pier; a second small grey naval patrol boat, the same "
+        "design and exactly the same size as the first, moored along the new pier, its bow toward the " + ("upper" if up else "lower") + " right"),
+    3: ("a second shipbuilding shed of the same grey corrugated metal on concrete walls with a pitched roof, a little larger than the first, "
+        "joined to the first shed's side so the two stand side by side at the inner end of the piers; a second tall dockside crane of yellow and "
+        "grey steel standing on the new pier"),
+    4: ("a larger grey naval warship moored along the outer side of the second pier, parallel to it, bow toward the " + ("upper" if up else "lower")
+        + " right: a generic, made-up modern frigate with a plain angular superstructure, one small gun at the bow and one mast, no markings and "
+        "no numbers, about twice as long as the patrol boats; a row of plain grey and olive shipping containers with no lettering stacked two "
+        "high beside the sheds"),
+    5: ("the finished naval base: a tall, wide gantry crane of yellow steel on two legs standing across the inner end of the first pier; a small "
+        "two-storey harbour control building of pale concrete with a glass-walled top floor and a short radio mast, at the inner end of the "
+        "piers beside the sheds; a second olive-green army truck, the same model and exactly the same size as the first, parked by the sheds. "
+        "The ships and vehicles already there stay exactly where they are and exactly their size")}
+AB_LEVELS = {
+    'arms-industry': ("an arms factory (Arms Industry)", "olive-green army cargo truck", 0.9, "", "", {
+        2: ("a second sawtooth-roofed factory bay of the same weathered pale concrete and grey corrugated metal, with the same north-light roof "
+            "windows, joined to the hall's right-hand end so the hall is clearly longer; a second loading dock with a raised roller door in the new "
+            "bay's front wall, with a few more stacked olive-green ammunition crates on pallets beside it; a second olive-green army cargo truck, "
+            "the same model and exactly the same size as the first, backed up to the new dock"),
+        3: ("a tall, boxy assembly hall of grey corrugated metal with a shallow-pitched roof, clearly taller than the sawtooth hall, joined to "
+            "the back of the factory (toward the upper right of the picture), with one large sliding door in its side; a second tall round "
+            "smokestack of the same dark red brick with a steel band at its top, standing beside the first, with a thin wisp of grey smoke"),
+        4: ("a row of three tall round pale grey steel storage tanks, each with a steel ladder up its side, standing close along the left-hand "
+            "end of the factory; two newly built olive-green main battle tanks standing side by side in front of the assembly hall's big door, "
+            "each tank's hull exactly as long as the cargo truck, guns pointing to the lower left"),
+        5: ("the finished, fortified arms works: a third tall round smokestack of the same dark red brick beside the other two, with a wisp of "
+            "smoke; a large yellow steel gantry crane on two tall legs standing over the front of the assembly hall, lifting a tank turret on "
+            "its hook; a low line of grey precast concrete blast barriers, about as tall as the trucks, close along the front of the factory, "
+            "with openings at the loading docks. The vehicles already there stay exactly where they are and exactly their size; no more "
+            "vehicles")}),
+    'recruiting-office': ("a military recruiting office", "olive-green army jeep", 0.9, "", "", {
+        2: ("a single-storey wing of the same pale sand concrete with dark olive trim and a row of windows, joined to the right-hand end of the "
+            "block and continuing its front wall, with its own glass door; a covered waiting canopy on thin steel posts along the front of the "
+            "new wing; three more young recruits in plain civilian clothes joining the queue; a second olive-green army jeep, the same model "
+            "and exactly the same size as the first, parked beside it"),
+        3: ("a third storey built on top of the main two-storey block, with the same rows of windows, trim and flat roof with a low parapet "
+            "(the air-conditioning unit and the radio antenna now stand on the new roof); a second storey on the right-hand wing, with the same "
+            "windows; an olive-green army truck with a canvas-covered back, for taking new recruits to camp, parked along the front, at the same "
+            "scale as the jeeps (about one and a half times a jeep's length)"),
+        4: ("a long two-storey training block of the same pale sand concrete with dark olive trim and rows of windows, joined to the back of "
+            "the right-hand wing and running back from it, so that from above the building forms an L shape; two short rows of recruits in "
+            "olive-green uniforms standing at drill beside the training block, each the same size as the people already there"),
+        5: ("the main block made one storey taller again: ONE NEW FLOOR built on top of its three storeys, so the main block has FOUR storeys "
+            "(four rows of windows one above the other, counted from the ground), clearly taller than the right-hand wing and the training block, "
+            "with the same windows and trim and its flat roof with a low parapet now one floor higher (redo, owner 2026-12-04: the first try "
+            "stayed at three storeys); a tall glass stair tower on its "
+            "front-left corner reaching the new top floor; a wider glass and steel entrance canopy over the doors, in the same place; a slim steel "
+            "lattice radio mast on the main roof. The vehicles already there stay exactly where they are and exactly their size; no more "
+            "vehicles")}),
+    'bunker': ("a reinforced-concrete bunker seen from above on the surface", "olive-green army jeep", 0.95, "", "", {
+        2: ("a second, smaller low bunker block of the same thick weathered grey concrete with sloped walls and rounded edges, joined to the "
+            "right-hand side of the main block by a short, low covered concrete passage, with one long dark firing slit in its front face and a "
+            "draped olive camouflage net over half its roof; the short sandbag wall made longer, along the front of the new block"),
+        3: ("on the main block's roof, a squat round armoured gun cupola of dark grey steel with one short thick gun barrel pointing to the "
+            "lower left; a row of four steel anti-tank obstacles (each three crossed steel beams) standing in front of the bunker"),
+        4: ("a third block: a long, low wing of the same thick grey concrete with three firing slits, joined to the back-left of the main block "
+            "so the bunker forms an L shape, with a second round armoured gun cupola on its roof; an olive-green eight-wheeled armoured personnel "
+            "carrier parked beside the jeep, at exactly the jeep's scale (about one and a half times the jeep's length)"),
+        5: ("the finished fortress bunker: a low row of grey concrete anti-tank pyramids (dragon's teeth) in a line in front of the bunker; a "
+            "twin anti-aircraft gun with its barrels raised inside a ring of khaki sandbags on the roof of the second block; a tall thin radio "
+            "mast and a small radar dish on the main roof. The vehicles already there stay exactly where they are and exactly their size; no "
+            "more vehicles")}),
+    'missile-silo': ("a missile silo", "long olive-green missile transporter truck", 0.94, " Any missile is a generic, made-up design with no markings.", "", {
+        2: ("a second round silo hatch, exactly the same size and design as the first (a thick circular concrete collar, a heavy round steel lid "
+            "of two half-doors, yellow and black hazard stripes round its rim), set on the other side of the control building (to its upper "
+            "right), joined to the building by a low concrete passage"),
+        3: ("a second storey on the control building in the same olive and sand concrete, with a bigger radar dish and a short lattice antenna "
+            "on its new roof; a low, armoured concrete warhead store with a heavy steel blast door, joined to the back of the control building; "
+            "a second missile transporter truck carrying a long covered missile canister, the same model and exactly the same size as the "
+            "first, parked beside the second hatch"),
+        4: ("a third round silo hatch, the same size and design, in a row with the second; a large white radar dome on a short square concrete "
+            "base, standing on the control building's roof"),
+        5: ("the first silo's lid opened: its two half-doors folded back, showing the pointed grey nose of a large missile standing inside the "
+            "silo; a tall steel service gantry tower standing beside that open silo; a low line of grey precast concrete blast barriers, about "
+            "as tall as the trucks, close around the control building. The vehicles already there stay exactly where they are and exactly "
+            "their size; no more vehicles")}),
+    'hospital': ("a military hospital", "white military ambulance", 0.94, "", _AB_CROSS, {
+        2: ("a single-storey wing of the same clean white-painted concrete with pale grey trim and a row of windows, joined to the right-hand "
+            "end of the main block and continuing its front wall; a second white military ambulance with a small GREEN cross on its side, the "
+            "same model and exactly the same size as the first, parked near the entrance"),
+        3: ("a third storey on the main block, with the same windows and trim; the large GREEN cross on its white square now on the new, "
+            "higher roof (the same cross, the same size); a second storey on the right-hand wing; small air-conditioning units on the roofs"),
+        4: ("a long two-storey ward block of the same white concrete with pale grey trim and rows of windows, joined to the back of the "
+            "right-hand wing and running back from it, so that from above the hospital forms an L shape; a covered glass walkway along the "
+            "front of the right-hand wing"),
+        5: ("a helipad on the flat roof of the ward block: a large plain white painted circle with a thin GREEN ring round it, no letter "
+            "inside it and no helicopter; a wide glass-fronted entrance hall at the front of the main block, the ambulance canopy kept; a small "
+            "boxy white generator house with a short exhaust stack beside the hospital. The vehicles already there stay exactly where they "
+            "are and exactly their size; no more vehicles")}),
+    'naval-yard': ("a naval dockyard: a shipbuilding shed with its pier, the pier pointing to the LOWER RIGHT", "olive-green army truck and the "
+        "grey patrol boat", 0.98, " Every new pier is parallel to the first and its free outer end points to the lower right; every ship lies "
+        "parallel to its pier." + _AB_SHIP, "", _YARD_ADD(False)),
+    'naval-yard-up': ("a naval dockyard: a shipbuilding shed with its pier, the pier pointing to the UPPER RIGHT", "olive-green army truck and "
+        "the grey patrol boat", 0.98, " Every new pier is parallel to the first and its free outer end points to the upper right; every ship "
+        "lies parallel to its pier." + _AB_SHIP, "", _YARD_ADD(True)),
+}
+# Round 3 (owner 2026-12-04, answers 6, item 4): the Airbase levels, from the round 3 Airbase I (made only if its jet passes as made-up). The
+# Airbase starts big on the map (0.95, as the Naval Yard), so it shrinks only 0.97 a level and its additions fill the empty corners. The Art
+# Bible's "top level adds a swing-wing heavy bomber and flying-wing stealth bombers" is not drawn: at the jet's steady size a heavy bomber is
+# about three jets long (no room in the frame, and the map size would pass the HQ's), and a B-1 or B-2 style shape is a real plane's look.
+AB_LEVELS['airbase'] = ("an airbase: an arched aircraft hangar with an operations block, a parked fighter jet and a fuel truck",
+    "olive fuel bowser truck, and every aircraft exactly the same size as the grey fighter jet", 0.97, " Every aircraft is a copy of the made-up "
+    "grey fighter jet already in the picture (this game's own design: the same shape, the same plain matte grey, exactly the same size), parked "
+    "on the ground, nose toward the lower left, with no missiles or bombs; no other aircraft design, nothing that looks like a real plane.", "", {
+    2: ("a second arched aircraft hangar of the same weathered grey corrugated metal on low concrete side walls, a little smaller than the first, "
+        "standing close behind it to its upper right, its front doors closed and facing the lower left like the first; a second grey fighter jet, "
+        "a copy of the first, exactly the same design and exactly the same size, parked on the grey to the lower right of the first jet, its "
+        "nose toward the lower left"),
+    3: ("a tall, slim air traffic control tower of pale concrete with a glass-walled cab on top and a small radar antenna on its roof, standing on "
+        "its own close to the left of the operations block; two short round pale grey fuel tanks, each with a steel ladder up its side, standing "
+        "close together behind the operations block (toward the upper left)"),
+    4: ("a hardened aircraft shelter: a low, wide, rounded arch of thick grey concrete with a heavy grey steel door frame, its open end facing "
+        "the lower left, standing close to the right of the second hangar; a third grey fighter jet, a copy of the first, exactly the same design "
+        "and exactly the same size, standing in the shelter's open end, its nose toward the lower left"),
+    5: ("the finished airbase: a large white radar dome on a short square concrete base, standing behind the hangars (toward the top of the "
+        "picture); a slim steel lattice radio mast beside the operations block; a low line of grey precast concrete blast walls, about as tall "
+        "as the fuel truck, close along the front of the hangars, with openings in front of the jets. The jets and the vehicle already there "
+        "stay exactly where they are and exactly their size; no more jets and no more vehicles")})
+AB_LEVELS['naval-yard-up'][5][2] = AB_LEVELS['naval-yard-up'][5][2] + ("; and the EXISTING shipbuilding shed made longer: extended at its far "
+    "end, toward the upper left, in the same grey corrugated metal on concrete walls with the same pitched roof, so it stays ONE long shed. Do "
+    "NOT add a second shed, warehouse or hall: the building still has exactly one shed (redo, owner 2026-12-04: the first try added a second "
+    "warehouse instead of growing the first)")
+AB_LEVELS_PROV = {   # countryside: (what, the vehicle sentence, levels, shrink of level 1 by level, emblem note, cumulative additions by level)
+    'bunker-prov': ("a plain countryside dugout of timber logs and sandbags", " (it has no vehicle and gets none)", 5,
+        {2: 0.93, 3: 0.88, 4: 0.84, 5: 0.8}, "", {
+        2: ["a round open gun pit of stacked khaki sandbags, about chest high, with a light machine gun on a tripod inside, beside the dugout"],
+        3: ["a short zigzag trench of bare earth lined with plain timber planks, running from the gun pit to the dugout"],
+        4: ["the dugout made longer, with a second dark firing slit in its front face, in the same logs and sandbags"],
+        5: ["a second, smaller dugout of the same logs and sandbags with one firing slit, at the far end of the trench, and a short row of "
+            "crossed timber-log anti-tank obstacles in front"]}),
+    'field-hospital': ("a plain countryside field hospital tent", ", and a new vehicle is exactly the same size as the white ambulance", 3,
+        {2: 0.9, 3: 0.82}, _AB_CROSS, {
+        2: ["a second long olive-green canvas ward tent, the same size and shape as the big tent but with no cross on it, set beside it in a row"],
+        3: ["a third olive-green canvas ward tent with no cross in the same row, and a second white military ambulance with a small GREEN cross "
+            "on its side, the same model and exactly the same size as the first, parked beside the first"]}),
+    'local-industry': ("a plain countryside processing works", ", and a new vehicle is exactly the same size as the grey flatbed truck", 3,
+        {2: 0.9, 3: 0.82}, "", {
+        2: ["a second, smaller shed of the same pale grey corrugated steel with a low pitched roof and a roller door, joined to the first shed's "
+            "side, and a second small upright storage tank beside the first"],
+        3: ["a second squat steel hopper on four legs with its own short covered conveyor from the sheds, and a second plain grey flatbed "
+            "truck, the same model and exactly the same size as the first, parked at the new shed's door"]}),
+}
+AB_LEVELS_PROV['merc-outpost'] = ("a plain countryside mercenary outpost of stacked prefab containers", ", and a new vehicle is exactly the "
+    "same size as the khaki pickup truck", 3, {2: 0.9, 3: 0.82}, "", {   # (round 3, owner 2026-12-04: "they're buildings, not under the hold")
+    2: ["a second, single-storey block of the same stacked pale sand prefab steel shipping containers, with one door and one small window, "
+        "joined to the first block's left-hand side, and the short wall of earth-filled grey wire-mesh barrier blocks made longer, along the "
+        "front of the new block"],
+    3: ["a plain olive-green canvas tent beside the container blocks, a few stacked plain olive supply crates beside the tent, and a second "
+        "plain khaki pickup truck, the same model and exactly the same size as the first, parked beside the first"]})
+AB_GROWS = {}   # name: (the picture it is an edit of, its shrink, the prompt, the additions for the check)
+for _b, (_what, _veh, _s, _extra, _emb, _adds) in AB_LEVELS.items():
+    for _lv, _add in _adds.items():
+        AB_GROWS[f'ab-{_b}-{_lv}'] = (f'ab-{_b}-{_lv - 1}', _s, AB_GROW.format(what=_what, lv0=_lv - 1, lv=_lv, add=_add, veh=_veh, extra=_extra,
+            emb=_emb, where=('in the middle of the frame, a little smaller than before, with empty light grey space around it' if _s < 1 else
+            'filling most of the frame')), _add)
+for _b, (_what, _veh, _mx, _sh, _emb, _adds) in AB_LEVELS_PROV.items():
+    for _lv in range(2, _mx + 1):
+        _all = '; '.join(x for l in range(2, _lv + 1) for x in _adds[l])
+        AB_GROWS[f'ab-{_b}-{_lv}'] = (f'ab-{_b}-1', _sh[_lv], AB_GROW_PROV.format(what=_what, mx=_mx, lv=_lv, add=_all, veh=_veh, extra='',
+            emb=_emb, where='in the middle of the frame, smaller than before, with empty light grey space around it'), _all)
+# Round 3: Mercenary Outpost 2-3 made. Airbase 2-5 HELD again: the round 3 Airbase I's jet still looks like a real plane (an F-22, by the check
+# and by eye), so, as the owner said ("If it still looks like a real plane, stop and tell me"), its levels are not made. That try is kept as
+# assets/art-src/ba-ab-airbase-1.round3.png; ba-ab-airbase-1.png stays the step 1 redo. The Recruiting Office 5 and Naval Yard turned 2 redos
+# missed their asks (still 3 storeys; still a second shed), so they are kept beside the approved pictures as ba-ab-<name>.round3.png too.
+AB_HELD = ('ab-airbase-2', 'ab-airbase-3', 'ab-airbase-4', 'ab-airbase-5')   # not made (main() refuses them)
+assert len(AB_GROWS) == 42 and set(AB_HELD) <= set(AB_GROWS)
+
+def ab_shrunk(src, s):
+    """the level below, shrunk to s in the middle of the frame on its own background grey (as shrunk() does with SHRINK), as PNG bytes"""
+    from PIL import Image
+    im = Image.open(src).convert('RGB'); w, h = im.size
+    border = [im.getpixel((x, y)) for x in range(0, w, 8) for y in (0, h - 1)] + [im.getpixel((x, y)) for y in range(0, h, 8) for x in (0, w - 1)]
+    bg = tuple(sorted(c[i] for c in border)[len(border) // 2] for i in range(3))
+    out = Image.new('RGB', (w, h), bg); sm = im.resize((round(w * s), round(h * s)), Image.LANCZOS)
+    out.paste(sm, ((w - sm.width) // 2, (h - sm.height) // 2)); b = io.BytesIO(); out.save(b, 'PNG'); return b.getvalue()
+
 UNIT_ANCHORS = ['ba-v2-army-base-1.webp', 'ba-v2-naval-yard-1.webp']   # style references for a group's first look
 # ---- THREE PICTURES PER LOOK (owner's decisions 2026-11-18, second set): every look has
 #   side  : the MASTER, a front three-quarter side view from slightly above, on the plain #D9D9D9 background (cut out later for the
@@ -2784,6 +3212,14 @@ def review_kind(name):
 
 def review_what(name):
     if name in UNIT_LOOKS: return UNIT_LOOKS[name]['prefix'] + ' ' + UNIT_LOOKS[name]['subject']
+    if name in AB_REDO_MODEL and name in REF_USED: return ('An edit of picture 2 (the same building, everything kept); picture 3 is the model for '
+        'the new jet (this game\'s own made-up export fighter). The only change asked: ' + AB_REDOS[name] + '.\n\nFor point 6, compare the new '
+        'jet with real fighters (F-15, F-16, F/A-18, F-22, F-35, Su-27, MiG-29, J-20, Rafale, Eurofighter, Gripen): FLAG if it could be named as '
+        'one of them.\n\nThe building as a whole: ' + SUBJECTS[name])
+    if name in AB_REDOS and name in REF_USED: return ('An edit of picture 2 (the same building, everything kept) with only this change: ' + AB_REDOS[name] + '.\n\nThe building as a whole: ' + SUBJECTS[name])
+    if name in AB_GROWS: return ('A building level made by editing picture 2 (the level below, which was passed shrunk in the middle of the frame, so the '
+        'new picture is drawn at a smaller scale than picture 2: that is intended). It must be the same building, clearly grown, with these additions: '
+        + AB_GROWS[name][3] + '. Every vehicle keeps its size relative to the building. One building with its few props, vehicles and people allowed.')
     if name in SUBJECTS: return SUBJECTS[name]
     if name in MOMENTS: return MOMENTS[name]
     if name in LOBBY_PICS: return LOBBY_PICS[name]['text']
@@ -2793,6 +3229,7 @@ def review_what(name):
     return name
 
 def review_refs(name):
+    if name in AB_GROWS: return [os.path.relpath(os.path.join(OUT, f'ba-{AB_GROWS[name][0]}.png'), ROOT)]
     if name in REF_USED: return REF_USED[name]
     if name in LOBBY_PICS: return list(LOBBY_PICS[name]['refs'])   # (a batch collected in a later run: the lobby picture's own references)
     if name in UNIT_LOOKS: return [os.path.relpath(p, ROOT) for p in (ul_path(r) for r in UNIT_LOOKS[name]['refs']) if p]
@@ -2979,7 +3416,14 @@ def request(name, refs, change=None):
     """the generateContent request body for a name (SUBJECTS or GROWS), or for an --edit (change set)"""
     if change is not None:
         REF_USED[name] = [os.path.relpath(x, ROOT) for x in refs if isinstance(x, str)]
-    if change is not None: text, images = (EDIT_V2 if name.startswith('v2-') else EDIT_HQ if name in HQ_EDITS else EDIT).format(change), refs
+    if change is not None: text, images = (AB_EDIT_MODEL if name in AB_REDO_MODEL else AB_EDIT if name in AB_REDOS else EDIT_V2 if name.startswith('v2-') else EDIT_HQ if name in HQ_EDITS else EDIT).format(change), refs
+    elif name in AB_GROWS:   # all buildings, step 2: one edit of the level below (countryside: of level 1), shrunk to make room
+        before, s, text, _ = AB_GROWS[name]; src = os.path.join(OUT, f'ba-{before}.png')
+        if not os.path.exists(src):
+            if not PRINT_ONLY: raise SystemExit(f'{name} is an edit of {os.path.relpath(src, ROOT)}, which is not there yet: make it first (one batch a level)')
+            images = []
+        else: images = [ab_shrunk(src, s)]
+        REF_USED[name] = [os.path.relpath(src, ROOT) + f' (shrunk to {s} in the middle of the frame)']
     elif name in GROWS:
         before, add = GROWS[name]; src = os.path.join(OUT, f'ba-{before}.png')
         if not os.path.exists(src): raise SystemExit(f'{name} grows from {os.path.relpath(src, ROOT)}, which is not there yet')
@@ -3015,6 +3459,10 @@ def request(name, refs, change=None):
         ban = name in R_BANNERS
         return {'contents': [{'parts': [{'text': (R_BANNERS if ban else R_ICONS)[name] + '\n\n' + (R_BANNER if ban else R_ICON) + '\n\n' + R_STYLE}]}],
                 'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': '21:9' if ban else '1:1', 'imageSize': '2K' if ban else '1K'}}}
+    elif name in AB_SUBJECTS:   # all buildings, step 1: the style anchor (and, province rule, the camera reference first), whatever --ref says
+        images = [os.path.join(OUT, r) for r in AB_REFS[name]]
+        if not PRINT_ONLY and not all(os.path.exists(x) for x in images): raise SystemExit(f'{name} needs {AB_REFS[name]} in assets/art-src')
+        text = (AB_PROV_INTRO if name in AB_PROV else AB_INTRO) + prompt(name); REF_USED[name] = [os.path.relpath(x, ROOT) for x in images]
     else:
         text, images = prompt(name), refs
         if refs and building(name) in REF_INTRO: text = REF_INTRO[building(name)] + text
@@ -3138,7 +3586,7 @@ def main(a):
     if a[0] == '--doc-shared': doc_shared(); return
     if a[0] == '--doc': doc_unit(a[1]); return
     if a[0] == '--list':
-        for n in list(SUBJECTS) + list(UNIT_LOOKS) + list(GROWS) + list(ICONS) + list(REDRAWS) + list(RES_ICONS) + list(R_BANNERS) + list(R_ICONS) + list(MOMENTS) + list(LOBBY_PICS):
+        for n in list(SUBJECTS) + list(AB_GROWS) + list(UNIT_LOOKS) + list(GROWS) + list(ICONS) + list(REDRAWS) + list(RES_ICONS) + list(R_BANNERS) + list(R_ICONS) + list(MOMENTS) + list(LOBBY_PICS):
             print(('done ' if any(os.path.exists(os.path.join(OUT, f'{stem(n)}.{x}')) for x in ('png', 'webp')) else '     ') + n + (f'  (grows from {GROWS[n][0]})' if n in GROWS else ''))
         return
     if a[0] == '--cost':
@@ -3171,11 +3619,17 @@ def main(a):
         elif a[i] == '--prep-moments': prep_moments(a[i + 1:]); return
         elif a[i] == '--prep-lobby': prep_lobby(a[i + 1:]); return
         elif a[i] == '--edit': edits.append((a[i + 2], [a[i + 1]], a[i + 3])); i += 3
+        elif a[i] == '--redo':   # one of the three redos of step 1: --redo <the step 1 picture (a copy)> <name>
+            if a[i + 2] not in AB_REDOS: raise SystemExit(f'--redo: {a[i + 2]} is not in AB_REDOS')
+            edits.append((a[i + 2], [a[i + 1]] + [os.path.join(OUT, m) for m in AB_REDO_MODEL.get(a[i + 2], [])], AB_REDOS[a[i + 2]])); i += 2
         elif a[i] in BUNKER_EDITS: edits.append((a[i], [os.path.join(OUT, f'ba-{BUNKER_EDITS[a[i]][0]}.png')], BUNKER_EDITS[a[i]][1]))
         elif a[i] in HQ_EDITS: edits.append((a[i], [os.path.join(OUT, f'ba-{HQ_EDITS[a[i]][0]}.png')], HQ_EDITS[a[i]][1]))
-        elif a[i] in SUBJECTS or a[i] in UNIT_LOOKS or a[i] in GROWS or a[i] in ICONS or a[i] in REDRAWS or a[i] in RES_ICONS or a[i] in R_BANNERS or a[i] in R_ICONS or a[i] in MOMENTS or a[i] in LOBBY_PICS: names.append(a[i])   # repeat a name for more tries
+        elif a[i] in AB_HELD: raise SystemExit(f'{a[i]} is held by the owner: not made')
+        elif a[i] in AB_GROWS or a[i] in SUBJECTS or a[i] in UNIT_LOOKS or a[i] in GROWS or a[i] in ICONS or a[i] in REDRAWS or a[i] in RES_ICONS or a[i] in R_BANNERS or a[i] in R_ICONS or a[i] in MOMENTS or a[i] in LOBBY_PICS: names.append(a[i])   # repeat a name for more tries
         else: raise SystemExit(f'unknown name or option: {a[i]} (see --list)')
         i += 1
+    if any(n in AB_GROWS and AB_GROWS[n][0] in names for n in names):
+        raise SystemExit('a level that is an edit of another level in the same run has to wait for it: send them one batch after the other')
     if batch and any(n in GROWS and GROWS[n][0] in names for n in names):
         raise SystemExit('a level that grows from another level in the same batch has to wait for it: send them one after the other')
     if batch and not PRINT_ONLY and any(r in names for n in names if n in UNIT_LOOKS for r in UNIT_LOOKS[n]['refs']):

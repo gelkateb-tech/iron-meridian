@@ -1,0 +1,2 @@
+FLAG
+- 3. The background is not uniform, showing a visible square seam with mismatched grey tones.
