@@ -3555,7 +3555,9 @@ def match(look):
 # about $1.543) are inside the owner's $12.09, so they are added to the baseline; rows made after it count as spend. Floor: master's $5.
 # MERGED 2026-12-09 (dev-1209, merc-build): the mercenary job's Gemini batch d of 2026-12-03 (46 calls, about $1.206) is inside the owner's
 # $12.09 too, so it is added to the baseline; its picture redo of 2026-12-04 (14 calls, about $0.266, after 07:07, on hold) counts as spend.
-BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 67.965, 3143, 12.09, 0.0, 5.0
+# TOP-UP 2026-12-04 evening, owner verbatim: "Gemini: I've just added $10, so the balance is about $17 before these jobs." Counted here.
+# (The insignia samples on xp-insignia, about $0.39, are not in this log yet: the estimate is that much high until it merges.)
+BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 67.965, 3143, 12.09, 10.0, 5.0
 BASELINE_NOTE = "the owner's $12.09 (2026-12-04)"
 def spend_totals():
     rows = [json.loads(l) for l in open(LOG)] if os.path.exists(LOG) else []

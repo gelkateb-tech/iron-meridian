@@ -1,0 +1,193 @@
+# Owner notes 2026-12-09 (verbatim)
+
+## 04:45 UTC, the owner list of 9 December
+
+> OWNER LIST, 9 DECEMBER (everything in one block; this replaces every earlier block from tonight)
+>
+> A. MERGE EVERYTHING FIRST. I've been testing an old build for four days and can't critique it. Before any new work, get every finished job into the Dev Build.
+> 1. Merge into master in this order, then publish ONE new Dev Build:
+> - art-picks-1202 (with quick fixes B2-B8), then c14-g2 (glossy icons)
+> - lobby (War Cabinet), with its two small picture fixes and the phone Archives overlap fix if they're done
+> - xp-build (XP, ranks, Solo/Coalition win stats; code-drawn insignia until I OK the new set). The current reward panel can go in for now; the new celebration replaces it when I pick a style.
+> - replays
+> - art-buildings-1 and art-buildings-2, levels 1-5. If the Airbase isn't OK yet, keep the old Airbase pictures for now so it doesn't hold the rest.
+> - aa-job2 (Air Superiority Fighter, Mobile Anti-Air Gun)
+> - merc-build: finish the conflict merge you started (army efficiency applies to mercenaries too), then merge it.
+> 2. Merge rules for today: don't hold a merge for the known busy-machine failures (anchor, patrol-loop, pinpoint timing, phone speed under load). Hold only for a real failure and tell me which. If a conflict needs a gameplay choice, skip that branch, merge the rest, and ask me. Don't wait for a quiet machine.
+> 3. Don't merge: tripo-test (stays behind ?tripo=1), xp-insignia (waits for my OK), aa-job3 (not finished). For the old branches (xp-ranks, polish-final, art-gold-g2, art-gemini-1203, proposals-1202, quick-fixes-1130, qf-badges), tell me in one line each whether anything still needs merging or whether it can be closed.
+> 4. When it's published, send me the version number and a short list of everything that changed since v82, so I know what to test.
+>
+> B. FIXES (build after the merges, show me before/after):
+> 1. Deselect: tapping a selected province, city or unit again deselects it. Same for every kind of unit.
+> 2. Unit movement doesn't feel smooth. Find out why (frame rate, steps between ticks, turning, easing) and fix it. Show me a before/after clip on desktop and phone.
+> 3. Grounded aircraft look like they're parked on bare ground, with no airport. When air units are grounded in a city, show them parked on the Airbase (runway/apron); if the city has no Airbase, draw a small airstrip under them.
+> 4. Remove all aircraft and ships from the base pictures (Airbase and Naval Yard, every level), so only our real units appear there. This also ends the real-plane problem on the Airbase. Gemini edits; tell me the cost first.
+> 5. Loading screen: the globe must be a real turning globe, not a picture.
+> 6. Cargo ships: show them on the map by default (not hidden behind a mode). Send me screenshots.
+> 7. Rank insignia (xp-insignia, your colour plan): yes to the colour ladder; officers get a little more blue enamel; make the Staff Sergeant sample, then all 23. They must look sharper and crisper than the samples. Commander-in-Chief looks especially underwhelming: make it clearly the most impressive badge of all (richer, bigger presence, more shine). Show me the full sheet before switching them on.
+> 8. Enemy red: make it darker, like CoN's.
+>
+> C. INFANTRY WITH ITS VEHICLE: when I said 3 soldiers, I didn't mean to remove the vehicle that carries them. Infantry rides IN its transport vehicle while moving. When it stops or fights, the 3 soldiers get out, and the vehicle stays parked behind them. Do this for today's units, and plan it for the Tripo version too.
+>
+> D. TRIPO: I haven't looked at the test results yet; I'll answer your 6 questions after I do. Hold the full roster until then. You may add the infantry transport vehicle to the test (one model, within the 335 credits left), and show it with the 3 soldiers getting in and out.
+>
+> E. PROPOSALS (docs plus mockups or clips; build nothing until I OK each one):
+> 1. Globe view (zoomed-out map):
+> - Show ICBMs, regular ballistic missiles and satellites there, so the globe has a real use. Explosions must look really good in globe view.
+> - Satellites are controlled from the globe, if that's possible. Their range of view must not be huge, so it must be easy to point a satellite at the spot I want to watch. Propose how.
+> 2. Satellites, our first paid unit:
+> - Sold in the shop too.
+> - Needs a level 5 Airbase and at least a level 2 Missile Silo.
+> - Make it worth it: it shows the exact units, their level and their HP, with a nice radar range.
+> - Propose the price in gold, how long it lasts, and the rules.
+> 3. Elite paid units: give me ideas, with how each stays fair (not pay-to-win).
+> 4. Stealth units: work them out. Propose at which levels SAMs and radar detect stealth units, and what each side sees.
+> 5. Daily login rewards, using the lobby we built: a 7-day streak with a calendar, plus free daily gold (100 a day for now, like CoN). All gold amounts are placeholders until I set gold's value.
+> 6. Building screen like CoN's Administration screen. My reference is on the shots branch: shots/2026-12-08/owner-refs/con-administration-cities-tab.png. I want the same feel, especially:
+> - the Cities tab: one card per city with its population, what it produces, a morale bar, its buildings with level badges, and Mobilize and Build buttons that show what's being built and the time left;
+> - the Build Queue tab;
+> - the sort drop-down (name, morale, population, production, and so on).
+> Mock it up in our style first.
+> 7. Damaged cities: a city's look follows how badly it's hurt, in 3 stages:
+> - light: a few smoke plumes and small fires;
+> - heavy: charred, darker buildings, craters and rubble, fewer lights at night;
+> - wrecked: black smoke columns, burning blocks, broken roofs; mostly dark at night, with fires glowing.
+> The damage fades as the city recovers. Make it work with the city textures test. Clips first.
+>
+> F. ANTI-CHEAT: did we do everything we planned? Remind me in plain words what we did, and what's still only planned (docs/ONLINE-SERVER.md on the lobby branch and anywhere else). One short list.
+>
+> G. NAME AND LOGO: the final name is "Iron Meridian". Make 3 logo options and 3 app icon options, plus an emblem we can stamp on our gold bars. Gemini; tell me the cost first, then show me the sheet.
+>
+> H. IDEAS FROM CoN (my screenshots will go to shots/2026-12-08/owner-refs/; until they're there, propose from my descriptions, and match their layout once they arrive; copy the ideas, never their art or wording):
+> 1. A DAILY WAR NEWSPAPER:
+> - Stories: wars declared; "Deceitful act of war" when someone invades without declaring war; big battles; cities "fallen" or "liberated"; insurgencies (rebels fighting a country); coalition changes; the top players.
+> - CASUALTIES ARE THE MOST IMPORTANT PART. Every war story shows each side's casualties next to its flag: that day's and the running total since the war began (for example "Russia 12,480 / Ukraine 9,310"). How to count them:
+>   - Each unit type stands for a realistic number of soldiers or crew (for example an infantry unit about 800 men, a tank unit about 120). Propose the number for every unit type.
+>   - Casualties count the wounded as well as the killed: every hit adds its share of the unit's men straight away, even if the unit survives. When a unit is destroyed, the rest of its men are added.
+>   - The total never goes down, even after a unit heals.
+> - Each nation shows its coalition flag next to its own flag. City names highlighted in green.
+> - Arrows to flip between days, plus search and a filter.
+> - At the end of each day's paper, three rankings:
+>   - Trending cities: the most fought-over or talked-about cities that day, ranked.
+>   - Largest economies, ranked.
+>   - Most notorious nations, top 5, over the past 4 days: wars started (count double), plus wars they're in, plus how much morale they knocked out of cities by bombarding or taking them.
+> 2. PLAYERS PUBLISH ARTICLES in the paper:
+> - Prices: the 1st each day is free, the 2nd and 3rd cost 100 gold each, the 4th and every one after cost 150 each (placeholders until gold's value is set).
+> - Limits: a title of up to 30 characters, a text of up to 500. An Edit button on your own posts.
+> - A bad-word filter and a report button.
+> 3. A Contact Support button.
+> 4. Search: type the name of an army, province or city, with an Enter button, and the map jumps to it.
+> 5. A SOCIAL tab under More: friends, friend requests, a global search to find players, friend activity (see when a friend joins a game) with a button to join their game, a Messages tab, and a block list. Friends are real account friends that carry across games, not just in one game. Build it now; it works once the game is online.
+> 6. RANKINGS IN TWO PLACES:
+> - Newspaper: an Index of Nations, a daily snapshot that updates once a day, not live. Coalitions ranked by victory points, each with its name, win percentage and points against the target, with each member's points listed underneath. Solo nations sit in the same list, with "Show more" for the rest.
+> - Diplomacy: the LIVE list. Every nation with its flag, player name, live points and number of cities, its coalition flag (badge picture) and name, and two stance icons (their stance toward me and mine toward them: peace or war). A sort drop-down with: Country, Name (player), Points, Cities, Coalition/Team, Their relation, Your relation. Plus a search box.
+> 7. COALITION SCREENS in Diplomacy (upgrade what we have to match):
+> - Coalitions tab: a list of every coalition with its flag, name, total points, number of provinces and members out of 5 (for example 5/5), with a Create Coalition button underneath.
+> - Create Coalition: pick the coalition's flag from a set of flags, a name of 3 to 20 characters, a description of up to 250, and a Create button.
+> - COALITION FLAGS: I don't like the coalition flags we have now. Make a new set with Gemini (about 20, in our style, clear at small size, no real-world emblems). Tell me the cost first and show me the sheet.
+> - Tap a coalition to open its page: its flag, 5 slots that turn green as members fill them, and each member with their country, player name and role (Leader or Member). Each member has an add-friend button (a real account friend, same as Social), and tapping their picture opens a message to them straight away.
+> - An Apply button at the bottom sends a request to join; the leader accepts or declines it. Apply is greyed out when the coalition is full (5/5).
+> 8. Intel: check whether we already have an Intel screen like CoN's, and tell me what's missing.
+
+## 06:25 UTC, add-on to the list
+
+> Add-on to my 9 December list (this replaces every add-on I sent tonight):
+>
+> 0. FIRST: finish the merges you're doing now. Don't interrupt them for this message. Publish the new Dev Build and send me the version number and the change list. Only then follow the order below.
+>
+> 1. STANDING RULE, from now on: always order the work so nothing gets redone and usage is saved. Do the things other work depends on first, and never build or polish something a later job will replace. If my list is in a wasteful order, reorder it and tell me why. Save this rule in docs/ so every job follows it.
+>
+> 2. NEW ITEM, MAP TEXTURE UPGRADE AND ZOOM (one job, so the zoom isn't fixed on a texture we then replace):
+> - The problem: every time I zoom a little, the map's ground texture changes, like I'm on Google Earth. I want ONE consistent map style at every zoom level, with detail fading in smoothly as I zoom, never a different texture popping in.
+> - The upgrade: I also want the map's ground texture to look better than today, in our game's style, lit from the top left like the buildings.
+> - First, record a slow zoom from the globe all the way to close-up on desktop and phone, list every point where the look switches, and find out why.
+> - Then propose 2-3 ways to make the new texture, for example:
+>   - (a) rendered in Blender from public-domain elevation and land data (no licensed map data), in a painted game style;
+>   - (b) painted with Gemini;
+>   - (c) a mix of both.
+>   Say whether Blender can run in your cloud or my Mac's Blender has to do it.
+> - Test each one on the region around Ankara at every zoom, on desktop and phone, with the file size and phone speed. Tell me the cost first, then show me a before/after zoom clip and wait for my pick.
+>
+> 3. THE ORDER for my 9 December list, after the merges:
+> Step 1, foundations (other work builds on these):
+> - a. Quick, independent fixes that every later screenshot shows: darker enemy red (B8) and tap-again to deselect (B1).
+> - b. Map texture upgrade and zoom (item 2 above). Everything else sits on the map, so it comes first.
+> - c. TRIPO (part D), with these answers to your 6 questions:
+>   - 1. Use Tripo for vehicles: yes.
+>   - 2. Remake the soldier from a picture with the rifle held away from his body: yes (about 75 credits).
+>   - 3. One clear base colour per doctrine: yes.
+>   - 4. Normal quality, not HD; HD only for big ships or bombers if they look soft.
+>   - 5. Tank camouflage per doctrine, painted on our side: yes.
+>   - 6. Accept fixed turrets; draw the helicopter rotor blur ourselves: yes.
+>   - Add the infantry transport vehicle to the test: the 3 soldiers ride in it while moving, get out when stopped or fighting, and the vehicle stays parked behind them.
+>   - Show me the updated test, then the full-roster plan and cost, and wait for my OK.
+> - d. Name and logo (part G), because the gold emblem and app icon show up in the shop, the celebration and the loading screen.
+> - e. Coalition flags (part H7), because Diplomacy, the coalition screens and the newspaper all show them.
+> - f. Casualty counting (part H1 rules), because the newspaper is built on it.
+> Step 2, built on step 1:
+> - Smooth unit movement (B2), on the Tripo units.
+> - Infantry with its vehicle (part C), only in the Tripo version, not for today's units.
+> - Remove aircraft and ships from the base pictures (B4), then park grounded aircraft on the Airbase (B3).
+> - Rank insignia (B7), then the 3 celebration styles (they use the badges and the gold emblem).
+> - City textures test (Ankara A, on the new map), then damaged cities (E7) on top of it.
+> - Cargo ships shown by default (B6), with the Tripo ships.
+> Step 3, screens (they use the new red, flags, logo and casualties):
+> - Diplomacy live list and coalition screens (H6, H7), then the newspaper and articles (H1, H2), then Social (H5), search (H4), Contact Support (H3), the Administration building screen (E6).
+> Step 4, proposals only (docs and mockups, build nothing until I OK):
+> - Globe view and the turning loading globe (E1, B5), satellites (E2, needs the globe), stealth (E4), elite units (E3), daily login rewards (E5).
+> Any time (cheap, no redo risk): the anti-cheat recap (F) and the Intel check (H8).
+> Waiting on me: gold's real-dollar value. Until I set it, every gold price stays a placeholder.
+
+## 06:37 UTC, standing rules 1-3
+
+Verbatim in docs/STANDING-RULES.md (they replace the 06:25 rule and the 06:28 rule 2).
+
+## 06:51 UTC, Step 3 references
+
+> SCREENSHOTS FOR STEP 3: 15 CoN reference pictures, already on shots
+>
+> Model: Haiku, low effort. This only checks files and notes them. Don't start any screen work now: these are for Step 3.
+>
+> Claude chat pushed them to shots/2026-12-08/owner-refs/ in commit 654014e, next to con-administration-cities-tab.png:
+> 1. con-more-menu.png – map with the More menu open (Contact Support, Game Settings, Chat, Newspaper, Search, Intel, Social)
+> 2. con-contact-support.png – Support help centre: search box, article tabs, popular articles, "Chat with us"
+> 3. con-social-friend-activity.png – Social, Friend Activity tab ("is playing ... Join now")
+> 4. con-social-requests.png – Social, Requests tab: incoming with accept/decline, outgoing. Ignore the phone notification banner over the header.
+> 5. con-social-friends.png – Social, Friends tab: search friends, chat button, friends/blocked toggle
+> 6. con-newspaper-overview.png – Newspaper, Overview: Index of Nations (VP), coalitions with their members, Show more
+> 7. con-newspaper-articles-1.png – Articles, day 28: day arrows, search, ALL filter, unit casualty reports, "has fallen" with casualties since the start of the conflict
+> 8. con-newspaper-articles-2.png – Articles continued: countries at war, cities occupied, building damaged
+> 9. con-newspaper-articles-3.png – Articles continued: surprise attack ("Deceitful act of war"), cruise missile strikes
+> 10. con-newspaper-trending.png – Articles: "Most popular trending nations" ranking
+> 11. con-map-enemy-red-zoom.png – map zoomed on South Asia: CoN's enemy red and borders. Also use it for the darker red (Step 1) and the map texture job.
+> 12. con-diplomacy-information.png – Diplomacy, Information list: sort, search, points, cities, coalition flag, their/your relation
+> 13. con-coalition-create.png – Create Coalition: flag picker, name 3-20 characters, description 250
+> 14. con-coalitions-list.png – Coalitions list: flag, points, cities, members x/5, Create Coalition button
+> 15. con-coalition-full.png – coalition detail at 5/5: members with roles, add-friend buttons, Apply greyed out
+>
+> Then:
+> - Fetch shots with an explicit refspec, check that all 15 open, and reply with the list.
+> - In docs/QUEUE.md, list them under Step 3 as the references for those screens. Do it in the same push as the new build's notes, since docs can't change during the merge.
+> - Use them for layout and features only. Don't copy CoN's art, names or text.
+
+## How it was applied
+
+- **A (merges):** all eight merged in the owner's order, with no branch skipped: art-picks-1202, c14-g2, lobby, xp-build, replays, art-buildings-1 and -2, aa-job2 and merc-build.
+  - The Airbase keeps master's pictures.
+  - The code-drawn insignia stay the default.
+  - Published as Dev Build v83 (see RELEASES.md).
+  - Not merged: tripo-test, xp-insignia, aa-job3.
+- **The old branches (audit):**
+  - Can be closed: xp-ranks, polish-final, art-gemini-1203, quick-fixes-1130 and qf-badges.
+  - art-gold-g2 still holds the Style 2 icon tool settings and 6 spending-log lines.
+  - proposals-1202 still holds docs/GOLD.md, RESOURCE-PROVINCES.md and VICTORY-POINTS.md.
+  - Both are docs and tools only, for a small follow-up merge.
+- **Gemini:** the owner's $10 top-up of 4 December ("I've just added $10, so the balance is about $17") is now in the tools/gen-art.py guard. The estimated balance is about $16.7 from the log, or about $16.3 after the insignia samples still on xp-insignia.
+- **Add-on order:** recorded in docs/QUEUE.md (Steps 1-4). No step was found wasteful. Four notes went to the owner (06:27):
+  - recheck the red on the new map;
+  - movement fixed on the Tripo test units without waiting for the full roster;
+  - where the older queued jobs fit;
+  - Tripo questions 7 and 8 are still open.
+- **Rules 1-3:** in docs/STANDING-RULES.md. Rule 3 is first used after v83: docs/HANDOFF.md, then a message that starts with NEW SESSION TIME.
+- **Step 3 references:** all 15 checked, plus con-newspaper-largest-economies.png and con-newspaper-publish.png. They're listed in docs/QUEUE.md under Step 3.
+- **Open question, from the merc-build merge:** the War Cabinet "Extras" button shows in cities only. Building one at a Mercenary Outpost is untested, so it was left out there.

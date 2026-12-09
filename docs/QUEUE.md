@@ -3,6 +3,8 @@
 Kept up to date as tasks start and finish. Everything goes to the **Dev Build** first
 (https://claude.ai/artifact/EKDR7pckn3hPkoJVuxoe7R); the public build changes only when the owner says "move to public".
 
+**Standing rules: docs/STANDING-RULES.md wins over anything below (owner rules 1-3 of 2026-12-09: work order, model and effort, fresh sessions).**
+
 **Rules for running jobs (owner, 2026-11-11 and 2026-11-13):**
 - **Models:** Opus for big features and design, Sonnet for routine work, no new Fable tasks unless the owner says so.
 - **Limits (owner, 2026-11-18):** at most 5 jobs at once, and only jobs that don't touch the same files or systems run together (for example map and cities wait for each other); overlapping jobs wait in the queue. (Was 2 to 3.) Small tasks get one pass; big ones one review and at most one repair.
@@ -13,7 +15,7 @@ Kept up to date as tasks start and finish. Everything goes to the **Dev Build** 
 - **Messages to the shots branch (owner, 2026-11-26, verbatim):** "Standing rule: every message you send me, also save word for word to the shots branch, in a separate top-level folder: messages/<date>/<HH-MM>-<job>.md, one file per message, with the folder names of any pictures it refers to. Keep the picture folders (shots/<date>/<job>/) pictures only. Same 14-day cleanup for both." Done with `python3 -I tools/push-shots.py --msg <date> <HH-MM> <job> <file.md> --pics <folders>` (times UTC), before the message is sent.
 - **New messages never cancel running jobs (owner, 2026-11-19):** a new message from the owner never cancels or replaces a running job unless the owner says "cancel" or "stop" with the job's name. Each new block is extra work added to the queue. If a message seems to change a running job, ask the owner before stopping it. Every job brief quotes the owner's request it comes from, so a worker never mistakes a newer, unrelated message for its own task.
 
-Last updated: 2026-12-04 23:15 (answers 6 and the owner's additions: order of work, city buildings test queued)
+Last updated: 2026-12-09 09:40 (Dev Build v83: all finished jobs merged; the owner's order of 9 December)
 
 ## Pace (owner, 2026-11-18, after the usage reset)
 
@@ -21,6 +23,48 @@ Last updated: 2026-12-04 23:15 (answers 6 and the owner's additions: order of wo
 Gemini: log every batch with the running total since the top-up; stop and ask if new spending passes $12. Art: follow docs/ART-BIBLE.md (standing rule: before fixing or redoing any picture, show the owner the problem and ask permission first).
 
 ## Running
+
+**2026-12-09 09:40 status: Dev Build v83 published, with every finished job merged (owner list part A). No job is running.**
+The order is the owner's, verbatim in docs/OWNER-NOTES-2026-12-09.md ("THE ORDER for my 9 December list"). Each step follows docs/STANDING-RULES.md.
+- **STEP 1, foundations:**
+  - a. Darker enemy red (B8; reference con-map-enemy-red-zoom.png) and tap again to deselect (B1).
+  - b. Map texture upgrade and zoom (owner add-on item 2). First the free part: a slow zoom recording on desktop and phone, every switch point and why. Then 2-3 ways to make the texture (Blender from public-domain data / Gemini / mix; can Blender run in the cloud?), tested on Ankara. Cost first; before/after zoom clip; wait for the pick.
+  - c. Tripo (part D), in the cloud session session_01KVGBbxoZSQMXwsnZRLkN9S on branch tripo-test, 335 credits left. Owner answers 1-6 are in the add-on. Add the infantry transport vehicle with the 3 soldiers getting in and out, and remake the soldier (about 75 credits). Questions 7 (fewer frames, load only the doctrines in the game) and 8 (one aircraft and one ship in the next test) are open. Show the test, then the full-roster plan and cost, then wait.
+  - d. Name and logo (G): 3 logos, 3 app icons, a gold-bar emblem. Cost first.
+  - e. Coalition flags (H7): about 20, Gemini. Cost first, then the sheet.
+  - f. Casualty counting rules (H1): men per unit type, the wounded counted, totals never go down.
+- **STEP 2:**
+  - Smooth movement (B2), on the Tripo test units without waiting for the full roster.
+  - Infantry with its vehicle (C), Tripo version only.
+  - B4 (no aircraft or ships in the Airbase and Naval Yard pictures; cost first), then B3 (grounded aircraft on the Airbase, or a small airstrip).
+  - Insignia (B7: Staff Sergeant sample, then all 23; more blue for officers; crisper; Commander-in-Chief the most impressive; full sheet first), then the 3 celebration styles (xp-celeb-a/b/c).
+  - City textures test A on Ankara on the new map (about $0.55, at most $0.90), then damaged cities (E7).
+  - Cargo ships shown by default (B6), with the Tripo ships.
+  - Also here: Missile Defence rules (aa-job3), and the map drawings of the Hospital, Field Hospital, Local Industry and province Bunker, after the new map texture.
+- **STEP 3, screens:** Diplomacy live list and coalition screens (H6, H7), then the newspaper and articles (H1, H2), Social (H5), search (H4), Contact Support (H3), the Administration screen (E6).
+- **STEP 4, proposals only:** globe view and turning loading globe (E1, B5), satellites (E2), stealth (E4), elite units (E3), daily login rewards (E5).
+- **ANY TIME (cheap):**
+  - the anti-cheat recap (F) and the Intel check (H8);
+  - the old failing tests (build-reqs incl. the contract units, missiles, upgrades-live, v4research, v4research-oldsave, x1000-oldsave, bunker, hqflags, bldangled's old picture name);
+  - the sea test-only storm fix;
+  - a small follow-up merge of art-gold-g2's tool settings and proposals-1202's three docs.
+- **WITH TRIPO:** the Anti-Air Gun picture; delete the old Interceptor pictures.
+- **WAITING ON THE OWNER:** gold's real-dollar value (every gold price is a placeholder); Tripo questions 7-8; the War Cabinet Extras button at the Mercenary Outpost.
+- **Balances:** Gemini about $16.3-16.7 (floor $5). Tripo 335 credits.
+
+**Step 3 references** (owner's CoN screenshots; layout and features only, never CoN's art, names or text)
+On the shots branch at shots/2026-12-08/owner-refs/ (commit 654014e; all open, 1320x2868):
+- con-administration-cities-tab.png: Administration building screen (E6)
+- con-more-menu.png: More menu (Contact Support, Game Settings, Chat, Newspaper, Search, Intel, Social) (H3, H4, H5, H8)
+- con-contact-support.png: Contact Support (H3)
+- con-social-friend-activity.png, con-social-requests.png, con-social-friends.png: Social (H5); ignore the phone notification banner on requests
+- con-newspaper-overview.png: Index of Nations (H6)
+- con-newspaper-articles-1/2/3.png: articles, casualties, "fallen", surprise attack, missile strikes (H1)
+- con-newspaper-trending.png, con-newspaper-largest-economies.png: day rankings (H1)
+- con-newspaper-publish.png: player articles (H2)
+- con-map-enemy-red-zoom.png: enemy red and borders (also for B8 darker red and the map texture job)
+- con-diplomacy-information.png: live Diplomacy list (H6)
+- con-coalition-create.png, con-coalitions-list.png, con-coalition-full.png: coalition screens (H7)
 
 **2026-12-04: CONTAINER REPLACED.** The four running jobs (art picks, mercenaries, anti-air job 1, lobby and shop) lost their unfinished steps and scratch files; every commit was already pushed (art-picks-1202 ee4f842, merc-build be6d8bd, aa-stacks 00816f5, lobby 18acbfc). Each was restarted from its pushed head for what was left: an independent check, at most two fix rounds, the owner's pictures and notes. No Gemini picture is made in these steps.
 
