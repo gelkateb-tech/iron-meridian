@@ -1,0 +1,60 @@
+# Step 1b: map texture and zoom, the free part (2026-12-09)
+
+The owner's request (verbatim, 9 December add-on item 2): "every time I zoom a little, the map's ground texture changes, like I'm on Google
+Earth. I want ONE consistent map style at every zoom level, with detail fading in smoothly as I zoom, never a different texture popping in."
+
+## How it was measured
+
+- `tools/zoom-probe.js <tag> [--at lat,lon] [--noon]`: a settled zoom, 48 steps from the widest flat view to the closest, over Ankara (and the
+  Amazon near Manaus, the owner's 20:36 jungle request), desktop 1440x900 at 2x and iPhone 14 Pro. Every step waits for the ground's own jobs,
+  is screenshotted and logs the state of every zoom-dependent part (test hook `window.__im.zoomState()`).
+- `tools/zoom-switch.py <tag>`: lines each step up with the next on the same ground and measures how much changed. Spikes are switch points.
+- `tools/zoom-film.js <tag> [--at lat,lon] [--noon]`: a real-time film, globe to closest, one wheel notch (desktop) or a real two-finger
+  pinch (phone) a second, paused game. (tools/film/polish-film.js could not be used: it predates the lobby and cannot start a game.)
+
+## Where the look switches, and why (today, v85)
+
+hexPx = how wide a hex is on screen (view scale x 12). Desktop and phone switch at the same scales.
+
+| Where | What switches | Why |
+|---|---|---|
+| Globe <-> flat map (widest flat zoom: hex 4.7 desktop, 3.2 phone) | A completely different picture | The globe draws the old earth-day photo art (assets/art/earth-day.webp); the flat map draws our generated terrain (assets/terrain.webp). Two sources, two looks. |
+| hex 7-11 | Sea: the depth shading and shallow band fade in | seaTex and the shore bands start at hexPx 7. Biggest settled change far out (it covers the whole sea). |
+| hex 16-30 (zoom 1.35-2.5) | The ground's character changes, not just its sharpness | The close "detail tiles" (DT) fade in over the far texture. They are generated separately, on their own grid, so the land re-draws in another pattern. |
+| hex 28.6 (zoom 2.35) | Strongest ground jump on both devices | Detail size 0 -> 1. Size 0 samples its pattern on a grid 3x coarser than sizes 1-3, so the relief and speckle change shape. The coast outline (fine rings) and borders (band 1) switch at the same moment. |
+| hex 56 and 113 (zoom 4.7, 9.4) | Smaller jumps, worst while moving | Detail sizes 1 -> 2 -> 3: each size is generated again. When you arrive the new tiles are not made yet: the old ones are stretched (soft) until the new ones pop in, tile by tile. This, with the one above, is the "Google Earth" effect. |
+| Every zoom gesture | The map visibly reloads | While zooming the old picture is drawn scaled; a quick half-resolution render follows; when the zoom stops the full render fades in, then the new detail tiles arrive. Nothing of the next zoom level is made ahead except a 3x3 patch of the next detail size in the middle of the screen. |
+| hex 24 / 40 / 48 / 150 | Coast outline detail, coast bleed, border detail | Separate vector levels of detail; mild, mostly lines. |
+| Names and markers | Relayout at many points (hex 7.7-12 the most) | Fixed-size labels; part 3's declutter and the one bubble kind redo these. |
+| Storm clouds | Dim only to 55% past hex 30, then stay | drawWeather's za; the owner wants them gone earlier. |
+
+The jungle (Amazon near Manaus, at local noon): one flat dark-green mass with no canopy pattern, and tan-brown "mountain" patches in the
+middle of the basin (from the hex terrain types), though the basin is flat.
+
+Why close zoom looks smooth and flat (the snow too): the base texture is 5221 px for the whole world (about 7.7 km a pixel at the equator),
+stretched up to 32x at the closest zoom; everything finer is generated noise. Mountains come from each hex's terrain type, not real
+elevation, so ridges, valleys and snow fields have no real shape.
+
+Also found (to check before tuning the preload): at the widest views the "city refresh" flag (CITY_PEND) never clears in the test browser,
+so the paused map renders again every ~1.5 s. If it happens on phones it costs battery and looks like a reload.
+
+## The fix every way shares (no cost)
+
+One texture pyramid from one source: each zoom level is a downscale of the next finer one, so zooming in only adds detail and never swaps
+it; the detail tiles use one grid in world space at every size; the far view and the globe are made from the same source; the level you are
+on and its neighbours are made ahead and kept in memory (tuned once, on the final texture, as the owner ordered).
+
+## Three ways to make the new texture
+
+- (a) Blender from public-domain data: NOAA ETOPO 2022 elevation (15 arc-seconds, about 450 m; US government, public domain) for real relief,
+  lit from the top left; Natural Earth I raster (public domain, painted cartographic colours) for land cover. Snow on real ridges, real
+  river valleys, jungle canopy in the Amazon and Congo. Blender 5.3 runs in this cloud as the `bpy` module (CPU Cycles: a 1024 px relief tile
+  with sun shadows in about 23 s), so the owner's Mac is not needed. Cost: free. Needs two hosts allowed: www.ngdc.noaa.gov, naciscdn.org.
+- (b) Painted with Gemini: tiles of the Ankara and Amazon regions at three zoom levels, from today's map as the guide. Test about 24 pictures,
+  about $0.80. Risk: every tile and level is painted on its own, so seams and a different look between levels (the problem we are fixing);
+  the whole world at close zoom would be thousands of tiles.
+- (c) Mix: (a)'s base, plus about 10 seamless ground swatches painted with Gemini in our style (forest, jungle canopy, farmland, steppe,
+  desert, rock, snow, tundra, marsh, urban edge) blended by land type in world space for the close zooms. Test about 20 pictures plus
+  checks, about $0.80. Recommended.
+
+File budget: the Dev Build is at 453 of 500 files, so the texture ships as a few large pages (about 16), and a phone loads only the pages in view.
