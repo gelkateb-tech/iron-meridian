@@ -24,7 +24,7 @@ Gemini: log every batch with the running total since the top-up; stop and ask if
 
 ## Running
 
-**2026-12-09 10:45 status: Dev Build v84 published (master 3fc465f), with every finished job merged (owner list part A) and the research icons packed to fit the host's file limit. No job is running. Next: Step 1 in a fresh session (docs/HANDOFF.md).**
+**2026-12-09 12:40 status: Dev Build v85 published (master 2796c2b): Step 1a (deselect, phone long-press fix, old red), art-gold-g2's tool settings, proposals-1202's docs. No job is running. Next: Step 1b (with the owner's part 3 additions) in a fresh session (docs/HANDOFF.md).**
 The order is the owner's, verbatim in docs/OWNER-NOTES-2026-12-09.md ("THE ORDER for my 9 December list"). Each step follows docs/STANDING-RULES.md.
 - **STEP 1, foundations:**
   - a. Tap again to deselect (B1) and the phone long-press fix (owner 2026-12-09 11:09 part 2: no text selection, long-press callout or tap highlight on the game screen; every text box still selects and types). DONE 2026-12-09, waiting for the owner: claude/youthful-franklin-151xqj. Tap again releases a province, city or foreign force (your forces already did); a long press never. New check .test/deselect-tap.js (in checks.sh). Golden same.
@@ -54,9 +54,8 @@ The order is the owner's, verbatim in docs/OWNER-NOTES-2026-12-09.md ("THE ORDER
   - the anti-cheat recap (F) and the Intel check (H8);
   - the old failing tests (build-reqs incl. the contract units, missiles, upgrades-live, v4research, v4research-oldsave, x1000-oldsave, bunker, hqflags, bldangled's old picture name);
   - the sea test-only storm fix;
-  - a small follow-up merge of art-gold-g2's tool settings and proposals-1202's three docs.
 - **WITH TRIPO:** the Anti-Air Gun picture; delete the old Interceptor pictures.
-- **WAITING ON THE OWNER:** the gold price table (once sent); the War Cabinet Extras button at the Mercenary Outpost. (Gold's value is decided, 2026-12-09: about 1,400 gold per $1, ECO-18. Tripo questions 7-8 answered.)
+- **WAITING ON THE OWNER:** the gold price table's 10 questions (sent 11:36; the owner answers separately, not applied yet); closing xp-ranks, polish-final, art-gemini-1203, quick-fixes-1130 and qf-badges (the session's permission guard refused the deletes); the War Cabinet Extras button at the Mercenary Outpost. (Gold's value is decided, 2026-12-09: about 1,400 gold per $1, ECO-18. Tripo questions 7-8 answered.)
 - **Balances:** Gemini about $16.3-16.7 (floor $5). Tripo 335 credits.
 
 **Step 3 references** (owner's CoN screenshots; layout and features only, never CoN's art, names or text)
