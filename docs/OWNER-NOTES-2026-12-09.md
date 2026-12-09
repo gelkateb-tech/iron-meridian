@@ -314,3 +314,13 @@ How it was applied:
 - Part 3: Step 1b's scope in docs/QUEUE.md. UNI-15 is marked overridden in docs/DECISIONS.md.
 - Parts 4-9: placed in docs/QUEUE.md (Step 1 quick fixes, the Gemini art pass, Tripo, Step 2, the Nuclear Submarine proposal, the Step 4 globe proposal).
 - Part 10: in LATER.md.
+
+## 20:36 UTC, two messages during Step 1b (verbatim)
+
+> Add a jungle area, like the Amazon or Congo, to the texture test, so we can check jungles look realistic too.
+
+> Run the Step 1c Tripo test alongside Step 1b, since it doesn't touch the map files. Stay within the 335 credits, and don't top up without my OK.
+
+How it was applied:
+- Jungle: the Step 1b texture test covers the Amazon (around Manaus, 3.1 S 60.0 W) next to Ankara, at every zoom, desktop and phone (docs/QUEUE.md Step 1b; tools/zoom-probe.js --at).
+- Tripo: Step 1c runs now in a fresh cloud session (session_01KVGBc1ap4jrvH7QKg7RrWZ, Opus, high effort, branch tripo-test) instead of the old one (its context had grown to about 495k tokens, so every message there cost far more; everything it knew is in tripo-out/show/REPORT.md, tripo-out/tripo-log.json and tools/tripo*). Brief: the owner's answers 1-6, Q7/Q8, 12:32 part 6 and the concept-picture rule, quoted verbatim; about 165 of the 335 credits planned (aircraft 30 + ship 30 now; soldier 75 + transport 30 after the owner OKs their Gemini concept pictures, about $0.15); hard stop at 335, no top-up; full-quality originals pushed to a separate branch tripo-originals; map files hands off.
