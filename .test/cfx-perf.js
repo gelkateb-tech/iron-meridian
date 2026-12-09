@@ -7,7 +7,7 @@ const W = +(process.argv[2] || 390), H = +(process.argv[3] || 844), DPR = +(proc
 (async () => { const b = await chromium.launch({ args: ['--allow-file-access-from-files'] }); const out = {}, errors = [];
   for (const fx of (process.argv[7] || 'high,low,off').split(',')){ const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DPR, hasTouch: PHONE, isMobile: PHONE }); const p = await ctx.newPage();
     p.on('pageerror', e => errors.push(fx + ': ' + e.message));
-    await p.goto('file://' + path.join(__dirname, 'page.html')); await p.waitForTimeout(500);
+    await p.goto('file://' + path.join(__dirname, 'page.html')); await p.waitForTimeout(500); await require('./pick-nation.js').toPicker(p);
     await p.click('[data-act="pick"][data-p="0"]'); await p.click('[data-act="begin"]'); await p.click('[data-act="start"]');
     await p.waitForFunction(() => window.__im && window.__im.S && !window.__im.camFly, null, { timeout: 30000 }); await p.waitForTimeout(800);
     // a few days in, so battles are on; then close in on the biggest one

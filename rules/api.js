@@ -15,6 +15,10 @@ IM.api = {
   get S(){ return S; }, get G(){ return G; }, get BATTLE_Q(){ return BATTLE_Q; },
   // seats and what a seat sees; a seat's membership (the mobilization queue: rules/production.js; no payment in the rules)
   seats, isSeat, desk, isMember, setMember, visibleSet, armyVisible, armyShown, armyKnown, armyView,
+  // the War Cabinet's in-game perks (rules/combat.js fire modes and fire control; rules/production.js queues and rally extras). Paid ones need
+  // isMember(n) for a seat; computer nations never use them
+  setFireMode, fmOf, fmWhy, get FIRE_MODES(){ return FIRE_MODES; }, get HOLD_FIRE_FREE(){ return HOLD_FIRE_FREE; }, setFireControl, fcOf, rangedTargets, offHalt,
+  queueMax, trainingN, cancelQueued, consQ, consUsed, consMax, consWhy, nextLvlQ, cancelCons, rallyKind,
   // orders (first argument: the nation, or its force)
   recruit, build, buildMissile, startResearch, buildLink,
   orderMove, haltArmy, splitArmy, splitPlan, merge, addStop, undoStop, stopsOf, stopsEta,

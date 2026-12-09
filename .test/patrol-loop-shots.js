@@ -21,7 +21,7 @@ async function run(phone){
   const dev = phone ? { ...devices['iPhone 14 Pro'] } : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }; delete dev.defaultBrowserType;
   const ctx = await b.newContext({ ...dev, ...(clip ? { recordVideo: { dir: OUT, size: { width: 1440, height: 900 } } } : {}) }), t0 = Date.now();
   const p = await ctx.newPage(), errors = []; p.setDefaultTimeout(20000); p.on('pageerror', e => errors.push(e.message));
-  await p.goto('file://' + PAGE + '?start=nations'); await p.waitForSelector('[data-act="pick"]', { timeout: 60000 }); await p.waitForTimeout(800);
+  await p.goto('file://' + PAGE + '?start=nations'); await require('./pick-nation.js').toPicker(p); await p.waitForTimeout(800);
   await pickNation(p, 'Russia'); await p.click('[data-act="begin"]'); await p.click('[data-act="start"]');
   await p.waitForFunction(() => window.__im && window.__im.S && !window.__im.camFly, null, { timeout: 60000 }); await p.waitForTimeout(1500);
   await p.click('[data-act="tip-skip"]', { timeout: 1500 }).catch(() => {});

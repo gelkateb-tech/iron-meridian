@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const path = require('path');
 (async () => { const out = process.argv[2] || __dirname, tag = process.argv[3] || 'europe'; const b = await chromium.launch(), errs = [], bad = [];
   const run = async (vp, name, fn) => { const p = await b.newPage({ viewport: vp, deviceScaleFactor: vp.dpr || 1, isMobile: !!vp.mobile, hasTouch: !!vp.mobile });
     p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(name + ' console: ' + m.text()); });
-    await p.goto('file://' + path.join(__dirname, 'page.html')); await p.waitForTimeout(900); await fn(p); await p.close(); };
+    await p.goto('file://' + path.join(__dirname, 'page.html')); await p.waitForTimeout(900); await require('./pick-nation.js').toPicker(p); await fn(p); await p.close(); };
   const tap = async (p, sel, mobile) => mobile ? p.tap(sel) : p.click(sel);
   // a nations-world campaign as `nation` from the start screen's Europe tab, the briefing closed
   const start = async (p, nation, mobile) => { await tap(p, '[data-act="pickscn"][data-k="world64"]', mobile); await p.waitForTimeout(250); await p.waitForTimeout(250);

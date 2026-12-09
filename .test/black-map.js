@@ -20,7 +20,7 @@ const PAGE = process.argv[2], PHONE = process.argv.includes('--phone'), WHO = ar
   const p = await ctx.newPage(), log = [];
   p.on('pageerror', e => log.push(['pageerror', e.message, (e.stack || '').split('\n').slice(0, 4).join(' | ')])); p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') log.push(['console.' + m.type(), m.text().slice(0, 300)]); });
   let crashed = false; p.on('crash', () => { crashed = true; log.push(['CRASH', Date.now()]); if (OUT) fs.writeFileSync(path.join(OUT, 'crash.txt'), 'crash ' + Date.now()); }); p.on('close', () => { crashed = true; });
-  await p.goto('file://' + path.resolve(PAGE)); await p.waitForTimeout(900);
+  await p.goto('file://' + path.resolve(PAGE)); await p.waitForTimeout(900); await require('./pick-nation.js').toPicker(p);
   if (await p.locator('[data-act="pickscn"][data-k="world64"]').count()) await p.click('[data-act="pickscn"][data-k="world64"]');
   const pk = await p.evaluate(nm => { const L = SCENARIOS.world64.powers, i = L.findIndex(P => P.name === nm); return {i, region:i >= 0 ? L[i].region : null}; }, WHO);
   await p.click(`[data-act="pick"][data-p="${pk.i}"]`); await p.click('[data-act="begin"]'); await p.waitForTimeout(1500);

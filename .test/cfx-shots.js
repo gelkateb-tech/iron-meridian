@@ -11,7 +11,7 @@ const PLAN = { tank: [40, 150, 420], art: [80, 900, 2500], mlrs: [150, 1000, 230
 (async () => { const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DPR, hasTouch: PHONE, isMobile: PHONE });
   const p = await ctx.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' | '))); p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  await p.goto('file://' + path.join(__dirname, 'page.html')); await p.waitForTimeout(500);
+  await p.goto('file://' + path.join(__dirname, 'page.html')); await p.waitForTimeout(500); await require('./pick-nation.js').toPicker(p);
   await p.click('[data-act="pick"][data-p="5"]'); await p.click('[data-act="begin"]'); await p.click('[data-act="start"]');
   await p.waitForFunction(() => window.__im && window.__im.S && !window.__im.camFly, null, { timeout: 30000 }); await p.waitForTimeout(1500);
   const P = await p.evaluate(Z => { document.querySelectorAll('.toast').forEach(t => t.remove()); const im = window.__im; im.S.speed = 0; im.SET.fx = 'high'; im.SET.saver = false;

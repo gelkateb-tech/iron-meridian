@@ -11,6 +11,7 @@ const path = require('path');
   const t0 = Date.now();
   await p.goto('file://' + page); await p.waitForTimeout(600);
   const loadMs = Date.now() - t0;
+  if (await p.locator('#lobby:not([hidden])').count()){ const sk = p.locator('#lbTip:not([hidden]) [data-lb="tip-skip"]'); if (await sk.count()) await sk.click(); await p.click('#lbFind'); await p.click('#lbPlayNow'); await p.waitForSelector('[data-act="pick"]'); }   // (the lobby: main menu > Find New Games > Play now, docs/LOBBY.md)
   const hasPicker = await p.locator('[data-act="pick"]').count();
   if (hasPicker){ await p.click('[data-act="pick"][data-p="0"]'); await p.click('[data-act="begin"]'); }
   await p.click('[data-act="start"]'); await p.click('#sp0'); await p.waitForTimeout(400);

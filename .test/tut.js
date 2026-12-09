@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1400, height: 860 } }); const errs = [];
   p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + __dirname + '/page.html'); await p.waitForSelector('[data-act="pick"]');
+  await p.goto('file://' + __dirname + '/page.html'); await require('./pick-nation.js').toPicker(p);
   await p.click('[data-act="pickdiff"][data-k="veteran"]'); await pickNation(p, 'United States'); await p.click('[data-act="begin"]'); await p.click('[data-act="start"]'); await p.evaluate(() => window.__im.tutGo(0));
   const step = () => p.evaluate(() => (document.querySelector('#tut .tp')?.textContent || 'none') + ' ' + (document.querySelector('#tut b')?.textContent || ''));
   const out = [await step()];

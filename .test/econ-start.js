@@ -14,7 +14,7 @@ globalThis.window = globalThis; require(path.join(ROOT, 'world.js')); require(pa
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const FILES = [...html.matchAll(/<script\s[^>]*\bsrc\s*=\s*"(rules\/[^"]+\.js)"/g)].map(m => m[1]);
 const SRC = "'use strict';\n" + FILES.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n')
-  + '\nreturn {IM, UNITS, BUILD, QUEUE_MAX, QUEUE_FREE, START_AIR, START_AIR_UNIT, START_FORT, queueMax, queueWhy, isMember, setMember, buildCost, hasC, desk, canMobilize, recruit, tierKit, get S(){ return S; }, get G(){ return G; }};';
+  + '\nreturn {IM, UNITS, BUILD, QUEUE_MAX, QUEUE_FREE, QUEUE_WC, START_AIR, START_AIR_UNIT, START_FORT, queueMax, queueWhy, isMember, setMember, buildCost, hasC, desk, canMobilize, recruit, tierKit, get S(){ return S; }, get G(){ return G; }};';
 const load = () => new Function(SRC)();
 let bad = 0, n = 0; const ok = (c, msg, info) => { n++; if (!c){ bad++; console.log('FAIL  ' + msg + (info !== undefined ? '  ' + JSON.stringify(info).slice(0, 300) : '')); } };
 const K = 1000;
@@ -80,10 +80,11 @@ for (const mode of ['normal', 'competitive']){ const R = load(), api = R.IM.api;
   ok(R.queueMax(1) === 2 && R.queueMax(5) === 2, 'computer nations keep a queue of 2');
   ok(api.recruit(0, cap, 'inf') === true && api.recruit(0, cap, 'inf') === false && S.queue[cap].length === 1, 'free seat: the second unit is refused while one trains', S.queue[cap]);
   ok(/^One unit at a time/.test(R.queueWhy(0, cap)), 'and the reason says one at a time', R.queueWhy(0, cap));
-  ok(api.setMember(0, true) && R.isMember(0) && R.queueMax(0) === 2 && api.isMember(0), 'setMember on: a queue of 2');
-  ok(api.recruit(0, cap, 'inf') === true && S.queue[cap].length === 2 && api.recruit(0, cap, 'inf') === false, 'member: the second unit queues, the third is refused');
+  ok(api.setMember(0, true) && R.isMember(0) && R.queueMax(0) === 4 && R.QUEUE_WC === 4 && api.isMember(0), 'setMember on (War Cabinet): a queue of 4');
+  ok(api.recruit(0, cap, 'inf') === true && S.queue[cap].length === 2 && api.recruit(0, cap, 'inf') && api.recruit(0, cap, 'inf') && S.queue[cap].length === 4 && api.recruit(0, cap, 'inf') === false, 'War Cabinet: up to 4 queue, the fifth is refused');
+  S.queue[cap].length = 2;   // (two kept for the checks below)
   // saved with the game
-  { const R2 = load(); R2.IM.api.restore(JSON.parse(api.saveJSON())); ok(R2.isMember(0) && R2.queueMax(0) === 2 && R2.S.queue[cap].length === 2, 'the membership and the queue survive a save and load'); }
+  { const R2 = load(); R2.IM.api.restore(JSON.parse(api.saveJSON())); ok(R2.isMember(0) && R2.queueMax(0) === 4 && R2.S.queue[cap].length === 2, 'the membership and the queue survive a save and load'); }
   // switched off with two queued: both stay, nothing more until the city is empty
   api.setMember(0, false); ok(!R.isMember(0) && !('member' in N) && S.queue[cap].length === 2, 'membership off: the queue of 2 is kept');
   ok(api.recruit(0, cap, 'inf') === false, 'and nothing more can be queued there');

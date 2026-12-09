@@ -14,7 +14,7 @@ const THREE_LOCAL = '/home/user/iron-meridian/tools/vendor/three.min.js';
   const p = await ctx.newPage();
   p.on('pageerror', e => errs.push('pageerror: ' + e.message + ' ' + String(e.stack || '').split('\n').slice(1, 4).join(' | ')));
   p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|net::/.test(m.text())) errs.push('console: ' + m.text()); });
-  await p.goto('file://' + PAGE); await p.waitForTimeout(800);
+  await p.goto('file://' + PAGE); await p.waitForTimeout(800); await require('./pick-nation.js').toPicker(p);
   if (await p.locator('[data-act="pick"]').count()){ await p.click('[data-act="pick"][data-p="0"]'); await p.click('[data-act="begin"]'); }
   await p.click('[data-act="start"]'); await p.click('#sp0'); await p.waitForTimeout(500);
   const act = (attrs) => p.evaluate(a => { const e = document.createElement('button'); for (const k in a) e.setAttribute(k, a[k]); e.style.display = 'none'; document.body.appendChild(e); e.click(); e.remove(); }, attrs);

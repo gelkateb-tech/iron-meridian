@@ -6,8 +6,8 @@ const page = process.argv[2], out = process.argv[3], PHONE = process.argv[4] ===
   const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: PHONE ? 2 : 1, hasTouch: PHONE, isMobile: PHONE, reducedMotion: 'reduce' });
   const p = await ctx.newPage(); const errors = []; p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await p.addInitScript(() => { let s = 0x2f6b1d3; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0)/4294967296; }; window.__dbgBoxes = {};
-    try { localStorage.setItem('iron-meridian-tut', '1'); } catch (e) {} });
-  await p.goto('file://' + require('path').resolve(page)); await p.waitForTimeout(600);
+    try { localStorage.setItem('iron-meridian-tutorial', 'done'); } catch (e) {} });
+  await p.goto('file://' + require('path').resolve(page)); await p.waitForTimeout(600); await require('./pick-nation.js').toPicker(p);
   await p.click('[data-act="pick"][data-p="5"]'); await p.click('[data-act="begin"]'); await p.waitForTimeout(300); await p.click('[data-act="start"]');
   await p.waitForFunction(() => window.__im && window.__im.S && !window.__im.camFly, null, { timeout: 40000 }); await p.waitForTimeout(2000);
   await p.evaluate(() => { window.__im.S.speed = 0; document.querySelectorAll('.toast').forEach(t => t.remove()); });

@@ -15,6 +15,7 @@ function* tickHourG(){
   for (const me of seats()) repeatHour(me);   // (a seat's Repeat production: rules/production.js)
   // construction
   for (let p = 0; p < G.P.length; p++) if (S.cons[p]) consHour(p);
+  if (S.cq) for (const k in S.cq) if (!S.cons[+k]) cqNext(+k);   // (War Cabinet construction queues: a city whose construction was wrecked or lost goes on with the next, or loses its queue with the city)
   // a Mark upgrade left running by a save from before the research redesign (it ends as Firepower and Protection levels)
   for (const N of S.nations) if (N.alive && N.eng) engHour(N);
   // research

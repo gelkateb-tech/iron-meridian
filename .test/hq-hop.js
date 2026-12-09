@@ -11,7 +11,7 @@ const W = +process.argv[2] || 1440, H = +process.argv[3] || 900, OUT = process.a
 (async () => { const b = await chromium.launch({ args: ['--allow-file-access-from-files'] }), ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: phone, isMobile: phone }), p = await ctx.newPage();
   const errors = []; p.on('pageerror', e => errors.push(e.message));
   await p.goto('file://' + path.join(__dirname, process.env.PAGE || 'page.html')); await p.waitForTimeout(500);
-  await p.click('[data-act="pickscn"][data-k="world64"]').catch(() => {}); await p.waitForTimeout(300);
+  await require('./pick-nation.js').toPicker(p); await p.click('[data-act="pickscn"][data-k="world64"]').catch(() => {}); await p.waitForTimeout(300);
   await pickNation(p, 'Germany');
   await p.evaluate(() => { window.__rec = []; window.__recOn = true;
     const f = () => { if (!window.__recOn) return; const im = window.__im; if (im && im.S && im.G && im.bn){ const S = im.S, n = S.nations[0], cap = n && n.capital, P = cap != null ? im.G.P[cap] : null;

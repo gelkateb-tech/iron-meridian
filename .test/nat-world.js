@@ -5,7 +5,7 @@
 const { chromium } = require('playwright'); const path = require('path');
 (async () => { const b = await chromium.launch(), errs = [], bad = [];
   const ctx = await b.newContext({ viewport: { width: 1300, height: 820 } }), p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
-  await p.goto('file://' + path.join(__dirname, 'page.html')); await p.waitForTimeout(600);
+  await p.goto('file://' + path.join(__dirname, 'page.html')); await p.waitForTimeout(600); await require('./pick-nation.js').toPicker(p);
   const def = await p.evaluate(() => ({cards:document.querySelectorAll('.pick').length, world:document.querySelector('.wsel [aria-pressed="true"]').dataset.k}));
   if (def.cards !== 15 || def.world !== 'world') bad.push('the start screen does not open on the classic 15 powers');
   await p.click('[data-act="pickscn"][data-k="world64"]');
@@ -26,7 +26,7 @@ const { chromium } = require('playwright'); const path = require('path');
   if (g0.scn !== 'world64' || g0.me !== 'Japan' || g0.tier !== 'A' || g0.small !== undefined || g0.caps !== g0.capsWant || g0.coal !== Math.round(g0.capsWant*1.5) || g0.need !== g0.needWant || g0.map !== 1 || g0.provs !== 3486 || g0.greece !== 13 || g0.yard !== 1 || g0.cash !== 232) bad.push('new game: ' + JSON.stringify(g0));
   await p.evaluate(() => { for (let i = 0; i < 120; i++) window.__im.tick(); }); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   const before = await p.evaluate(() => ({hour:S.hour, cash:Math.round(S.nations[0].cash), owner:S.owner.filter(o => o === 0).length, saved:!!localStorage.getItem('iron-meridian-save-v5')}));
-  await p.reload(); await p.waitForTimeout(700); await p.click('[data-act="continue"]'); await p.waitForTimeout(500);
+  await p.reload(); await p.waitForTimeout(700); await require('./pick-nation.js').playCard(p); await p.waitForTimeout(500);
   const after = await p.evaluate(() => ({provs:G.P.length, hour:S.hour, cash:Math.round(S.nations[0].cash), owner:S.owner.filter(o => o === 0).length, scn:SCN, tier:S.nations[0].tier, caps:WIN_CAPS, cities:G.P.filter(P => P.city).length, capFlags:G.P.filter(P => P.capFlag).length, nn:S.nations.length}));
   if (after.hour !== before.hour || after.cash !== before.cash || after.owner !== before.owner || after.scn !== 'world64' || after.tier !== 'A' || after.caps !== g0.caps || after.capFlags !== after.nn || after.provs !== 3486) bad.push('reload: ' + JSON.stringify({before, after}));
   await p.evaluate(() => { for (let i = 0; i < 48; i++) window.__im.tick(); });
@@ -48,7 +48,7 @@ const { chromium } = require('playwright'); const path = require('path');
   // classic save (an old 15-power game) still continues from the title screen and plays on 5 days in the classic world
   const p2 = await ctx.newPage(); p2.on('pageerror', e => errs.push('shipped: ' + e.message)); p2.on('console', m => { if (m.type() === 'error') errs.push('shipped console: ' + m.text()); });
   await p2.goto('file://' + path.join(__dirname, 'page.html') + '?start=nations'); await p2.waitForTimeout(700);
-  if (await p2.locator('[data-act="continue"]').count()) await p2.click('[data-act="newgame"]'), await p2.waitForTimeout(300);   // (the save of the game above: a new campaign)
+  await require('./pick-nation.js').toPicker(p2); await p2.waitForTimeout(300);   // (the save of the game above stays in My Games: a new game from Find New Games)
   const ship = await p2.evaluate(() => ({classic:document.querySelectorAll('[data-act="pickscn"]').length, text:/15 powers|old rules/i.test(document.querySelector('#modal').innerText) || [...document.querySelectorAll('#modal button')].some(b => /classic/i.test(b.textContent) && b.dataset.act !== 'pickmode'),
     tabs:[...document.querySelectorAll('.regs .btn')].map(e => e.textContent), n:document.querySelectorAll('[data-act="pick"]').length, lead:document.querySelector('[data-act="begin"]').textContent}));
   if (ship.classic || ship.text || ship.tabs.length || ship.n !== 68 || ship.lead !== 'Lead Brazil') bad.push('shipped start screen: ' + JSON.stringify(ship));
@@ -58,8 +58,8 @@ const { chromium } = require('playwright'); const path = require('path');
   // a classic save in the browser's save slot, as an old game left it
   await p2.evaluate(() => { useScenario('world'); newGame(4242, 5, [0]); S.started = true; S.diff = 'regular'; for (let i = 0; i < 48; i++) window.__im.tick(); localStorage.setItem('iron-meridian-save-v5', saveJSON()); });
   await p2.reload(); await p2.waitForTimeout(800);
-  const title = await p2.evaluate(() => ({cont:!!document.querySelector('[data-act="continue"]'), text:document.querySelector('#modal').innerText.slice(0, 120).replace(/\s+/g, ' ')}));
-  await p2.click('[data-act="continue"]'); await p2.waitForTimeout(600);
+  const title = await p2.evaluate(() => ({cont:!!document.querySelector('#lbCard [data-lb="enter"]'), text:(document.getElementById('lbCard') || document.querySelector('#modal')).innerText.slice(0, 120).replace(/\s+/g, ' ')}));   // (the main menu's game card: was the title screen's Continue)
+  await require('./pick-nation.js').playCard(p2); await p2.waitForTimeout(600);
   const old = await p2.evaluate(() => { const h0 = S.hour; for (let i = 0; i < 120; i++) window.__im.tick(); return {scn:S.scn, n:S.nations.length, me:S.nations[0].name, provs:G.P.length, h0, hour:S.hour, over:S.over, mine:S.owner.filter(o => o === 0).length}; });
   await p2.waitForTimeout(600);
   if (!title.cont || old.scn !== 'world' || old.n !== 15 || old.me !== 'Germany' || old.provs !== 3465 || old.h0 !== 48 || old.hour !== 168 || old.mine < 1) bad.push('classic save continued: ' + JSON.stringify({title, old}));

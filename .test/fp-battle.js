@@ -9,7 +9,7 @@ const log = [], errors = []; let bad = 0; const ok = (k, v, info) => { if (!v) b
 (async () => { const b = await chromium.launch({ args: ['--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required'] });
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await ctx.newPage();
   p.on('pageerror', e => errors.push('pageerror: ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|net::/.test(m.text())) errors.push('console: ' + m.text()); });
-  await p.goto('file://' + __dirname + '/page.html?start=nations'); await p.waitForSelector('[data-act="pick"]'); await p.waitForTimeout(500);
+  await p.goto('file://' + __dirname + '/page.html?start=nations'); await require('./pick-nation.js').toPicker(p); await p.waitForTimeout(500);
   await pickNation(p, 'Germany'); await p.click('[data-act="begin"]'); await p.click('[data-act="start"]');
   await p.waitForFunction(() => window.__im && window.__im.S && window.__im.S.started !== false && !window.__im.camFly, null, { timeout: 60000 }); await p.waitForTimeout(1500);
   await p.evaluate(() => { const k = document.querySelector('[data-act="tip-skip"]'); if (k) k.click(); const im = window.__im; im.S.speed = 0; im.S.storms = []; im.SET.saver = true; im.SET.fx = 'high'; document.querySelectorAll('.toast').forEach(t => t.remove()); }); await p.waitForTimeout(800);

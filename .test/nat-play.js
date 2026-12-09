@@ -4,7 +4,7 @@
 const { chromium } = require('playwright'); const path = require('path');
 (async () => { const days = +(process.argv[2] || 25), who = process.argv[3] || 'Germany', b = await chromium.launch(), errs = [];
   const p = await b.newPage({ viewport: { width: 1400, height: 860 } }); p.on('pageerror', e => errs.push('pageerror: ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
-  await p.goto('file://' + path.join(__dirname, 'page.html')); await p.waitForTimeout(800);
+  await p.goto('file://' + path.join(__dirname, 'page.html')); await p.waitForTimeout(800); await require('./pick-nation.js').toPicker(p);
   if (await p.locator('[data-act="pickscn"][data-k="world64"]').count()) await p.click('[data-act="pickscn"][data-k="world64"]');
   const pk = await p.evaluate(nm => { const L = SCENARIOS.world64.powers, i = L.findIndex(P => P.name === nm); return {i, region:i >= 0 ? L[i].region : null}; }, who);
   if (pk.i < 0){ console.log('no such nation: ' + who); await b.close(); process.exit(1); }

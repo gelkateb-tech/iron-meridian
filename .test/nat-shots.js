@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const path = require('path');
   const b = await chromium.launch(); const errs = [];
   const shot = async (vp, name, fn) => { const p = await b.newPage({ viewport: vp, deviceScaleFactor: vp.dpr || 1, isMobile: !!vp.mobile, hasTouch: !!vp.mobile });
     p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(name + ' console: ' + m.text()); });
-    await p.goto('file://' + path.join(__dirname, 'page.html')); await p.waitForTimeout(900); await fn(p); await p.close(); };
+    await p.goto('file://' + path.join(__dirname, 'page.html')); await p.waitForTimeout(900); await require('./pick-nation.js').toPicker(p); await fn(p); await p.close(); };
   await shot({width:1400, height:900}, 'desk', async p => {
     await p.screenshot({ path: `${out}/${tag}-start-classic.png` });
     await p.click('[data-act="pickscn"][data-k="world64"]'); await p.waitForTimeout(300);

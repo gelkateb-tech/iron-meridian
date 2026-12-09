@@ -28,7 +28,7 @@ async function run(phone){
   const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: phone, isMobile: false }), p = await ctx.newPage(), errors = [];
   p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const cdp = phone ? await ctx.newCDPSession(p) : null;
-  await p.goto('file://' + path.join(__dirname, 'page.html') + '?start=nations'); await p.waitForSelector('[data-act="pick"]', { timeout: 60000 }); await p.waitForTimeout(800);
+  await p.goto('file://' + path.join(__dirname, 'page.html') + '?start=nations'); await require('./pick-nation.js').toPicker(p); await p.waitForTimeout(800);
   await pickNation(p, 'Russia'); await p.click('[data-act="begin"]'); await p.click('[data-act="start"]');
   await p.waitForFunction(() => window.__im && window.__im.S && !window.__im.camFly, null, { timeout: 60000 }); await p.waitForTimeout(1200);
   const info = await p.evaluate(() => { document.querySelectorAll('.toast').forEach(t => t.remove());

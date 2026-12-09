@@ -6,7 +6,7 @@ const OUT = process.argv[2] || __dirname;
   for (const [tag, vp] of [['d', { width: 1440, height: 900 }], ['p', { width: 430, height: 932 }]]){
     const p = await b.newPage({ viewport: vp, deviceScaleFactor: tag === 'p' ? 2 : 1, isMobile: tag === 'p', hasTouch: tag === 'p' });
     p.on('pageerror', e => errs.push(tag + ' ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(tag + ' ' + m.text()); });
-    await p.goto('file://' + __dirname + '/page.html'); await p.waitForTimeout(500);
+    await p.goto('file://' + __dirname + '/page.html'); await p.waitForTimeout(500); await require('./pick-nation.js').toPicker(p);
     await p.click('[data-act="pick"][data-p="4"]'); await p.click('[data-act="begin"]'); await p.click('[data-act="start"]'); await p.waitForTimeout(900);
     // a nation part of the way in: day 12, some research done, one project in each slot
     await p.evaluate(() => { const im = window.__im, S = im.S, N = S.nations[0]; S.hour = 11*24 + 6; for (const k of ['cash', 'metal', 'iron', 'elec']) N[k] = 900; N.rare = 60;

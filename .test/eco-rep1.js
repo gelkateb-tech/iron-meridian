@@ -6,7 +6,7 @@ const fails = [], ok = (c, m, extra) => { if (!c) fails.push(m + (extra !== unde
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1400, height: 860 } }); const errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push('console: ' + m.text()); });
-  await p.goto('file://' + __dirname + '/page.html'); await p.waitForTimeout(400);
+  await p.goto('file://' + __dirname + '/page.html'); await p.waitForTimeout(400); await require('./pick-nation.js').toPicker(p);
   await p.click('[data-act="pick"][data-p="0"]'); await p.click('[data-act="begin"]'); await p.click('[data-act="start"]'); await p.click('#sp0');
 
   // 1. day 1: the empty Market says it fills up later (the depth floor posts small premium lots from the first hour, so the oil sell offers are

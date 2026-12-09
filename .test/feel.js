@@ -10,9 +10,10 @@ const log = [], errors = []; let bad = 0; const ok = (k, v, info) => { if (!v) b
 (async () => { const b = await chromium.launch({ args: ['--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required'] });
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await ctx.newPage();
   p.on('pageerror', e => errors.push('pageerror: ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|net::/.test(m.text())) errors.push('console: ' + m.text()); });
-  await p.goto('file://' + __dirname + '/page.html?start=nations'); await p.waitForSelector('[data-act="pick"]'); await p.waitForTimeout(500);
+  await p.goto('file://' + __dirname + '/page.html?start=nations'); await require('./pick-nation.js').toPicker(p); await p.waitForTimeout(500);
   const heard = () => p.evaluate(() => window.__fp.heard.slice()), marks = () => p.evaluate(() => window.__fp.FPM.map(m => m.k + (m.k === 'ord' ? (m.atk ? ':atk' : ':move') : '')));
   // the start screen: a press ticks before the game has begun
+  await p.evaluate(() => { window.__fp.heard.length = 0; });   // (the lobby's own taps on the way to the picker tick too: count only the picker's)
   await pickNation(p, 'Germany'); let h = await heard(); ok('a press on the start screen ticks', h.length === 1 && h[0] === 'click', h);
   await p.click('[data-act="begin"]'); await p.click('[data-act="start"]');
   await p.waitForFunction(() => window.__im && window.__im.S && window.__im.S.started !== false && !window.__im.camFly, null, { timeout: 60000 }); await p.waitForTimeout(1500);

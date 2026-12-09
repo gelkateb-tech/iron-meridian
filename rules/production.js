@@ -30,14 +30,23 @@ const hoursTxt = h => h > 0 && h < 1 ? `${Math.max(1, Math.round(h*60))} min` : 
 // The flag is S.nations[n].member (true, or absent: no membership), saved with the nation; there is no payment here: a host (the page's developer
 // tools today, a store later) sets it with setMember. Ask queueMax(n), not the constants. Old saves have no flag (no membership) and keep the
 // queues they hold, but cannot add to a city until it is below the limit. Missiles (silo) are not unit training and do not count.
-const QUEUE_MAX = 2, QUEUE_FREE = 1;
+// THE WAR CABINET (owner, 2026-12-04: the subscription's name; its in-game perks for a seat with the flag): a queue of QUEUE_WC units and
+// CONS_WC buildings in each city (at most TRAIN_WC units training at once in a city), the fire modes and fire control (rules/combat.js), and the
+// rally point extras (spawn, below). The flag is still N.member: the page sets it for the player's seat from the account's War Cabinet end date.
+// Computer nations keep QUEUE_MAX and one building at a time; nothing here changes for a nation without the flag (every old save, every AI).
+const QUEUE_MAX = 2, QUEUE_FREE = 1, QUEUE_WC = 4, CONS_WC = 4, TRAIN_WC = 2;
 const isMember = n => n >= 0 && !!(S.nations[n] && S.nations[n].member);
-function setMember(n, on){ const N = S.nations[n]; if (!N) return false; if (on) N.member = true; else delete N.member; return true; }
-const queueMax = n => isSeat(n) && !isMember(n) ? QUEUE_FREE : QUEUE_MAX;
+// the War Cabinet on or off for nation n. Turned off: forces in a paid fire mode go back to Default (one dispatch); fire control, rally extras
+// and waiting items stay stored but rest until it is on again (nothing already paid is lost)
+function setMember(n, on){ const N = S.nations[n]; if (!N) return false; const was = !!N.member; if (on) N.member = true; else delete N.member;
+  if (was && !on){ let k = 0; for (const a of S.armies) if (a.owner === n && a.fm){ if (FM_PAID[a.fm]){ delete a.fm; delete a.rf; k++; } }
+    if (k) tell(n, `Your War Cabinet has ended: ${k === 1 ? 'one force is' : k + ' forces are'} back in the Default fire mode.`, 'info', null); }
+  return true; }
+const queueMax = n => isSeat(n) && !isMember(n) ? QUEUE_FREE : isSeat(n) && isMember(n) ? QUEUE_WC : QUEUE_MAX;
 const queueUsed = p => S.queue[p].reduce((c, it) => c + (it.msl ? 0 : 1), 0);
 const queueFull = (n, p) => queueUsed(p) >= queueMax(n);
 // '' when city p can take another unit, else the reason in words
-const queueWhy = (n, p) => !queueFull(n, p) ? '' : queueMax(n) < QUEUE_MAX ? `One unit at a time (members queue ${QUEUE_MAX})` : `Training queue full (${queueMax(n)}/${queueMax(n)})`;
+const queueWhy = (n, p) => !queueFull(n, p) ? '' : queueMax(n) < QUEUE_MAX ? `One unit at a time (War Cabinet: a queue of ${QUEUE_WC})` : `Training queue full (${queueMax(n)}/${queueMax(n)})`;
 const nextLvl = (p, k) => S.bld[p][k] + 1;
 // ---------- Recruiting Office (levels I-V): every unit trained in its city trains 10% faster per level, and the city gives 3k manpower a day at level I
 // and 1.5k more per level. recPct / recMp are per level (the page words its tooltips from them), recSpeed is the city's training-time factor
@@ -91,19 +100,85 @@ function recruit(n, p, t){
   if (!canRecruit(n, p, t)) return false;
   const N = S.nations[n], c = ucost(n, t); payC(N, c);
   if (isSeat(n)){ const D = desk(n); (D.tut || (D.tut = {})).recruit = true; }
-  const h = trainH(p, t, n); S.queue[p].push({t, h, h0:h}); return true;
+  const h = trainH(p, t, n), it = {t, h, h0:h}; if (isSeat(n) && isMember(n)) it.c = c;   // (a War Cabinet queue keeps what was paid: a waiting unit cancels for a full refund)
+  S.queue[p].push(it); return true;
 }
+// the units of city p's queue that are training now (the rest wait): the first, and those on the other training lines (TRAIN_WC at most in a
+// War Cabinet city). Missiles have their own line
+const trainingN = p => { const q = S.queue[p], o = S.owner[p]; if (!q.length) return 0; const lines = 1 + (S.bld[p].fac || 0); return Math.min(q.length, lines, isSeat(o) && isMember(o) ? TRAIN_WC : Infinity); };
+// cancel a waiting (not yet training) unit i of city p: the full price back. False when it is training or not there
+function cancelQueued(n, p, i){ const q = S.queue[p]; if (S.owner[p] !== n || !q || i < trainingN(p) || i >= q.length || q[i].msl) return false;
+  const it = q.splice(i, 1)[0], c = it.c || ucost(n, it.t), N = S.nations[n]; for (const k in c) if (c[k]) N[k] = (N[k] || 0) + c[k]; return true; }
+
+// THE CONSTRUCTION QUEUE (War Cabinet): while a building goes up, a seat with the War Cabinet may queue more in the same city, CONS_WC in all
+// (the one being built and CONS_WC - 1 waiting). S.cq[p] = [{k, lvl, o, h, c}] (absent: none; every old save, every AI). Each is paid when
+// queued; the next starts the hour the one before is finished (cqNext); one that can no longer be built then is skipped and refunded, with a
+// dispatch. A waiting one cancels for its full price (cancelCons). A captured or lost city loses its queue, as it loses its construction.
+const consQ = p => (S.cq && S.cq[p]) || NONE;
+const consUsed = p => (S.cons[p] ? 1 : 0) + consQ(p).length;
+const consMax = n => isSeat(n) && isMember(n) ? CONS_WC : 1;
+// the level of building k the next order in city p would build (after the one going up and the ones waiting)
+const nextLvlQ = (p, k) => { let l = S.bld[p][k] || 0; const c = S.cons[p]; if (c && c.k === k) l = Math.max(l, c.lvl); for (const it of consQ(p)) if (it.k === k) l = Math.max(l, it.lvl); return l + 1; };
+const consWhy = (n, p) => !S.cons[p] ? '' : consUsed(p) >= consMax(n) ? (consMax(n) > 1 ? `Construction queue full (${consMax(n)}/${consMax(n)})` : `One building at a time (War Cabinet: a queue of ${CONS_WC})`) : '';
+function cqNext(p){ const Q = S.cq && S.cq[p]; if (!Q) return; const o = S.owner[p];
+  while (Q.length && !S.cons[p]){ const it = Q.shift(), B = BUILD[it.k], nm = G.P[p].cityName || G.P[p].name;
+    if (it.o !== o) continue;   // (the city changed hands: lost with it)
+    if ((S.bld[p][it.k] || 0) + 1 === it.lvl && canBuildHere(p, it.k)){ S.cons[p] = {k:it.k, lvl:it.lvl, h:it.h, h0:it.h}; if (isSeat(o)) tell(o, `${B.name}${B.max > 1 ? ' ' + ROMAN[it.lvl] : ''} started in ${nm} (from the construction queue).`, 'info', p); break; }
+    const N = S.nations[o]; if (N) for (const r in it.c) if (it.c[r]) N[r] = (N[r] || 0) + it.c[r];
+    if (isSeat(o)) tell(o, `${B.name}${B.max > 1 ? ' ' + ROMAN[it.lvl] : ''} in ${nm} can no longer be built: taken off the queue and refunded.`, 'info', p); }
+  if (!Q.length) delete S.cq[p]; }
+// cancel waiting building i of city p: its full price back (the one going up cannot be cancelled). False when there is none
+function cancelCons(n, p, i){ const Q = S.cq && S.cq[p]; if (S.owner[p] !== n || !Q || !(i >= 0 && i < Q.length)) return false;
+  const it = Q.splice(i, 1)[0], N = S.nations[n]; for (const r in it.c) if (it.c[r]) N[r] = (N[r] || 0) + it.c[r];
+  for (let j = i; j < Q.length; j++) if (Q[j].k === it.k){ const x = Q.splice(j, 1)[0]; j--; for (const r in x.c) if (x.c[r]) N[r] = (N[r] || 0) + x.c[r]; }   // (a higher level of the same building waiting behind it goes too, refunded)
+  if (!Q.length) delete S.cq[p]; return true; }
 function build(n, p, k){
   if (!BUILD[k]) return false;   // (no such building)
+  if (S.cons[p] && S.owner[p] === n && consMax(n) > 1 && k !== 'annex'){   // a War Cabinet city that is building: queue it
+    const B = BUILD[k], lvl = nextLvlQ(p, k), N = S.nations[n]; if (consUsed(p) >= consMax(n) || lvl > B.max || !canBuildHere(p, k)) return false;
+    const c = buildCost(n, k, lvl, p); if (!hasC(N, c)) return false; payC(N, c);
+    const fh = k === 'fort' && docOf(n) && docOf(n).fort ? Math.max(1, Math.round(c.h*docOf(n).fort)) : c.h, paid = {}; for (const r of CK) if (c[r]) paid[r] = c[r];
+    ((S.cq || (S.cq = {}))[p] || (S.cq[p] = [])).push({k, lvl, o:n, h:fh, c:paid}); return true; }
   const B = BUILD[k], N = S.nations[n], lvl = nextLvl(p, k), c = buildCost(n, k, lvl, p);
   if (S.owner[p] !== n || S.cons[p] || lvl > B.max || !canBuildHere(p, k)) return false;
   if (!isSeat(n) && !hasC(N, c)) aiBuyFor(n, c, 1.3, 40);   // an AI short of materials, iron or electronics for it buys them (a materials-poor power can still fortify)
   if (!hasC(N, c)) return false;
   payC(N, c); const fh = k === 'fort' && docOf(n) && docOf(n).fort ? Math.max(1, Math.round(c.h*docOf(n).fort)) : c.h; S.cons[p] = {k, lvl, h:fh, h0:fh}; return true;
 }
+/* RALLY POINT EXTRAS (War Cabinet; docs/SHOP-SUBSCRIPTION-PROPOSAL.md 4c). Today's rally point (desk(n).rally: city -> province) stays free
+   for everyone. A seat with the War Cabinet may also give a city (each absent unless set; all in the seat's desk, saved with the game):
+     rallyK[city] = {inf, arm, sup}: a point per kind of unit (infantry; armour; artillery and support), used before the city's plain point
+     rallyS[city] = a sea zone: new ships sail there as a fleet of their own (without it they stay in port, as today)
+     rallyA[city] = an airbase city of its own: new aircraft re-base there (without it they stay at this airbase, as today)
+     rallyF[city] = a force's id: new ground units march to that force and merge into it while it has room under its stack limit
+   With no route, no base or no force any more, that extra is dropped and the seat is told; the unit then does what it would do without it.
+   Without the War Cabinet the extras rest (kept, not used). */
+const RALLY_KINDS = {inf:'Infantry', arm:'Armour', sup:'Artillery and support'};
+const rallyKind = t => RANGED_T.includes(t) || t === 'sam' || t === 'jam' ? 'sup' : UNITS[t].cls === 'armored' ? 'arm' : 'inf';
+const rallyNm = v => G.P[v].cityName || G.P[v].name;
+// a new ground unit of type t from city p marches to r; false (the unit not made) when there is no route
+function rallyGo(n, p, t, r){ const na = addArmy(n, p, {}); na.u[t] = 1; na.m = 80; orderMove(na, r); if (na.path.length || na.to !== null) return true; na.u[t] = 0; removeEmpty(); return false; }
+// the War Cabinet's extras for one new unit: true when the unit was sent on (nothing more to do)
+function rallyExtra(n, p, t, D){ const air = UNITS[t].cls === 'air', sea = DOM_T[t] === 'sea';
+  if (air){ const A = D.rallyA, r = A ? A[p] : null; if (r == null) return false;
+    if (r === p || S.owner[r] !== n || !S.bld[r].air){ delete A[p]; tell(n, `Air rally point from ${rallyNm(p)} removed: ${rallyNm(r)} is no longer an airbase of yours.`, 'info', p); return false; }
+    const w = addArmy(n, p, {}); w.air = {base:p, cd:0}; w.u[t] = rPack(n, t); w.m = 80;
+    if (airCheck(w, r, null, 'rebase').ok && orderAir(w, r, 'rebase')) return true;
+    w.u[t] = 0; removeEmpty(); delete A[p]; tell(n, `Air rally point from ${rallyNm(p)} to ${rallyNm(r)} removed: new aircraft cannot re-base there.`, 'info', p); return false; }
+  if (sea){ const Z = D.rallyS, r = Z ? Z[p] : null; if (r == null) return false;
+    if (rallyGo(n, p, t, r)) return true; delete Z[p]; tell(n, `Sea rally point of ${rallyNm(p)} removed: new ships have no route there. They stay in port.`, 'info', p); return false; }
+  { const F0 = D.rallyF, id = F0 ? F0[p] : null; if (id != null){ const F = armyById(id);
+      if (!F || F.owner !== n || !count(F) || F.air || F.fly || shipsOnly(F)){ delete F0[p]; tell(n, `Rally to a force from ${rallyNm(p)} removed: that force is gone.`, 'info', p); }
+      else if (stackSizes(F).land + 1 <= STACK_LIM.land){ const na = addArmy(n, p, {}); na.u[t] = 1; na.m = 80; na.join = F.id;
+        if (F.at !== p){ orderMove(na, F.at); if (!na.path.length && na.to === null){ na.u[t] = 0; removeEmpty(); delete F0[p]; tell(n, `Rally to ${armyName(F)} from ${rallyNm(p)} removed: no route to it.`, 'info', p); return false; } }
+        return true; } } }
+  { const K = D.rallyK && D.rallyK[p], k = rallyKind(t), r = K ? K[k] : null; if (r == null || r === p) return false;
+    if (rallyGo(n, p, t, r)) return true; delete K[k]; if (!Object.keys(K).length) delete D.rallyK[p];
+    tell(n, `${RALLY_KINDS[k]} rally point from ${rallyNm(p)} to ${rallyNm(r)} removed: no route there.`, 'info', p); return false; } }
 function spawn(n, p, t){
   const air = UNITS[t].cls === 'air';
-  const RL = isSeat(n) ? desk(n).rally : null;   // a seat's rally points: new ground units march there on their own
+  const D0 = isSeat(n) ? desk(n) : null, RL = D0 ? D0.rally : null;   // a seat's rally points: new ground units march there on their own
+  if (D0 && isMember(n) && (D0.rallyK || D0.rallyS || D0.rallyA || D0.rallyF) && rallyExtra(n, p, t, D0)) return;   // (War Cabinet extras first)
   // (ground units only: a new ship stays in port and joins its fleet below. With no route there the rally point is dropped, the seat is told,
   // and the unit joins the forces here as if there were none)
   if (!air && DOM_T[t] !== 'sea' && RL && RL[p] != null && RL[p] !== p){ const r = RL[p], na = addArmy(n, p, {}); na.u[t] = 1; na.m = 80; orderMove(na, r); if (na.path.length) return;
@@ -181,7 +256,8 @@ function prodHour(p){ const q = S.queue[p];
     if (S.owner[p] < 0){ q.length = 0; return; }
     { const it0 = q[0]; if (it0.msl ? mslDown(p) || !mslSite(p, it0.t) : reqsOf(it0.t).some(r => bdis(p, r.b))) return; }   // knocked-out building: its line waits (missiles: the silo, or a city's every launcher; a missile whose silo level was wrecked below its own waits for it)
     const lines = 1 + S.bld[p].fac;            // each Army Base level adds a training line
-    for (let i = 1; i < Math.min(lines, q.length); i++) if (q[i].h > 1) q[i].h--;
+    const o0 = S.owner[p], cap = isSeat(o0) && isMember(o0) ? TRAIN_WC : Infinity;   // (a War Cabinet queue of 4: at most 2 train at once; nothing changes for a queue of 2)
+    for (let i = 1; i < Math.min(lines, q.length, cap); i++) if (q[i].h > 1) q[i].h--;
     if (q[0].msl){ if (--q[0].h <= 0){ const it = q.shift(); mslDone(p, it.t); if (isSeat(S.owner[p])){ tell(S.owner[p], `${MISSILES[it.t].name} ready in ${G.P[p].cityName}.`, 'good', p); fxAt('ready', p, {}, null, S.owner[p]); cue(S.owner[p], 'ready'); } } return; }
     if (--q[0].h <= 0){ const it = q.shift(); spawn(S.owner[p], p, it.t);
       const o = S.owner[p]; if (isSeat(o)){ fxAt('ready', p, {}, null, o); cue(o, 'ready'); tell(o, `${UNITS[it.t].name} ready in ${G.P[p].cityName || G.P[p].name}.`, '', p); } } }   // (Repeat production: repeatHour)
@@ -201,7 +277,8 @@ function consHour(p){ const c = S.cons[p];
     if (S.owner[p] < 0){ S.cons[p] = null; return; }
     if (c.k === 'annex'){ if (S.owner[p] !== c.o){ S.cons[p] = null; return; } if ((c.h -= 1) <= 1e-9) annexDone(p); return; }   // Annex City (rules/economy.js): whole hours
     if ((c.h -= consStep(c)) <= 1e-9){ const f0 = c.k === 'rec' ? recBefore(p) : null; S.bld[p][c.k] = c.lvl; S.cons[p] = null; if (f0) recRetime(p, f0); if (c.k === 'fort') bunkerFull(p);
-      if (isSeat(S.owner[p])) tell(S.owner[p], `${BUILD[c.k].name}${BUILD[c.k].max > 1 ? ' ' + ROMAN[c.lvl] : ''} completed in ${G.P[p].cityName || G.P[p].name}.${f0 && f0.length ? ' Units in training there will be ready sooner.' : ''}`, 'good', p); } }
+      if (isSeat(S.owner[p])) tell(S.owner[p], `${BUILD[c.k].name}${BUILD[c.k].max > 1 ? ' ' + ROMAN[c.lvl] : ''} completed in ${G.P[p].cityName || G.P[p].name}.${f0 && f0.length ? ' Units in training there will be ready sooner.' : ''}`, 'good', p);
+      if (S.cq && S.cq[p]) cqNext(p); } }   // (the construction queue: the next one starts now)
 /*@DEV*/
 // developer mode rules (test build only). They finish, pay and create through the game's own steps: startResearch, researchHour,
 // consHour, prodHour, engHour, addArmy. devHour runs at the top of every game hour; devDone also runs right after a click (instant while paused).

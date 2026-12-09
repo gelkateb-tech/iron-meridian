@@ -7,7 +7,7 @@ const OUT = process.argv[2] || __dirname, PRE = process.argv[3] || 'shot', SCN =
   const ctx = await b.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.dpr, isMobile: !!vp.mobile, hasTouch: !!vp.mobile });
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto('file://' + path.join(__dirname, 'page.html')); await p.waitForTimeout(600);
-  if (SCN === 'world64') await p.click('[data-act="pickscn"][data-k="world64"]');
+  if (SCN === 'world64') await require('./pick-nation.js').toPicker(p); await p.click('[data-act="pickscn"][data-k="world64"]');
   await pickNation(p, 'United States'); await p.click('[data-act="begin"]'); await p.waitForTimeout(800); if (await p.locator('[data-act="start"]').count()) await p.click('[data-act="start"]');
   await p.waitForFunction(() => window.__im && window.__im.S && !window.__im.camFly, null, { timeout: 40000 }); await p.waitForTimeout(2500);
   await p.evaluate(() => { document.querySelectorAll('.toast').forEach(t => t.remove()); window.__im.S.speed = 0; window.__im.SET.tipsOff = true; });

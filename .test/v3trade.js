@@ -197,7 +197,7 @@ const fails = [], ok = (c, m, extra) => { if (!c) fails.push(m + (extra !== unde
   await p2.goto('file://' + __dirname + '/page_s4.html'); await p2.evaluate(() => localStorage.clear()); await p2.reload(); await p2.waitForTimeout(400);
   await pickNation(p2, 'France'); await p2.click('[data-act="begin"]'); await p2.click('[data-act="start"]');
   await p2.evaluate(() => { for (let i = 0; i < 30; i++) window.__im.tick(); document.dispatchEvent(new Event('visibilitychange')); localStorage.setItem('iron-meridian-save-v5', JSON.stringify(window.__im.S)); });
-  await p2.goto('file://' + __dirname + '/page.html'); await p2.waitForTimeout(600); await p2.click('[data-act="continue"]');
+  await p2.goto('file://' + __dirname + '/page.html'); await p2.waitForTimeout(600); await require('./pick-nation.js').playCard(p2);
   const r10 = await p2.evaluate(() => { const im = window.__im, S = im.S; const n0 = S.trade ? S.trade.routes.length : -1; for (let i = 0; i < 48; i++) im.tick(); return {n0, n1:S.trade.routes.length, hour:S.hour, name:S.nations[0].name, tr:Math.round(im.income(0).trade.cash)}; });
   console.log('old save', JSON.stringify(r10));
   ok(r10.n0 > 10 && r10.n1 > 10 && r10.name === 'France' && r10.tr > 0, 'old save gets trade routes', r10);
