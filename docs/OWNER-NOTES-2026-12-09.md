@@ -175,7 +175,7 @@ Verbatim in docs/STANDING-RULES.md (they replace the 06:25 rule and the 06:28 ru
 - **A (merges):** all eight merged in the owner's order, with no branch skipped: art-picks-1202, c14-g2, lobby, xp-build, replays, art-buildings-1 and -2, aa-job2 and merc-build.
   - The Airbase keeps master's pictures.
   - The code-drawn insignia stay the default.
-  - Published as Dev Build v83 (see RELEASES.md).
+  - Published as Dev Build v84 (see RELEASES.md; the host's version 83 was the first half of the same two-part publish).
   - Not merged: tripo-test, xp-insignia, aa-job3.
 - **The old branches (audit):**
   - Can be closed: xp-ranks, polish-final, art-gemini-1203, quick-fixes-1130 and qf-badges.
@@ -188,6 +188,6 @@ Verbatim in docs/STANDING-RULES.md (they replace the 06:25 rule and the 06:28 ru
   - movement fixed on the Tripo test units without waiting for the full roster;
   - where the older queued jobs fit;
   - Tripo questions 7 and 8 are still open.
-- **Rules 1-3:** in docs/STANDING-RULES.md. Rule 3 is first used after v83: docs/HANDOFF.md, then a message that starts with NEW SESSION TIME.
+- **Rules 1-3:** in docs/STANDING-RULES.md. Rule 3 is first used after v84: docs/HANDOFF.md, then a message that starts with NEW SESSION TIME.
 - **Step 3 references:** all 15 checked, plus con-newspaper-largest-economies.png and con-newspaper-publish.png. They're listed in docs/QUEUE.md under Step 3.
 - **Open question, from the merc-build merge:** the War Cabinet "Extras" button shows in cities only. Building one at a Mercenary Outpost is untested, so it was left out there.

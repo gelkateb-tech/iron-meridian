@@ -15,7 +15,7 @@ Kept up to date as tasks start and finish. Everything goes to the **Dev Build** 
 - **Messages to the shots branch (owner, 2026-11-26, verbatim):** "Standing rule: every message you send me, also save word for word to the shots branch, in a separate top-level folder: messages/<date>/<HH-MM>-<job>.md, one file per message, with the folder names of any pictures it refers to. Keep the picture folders (shots/<date>/<job>/) pictures only. Same 14-day cleanup for both." Done with `python3 -I tools/push-shots.py --msg <date> <HH-MM> <job> <file.md> --pics <folders>` (times UTC), before the message is sent.
 - **New messages never cancel running jobs (owner, 2026-11-19):** a new message from the owner never cancels or replaces a running job unless the owner says "cancel" or "stop" with the job's name. Each new block is extra work added to the queue. If a message seems to change a running job, ask the owner before stopping it. Every job brief quotes the owner's request it comes from, so a worker never mistakes a newer, unrelated message for its own task.
 
-Last updated: 2026-12-09 09:40 (Dev Build v83: all finished jobs merged; the owner's order of 9 December)
+Last updated: 2026-12-09 11:05 (Dev Build v84: all finished jobs merged; the owner's order of 9 December)
 
 ## Pace (owner, 2026-11-18, after the usage reset)
 
@@ -24,7 +24,7 @@ Gemini: log every batch with the running total since the top-up; stop and ask if
 
 ## Running
 
-**2026-12-09 09:40 status: Dev Build v83 published, with every finished job merged (owner list part A). No job is running.**
+**2026-12-09 11:05 status: Dev Build v84 published (master 3fc465f), with every finished job merged (owner list part A) and the research icons packed to fit the host's file limit. No job is running. Next: Step 1 in a fresh session (docs/HANDOFF.md).**
 The order is the owner's, verbatim in docs/OWNER-NOTES-2026-12-09.md ("THE ORDER for my 9 December list"). Each step follows docs/STANDING-RULES.md.
 - **STEP 1, foundations:**
   - a. Darker enemy red (B8; reference con-map-enemy-red-zoom.png) and tap again to deselect (B1).
