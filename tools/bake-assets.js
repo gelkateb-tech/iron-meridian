@@ -3,7 +3,7 @@
 // `node tools/bake-assets.js map [types]` bakes only the troop models standing on the map (assets/units/m-<type>.webp) and writes their
 // crop and ground origin into units3d.js (MAPMETA); everything else is left untouched.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const MAP_TYPES = ['sol', 'reb', 'sat', 'ssf', 'hmv', 'truck', 'tank', 'ifv', 'art', 'mlrs', 'sam', 'frig', 'lst', 'sub', 'crui', 'carr', 'jet', 'int', 'asf', 'bomb', 'stealth', 'mpa', 'awacs', 'heli', 'drone', 'sdrone', 'swarm', 'mot', 'motr', 'mots', 'unkg', 'unks'];   // (the last five: the one-figure test, index.html ?fig=1)
+const MAP_TYPES = ['sol', 'reb', 'sat', 'ssf', 'hmv', 'truck', 'tank', 'ifv', 'art', 'mlrs', 'sam', 'frig', 'lst', 'sub', 'crui', 'carr', 'jet', 'asf', 'bomb', 'stealth', 'mpa', 'awacs', 'heli', 'drone', 'sdrone', 'swarm', 'mot', 'motr', 'mots', 'unkg', 'unks'];   // (the last five: the one-figure test, index.html ?fig=1)
 (async () => {
   const root = path.join(__dirname, '..'), out = path.join(root, 'assets'), only = process.argv[2]; fs.mkdirSync(path.join(out, 'units'), { recursive: true });
   const b = await chromium.launch({ args: ['--allow-file-access-from-files'] }); const p = await b.newPage({ viewport: { width: 1200, height: 800 } }); const errs = [];
@@ -13,7 +13,7 @@ const MAP_TYPES = ['sol', 'reb', 'sat', 'ssf', 'hmv', 'truck', 'tank', 'ifv', 'a
   if (only !== 'map'){
     save('terrain.webp', await p.evaluate(() => window.__im.G.terrain.toDataURL('image/webp', 0.9)));
     save('landmask.png', await p.evaluate(() => { const m = window.__im.G.landMask, c = document.createElement('canvas'); c.width = Math.round(m.width/2); c.height = Math.round(m.height/2); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(m, 0, 0, c.width, c.height); return c.toDataURL('image/png'); }));
-    for (const t of ['inf', 'at', 'art', 'sam', 'ifv', 'tank', 'jet', 'int', 'frig', 'sub', 'crui', 'heli', 'drone', 'carr', 'mlrs', 'spec']){
+    for (const t of ['inf', 'at', 'art', 'sam', 'ifv', 'tank', 'jet', 'frig', 'sub', 'crui', 'heli', 'drone', 'carr', 'mlrs', 'spec']){
       const a = await p.evaluate(tt => window.U3D.exportAtlas(tt), t); if (!a){ errs.push('no atlas ' + t); continue; }
       save(`units/${t}.png`, a.base); save(`units/${t}_m.png`, a.mask); }
   }

@@ -30,10 +30,10 @@ function fresh(seed){ const R = new Function(SRC)(); R.IM.api.newGame(seed, 0, [
   const c = R.ucost(0, 'stealth'), d = S.nations[0].doc; info.cost = c; ok(d || (c.cash === 330 && c.elec === 40*K && c.rare === 8*K && c.mp === 8), 'price', c);
   // detection table: each shooter against the stealth bomber, as a share of what it does to a Heavy Bomber
   const share = t => R.multU(t, 'stealth')/R.multU(t, 'bomb');
-  info.share = Object.fromEntries(['sam', 'frig', 'crui', 'int', 'asf', 'jet', 'inf', 'tank', 'carr'].map(t => [t, r2(share(t))]));
-  for (const t of ['sam', 'frig', 'crui']) ok(near(share(t), 0.35, 1e-9), `${t} hits it 35% as often`, share(t));
-  for (const t of ['int', 'asf', 'jet']) ok(near(share(t), 0.4, 1e-9), `${t} hits it 40% as often`, share(t));
-  ok(near(R.multU('asf', 'stealth'), 0.4*R.multU('asf', 'bomb'), 0.03) && R.multU('asf', 'bomb') === 3.0 && R.multU('int', 'bomb') === 6.0, 'fighters hit a Stealth Bomber at 40% of their anti-bomber bonus (ASF 3.0 to 1.2, Interceptor 6.0 to 2.4)', R.multU('asf', 'stealth'));
+  info.share = Object.fromEntries(['sam', 'maa', 'frig', 'crui', 'asf', 'jet', 'inf', 'tank', 'carr'].map(t => [t, r2(share(t))]));
+  for (const t of ['sam', 'maa', 'frig', 'crui']) ok(near(share(t), 0.35, 1e-9), `${t} hits it 35% as often`, share(t));
+  for (const t of ['asf', 'jet']) ok(near(share(t), 0.4, 1e-9), `${t} hits it 40% as often`, share(t));
+  ok(near(R.multU('asf', 'stealth'), 0.4*R.multU('asf', 'bomb'), 0.03) && R.multU('asf', 'bomb') === 4.0 && !UNITS.int, 'fighters hit a Stealth Bomber at 40% of their anti-bomber bonus (ASF 4.0 to 1.6; the Interceptor left the game, anti-air job 2)', R.multU('asf', 'stealth'));
   ok(share('inf') === 1 && share('tank') === 1, 'guns hit it like any aircraft');
   // ---- research (the tree by unit): the Strategic Bomber Upgrade on the Heavy Bomber's line, the Stealth Bomber's unlock needs it AND Stealth Airframes
   const N = S.nations[0], B2 = RN.bomb_up, B3 = RN.u_stealth; N.research = N.research2 = null; for (const k of ['cash', 'oil', 'metal', 'iron', 'elec', 'rare', 'mp']) N[k] = 50000*(R.GOODS.includes(k) ? K : 1);
@@ -85,8 +85,8 @@ function arena(seed){ const R = fresh(seed), {S, G} = R; let E = -1, fp = -1, gp
     const hb = hits('bomb', 40, def, aa), sb = hits('stealth', 40, def, aa), ratio = sb.hits/hb.hits; info['aa ' + name] = {bomberHits:r2(hb.hits), stealthHits:r2(sb.hits), ratio:r2(ratio), bombersLost:r2(hb.lost), stealthLost:r2(sb.lost)};
     if (name !== 'sam+inf') ok(near(ratio, 0.35, 0.025), `${name}: hits on a stealth bomber are 35% of those on a Heavy Bomber`, info['aa ' + name]);
     else ok(ratio > 0.35 && ratio < 0.5, 'SAMs with infantry: a little above 35% (rifles and guns are not fooled)', info['aa ' + name]); }
-  // fighters: a patrol of Interceptors / Air Superiority Fighters meets the raid
-  for (const [name, cap] of [['int', {int:4}], ['asf', {asf:4}]]){
+  // fighters: a patrol of Air Superiority Fighters meets the raid (the Interceptor left the game: anti-air job 2)
+  for (const [name, cap] of [['asf', {asf:4}]]){
     const run = t => { let h = 0; for (let i = 0; i < N; i++){ const c = wing(E, gp, cap), w = wing(0, fp, {[t]:40}), hp0 = R.effHP(w); R.dogfight(w, [c], gp, 2); h += (hp0 - R.effHP(w))*(4 + R.st(0, t, 'def'))/4; drop(w, c); } return h/N; };
     const hb = run('bomb'), sb = run('stealth'); info['fighters ' + name] = {bomberHits:r2(hb), stealthHits:r2(sb), ratio:r2(sb/hb)};
     ok(near(sb/hb, 0.4, 0.03), `${name}: fighters hit a stealth bomber 40% as often`, info['fighters ' + name]); }
@@ -134,7 +134,7 @@ function arena(seed){ const R = fresh(seed), {S, G} = R; let E = -1, fp = -1, gp
   const rich = () => { for (const k of ['cash', 'oil', 'metal', 'iron', 'elec', 'rare', 'mp']) N[k] = 40000*(R.GOODS.includes(k) ? R.RES_K : 1); };
   const mine = () => ({wings:S.armies.filter(a => a.owner === n && a.air && a.u.stealth > 0).length, planes:S.armies.reduce((s, a) => s + (a.owner === n ? a.u.stealth || 0 : 0), 0), queued:S.queue.reduce((s, q, p) => s + (S.owner[p] === n ? q.filter(j => j.t === 'stealth').length : 0), 0)});
   const turns = k => { for (let i = 0; i < k; i++){ rich(); R.aiTurn(n); } };
-  N.tech = {...N.tech, u_jet:1, u_int:1, jet_pgm:1, jet_lo:1, u_bomb:1, bomb_up:1, u_stealth:1}; N.tv = (N.tv || 0) + 1; S.bld[cap].air = 5; S.bld[cap].fac = Math.max(1, S.bld[cap].fac); rich();
+  N.tech = {...N.tech, u_jet:1, u_asf:1, jet_pgm:1, jet_lo:1, u_bomb:1, bomb_up:1, u_stealth:1}; N.tv = (N.tv || 0) + 1; S.bld[cap].air = 5; S.bld[cap].fac = Math.max(1, S.bld[cap].fac); rich();
   const fc = S.nations[foe].capital; for (const a of S.armies) if (a.owner === foe) a.u.sam = 0;
   S.hour = 30*24; ok(!R.aiFoeSams(n), 'the enemy has no SAM stack yet');
   const sams = R.addArmy(foe, fc, {sam:3}); ok(R.aiFoeSams(n), 'now it has');
@@ -161,7 +161,7 @@ if (!QUICK){ const R = fresh(12345), {S, G} = R; let err = null, first = null, m
   const census = () => { const w = {}, q = {}; for (const a of S.armies) if (a.owner >= 0 && a.air && a.u.stealth > 0) w[a.owner] = (w[a.owner] || 0) + 1;
     S.queue.forEach((l, p) => { for (const j of l) if (j.t === 'stealth') q[S.owner[p]] = (q[S.owner[p]] || 0) + 1; }); return {w, q}; };
   try { for (let h = 0; h < 80*24 && !S.over; h++){
-      if (h === 49*24) for (const N of S.nations){ if (!N.alive) continue; Object.assign(N.tech, {u_jet:1, u_int:1, jet_pgm:1, jet_lo:1, u_bomb:1, bomb_up:1, u_stealth:1}); N.tv = (N.tv || 0) + 1; S.bld[N.capital].air = 5; }
+      if (h === 49*24) for (const N of S.nations){ if (!N.alive) continue; Object.assign(N.tech, {u_jet:1, u_asf:1, jet_pgm:1, jet_lo:1, u_bomb:1, bomb_up:1, u_stealth:1}); N.tv = (N.tv || 0) + 1; S.bld[N.capital].air = 5; }
       if (h >= 49*24 && h % 24 === 0) for (const N of S.nations) if (N.alive){ N.cash = Math.max(N.cash, 1500); for (const k of ['oil', 'metal', 'iron', 'elec', 'rare', 'mp']) N[k] = Math.max(N[k], 400*(R.GOODS.includes(k) ? R.RES_K : 1)); }
       const q0 = census().q; R.IM.api.tick(); const c = census();
       for (const n in c.w) maxW = Math.max(maxW, c.w[n]);

@@ -16,6 +16,7 @@ const BASE_SCRIPTS = ['world.js', 'nations.js', 'lines.js', 'coast.js', 'coast-h
 let SCRIPTS = BASE_SCRIPTS;   // main() adds the rules files the page loads (<script src="rules/x.js">)
 const QUIET = process.argv.includes('--quiet');
 const SKIP_ASSETS = new Set(['art-src']);   // source art for tools/prep-art.py: never loaded by the game, so left out of both builds
+const SKIP_FILES = /^(ula-int-(pic|scene)|ri-u_int)\.webp$/;   // pictures of a unit that left the game (the Interceptor, anti-air job 2): kept in the repository, left out of both builds
 // names that exist only in developer mode or the test hooks: none of them may survive in the public build
 const DEV_NAMES = ['DEV', 'DEV_KEY', 'DEV_FILL', 'DEV_SPEEDS', 'DEV_TOG', 'DEVUI', 'devSave', 'devFill', 'devDone', 'devHour', 'devResearchAll', 'devSpawn', 'devSpawnOk',
   'devPanel', 'devPanelHTML', 'devRender', 'devSync', 'devTap', 'devKey', 'devbadge', 'devpanel', 'devsp', 'devpick', 'devb', 'devp', 'iron-meridian-dev', 'sp5', 'sp6', 'sp7',
@@ -66,7 +67,7 @@ function linkTree(from, to, top = true){ let n = 0, bytes = 0; fs.mkdirSync(to, 
   for (const e of fs.readdirSync(from, {withFileTypes:true})){ const a = path.join(from, e.name), b = path.join(to, e.name);
     if (top && SKIP_ASSETS.has(e.name)) continue;
     if (e.isDirectory()){ const r = linkTree(a, b, false); n += r.n; bytes += r.bytes; continue; }
-    if (!e.isFile()) continue;
+    if (!e.isFile() || SKIP_FILES.test(e.name)) continue;
     try { fs.linkSync(a, b); } catch (err) { fs.copyFileSync(a, b); }
     n++; bytes += fs.statSync(b).size; }
   return {n, bytes}; }

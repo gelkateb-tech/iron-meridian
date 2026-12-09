@@ -10,7 +10,7 @@ const OUT = process.argv[2] || __dirname;
     await p.click('[data-act="pick"][data-p="4"]'); await p.click('[data-act="begin"]'); await p.click('[data-act="start"]'); await p.waitForTimeout(900);
     // a nation part of the way in: day 12, some research done, one project in each slot
     await p.evaluate(() => { const im = window.__im, S = im.S, N = S.nations[0]; S.hour = 11*24 + 6; for (const k of ['cash', 'metal', 'iron', 'elec']) N[k] = 900; N.rare = 60;
-      const g = (id, lv) => im.rs.grant(0, id, lv); g('tank_armor', 1); g('tank_fp', 1); g('tank_pr', 2); g('inf_armor', 1); g('inf_g2', 1); g('inf_fp', 1); g('u_ifv', 1); g('u_int', 1); g('u_jet', 1); g('jet_pgm', 1); g('int_fp', 1); g('u_spec', 1); g('u_drone', 1); g('drone_g2', 1);
+      const g = (id, lv) => im.rs.grant(0, id, lv); g('tank_armor', 1); g('tank_fp', 1); g('tank_pr', 2); g('inf_armor', 1); g('inf_g2', 1); g('inf_fp', 1); g('u_ifv', 1); g('u_asf', 1); g('u_jet', 1); g('jet_pgm', 1); g('asf_fp', 1); g('u_spec', 1); g('u_drone', 1); g('drone_g2', 1);
       N.research = N.research2 = null; im.rs.start(0, 'tank_gun'); im.rs.start(0, 'jet_rng'); N.research.h = Math.round(N.research.h0*0.45); N.research2.h = Math.round(N.research2.h0*0.7); N.rare = 31; });
     const shot = async n => { await p.waitForTimeout(350); await p.screenshot({ path: `${OUT}/${tag}-${n}.png` }); };
     await p.click('[data-act="research-open"]'); await shot('1-list');

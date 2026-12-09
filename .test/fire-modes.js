@@ -3,7 +3,7 @@
 // nation at peace and so declares war (and tells the seat; the page's one-time warning is checked in .test/lobby-screens.js), never at a treaty
 // partner; Hold Fire never fires and stays free while HOLD_FIRE_FREE; Return Fire fires only back; Offensive stops a march while a foe is in range;
 // the paid modes need the War Cabinet, computer nations never use them, and turning the War Cabinet off puts forces back to Default; an old save
-// (made by the rules of 229dc42 on dev-1209, before fire modes) loads and plays exactly as with those rules.
+// (made by the rules of 229dc42 on dev-1209, before fire modes) loads and plays exactly as with those rules (plus anti-air job 2's rules change).
 'use strict';
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process'), ROOT = path.resolve(process.env.IM_ROOT || path.join(__dirname, '..'));
 globalThis.window = globalThis; require(path.join(ROOT, 'world.js')); require(path.join(ROOT, 'nations.js')); require(path.join(ROOT, 'lines.js'));
@@ -84,14 +84,21 @@ for (const st of ['nap', 'ally', 'pass', 'truce']){ const T = fresh(true), h0 = 
 
 // ---- 11. an old save (the rules of 229dc42, before fire modes) plays exactly as with those rules
 // (the reference was 2c0cb7a on the lobby branch; on dev-1209 it is the merge's first parent, 229dc42, which has master's later rules changes)
+// Anti-air job 2 (merged after fire modes) changes how every game plays (the Interceptor gone, the Mobile Anti-Air Gun, old saves converted), so the
+// save is made by 229dc42's rules and the fair comparison plays it with 229dc42's rules plus that change (aa-job2's rules diff against master,
+// git diff b133cce b164e41 -- rules/), applied to a copy outside the checkout.
 { const OLD = execSync('git -C "' + ROOT + '" show 229dc42:index.html', {maxBuffer:1 << 28}).toString();
   const OSRC = "'use strict';\n" + files(OLD).map(f => execSync(`git -C "${ROOT}" show 229dc42:${f}`, {maxBuffer:1 << 26}).toString()).join('\n') + '\nreturn {IM, get S(){ return S; }};';
+  const REF = fs.mkdtempSync(path.join(require('os').tmpdir(), 'fm-ref-'));
+  execSync(`git -C "${ROOT}" archive 229dc42 rules | tar -x -C "${REF}" && git -C "${ROOT}" diff b133cce b164e41 -- rules/ > "${REF}/aa2.diff" && cd "${REF}" && git apply aa2.diff`);
+  const ASRC = "'use strict';\n" + files(OLD).map(f => fs.readFileSync(path.join(REF, f), 'utf8')).join('\n') + '\nreturn {IM, get S(){ return S; }};';
+  fs.rmSync(REF, {recursive:true, force:true});
   const O = new Function(OSRC)(), oa = O.IM.api; oa.useScenario('world64'); oa.newGame(777, 0, [0]);
   for (let i = 0; i < 36; i++) oa.tick();
   const gun = O.S.armies.find(a => a.owner === 0 && (a.u.art || a.u.mlrs)); if (gun) gun.fire = 'hold';   // (an old Hold fire order in the save)
   const save = oa.saveJSON(); const N = load(); N.IM.api.restore(JSON.parse(save));
   ok(N.S.armies.every(a => a.fm === undefined) && N.S.armies.every(a => ['def', 'hold'].includes(N.fmOf(a))), 'the old save loads: every force Default or Hold, no new field');
-  const O2 = new Function(OSRC)(); O2.IM.api.restore(JSON.parse(save));   // (the same save loaded by the old rules: the fair comparison)
+  const O2 = new Function(ASRC)(); O2.IM.api.restore(JSON.parse(save));   // (the same save loaded by the old rules with anti-air job 2: the fair comparison)
   for (let i = 0; i < 72; i++){ O2.IM.api.tick(); N.IM.api.tick(); }
   const so = O2.IM.api.saveJSON(), sn = N.IM.api.saveJSON(); ok(so === sn, 'three game days later the game is the same as with the old rules', so === sn ? null : {old:so.length, new:sn.length, at:[...so].findIndex((c, i) => c !== sn[i]), o:so.slice([...so].findIndex((c, i) => c !== sn[i]) - 150, [...so].findIndex((c, i) => c !== sn[i]) + 150), n:sn.slice([...so].findIndex((c, i) => c !== sn[i]) - 150, [...so].findIndex((c, i) => c !== sn[i]) + 150)}); }
 

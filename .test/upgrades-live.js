@@ -6,7 +6,7 @@
 //    before it does; the card text says so
 // 3. every research step of every unit line changes its unit live (no new unit, no reload): for a person's nation and a computer nation, on a force
 //    on land, ground troops embarked at sea, a fleet, an air wing at its base, a wing aboard a carrier and a wing in flight
-// 4. the gaps: G1 aircraft fly faster with Fourth-Generation Interceptor (+10%) and Supersonic Bomber (+33%): a wing in flight, the mission hours,
+// 4. the gaps: G1 aircraft fly faster with Supersonic Bomber (+33%; the Fourth-Generation Interceptor left with its unit, anti-air job 2): a wing in flight, the mission hours,
 //    the stats card, the computer's wings; G2 one swarm card is six drones everywhere (new, fielded, stack size); G3 units already in a queue train
 //    faster the moment the final level is done, keeping the share already trained (also through the research slot finishing); G4 a walk inside a
 //    province and a leg between provinces go on at the new speed at once; G5 the computer counts a queued card as the units spawn makes of it
@@ -74,7 +74,7 @@ function CLASSESv(R, o, t){ const v = {}; for (const k of R.CLASSES) v[k] = R.mu
 
 // ---- 2. the final level of every line: 15% faster training
 { const {R, S, cap} = game();
-  const WANT = {inf:'inf_g3', at:'at_pr', spec:'spec_pr', mar:'mar_pr', ifv:'ifv_pr', tank:'tank_g3', art:'art_pr', mlrs:'mlrs_pr', sam:'sam_pr', jam:'jam_pr', heli:'heli_pr', para:'para_pr', int:'int_pr', jet:'jet_pr',
+  const WANT = {inf:'inf_g3', at:'at_pr', spec:'spec_pr', mar:'mar_pr', ifv:'ifv_pr', tank:'tank_g3', art:'art_pr', mlrs:'mlrs_pr', sam:'sam_pr', jam:'jam_pr', heli:'heli_pr', para:'para_pr', maa:'maa_pr', jet:'jet_pr',
     asf:'asf_pr', drone:'drone_g5', swarm:'swarm_pr', sdrone:'sdrone_pr', bomb:'bomb_pr', stealth:'stealth_pr', mpa:'mpa_pr', awacs:'awacs_pr', frig:'frig_pr', crui:'crui_pr', carr:'carr_pr', sub:'sub_pr'};
   ok(Object.keys(R.R_FINAL).length === 26 && Object.keys(WANT).every(t => R.R_FINAL[t] && R.R_FINAL[t].id === WANT[t] && R.R_FINAL[t].lv === (/_pr$/.test(WANT[t]) ? 3 : 1)),
     'the final level of each of the 26 lines is the review\'s (section 3 table; the Marines line, NAVAL CITIES: its Protection 3)', R.R_FINAL);
@@ -128,7 +128,7 @@ function CLASSESv(R, o, t){ const v = {}; for (const k of R.CLASSES) v[k] = R.mu
 // G1: flight speed
 { const {R, S, G, cap, sea} = game();
   for (const o of [SEAT, AI]){ const N = S.nations[o], p = cap(o);
-    for (const [t, id, f] of [['int', 'int_g2', 1.1], ['bomb', 'bomb_g2', 4/3]]){
+    for (const [t, id, f] of [['bomb', 'bomb_g2', 4/3]]){
       const far = G.P.filter(P => P.sea || S.owner[P.id] === o).sort((x, y) => R.hexDist(G.P[p].cc, y.cc) - R.hexDist(G.P[p].cc, x.cc)).find(P => R.hexDist(G.P[p].cc, P.cc) <= 10) || G.P[p];
       const w = R.addArmy(o, p, {[t]:2}); w.air = {base:p, cd:0}; const card0 = R.unitStrength(o, t).spd, s0 = R.wingSpd(w), c0 = R.airCheck(w, far.id), h0 = c0.hours;
       const fl = R.addArmy(o, p, {[t]:2}); fl.air = {base:p, cd:0}; fl.fly = {tgt:far.id, kind:'patrol', ph:'out', t:0, hrs:0};
@@ -141,7 +141,7 @@ function CLASSESv(R, o, t){ const v = {}; for (const k of R.CLASSES) v[k] = R.mu
       ok(R.rAirSpdF(o, t) === f || near(R.rAirSpdF(o, t), f), `nation ${o}: rAirSpdF ${t} = ${f}`); }
     ok(R.rAirSpdF(o, 'jet') === 1 && R.rAirSpdF(o, 'asf') === 1, `nation ${o}: aircraft without a speed upgrade keep their speed`); }
   // a shortage of oil does not slow aircraft (st() slows ground units; flight speed reads only research)
-  { const o = SEAT, w = R.addArmy(o, cap(o), {int:2}); w.air = {base:cap(o), cd:0}; const v0 = R.wingSpd(w); S.nations[o].short = {oil:true}; S.nations[o].tv++; ok(R.wingSpd(w) === v0, 'an oil shortage does not change flight speed'); S.nations[o].short = {}; S.nations[o].tv++; }
+  { const o = SEAT, w = R.addArmy(o, cap(o), {asf:2}); w.air = {base:cap(o), cd:0}; const v0 = R.wingSpd(w); S.nations[o].short = {oil:true}; S.nations[o].tv++; ok(R.wingSpd(w) === v0, 'an oil shortage does not change flight speed'); S.nations[o].short = {}; S.nations[o].tv++; }
 }
 // G2 and G5: one swarm card is six drones, new or fielded, for everyone
 { const {R, S, cap} = game();

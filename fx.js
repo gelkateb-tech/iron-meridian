@@ -700,7 +700,7 @@ function volley(c, main, now, sx){
   const a = c.list[0], seed = a.id % 13, period = 650 + (seed*977 % 600), cyc = Math.floor((now + seed*131)/period);
   if (lastVolley.get(a.id) === cyc) return; lastVolley.set(a.id, cyc);
   if (!c.enemy || PG.muted || !PG.AC || now - (PG.shotAt.last || 0) <= 70) return; PG.shotAt.last = now;
-  PG.shotAt(sx, main === 'art' || UNITS[main].cls === 'naval' ? 'art' : main === 'tank' || main === 'sam' ? 'tank' : 'inf'); }
+  PG.shotAt(sx, main === 'art' || UNITS[main].cls === 'naval' ? 'art' : main === 'tank' || main === 'sam' || main === 'maa' ? 'tank' : 'inf'); }
 /* ---- battle fire from the figures (BFX): the hook every figure display feeds ----
    Each frame, whatever draws a force's figures in a battle (the 3D models in troopModels today; the unit pictures of the unit display) calls
    bfxFigure once per figure it drew. That fills BFX.pts: per battle province, per side, the figure's ground point (world: the target spot,
@@ -729,7 +729,7 @@ function bfxFoes(c){ const M = BFX.pts.get(c.at); if (!M) return null; let T = n
 function bfxBattle(p){ const M = BFX.pts.get(p); if (!M || M.size < 2) return null; let a = 0; const sides = [];
   for (const [o, L] of M){ let x = 0, y = 0; for (const q of L){ x += q.wx; y += q.wy; a = Math.max(a, q.a); } sides.push({o, x:x/L.length, y:y/L.length, L}); }
   return {a, sides}; }
-const BFX_WANT = {inf:'rifle', at:'rifle', ifv:'cannon', tank:'barrel', art:'gun', sam:'sam'};
+const BFX_WANT = {inf:'rifle', at:'rifle', ifv:'cannon', tank:'barrel', art:'gun', sam:'sam', maa:'sam'};   // (the Mobile Anti-Air gun stands in the SAM's model for now)
 // one volley from a side's figures (at most one a cycle per force; Low effects / Battery saver: half as often, no gun smoke)
 function figVolley(c, main, now, F, T){
   if (!fxLv()) return false;
@@ -1082,10 +1082,10 @@ function drawWarn(now){ for (let i = WARN.length - 1; i >= 0; i--){ const W0 = W
 // sea (the target is at sea). Weapons: tank art mlrs inf ship cruise ballistic icbm fighter bomber drone swarm recon sam ----
 const CFX_W = ['tank', 'art', 'mlrs', 'inf', 'ship', 'cruise', 'ballistic', 'icbm', 'fighter', 'bomber', 'drone', 'swarm', 'recon', 'sam'];
 // the weapon of a unit type
-const weaponOf = t => ({tank:'tank', ifv:'tank', art:'art', mlrs:'mlrs', inf:'inf', at:'inf', spec:'inf', para:'inf', jam:'inf', sam:'sam', frig:'ship', crui:'ship', sub:'ship', carr:'ship', lst:'ship',
-  jet:'fighter', int:'fighter', asf:'fighter', heli:'fighter', bomb:'bomber', stealth:'bomber', sdrone:'drone', swarm:'swarm', drone:'recon', awacs:'recon', mpa:'recon'})[t] || 'inf';
+const weaponOf = t => ({tank:'tank', ifv:'tank', art:'art', mlrs:'mlrs', inf:'inf', at:'inf', spec:'inf', para:'inf', jam:'inf', sam:'sam', maa:'sam', frig:'ship', crui:'ship', sub:'ship', carr:'ship', lst:'ship',
+  jet:'fighter', asf:'fighter', heli:'fighter', bomb:'bomber', stealth:'bomber', sdrone:'drone', swarm:'swarm', drone:'recon', awacs:'recon', mpa:'recon'})[t] || 'inf';
 // the picture of an aircraft type (assets/art), for its strafing pass or bomb run
-const AIR_IMG = {jet:'u-strike-fighter', int:'u-jet', asf:'u-air-superiority', heli:'u-attack-heli', bomb:'u-heavy-bomber', stealth:'u-stealth-bomber', sdrone:'u-strike-drone', swarm:'u-swarm-drone', drone:'u-uav-recon', mpa:'u-naval-patrol', awacs:'u-awacs'};
+const AIR_IMG = {jet:'u-strike-fighter', asf:'u-air-superiority', heli:'u-attack-heli', bomb:'u-heavy-bomber', stealth:'u-stealth-bomber', sdrone:'u-strike-drone', swarm:'u-swarm-drone', drone:'u-uav-recon', mpa:'u-naval-patrol', awacs:'u-awacs'};
 const airImg = t => AIR_IMG[t] || null;
 function cfxFire(w, A, B, o = {}){ const lv = fxLv(); if (!lv || w === 'recon') return false;
   B = [A[0] + wdx(A[0], B[0]), B[1]];
