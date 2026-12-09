@@ -30,6 +30,7 @@ run fp-final node .test/fp-final.js           # (the polish job's last step: the
 if [ ! -f "$ROOT/.test/base8d9/.test/page.html" ]; then echo "making .test/base8d9 (the old build nat-oldsave needs)"
   rm -rf -- "$ROOT/.test/base8d9"; mkdir -p "$ROOT/.test/base8d9" && git -C "$ROOT" archive 8d9051c | tar -x -C "$ROOT/.test/base8d9" && bash "$ROOT/.test/base8d9/tools/mkpage.sh" > "$L/base8d9.log" 2>&1; fi
 run natold node .test/nat-oldsave.js
+run mkt-oldsave node .test/mkt-oldsave.js   # (the Market on old saves: four saves from before the order-book rework and the 0.1 price step load, trade and play on)
 run lobby-layer node .test/lobby-layer.js     # (the lobby's data layer: every call's fields, every greyed item's reason, old saves adopted, no page or network code)
 run lobby node .test/lobby-screens.js         # (the screens outside the game on a desktop and a phone; makes .test/basec39 once, master c39d20c's page, for the old-save check)
 run xp-unit node .test/xp-unit.js           # (XP and ranks: the XP table against the formula, the rank table, a kill/building/win example, old profiles)

@@ -28,7 +28,9 @@ const fails = [], ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m + 
     const sides = await p.evaluate(() => MKT_K.map(k => [(S.book || []).filter(o => o.res === k && o.type !== 'buy' && o.qty > 0).length, (S.book || []).filter(o => o.res === k && o.type === 'buy' && o.qty > 0).length]));
     // (the depth floor at load: every good has offers; a side can stay short where no computer nation can afford a bid, as in play)
     ok(sides.every(([a, b]) => a + b >= 2) && sides.filter(([a, b]) => a >= 1 && b >= 1).length >= 4, `${f}: the Market opens with offers (the load posts the depth floor, not the first daily step)`, sides);
-    await p.evaluate(() => { document.querySelectorAll('#modal:not([hidden])').forEach(() => {}); }); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    // (since the lobby (WAR CABINET) a fresh page opens on the lobby menu over the game, where the keys and the Market button do nothing: a test
+    // that restores a save with window.__im.restore hides it first, as the lobby's Continue does)
+    await p.evaluate(() => { document.querySelectorAll('#modal:not([hidden])').forEach(() => {}); }); await p.evaluate(() => window.__lobby && window.__lobby.hide()); await p.waitForTimeout(300); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
     await p.keyboard.press('t'); await p.waitForTimeout(300);
     let open = await p.evaluate(() => window.__im.modalKind()); if (open !== 'market'){ await p.click('[data-act="market-open"]').catch(() => {}); await p.waitForTimeout(300); open = await p.evaluate(() => window.__im.modalKind()); }
     ok(open === 'market' && await p.locator('.mk-ban').count() === 1, `${f}: the STOCK MARKET opens`);
