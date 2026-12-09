@@ -1,0 +1,4 @@
+FLAG (flagged: scene, top)
+- Point 1 (top): steering wheel is placed on the left side instead of the right side as shown in the side view.
+- Point 1 (top): cargo bed stowage is rearranged and the missile container is lying flat rather than propped up.
+- Point 1 (scene): vehicle has full doors with exterior handles, whereas the side view vehicle is doorless.

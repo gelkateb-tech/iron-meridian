@@ -1,0 +1,3 @@
+FLAG (flagged: scene)
+- Point 5 (scene): Contains a second aircraft (a flying quadcopter drone) separated from the vehicle.
+- Point 1 (scene): One drone is launched into the air rather than docked on the roof rack as shown in picture 1.

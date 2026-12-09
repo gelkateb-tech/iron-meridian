@@ -1,0 +1,2 @@
+FLAG
+- 1. Roof launch rail is centered and drones rearranged, differing from reference layout where rail is right-mounted.

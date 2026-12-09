@@ -83,6 +83,30 @@ const UNITS = {
 // Marines (NAVAL CITIES): amphibious infantry, a little stronger and dearer than Motorized Infantry; trained at an Army Base in a coastal city
 // (coastal: mobBlock, rules/production.js); a force of Marines alone boards and lands on any coast (amphib, rules/movement.js)
 if (NAVAL_CITIES) UNITS.mar = {name:'Marines', short:'MAR', cls:'soft', cost:34, oil:0, metal:3, iron:2, elec:0, rare:0, mp:10, atk:4, def:3, hp:10, spd:4, build:36, upk:1.5, fuel:0, req:{b:'fac', l:1}, tech:null, coastal:1, amph:1, role:'Amphibious infantry: boards ships and lands on any coast, not only at naval cities. Trained at an Army Base in a coastal city.'};
+/* MERCENARIES (owner D2, approved 2026-12-03; docs/MERCENARIES.md 3.1): four contract units hired only at a Mercenary Outpost (BUILD.merc below),
+   in its own queue, in a nations-world game made under the mercenary rule (S.mc; question 10). merc: 1 marks them; req: the outpost level that
+   hires them (the outpost is also their training base: BASE_SPD.merc, outpost III trains 20% faster); tech null: no research needed, and none
+   improves them (they have no research line, so Firepower, Protection and the unit lines leave them as they are); upkMp: manpower a day (k),
+   paid with their money upkeep; mrl0: the morale they join at (90; new units join at 80). One look for every nation (ART-4 and RES-12 set
+   aside: MERCENARIES 2.4). When money or manpower runs short at the day change, one of them leaves that day (mercLeave, rules/economy.js). */
+// MERCENARIES 3.2 / question 13 (owner 2026-12-03): the regular Mobile Anti-Air (UNITS.maa, the Mobile Anti-Air Gun of anti-air job 2) now exists,
+// so Contract Air Defence hits Attack Helicopters x3.0 (it was x4.0 while the gun was only planned); once UNITS.maa exists it drops to x3.0 by itself, so the
+// contract team stays the cheaper, weaker option. THIS IS THE ONE SWITCH: it is read live (the getter in UNITS.mmad.vsU), so adding the Mobile
+// Anti-Air needs no change here (tools/merc-check.js --scenarios tests both cases)
+const MERC_HELI = {alone:4.0, withMaa:3.0};
+const mercHeliX = () => UNITS.maa ? MERC_HELI.withMaa : MERC_HELI.alone;
+UNITS.mrif = {name:'Contract Riflemen', short:'CRF', cls:'soft', merc:1, cost:12, oil:0, metal:2, iron:0, elec:0, rare:0, mp:30, upkMp:1.5, mrl0:90, atk:4, def:3.5, hp:10, spd:4, build:16, upk:1, fuel:0, req:{b:'merc', l:1}, tech:null, role:'Veteran contract infantry in mixed kit: a little better than Motorized Infantry early on, never improved by research.'};
+UNITS.mgrd = {name:'Contract Guards', short:'CGD', cls:'soft', merc:1, cost:12, oil:0, metal:2, iron:1, elec:0, rare:0, mp:25, upkMp:1, mrl0:90, atk:2, def:4.5, hp:10, spd:4, build:16, upk:1, fuel:0, req:{b:'merc', l:1}, tech:null, vs:{armored:0.4}, role:'A guard detail in a closed armoured 4x4: holds rear provinces, the outpost and its land; weak in attack.'};
+UNITS.mmad = {name:'Contract Air Defence', short:'CAD', cls:'soft', merc:1, cost:16, oil:0, metal:2, iron:0, elec:3, rare:0, mp:25, upkMp:1, mrl0:90, atk:4, def:2, hp:7, spd:4, build:24, upk:1.5, fuel:0, req:{b:'merc', l:2}, tech:null,
+  vs:{soft:0.3, armored:0.2, air:2.5, naval:0}, vsU:{get heli(){ return mercHeliX(); }, drone:3.0, sdrone:3.0, swarm:1.4, bomb:1.0}, role:'A shoulder-launcher team with a light 4x4: cheap cover against helicopters and drones. It cannot shoot down missiles.'};
+UNITS.mdrn = {name:'Contract Drone Team', short:'CDT', cls:'soft', merc:1, cost:20, oil:0, metal:3, iron:0, elec:4, rare:0, mp:30, upkMp:1.5, mrl0:90, atk:5, def:1.5, hp:6, spd:4, build:30, upk:2, fuel:0, req:{b:'merc', l:3}, tech:null,
+  vs:{soft:1.0, armored:1.6, air:0, naval:0.2}, vsU:{art:1.4, mlrs:1.4, sam:1.4}, role:'A ground team with small attack drones and a van: good against armour, fragile. It fights only in its own province’s battles.'};
+const MERC_T = ['mrif', 'mgrd', 'mmad', 'mdrn'], isMerc = t => !!(UNITS[t] && UNITS[t].merc);
+// the ground targets of a ground unit's own counters (vsU between ground units, used in battles: battleStep, rules/tick.js); today the Drone Team's only
+const GVSU_T = ['art', 'mlrs', 'sam'];
+// a Contract Air Defence team against drones in the air-defence gauntlet (adAround, rules/air.js), as a share of a Mobile SAM: its attack on drones,
+// 4 x 3.0 = 12, against the SAM's 5 x 3.2 = 16
+const MERC_AD = 0.75;
 // the Air Superiority Fighter's attack on ground forces and ships (ASF_ATTACK.atk, above) as its damage classes: atk / its attack, so Army Info
 // reads ASF_ATTACK.atk against infantry, armour, ships and submarines (its air-to-air, vs air 3.0 and vsU, is its own)
 for (const k of ['soft', 'armored', 'naval']) UNITS.asf.vs[k] = ASF_ATTACK.atk/UNITS.asf.atk;
@@ -118,8 +142,8 @@ for (const b in BASE_LV) for (const t in BASE_LV[b]){ const U = UNITS[t]; if (!U
 // training time is multiplied by the factor for the level of the base that trains it (its first building need, trainBase in rules/production.js:
 // the Army Base for ground units, Swarm Drones and Paratroopers, the Airbase for aircraft, the Naval Yard for ships), by level 0 to V. The Recruiting
 // Office (10% faster a level, 50% at level V) stays the main way to speed up training. Option B, closer to the old top levels: 0.85 and 0.7
-const BASE_SPD = {fac:[1, 1, 1, 1, 0.9, 0.8], air:[1, 1, 1, 1, 0.9, 0.8], yard:[1, 1, 1, 1, 0.9, 0.8]};
-const UNIT_NICK = {inf:'Infantry', at:'Anti-tank', art:'Artillery', sam:'SAM', maa:'AA gun', ifv:'IFV', tank:'Tank', jet:'Strike', frig:'Frigate', sub:'Submarine', crui:'Cruiser', mlrs:'MLRS', spec:'SOF', mar:'Marines', carr:'Carrier', heli:'Helicopter', drone:'UAV', para:'Paras', swarm:'Swarm', sdrone:'Strike drone', jam:'Jammer', bomb:'Bomber', mpa:'MPA', awacs:'AWACS', asf:'ASF', stealth:'Stealth bomber'};
+const BASE_SPD = {fac:[1, 1, 1, 1, 0.9, 0.8], air:[1, 1, 1, 1, 0.9, 0.8], yard:[1, 1, 1, 1, 0.9, 0.8], merc:[1, 1, 1, 0.8]};   // (merc: the Mercenary Outpost, levels I-III; III hires 20% faster, MERCENARIES 2.2)
+const UNIT_NICK = {inf:'Infantry', at:'Anti-tank', art:'Artillery', sam:'SAM', maa:'AA gun', ifv:'IFV', tank:'Tank', jet:'Strike', frig:'Frigate', sub:'Submarine', crui:'Cruiser', mlrs:'MLRS', spec:'SOF', mar:'Marines', carr:'Carrier', heli:'Helicopter', drone:'UAV', para:'Paras', swarm:'Swarm', sdrone:'Strike drone', jam:'Jammer', bomb:'Bomber', mpa:'MPA', awacs:'AWACS', asf:'ASF', stealth:'Stealth bomber', mrif:'Contract rifles', mgrd:'Contract guards', mmad:'Contract AD', mdrn:'Drone team'};
 // MISSILES PLAN 2 (owner 2026-11-28; docs/MISSILES-PLAN2.md, defaults on 1-4 and 6-8): seven missiles in the plan, six built now (the Nuclear
 // ICBM is later, section D). One missile body, one range: car is the body (cm cruise, bm ballistic; icbm later), which sets the range, the speed
 // and its research, the HP in flight and who can shoot at it (MSL_CAR, MSL_DEF below); wmd is the warhead (chemical or nuclear: the diplomacy and the
@@ -173,7 +197,7 @@ const mult = (t, k) => (UNITS[t].vs && UNITS[t].vs[k] != null) ? UNITS[t].vs[k] 
 // low-observable aircraft (UNITS[s].lo): every shooter gets a counter entry against them, a share of what it does to a Heavy Bomber:
 // lo.ad for Mobile SAMs, the Mobile Anti-Air gun (radar-laid: anti-air job 2), frigates and cruisers (LO_AD), lo.air for aircraft; guns and everything
 // else hit them like any aircraft
-const LO_AD = ['sam', 'maa', 'frig', 'crui'];
+const LO_AD = ['sam', 'maa', 'frig', 'crui', 'mmad'];   // (mmad, Contract Air Defence: 35% of what it does to a Heavy Bomber, as the Mobile SAM)
 const isBmb = t => !!(UNITS[t] && UNITS[t].bmb);   // a bomber type (Heavy Bomber, Stealth Bomber)
 for (const s in UNITS){ const L = UNITS[s].lo; if (!L) continue;
   for (const t in UNITS){ const U = UNITS[t], f = LO_AD.includes(t) ? L.ad : U.cls === 'air' ? L.air : 0; if (!f) continue;
@@ -267,6 +291,29 @@ const BUNKER_LV = [null,
 const BUNKER_HIT = 20;        // the health one building hit takes from a bunker (a bomber's wrecked level, a ballistic missile, a precision hit, sabotage): level 1 falls to one hit, as every building level does
 const BUNKER_SHIELD_LV = 1;   // the other buildings of the province are shielded with this level's protection, whatever the bunker's level ("up to level 1")
 const BUNKER_FIX = 2.5;       // health a bunker repairs an hour (a lost level is not repaired: it is built again)
+/* The Mercenary Outpost (BUILD.merc; owner D2, approved 2026-12-03, docs/MERCENARIES.md 2), levels I-III, one row a level:
+     cash, metal, iron, elec, mp, days: the price of the level (manpower in thousands: no other building costs manpower); no 40% rise (one a nation)
+     hp: its health on the Bunker's scale (one building hit takes BUNKER_HIT, 20: level I falls to one hit, II and III to two); it mends BUNKER_FIX
+       an hour; a Bunker in its province shields it as any building (bldHit, rules/combat.js)
+     cap: the contract cap, mercenaries alive at once wherever they are (and in training); upkMp: the outpost's own manpower upkeep a day (k),
+       paid every day whether or not mercenaries are alive, on top of theirs (owner 2026-12-03, question 12 (a): 5k / 10k / 15k) */
+const MERC_LV = [null,
+  {cash:120, metal:20, iron:10, mp:80,  days:2, hp:20, cap:4,  upkMp:5},
+  {cash:200, metal:30, iron:20, mp:120, days:3, hp:30, cap:8,  upkMp:10},
+  {cash:320, metal:45, iron:30, elec:10, mp:180, days:4, hp:40, cap:12, upkMp:15}];
+/* Where it may stand and how the computer uses it (MERCENARIES 2.1 and 5): a countryside province of the nation's own homeland, one a nation, not
+   next to any other nation's land (independent land included) and with no foreign force in it when it is started (a nation with no such
+   province: its countryside province farthest from a foreign border). The computer: only at war with a nation that holds land, from day aiDay,
+   with aiMp manpower and aiCash money above its reserve (aiReserve), not short of any good; at least aiBack provinces back from the nearest land of a
+   nation it is at war with, with no enemy force within aiFoeR provinces; level II with its cap full, aiMp2 and aiCash2; level III only tiers S and A,
+   from day aiDay3, aiMp3 and aiCash3 (Recruit difficulty: level I only). It hires at war only, up to the cap, keeping aiKeepMp manpower and its
+   reserve: a Drone Team where more than aiArm of the enemy's strength is armour, Air Defence where more than aiAir is aircraft, Guards one in
+   aiGrd (the first stays at the outpost as its guard), Riflemen for the rest */
+// (aiNet, aiCushion, aiShare: added at the build after the first headless runs, MERCENARIES "Built" E: money a day after upkeep that must stay above
+// aiNet for an outpost, a level or a hire; money kept above the reserve after a hire; the largest share of its units it hires as mercenaries.
+// Not in the approved section 5, so they wait for the owner's OK, as does aiMerc's 2 hires a turn: MERCENARIES "Built" H, question 17)
+const MERC = {aiDay:20, aiMp:250, aiCash:200, aiMp2:300, aiCash2:300, aiMp3:400, aiCash3:450, aiDay3:45, aiBack:3, aiFoeR:2, aiKeepMp:100, aiArm:0.3, aiAir:0.1, aiGrd:4,
+  aiNet:0, aiCushion:100, aiShare:0.1};
 const BUILD = {
   fac:  {name:'Army Base',         max:5, cost:25, ecost:55, metal:12, iron:12, days:3, lv1:{cost:10, metal:2, iron:2, hours:0.5}, where:'city', desc:''},   // (desc: written from BASE_LV and BASE_SPD, baseDesc below the table)
   air:  {name:'Airbase',           max:5, cost:85, metal:22, elec:5, days:4, where:'city', desc:''},   // (desc: written from BASE_LV and BASE_SPD, baseDesc below the table)
@@ -275,6 +322,9 @@ const BUILD = {
   fort: {name:'Bunker',            max:5, cost:36, metal:8, iron:8, days:2, where:'any',  lv:BUNKER_LV, desc:`Hidden from other nations. Your garrison here takes ${Math.round(BUNKER_LV[1].red*100)}% less damage at level I, up to ${Math.round(BUNKER_LV[5].red*100)}% at level V, and its morale counts ${Math.round(BUNKER_LV[1].mrl*100)}% to ${Math.round(BUNKER_LV[5].mrl*100)}% higher; the people here lose that much less to war, and the other buildings here take ${Math.round(BUNKER_LV[BUNKER_SHIELD_LV].red*100)}% less damage. Upkeep $${BUNKER_LV[1].upk.toFixed(1)}M to $${BUNKER_LV[5].upk.toFixed(1)}M a day.`},
   silo: {name:'Missile Silo',      max:5, cost:140, metal:40, iron:15, elec:10, days:5, where:'city', desc:'Builds and stores missiles (needs Conventional Warhead). Level I: ballistic and chemical missiles, and the Nuclear Cruise Missile. Level II: Nuclear Ballistic Missiles. Level III: Nuclear ICBMs (later). Levels II\u2013V build missiles 10% faster per level. Cruise Missiles also come from any city with an Army Base, Airbase or Naval Yard.'},
   yard: {name:'Naval Yard',        max:5, cost:75, metal:15, iron:15, days:4, where:'port', desc:''},   // (desc: written from BASE_LV and BASE_SPD, baseDesc below the table)
+  // the Mercenary Outpost (MERC_LV above): where 'rural', a countryside province (mercSiteWhy, rules/production.js); last in BK, so every list of
+  // buildings shows it after the others
+  merc: {name:'Mercenary Outpost', max:3, cost:120, metal:20, iron:10, days:2, where:'rural', lv:MERC_LV, desc:`Hires contract units for manpower: Contract Riflemen and Contract Guards at level I, Contract Air Defence at II, the Contract Drone Team at III (20% faster there). No research needed, none improves them. Contract cap ${MERC_LV[1].cap} / ${MERC_LV[2].cap} / ${MERC_LV[3].cap} alive at once. A countryside province of your homeland, one a nation, not next to any other nation’s land. Upkeep ${MERC_LV[1].upkMp}k / ${MERC_LV[2].upkMp}k / ${MERC_LV[3].upkMp}k manpower a day. Wrecked if the province changes hands.`},
 };
 const BK = Object.keys(BUILD);
 /* ---- occupation, morale, annexing and rebels (owner points 8-11, 2026-11-25; docs/REBELS-PLAN.md with the owner's answers R1-R17 of 2026-11-26).
@@ -829,7 +879,7 @@ const WORLD_W = HS*SQ3*(W + 0.5) + 16, WORLD_H = HS*1.5*(H - 1) + 2*HS + 16;
 { const seen = new Set(), xK = o => { if (!o || seen.has(o)) return; seen.add(o); for (const k of GOODS) if (typeof o[k] === 'number') o[k] *= RES_K; };
   for (const t in UNITS){ xK(UNITS[t]); UNITS[t].fuel *= RES_K; MAINT[t].iron *= RES_K; MAINT[t].elec *= RES_K; }
   for (const k in MISSILES) xK(MISSILES[k]);
-  for (const k in BUILD){ xK(BUILD[k]); xK(BUILD[k].lv1); } for (const L of REC_LV) xK(L); for (const L of BUNKER_LV) xK(L);
+  for (const k in BUILD){ xK(BUILD[k]); xK(BUILD[k].lv1); } for (const L of REC_LV) xK(L); for (const L of BUNKER_LV) xK(L); for (const L of MERC_LV) xK(L);
   for (const k in ECO_OLD) xK(ECO_OLD[k]);
   for (const nd of RNODES) for (const l of nd.lv) xK(l.c);
   xK(ECO_Y); xK(ECO_CAPITAL); for (const k in ECO_RUR) ECO_RUR[k] *= RES_K; }

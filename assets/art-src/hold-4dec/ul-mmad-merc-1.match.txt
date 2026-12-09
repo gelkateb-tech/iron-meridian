@@ -1,0 +1,3 @@
+FLAG (flagged: scene, top)
+- 1 (scene): Vehicle has a solid door with handle instead of an open cab, and the roll cage lacks the top X-brace.
+- 1 (top): Stowage in the truck bed is rearranged; the ammo cans are moved from the front to the rear.

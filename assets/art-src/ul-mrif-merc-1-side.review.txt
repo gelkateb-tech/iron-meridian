@@ -1,0 +1,2 @@
+FLAG
+- 2. Illustrated style with prominent black outlines rather than the clean 3D render seen in style anchors.

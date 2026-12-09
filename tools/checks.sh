@@ -42,6 +42,13 @@ run balance node tools/balance.js
 run natbal node tools/nations-balance.js
 run eco node tools/eco-check.js --scenarios
 run duel node tools/stack-duel.js --scenarios
+# mercenaries (docs/MERCENARIES.md 5): the scenario checks (outpost, cap, capture, unpaid mercenaries leaving, Q13 switch, old save, classic world),
+# the page (.test/merc-page.js), and the headless runs with wars forced against the build before mercenaries (da6def1, made once in .test/baseda6;
+# its 3 games are kept in .test/merc-before.json, they never change): the pass marks of MERCENARIES 5 (tools/merc-check.js marks)
+if [ ! -f "$ROOT/.test/baseda6/index.html" ]; then mkdir -p "$ROOT/.test/baseda6" && git -C "$ROOT" archive da6def1 | tar -x -C "$ROOT/.test/baseda6"; fi
+run merc node tools/merc-check.js --scenarios
+run merc-page node .test/merc-page.js
+run merc-wars bash tools/merc-wars.sh
 run stacks node .test/stacks.js   # (army efficiency rules, old-save split, the computer's convoys, the duel on 3 seeds)
 run intmig node .test/int-migrate.js   # (anti-air job 2: the numbers, the old-save conversion of the Interceptor, the air duel, the old report)
 run stack-probe node tools/stack-probe.js --seeds 12345 --days 30 --check   # (no computer force over a limit)

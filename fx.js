@@ -711,7 +711,7 @@ function volley(c, main, now, sx){
    Everything is world-anchored and world-sized (shoot/emit with ws: world px, so it moves and scales with the map like the figures). */
 const BFX = {pts:new Map()};   // battle province -> Map(owner -> [{wx, wy, mx, my, ang, t, k, r, a, c}])
 // the weapon of each model type: [forward of the model's centre, height above the ground (both in its own metres), kind, flash length (m)]
-const BFX_GUN = {mot:[0.5, 2.85, 'rifle', 1.2], mots:[0.62, 1.0, 'rifle', 1],   // (the one-figure test, index.html ?fig=1: the transport's roof gun, the kneeling rifleman)
+const BFX_GUN = {mot:[0.5, 2.85, 'rifle', 1.2], mots:[0.62, 1.0, 'rifle', 1], mcr:[0.62, 1.0, 'rifle', 1],   // (the one-figure test, index.html ?fig=1: the transport's roof gun, the kneeling rifleman)
   sol:[0.55, 1.3, 'rifle', 1], sat:[0.55, 1.3, 'rifle', 1], ssf:[0.55, 1.3, 'rifle', 1], hmv:[0.2, 2.2, 'rifle', 1.2], ifv:[2.7, 2.3, 'cannon', 1.8], tank:[5, 2.2, 'barrel', 3.2], art:[5.3, 3.3, 'gun', 4],
   mlrs:[-1.6, 3, 'rocket', 2.6], sam:[-0.6, 3.2, 'sam', 2], frig:[2.4, 0.9, 'ship', 2], crui:[2.9, 1.1, 'ship', 2.4], carr:[1, 1.4, 'ship', 1.4]};
 // one figure drawn this frame: c its cluster (at, owner), t its model type, (x, y) its ground spot on screen (css px), ang its facing (screen
@@ -729,7 +729,7 @@ function bfxFoes(c){ const M = BFX.pts.get(c.at); if (!M) return null; let T = n
 function bfxBattle(p){ const M = BFX.pts.get(p); if (!M || M.size < 2) return null; let a = 0; const sides = [];
   for (const [o, L] of M){ let x = 0, y = 0; for (const q of L){ x += q.wx; y += q.wy; a = Math.max(a, q.a); } sides.push({o, x:x/L.length, y:y/L.length, L}); }
   return {a, sides}; }
-const BFX_WANT = {inf:'rifle', at:'rifle', ifv:'cannon', tank:'barrel', art:'gun', sam:'sam', maa:'sam'};   // (the Mobile Anti-Air gun stands in the SAM's model for now)
+const BFX_WANT = {inf:'rifle', at:'rifle', ifv:'cannon', tank:'barrel', art:'gun', sam:'sam', maa:'sam', mrif:'rifle', mgrd:'rifle', mmad:'sam'};   // (the Mobile Anti-Air gun stands in the SAM's model for now)
 // one volley from a side's figures (at most one a cycle per force; Low effects / Battery saver: half as often, no gun smoke)
 function figVolley(c, main, now, F, T){
   if (!fxLv()) return false;
@@ -1082,7 +1082,7 @@ function drawWarn(now){ for (let i = WARN.length - 1; i >= 0; i--){ const W0 = W
 // sea (the target is at sea). Weapons: tank art mlrs inf ship cruise ballistic icbm fighter bomber drone swarm recon sam ----
 const CFX_W = ['tank', 'art', 'mlrs', 'inf', 'ship', 'cruise', 'ballistic', 'icbm', 'fighter', 'bomber', 'drone', 'swarm', 'recon', 'sam'];
 // the weapon of a unit type
-const weaponOf = t => ({tank:'tank', ifv:'tank', art:'art', mlrs:'mlrs', inf:'inf', at:'inf', spec:'inf', para:'inf', jam:'inf', sam:'sam', maa:'sam', frig:'ship', crui:'ship', sub:'ship', carr:'ship', lst:'ship',
+const weaponOf = t => ({tank:'tank', ifv:'tank', art:'art', mlrs:'mlrs', inf:'inf', at:'inf', spec:'inf', para:'inf', jam:'inf', sam:'sam', maa:'sam', mrif:'inf', mgrd:'inf', mmad:'sam', mdrn:'swarm', frig:'ship', crui:'ship', sub:'ship', carr:'ship', lst:'ship',
   jet:'fighter', asf:'fighter', heli:'fighter', bomb:'bomber', stealth:'bomber', sdrone:'drone', swarm:'swarm', drone:'recon', awacs:'recon', mpa:'recon'})[t] || 'inf';
 // the picture of an aircraft type (assets/art), for its strafing pass or bomb run
 const AIR_IMG = {jet:'u-strike-fighter', asf:'u-air-superiority', heli:'u-attack-heli', bomb:'u-heavy-bomber', stealth:'u-stealth-bomber', sdrone:'u-strike-drone', swarm:'u-swarm-drone', drone:'u-uav-recon', mpa:'u-naval-patrol', awacs:'u-awacs'};

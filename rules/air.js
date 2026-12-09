@@ -181,7 +181,7 @@ function dropTick(){ for (const a of S.armies){ const f = a.fly; if (!f || f.kin
     // peace made while they flew (the same test as canDrop): the drop is called off, the force never left its airbase (MOV-6; Q8 answer A)
     { const o = S.owner[f.tgt]; if (o >= 0 && o !== a.owner && !atWar(a.owner, o)){ a.fly = null; if (a.spl){ delete a.spl; limitSplit(a, onWater(a), true); } if (isSeat(a.owner)) tell(a.owner, `Drop on ${G.P[f.tgt].cityName || G.P[f.tgt].name} called off: no longer at war with ${nationName(o)}. The paratroopers stay at ${G.P[a.at].cityName || G.P[a.at].name}.`, 'info', a.at); continue; } }
     // (the air defence below: each Mobile SAM takes 15% of the drop, each Mobile Anti-Air gun 8%, together at most 60%)
-    const p = f.tgt, lossF = Math.min(0.6, stationaryAt(p).filter(b => atWar(a.owner, b.owner)).reduce((s0, b) => s0 + ((b.u.sam || 0)*0.15 + (b.u.maa || 0)*0.08)*(b.u.sam || b.u.maa ? stackEffs(b).land : 0), 0));
+    const p = f.tgt, lossF = Math.min(0.6, stationaryAt(p).filter(b => atWar(a.owner, b.owner)).reduce((s0, b) => s0 + ((b.u.sam || 0)*0.15 + (b.u.mmad || 0)*MERC_AD*0.15 + (b.u.maa || 0)*0.08)*(b.u.sam || b.u.maa || b.u.mmad ? stackEffs(b).land : 0), 0));   // (Contract Air Defence: MERC_AD of a Mobile SAM; army efficiency as every ground unit)
     if (lossF > 0) for (const t of UT) if (a.u[t]){ const k = Math.round(a.u[t]*lossF); a.u[t] -= k; if (!a.u[t]) a.w[t] = 0; else a.w[t] = Math.min(a.w[t], a.u[t]*UNITS[t].hp*0.9); }   // (the wounds go with the units lost, as on every other loss)
     a.fly = null; a.from = f.from; a.froms = [f.from]; atMove(a, p); a.to = null; a.t = 0; a.path = []; a.legFrom = null; a.dest = null; a.pos = null; if (a.wp) delete a.wp; delete a.sail; a.m = Math.max(0, (a.m ?? 80) - 10); a.lastAt = null;
     if (a.spl){ delete a.spl; limitSplit(a, false, true); }   // (an old save's drop over 10 paratroopers, marked by rules/state.js noBigMigrate: split now they are down)
@@ -207,10 +207,11 @@ const AD_K = ['jam', 'sam', 'maa', 'ship', 'gun'];   // (the kinds of air defenc
 // (the Mobile Anti-Air gun covers its own province only, Gun-Missile System x1.25: rMaaF)
 function adAround(p, o){ const r = {jam:0, sam:0, maa:0, ship:0, gun:0, armies:[]}, sea = G.P[p].sea;
   for (const b of stationaryAt(p)){ if (!atWar(o, b.owner) || !count(b)) continue; const se = stackEffs(b), f = 1 - (b.sat || 0), fl = f*se.land, fs = f*se.sea;
-    r.jam += (b.u.jam || 0)*fl*rJamF(b.owner); r.sam += (b.u.sam || 0)*fl; r.maa += (b.u.maa || 0)*fl*rMaaF(b.owner); r.ship += ((b.u.frig || 0) + 0.6*(b.u.crui || 0) + 0.6*(b.u.carr || 0))*fs; r.gun += Math.max(0, groundN(b) - (b.u.jam || 0) - (b.u.sam || 0) - (b.u.maa || 0))*0.15*se.land; r.armies.push(b); }
+    const mad = b.u.mmad || 0;   // Contract Air Defence: MERC_AD of a Mobile SAM (no research upgrades; MERCENARIES 3.1); army efficiency (se.land) as every ground unit
+    r.jam += (b.u.jam || 0)*fl*rJamF(b.owner); r.sam += ((b.u.sam || 0) + mad*MERC_AD)*fl; r.maa += (b.u.maa || 0)*fl*rMaaF(b.owner); r.ship += ((b.u.frig || 0) + 0.6*(b.u.crui || 0) + 0.6*(b.u.carr || 0))*fs; r.gun += Math.max(0, groundN(b) - (b.u.jam || 0) - (b.u.sam || 0) - (b.u.maa || 0) - mad)*0.15*se.land; r.armies.push(b); }
   for (const v of G.P[p].nbs) for (const b of stationaryAt(v)){ if (!atWar(o, b.owner) || !count(b)) continue; const f = 1 - (b.sat || 0), sh = G.P[v].sea && !sea ? 0.5 : sea && G.P[v].sea ? 0.35 : 0;
-    if (!b.u.jam && !b.u.sam && !(sh && shipsN(b))) continue; const se = stackEffs(b), fl = f*se.land, fs = f*se.sea;
-    r.jam += (b.u.jam || 0)*0.6*fl*rJamF(b.owner); r.sam += (b.u.sam || 0)*rSamNear(b.owner)*fl; r.ship += ((b.u.frig || 0) + 0.6*(b.u.crui || 0))*sh*fs; r.armies.push(b); }
+    if (!b.u.jam && !b.u.sam && !b.u.mmad && !(sh && shipsN(b))) continue; const se = stackEffs(b), fl = f*se.land, fs = f*se.sea;
+    r.jam += (b.u.jam || 0)*0.6*fl*rJamF(b.owner); r.sam += ((b.u.sam || 0)*rSamNear(b.owner) + (b.u.mmad || 0)*MERC_AD*0.35)*fl; r.ship += ((b.u.frig || 0) + 0.6*(b.u.crui || 0))*sh*fs; r.armies.push(b); }
   return r; }
 // drones of wing a over province p face the hostile air defence there; k = how much of a full pass (1 = strike run, ~0.08 = one hour loitering)
 function droneAD(a, p, k = 1){ const o = a.owner, ad = adAround(p, o), N = count(a); let lost = 0; if (!N) return {lost, jam:ad.jam, ad}; const tk = stackTakes(a).air;   // (a wing over its limit of 5 cards is hit harder: army efficiency, the air defence's kills × size ÷ 5)
@@ -222,7 +223,7 @@ function droneAD(a, p, k = 1){ const o = a.owner, ad = adAround(p, o), N = count
     a.u[t] -= whole; lost += whole; if (!a.u[t]) a.w[t] = 0; else a.w[t] = Math.min(a.w[t], a.u[t]*UNITS[t].hp*0.9);
     if (whole > 0){ const by = byShare(ad.armies, count); if (by !== null) IM.emit('kill', by, a, t, whole, 'ad'); } }   // (the XP: rules/combat.js hitBy)
   return {lost, jam:ad.jam, ad}; }
-function saturate(ad, n){ if (n <= 0) return; for (const b of ad.armies){ const u = (b.u.sam || 0) + (b.u.jam || 0) + (b.u.maa || 0); if (!u) continue; b.sat = Math.min(0.75, (b.sat || 0) + 0.12*n/Math.max(1, u)); } }
+function saturate(ad, n){ if (n <= 0) return; for (const b of ad.armies){ const u = (b.u.sam || 0) + (b.u.jam || 0) + (b.u.maa || 0) + (b.u.mmad || 0); if (!u) continue; b.sat = Math.min(0.75, (b.sat || 0) + 0.12*n/Math.max(1, u)); } }
 // AWACS coverage of nation n and its allies (provinces under an orbiting early-warning aircraft), cached per hour
 let AEWC = {h:-1, S:null, m:new Map()};
 function aewCover(n){ const kp = keep(); if (kp && (AEWC.h !== S.hour || AEWC.S !== S)){ AEWC = {h:S.hour, S, m:new Map()}; } let c = AEWC.h === S.hour && AEWC.S === S ? AEWC.m.get(n) : undefined; if (c) return c; c = new Set();
@@ -238,7 +239,7 @@ function dogfight(a, cap, p, scale){ const o = a.owner, mine = effHP(a), theirs 
 // what air raids did to each nation lately (drives the AI's counter-buys): S.airHit[n] = {drone, bomb, air}, decays daily
 function noteHit(n, t, p = -1){ if (n < 0) return; const H = (S.airHit || (S.airHit = {}))[n] || (S.airHit[n] = {drone:0, bomb:0, air:0}); H[UNITS[t] && UNITS[t].dr ? 'drone' : isBmb(t) ? 'bomb' : 'air'] += 1;
   if (isBmb(t) && p >= 0) (H.bp || (H.bp = {}))[p] = S.hour; }   // H.bp: where bombers struck lately (fighter patrols go there)
-const BLD_VAL = {silo:5, air:4, fac:4, yard:3, arms:2.5, rec:1.2, fort:1.5};   // (fort: the Bunker)
+const BLD_VAL = {silo:5, air:4, fac:4, yard:3, arms:2.5, rec:1.2, fort:1.5, merc:2};   // (fort: the Bunker; merc: the Mercenary Outpost)
 const bestBld = p => BK.filter(k => S.bld[p][k] > 0 && !bdis(p, k)).sort((x, y) => BLD_VAL[y]*(1 + 0.2*S.bld[p][y]) - BLD_VAL[x]*(1 + 0.2*S.bld[p][x]))[0] || null;
 // precision hit: the most valuable building is knocked out for hrs (and with probability pLevel loses a level). A Bunker there shields the other
 // buildings (bldHit; a knock-out is cut by its shield); a hit on the bunker itself is told to its owner only (the text returned is for everyone)
@@ -258,7 +259,7 @@ function bombBuildings(p, n, f = 1){ let lv = Math.min(4, Math.floor(n*0.75*f + 
 // how much harder a bomber hits the troops sheltering in a city: +50% for the Heavy Bomber, +25% for the Stealth Bomber
 const bombCityF = t => t === 'stealth' ? 1.25 : 1.5;
 // a force whose air defence fires at loitering wings and at bombers before they drop: Mobile SAMs, Mobile Anti-Air guns, frigates, cruisers
-const aaFirer = b => (b.u.sam || 0) + (b.u.maa || 0) + (b.u.frig || 0) + (b.u.crui || 0) > 0;
+const aaFirer = b => (b.u.sam || 0) + (b.u.maa || 0) + (b.u.mmad || 0) + (b.u.frig || 0) + (b.u.crui || 0) > 0;   // (mmad: Contract Air Defence, MERCENARIES 3.1)
 // return fire of the defenders' air defence at a manned wing (saturated SAMs fire less)
 function aaFire(a, defs, scale){ const aa = {}; for (const b of defs){ const v = sideAV([b], b.owner, scale*(0.8 + rng()*0.4)*(1 - (b.sat || 0))); for (const k in v) aa[k] = (aa[k] || 0) + v[k]; }
   aa.soft = aa.armored = aa.naval = 0; hitBy(byShare(defs, count), 'ad', () => hurt(a, aa, 1/Math.max(1, effHP(a)))); }

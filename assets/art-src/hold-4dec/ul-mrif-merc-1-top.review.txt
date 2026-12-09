@@ -1,0 +1,2 @@
+FLAG
+- Point 1: Cargo stowage layout is rearranged and front headlights are missing compared to reference.

@@ -1344,6 +1344,16 @@ AB_HQ_STYLES = {
 }
 for _st, (_reg, _arch) in AB_HQ_STYLES.items(): AB_SUBJECTS[f'ab-hq-{_st}-1'] = AB_HQ.format(_reg, _arch)
 # the province rule (docs/ART-BIBLE.md "Province buildings"): STYLE_V2_PROV, word for word as on branch merc-build (the Mercenary Outpost job)
+
+# ---- MERCENARY OUTPOST (owner D2, 2 December 2026: "It needs a Gemini design for the outpost and the units"; proposal approved 3 December,
+# docs/MERCENARIES.md 7, Gemini batch d). A countryside-only building, so it follows the PROVINCE rule (docs/ART-BIBLE.md "Province buildings",
+# owner 27 November 2026): plainer, no ground of its own, the CITY-BLOCK CAMERA, little detail; level 1 first, levels 2 and 3 are EDITS OF LEVEL 1
+# (not of the level before), so they go in one batch. STYLE_V2_PROV is STYLE_V2 with its camera sentence replaced and its detail sentence toned
+# down (replace-and-assert, like STYLE_V2_UNIT). The camera reference is a cropped screenshot of the game's own city blocks
+# (assets/art-src/ref-city-blocks-cam.png, Munich at close zoom); at most one style anchor is sent, for materials and colours only.
+# Names v2-merc-<1|2|3> -> assets/art-src/ba-v2-merc-<n>.png (kept as .webp); the style test v2-merc-ta (camera reference + one anchor) and
+# v2-merc-tb (camera reference only). The map picture bn-merc-<n> (tools/cutout-angled.py) and the build-menu card b-mercenary-outpost-<n>
+# (a resized copy) are made from the one picture of each level, at no cost.
 _DETAIL_OLD = ("Slightly realistic materials: real concrete, brushed metal, asphalt and grass with subtle wear and weathering; not toy-like, "
                "not a photograph. ")
 _DETAIL_PROV = ("Plain, simple materials with little detail: earth, sand-filled wire mesh, canvas, timber, sandbags and plain painted steel, a "
@@ -1655,6 +1665,61 @@ def ab_shrunk(src, s):
     bg = tuple(sorted(c[i] for c in border)[len(border) // 2] for i in range(3))
     out = Image.new('RGB', (w, h), bg); sm = im.resize((round(w * s), round(h * s)), Image.LANCZOS)
     out.paste(sm, ((w - sm.width) // 2, (h - sm.height) // 2)); b = io.BytesIO(); out.save(b, 'PNG'); return b.getvalue()
+STYLES['v2-merc'] = STYLE_V2_PROV
+PROV_ANCHOR = 'ba-v2-army-base-1.webp'        # materials and colours only (tents, canvas, sandbags, earth)
+PROV_INTRO = {   # the lead text by the pictures attached
+    'cam+anchor': ("The FIRST attached picture is a CAMERA reference only: a screenshot of the game's own map with its city blocks. Copy only "
+                   "its camera: seen from the south, steeply from above, square to the picture (block fronts face the bottom edge, roofs show "
+                   "most, tall parts lean a little to the upper right). Do NOT copy anything in it: no green ground, grass, trees, roads, "
+                   "rivers or city blocks. The SECOND attached picture is a building from the same game, for its materials and colours "
+                   "only (canvas, sandbags, earth, olive and khaki): do NOT copy its camera angle (it is a 45-degree corner view, which is "
+                   "wrong here), its layout or its pieces.\n\n"),
+    'cam': ("The attached picture is a CAMERA reference only: a screenshot of the game's own map with its city blocks. Copy only its "
+            "camera: seen from the south, steeply from above, square to the picture (block fronts face the bottom edge, roofs show most, "
+            "tall parts lean a little to the upper right). Do NOT copy anything in it: no green ground, grass, trees, roads, rivers or "
+            "city blocks.\n\n")}
+PROV_NOGROUND = (" No ground of its own: every piece stands directly on the plain flat light grey background with only its own soft shadow; "
+                 "inside the walls the same plain light grey shows. No pad, no slab, no patch of earth, sand or gravel, no mound, no apron, "
+                 "no paved yard, no soil block under it.")
+MERC_L1 = (
+    "A small mercenary contractors' outpost in the countryside, level 1 of 3, drawn as a few separate plain game pieces in neutral sand, grey "
+    "and khaki: a small square compound outlined by a low wall of earth-filled wire-mesh barrier blocks (square grey wire-mesh baskets filled "
+    "with sandy earth, set side by side, about head high); one gap in the front wall (the side nearest the bottom of the picture) is the gate, "
+    "closed by one plain yellow lift-barrier pole with a few sandbags beside it. Inside the square: two small prefab steel container offices "
+    "painted pale sand, each with one door and one small window, standing side by side; one short thin dark antenna on the roof of one of "
+    "them; one plain khaki pickup truck parked inside near the gate. Nothing else: no flag, no tower, no fence, no lights, no signs."
+    + PROV_NOGROUND + V2_SCALE)
+SUBJECTS['v2-merc-ta'] = MERC_L1   # style test A: the camera reference and one anchor attached
+SUBJECTS['v2-merc-tb'] = MERC_L1   # style test B: the camera reference alone
+# level 1, made with the refs of the test that won (MERC_REFS). Its first try came out turned about 20 degrees (the check: FLAG, point 4; confirmed by
+# eye), so its one redo adds MERC_SQUARE (3 December 2026)
+MERC_SQUARE = (" The compound is NOT turned: its front wall runs exactly parallel to the bottom edge of the picture and its two side walls run "
+               "straight up the picture, so the walls form an upright square in the picture, not a diamond and not rotated at all.")
+SUBJECTS['v2-merc-1'] = MERC_L1 + MERC_SQUARE
+# the style test (3 December 2026): with the anchor attached (ta) Gemini drew the anchor's 45-degree corner view (the check: FLAG, point 4); with the
+# camera reference alone (tb) the compound was square to the picture, a little too low (the check: FLAG, pitch). Level 1 is made like tb, with the
+# camera sentence made steeper (65 degrees).
+MERC_REFS = {'v2-merc-ta': 'cam+anchor', 'v2-merc-tb': 'cam', 'v2-merc-1': 'cam'}
+MERC_NAMES = ('v2-merc-ta', 'v2-merc-tb', 'v2-merc-1', 'v2-merc-2', 'v2-merc-3')
+# levels 2 and 3: EDITS OF LEVEL 1 (the province rule), so level 3 also carries level 2's additions
+PROV_EDIT = ("Edit the attached picture of a building: it is level 1 of a countryside building that grows from level 1 to level 3. Keep "
+             "the same compound and everything already in it exactly as it is (the same pieces, designs, colours and materials, the same "
+             "camera: seen from the south, steeply from above, square to the picture, the same lighting and shadow direction, the same "
+             "plain, low-detail rendering style and the same plain flat light grey background); you may scale the whole picture down a "
+             "little so the additions fit. Add only this: {}. New pieces have the same scale, camera and plain style as the existing "
+             "ones. Still no ground of its own: the plain light grey shows inside the walls and around every piece, with no pad, slab, "
+             "earth, sand, gravel or paved yard. The result is the same outpost clearly grown, filling the frame with a small margin, "
+             "nothing cut off, no text, no letters, no numbers, no flags, no markings, no logos.")
+_MERC_L2_ADD = ("the barrier wall extended outward to the left and toward the back, enclosing about twice the space, in the same earth-filled "
+                "wire-mesh blocks; inside the new space: a canvas vehicle shelter (a flat khaki canvas roof on six thin posts, open on all "
+                "sides) with a second plain khaki pickup truck under it, a row of three more prefab container barracks in the same pale "
+                "sand colour, and a low black rubber fuel bladder (a flat pillow-shaped tank) with a ring of sandbags round it")
+PROV_EDITS = {
+    'v2-merc-2': ('v2-merc-1', "make it level 2 of 3: " + _MERC_L2_ADD),
+    'v2-merc-3': ('v2-merc-1', "make it level 3 of 3, a bigger compound: " + _MERC_L2_ADD + "; and also the wall extended further to the right, "
+                  "a workshop tent of khaki canvas with one side rolled up showing a simple rack of small dark grey quadcopter drones, a "
+                  "second gate in the right-hand wall with the same plain yellow lift-barrier pole, a small open space left clear inside the "
+                  "walls, and two more vehicles (one plain light grey van and one plain khaki four-wheel-drive car)")}
 
 UNIT_ANCHORS = ['ba-v2-army-base-1.webp', 'ba-v2-naval-yard-1.webp']   # style references for a group's first look
 # ---- THREE PICTURES PER LOOK (owner's decisions 2026-11-18, second set): every look has
@@ -2769,6 +2834,124 @@ unit_def('technical', 'technical (a civilian pickup truck armed with a machine g
 UNIQUES = {'gunship': 'nato', 'thermo': 'east', 'asbm': 'china', 'aipsub': 'europe', 'technical': 'export'}
 assert all(UD[k]['only'] == g and len([n for n in UNIT_LOOKS if UNIT_LOOKS[n].get('unit_key') == k]) == 3 for k, g in UNIQUES.items())
 
+# ---- MERCENARY (CONTRACT) UNITS (owner D2, approved 3 December 2026; docs/MERCENARIES.md 7, DECISIONS UNI-18): ONE look each for EVERY nation
+# (an exception to the 5 groups x 3 looks), drawn by the unique-unit path: one group, one look, 3 pictures. Their group is 'merc' (not a nation
+# group), so the files are ul-<key>-merc-1-<side|scene|top> and the page shows them for every nation (index.html ulG). Contractors in mixed
+# kit, no insignia; every vehicle is this game's own design (the Guards' 4x4 is closed and boxy, never an open pickup, and the Drone Team
+# rides in a van, so neither looks like the Export Technical). Batches: 1 = the 4 side views, 2 = the 8 card scenes and top-downs.
+MERC_G = 'merc'
+MERC_KEYS = ('mrif', 'mgrd', 'mmad', 'mdrn')
+_MERC_SET = "dry rocky scrubland with low brown hills, sparse thorn bushes and tufts of pale grass, on a dusty tan dirt road"
+_MERC_FAM = ("Family look (contractors, the same for every nation): private military contractors in mixed, unmatched kit (tan, sand, grey and "
+             "olive pieces worn together), no uniform pattern, no insignia, no badges, no patches, no flags.")
+_MERC_VEH = ("Family look (contractors, the same for every nation): plain, practical civilian-based vehicles bought by a private military "
+             "company, in plain unmarked paint with a little dust, no insignia, no company logo, no number plates with characters.")
+_MERC_MAKERS = ("no Toyota, Nissan, Ford, Land Rover, Mercedes-Benz, Volkswagen, Renault, Peugeot, Iveco, Mitsubishi, AM General, Oshkosh, INKAS, "
+                "Streit, Paramount, Otokar or Nurol vehicle; ")
+_MERC_PPL = ("Each person is a generic figure seen at game-model size: no close-up face, no recognisable person, no text on clothing.")
+MERC_SQUAD_SIDE = ("A squad of three {u}, standing together in a loose group in a ready pose with their rifles held ready, seen from a front three-quarter "
+                   "side view from slightly above (about 30 degrees down), all turned toward the lower right of the picture so that the viewer sees their "
+                   "fronts and one side. FACING: they face the LOWER RIGHT corner of the picture; not seen from behind. The whole group, from the boots to "
+                   "the tops of the heads and the rifles, is centred left to right and top to bottom and fills about 85 percent of the picture's height; "
+                   "all three are entirely inside the frame with a margin all round. Only these three: no fourth person, no vehicle, no ground, " + _CONTACT)
+MERC_SQUAD_TOP = ("A squad of three {u}, seen exactly straight down from above (a true top-down plan view), standing close together in a small triangle "
+                  "(one in front, two behind), all facing the top of the picture, rifles held ready in front. The whole group (heads, shoulders, arms, "
+                  "packs and rifles) is centred left to right and top to bottom and fills about 85 percent of the picture's height. Only these three: no "
+                  "fourth person, no vehicle, no ground, no shadow on the background.")
+MERC_SQUAD_SCENE = ("Seen from a low front three-quarter angle at about eye height, the three men fill about half the picture's height and walk in the "
+                    "middle of the frame, the horizon in the upper third, a believable sky with a few soft clouds, natural daylight with the sun from "
+                    "the upper left. The scene fills the whole picture edge to edge. Only these three men: no other person, no vehicle, no buildings, "
+                    "no signs, no markings. No close-up faces.")
+_GND_SCENE = UL_CLS['gnd']['scene_frame']
+_GND_SCENE_ONLY = "Only this one vehicle: no crew visible, no other vehicle, no people, no buildings, no signs."
+assert _GND_SCENE.count(_GND_SCENE_ONLY) == 1
+_GND_ONLY = "Only the {u}: no crew, no other vehicle, no ground, no track marks,"
+assert UNIQUE_GND_SIDE.count(_GND_ONLY) == 1 and UL_CLS['gnd']['top'].count("Only the {u}: no crew, no other vehicle, no ground, no track marks, no shadow on the background.") == 1
+MERC_TEAM_SIDE = UNIQUE_GND_SIDE.replace(_GND_ONLY, "Only the {u} and its two-person team standing beside its right side (the side facing the viewer), one of them holding the "
+                                         "shoulder-fired launcher: no third person, no other vehicle, no ground, no track marks,")
+MERC_TEAM_TOP = UL_CLS['gnd']['top'].replace("Only the {u}: no crew, no other vehicle, no ground, no track marks, no shadow on the background.",
+                                             "The two-person team stands beside the vehicle's right side (the right-hand side of the picture), as in the side view. Only the {u} and "
+                                             "its team: no third person, no other vehicle, no ground, no track marks, no shadow on the background.")
+MERC_TEAM_SCENE = _GND_SCENE.replace(_GND_SCENE_ONLY, "Only this one vehicle and its two-person team beside it, one holding the shoulder-fired launcher aimed up at the sky: "
+                                     "no other people, no other vehicle, no buildings, no signs. No close-up faces.")
+MERC_GUARD_SCENE = _GND_SCENE.replace(_GND_SCENE_ONLY, "Only this one vehicle and two armed guards in mixed tan and grey contractor kit standing beside it (the owner's "
+                                      "design: the patrol vehicle with two guards beside it): no other people, no other vehicle, no buildings, no signs. No close-up faces.")
+_MERC_TAIL_RULE = _OWNER + "It is one design for every nation in the game, a contractor's unit, not any army's."
+
+unit_def('mrif', 'contract riflemen (armed private military contractors)', 'man', 'soldier or rifle',
+    "on patrol, walking along the dirt road in a loose file with their rifles held ready, a light trail of dust at their boots",
+    {MERC_G: (_MERC_FAM, ["three contractors in mixed tan and grey kit: tan or grey plate carriers with a few pouches over plain long-sleeved shirts (one tan, one "
+                          "grey, one olive), plain tan and grey trousers, light ballistic helmets in tan and grey (one wears a plain dark cap instead with ear "
+                          "protectors), sunglasses, short beards, knee pads, small assault packs, compact carbines of this game's own design with a short "
+                          "barrel, a sight and a sling, dark gloves. Each man looks a little different, as hired men do."])},
+    paint={MERC_G: "mixed tan, sand, grey and olive kit, dark grey rifles"}, setting={MERC_G: _MERC_SET},
+    frame_note="The three men, their mixed tan and grey kit and their rifles are exactly as described and the same in every view. " + _MERC_PPL,
+    side_frame=MERC_SQUAD_SIDE, top_frame=MERC_SQUAD_TOP, scene_frame=MERC_SQUAD_SCENE, side_style=STYLE_UL_SIDE_CONTACT,
+    rule=_MERC_TAIL_RULE + " The rifles are not real models (no Colt, FN Herstal, Heckler & Koch, SIG Sauer or Kalashnikov rifle); no unit patches, flags or insignia.",
+    gens=UNIQUE_GEN, only=MERC_G)
+
+unit_def('mgrd', 'contract guards patrol vehicle (a closed, boxy armoured four-wheeled patrol car)', 'gnd', 'armoured car or SUV',
+    "driving slowly along the dirt road on patrol, a light trail of dust behind it",
+    {MERC_G: (_MERC_VEH, ["a closed, boxy armoured 4x4 patrol vehicle: a tall, slab-sided body with a flat roof and flat, upright armoured sides (fully "
+                          "enclosed, NOT an open pickup and no open cargo bed), a short square bonnet with a plain flat grille of dark bars and a thick dark "
+                          "steel bull bar, small thick dark armoured windows (a short wide windscreen in two panes and two small square side windows on each "
+                          "side), four doors with heavy square hinges, four big off-road tyres on dark steel wheels under square wheel arches, a spare wheel "
+                          "on the rear door, and on the middle of the roof a small round roof turret with a short dark machine gun and a low armoured shield. "
+                          "Two short dark antennas at the rear corners of the roof."])},
+    paint={MERC_G: "plain matte sand-grey all over with a little dust, the wheels, grille, bull bar, gun and antennas dark grey"}, setting={MERC_G: _MERC_SET},
+    frame_note=("Its closed boxy armoured body (no open bed), its small roof turret with the short machine gun, its four big wheels and its bull bar are exactly as "
+                "described and the same in every view. The gun, antennas and tyres are dark: no pale or white tips or edges."),
+    side_frame=UNIQUE_GND_SIDE, side_style=STYLE_UL_SIDE_CONTACT, scene_frame=MERC_GUARD_SCENE,
+    rule=_MERC_TAIL_RULE + " It must not look like any real vehicle (" + _MERC_MAKERS + "not a pickup truck); its body, windows, wheels and turret are this game's own design.",
+    gens=UNIQUE_GEN, only=MERC_G)
+
+unit_def('mmad', 'contract air defence team (a light 4x4 with a two-person team and a shoulder-fired anti-air missile launcher)', 'gnd', 'vehicle or missile launcher',
+    "parked at the side of the dirt road, the team beside it tracking a target in the sky",
+    {MERC_G: (_MERC_VEH, ["a light, open-topped 4x4 utility vehicle: a short, low, boxy body with a flat bonnet, a fold-down windscreen frame, a dark roll bar "
+                          "over the two front seats, four chunky off-road tyres, a few ammunition boxes and a long launcher case in the back. Beside its right "
+                          "side, a two-person team of contractors in mixed tan and grey kit (plate carriers, light helmets): one stands with a long, slim, "
+                          "dark olive shoulder-fired anti-air missile launcher tube of this game's own design on his right shoulder (a plain tube with a "
+                          "small boxy sight and a grip unit under it), aimed up at a steep angle; the second kneels beside him with binoculars."])},
+    paint={MERC_G: "the vehicle plain matte sand-tan with a little dust, its roll bar, tyres and boxes dark grey; the launcher dark olive; the team in mixed tan and grey kit"},
+    setting={MERC_G: _MERC_SET},
+    frame_note=("The open 4x4, the two-person team beside its right side and the long shoulder-fired launcher are exactly as described and the same in every view. "
+                "The launcher, roll bar and tyres are dark: no pale or white tips or edges. " + _MERC_PPL),
+    side_frame=MERC_TEAM_SIDE, top_frame=MERC_TEAM_TOP, side_style=STYLE_UL_SIDE_CONTACT, scene_frame=MERC_TEAM_SCENE,
+    rule=_MERC_TAIL_RULE + " The vehicle must not look like any real one (" + _MERC_MAKERS + "not a pickup truck); the launcher is not a real model (no Raytheon, "
+         "MBDA, Thales, KBM or Saab launcher).",
+    gens=UNIQUE_GEN, only=MERC_G)
+
+unit_def('mdrn', 'contract drone team van (a small van that launches small attack quadcopter drones)', 'gnd', 'van or drone',
+    "parked at the side of the dirt road with its rear doors open, one small quadcopter drone just lifting off from the launch rail on its roof",
+    {MERC_G: (_MERC_VEH, ["a small, boxy panel van (a van, NOT a pickup truck): a short sloping bonnet, a plain dark grille, a tall flat-sided closed cargo "
+                          "body with no side windows behind the cab, two rear doors standing open, four plain wheels. On the roof: a flat roof rack carrying "
+                          "a short, straight launch rail pointing forward and four small dark grey quadcopter drones (each a small square body with four arms "
+                          "and four little rotors) sitting in a neat row. Through the open rear doors: a hard-shell ground-control case standing open on a "
+                          "fold-out table, its two small dark screens facing the doors, and a short folding antenna mast beside it."])},
+    paint={MERC_G: "plain matte light grey with a little dust, the drones, rack, rail, tyres and antenna dark grey"}, setting={MERC_G: _MERC_SET},
+    frame_note=("The boxy van (no open bed), the launch rail and the four small quadcopters on its roof rack, and the open control case seen through the open rear "
+                "doors are exactly as described and the same in every view. The drones, rail, antenna and tyres are dark: no pale or white tips or edges."),
+    side_frame=UNIQUE_GND_SIDE, side_style=STYLE_UL_SIDE_CONTACT,
+    rule=_MERC_TAIL_RULE + " It must not look like any real van or drone (" + _MERC_MAKERS + "no Ford Transit, Mercedes Sprinter or Fiat Ducato shape; no DJI, "
+         "Parrot, Skydio or Autel drone); the van, rack, rail and drones are this game's own design.",
+    gens=UNIQUE_GEN, only=MERC_G)
+assert all(UD[k]['only'] == MERC_G and len([n for n in UNIT_LOOKS if UNIT_LOOKS[n].get('unit_key') == k]) == 3 for k in MERC_KEYS)
+# the Riflemen are a squad of three: their card scene and top-down name them so (the shared frames say "one" and "A single")
+for _v in ('scene', 'top'):
+    _L = UNIT_LOOKS[f'ul-mrif-{MERC_G}-1-{_v}']; _u = UD['mrif']['label']
+    for _f, _a, _b in (('prefix', f'master picture of one {_u}', f'master picture of a squad of three {_u}'), ('prefix', 'the same soldier:', 'the same three men:'),
+                       ('subject', f'A single {_u} ', f'A squad of three {_u} ')):
+        if _a in _L[_f]: _L[_f] = _L[_f].replace(_a, _b)
+    assert 'one ' + _u not in _L['prefix'] and 'A single ' + _u not in _L['subject']
+# the redos of 3 December 2026 (each flagged by its check AND by the look checker, --match): the batch's Riflemen top-down had one man facing the bottom
+# of the picture, the Air Defence top-down had its launcher case lying out past the tailgate; each redo is one single picture with one plain sentence more
+UNIT_LOOKS['ul-mrif-merc-1-top']['subject'] += (" All three men face the top of the picture: each man's head, shoulders and rifle point toward the top edge; "
+    "none of them faces the bottom or the side of the picture.")
+UNIT_LOOKS['ul-mmad-merc-1-top']['subject'] += (" The ammunition boxes and the long launcher case lie inside the cargo bed, as in the side view: nothing sticks out "
+    "past the back of the vehicle.")
+# the checks' wording for the contract units: people are part of the Riflemen, the Air Defence team and the Guards' card scene
+MERC_PEOPLE = {'mrif': 'the three contractors of the squad', 'mmad': 'the two-person team beside the vehicle', 'mgrd': 'in the card scene only, the two guards beside the vehicle'}
+
 
 # ---- Recon Vehicle (key rcn; docs/RECON-VEHICLE-PROPOSAL.md on master, section 4, the owner's default rule "original generic design; the checker must not be
 # able to name a real model"). An original, lightly armoured wheeled 4x4 scout car with a telescopic sensor mast and a light machine gun: look 1 a
@@ -3224,6 +3407,7 @@ def review_what(name):
     if name in MOMENTS: return MOMENTS[name]
     if name in LOBBY_PICS: return LOBBY_PICS[name]['text']
     if name in BUNKER_EDITS: return 'an edit of the same bunker at level 1, grown to level 5: ' + BUNKER_EDITS[name][1]
+    if name in PROV_EDITS: return 'an edit of level 1 of the same countryside outpost (picture 2), grown: ' + PROV_EDITS[name][1]
     if name in HQ_EDITS: return 'an edit of the same headquarters building (one level of a building growing from level 1 to 5): ' + HQ_EDITS[name][1]
     if name in GROWS: return 'a building level: ' + GROWS[name][1]
     return name
@@ -3244,11 +3428,27 @@ def review(name, path):
     elif name in UNIT_LOOKS and UNIT_LOOKS[name]['kind'] != 'side': rtxt = ('Picture 2 is the reference it was made from: the master side view of the very same ' + ('tank' if 'cls' not in UNIT_LOOKS[name] else UNIT_LOOKS[name]['unit']) + '. It must be the same ' + ('tank' if 'cls' not in UNIT_LOOKS[name] else 'unit') + ': same shape, parts, details and paint' + (' (a top-down must keep the same layout of hatches, turrets, sensors, stowage and weapons as the side view, on the same side, not mirrored, with no part added or dropped).' if UNIT_LOOKS[name]['kind'] == 'top' else '.'))
     elif name in UNIT_LOOKS and UNIT_LOOKS[name]['fresh']: rtxt = 'Pictures 2 and 3 are the style anchors (buildings): compare style only, not the subject or the camera.'
     elif name in UNIT_LOOKS: rtxt = 'Pictures 2 and 3 are the style anchors (buildings): compare style only. Picture 4 is generation 1 of the same unit and group: the new one must keep the paint and family look but be a clearly different, newer model.'
+    elif name in PROV_EDITS: rtxt = ('Picture 2 is level 1, which the new picture was edited from: it must be the same compound, with every piece of picture 2 kept '
+                                     'in the same design, colours and layout, the same camera, and new pieces added around it.')
+    elif name in MERC_NAMES: rtxt = ('Picture 2 is a CAMERA reference only (a screenshot of the game map with its city blocks): the new picture must have its camera '
+                                     '(from the south, steeply from above, square to the picture, not a 45-degree corner view), not its content.'
+                                     + (' Picture 3 is another building of the game, for materials and colours only: not its camera, layout or pieces.' if len(refs) > 1 else ''))
     else: rtxt = 'The other attached picture(s) are the reference(s) it was made from.'
     p3, p4 = (review_kind(name) if name in UNIT_LOOKS else (REVIEW_P3, REVIEW_P4))
-    text = REVIEW_PROMPT.format(refs=rtxt, what=review_what(name), p3=p3, p4=p4, style=UNIT_LOOKS[name]['style'] if name in UNIT_LOOKS else STYLE_V2)
+    if name in MERC_NAMES: p4 = ("the whole outpost is inside the frame, nothing cut off, centred, filling about 85 to 90 percent of the frame, seen from the city-block "
+                                 "camera: from the south, steeply from above (about 60 degrees down), square to the picture, its walls running level and upright in the picture, NOT a 45-degree corner (diamond) view.")
+    text = REVIEW_PROMPT.format(refs=rtxt, what=review_what(name), p3=p3, p4=p4, style=UNIT_LOOKS[name]['style'] if name in UNIT_LOOKS else STYLE_V2_PROV if name in MERC_NAMES else STYLE_V2)
     if name in LOBBY_PICS: text = lb_review_text(name, refs)
     if name in MOMENTS: text = M_REVIEW.format(refs='Picture 2 is the reference: the room of the start screen. Compare the room and the look only, not the camera or the people.' if refs else 'There is no reference picture.', what=MOMENTS[name])
+    if name in MERC_NAMES:   # a building, not a unit: points 1, 2 and 7 in a province building's words
+        for x, y in (('1. SAME UNIT: it shows the kind of unit that was asked for.', '1. SAME BUILDING: it shows the countryside outpost that was asked for, plain and low in detail (the province rule): earth-filled barrier walls, prefab containers, canvas, sandbags.'),
+                     ('slightly realistic materials;', 'plain, simple materials with little detail (the province style, plainer than the anchors);'),
+                     ('exactly the one unit asked for (or the set asked for); no extra, duplicated, partial or background units, no people, no buildings.',
+                      'only the pieces of the one compound asked for (its walls, containers, tents and its few vehicles); no people, no ground pad, slab, earth patch or paved yard under it, no second site, no flag, tower or fence.')):
+            assert x in text; text = text.replace(x, y)
+    if name in UNIT_LOOKS and UNIT_LOOKS[name].get('unit_key') in MERC_PEOPLE:   # a contract unit: its own people are part of it, not extras
+        k = UNIT_LOOKS[name]['unit_key']; x = 'no people, no buildings.'; assert x in text
+        text = text.replace(x, f'no people other than {MERC_PEOPLE[k]}, no buildings.').replace('The one soldier is', 'The three men are' if k == 'mrif' else 'The one soldier is')
     parts = [{'text': text}, image_part(path)] + [image_part(os.path.join(ROOT, r)) for r in refs]
     body = {'contents': [{'parts': parts}], 'generationConfig': {'responseMimeType': 'application/json'}}
     verdict, reasons, usd, tok = 'FLAG', ['the check could not run or its answer was unreadable: look at the picture yourself'], 0.0, {}
@@ -3315,6 +3515,9 @@ def match(look):
         print(f'{look}: skipped, missing {[f"{look}-{k}" for k, q in zip(UNIT_KINDS, paths) if not q]}'); return None
     U0 = UNIT_LOOKS[f'{look}-side']
     text = MATCH_PROMPT.format(unit=U0['unit']) if 'cls' not in U0 else MATCH_PROMPT2.format(unit=U0['unit'], parts=UL_CLS[U0['cls']]['match_parts'])
+    if U0.get('unit_key') in MERC_PEOPLE:   # a contract unit: its own people are part of it
+        x = 'exactly one unit in each picture; no second vehicle, aircraft, ship or person,'; assert x in text
+        text = text.replace(x, f'exactly one unit in each picture (its people: {MERC_PEOPLE[U0["unit_key"]]}); no second vehicle, no other people,')
     body = {'contents': [{'parts': [{'text': text}] + [image_part(q) for q in paths]}], 'generationConfig': {'responseMimeType': 'application/json'}}
     verdict, reasons, flagged, usd, tok = 'FLAG', ['the check could not run or its answer was unreadable: look at the three pictures yourself'], [], 0.0, {}
     try:
@@ -3350,7 +3553,9 @@ def match(look):
 # (lobby branch) then stood at 3023 calls, $65.217.
 # MERGED 2026-12-09 (dev-1209): the master side's rows made before 2026-12-04 07:07 (Army Base test and levels 1-5, C14 icons: 74 calls,
 # about $1.543) are inside the owner's $12.09, so they are added to the baseline; rows made after it count as spend. Floor: master's $5.
-BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 66.759, 3097, 12.09, 0.0, 5.0
+# MERGED 2026-12-09 (dev-1209, merc-build): the mercenary job's Gemini batch d of 2026-12-03 (46 calls, about $1.206) is inside the owner's
+# $12.09 too, so it is added to the baseline; its picture redo of 2026-12-04 (14 calls, about $0.266, after 07:07, on hold) counts as spend.
+BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 67.965, 3143, 12.09, 0.0, 5.0
 BASELINE_NOTE = "the owner's $12.09 (2026-12-04)"
 def spend_totals():
     rows = [json.loads(l) for l in open(LOG)] if os.path.exists(LOG) else []
@@ -3412,11 +3617,16 @@ def image_part(r):
     mime = {'jpg': 'image/jpeg', 'jpeg': 'image/jpeg', 'webp': 'image/webp'}.get(os.path.splitext(r)[1].lower().lstrip('.'), 'image/png')
     return {'inlineData': {'mimeType': mime, 'data': base64.b64encode(open(r, 'rb').read()).decode()}}
 
+def grow_src(before):
+    """the picture a GROWS level or a province edit is made from: ba-<before>.png, or its kept .webp once the PNG work file is gone"""
+    p = os.path.join(OUT, f'ba-{before}.png'); w = p[:-4] + '.webp'
+    return p if os.path.exists(p) or not os.path.exists(w) else w
+
 def request(name, refs, change=None):
     """the generateContent request body for a name (SUBJECTS or GROWS), or for an --edit (change set)"""
     if change is not None:
         REF_USED[name] = [os.path.relpath(x, ROOT) for x in refs if isinstance(x, str)]
-    if change is not None: text, images = (AB_EDIT_MODEL if name in AB_REDO_MODEL else AB_EDIT if name in AB_REDOS else EDIT_V2 if name.startswith('v2-') else EDIT_HQ if name in HQ_EDITS else EDIT).format(change), refs
+    if change is not None: text, images = (AB_EDIT_MODEL if name in AB_REDO_MODEL else AB_EDIT if name in AB_REDOS else PROV_EDIT if name in PROV_EDITS else EDIT_V2 if name.startswith('v2-') else EDIT_HQ if name in HQ_EDITS else EDIT).format(change), refs
     elif name in AB_GROWS:   # all buildings, step 2: one edit of the level below (countryside: of level 1), shrunk to make room
         before, s, text, _ = AB_GROWS[name]; src = os.path.join(OUT, f'ba-{before}.png')
         if not os.path.exists(src):
@@ -3424,6 +3634,9 @@ def request(name, refs, change=None):
             images = []
         else: images = [ab_shrunk(src, s)]
         REF_USED[name] = [os.path.relpath(src, ROOT) + f' (shrunk to {s} in the middle of the frame)']
+    elif name in MERC_REFS:   # the Mercenary Outpost (province rule): the camera reference, and the one anchor when its test or level says so
+        k = MERC_REFS[name]; images = [os.path.join(OUT, PROV_CAM_REF)] + ([os.path.join(OUT, PROV_ANCHOR)] if k == 'cam+anchor' else [])
+        text = PROV_INTRO[k] + prompt(name); REF_USED[name] = [os.path.relpath(x, ROOT) for x in images]
     elif name in GROWS:
         before, add = GROWS[name]; src = os.path.join(OUT, f'ba-{before}.png')
         if not os.path.exists(src): raise SystemExit(f'{name} grows from {os.path.relpath(src, ROOT)}, which is not there yet')
@@ -3623,6 +3836,7 @@ def main(a):
             if a[i + 2] not in AB_REDOS: raise SystemExit(f'--redo: {a[i + 2]} is not in AB_REDOS')
             edits.append((a[i + 2], [a[i + 1]] + [os.path.join(OUT, m) for m in AB_REDO_MODEL.get(a[i + 2], [])], AB_REDOS[a[i + 2]])); i += 2
         elif a[i] in BUNKER_EDITS: edits.append((a[i], [os.path.join(OUT, f'ba-{BUNKER_EDITS[a[i]][0]}.png')], BUNKER_EDITS[a[i]][1]))
+        elif a[i] in PROV_EDITS: edits.append((a[i], [grow_src(PROV_EDITS[a[i]][0])], PROV_EDITS[a[i]][1]))   # (a province level: an edit of level 1)
         elif a[i] in HQ_EDITS: edits.append((a[i], [os.path.join(OUT, f'ba-{HQ_EDITS[a[i]][0]}.png')], HQ_EDITS[a[i]][1]))
         elif a[i] in AB_HELD: raise SystemExit(f'{a[i]} is held by the owner: not made')
         elif a[i] in AB_GROWS or a[i] in SUBJECTS or a[i] in UNIT_LOOKS or a[i] in GROWS or a[i] in ICONS or a[i] in REDRAWS or a[i] in RES_ICONS or a[i] in R_BANNERS or a[i] in R_ICONS or a[i] in MOMENTS or a[i] in LOBBY_PICS: names.append(a[i])   # repeat a name for more tries

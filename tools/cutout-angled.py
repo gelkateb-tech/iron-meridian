@@ -41,10 +41,14 @@ KEYS = {'missile-silo':'silo', 'arms-industry':'arms', 'fortifications-map':'for
 # ba-ab-airbase-1 -> bn-air-1, ba-ab-hq-western-1 -> bn-hq-western); their own names: the city Bunker's map view, the Naval Yard turned (its pier to
 # the upper right: bn-yardu-N, the coasts facing up the map) and the four countryside buildings (province rule: bn-fortp, bn-fhosp, bn-local, bn-merc)
 KEYS.update({'bunker':'fort', 'naval-yard-up':'yardu', 'bunker-prov':'fortp', 'field-hospital':'fhosp', 'local-industry':'local', 'merc-outpost':'merc'})
+# (merc: the Mercenary Outpost's first pictures, the walled compound of Gemini batch d, ba-v2-merc-1..3 with --v2, branch merc-build. Replaced in
+# the game by the Army Base look's outpost above (ba-ab-merc-outpost-N, owner's plan of 2026-12-03: "redone here"), so --v2 skips them (REPLACED);
+# its FLOOR_MARKS stay so tools/prep-merc.py and a re-cut still give the old pictures exactly)
+KEYS['merc'] = 'merc'
 # The Army Base (key 'fac') is the one-building HQ since 2026-12-03 (owner: "army base use B"): bn-fac-N come from ba-army-hq-N.png.
 # The older Army Base pictures stay on file but are no longer cut: the tent camp (ba-army-base-N.png, not in KEYS) and, with --v2,
 # ba-v2-army-base-N.webp (REPLACED). Pictures not named ba-<KEYS name>-<level> (e.g. the test variations ba-army-single-b) are skipped.
-REPLACED = ('army-base',)
+REPLACED = ('army-base', 'merc')
 # pictures whose soft, colourless (grey to sky-blue) cast shadow, sharp edge included, is cut by colour (see cut): without it the shadow's
 # pale edge stayed as an opaque grey-blue fringe along the building on a green map
 SHADOW_LINE, SHADOW_LINE_TOL, SHADOW_LINE_DEEP, SHADOW_LINE_GREY, SHADOW_LINE_BG = ("army-hq-", "ab-bunker-", "ab-hospital-", "ab-hq-latin-america-", "ab-recruiting-office-", "ab-missile-silo-", "ab-merc-outpost-", "ab-naval-yard-1", "ab-hq-africa-", "ab-hq-east-asia-", "ab-hq-eastern-europe-", "ab-hq-middle-east-", "ab-hq-south-asia-", "ab-hq-western-"), 0.035, 0.25, 0.03, 20   # (DEEP: the darkest shadow taken, as a fraction of the background)
@@ -124,6 +128,20 @@ ANCHOR_FIX = {}
 # pictures rendered on a slab of ground with cut sides (a diorama base): the sides' height in source px. The cut-out drops them (and the
 # slab's own cast shadow under them): in each column everything lower than the building's lowest pixel minus that height goes, the new
 # front edge of the ground fading out over SLAB_FADE px, so the site sits flat on the map like a patch of dug earth
+# a courtyard of the background colour whose share of clean background is a little under the usual 0.85 (its many small shadows): this picture's own floor
+# (the Mercenary Outpost III's yard: 0.84)
+POCKET_FBG = {'merc-3': 0.8}
+# hand-marked floor areas (boxes x0, y0, x1, y1 in source px) where a cast shadow's soft edge, and the shadowed floor itself, were kept as a pale grey
+# part of the building: the steep penumbra is not "smooth" to the shadow test, so it did not join the ground, and at the closest zoom it showed as a
+# light grey rim along the outer wall, round the pickup and as floor patches under the vehicle shelter and by the vans (the owner's fix round of
+# 4 December 2026, no new picture). Inside a box, building pixels that are floor-coloured (neutral grey, between deep shadow and the background) and
+# free of fine texture (FLOOR_HF: the gabion mesh, the vehicles and the containers have it; a shadow's ramp has none), and that touch the ground,
+# become ground, so they turn into the translucent dark shadow layer or vanish like the rest of the floor
+FLOOR_MARKS = {
+    'merc-1': [(150, 280, 265, 745), (875, 225, 990, 845), (560, 560, 840, 730), (480, 290, 545, 350), (755, 300, 825, 425), (400, 765, 620, 815)],
+    'merc-2': [(175, 300, 235, 745), (200, 340, 435, 445), (875, 225, 990, 845), (560, 560, 840, 730), (390, 470, 430, 545), (800, 500, 850, 560), (400, 765, 620, 815)],
+    'merc-3': [(195, 500, 240, 740), (205, 400, 480, 570), (470, 470, 665, 590), (875, 225, 990, 845), (820, 560, 860, 745), (400, 765, 620, 815)]}
+FLOOR_HF = 0.012
 SLAB = {'construction-1': 62}
 SLAB_FADE = 14
 
@@ -221,13 +239,19 @@ def cut(a, name):
         fs = ndi.mean(shadowish.astype(np.float32), lab, idx)
         # the background colour, or the background partly in the shadow of the walls round it (a courtyard of a trench line); a building's
         # own shaded wall is shadow-coloured all over (no background colour in it) and stays
-        good = idx[(area >= 40) & (sd < 3.0) & (((dm < 6) & (frac_bg > 0.85)) | ((frac_bg >= 0.25) & (fs >= 0.4) & (dm < 40)))]
+        good = idx[(area >= 40) & (sd < 3.0) & (((dm < 6) & (frac_bg > POCKET_FBG.get(name, 0.85))) | ((frac_bg >= 0.25) & (fs >= 0.4) & (dm < 40)))]
         if os.environ.get('CUTDBG'):
             for i in np.argsort(-area)[:10]: print(name, int(area[i]), 'dm', round(float(dm[i]), 1), 'sd', round(float(sd[i]), 2), 'fbg', round(float(frac_bg[i]), 2), 'fs', round(float(fs[i]), 2), idx[i] in good)
         pocket = np.isin(lab, good)
     ground |= pocket
     for poly in KEEP_ALL.get(name, ()):   # hand-marked parts wholly inside a building: no ground there at all
         pm = Image.new('L', (w, h), 0); ImageDraw.Draw(pm).polygon(poly, fill=1); ground &= ~np.asarray(pm, bool)
+    if name in FLOOR_MARKS:   # the hand-marked floor areas (see FLOOR_MARKS)
+        box = np.zeros_like(ground)
+        for x0, y0, x1, y1 in FLOOR_MARKS[name]: box[y0:y1, x0:x1] = True
+        hf = local_std(k - ndi.gaussian_filter(k, 2.0), 5)
+        fl = box & ~ground & (blue > -0.025) & (blue < 0.12) & (mid < 0.03) & (k > 0.3) & (k < 0.99) & (hf < FLOOR_HF) & ~thin
+        lab, n = ndi.label(fl | ground); keep = np.unique(lab[ground]); ground |= fl & np.isin(lab, keep[keep > 0])
     obj = ~ground
     # ragged low-contrast fringes (where a building fades into its lit ground): opened away; thin lines are kept
     weak = obj & (d < 14) & ~thin

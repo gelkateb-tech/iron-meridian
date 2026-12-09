@@ -267,6 +267,7 @@ function bunkerHit(p, dmg){ const B = S.bld[p], l0 = B.fort || 0; if (!l0) retur
 // another building loses a level unless the bunker's shield averts it (a roll, only while a bunker works there). The result says what happened
 function bldHit(p, k){ if (k === 'fort'){ const r = bunkerHit(p, BUNKER_HIT); return {k, bunker:true, lost:r.lost, hp:r.hp, lv:r.lv}; }
   const sh = bunkerShield(p); if (sh > 0 && rng() < sh) return {k, shielded:true, lost:0};
+  if (k === 'merc'){ const r = mercHit(p, BUNKER_HIT); return {k, lost:r.lost, hp:r.hp, lv:r.lv}; }   // (the Mercenary Outpost takes it on its health, as the Bunker)
   S.bld[p][k]--; return {k, lost:1}; }
 // the owner's private word on what its bunker took or saved in a strike (the attacker is told only what it wrecked: the bunker stays hidden)
 function bunkerNews(p, hits, by){ const o = S.owner[p]; if (!isSeat(o) || !hits.length) return;
@@ -274,6 +275,24 @@ function bunkerNews(p, hits, by){ const o = S.owner[p]; if (!isSeat(o) || !hits.
   const t = [bk.length ? (bk.some(h => h.lost) ? (l ? `your Bunker was damaged to level ${ROMAN[l]} (health ${Math.round(bunkerHp(p))}/${bunkerHpMax(l)})` : 'your Bunker was destroyed') : `your Bunker took ${bk.length} hit${bk.length > 1 ? 's' : ''} (health ${Math.round(bunkerHp(p))}/${bunkerHpMax(l)})`) : '',
     sh ? `it shielded ${sh} other building${sh > 1 ? 's' : ''}` : ''].filter(Boolean);
   if (t.length) tell(o, `${by ? by + ' at ' : 'At '}${nm}: ${t.join('; ')}.`, bk.some(h => h.lost) ? 'bad' : 'info', p); }
+/* The Mercenary Outpost's health (MERCENARIES 2.2: MERC_LV hp 20 / 30 / 40 on the Bunker's scale; a hit takes BUNKER_HIT): it loses a level when its
+   health falls to the level below's (level III, 40, is down to I at 20 and gone at 0: two hits; II, 30: two; I, 20: one) and mends BUNKER_FIX an
+   hour (mercHour). S.mhp[p] holds a damaged outpost's health (none: full). Wrecked, not taken over, when its province changes hands (mercWreck) */
+const mercHpMax = l => l > 0 ? MERC_LV[Math.min(MERC_LV.length - 1, l)].hp : 0;
+const mercHp = p => { const l = S.bld[p].merc || 0; if (!l) return 0; const h = S.mhp && S.mhp[p]; return h != null ? Math.min(h, mercHpMax(l)) : mercHpMax(l); };
+const mercFull = p => { if (S.mhp) delete S.mhp[p]; };
+function mercHit(p, dmg){ const B = S.bld[p], l0 = B.merc || 0; if (!l0) return {lost:0, hp:0, lv:0};
+  let h = Math.max(0, mercHp(p) - dmg), l = l0; while (l > 0 && h <= mercHpMax(l - 1)) l--;
+  B.merc = l; if (!l || h >= mercHpMax(l)) mercFull(p); else (S.mhp || (S.mhp = {}))[p] = h;
+  const o = S.owner[p]; if (isSeat(o)) tell(o, l ? `Your ${BUILD.merc.name} at ${G.P[p].name} was hit${l < l0 ? `: down to level ${ROMAN[l]}` : ''} (health ${Math.round(mercHp(p))}/${mercHpMax(l)}).` : `Your ${BUILD.merc.name} at ${G.P[p].name} was destroyed. Mercenaries already hired stay with you.`, 'bad', p);
+  return {lost:l0 - l, hp:l ? h : 0, lv:l}; }
+function mercHour(){ if (!S.mhp) return; for (const k in S.mhp){ const p = +k, l = S.bld[p] ? S.bld[p].merc || 0 : 0; if (!l){ delete S.mhp[k]; continue; } S.mhp[k] += BUNKER_FIX; if (S.mhp[k] >= mercHpMax(l)) delete S.mhp[k]; } }
+// province p changes hands (a capture, a treaty, a sale, a gift, a revolt, a fallen nation's land): its outpost, or one going up there, is wrecked,
+// not taken over (contractors do not work for the new holder); mercenaries already hired stay with their nation. o: the holder it had
+function mercWreck(p, o){ const B = S.bld[p], l = B ? B.merc || 0 : 0, c = S.cons[p], cb = !!c && c.k === 'merc'; if (!l && !cb) return;
+  B.merc = 0; mercFull(p); if (cb) S.cons[p] = null; S.queue[p] = S.queue[p].filter(it => it.msl || !isMerc(it.t));
+  if (isSeat(o)) tell(o, `Your ${BUILD.merc.name} at ${G.P[p].name} was wrecked: the province changed hands. Mercenaries already hired stay with you.`, 'bad', p);
+  IM.emit('mercWrecked', p, o); }
 // repairs: every damaged bunker mends BUNKER_FIX health an hour (rules/tick.js)
 function bunkerHour(){ if (!S.bhp) return; for (const k in S.bhp){ const p = +k, l = S.bld[p] ? S.bld[p].fort || 0 : 0; if (!l){ delete S.bhp[k]; continue; } S.bhp[k] += BUNKER_FIX; if (S.bhp[k] >= bunkerHpMax(l)) delete S.bhp[k]; } }
 // the garrison's protection at each level, worked out from the rules' own numbers (BUNKER_LV, DIG_DEF, DIG_CITY, buildCost): the build panel's
@@ -495,6 +514,7 @@ function hurt(a, d, f){
     if (KBY !== null && n > a.u[t]) IM.emit('kill', KBY, a, t, n - a.u[t], KHOW); }
 }
 function capture(p, O){
+  mercWreck(p, S.owner[p]);   // (before the hand-over: the old holder's outpost, MERCENARIES 2.1)
   const prev = S.owner[p], wasCap = isCapital(p), cons = S.cons[p];
   IM.emit('fxCapture', p, O, prev);   // before the owner changes: the client marks the capture on the map
   S.owner[p] = O; ownChanged(); S.cap[p] = null; S.queue[p] = []; S.cons[p] = null; S.bld[p].fort = Math.max(0, S.bld[p].fort - 1); bunkerFull(p);   // (a captured bunker loses a level; the new holder now knows it)

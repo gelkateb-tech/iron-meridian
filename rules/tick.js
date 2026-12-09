@@ -26,6 +26,7 @@ function* tickHourG(){
   hazHour();   // gas and radiation zones, chemical and nuclear stocks of lost cities (rules/air.js)
   spyHour();
   bunkerHour();   // (damaged bunkers mend)
+  mercHour();   // (and damaged Mercenary Outposts)
   rebelHour();
   yield;
   // movement
@@ -261,6 +262,10 @@ function battleStep(hourly){
     const dby = new Map(owners.map(o => [o, new Map()]));   // who hit each side, and how hard (the XP of its losses is shared by it: rules/combat.js hitBy)
     const B = (S.bt || (S.bt = {}))[p] || (S.bt[p] = {h0:S.hour, s:{}}); warDamage(p, 0.5);
     const hz = hazFight(p);   // (a gas or radiation zone: every force here attacks and defends at x0.8 / x0.9, rules/air.js)
+    // a Contract Drone Team here (MERCENARIES 3.1: x1.4 against artillery, rocket artillery and Mobile SAMs): the battle also keeps a damage channel
+    // per such target (u_art ...: every attacker's counter against it, hurt reads it in place of the target's class). Without one nothing changes
+    const gU = S.mc && list.some(a => a.u.mdrn > 0) ? GVSU_T : null;
+    if (gU) for (const o of owners){ const d = dmg.get(o); for (const u of gU) d[UK[u]] = 0; }
     for (const o of owners){
       const av = {soft:0, armored:0, air:0, naval:0}, r0 = K*BATTLE_DMG*(0.8 + rng()*0.4);
       const nU = sides.get(o).reduce((s0, a) => s0 + count(a), 0), nF = sides.get(o).reduce((s0, a) => s0 + frontN(a), 0), dirs = dirsOf(sides.get(o), p, o), F = sideFront(p, dirs);
@@ -271,10 +276,10 @@ function battleStep(hourly){
         const mf = moraleF(a), se = stackEffs(a);   // se: stack efficiency per domain (over the stack limit the force's units deal less)
         const TFo = G.P[p].sea ? null : tuf(G.P[p].terrain || 'plains', o !== S.owner[p], !arctic(o));
         const cB = o !== S.owner[p] ? 1 + 0.1*cmdF(a, 'blitz') : 1, cG = 1 + 0.2*cmdF(a, 'gunner');
-        a._dealt0 = 0; for (const t of UT){ if (!a.u[t]) continue; const base = a.u[t]*st(o, t, 'atk')*m*(t === 'ifv' && riv < 1 && has(o, 'ifv_terr') ? 1 : riv)*r*mf*(TFo ? (t === 'spec' ? rSpecTerr(o, TFo[t]) : TFo[t]) : 1)*cB*(t === 'art' || t === 'sam' || t === 'mlrs' ? cG : 1)*se[DOM_T[t]]; a._dealt0 += base; for (const k of CLASSES) av[k] += base*multO(o, t, k); } }
+        a._dealt0 = 0; for (const t of UT){ if (!a.u[t]) continue; const base = a.u[t]*st(o, t, 'atk')*m*(t === 'ifv' && riv < 1 && has(o, 'ifv_terr') ? 1 : riv)*r*mf*(TFo ? (t === 'spec' ? rSpecTerr(o, TFo[t]) : TFo[t]) : 1)*cB*(t === 'art' || t === 'sam' || t === 'mlrs' ? cG : 1)*se[DOM_T[t]]; a._dealt0 += base; for (const k of CLASSES) av[k] += base*multO(o, t, k); if (gU) for (const u of gU) av[UK[u]] = (av[UK[u]] || 0) + base*multUO(o, t, u); } }
       // (warships no longer add fire to coastal battles from a neighbouring sea zone: they hit what lies within their range, rules/combat.js rangedStep)
       const foes = owners.filter(e => atWar(o, e)), tot = foes.reduce((s, e) => s + hp.get(e), 0);
-      for (const e of foes){ const d = dmg.get(e); let x = 0; for (const k of CLASSES){ const v = av[k]*hp.get(e)/tot; d[k] += v; x += v; } const m = dby.get(e); m.set(o, (m.get(o) || 0) + x); }   // (dby: each side's share of the fire on e, for the XP)
+      for (const e of foes){ const d = dmg.get(e); let x = 0; for (const k of CLASSES){ const v = av[k]*hp.get(e)/tot; d[k] += v; x += v; } if (gU) for (const u of gU) d[UK[u]] += (av[UK[u]] || 0)*hp.get(e)/tot; const m = dby.get(e); m.set(o, (m.get(o) || 0) + x); }   // (dby: each side's share of the fire on e, for the XP; gU: the Drone Team's own channels, MERCENARIES 3.1)
     }
     for (const o of owners){
       let f = 1;
@@ -369,7 +374,8 @@ function* dailyG(){
     for (const R of RES){ const v = N[R.k] + inc.net[R.k]; if (v < 0){ N.short[R.k] = true; N[R.k] = 0; const need = inc.upkeep[R.k] || 0; SU[R.k] = need > 0 ? Math.round(Math.min(1, -v/need)*1000)/1000 : 1; su = true; } else N[R.k] = R.k === 'cash' ? v : Math.min(R.k === 'mp' ? capMp : cap, v); }
     if (su) N.shortU = SU; else delete N.shortU;
     if (isSeat(N.id)){ const D = desk(N.id), st0 = D.stats || (D.stats = {}), mk = st0.made || (st0.made = {}); for (const R of RES) mk[R.k] = (mk[R.k] || 0) + Math.max(0, inc.gross[R.k]); }   // produced over the campaign (statistics)
-    if (isSeat(N.id)){ for (const k of ['oil', 'iron', 'elec', 'cash']) if (N.short[k] && !was[k]) tell(N.id, SHORT_MSG[k], 'bad'); } }
+    if (isSeat(N.id)){ for (const k of ['oil', 'iron', 'elec', 'cash']) if (N.short[k] && !was[k]) tell(N.id, SHORT_MSG[k], 'bad'); }
+    if (S.mc && (N.short.cash || N.short.mp) && mercLeave(N.id)) INCC.v = -1; }   // (one mercenary leaves a day while money or manpower is short: rules/economy.js mercLeave)
   yield;
   moraleDay();   // (morale, casualties and rebels: rules/economy.js)
   recordStats();
