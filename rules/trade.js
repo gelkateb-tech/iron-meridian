@@ -340,8 +340,8 @@ function trRaid(r){ if (r.kind !== 'sea' || r.f <= 0 || r.pause != null) return 
     const esc = escortsAt(r, z, rp.x, rp.y), E = esc.reduce((s0, x) => s0 + navPw(x)*stackEffs(x).sea*(x.u.frig ? 1.25 : 1), 0), pSave = E > 0 ? 1.3*E/(1.3*E + rp.R) : 0, saved = rng() < pSave;
     let dealt = 0, lost = 0;
     if (E > 0 && rp.raiders.length){ const h0 = rp.raiders.reduce((s0, x) => s0 + effHP(x), 0), u0 = rp.raiders.reduce((s0, x) => s0 + count(x), 0), tot = rp.raiders.reduce((s0, x) => s0 + armyHP(x), 0) || 1;
-      const av = {}; for (const e of esc){ const v = sideAV([e], e.owner, (saved ? 3 : 1.6)*(0.8 + rng()*0.4)); for (const k in v) av[k] = (av[k] || 0) + v[k]; } for (const x of rp.raiders) hurt(x, av, 1/tot);
-      const back = {}; for (const x of rp.raiders){ const v = sideAV([x], x.owner, 0.8*(0.8 + rng()*0.4)); for (const k in v) back[k] = (back[k] || 0) + v[k]; } const et = esc.reduce((s0, x) => s0 + armyHP(x), 0) || 1; for (const e of esc) hurt(e, back, 1/et);
+      const av = {}; for (const e of esc){ const v = sideAV([e], e.owner, (saved ? 3 : 1.6)*(0.8 + rng()*0.4)); for (const k in v) av[k] = (av[k] || 0) + v[k]; } hitBy(byShare(esc, count), 'convoy', () => { for (const x of rp.raiders) hurt(x, av, 1/tot); });
+      const back = {}; for (const x of rp.raiders){ const v = sideAV([x], x.owner, 0.8*(0.8 + rng()*0.4)); for (const k in v) back[k] = (back[k] || 0) + v[k]; } const et = esc.reduce((s0, x) => s0 + armyHP(x), 0) || 1; hitBy(byShare(rp.raiders, count), 'convoy', () => { for (const e of esc) hurt(e, back, 1/et); });
       dealt = Math.round(h0 - rp.raiders.reduce((s0, x) => s0 + effHP(x), 0)); lost = u0 - rp.raiders.reduce((s0, x) => s0 + count(x), 0); }
     return {z, x:rp.x, y:rp.y, saved, by:rp.lead, air:rp.air && !rp.raiders.length, ships:rp.raiders.length > 0, subs:rp.raiders.length > 0 && rp.raiders.every(x => x.u.sub && x.u.sub === shipsN(x)), esc, dealt, lost}; }
   return null; }

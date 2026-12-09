@@ -27,7 +27,8 @@ const KEYS = LOBBY.KEYS, T0 = Date.UTC(2026, 11, 4, 12);
   ok('a new device is a new player', LOBBY.isNewPlayer() === true);
   const s0 = await LOBBY.status(); ok('status: offline, not signed in, payments off', s0.online === false && s0.signedIn === false && s0.payments === false, s0);
   const pr = await LOBBY.profile(); ok('profile: name Commander, the rank placeholder (Recruit, level 1, 0 of 50 XP), an empty record', pr.name === 'Commander' && pr.rank.name === 'Recruit' && pr.rank.level === 1 && pr.rank.xp === 0 && pr.rank.xpNext === 50 && /<svg/.test(pr.rank.insignia(24)) && pr.record.games === 0 && pr.record.best === null, pr);
-  ok('rankOf is one small function that ignores what it is given today', JSON.stringify(Object.assign({}, LOBBY.rankOf({ xp: 9999 }), { insignia: 0 })) === JSON.stringify(Object.assign({}, LOBBY.rankOf(null), { insignia: 0 })));
+  // (XP and ranks, 2026-12-04: rankOf reads the XP profile now. Without rank-insignia.js loaded, as here, it is Recruit for everyone; no profile or an old one: 0 XP, level 1)
+  ok('rankOf: no profile, or one from before XP, is Recruit level 1 with 0 XP', [null, {}, { name: 'Commander' }].every(P => (r => r.name === 'Recruit' && r.level === 1 && r.xp === 0)(LOBBY.rankOf(P))));
   const w = await LOBBY.wallet(); ok('wallet: 0 gold, no subscription', w.gold === 0 && w.sub === null, w);
   const se = await LOBBY.seasons(); ok('seasons: inactive with a reason', se.active === false && se.enabled === false && se.why && se.text, se);
   const nw = await LOBBY.news(); ok('news: three posts with date, title, text and picture', nw.length === 3 && nw.every(n => n.date && n.title && n.text && n.image), nw);

@@ -101,7 +101,7 @@ function linkHour(){ if (!S.links) return;
     const B = r.bld; if (!B) continue;
     if (S.owner[r.a] !== B.n || S.owner[r.b] !== B.n){ r.bld = null; linkSave(r, false); if (isSeat(B.n)) tell(B.n, `Link works ${G.P[r.a].cityName || G.P[r.a].name} – ${G.P[r.b].cityName || G.P[r.b].name} abandoned: the province was lost.`, 'bad', r.a); continue; }
     if (r.dmg > 0) continue;
-    if (--B.h <= 0){ if (B.k === 'rail') r.rail = B.lv; else r.road = B.lv; r.bld = null; linkSave(r); LINKD++;
+    if (--B.h <= 0){ if (B.k === 'rail') r.rail = B.lv; else r.road = B.lv; r.bld = null; linkSave(r); LINKD++; IM.emit('linkBuilt', B.n, r.a, r.b, B.k, B.lv);   // (the player's XP: xp.js)
       if (isSeat(B.n)){ tell(B.n, `${B.k === 'rail' ? RAIL_NAME[B.lv] : LINK_NAME[B.lv]} opened: ${G.P[r.a].cityName || G.P[r.a].name} – ${G.P[r.b].cityName || G.P[r.b].name}.`, 'good', r.a); fxAt('ready', r.a, {}, null, B.n); } } } }
 function legHours(a, from, to){ const w = G.P[from].nb.get(to);
   if (G.P[to].sea || !ground(a)) return w*24/legSpeed(a, from, to);

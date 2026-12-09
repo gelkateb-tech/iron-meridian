@@ -1,0 +1,2 @@
+FLAG
+- 2. The leaf count does not match picture 2; it has 11 leaves instead of 10.

@@ -277,6 +277,7 @@ function consHour(p){ const c = S.cons[p];
     if (S.owner[p] < 0){ S.cons[p] = null; return; }
     if (c.k === 'annex'){ if (S.owner[p] !== c.o){ S.cons[p] = null; return; } if ((c.h -= 1) <= 1e-9) annexDone(p); return; }   // Annex City (rules/economy.js): whole hours
     if ((c.h -= consStep(c)) <= 1e-9){ const f0 = c.k === 'rec' ? recBefore(p) : null; S.bld[p][c.k] = c.lvl; S.cons[p] = null; if (f0) recRetime(p, f0); if (c.k === 'fort') bunkerFull(p);
+      IM.emit('built', S.owner[p], p, c.k, c.lvl);   // (the player's XP for a building level: xp.js)
       if (isSeat(S.owner[p])) tell(S.owner[p], `${BUILD[c.k].name}${BUILD[c.k].max > 1 ? ' ' + ROMAN[c.lvl] : ''} completed in ${G.P[p].cityName || G.P[p].name}.${f0 && f0.length ? ' Units in training there will be ready sooner.' : ''}`, 'good', p);
       if (S.cq && S.cq[p]) cqNext(p); } }   // (the construction queue: the next one starts now)
 /*@DEV*/

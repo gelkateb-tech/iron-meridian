@@ -258,6 +258,7 @@ function battleStep(hourly){
     }
     const hp = new Map(owners.map(o => [o, sides.get(o).reduce((s, a) => s + armyHP(a), 0)]));
     const dmg = new Map(owners.map(o => [o, {soft:0, armored:0, air:0, naval:0}]));
+    const dby = new Map(owners.map(o => [o, new Map()]));   // who hit each side, and how hard (the XP of its losses is shared by it: rules/combat.js hitBy)
     const B = (S.bt || (S.bt = {}))[p] || (S.bt[p] = {h0:S.hour, s:{}}); warDamage(p, 0.5);
     const hz = hazFight(p);   // (a gas or radiation zone: every force here attacks and defends at x0.8 / x0.9, rules/air.js)
     for (const o of owners){
@@ -273,7 +274,7 @@ function battleStep(hourly){
         a._dealt0 = 0; for (const t of UT){ if (!a.u[t]) continue; const base = a.u[t]*st(o, t, 'atk')*m*(t === 'ifv' && riv < 1 && has(o, 'ifv_terr') ? 1 : riv)*r*mf*(TFo ? (t === 'spec' ? rSpecTerr(o, TFo[t]) : TFo[t]) : 1)*cB*(t === 'art' || t === 'sam' || t === 'mlrs' ? cG : 1)*se[DOM_T[t]]; a._dealt0 += base; for (const k of CLASSES) av[k] += base*multO(o, t, k); } }
       // (warships no longer add fire to coastal battles from a neighbouring sea zone: they hit what lies within their range, rules/combat.js rangedStep)
       const foes = owners.filter(e => atWar(o, e)), tot = foes.reduce((s, e) => s + hp.get(e), 0);
-      for (const e of foes){ const d = dmg.get(e); for (const k of CLASSES) d[k] += av[k]*hp.get(e)/tot; }
+      for (const e of foes){ const d = dmg.get(e); let x = 0; for (const k of CLASSES){ const v = av[k]*hp.get(e)/tot; d[k] += v; x += v; } const m = dby.get(e); m.set(o, (m.get(o) || 0) + x); }   // (dby: each side's share of the fire on e, for the XP)
     }
     for (const o of owners){
       let f = 1;
@@ -283,7 +284,8 @@ function battleStep(hourly){
       const d = dmg.get(o), tot = hp.get(o);
       const escorted = G.P[p].sea && sides.get(o).some(b => shipsN(b) > 0);
       const bs = B.s[o];
-      for (const a of sides.get(o)){ const u0 = {...a.u}; hurt(a, d, f*atSeaF(p, a, escorted)/tot*(o === S.owner[p] ? 1 - 0.12*cmdF(a, 'shield') : 1)*digF(a)); cmdXP(a, (a._dealt0 || 0)*0.5); for (const t of UT) if (u0[t] > a.u[t]) bs.lost[t] = (bs.lost[t] || 0) + u0[t] - a.u[t]; }
+      const by = dby.get(o), bs0 = [...by.values()].reduce((x, y) => x + y, 0); if (bs0 > 0) for (const [e, v] of by) by.set(e, v/bs0);
+      for (const a of sides.get(o)){ const u0 = {...a.u}; hitBy(bs0 > 0 ? by : null, 'battle', () => hurt(a, d, f*atSeaF(p, a, escorted)/tot*(o === S.owner[p] ? 1 - 0.12*cmdF(a, 'shield') : 1)*digF(a))); cmdXP(a, (a._dealt0 || 0)*0.5); for (const t of UT) if (u0[t] > a.u[t]) bs.lost[t] = (bs.lost[t] || 0) + u0[t] - a.u[t]; }
       if (hourly){ bs.hp.push(Math.round(sides.get(o).reduce((s0, a) => s0 + armyHP(a), 0))); if (bs.hp.length > 96) bs.hp.shift(); }   // (the history keeps one point per game hour)
     }
     // morale: a force in a fight loses 1 a game hour (not a garrison holding its city against a rising: risingHold) and 40 × the share of its health lost, spread over the hour's battle steps (the break and retreat check is hourly: armyUpkeep)
@@ -295,7 +297,7 @@ function battleStep(hourly){
     for (const a of list) if (count(a) === 0) IM.emit('fxWreck', p, owners, a);   // the client draws the wreck where its seat fought or can see
     for (const a of list) if (count(a) === 0 && a.cmd != null) cmdLost(a);
     for (const a of list) if (count(a) === 0) for (const me of here){
-      if (a.owner === me) tell(me, `${armyName(a)} was destroyed at ${G.P[p].cityName || G.P[p].name}.`, 'bad', p);
+      if (a.owner === me) tell(me, `Force lost in ${G.P[p].cityName || G.P[p].name}: ${armyName(a)}.`, 'bad', p);
       else if (!(a.rebel && S.rbl && S.rbl.some(e => e.id === a.id && e.o === me))) tell(me, `${armyLabel(a, me)} destroyed at ${G.P[p].cityName || G.P[p].name}.`, 'good', p);   // (a rising crushed: rebelHour reports it once)
     }
   }

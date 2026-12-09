@@ -12,7 +12,8 @@ Two kinds of picture:
   category, unit unlock, unique upgrade and shared upgrade type (R_SHARE), 1K), every one with the same R_STYLE paragraph
   and each unit's R_LOOK; sources saved as webp q92; --prep-research crops and shrinks them into assets/art/ (banners
   rbs-<category>.webp 2240x560, icons ri-<key>.webp 256x256, with a light grain)
-- LOBBY_PICS: the menu, shop and deal pictures and the 12 menu icons (lb-*; --prep-lobby makes assets/art/lb-*.webp)
+- LOBBY_PICS: the menu, shop and deal pictures and the 12 menu icons (lb-*; --prep-lobby makes assets/art/lb-*.webp), and the 30 rank
+  insignia (rk-01 .. rk-30, cut out the same way; --prep-lobby makes assets/art/rk-*.webp)
 - MOMENTS: the war warning's and the end screens' wide scenes (21:9 at 2K, the start screen's room sent with --ref; see MOMENTS)
 - GROWS: the next level of a building made from the picture of the level before (ba-<before>.png, shrunk to SHRINK in
   the middle of the frame) with a list of additions, so the levels share their pieces and grow visibly
@@ -739,6 +740,51 @@ LOBBY_PICS['lb-news-2'] = _lb('scene', '16:9', '1K', ['assets/art-src/lb-news-2.
     "16:9 image.")
 LOBBY_PICS['lb-news-2']['rev'] = ("Picture 2 is the first version of this picture: the new one should keep its scene, camera and "
     "look, but its tank must be a clearly different, made-up design that does not look like any real tank.")
+# ---- THE 30 RANK INSIGNIA (owner, 2026-12-04: "make all 30 with Gemini ... in our new icon style, clear at phone size"). Names rk-01 ..
+# rk-30 (rank 1 Recruit .. 30 Commander-in-Chief), 'cut' lobby pictures: drawn on grey, cut out by cutout() like the lb-ic-* menu icons, and
+# --prep-lobby makes assets/art/rk-NN.webp (128 px) and rk-NN@2x.webp (256 px). Each is sent with its code-drawn insignia (rank-insignia.js,
+# rendered on the art grey as assets/art-src/rk-ref-NN.png) as the layout guide, so the families and the counts of chevrons, rockers, bars and
+# stars stay the same, plus the two Style 2 icons for the look. The page shows them only behind a switch (index.html RANK_ART); the code-drawn
+# set stays the default until the owner OKs these.
+RK_DESIGN = [
+    "Recruit: one single plain horizontal bar of olive-green enamel with rounded ends, nothing on it (no chevron yet)",
+    "Private: exactly ONE olive-green enamel chevron pointing up (an upside-down V band)",
+    "Private 2nd Class: exactly TWO olive-green enamel chevrons pointing up, stacked one above the other with a small gap",
+    "Private 1st Class: exactly THREE olive-green enamel chevrons pointing up, stacked with small gaps",
+    "Specialist: a navy-blue enamel heraldic shield (flat top, pointed bottom) with exactly ONE polished gold chevron pointing up in its middle",
+    "Specialist 2nd Class: a navy-blue enamel heraldic shield with exactly TWO polished gold chevrons pointing up, stacked",
+    "Specialist 1st Class: a navy-blue enamel heraldic shield inside a thick polished gold frame, with exactly THREE gold chevrons pointing up, stacked",
+    "Lance Corporal: exactly TWO polished gold chevrons pointing up, stacked one above the other",
+    "Corporal: exactly THREE polished gold chevrons pointing up, stacked",
+    "Sergeant: exactly THREE polished gold chevrons pointing up, and under them exactly ONE gold rocker (a band curving down like a smile)",
+    "Staff Sergeant: exactly THREE polished gold chevrons pointing up, and under them exactly TWO gold rockers (bands curving down like a smile), set clearly apart",
+    "Gunnery Sergeant: exactly THREE polished gold chevrons pointing up, a small polished SILVER five-pointed star under them, then exactly TWO gold rockers curving down",
+    "Sergeant 1st Class: exactly THREE polished gold chevrons pointing up, and under them exactly THREE gold rockers curving down",
+    "Master Sergeant: a crimson-red enamel heraldic shield carrying exactly THREE gold chevrons pointing up and, under them, exactly TWO gold rockers curving down",
+    "First Sergeant: a crimson-red enamel heraldic shield carrying exactly THREE gold chevrons pointing up, a big polished SILVER diamond (a rhombus) under them, then TWO gold rockers",
+    "Sergeant Major: a crimson-red enamel heraldic shield carrying THREE gold chevrons, a small SILVER star and TWO gold rockers, with a gold laurel wreath of a few fat leaves curving up both sides of the shield",
+    "Warrant Officer: a short horizontal tab of teal enamel with rounded corners, with exactly ONE polished gold diamond (a rhombus) in its centre",
+    "Chief Warrant Officer: a wider horizontal tab of teal enamel with rounded corners, with exactly TWO polished gold diamonds side by side",
+    "Second Lieutenant: exactly ONE upright bar of polished GOLD, a tall rounded rectangle standing vertically",
+    "First Lieutenant: exactly ONE upright bar of polished SILVER, a tall rounded rectangle standing vertically",
+    "Captain: exactly TWO upright bars of polished SILVER standing side by side, parallel, with a clear gap between them",
+    "Major: one polished GOLD leaf pointing up, oak-like with a few rounded notches along each edge, a midrib and a short stem",
+    "Lieutenant Colonel: one polished SILVER leaf pointing up, oak-like with a few rounded notches along each edge, a midrib and a short stem",
+    "Colonel: a pair of polished SILVER spread wings with a small silver shield between them, and one small gold star on the shield",
+    "Brigadier General: a navy-blue enamel shoulder board (a wide rounded rectangle) with exactly ONE big polished gold five-pointed star in the centre",
+    "Major General: a navy-blue enamel shoulder board (a wide rounded rectangle) with exactly TWO polished gold five-pointed stars side by side",
+    "Lieutenant General: a navy-blue enamel shoulder board (a wide rounded rectangle) with exactly THREE polished gold five-pointed stars in a triangle (one above, two below)",
+    "General: a navy-blue enamel shoulder board (a wide rounded rectangle) with exactly FOUR polished gold five-pointed stars in a two-by-two square",
+    "General of the Army: a round navy-blue enamel disc with exactly FIVE polished gold five-pointed stars set in a ring",
+    "Commander-in-Chief: a round crimson-red enamel medal with one big polished gold five-pointed star on it, inside a gold laurel wreath of fat leaves",
+]
+for _i, _d in enumerate(RK_DESIGN, 1):
+    LOBBY_PICS[f'rk-{_i:02d}'] = _lb('cut', '1:1', '1K', [f'assets/art-src/rk-ref-{_i:02d}.png'] + LB_G2,
+        f"A player rank insignia for a strategy game, rank {_i} of 30, {_d}. The first attached picture is a flat diagram of this insignia: copy its "
+        "shapes, their number, their order from top to bottom and their colours exactly, but render it as a solid, thick, glossy "
+        "enamel-and-metal badge like the other attached icons, tilted slightly so it is seen in three-quarter view from slightly above, "
+        "with depth on its edges. Bold, simple, chunky shapes with clear gaps between them, so the count reads at 24 pixels. The insignia "
+        "is the only object: no ribbon, no pin, no backing card, no extra decoration beyond what is described.")
 LB_OUT = {'21:9': (1680, 560), '1:1': (512, 512), '2:3': (480, 720), '16:9': (800, 450)}   # --prep-lobby sizes (a 21:9 picture: its middle 3:1 strip)
 LB_REVIEW = (
     "You are the quality checker for the menu and shop pictures of a strategy game. Picture 1 is the NEW picture to check. {refs}\n\n"
@@ -762,6 +808,10 @@ def lb_text(name):
     return P['text'] + '\n\n' + sc + ('\n\n' + LB_WIDE if P['aspect'] == '21:9' else '')
 def lb_review_text(name, refs):
     P = LOBBY_PICS[name]; cut = P['kind'] == 'cut'
+    if name.startswith('rk-'): return LB_REVIEW.format(refs='Picture 2 is the flat layout diagram it was made from: the shapes, their COUNT (chevrons, rockers, bars, stars, diamonds), order and colours must match it, but the new picture must be a glossy 3D badge, not flat. Pictures 3 and 4 are the style references (glossy game icons): compare the style only.',
+        what=f"a player rank insignia, rank {int(name[3:])} of 30, {RK_DESIGN[int(name[3:]) - 1]}; a glossy enamel-and-metal badge in three-quarter view.", style='a glossy game-icon render like pictures 3 and 4: bold simple shapes, shine and highlights, a light rim, a thin dark navy outline, three-quarter view from slightly above, light from the upper left; not a photograph, not a flat drawing. It must also match picture 2 in the number and kind of its parts.',
+        frame='one insignia, whole, centred, filling about 80 percent of the frame, on a plain flat light grey background with no shadow plate, ground or other objects; readable at 24 pixels.').replace(
+        'emblems, logos, trademarks, real insignia or recognisable real person', 'national emblems, logos or trademarks (the generic rank shapes asked for, chevrons, rockers, bars, leaves, wings, stars and laurels, are fine)')
     rt = P['rev'] if P.get('rev') else ('The other attached picture(s) are the style references it was made from (glossy game icons' + (', the first one the gold icon whose bars it must match' if LB_GOLD[0] in refs and name.startswith('lb-gold') else '') + '): compare the style only.') if cut else \
          ('Picture 2 is the style reference: the game\'s command room. Compare the palette and the look only, not the subject.' if refs else 'There is no reference picture.')
     style = ('a glossy game-icon render like the references: bold simple shapes, shine and highlights, a light rim, a thin dark navy outline, '
@@ -782,7 +832,7 @@ def prep_lobby(names):
         if P['kind'] == 'cut':
             src = os.path.join(OUT, f'{n}.png')
             if not os.path.exists(src): print(f'{n}: not made'); continue
-            im = Image.open(src).convert('RGBA'); px = 128 if n.startswith('lb-ic-') else 256
+            im = Image.open(src).convert('RGBA'); px = 128 if n.startswith(('lb-ic-', 'rk-')) else 256
             im.resize((px, px), Image.LANCZOS).save(dst, 'WEBP', quality=90, method=6)
             if px == 128: im.resize((256, 256), Image.LANCZOS).save(dst[:-5] + '@2x.webp', 'WEBP', quality=90, method=6)
         else:
@@ -2744,6 +2794,7 @@ def review_what(name):
 
 def review_refs(name):
     if name in REF_USED: return REF_USED[name]
+    if name in LOBBY_PICS: return list(LOBBY_PICS[name]['refs'])   # (a batch collected in a later run: the lobby picture's own references)
     if name in UNIT_LOOKS: return [os.path.relpath(p, ROOT) for p in (ul_path(r) for r in UNIT_LOOKS[name]['refs']) if p]
     if name in GROWS:
         q = os.path.join(OUT, f'ba-{GROWS[name][0]}.png'); return [os.path.relpath(q, ROOT)] if os.path.exists(q) else []
