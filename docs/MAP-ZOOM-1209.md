@@ -58,3 +58,35 @@ on and its neighbours are made ahead and kept in memory (tuned once, on the fina
   checks, about $0.80. Recommended.
 
 File budget: the Dev Build is at 453 of 500 files, so the texture ships as a few large pages (about 16), and a phone loads only the pages in view.
+
+## Texture tests, 10 December (owner 22:25: "Show me the test pictures, Ankara, the Amazon and the snow, before building the full texture")
+
+Every test square is the same frame as a desktop shot of today's map (tools/zoom-probe.js at local noon; hex 12, 31, 150 and 240 px),
+drawn in the game's own projection. Pictures: shots/2026-12-10/map-texture/ (one sheet per area: Ankara, the Amazon around Manaus, the
+Caucasus around Elbrus for snow; the (b) sheet; the (c) swatches). Tools: tools/map-tex-test.py (data into the frame, colours, the mix),
+tools/map-tex-blender.py (Blender lighting), tools/map-tex-gemini.py (the Gemini pictures). Data: NOAA ETOPO 2022 and Natural Earth I
+(public domain), fetched by a helper session on the iron-meridian environment, branch claude/mapdata-step1b-1796873631 (mapdata/README.md).
+
+- (a) Blender from public-domain data. Real relief lit from the top left with cast shadows, snow above the real snow line (by latitude,
+  less on steep slopes), bare rock on steep high slopes. Natural Earth only gives pale atlas colours, so each of its 13 colours is mapped
+  to a natural colour from orbit (jungle, taiga, forest, farmland, steppe, desert, tundra, ice, marsh ...). The sea edge comes from the
+  elevation (Natural Earth's coast is simplified into steps). Free. Sharp at far and mid zoom; at the closest zooms, the shippable 1' data
+  (about 1.8 km a pixel) is soft.
+- (b) Gemini-painted tiles (12 pictures). Beautiful far and mid, but: two neighbouring close tiles painted apart do not meet (the Caucasus
+  snow line jumps at the join), it invents geography (Amazon rivers that are not ours, a whole painted city around Ankara, where the game
+  draws its own), and each zoom level is painted separately. Not recommended.
+- (c) Mix: (a), plus 10 Gemini ground swatches (forest, jungle canopy, farmland, steppe, desert, rock, snow, tundra, marsh, town edge)
+  laid in world space by land type, as fine detail (light and shade, a fifth of their colour), each laid twice at two sizes and angles so
+  no repeat shows. Adds the detail the data lacks at the closest zooms (the jungle canopy, fields, scree). Recommended.
+
+File size (measured: about 0.7 bits a land pixel in WebP, about what today's terrain.webp has): the world at 1' is about 7 MB in about 16
+pages (a phone loads the pages in view); 30" about 28 MB; 15" about 110 MB (not shippable). (c) adds about 2 MB of swatches. An optional
+mountain add-on (15" relief for mountain areas only, about 10 MB) gives the sharp close-zoom mountains of the sheets' last column.
+Today's terrain.webp: 877 KB. Phone speed is measured in the game after the pick (the texture must be in the game first).
+
+Not in the test pictures: the game's own layers (rivers, borders, names, cities, the player's green tint) and the game's own coastline:
+in the game, the land and sea edge comes from the game's coast data, so the texture always meets the sea the game draws. Natural Earth has
+no rivers; the game draws its own.
+
+Gemini spent: about $1.70 (22 pictures; the estimate per picture was $0.034, the real cost about $0.07 with the model's thinking tokens;
+one reply was lost to a script bug before it was saved and is logged at its estimate). Balance about $15.07.
