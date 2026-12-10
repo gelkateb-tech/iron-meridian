@@ -112,6 +112,7 @@ Start here in a fresh session. Read in this order:
 - Planes on top: only the same owner's planes go over ground units today. Should allies count as the same side?
 - Clouds point 9 (rain storms are rules: they ground aircraft and slow forces): a keep them shown another way / b draw rain like the blizzards / c remove rain storms from the rules.
 - Tripo: all nations' units; the old look flashing before a sheet loads; mixed looks.
+- Tripo picks (shots/2026-12-10/tripo-redo/, reply messages/2026-12-10/22-43-reply-tripo.md): sheets 01-09 old or new per unit; sheet 10 soldier pictures (SF, Paratroopers; Marines new or old); Rocket Artillery or SAM option 1 (11) or 2 (12). Tripo still 30 credits; nothing built.
 - City size table (docs/CITY-*.md, the cities test report). Growth 1%/day. Supertall.
 - Dug-in icon zoom: the proposed value comes with the fixes-1210b shots.
 - World texture (merged into the session branch 2b61dfb4; sheets shots/2026-12-10/map-world/): 1 the mountain add-on is 60 MB not ~17 MB: keep full, or a smaller footprint (relief over 1200 m, or r20 only over 1500 m)? 2 keep the snow-line fix on high plateaus (Tibet was all white)? 3 square paint patches at the closest phone zooms: keep, or a smoother finish for r20 only? 4 phone settled render +0.35 to +0.75 s (slowed phone): accept, or a follow-up to win part back?
@@ -122,7 +123,7 @@ Start here in a fresh session. Read in this order:
 
 ## Balances
 
-- **Gemini:** about $12.3 (10 Dec evening; tools/gen-art.py guard; floor $5; cost first; stop and ask past $12 in one job).
+- **Gemini:** about $9 or less (10 Dec 22:50: $12.3 less the Tripo session's $3.20; fx, ui-polish and peace-icon jobs capped at $1.50, $1.00, $1.00 still running. Each branch logs its own spend, so add them up; tools/gen-art.py guard; floor $5; cost first; stop and ask past $12 in one job).
 - **Tripo:** 30 credits at 22:16 UTC 10 Dec (the owner's $32 top-up had not arrived yet).
 
 ## Rules a new session must keep (short; full text in docs/STANDING-RULES.md)
