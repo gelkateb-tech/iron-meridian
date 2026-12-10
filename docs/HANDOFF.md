@@ -4,6 +4,15 @@ Read first: docs/STANDING-RULES.md, then this section, then docs/OWNER-NOTES-202
 
 ## Where things stand (10 December)
 
+- **10 Dec ~15:00 UTC (overnight rules still on).** Since 12:45, merged into this branch and pushed:
+  - icons-1210 (64aef27d): shield side buttons, jet tag, dug-in shield, profile hologram (real 360° turn), shop tabs hidden. docs/ICONS-1210.md (7 owner questions).
+  - map-bubbles-1210 (4ee642b3): one bubble kind on every city and countryside province, name declutter, anchors from hex 40-55 (DECISIONS MAP-18; 8 owner questions in the agent's report, sheets shots/2026-12-10/bubbles/).
+  - Day/night line fixed (89ed2204): the far light's copies met at the sun's meridian; now one repeating fill. Owner checks on the Dev Build (not reproducible in the software renderer).
+  - Golden same after each; build 479 files.
+- **Running:** roads round two (worktree agent, Opus high, branch roads2-1210: dead-end dots, stubs, crossings with no junction, spur triangles; movement unchanged). World texture cloud session (render ~13:30 → ~00:30 UTC, mountain add-on after). Tripo session (credits 30 left; waits for top-up).
+- **Waits for the world texture:** clouds (realistic, on the globe, fade sooner), snow detail, preload/keep zoom levels.
+- **Morning:** Dev Build from this branch + ONE reply (finished, Dev Build, every question), merged with the Tripo session's list.
+
 - **10 Dec 12:45 UTC (overnight, owner rules verbatim in docs/OWNER-NOTES-2026-12-10.md "overnight rules").** Done since 11:15 and on this branch (60405d74 + later):
   - All helper jobs merged: quick fixes, the plane landing rule (AIR-7), the Nuclear Submarine and globe proposals, the 30 city buildings (36 in CB_META).
   - City levels look: the 7 levels side by side desktop + phone (shots/2026-12-10/city-look/city-levels-1-7-*.jpg). Istanbul fixed: cityLandK grows a town's radius by the sea inside its circle (Istanbul 973 buildings, Ankara 662; levels 15/47/143/299/437/662/973). Istanbul has fewer high-rises than Ankara on desktop (narrow land: tall towers must lean onto land) — owner question.
