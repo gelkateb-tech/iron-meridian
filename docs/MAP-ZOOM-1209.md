@@ -144,3 +144,94 @@ other countries' grey lighter over the new ground. Done: over the new ground (th
 the grey tint of other countries and independents is taken out before the coats, and the deepening coat leaves the grey out, so jungles stay
 green and deserts warm; borders still mark the countries. Sheet: shots/2026-12-10/map-texture/v85-warm-grey-lighter.jpg (as sent | lighter;
 tools/zoom-probe.js --mtxgrey 0 for the "as sent" side).
+
+## Full world texture (10 December, branch maptex-world)
+
+The approved look on the whole world: way (c), Blender light, warm grade 'g', the 10 Gemini ground swatches already made (no new pictures),
+MTX.grey 0.85 and the deepening coat kept (own green and enemy red solid up close). `?tex=0` still shows today's ground.
+
+Data (public domain, in their own folder outside the repo, read with `python3 -I`): ETOPO 2022 60s and Natural Earth I at 1' for r 1.25,
+2.5 and 5 (area-averaged by 4, 2, 1 on one world grid, so every page samples the same grid); 157 ETOPO 2022 15" tiles for the mountain add-on
+(r 10 and 20).
+
+How (tools):
+- tools/map-world-mask.js: the game's own land (its coast rings) at 4 px a map unit. tools/map-world-plan.py: the pages (512 px, one grid for
+  all levels, each level's pages a quarter of the coarser one's): every page on land (grown 2 units) at r 1.25-5; the add-on where the land
+  has over 800 m of relief within 13' (12.4% of land), faded out over 1 map unit (17.6% of land with the fade, 15% weighted by it).
+- tools/map-world-pages.py: regions of 4 x 4 pages with a 160 px apron, the same steps and grade as the test areas, with each texel row's own
+  ground size; the mottle and swatch placement in world space and the data on fixed world grids, so pages meet without a seam; water filled
+  (push-pull) and clipped to the game's land as before. tools/map-world-all.sh runs it level by level, two workers (one prepares while the
+  other's Blender renders). Times on the cloud machine: r 1.25 6 min, r 2.5 18 min, r 5 50 min, r 10 88 min, r 20 236 min.
+- tools/map-world-pack.py: each level's pages in one pack file (r 20 in four: the host takes at most 15 MB a file), the page table (MTX_W)
+  written into index.html.
+
+Three fixes found on the whole world (not visible in the three test areas):
+- Swatch repeats: one swatch tile laid again and again over a wide even ground (the Greenland ice, the Amazon canopy at r 5) showed stripes or a
+  grid of dots. A swatch copy only a few texels wide at the equator now fades to its own mean colour, and the tiles' placement is warped
+  smoothly in world space so repeats no longer line up.
+- Snow on high plateaus: the snow line was one curve by latitude, which put the whole Tibetan plateau (98% of it) and most of the Pamir and
+  Karakoram under snow. Below 40 degrees (fading out by 50) the line is now at least the mean height round about (1.25 degree box) + 600 m:
+  Tibet is brown with snow on its ranges (3%), the Karakoram 23%, the Pamir 19%, Everest's area 52%; the Alps, the Caucasus, the Andes,
+  the Rockies and Greenland are unchanged. tools/map-world-snowfix.py lists the regions it changes (36 of the 499 regions were made again).
+- The loader first preloaded the next level over the whole render layer (2-3x the screen: 107-119 pages decoded far out on a phone) and drew
+  the map again for every page that arrived (a full render each time). Now a level loaded ahead is fetched over the screen only, and the map
+  is drawn again once the pages asked for are in (or every 0.6 s).
+
+Size and files:
+
+| Level | Pages | Size | Files |
+|---|---|---|---|
+| r 1.25 | 52 | 0.37 MB | 1 |
+| r 2.5 | 161 | 1.38 MB | 1 |
+| r 5 | 503 | 5.73 MB | 1 |
+| r 10 (add-on) | 776 | 13.94 MB | 1 |
+| r 20 (add-on) | 2123 | 46.01 MB | 4 |
+| all | 3615 | 67.43 MB | 8 |
+
+The world at 1': 7.5 MB (6.7 MB estimated). The mountain add-on: 60 MB, not the 17 MB estimated from the test areas: the world's mountain
+pages hold 1.6-2.0 bits a texel, not 0.8-1.0 (rougher ground than the Caucasus and Ankara test areas, and the footprint's fade). Dev Build 472
+files (limit 500; the 15 test pages went, 8 packs came), 137.7 MB. A phone fetches only the pages in view (each by its own byte range):
+measured 0.5-1.7 MB far out, 0.2-1.6 MB at hex 31, 0-0.5 MB close in.
+
+Loader (index.html MAP-TEX, mtxDraw): a page is asked for by its byte range of the pack; a host that answers with the whole pack instead is
+detected (the pack's size) and the pack is kept and sliced; a ranged request that fails or comes back unusable is tried once as a whole-pack
+fetch; a pack that fails twice is given up (today's ground stays). Chrome honours ranges on file:// too; whether the published host does is
+not known yet (if it does not, a phone fetches a whole pack, up to 14.7 MB, for its first page of that level). Each page is decoded on its
+own (createImageBitmap), drawn with its edges snapped to device pixels; a page not in yet shows a piece of the coarser level's page.
+
+Memory: a decoded page is 1 MB (512 x 512 x 4). Kept: the pages in view plus least recently used ones up to 72 on a touch device, 160
+otherwise (measured on the phone: 53-64 far out, 72 closer in).
+
+Phone speed (tools/map-tex-speed.js: iPhone 14 Pro screen, processor slowed 4x; the median of 5 full map renders, the render made when a zoom
+or pan settles; pages in: from setting the view until every page asked for is in and drawn):
+
+| Zoom | Ankara today / new | Himalaya today / new | Amazon today / new | Pages in (A / H / Am) |
+|---|---|---|---|---|
+| far (hex 12) | 1560 / 2317 ms | 1295 / 1888 ms | 915 / 1256 ms | 3.3 / 2.6 / 2.4 s |
+| mid (hex 31) | 1267 / 1701 ms | 1085 / 1589 ms | 859 / 1293 ms | 2.5 / 2.5 / 2.2 s |
+| near (hex 147) | 587 / 1064 ms | 574 / 1080 ms | 551 / 898 ms | 1.5 / 1.5 / 1.2 s |
+| closest (hex 240) | 633 / 1095 ms | 599 / 1082 ms | 495 / 756 ms | 1.2 / 1.1 / 0.9 s |
+
+So +0.35-0.75 s a settled render on the slowed phone (about a quarter of that on a fast phone), more than the test areas' +0.1-0.3 s: the
+pages now cover all land on screen (two levels while one fades into the next), and the tint's grey removal and deepening coat run over the
+whole layer. Not tuned further here; possible later: skip the old detail tiles under the new ground (they are drawn and then covered; they
+also carry the sea, which is hands-off), and merge the coats into one pass.
+
+Seams: none seen at the two region corners shot at every zoom (seam-mountains in the Qinling, seam-plains in New Mexico; red ticks mark the
+corner) nor between the levels as they fade. Each region fills its own water, but water is under the game's sea everywhere.
+
+Shots (tools/map-world-shots.py, hex 12, 31, 146.8, 240, local noon, desktop 1440 x 900 and iPhone 14 Pro):
+shots/2026-12-10/map-world/ on the shots branch: Ankara, the Amazon, the Caucasus (at war with Russia), the Sahara, the Himalaya, Siberia's
+Arctic coast (purple: the game's polar night at 72.6 N in mid November), the US Midwest, Southeast Asia, Australia, Karakoram, Pamir, the two
+seam corners; Himalaya and Caucasus also with today's ground (-today). r20-texels-caucasus-approved-test-vs-world.jpg: the same spot from the
+approved test page and the world page (the same grade); himalaya-phone-hex240-full-size-crop.jpg: the phone at the closest zoom, full size.
+
+Checks: `bash tools/mkpage.sh && node tools/split-golden.js 10 12345`: GOLDEN same, ERRORS none (after the last change).
+
+For the owner:
+- The mountain add-on is 60 MB, not about 17 MB (a phone still fetches only the pages in view). Keep it at full quality (as is), or a
+  smaller footprint (relief over 1200 m, or r 20 only where the relief is over 1500 m)?
+- The snow line fix on high plateaus (Tibet brown with snowy ranges; before, all white): keep?
+- On a phone at the closest zooms the grade's paint strokes (the Kuwahara step) show as square patches a few texels wide: the same as the
+  approved test pages (crop sheet), magnified about 5x. Keep, or try a smoother finish for r 20 only?
+- The settled-render cost on a phone (+0.35-0.75 s on the slowed phone): accept, or a follow-up to win part of it back (above)?
