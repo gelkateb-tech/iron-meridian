@@ -97,7 +97,7 @@ const shot = async (p, n, list) => { await p.screenshot({ path: path.join(SH, n)
   const b = await chromium.launch({ args: ['--allow-file-access-from-files'] }), list = [], log = {};
   for (const dk of (process.env.DEVICE ? [process.env.DEVICE] : ['desk', 'phone'])) {
     const { ctx, p, ids } = await open(b, dk, false), cxG = dk === 'phone' ? 0.5 : 0.45, far = (dk === 'phone' ? 34 : 44) / 12;
-    if (want('ground')) { const [ax, ay] = await P(p, 1110);
+    if (want('ground') && !process.env.SPEED_ONLY) { const [ax, ay] = await P(p, 1110);
       for (const [zn, s] of [['play', 5], ['near', 12], ['close', 20]]) for (const m of zn === 'play' ? [null] : [null, 'move', 'fire']) {
         await cam(p, ax - 4, ay - (s >= 20 ? 10 : 3), s, cxG); await settle(p); await mode(p, ids.ground, m); await labels(p, GROUND, ids.ground, s); await p.waitForTimeout(300);
         await shot(p, `${RT || 'ground'}-${dk}-${zn}${m ? '-' + m : ''}.jpg`, list); }
@@ -133,7 +133,10 @@ const shot = async (p, n, list) => { await p.screenshot({ path: path.join(SH, n)
     // speed: the time to draw a frame at the close zoom on the ground scene, Tripo sheets on and off
     if (want('ground')) { const [ax, ay] = await P(p, 1110); await cam(p, ax - 4, ay - 10, 20, cxG); await settle(p); await mode(p, ids.ground, 'move');
       const perf = await p.evaluate(async () => { const run = async () => { let n = 0; const t0 = performance.now(); await new Promise(res => { const f = () => { window.__im.redraw(); n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); }); return +((performance.now() - t0) / n).toFixed(1); };
-        const on = await run(); const keep = window.TRIPO_IDS; window.TRIPO_IDS = new Set(); const off = await run(); window.TRIPO_IDS = keep; return { ms_per_frame_tripo: on, ms_per_frame_today: off, note: 'headless, software graphics, this machine; a phone is slower' }; });
+        // (five turns, Tripo on then off each turn, and the middle value of each: one 3-second run swings with whatever else the machine is doing)
+        const ON = [], OFF = [], med = a => a.slice().sort((x, y) => x - y)[a.length >> 1], keep = window.TRIPO_IDS;
+        for (let k = 0; k < 5; k++) { ON.push(await run()); window.TRIPO_IDS = new Set(); OFF.push(await run()); window.TRIPO_IDS = keep; }
+        return { ms_per_frame_tripo: med(ON), ms_per_frame_today: med(OFF), runs_tripo: ON, runs_today: OFF, note: 'headless, software graphics, this machine; a phone is slower; middle of 5 runs' }; });
       fs.writeFileSync(path.join(SH, `speed-${RT ? RT + '-' : ''}${dk}.json`), JSON.stringify(perf)); console.log(dk, perf); }
     await ctx.close();
     // the clips: ground (move with the tank turning once round, then fire), air (the far zoom, then following the Tripo fighter close in), sea (turn, then fire)
