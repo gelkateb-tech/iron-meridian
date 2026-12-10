@@ -26,7 +26,7 @@ const cityRealNow = p => cityReal0(p)*popOf(p)/Math.max(0.01, G.P[p].pop0);
 const clvRaw = r => { let l = 1; for (const b of CLV_BANDS) if (r >= b) l++; return l; };
 function cityLv(p){ if (!G.P[p].city) return 0; if (!S.clv || S.clv.length !== G.P.length) S.clv = G.P.map((P, q) => P.city ? Math.min(7, clvRaw(cityRealNow(q)) + (cap0Has(q) ? 1 : 0)) : 0); return S.clv[p]; }
 function cityLvUpd(p){ if (!G.P[p].city) return; cityLv(p); const b = cap0Has(p) ? 1 : 0, r = cityRealNow(p); let L = Math.max(S.clv[p] - b, clvRaw(r));
-  while (L > 1 && r < CLV_DROP*CLV_BANDS[L - 2]) L--; S.clv[p] = Math.min(7, L + b); }
+  while (L > 1 && r < CLV_DROP*CLV_BANDS[L - 2]) L--; const v = Math.min(7, L + b); if (v !== S.clv[p]){ const was = S.clv[p]; S.clv[p] = v; IM.emit('clv', p, was, v); } }
 // a city grows (morale over 70) 1% a day up to its next level's floor (at least 25% over its start; a level 7 city 25%), 3% a day while under its start
 const cityPopCap = p => { const r0 = cityReal0(p), L = clvRaw(r0); return G.P[p].pop0*(L >= 7 ? 1.25 : Math.max(1.25, CLV_BANDS[L - 1]/r0*1.0001)); };
 // victory points: a city its level, any other land province 1

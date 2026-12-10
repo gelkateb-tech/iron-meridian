@@ -8788,7 +8788,7 @@ function rolesAt(R, p){ const M = R.get(p); return M ? [...M.values()].map(e => 
 // the room beside your capital that your forces keep clear (css px from the capital's point, at its own bearing: where the HQ stood before the
 // angled pictures; the forces' spots round your capital stay as they were), or null
 function hqBoxPx(p){ const N = S.nations[PLAYER]; if (!N || !N.alive || N.capital !== p || S.owner[p] !== PLAYER) return null;
-  const K = 1.6, P0 = G.P[p], R = (8.7 + (P0.pop0 >= 8 ? 2 : P0.pop0 >= 2.5 ? 1 : 0))*2, th = hqBearing(p), ux = Math.cos(th), uy = Math.sin(th);
+  const K = 1.6, P0 = G.P[p], lp0 = lookPop(P0), R = (8.7 + (lp0 >= 8 ? 2 : lp0 >= 2.5 ? 1 : 0))*2, th = hqBearing(p), ux = Math.cos(th), uy = Math.sin(th);
   const parts = [[9, 0.5, 23, 12], [7, 11.5, 24, 22], [3.5, 22, 27, 29], [9.5, 29, 21.5, 34]].map(r => r.map(v => v*K));
   for (let t = 0; t < 90; t++){ const ix = ux*t - 15*K, iy = uy*t - 25*K; if (!parts.some(q => Math.hypot(Math.max(q[0] + ix, 0, -(q[2] + ix)), Math.max(q[1] + iy, 0, -(q[3] + iy))) < R + 0.5)){ const c = t + 2;
       return [ux*c - 15*K - 3, uy*c - 25*K - 3, ux*c + 15*K + 3, uy*c + 9*K + 3]; } }
@@ -8829,8 +8829,8 @@ function dockCands(p){ if (DOCK_G !== G){ DOCK.clear(); DOCK_G = G; } let L = DO
   if (L.length){ const base = L.slice(0, 6); L = []; for (const b of base) for (let dy = -8; dy <= 8; dy += 4) for (let dx = -8; dx <= 8; dx += 4) L.push([b[0] + dx, b[1] + dy, 0]); }
   DOCK.set(p, L); return L; }
 function layoutCompute(p, roles){
-  const P = G.P[p], cap = isCapital(p), city = !P.sea && (P.city || cap), tier = P.pop0 >= 8 ? 2 : P.pop0 >= 2.5 ? 1 : 0, obs = [];
-  const cityObs = (q, own) => { const Q = G.P[q], cq = isCapital(q), tq = Q.pop0 >= 8 ? 2 : Q.pop0 >= 2.5 ? 1 : 0, r = (cq ? 8.7 + tq : [2.8, 3.6, 4.6][tq] + 1.8)*2 + 2;
+  const P = G.P[p], cap = isCapital(p), city = !P.sea && (P.city || cap), tier = lookPop(P) >= 8 ? 2 : lookPop(P) >= 2.5 ? 1 : 0, obs = [];
+  const cityObs = (q, own) => { const Q = G.P[q], cq = isCapital(q), tq = lookPop(Q) >= 8 ? 2 : lookPop(Q) >= 2.5 ? 1 : 0, r = (cq ? 8.7 + tq : [2.8, 3.6, 4.6][tq] + 1.8)*2 + 2;
     obs.push({wx:Q.x, wy:Q.y, b:[-r, -r, r, r], k:own ? 'mk' : 'omk'});
     const f = cq ? 12.5 : 10.5 + tq*0.6; ctx.font = `${cq || tq === 2 ? 600 : 500} ${f}px ${BODY}`; const w = ctx.measureText(Q.cityName || Q.name).width + 8;
     obs.push({wx:Q.x, wy:Q.y, b:[-w/2, 20, w/2, 25 + f], k:own ? 'nm' : 'onm'});
@@ -9512,7 +9512,7 @@ const bnF = (k, lv) => { const l = Math.max(1, Math.min(5, lv)); return k === 'h
 // BN_TKR how much taller than it a level V picture stands (BN_TKV: a level V picture's mean drawn height at the old size, km). A province with
 // no town (a building out in the country) as the smallest towns
 const BN_TKH = [19, 21, 22.5, 25, 28.5], BN_TKR = 1.2, BN_TKV = 38.1;   // (bnTk: 0.60, 0.66, 0.71, 0.79, 0.90)
-const bnTierOf = P => !P || !P.city ? 0 : P.capFlag ? 4 : (P.pop0 || 0.3) < 0.4 ? 0 : (P.pop0 || 0.3) < 1 ? 1 : (P.pop0 || 0.3) < 3 ? 2 : 3;
+const bnTierOf = P => !P || !P.city ? 0 : P.capFlag ? 4 : lookPop(P) < 0.4 ? 0 : lookPop(P) < 1 ? 1 : lookPop(P) < 3 ? 2 : 3;
 const bnTk = p => BN_TKH[bnTierOf(G.P[p])]*BN_TKR/BN_TKV;
 // the capital HQ style of a nation: its country's in nations.js (the classic world's powers are all there by country), else by region
 const BN_HQ = new Map(); const BN_REG = {'Europe':'western', 'Americas':'latin-america', 'Middle East':'middle-east', 'Africa':'africa', 'Asia':'east-asia', 'Oceania':'western'};
@@ -10470,7 +10470,7 @@ function cityInfo(p, lo = false){ let I = CINFO.get(p); if (I){ CINFO.delete(p);
 // small town reads at play zoom; a big city may spread past its small province. From the first draw of cityInfoGen's own sequence, so the
 // building lots (cityLots) know it without the town's masks
 function cityR(p){ const P = G.P[p], u = ((Math.imul((Math.imul(p + 1, 2654435761) ^ 0x5bd1e995) >>> 0, 1664525) + 1013904223) >>> 0)/4294967296;
-  const pop = Math.max(0.05, P.pop0 || 0.3), Rprov = Math.sqrt(P.cells.length)*HS*0.62;
+  const pop = Math.max(0.05, lookPop(P)), Rprov = Math.sqrt(P.cells.length)*HS*0.62;
   const rkm = Math.max(34, Math.min(125, 16 + 20*Math.sqrt(pop)))*(P.capFlag ? 1.12 : 1)*(0.92 + u*0.16), r = Math.min(rkm*KM_W, Math.max(Rprov*2.2, 40*KM_W)); return {r, E:r*2.3}; }
 function* cityInfoGen(p, P, lo){ const I = cityParams(p, P);
   I.lo = lo; yield* cityMasks(I, lo ? 56 : 0);
@@ -10487,7 +10487,7 @@ function* cityInfoGen(p, P, lo){ const I = cityParams(p, P);
 // reads the footprint's shape from it alone)
 function cityParams(p, P){ let I;
   let sd = (Math.imul(p + 1, 2654435761) ^ 0x5bd1e995) >>> 0; const rnd = () => ((sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0)/4294967296);
-  const pop = Math.max(0.05, P.pop0 || 0.3);
+  const pop = Math.max(0.05, lookPop(P));
   rnd(); const {r, E} = cityR(p);   // (its first draw is the town's size: cityR)
   // sprawl corridors: the roads and rails out of the province (stronger for highways and railways), plus one or two country roads
   const cor = [], wrapDx = dx => Math.abs(dx) > WORLD_W/2 ? dx - Math.sign(dx)*WORLD_W : dx;
@@ -10790,7 +10790,7 @@ function c3Lots(b, Pl){ if (b.L) return b.L; const sp = b.sp, q = b.q, L = [];
     L.push(c3Geo({q:lq, z0:b.z0, h:Math.max(0.8, h), c:r3 < 0.6 ? b.c : (b.c + 1 + ((r4*5) | 0)) % 6, t, lv:1, tn:(r4*5) | 0, sd:(b.sd*31 + n*7919) | 0, nl:b.nl, cy:sp.k === 'p' && r3 < 0.5 && Math.min(Ll/nl, Ls/ns) > 2.4, pz:b.pz, hf:b.hf})); }
   L.sort((a, b2) => a.k - b2.k); return (b.L = L); }
 function* cityPlanGen(I){ if (I.plan) return I.plan; if (!I.aM) return null;
-  const P0 = G.P[I.p], sty = I.sty = cityStyle(P0), Y0 = C3_STY[sty], M = I.M, Ek = I.E/KM_W, rk = I.r/KM_W, cap = !!P0.capFlag, pop = Math.max(0.05, P0.pop0 || 0.3);
+  const P0 = G.P[I.p], sty = I.sty = cityStyle(P0), Y0 = C3_STY[sty], M = I.M, Ek = I.E/KM_W, rk = I.r/KM_W, cap = !!P0.capFlag, pop = Math.max(0.05, lookPop(P0));
   // size: a bigger town builds taller, denser and with more towers; a small town (under a million) low, with no towers at all
   const popK = sstep(0.3, 14, pop), small = pop < 1, big = cap || pop > 4, hcap = pop < 0.4 ? 4.6 : pop < 1 ? 6.2 : pop < 3 ? 22 : 40;
   const Y = {...Y0, hg:Y0.hg*(I.dry && sty !== 'gulf' ? 0.82 : 1), tw:small ? 0 : Y0.tw*(0.3 + 0.7*popK)*(cap ? 1.6 : 1), pt:I.dry ? 0 : Y0.pt}, sov = P0.cityName === 'Kabul';   // (Kabul: its old core in a ring of Soviet-era blocks)
@@ -10853,7 +10853,7 @@ function* cityPlanGen(I){ if (I.plan) return I.plan; if (!I.aM) return null;
   const tree = (x, y, r, lv, th, ci = 0) => { if (at(occ, x, y)) return false; T.push([x, y, r, lv, th, ci]); return true; };
   // the towns round it: a lot goes to the town whose core is nearer (by their sizes and weights); where the two are about even, open land
   // between them (towns that run together keep a gap of country between their buildings)
-  const r0 = Q => Math.min(Math.max(34, Math.min(125, 16 + 20*Math.sqrt(Math.max(0.05, Q.pop0 || 0.3))))*(Q.capFlag ? 1.12 : 1)*KM_W, Math.max(Math.sqrt(Q.cells.length)*HS*0.62*2.2, 40*KM_W))/KM_W, wq = Q => Math.pow(Math.max(0.05, Q.pop0 || 0.3), 0.22)*(Q.capFlag ? 1.15 : 1);
+  const r0 = Q => Math.min(Math.max(34, Math.min(125, 16 + 20*Math.sqrt(Math.max(0.05, lookPop(Q)))))*(Q.capFlag ? 1.12 : 1)*KM_W, Math.max(Math.sqrt(Q.cells.length)*HS*0.62*2.2, 40*KM_W))/KM_W, wq = Q => Math.pow(Math.max(0.05, lookPop(Q)), 0.22)*(Q.capFlag ? 1.15 : 1);
   const rS = r0(P0), wS = wq(P0), nbr = [];
   for (const Q of G.P){ if (!Q.city || Q.sea || Q.id === I.p) continue; let dx = Q.x - I.x; if (Math.abs(dx) > WORLD_W/2) dx -= Math.sign(dx)*WORLD_W; const dy = Q.y - I.y; if (Math.abs(dx) < 2*I.E && Math.abs(dy) < 2*I.E) nbr.push([dx/KM_W, dy/KM_W, r0(Q), wq(Q)]); }
   const own = (x, y) => { const a = (1.4 - Math.hypot(x, y)/rS)*wS; let b = -1e9; for (const n of nbr){ const dn = Math.hypot(x - n[0], y - n[1])/n[2]; if (dn < 1.4) b = Math.max(b, (1.4 - dn)*n[3]); } return b < -1e8 ? 9 : (a - b)/Math.max(0.2, (wS + 1)/2); };
@@ -11429,6 +11429,12 @@ function cbDraw(g, b, px){ const k = cbKind(b), M = k && CB_META[k]; if (!M) ret
   const c = cbPic(k, fl, tn, Wk/px(1)); if (!c) return false;
   const ax = fl ? 1 - M.ax : M.ax; g.drawImage(c, (x0 + x1)/2 - ax*Wk, (y0 + y1)/2 - M.ay*Hk, Wk, Hk); return true; }
 CB.k = 1.9; CB.cap = 1.71;   // (owner 04:55: "make them fuller on their lots, so cities look as packed as before")
+// CITY LEVELS (owner 10 Dec 05:55): a town's size, height and density follow its level (1-7, rules/economy.js cityLv) live, as a population
+// on the scale the city plan was tuned to (its game population: under 1 a small town with no towers, over 4 a big one); before a game, its game population
+const CLV_LOOK = [0.3, 0.3, 0.7, 1.4, 2.8, 5.2, 9, 15];
+const lookPop = P => P.city && S && S.owner && typeof cityLv === 'function' ? CLV_LOOK[cityLv(P.id)] : (P.pop0 || 0.3);
+// a level changed: the towns are planned again (rarely: a few a game day), at most once every 2 seconds
+let CLV_T = 0; IM.on('clv', () => { if (CLV_T) return; CLV_T = setTimeout(() => { CLV_T = 0; cityLotsRedo(); CNR.r = null; redraw(); }, 2000); });
 // a building of the plan drawn in g (city km): its walls that face the eye shaded by how they face the light, then its lit roof, close in its
 // windows and roof plant (cityPlanDraw; bnFront draws the same buildings over a picture standing behind them); OL: the outline gathered
 // for the smallest tiers
@@ -11652,7 +11658,7 @@ function cityNightBase(g, I, S, X0, Y0, W, H, day, K, glow, ms, part){
 let CNR = {P:null, r:null, d:null};
 function cityNightR(p){ if (CNR.P !== G.P || !CNR.r){ const L = G.P.filter(P => P.city && !P.sea), r = new Float32Array(G.P.length), d = new Float32Array(G.P.length), hw = WORLD_W/2;
     for (const A of L){ let dn = Infinity; for (const B of L){ if (B === A) continue; let dx = Math.abs(B.x - A.x); if (dx > hw) dx = WORLD_W - dx; const dy = Math.abs(B.y - A.y); if (dx < dn && dy < dn) dn = Math.min(dn, Math.hypot(dx, dy)); }
-      d[A.id] = Math.max(KM_W*5, 0.42*dn); r[A.id] = Math.min(d[A.id], KM_W*Math.min(40, 14 + 4.5*Math.sqrt(Math.max(0.05, A.pop0 || 0.3)))); }
+      d[A.id] = Math.max(KM_W*5, 0.42*dn); r[A.id] = Math.min(d[A.id], KM_W*Math.min(40, 14 + 4.5*Math.sqrt(Math.max(0.05, lookPop(A))))); }
     CNR = {P:G.P, r, d}; }
   return CNR.r[p] || KM_W*14; }
 // the glow on a town's point: its reach, but at least a few px on screen (so a town far out still shows as a point of light), never past the reach's cap
@@ -12208,7 +12214,7 @@ function heartGndBox(p, x, y, w2, h2){ const g = heartGnd(p, x, y); if (g === 2)
 // zoom until the hour turns (a pan asks the same question every frame)
 function heartNames(p, hexPx){ const M = HEARTF.nm; if (M.S !== S || M.h !== S.hour || M.G !== G || M.size > 400){ M.clear(); M.S = S; M.h = S.hour; M.G = G; }
   const key = p + '|' + hexPx.toFixed(3); let R = M.get(key); if (R) return R; const P = G.P[p], s = view.s, kl = Math.min(zoomK(hexPx), 2), f0 = ctx.font; R = {own:null, near:[], mk:[]};
-  const box = Q => { const cap = isCapital(Q.id), tier = Q.pop0 >= 8 ? 2 : Q.pop0 >= 2.5 ? 1 : 0, t = cap && hexPx >= 4 ? Q.cityName : Q.city && hexPx >= 8 ? Q.cityName : hexPx >= 9 && Math.sqrt(Q.cells.length)*HS*s >= 16 ? Q.name : ''; if (!t) return null;
+  const box = Q => { const cap = isCapital(Q.id), tier = lookPop(Q) >= 8 ? 2 : lookPop(Q) >= 2.5 ? 1 : 0, t = cap && hexPx >= 4 ? Q.cityName : Q.city && hexPx >= 8 ? Q.cityName : hexPx >= 9 && Math.sqrt(Q.cells.length)*HS*s >= 16 ? Q.name : ''; if (!t) return null;
     let x = (Q.x - P.x)*s, y = (Q.y - P.y)*s; if (t === Q.name && !Q.city && !cap && G.lakeLab && G.lakeLab.has(Q.id)){ const z = G.lakeLab.get(Q.id); x = (z[0] - P.x)*s; y = (z[1] - P.y)*s; }
     const f = cap ? 12.5 : Q.city ? 10.5 + tier*0.6 : 10, fnt = `${cap || tier === 2 ? 600 : Q.city ? 500 : 400} ${f}px ${BODY}`; ctx.font = fnt; const w = mtw(t, fnt) + 6, y0 = Q.city ? y + 11*kl : y - f/2;
     return [x - w/2, y0 - 1, x + w/2, y0 + f + 2]; };
@@ -13877,7 +13883,7 @@ function draw(now){ draw.now = now;
     if (x < -40 || y < -40 || x > cw + 40 || y > ch + 40) continue;
     const cap = isCapital(p), dim = vis.has(p) ? 1 : 0.55;
     ctx.globalAlpha = dim;
-    const tier = P.pop0 >= 8 ? 2 : P.pop0 >= 2.5 ? 1 : 0;
+    const tier = lookPop(P) >= 8 ? 2 : lookPop(P) >= 2.5 ? 1 : 0;
     // the city is its artwork on the map and its name; its point carries only the small centre-point marker (heartMarks: where forces stand to hold or take it), a tap target and a little room the names leave free (its building models stand on it: drawBuildings)
     if (cap && hexPx >= 2) cityPts.push({p, x, y:y + CITY_DY*kl, r:(8.7 + tier)*kl});
     else if (P.city && showCity) cityPts.push({p, x, y:y + CITY_DY*kl, r:([2.8, 3.6, 4.6][tier] + 1.8)*kl});
@@ -18601,7 +18607,7 @@ IM.on('hour', fpHour); for (const t of ['reset', 'newGame', 'restored']) IM.on(t
 IM.on('paper', (me, paper) => { if (me === PLAYER && SET.paper && paper.big >= 8 && booted && $('modal').hidden && S.started) setTimeout(() => { if ($('modal').hidden) showPaper(false); }, 50); });
 IM.on('statsDay', () => achDaily());
 IM.on('day', () => save());
-IM.on('reset', () => { seenHour = -1; FX.length = 0; lastRes = null; if (TRD) TRD.ver = -1; MOV.clear(); });
+IM.on('reset', () => { seenHour = -1; FX.length = 0; lastRes = null; if (TRD) TRD.ver = -1; MOV.clear(); cityLotsRedo(); CNR.r = null; });   // (another game: its towns at their levels, CLV_LOOK)
 IM.on('newGame', () => { acc = 0; if (SET.cb) applyPalette(); buildGeometry(); });
 IM.on('restored', () => { acc = ((S && S.q) || 0)/BATTLE_Q; if (SET.cb || S.nations.some(N => N.color0 && N.color0 !== N.color)) applyPalette(); buildGeometry(); });
 /* ---------------- XP AND RANKS (docs/XP-RANKS-PROPOSAL.md, approved 2026-12-04; xp.js does the counting) ----------------
