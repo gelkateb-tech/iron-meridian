@@ -635,11 +635,13 @@ function ownIndex(){ if (OWNC !== null && OWNC.S === S && OWNC.o === S.owner && 
   return OWNC = {S, o:S.owner, G, v:OWNV, t:tickSess, by, sc:null}; }
 function ownedBy(n){ if (tickDepth > 0){ const l = ownIndex().by.get(n); return l === undefined ? NONE : l; }
   const l = []; for (let p = 0; p < G.P.length; p++) if (S.owner[p] === n) l.push(p); return l; }
-function score(n){ if (tickDepth > 0 && !QM && n >= 0){ const O = ownIndex(); if (!O.sc){ const c = new Array(S.nations.length).fill(0); for (let p = 0; p < G.P.length; p++){ const o = S.owner[p]; if (o >= 0) c[o] += G.P[p].city ? 4 : 1; }
-    for (const N of S.nations){ const o = S.owner[N.cap0]; if (o >= 0) c[o] += 10; } O.sc = c; } return O.sc[n] || 0; }   // (the same sums as below, for every nation at once)
-  if (QM && n >= 0){ if (!QM.score){ const c = new Array(S.nations.length).fill(0); for (let p = 0; p < G.P.length; p++){ const o = S.owner[p]; if (o >= 0) c[o] += G.P[p].city ? 4 : 1; }
-    for (const N of S.nations){ const o = S.owner[N.cap0]; if (o >= 0) c[o] += 10; } QM.score = c; } return QM.score[n] || 0; }
-  let s0 = 0; for (let p = 0; p < G.P.length; p++) if (S.owner[p] === n){ s0 += G.P[p].city ? 4 : 1; } for (const N of S.nations) if (S.owner[N.cap0] === n) s0 += 10; return s0; }
+// a nation's victory points (VP): a city its level (1-7, rules/economy.js cityLv), any other land province 1 (owner 10 Dec 05:55; the +10 for each
+// starting capital held is gone: the capital's extra level stands in for it)
+function score(n){ if (tickDepth > 0 && !QM && n >= 0){ const O = ownIndex(); if (!O.sc){ const c = new Array(S.nations.length).fill(0); for (let p = 0; p < G.P.length; p++){ const o = S.owner[p]; if (o >= 0) c[o] += vpOf(p); }
+    O.sc = c; } return O.sc[n] || 0; }   // (the same sums as below, for every nation at once)
+  if (QM && n >= 0){ if (!QM.score){ const c = new Array(S.nations.length).fill(0); for (let p = 0; p < G.P.length; p++){ const o = S.owner[p]; if (o >= 0) c[o] += vpOf(p); }
+    QM.score = c; } return QM.score[n] || 0; }
+  let s0 = 0; for (let p = 0; p < G.P.length; p++) if (S.owner[p] === n) s0 += vpOf(p); return s0; }
 const winShare = () => tiered() ? winShareFor(S.nations.length) : WIN_SHARE;
 const coalCaps = () => tiered() ? Math.round(WIN_CAPS*1.5) : WIN_CAPS + 3;   // capitals a coalition needs together
 const landNeed = n => tiered() ? Math.max(Math.ceil(scnLand()*winShare()), (N0 => N0 + Math.max(SCENARIOS[SCN].extra, Math.ceil(N0*TIER_WIN_UP)))(S.nations[n].prov0 || 0))

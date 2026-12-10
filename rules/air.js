@@ -536,7 +536,7 @@ function wmdVictim(n, p){ const o = S.owner[p]; if (o >= 0 && o !== n) return o;
 // war damage v at p (the one rule: civilian casualties half a point a point, S.cas, and the morale target: REBELS, M15) and the people's share lost
 // (CBRN Defence of the holder; a Bunker spares its level's share, bk: how much of it counts)
 function wmdCivil(p, v, share, bk = 1){ if (!G.P[p] || G.P[p].sea) return; const pop0 = popOf(p); warDamage(p, v);
-  S.pop[p] = Math.max(0.02, pop0*(1 - share*rCbrnPop(S.owner[p])*(1 - bunkerRed(bunkerLv(p))*bk))); }
+  S.pop[p] = Math.max(0.02, pop0*(1 - share*rCbrnPop(S.owner[p])*(1 - bunkerRed(bunkerLv(p))*bk))); cityLvUpd(p); }
 // the share frac of force a's present health (armour and ships hard), Bunker protection bk of its own province's Bunker; returns the damage and units lost
 function wmdShare(a, soft, hard, bk = 1){ const f = a.owner >= 0 && a.owner === S.owner[a.at] ? 1 - bunkerRed(bunkerLv(a.at))*bk : 1; let dmg = 0, lost = 0;
   for (const t of UT){ const n = a.u[t]; if (!n) continue; const c = UNITS[t].cls, d = (n*UNITS[t].hp - a.w[t])*(c === 'armored' || c === 'naval' ? hard : soft)*f; a.w[t] += d; dmg += d;
@@ -605,7 +605,7 @@ function chemImpact(m){ const p = m.to, n = m.owner, W = MSL_WMD.chem, M = MISSI
   if (defs.length){ const tot = defs.reduce((s0, b) => s0 + armyHP(b), 0) || 1, f0 = K*M.blast*(0.85 + rng()*0.3)*12;
     const av = {soft:f0*MSL_VS.soft, armored:f0*MSL_VS.armored, air:f0*MSL_VS.air, naval:f0*MSL_VS.naval}; hitBy(n, 'missile', () => { for (const b of defs) hurt(b, av, bunkerF(b, p)/tot); }); }
   const hrs = has(n, 'chem_long') ? M.zoneLong : M.zone; setHaz(p, 'gas', hrs, n);
-  wmdCivil(p, G.P[p].city ? M.civ : M.civRural, M.pop);
+  wmdCivil(p, G.P[p].city ? M.civ : M.civRural, G.P[p].city ? M.popCity : M.pop);   // (a city harder: owner 10 Dec 05:55)
   const by = new Map(); for (const b of defs){ const r = by.get(b.owner) || {d:0, k:0}; r.d += h0.get(b) - effHP(b); r.k += u0.get(b) - count(b); by.set(b.owner, r); }
   const dealt = Math.round([...by.values()].reduce((s0, r) => s0 + r.d, 0)), killed = [...by.values()].reduce((s0, r) => s0 + r.k, 0);
   removeEmpty();
@@ -625,7 +625,7 @@ function nucImpact(m){ const p = m.to, n = m.owner, W = MSL_WMD.nuc, M = MISSILE
   if (!sea){ // building hits (two; the Bunker shields as for any hit), then every building knocked out (48 h); roads and rails cut (96 h); radiation (48 h)
     const hits = []; for (let i = 0; i < M.hits; i++){ const ks = BK.filter(k => S.bld[p][k] > 0); if (!ks.length) break; const k = ks[Math.floor(rng()*ks.length)], h = bldHit(p, k); hits.push(h); if (h.lost && !h.bunker) wrecked.push(BUILD[k].name); }
     if (hits.length) bunkerNews(p, hits, 'Nuclear strike');
-    wmdCivil(p, M.civ, M.pop, W.bunker);
+    wmdCivil(p, M.civ, P.city ? M.popCity : M.pop, W.bunker);
     for (const k of BK) if (S.bld[p][k] > 0) knockOut(p, k, M.ko);
     damageLinks(p, M.links); setHaz(p, 'rad', M.zone, n); }
   const third = new Set();

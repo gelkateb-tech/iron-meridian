@@ -160,13 +160,13 @@ const MISSILES = {
   cm:  {name:'Cruise Missile',    short:'CM', car:'cm', cost:50,  oil:10, metal:10, iron:4, elec:8, rare:3, build:36, range:16, speed:9,  power:7,  tech:'msl1', minH:2, silo:0, desc:'Flies low and fast. Devastates the forces in one province.'},
   bm:  {name:'Ballistic Missile', short:'BM', car:'bm', cost:140, oil:20, metal:24, iron:10, elec:16, rare:8, build:72, range:26, speed:22, power:16, tech:'msl2', minH:4, silo:1, desc:'Climbs into space and falls on its target: massive damage, wrecks a building, shakes morale.'},
   ccm: {name:'Chemical Cruise Missile', short:'CCM', car:'cm', cost:110, oil:12, metal:14, iron:6, elec:10, rare:7, build:54, range:16, speed:9, power:0, tech:'msl_chem', minH:2, silo:1, land:1, wmd:'chem', perSilo:2, perNation:4, cd:8,
-    blast:5, zone:8, zoneLong:12, civ:25, civRural:12, pop:0.02, desc:'A small blast, then gas for 8 hours: every ground force in the province loses 2.5% of its health an hour and fights 20% worse. Land targets only.'},
+    blast:5, zone:8, zoneLong:12, civ:25, civRural:12, pop:0.02, popCity:0.07, desc:'A small blast, then gas for 8 hours: every ground force in the province loses 2.5% of its health an hour and fights 20% worse. Land targets only.'},
   chem:{name:'Chemical Ballistic Missile', short:'CBM', car:'bm', cost:170, oil:20, metal:24, iron:10, elec:16, rare:12, build:84, range:26, speed:22, power:0, tech:'msl_chem', minH:4, silo:1, land:1, wmd:'chem', perSilo:2, perNation:6, cd:12,
-    blast:9, zone:12, zoneLong:18, civ:40, civRural:20, pop:0.04, desc:'A blast, then gas for 12 hours: every ground force in the province loses 2.5% of its health an hour and fights 20% worse. Land targets only.'},
+    blast:9, zone:12, zoneLong:18, civ:40, civRural:20, pop:0.04, popCity:0.16, desc:'A blast, then gas for 12 hours: every ground force in the province loses 2.5% of its health an hour and fights 20% worse. Land targets only.'},
   ncm: {name:'Nuclear Cruise Missile', short:'NCM', car:'cm', cost:260, oil:20, metal:26, iron:10, elec:20, rare:20, build:96, range:16, speed:9, power:0, tech:'msl_nuc', minH:3, silo:1, wmd:'nuc', perSilo:1, perNation:2, cd:12,
-    soft:0.3, hard:0.25, nbSoft:0, nbHard:0, hits:1, ko:24, links:48, civ:40, pop:0.06, nbCiv:0, nbPop:0, zone:24, desc:'Every force in the province loses 30% of its health (armour and ships 25%); every building knocked out 24 hours, one level wrecked; radiation for 24 hours. Built in a Silo I.'},
+    soft:0.3, hard:0.25, nbSoft:0, nbHard:0, hits:1, ko:24, links:48, civ:40, pop:0.06, popCity:0.42, nbCiv:0, nbPop:0, zone:24, desc:'Every force in the province loses 30% of its health (armour and ships 25%); every building knocked out 24 hours, one level wrecked; radiation for 24 hours. Built in a Silo I.'},
   nuc: {name:'Nuclear Ballistic Missile', short:'NBM', car:'bm', cost:400, oil:30, metal:40, iron:16, elec:30, rare:30, build:120, range:26, speed:22, power:0, tech:'msl_nuc', minH:6, silo:2, wmd:'nuc', perSilo:1, perNation:3, cd:24, grp:'nucBig',
-    soft:0.5, hard:0.4, nbSoft:0.12, nbHard:0.08, hits:2, ko:48, links:96, civ:60, pop:0.12, nbCiv:20, nbPop:0.02, zone:48, desc:'Half the health of everything in the province (armour and ships 40%), 12% next door; every building knocked out 48 hours, two levels wrecked; radiation for 48 hours. Built in a Silo II or higher.'},
+    soft:0.5, hard:0.4, nbSoft:0.12, nbHard:0.08, hits:2, ko:48, links:96, civ:60, pop:0.12, popCity:0.57, nbCiv:20, nbPop:0.02, zone:48, desc:'Half the health of everything in the province (armour and ships 40%), 12% next door; every building knocked out 48 hours, two levels wrecked; radiation for 48 hours. Built in a Silo II or higher.'},
 };
 const MSL_GRP = {nucBig:3};   // shared caps (a nation): the Nuclear Ballistic Missile now, the Nuclear ICBM later (docs/MISSILES-PLAN2.md B.4)
 // the warheads (docs/MISSILES.md 7 to 9, unchanged): rate, armF, fight: the zone's hourly share of health (armour armF of it) and the battle factor
@@ -767,6 +767,46 @@ const GRACE_H = 24*8;                 // AI powers stay out of other powers' lan
 const WIN_SHARE = 0.25;               // share of land provinces needed to win
 let WIN_CAPS = 5;                     // or hold this many starting capitals (5 of 15; 4 of 8 in theatre scenarios)
 // The nations world (scenario world64, docs/NATIONS-PLAN.md): victory numbers follow the number of playable nations in the game
+// CITY LEVELS (owner 10 Dec 05:55, docs/POP-VP-PROPOSAL-1210.md): a city is worth its level, 1 to 7, in victory points; a province without one 1.
+// CITY_REAL: each city of the nations world (its map, version CITY_REAL_MAP) by province id, its real metro population in thousands (Natural Earth
+// populated places, public domain: tools/city-pop-match.py, tools/city-levels-draft.json). Any other city: its game population times 222, at most 2,000
+const CITY_REAL_MAP = 1, CITY_REAL = {29:925,101:236,156:15,165:260,184:19,202:52,203:35,216:319,225:49,240:78,241:137,242:356,247:166,254:53,270:587,280:147,281:47,282:3678,298:29,309:77,310:214,311:1313,320:91,321:99,322:5383,325:74,
+  326:1115,333:835,334:131,338:107,339:1264,341:2313,351:1110,352:1058,366:632,375:64,379:90,381:97,388:1135,395:60,401:1389,405:5213,406:1145,407:347,435:1115,441:343,450:505,451:1085,454:10452,
+  462:73,464:100,465:1805,470:450,474:408,475:740,480:237,484:1529,485:187,487:164,499:1757,501:725,507:2230,510:3406,512:624,516:346,520:3621,531:1059,535:1707,537:131,538:195,542:1726,561:826,
+  563:1031,570:144,572:1004,575:758,580:193,588:28,593:8567,595:2895,597:618,598:635,602:319,603:311,608:503,612:2709,614:984,617:28,621:286,624:36,626:427,628:1044,629:1743,631:617,634:2746,635:246,
+  638:1275,639:737,641:1162,643:756,644:804,645:398,647:1461,649:75,650:533,656:452,657:1052,660:28,662:33,665:409,666:2945,667:2362,675:2616,680:9904,685:1050,686:988,687:3575,705:507,712:885,
+  715:3074,733:2400,749:587,752:91,753:145,756:991,758:483,763:72,769:1679,771:214,773:326,775:320,780:26,788:359,795:149,796:1209,800:28,806:200,812:1423,817:82,845:465,849:803,852:1652,858:311,
+  860:230,862:2544,879:2945,881:488,898:304,899:171,900:311,903:1500,906:1099,907:1942,909:98,910:1400,921:215,928:876,930:847,935:4787,947:379,954:101,956:1185,959:673,960:8990,975:649,989:2561,
+  1009:12500,1010:3450,1042:4920,1043:3339,1044:155,1047:122,1051:2184,1062:59,1064:19040,1068:162,1074:828,1075:10061,1077:260,1080:77,1085:319,1086:507,1087:300,1090:2313,1103:5567,1104:2250,
+  1106:501,1110:3716,1115:2122,1116:708,1118:750,1120:11106,1122:142,1129:1492,1144:1127,1153:4338,1158:86,1159:129,1160:515,1173:200,1175:292,1186:386,1198:4009,1209:2812,1211:3242,1217:462,
+  1218:1413,1221:441,1222:3300,1223:329,1225:2250,1228:27,1229:2587,1230:1293,1232:645,1233:595,1235:226,1236:224,1238:1212,1240:863,1241:137,1260:9796,1261:227,1264:407,1271:2469,1276:550,1277:605,
+  1278:2412,1279:783,1281:128,1282:1316,1288:180,1290:1468,1291:2460,1292:129,1296:3551,1322:3354,1323:504,1325:2738,1326:178,1327:926,1331:458,1332:1303,1336:284,1339:4798,1340:4459,1358:449,
+  1362:129,1364:509,1367:219,1368:220,1388:551,1391:750,1392:449,1394:171,1396:281,1399:601,1401:504,1402:7873,1406:3480,1408:1528,1409:11294,1414:409,1416:798,1420:461,1421:1005,1423:159,1425:481,
+  1430:1440,1432:866,1433:3230,1435:35676,1443:4506,1448:70,1449:1002,1450:867,1453:828,1454:478,1456:3277,1457:56,1465:14987,1466:500,1472:5054,1473:1628,1478:598,1490:440,1491:3181,1492:228,
+  1495:2466,1500:6577,1501:780,1502:1522,1503:2617,1505:236,1508:1513,1509:4123,1518:2792,1519:534,1521:162,1523:18,1526:185,1534:353,1538:1011,1539:146,1541:509,1542:996,1545:622,1548:7243,1559:596,
+  1563:872,1565:2189,1566:386,1567:1180,1568:170,1569:595,1572:716,1578:26,1579:75,1582:222,1590:50,1594:12130,1609:57,1615:200,1616:3112,1618:548,1622:1240,1627:5585,1634:7,1636:4165,1637:600,
+  1638:285,1640:1191,1642:870,1643:599,1651:405,1652:256,1653:11893,1654:508,1659:318,1660:3162,1688:1144,1697:2917,1709:423,1715:313,1716:217,1718:637,1719:249,1732:706,1734:385,1736:461,1739:2931,
+  1749:1459,1750:418,1753:139,1762:3712,1769:895,1772:983,1774:100,1775:1010,1779:4465,1780:24,1784:2158,1789:226,1804:1727,1835:1379,1836:810,1837:12797,1838:330,1841:8829,1846:6900,1851:69,1852:3,
+  1855:735,1861:5375,1868:14787,1876:992,1879:3012,1886:1553,1887:1677,1888:4529,1889:389,1890:20,1898:1,1902:4198,1906:2174,1907:187,1913:109,1917:26,1920:844,1924:202,1925:1300,1930:348,1932:187,
+  1934:490,1937:18978,1951:19,1954:965,1959:4378,1961:320,1963:193,1964:319,1966:1,1968:211,1972:1969,1978:273,1981:243,1982:19028,1984:2195,1990:253,1992:6376,1998:397,2000:594,2005:284,2006:439,
+  2015:117,2017:378,2026:531,2036:6787,2037:890,2044:237,2045:181,2047:481,2054:247,2062:287,2063:4088,2067:18,2068:393,2072:208,2076:4754,2080:448,2087:77,2088:108,2092:1140,2093:2008,2097:335,
+  2099:1000,2105:2604,2106:1494,2107:18,2108:123,2109:915,2111:345,2112:333,2117:314,2118:1276,2125:267,2126:64,2129:11100,2137:158,2138:1178,2139:1332,2140:235,2141:294,2142:259,2143:63,2146:241,
+  2154:896,2156:130,2157:207,2158:1906,2159:919,2160:1000,2161:118,2162:80,2166:227,2169:3,2171:392,2172:7163,2179:6704,2186:1021,2187:320,2192:226,2210:3140,2212:989,2229:653,2231:1798,2232:432,
+  2234:197,2240:1442,2242:194,2245:5314,2247:280,2249:308,2250:1116,2251:1770,2252:2985,2260:75,2262:1114,2264:350,2265:949,2268:1007,2271:601,2272:411,2278:771,2279:437,2280:169,2282:3100,2283:252,
+  2284:1594,2285:34,2289:261,2296:357,2298:300,2313:2628,2315:1576,2316:157,2322:3297,2324:439,2326:747,2335:93,2342:231,2344:2000,2345:773,2348:1009,2352:9466,2353:421,2357:148,2359:1402,2364:2121,
+  2367:689,2369:217,2371:318,2372:528,2379:830,2382:144,2389:336,2400:445,2401:1611,2403:218,2407:673,2409:569,2410:7772,2413:62,2417:578,2423:1100,2424:350,2427:422,2428:17,2432:1020,2433:1906,
+  2435:198,2438:3010,2439:353,2441:204,2445:145,2446:16,2449:366,2450:592,2456:2115,2458:1448,2459:2254,2461:88,2469:875,2471:2167,2485:789,2486:1753,2504:452,2505:147,2510:333,2517:214,2518:1701,
+  2524:396,2525:99,2526:855,2529:95,2531:459,2541:882,2549:281,2557:638,2560:1,2561:101,2562:494,2565:2514,2566:24,2568:1295,2572:341,2573:1749,2576:1262,2577:169,2579:765,2585:213,2586:287,
+  2590:3602,2595:721,2597:356,2602:164,2604:397,2612:7843,2614:225,2617:143,2619:1352,2620:418,2621:206,2634:3651,2635:92,2636:60,2637:251,2638:30,2639:2930,2640:9125,2641:2394,2643:1396,2645:12,
+  2647:292,2649:2845,2654:806,2665:5173,2667:284,2668:350,2671:8,2673:97,2674:499,2676:158,2677:3484,2696:33,2698:8012,2699:80,2702:413,2704:84,2709:111,2710:1860,2715:154,2725:110,2726:93,2727:28,
+  2734:151,2735:1100,2739:1590,2746:3717,2758:389,2760:2103,2765:133,2766:30,2769:1532,2785:14,2788:5575,2789:564,2801:129,2805:815,2806:1328,2807:189,2811:1000,2816:257,2821:1572,2822:531,2824:280,
+  2825:247,2836:180,2838:1704,2841:1697,2844:225,2846:227,2855:18845,2869:159,2870:11748,2877:129,2882:161,2885:268,2888:1870,2890:3084,2895:270,2896:561,2897:221,2904:155,2908:1446,2914:166,
+  2918:1338,2922:357,2927:1145,2935:830,2938:463,2939:179,2940:84,2942:2729,2948:3917,2960:4630,2961:328,2968:447,2971:161,2972:1452,2977:1203,2980:339,2983:3215,2988:854,2989:893,2990:109,2995:5720,
+  2997:1513,2998:12795,3006:233,3007:4170,3011:1377,3012:197,3018:148,3021:266,3025:122,3027:82,3029:175,3030:81,3032:393,3033:93,3035:363,3039:118,3043:117,3469:301,3470:112,3474:47,3476:151,
+  3477:206,3478:75,3479:83,3480:51,3484:127,3485:556};
+// a level for each band floor its population reaches (thousands; under 100: level 1, 10,000 and over: 7); a nation's starting capital one level up
+// (at most 7). A level drops only once the population is under CLV_DROP of its floor (no flicker), and comes back over the floor
+const CLV_BANDS = [100, 300, 750, 2000, 5000, 10000], CLV_DROP = 0.9;
 const winCapsFor = k => Math.max(5, Math.round(k/6));               // starting capitals to hold: a sixth of the nations, never fewer than 5
 // share of the world's land provinces to hold. From 50 nations a tenth (step 4, Asia: with 58 nations no nation held more than 384 provinces in
 // two 300-day games, a fifth is 615; a tenth, 308, decided both between day 120 and day 250, the plan's aim in 3.6). From 60 nations 7% (step 5,

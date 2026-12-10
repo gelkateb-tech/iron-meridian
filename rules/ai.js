@@ -459,7 +459,7 @@ function aiPlan(n){ const P0 = (S.plans || (S.plans = {}))[n];
   const foe = focusOf(n) != null && wars.includes(focusOf(n)) ? focusOf(n) : wars.slice().sort((x, y) => natPower(x) - natPower(y))[0];
   let best = null, bv = 0;
   for (const p0 of ownedBy(foe)){ const P = G.P[p0]; if (P.sea) continue; const stage = P.nbs.filter(v => S.owner[v] === n && !G.P[v].sea); if (!stage.length) continue;
-    const v = (P.city ? 3 : 1) + (isCapital(P.id) ? 4 : 0) + (P.oil ? 1 : 0) + stage.length*0.6, dp = defPower(P.id, n), rx = stage.filter(s0 => riverX(s0, P.id)).length/stage.length, sc = v/(8 + dp)*(1 - 0.2*rx); if (sc > bv){ bv = sc; best = {tgt:P.id, stage, foe, made:S.hour}; } }
+    const v = (P.city ? cityLv(P.id) : 1) + (isCapital(P.id) ? 4 : 0) + (P.oil ? 1 : 0) + stage.length*0.6, dp = defPower(P.id, n), rx = stage.filter(s0 => riverX(s0, P.id)).length/stage.length, sc = v/(8 + dp)*(1 - 0.2*rx); if (sc > bv){ bv = sc; best = {tgt:P.id, stage, foe, made:S.hour}; } }
   if (best) S.plans[n] = best; else delete S.plans[n]; return best; }
 // (a force's strength as the computer reckons it: its power times its army efficiency, both ways, rules/combat.js stackStr)
 const pwS = a => power(a)*stackStr(a);
@@ -776,7 +776,7 @@ function aiTarget(n, p0, maxD, pw, targeted, sated, freeLeft, fitAt, foc, am = f
       if (S.owner[v] >= 0 && pw < 30 && S.home[v] !== n) continue;
       if (S.home[v] !== n && (sated || (S.owner[v] < 0 && freeLeft <= 0))) continue;   // (the nations world: grown enough for now, or no more independent land to take)
       const fv = fitAt(v)*(riverX(u, v) ? RIVER_ATK : 1); if (pw*fv < defPower(v, n)*1.3 + 4) continue;
-      let val = (G.P[v].city ? 3 : 1)*(S.owner[v] >= 0 && foc === S.owner[v] ? 1.8 : 1); if (G.P[v].oil) val += 1.5; if (isCapital(v)) val += 3; if (S.home[v] === n) val *= 3;
+      let val = (G.P[v].city ? cityLv(v) : 1)*(S.owner[v] >= 0 && foc === S.owner[v] ? 1.8 : 1); if (G.P[v].oil) val += 1.5; if (isCapital(v)) val += 3; if (S.home[v] === n) val *= 3;
       if (S.owner[v] >= 0 && atWar(n, S.owner[v])){ val *= 1.6; let rj = 0; for (const lk of G.P[v].lk.values()) if (lk.rail) rj++; if (rj >= 3) val += 0.8; }
       const sc = val/(1 + (du + step)*0.7)*(0.5 + 0.5*Math.min(1.2, fv)); if (sc > bestScore){ bestScore = sc; best = v; } } }
   return best; }

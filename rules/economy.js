@@ -17,11 +17,25 @@ function blockNews(me, by){ if (!S.started) return; const D = desk(me), was = ne
   D.blk = now; }
 const popOf = p => (S.pop && S.pop[p] != null) ? S.pop[p] : G.P[p].pop0;
 const dmgOf = p => (S.dmg && S.dmg[p]) || 0;
+// CITY LEVELS (rules/data.js CITY_REAL, CLV_BANDS): S.clv[p] is a city's level now (0: no city), made when first asked for (a new game; an old save
+// at once on load, with no margin) and kept by cityLvUpd whenever its people change: its real population times its game population over its start
+let CAP0S = null;
+const cap0Has = p => { if (!CAP0S || CAP0S.S !== S){ CAP0S = {S, s:new Set(S.nations.map(N => N.cap0 ?? N.capital))}; } return CAP0S.s.has(p); };
+const cityReal0 = p => { const r = MAP_NEW === CITY_REAL_MAP && tiered() && G === mapOf(CITY_REAL_MAP) ? CITY_REAL[p] : undefined; return r !== undefined ? r : Math.min(2000, 222*G.P[p].pop0); };
+const cityRealNow = p => cityReal0(p)*popOf(p)/Math.max(0.01, G.P[p].pop0);
+const clvRaw = r => { let l = 1; for (const b of CLV_BANDS) if (r >= b) l++; return l; };
+function cityLv(p){ if (!G.P[p].city) return 0; if (!S.clv || S.clv.length !== G.P.length) S.clv = G.P.map((P, q) => P.city ? Math.min(7, clvRaw(cityRealNow(q)) + (cap0Has(q) ? 1 : 0)) : 0); return S.clv[p]; }
+function cityLvUpd(p){ if (!G.P[p].city) return; cityLv(p); const b = cap0Has(p) ? 1 : 0, r = cityRealNow(p); let L = Math.max(S.clv[p] - b, clvRaw(r));
+  while (L > 1 && r < CLV_DROP*CLV_BANDS[L - 2]) L--; S.clv[p] = Math.min(7, L + b); }
+// a city grows (morale over 70) 1% a day up to its next level's floor (at least 25% over its start; a level 7 city 25%), 3% a day while under its start
+const cityPopCap = p => { const r0 = cityReal0(p), L = clvRaw(r0); return G.P[p].pop0*(L >= 7 ? 1.25 : Math.max(1.25, CLV_BANDS[L - 1]/r0*1.0001)); };
+// victory points: a city its level, any other land province 1
+const vpOf = p => G.P[p].city ? cityLv(p) : 1;
 // (war damage v: the province's people fall by 0.12% a point (a Bunker spares the people its level's share, bunkerRed), and each point adds half a
 // point of civilian casualties there (S.cas, at most MOR.casMax; they lower its morale target and fade by a third a day: moraleDay). S.dmg keeps
 // the damage on record (it heals 2.5 a day); it no longer lowers morale itself (docs/REBELS-PLAN.md 2.5)
 function warDamage(p, v){ if (G.P[p].sea) return; S.dmg = S.dmg || G.P.map(() => 0); S.dmg[p] = Math.min(70, (S.dmg[p] || 0) + v); S.pop = S.pop || G.P.map(P => P.pop0); S.pop[p] = Math.max(0.02, S.pop[p]*(1 - v*0.0012*(1 - bunkerRed(bunkerLv(p)))));
-  const C = S.cas || (S.cas = {}); C[p] = Math.min(MOR.casMax, (C[p] || 0) + v*MOR.casK); }
+  const C = S.cas || (S.cas = {}); C[p] = Math.min(MOR.casMax, (C[p] || 0) + v*MOR.casK); cityLvUpd(p); }
 function provYield(p){ const P = G.P[p], f = occFactor(p)*hazOut(p)*(BLOCK.has(p) ? 0.75 : 1)*(0.45 + 0.55*moraleOf(p)/100)*(CONVOY_LOST.has(p) ? 0 : 1), b = bdisH(p) ? (o => { for (const k in S.bdis[p]) if (S.bdis[p][k] > S.hour) o[k] = 0; return o; })({...S.bld[p]}) : S.bld[p], pp = Math.pow(Math.max(0, popOf(p)), 0.75);
   // a city yields money, manpower and its ONE main resource (P.main; 'cash' when it has none): a money city 60% more money, the others ECO_Y units a day
   // times the city-size factor (0.8 for a town, 1.2 from about 16 million people); the Arms Industry adds 25% of it per level. The countryside keeps a
