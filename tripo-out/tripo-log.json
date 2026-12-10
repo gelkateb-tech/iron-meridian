@@ -927,8 +927,23 @@
     "sub-export-hd": {
       "task_id": "03169593-4ea3-4c0e-91d5-85b7d12b98ba",
       "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:58:59.930Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/sub-export-hd.glb",
+      "render": "glb/sub-export-hd-render.img",
+      "balance_after": 150
+    },
+    "mgrd-merc-hd": {
+      "task_id": "4d09a41b-b117-4c53-a7ff-fa7318abd959",
+      "expected_cost": 40,
       "status": "running",
-      "created": "2026-12-10T11:58:59.930Z"
+      "created": "2026-12-10T12:00:07.145Z"
     }
   },
   "balance_checks": [

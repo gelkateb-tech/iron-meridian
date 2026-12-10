@@ -96,6 +96,9 @@
  "sub-europe": {
   "tint": 0.89
  },
+ "sub-export": {
+  "sink": 0.3
+ },
  "sub-nato": {
   "tint": 0.83
  }
