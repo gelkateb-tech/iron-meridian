@@ -85,21 +85,65 @@ function maintBase(a){ const B = G.P[a.air.base], r = wingRange(a); let best = -
   for (const P of G.P){ if (P.sea || S.owner[P.id] !== a.owner || !S.bld[P.id].air || P.id === a.air.base || hexDist(B.cc, P.cc) > r || bdis(P.id, 'air')) continue; const v = 0.1 + 0.06*S.bld[P.id].air - hexDist(B.cc, P.cc)*0.002; if (v > bv){ bv = v; best = P.id; } }
   return best; }
 const AEW_R = VIS_KM.aew/KM_HEX, MPA_R = 11;   // AWACS fighter-control cover (hexes: the same 500 km as what it sees, VIS_KM.aew, with the same radar research multipliers: rAewK) and maritime patrol attack radius (about 2,000 km); what the patrol SEES is VIS_KM.mpa (rules/vision.js)
+/* AIR LANDING (owner 2026-12-09, part 7; docs/AIR-LANDING-1210.md). Aircraft are based, and land, only at an airfield: an Airbase (level I or
+   more; the game's airfield is the Airbase building, which stands in cities only) of their own nation or a friend's (ally, right of passage), or
+   aboard a carrier of their own. A wing of swarm drones alone may also stand at any own city (truck launchers: swarmPad). Every mission flies out
+   from that base and back to it (airTick 'back'); a rebase order goes only to such a place (landWhy). A wing whose base stops being one (its
+   Airbase wrecked to nothing, its city lost, the friendship over, its carrier sunk) moves to its nation's nearest own airbase, else its nearest
+   carrier (airHome, rehome). With neither: on land no longer its nation's, or over the sea, it is lost, as before; in a city still its own it
+   stays on the ground there, able only to rebase (an own city, never open land), until an airbase or carrier of its nation exists again. */
+const airfieldOk = (n, p) => { const P = G.P[p]; if (!P || P.sea || !(S.bld[p].air > 0)) return false; const o = S.owner[p]; return o === n || (o >= 0 && friendly(n, o)); };
+// whether wing a stands where it may: aboard its own carrier, at an airfield of its own or a friend's, or (swarm drones alone) at an own city
+function baseOk(a){ if (a.air.car != null){ const cv = armyById(a.air.car); return !!cv && cv.u.carr > 0 && cv.owner === a.owner && count(cv) > 0; }
+  return airfieldOk(a.owner, a.air.base) || swarmPad(a, a.air.base); }
+// the nearest own airbase to province `from` (-1: none). (Before AIR LANDING a nation with none got its nearest city: that fallback is gone)
 function nearestAirbase(n, from){
-  let best = -1, bd = 1e9; for (const P of G.P){ if (S.owner[P.id] !== n || !S.bld[P.id].air) continue; const d = hexDist(G.P[from].cc, P.cc); if (d < bd){ bd = d; best = P.id; } }
-  if (best < 0) for (const P of G.P){ if (S.owner[P.id] !== n || !P.city) continue; const d = hexDist(G.P[from].cc, P.cc); if (d < bd){ bd = d; best = P.id; } }
+  let best = -1, bd = 1e9; for (const P of G.P){ if (S.owner[P.id] !== n || !S.bld[P.id].air || P.sea) continue; const d = hexDist(G.P[from].cc, P.cc); if (d < bd){ bd = d; best = P.id; } }
   return best;
 }
+// the nearest own city to `from` (-1: none): where a wing with no airfield anywhere waits on the ground (an old save's loose aircraft)
+function ownCityNear(n, from){ let best = -1, bd = 1e9; for (const P of G.P){ if (S.owner[P.id] !== n || !P.city || P.sea) continue; const d = hexDist(G.P[from].cc, P.cc); if (d < bd){ bd = d; best = P.id; } } return best; }
+// where wing a may go from province `from`: its nation's nearest airbase; for a swarm-drone wing, else its nearest own city; else its nation's
+// nearest carrier ({p, car}; null: nowhere)
+function airHome(a, from){ const nb = nearestAirbase(a.owner, from); if (nb >= 0) return {p:nb, car:null};
+  if (a.u.swarm > 0){ let best = -1, bd = 1e9; for (const P of G.P){ if (!swarmPad(a, P.id)) continue; const d = hexDist(G.P[from].cc, P.cc); if (d < bd){ bd = d; best = P.id; } } if (best >= 0) return {p:best, car:null}; }
+  let cv = null, bd = 1e9; for (const b of armiesOf(a.owner)) if (b.u.carr > 0 && count(b) > 0 && !b.air){ const d = hexDist(G.P[from].cc, G.P[b.at].cc); if (d < bd){ bd = d; cv = b; } }
+  return cv ? {p:cv.at, car:cv.id} : null; }
+// wing a's base becomes airHome(a, from); on the ground it is there at once. false: nowhere to go (nothing changed)
+function rehome(a, from){ const h = airHome(a, from); if (!h) return false; a.air.base = h.p; a.air.car = h.car; if (!a.fly) atMove(a, h.p); return true; }
+// why wing a may not land at p (its Rebase order), '' when it may
+function landWhy(a, p){ const P = G.P[p], nm = P.cityName || P.name, only = 'aircraft land only at an Airbase (yours or an ally\'s) or aboard your carrier';
+  if (p === a.air.base) return 'It is already based there.';
+  if (P.sea) return carrierAt(a.owner, p) ? '' : `No carrier of yours in ${nm}: ${only}.`;
+  if (swarmPad(a, p)) return '';
+  const o = S.owner[p];
+  if (!(S.bld[p].air > 0)) return `${nm} has no Airbase: ${only}.`;
+  if (o !== a.owner && !(o >= 0 && friendly(a.owner, o))) return `${nm} is not yours or an ally's: ${only}.`;
+  if (stationaryAt(p).some(b => count(b) > 0 && atWar(a.owner, b.owner))) return `Enemy forces are at ${nm}: no landing there until they are gone.`;
+  return ''; }
 function fixWings(){
   for (const a of S.armies.slice()){ if (a.owner < 0) continue;
     const airN = UT.reduce((s0, t) => s0 + (UNITS[t].cls === 'air' ? a.u[t] : 0), 0);
     if (a.air || !airN) continue;
-    const base = nearestAirbase(a.owner, a.at); const w = addArmy(a.owner, base >= 0 ? base : a.at, {}); w.air = {base:w.at, cd:0};
-    for (const t of UT) if (UNITS[t].cls === 'air'){ w.u[t] = a.u[t]; w.w[t] = a.w[t]; a.u[t] = 0; a.w[t] = 0; } w.m = a.m; }
+    const w = addArmy(a.owner, a.at, {}); w.air = {base:a.at, cd:0};
+    for (const t of UT) if (UNITS[t].cls === 'air'){ w.u[t] = a.u[t]; w.w[t] = a.w[t]; a.u[t] = 0; a.w[t] = 0; } w.m = a.m;
+    if (!baseOk(w) && !rehome(w, a.at)){ const c = ownCityNear(a.owner, a.at); if (c >= 0){ w.air.base = c; atMove(w, c); } } }
   removeEmpty();
 }
+// old saves (AIR LANDING): a wing on the ground away from an airfield (a city with no Airbase, open land, the sea with no carrier) moves to its
+// nation's nearest airbase or carrier, else waits at its nearest own city; with no city left it is lost. Each seat is told once
+function landMigrate(){ const moved = new Map();
+  for (const a of S.armies){ if (!a.air || a.fly || a.owner < 0 || !count(a) || !G.P[a.air.base] || baseOk(a)) continue;
+    a.air.car = null; const from = a.air.base;
+    if (!rehome(a, from)){ const c = G.P[from].city && !G.P[from].sea && S.owner[from] === a.owner ? from : ownCityNear(a.owner, from);
+      if (c < 0){ for (const t of UT){ a.u[t] = 0; a.w[t] = 0; } continue; }
+      a.air.base = c; if (a.at !== c) atMove(a, c); if (c === from) continue; }
+    moved.set(a.owner, (moved.get(a.owner) || 0) + 1); }
+  for (const [n, k] of moved) if (isSeat(n)) tell(n, `${k} air wing${k > 1 ? 's' : ''} moved to an airbase: aircraft are now based only at an Airbase or aboard a carrier.`, 'info', null);
+  removeEmpty(); }
 const carrierAt = (n, p) => armiesOf(n).find(b => b.at === p && b.to === null && b.u.carr > 0) || null;
 function airMissionKind(a, p, want = null){
+  if (want === 'rebase') return 'rebase';   // (the Rebase button: airCheck lets it go only where it may land, landWhy)
   if (want === 'strike' && asfStrike(a)) return 'strike';   // (the Attack button: airCheck says where it may)
   if (want === 'patrol' && jetPatrol(a)) return 'patrol';    // (a Strike Fighter's Patrol button: a patrol wherever it is sent, its own home airbase too)
   if (G.P[p].sea && carrierAt(a.owner, p)) return 'rebase';
@@ -114,18 +158,22 @@ function airMissionKind(a, p, want = null){
 // may wing a fly to p, and on what mission. surprise: the nations this order is allowed to attack without a war (the client passes the ones
 // its player is about to confirm a surprise attack on); a strike on any other nation's land needs a war. want 'strike': the Attack order of an
 // Air Superiority Fighter wing (asfStrike), allowed on hostile land or where hostile forces stand. want 'patrol': the Patrol order of a Strike
-// Fighter wing (jetPatrol), allowed wherever an Air Superiority Fighter may patrol (no war needed: it strikes nothing)
+// Fighter wing (jetPatrol), allowed wherever an Air Superiority Fighter may patrol (no war needed: it strikes nothing). want 'rebase': the Rebase
+// order, allowed only to a place where the wing may land (AIR LANDING: landWhy). A wing on the ground with no airfield under it (its Airbase
+// wrecked, no other airbase or carrier of its nation anywhere) may only rebase
 function airCheck(a, p, surprise = null, want = null, foe = null){
   { const w = stormAt(p) || stormAt(a.air.base); if (w && !a.fly) return {ok:false, why:`Grounded: ${w.kind === 'blizzard' ? 'a blizzard' : 'a storm'} over ${stormAt(p) ? (G.P[p].cityName || G.P[p].name) : 'the airbase'}. Wait for it to pass.`}; }
   const d = Math.max(p === a.air.base ? 0 : 1, hexDist(G.P[a.air.base].cc, G.P[p].cc)), r = wingRange(a);
   if (a.fly) return {ok:false, why:'This wing is already on a mission.'};
   if ((a.air.cd || 0) > 0) return {ok:false, why:`Rearming: ready in ${a.air.cd} h.`};
   if (!G.P[a.air.base].sea && bdis(a.air.base, 'air') && a.air.car == null) return {ok:false, why:`Grounded: the airbase was knocked out by a strike (${bdisH(a.air.base, 'air')} h).`};
+  if (want === 'rebase'){ const why = landWhy(a, p); if (why) return {ok:false, why}; }
   if (p === a.air.base && isStriker(a) && want !== 'patrol' && !stationaryAt(p).some(b => atWar(a.owner, b.owner))) return {ok:false, why:'That is its home airbase.'};
   if (d > r) return {ok:false, why:`Out of range: ${Math.round(d*KM_HEX/10)*10} km, this wing reaches ${r*KM_HEX} km.`};
   const k = airMissionKind(a, p, want), o = S.owner[p];
   if (want === 'strike' && !isStriker(a) && !asfStrike(a)) return {ok:false, why:'This wing does not attack ground targets.'};
   if (want === 'patrol' && k !== 'patrol') return {ok:false, why:'This wing does not fly patrols.'};
+  if (k !== 'rebase' && a.air.car == null && !baseOk(a)){ const B = G.P[a.air.base]; return {ok:false, why:`No airfield at ${B.cityName || B.name}: this wing can only rebase, to an Airbase (yours or an ally's) or your carrier.`}; }
   if (k !== 'rebase' && wingCond(a) < WEAR_GROUND) return {ok:false, why:`Grounded for maintenance: airframes at ${Math.round(wingCond(a)*100)}% condition. Repairs run at an airbase of yours or a carrier; rebasing is still possible.`};
   if (k === 'strike' && o >= 0 && o !== a.owner && !atWar(a.owner, o) && !(surprise && surprise.includes(o))) return {ok:false, why:`You are not at war with ${nationName(o)}.`};
   // (an ASF Attack: enemy forces there standing or on the move, foesIn; sent at one force, foe, that force must be there)
@@ -354,9 +402,14 @@ function airTick(){
   for (const a of S.armies){ if (!a.air || !count(a)) continue;
     if (a.air.car != null){ const cv = armyById(a.air.car); if (cv && cv.u.carr > 0){ if (!a.fly){ a.air.base = cv.at; atMove(a, cv.at); } else a.air.base = cv.to ?? cv.at; }   // (then on: rearm and deck repairs, or the flight)
       else {
-      a.air.car = null; const nb = nearestAirbase(a.owner, a.at); if (nb >= 0){ a.air.base = nb; if (!a.fly){ atMove(a, nb); } if (isSeat(a.owner)) tell(a.owner, `${armyName(a)} lost its carrier and diverted to ${G.P[nb].cityName || G.P[nb].name}.`, 'bad', nb); } else for (const t of UT) a.u[t] = 0; } }
-    if (!a.fly){ if (a.air.cd > 0) a.air.cd--; else if (a.air.wear){ a.air.wear = Math.max(0, a.air.wear - maintRate(a)/24); if (a.air.wear < 1e-4) delete a.air.wear; } if (!G.P[a.air.base].sea && S.owner[a.air.base] !== a.owner && !(S.owner[a.air.base] >= 0 && friendly(a.owner, S.owner[a.air.base]))){ const nb = nearestAirbase(a.owner, a.air.base); if (nb < 0){ for (const t of UT) a.u[t] = 0; continue; } a.air.base = nb; atMove(a, nb); }
-      if (a.air.car == null && a.at !== a.air.base) atMove(a, a.air.base);   // (a wing left over the sea when its carrier sank: a save from before this was fixed)
+      a.air.car = null; if (rehome(a, a.at)){ const nb = a.air.base; if (isSeat(a.owner)) tell(a.owner, `${armyName(a)} lost its carrier and diverted to ${a.air.car != null ? armyName(armyById(a.air.car)) : placeNm(nb)}.`, 'bad', nb); } else for (const t of UT) a.u[t] = 0; } }   // (AIR LANDING: to an airbase or another carrier, rehome)
+    if (!a.fly){ if (a.air.cd > 0) a.air.cd--; else if (a.air.wear){ a.air.wear = Math.max(0, a.air.wear - maintRate(a)/24); if (a.air.wear < 1e-4) delete a.air.wear; }
+      // AIR LANDING: its base no longer an airfield it may use. Land not its nation's or a friend's (or the sea): to the nearest airbase or carrier, else
+      // lost, as before. Its own city with the Airbase wrecked to nothing: the same move, told; with nowhere to go it waits there, able only to rebase
+      if (a.air.car == null && !baseOk(a)){ const from = a.air.base, o0 = S.owner[from], lost = G.P[from].sea || (o0 !== a.owner && !(o0 >= 0 && friendly(a.owner, o0)));
+        if (rehome(a, from)){ if (!lost && isSeat(a.owner)) tell(a.owner, `${armyName(a)} moved from ${placeNm(from)} to ${a.air.car != null ? armyName(armyById(a.air.car)) : placeNm(a.air.base)}: no Airbase is left at ${placeNm(from)}.`, 'bad', a.air.base); }
+        else if (lost){ for (const t of UT) a.u[t] = 0; continue; } }
+      if (a.air.car == null && a.at !== a.air.base) atMove(a, a.air.base);
       continue; }
     if (a.fly.ph === 'out' && a.fly.foe != null) asfHome(a);   // (an ASF Attack on a force follows it while it flies out: HARASSMENT)
     const f = a.fly, B = G.P[a.air.base], T = G.P[f.tgt], dist = Math.max(1, hexDist(B.cc, T.cc)), dt = wingSpd(a)/dist;
@@ -365,7 +418,9 @@ function airTick(){
         wearWing(a, f.kind, dist, f.kind === 'patrol' || f.kind === 'hunt' ? 12 : f.kind === 'orbit' ? 16 : f.kind === 'recon' ? uavOf(a.owner).loiter : 0);
         if (f.kind === 'rebase'){ const cv = G.P[f.tgt].sea ? carrierAt(a.owner, f.tgt) : null; if (G.P[f.tgt].sea && !cv){ f.ph = 'back'; f.t = 0; continue; }
           // the airbase fell while the wing flew: it turns back to the base it left (the 'back' leg diverts if that one is lost too)
-          if (!G.P[f.tgt].sea){ const o = S.owner[f.tgt]; if (o !== a.owner && !(o >= 0 && friendly(a.owner, o))){ f.ph = 'back'; f.t = 0; if (isSeat(a.owner)){ const nm = G.P[f.tgt].cityName || G.P[f.tgt].name; tell(a.owner, `Rebase to ${nm} called off: ${nm} fell to ${o >= 0 ? nationName(o) : 'independent forces'}. ${armyName(a)} turns back.`, 'bad', f.tgt); } continue; } }
+          if (!G.P[f.tgt].sea){ const o = S.owner[f.tgt]; if (o !== a.owner && !(o >= 0 && friendly(a.owner, o))){ f.ph = 'back'; f.t = 0; if (isSeat(a.owner)){ const nm = G.P[f.tgt].cityName || G.P[f.tgt].name; tell(a.owner, `Rebase to ${nm} called off: ${nm} fell to ${o >= 0 ? nationName(o) : 'independent forces'}. ${armyName(a)} turns back.`, 'bad', f.tgt); } continue; }
+            // (AIR LANDING: its Airbase wrecked to nothing while the wing flew: no landing there either)
+            if (!airfieldOk(a.owner, f.tgt) && !swarmPad(a, f.tgt)){ f.ph = 'back'; f.t = 0; if (isSeat(a.owner)) tell(a.owner, `Rebase to ${placeNm(f.tgt)} called off: no Airbase is left there. ${armyName(a)} turns back.`, 'bad', f.tgt); continue; } }
           a.air.base = f.tgt; atMove(a, f.tgt); a.air.car = cv ? cv.id : null; a.fly = null; a.air.cd = 2;
           if (isSeat(a.owner) && cv) tell(a.owner, `${armyName(a)} landed on ${armyName(cv)}: it now strikes from wherever the carrier sails.`, 'good', f.tgt); continue; }
         if (f.kind === 'strike'){ if (f.foe != null) asfHome(a, true); resolveStrike(a, f.tgt); f.ph = 'over'; f.hrs = 1; f.t = 0; }   // (its target force just crossed into a neighbour: struck there)
@@ -381,7 +436,11 @@ function airTick(){
         if (f.kind === 'hunt' && ++f.nx >= 3){ f.nx = 0; mpaHunt(a, f.tgt); if (!count(a)) continue; }
         if (f.kind === 'recon' && f.salvo > 0 && f.hrs === Math.ceil((f.h0 || 12)/2)){ f.salvo--; uavSalvo(a, f.tgt); if (!count(a)) continue; } }
       if (--f.hrs <= 0){ f.ph = 'back'; f.t = 0; visCache = null; } }
-    else if (f.ph === 'back'){ f.t += dt; if (f.t >= 1){ a.fly = null; a.air.cd = 6; if (a.air.pend){ for (const t in a.air.pend) a.u[t] += a.air.pend[t]; a.air.pend = null; }  if (a.air.car != null){ atMove(a, a.air.base); } else if (S.owner[a.air.base] !== a.owner && !(S.owner[a.air.base] >= 0 && friendly(a.owner, S.owner[a.air.base]))){ const nb = nearestAirbase(a.owner, a.air.base); if (nb < 0) for (const t of UT) a.u[t] = 0; else { a.air.base = nb; atMove(a, nb); } } else if (a.at !== a.air.base) atMove(a, a.air.base); if (a.air.spl && count(a)) wingSplit(a); } }   // (the last: a carrier wing whose carrier sank while it flew lands at the base it was given; air.spl: an old save's wing over its limit, split now it is down)
+    else if (f.ph === 'back'){ f.t += dt; if (f.t >= 1){ a.fly = null; a.air.cd = 6; if (a.air.pend){ for (const t in a.air.pend) a.u[t] += a.air.pend[t]; a.air.pend = null; }  if (a.air.car != null){ atMove(a, a.air.base); }
+        else if (!baseOk(a)){ const from = a.air.base, own = !G.P[from].sea && G.P[from].city && S.owner[from] === a.owner;   // (AIR LANDING: no airfield to land at there: the nearest airbase or carrier; none: its own city, else lost)
+          if (rehome(a, from)){ if (own && isSeat(a.owner)) tell(a.owner, `${armyName(a)} landed at ${a.air.car != null ? armyName(armyById(a.air.car)) : placeNm(a.air.base)}: no Airbase is left at ${placeNm(from)}.`, 'bad', a.air.base); }
+          else if (own){ if (a.at !== from) atMove(a, from); } else for (const t of UT) a.u[t] = 0; }
+        else if (a.at !== a.air.base) atMove(a, a.air.base); if (a.air.spl && count(a)) wingSplit(a); } }   // (the last: a carrier wing whose carrier sank while it flew lands at the base it was given; air.spl: an old save's wing over its limit, split now it is down)
   }
   removeEmpty();
 }

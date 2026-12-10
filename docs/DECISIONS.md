@@ -193,6 +193,7 @@ work of LATER.md is settled as a plan (build nothing of it in this session); see
 | AIR-4 | Stealth Bomber: needs Airbase III and both Strategic Bomber Upgrade and Stealth Airframes; low-observable (found by 35% of air defence and 40% of fighter hits). | `rules/data.js` `UNITS.stealth` (`lo`, `req l:3`) | QUEUE.md Done ("Stealth Bomber and its research") |
 | AIR-5 | Every aircraft type has its own 3D model and its own pictures. | `units3d.js`, `index.html` (art, hands-off) | owner, Dev Build v50 |
 | AIR-6 | Missiles have names only, no pictures; cruise and ballistic missiles come from the Missile Silo. | docs/DOCTRINES.md 3.5; `rules/air.js` `MISSILES` | Owner's answer 10, 2026-11-18 |
+| AIR-7 | **Built 2026-12-10 (AIR LANDING).** Aircraft are based and land only at an Airbase (level I+, own or a friend's: the game's airfield, cities only) or aboard an own carrier (swarm drones alone also in any own city); every mission flies back to its base. Rebase goes only there (green rings; elsewhere refused with the reason). A base that stops being one sends the wing to its nation's nearest airbase, else carrier; none: lost on land no longer its own, else it waits in its own city and may only rebase. Old saves move wings off open land on load. Open questions in docs/AIR-LANDING-1210.md. | `rules/air.js` `airfieldOk`, `baseOk`, `airHome`, `rehome`, `landWhy`, `landMigrate`, `airCheck`, `airTick`; `index.html` `cm-rebase` | owner 2026-12-09 12:32, part 7 (docs/OWNER-NOTES-2026-12-09.md) |
 
 ## 12. Naval, convoys and blockades
 
