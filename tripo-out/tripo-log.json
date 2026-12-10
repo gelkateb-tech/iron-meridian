@@ -897,8 +897,23 @@
     "sub-china-hd": {
       "task_id": "418e5876-8a10-433e-babd-40b4daf957eb",
       "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:56:30.929Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/sub-china-hd.glb",
+      "render": "glb/sub-china-hd-render.img",
+      "balance_after": 230
+    },
+    "sub-europe-hd": {
+      "task_id": "c4984706-0036-48eb-8ae7-468d85d75b1d",
+      "expected_cost": 40,
       "status": "running",
-      "created": "2026-12-10T11:56:30.929Z"
+      "created": "2026-12-10T11:57:37.706Z"
     }
   },
   "balance_checks": [
