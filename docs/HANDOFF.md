@@ -114,6 +114,8 @@ Start here in a fresh session. Read in this order:
 - Tripo: all nations' units; the old look flashing before a sheet loads; mixed looks.
 - City size table (docs/CITY-*.md, the cities test report). Growth 1%/day. Supertall.
 - Dug-in icon zoom: the proposed value comes with the fixes-1210b shots.
+- World texture (merged into the session branch 2b61dfb4; sheets shots/2026-12-10/map-world/): 1 the mountain add-on is 60 MB not ~17 MB: keep full, or a smaller footprint (relief over 1200 m, or r20 only over 1500 m)? 2 keep the snow-line fix on high plateaus (Tibet was all white)? 3 square paint patches at the closest phone zooms: keep, or a smoother finish for r20 only? 4 phone settled render +0.35 to +0.75 s (slowed phone): accept, or a follow-up to win part back?
+- Cargo ships (merged 88f97223; sheets shots/2026-12-10/cargo/): 1 when the 36-ship drawing cap cuts ships zoomed out, keep the route-list order or spread them across routes (drawing only)? 2 zoomed out the ships fade to nothing: keep lanes-only there, or keep ships visible further out? 3 a player who picked Off before today gets On once (can't be told from the old default): OK?
 - Win limits options; the gold table's 10 questions.
 - Older lists still open: icons (7), bubbles (rim, held points, anchors, fade bands, sizes, fixtures), plane landing (6), Nuclear Sub (9), globe (7), roads (Ankara layout, junction dots).
 - Closing the five old branches (blocked here). The War Cabinet Extras button at the Mercenary Outpost (untested, left out).
