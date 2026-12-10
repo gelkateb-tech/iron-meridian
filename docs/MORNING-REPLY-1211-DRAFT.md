@@ -18,7 +18,7 @@ Lines marked TODO are filled in before sending. Saved word for word to the shots
 10. **Day/night line**: the dark line in your Atlantic photo was a seam where two copies of the sky-light picture met at the sun's own meridian. Now it's one seamless fill. The sunrise and sunset glow is unchanged. Please check it on the Dev Build: it never showed on my test renderer.
 11. **Roads round two** (merged): at play / closest zoom, roads ending in a dot 1313 / 586 → 0 / 0; stubs going nowhere 406 / 424 → 1 / 0; crossings with no junction 50 / 123 → 2 / 2; the spur triangles to a province point 88 / 347 → 1 / 4. Movement and the road speed bonus are exactly the same (checked). Phones are slightly faster. Sheets: shots/2026-12-10/roads2/.
 12. **Full world texture**: TODO status (warm look (c) with the mountain add-on; built at full quality: world about 60 MB, add-on about 45-50 MB).
-13. **Tripo** (from the Tripo session): all 46 OK'd-picture models made; 30 credits left; stopped spending. TODO its own list.
+13. **Tripo** (the Tripo session's list, word for word on shots: messages/2026-12-10/15-24-reply-tripo.md): 46 new HD models from the pictures you OK'd. That's the IFV, Mobile Artillery, Rocket Artillery and Mobile SAM for all five doctrines; the remaining Strike Fighters, the Air Superiority Fighters and the Attack Helicopters; the remaining Frigates and the Submarines; and the 3 contract vehicles. All are rendered in 16 directions, driving and firing. Helicopters get a spinning rotor disc, and gun flashes come from the barrel. They're in the game behind ?tripo=1 only, on the tripo-test branch, not merged and not on a Dev Build. Pictures: shots/2026-12-10/tripo/ (tripo-r7-roster-46.jpg, tripo-r7-in-game.jpg). Credits: 1,870 at the start, 1,840 spent, 30 left; spending stopped. Two speed results were slower on a busy machine (artillery on phone 67 against 49 ms a frame, SAM on desktop 72 against 60); a clean rerun will check them. It also noticed that planes parked on the ground draw under ground units of the same side (that's in today's game too).
 
 ## Dev Build
 
@@ -73,9 +73,14 @@ Lines marked TODO are filled in before sending. Saved word for word to the shots
 31. Towns lay their buildings along the roads, so where a road inside a town changed, the town is laid out again. Ankara's centre looks a little different (same density; ankara-close-desk-sheet.jpg). OK, or keep the roads inside towns as they were?
 32. A dot still shows where two or more roads really meet at a province point. Keep those, or no dots at all?
 
-**Tripo** (from the Tripo session)
-33. The soldier pose choice, and the 49-picture sheet (39 marked red; redoing them costs about $2).
-34. The top-up for the remaining 25 models (Cruiser, Carrier, Recon UAV, Strike Drone, Swarm Drones; 1,000 credits).
+**Tripo** (from the Tripo session; nothing starts until you answer)
+33. Top-up: your $32 brings the balance to 3,230. The 25 OK'd models waiting (Cruiser, Aircraft Carrier, Recon UAV, Strike Drone, Swarm Drones) need 1,000; the about 38 waiting on your picture decisions need about 1,520; about 710 would be left.
+34. Soldier poses: take Paratroopers a and redo the other three a's like soldier C (about $0.15), or take all four a's as they are?
+35. The picture sheet: keep or redo each row (about $0.05 a picture, about $2 for all 39 marked red)?
+36. Look-alikes: the Tripo session judges by eye that 18 OK'd pictures and models are close to real ones. That's the Strike Fighters (F-16, A-7, Q-5/MiG-21, MiG-17), the Air Superiority Fighters (F-15, MiG-29, Su-27/30), the Attack Helicopters (AH-1 Cobra, Mi-24), the NATO IFV (Bradley), the East and Export IFVs (BMP-1), NATO artillery (M109), the NATO rocket launcher (M270) and the Export SAM (SA-2). Keep them, or redo some or all (about $0.05 plus 40 credits each; all 18 need about 720 credits, 10 more than the 710 left)?
+
+**Map units**
+37. A plane standing still over a ground force of the same side is drawn under it (it's like that in today's game too, found by the Tripo session). Should planes draw on top? I'd say yes; it's a one-line change.
 
 **Still open from before**
-35. The gold price table (docs/GOLD-PRICES-1209.md).
+38. The gold price table (docs/GOLD-PRICES-1209.md).
