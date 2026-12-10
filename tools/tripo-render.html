@@ -33,7 +33,7 @@ const cache = {};
 const load = url => cache[url] || (cache[url] = new Promise((res, rej) => loader.load(url, res, undefined, rej)));
 
 // a model scaled to its real size (size m along 'axis'), standing on the ground, centred; yaw turns its nose to +z (the game's model front)
-function prep(root, { size, axis, yaw = 0, tint = 0, sink = 0 }) {
+function prep(root, { size, axis, yaw = 0, tint = 0, sink = 0, rotor = null }) {
   const g = new T.Group(), inner = new T.Group(); inner.add(root); inner.rotation.y = yaw; g.add(inner);
   root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
     const m = o.material; if (m && m.isMeshStandardMaterial) { m.envMapIntensity = 0; for (const t of [m.map, m.normalMap, m.roughnessMap, m.metalnessMap]) if (t) { t.anisotropy = R.capabilities.getMaxAnisotropy(); t.needsUpdate = true; }   /* (sharp textures at grazing angles) */ if (tint && !m.userData.tinted) { m.userData.tinted = true; m.color.multiplyScalar(tint); } } } });   // (tint once: the clones share their materials)
@@ -42,7 +42,41 @@ function prep(root, { size, axis, yaw = 0, tint = 0, sink = 0 }) {
   inner.scale.setScalar(k); g.updateMatrixWorld(true); b = new T.Box3().setFromObject(g);
   inner.position.set(-(b.max.x + b.min.x) / 2, -b.min.y - sink * (b.max.y - b.min.y), -(b.max.z + b.min.z) / 2); g.updateMatrixWorld(true);
   if (sink) { const cp = [new T.Plane(new T.Vector3(0, 1, 0), 0)]; root.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.clippingPlanes = cp; o.material.clipShadows = true; } }); }   // (a ship: the hull below the waterline is cut away, the map's sea is its water)
+  if (rotor) addRotorDisc(g, root, rotor);
   return g;
+}
+
+/* (round 7, the helicopter: a still rotor must not be what the game shows. The blades (every triangle above the cut height) are dropped from the
+   model's own geometry, so the cut turns and banks with it, and a translucent spinning-rotor disc is put in their place, a child of the model.
+   rotor: {cut}: the cut as a share of the model's height; 'auto': just under the lowest point that reaches far out sideways above mid-height
+   (a blade tip; stub wings are shorter and lower), else 0.8) */
+function addRotorDisc(g, root, rotor) {
+  g.updateMatrixWorld(true); const b = new T.Box3().setFromObject(g), H = b.max.y - b.min.y, L = Math.max(b.max.x - b.min.x, b.max.z - b.min.z), v = new T.Vector3();
+  const cx0 = (b.max.x + b.min.x) / 2, cz0 = (b.max.z + b.min.z) / 2, meshes = []; root.traverse(o => { if (o.isMesh) meshes.push(o); });
+  let cut = rotor.cut;
+  if (cut === 'auto' || cut == null) { let lo = Infinity; for (const o of meshes) { const pa = o.geometry.attributes.position; for (let i = 0; i < pa.count; i += 2) { v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld);
+      if (v.y > b.min.y + 0.5 * H && Math.abs(v.x - cx0) > 0.3 * L) lo = Math.min(lo, v.y); } }
+    cut = lo < Infinity ? (lo - b.min.y) / H - 0.02 : 0.8; }
+  const yCut = b.min.y + cut * H, top = [];
+  for (const o of meshes) {
+    const geo = o.geometry.index ? o.geometry.clone() : o.geometry.clone(), pa = geo.attributes.position, wp = i => v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld).clone();
+    const idx = geo.index ? Array.from(geo.index.array) : Array.from({ length: pa.count }, (_, i) => i), keep = [];
+    for (let t = 0; t < idx.length; t += 3) { const a = wp(idx[t]), c = wp(idx[t + 1]), d = wp(idx[t + 2]);
+      if ((a.y + c.y + d.y) / 3 > yCut) { top.push(a, c, d); continue; } keep.push(idx[t], idx[t + 1], idx[t + 2]); }
+    geo.setIndex(keep); o.geometry = geo; }
+  if (!top.length) return;
+  // the disc: centred on the dropped parts (the hub), at their mean height, as wide as the blades reached
+  const hub = top.reduce((a, p) => a.add(p), new T.Vector3()).multiplyScalar(1 / top.length), rs = top.map(p => Math.hypot(p.x - hub.x, p.z - hub.z)).sort((x, y) => x - y);
+  const Rr = rs[Math.floor(rs.length * 0.98)] || L * 0.45;
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), gr = x.createRadialGradient(128, 128, 4, 128, 128, 127);
+  gr.addColorStop(0, 'rgba(40,42,40,0.6)'); gr.addColorStop(0.08, 'rgba(40,42,40,0.24)'); gr.addColorStop(0.6, 'rgba(40,42,40,0.2)'); gr.addColorStop(0.9, 'rgba(40,42,40,0.32)'); gr.addColorStop(1, 'rgba(40,42,40,0)');
+  x.fillStyle = gr; x.beginPath(); x.arc(128, 128, 127, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = 'rgba(30,30,30,0.04)'; x.lineWidth = 6; for (const r of [60, 100]) { x.beginPath(); x.arc(128, 128, r, 0, Math.PI * 2); x.stroke(); }   // (faint rings: the blades' sweep)
+  const tex = new T.CanvasTexture(c), disc = new T.Mesh(new T.CircleGeometry(Rr, 64), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: T.DoubleSide }));
+  disc.rotation.x = -Math.PI / 2; disc.castShadow = false; disc.renderOrder = 2;
+  const hubCap = new T.Mesh(new T.CylinderGeometry(Rr * 0.05, Rr * 0.06, Rr * 0.05, 16), new T.MeshStandardMaterial({ color: 0x2b2d2b, roughness: 0.7 }));
+  const local = g.worldToLocal(hub.clone()); disc.position.copy(local); hubCap.position.copy(local); hubCap.castShadow = true; g.add(disc); g.add(hubCap);
+  g.userData.rotor = { cut, R: Rr, n: top.length / 3 };
 }
 
 // recolour a base-colour texture to a doctrine's three camo tones: the cloth's own light/dark pattern is kept (by luminance), its colour
@@ -136,7 +170,7 @@ window.render = async job => {
       let hand = null; root.traverse(o => { if (!hand && o.isBone && o.name === (job.handBone || "R_Hand")) hand = o; });
       const fx = job.squadFlash ? flash() : null; if (fx) { fx.visible = false; S.add(fx); }
       items.push({ g, mixer, action, clip: ga.animations && ga.animations[0], phase: m.phase || 0, hand, fx }); }
-  } else items.push({ g: prep(gl.scene.clone(true), { size: job.size, axis: job.axis || 'xz', yaw: job.yaw, tint: job.tint, sink: job.sink }) });
+  } else items.push({ g: prep(gl.scene.clone(true), { size: job.size, axis: job.axis || 'xz', yaw: job.yaw, tint: job.tint, sink: job.sink, rotor: job.rotor }) });
   const holder = new T.Group(); for (const it of items) holder.add(it.g); S.add(holder);
   if (job.camo) for (const it of items) applyCamo(it.g, holder, job.camo);
   GND.visible = job.kind !== 'air';   // (an aircraft in flight casts no shadow under itself: the game draws its shadow on the ground far below)

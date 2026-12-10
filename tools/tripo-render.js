@@ -82,12 +82,13 @@ for (const [t, [L, sh, gun, gh]] of Object.entries(R7G)) for (const doc of DOCS)
 // the three contract vehicles (the same for every nation, their picture's own paint: no doctrine camouflage), sized as the game's 'hmv' (5.2 m, 0.62)
 for (const t of ['mgrd', 'mmad', 'mdrn']) r7Ground(`${t}-merc`, `/tripo-out/glb/${t}-merc-hd.glb`, 5.2, 0.62, t === 'mgrd', null);
 // AIRCRAFT as the fighter (32 headings x level / banking left / banking right), each sized from TMG at the fighter's sharpness (the helicopter banks
-// less). (The helicopter's rotor: still to do once its models are in; a still rotor must not be what the game shows.)
+// less). The helicopter's still blades are replaced by a spinning-rotor disc (tripo-render.html addRotorDisc; rotorCut in r7-fit.json if 'auto' misjudges).
 const R7A = { jet: [16.5, 0.86], asf: [19.5, 0.98], heli: [17, 0.82] };
 const airPpm = (L, sh) => +(JET.ppm * sh * JET.size / (0.86 * L)).toFixed(2);
 for (const [t, [L, sh]] of Object.entries(R7A)) for (const doc of DOCS) {
   if (t === 'jet' && doc === 'europe') continue;   // (the Europe fighter: round 5, JOBS.jet)
-  const id = `${t}-${doc}`, base = { ...JET, glb: `/tripo-out/glb/${id}-hd.glb`, size: L, ppm: airPpm(L, sh), half: JET.half * L / JET.size, yaw: fit(id, 'yaw', JET.yaw), tint: fit(id, 'tint', 0) };
+  const id = `${t}-${doc}`, base = { ...JET, glb: `/tripo-out/glb/${id}-hd.glb`, size: L, ppm: airPpm(L, sh), half: JET.half * L / JET.size, yaw: fit(id, 'yaw', JET.yaw), tint: fit(id, 'tint', 0),
+    ...(t === 'heli' ? { rotor: { cut: fit(id, 'rotorCut', 'auto') } } : {}) };
   JOBS[id] = { ...base, frames: range(32, d => [0, -0.42, 0.42].map(bank => ({ d, dirs: 32, bank: t === 'heli' ? bank * 0.4 : bank }))).flat(), groups: { level: [0, 1], left: [1, 1], right: [2, 1] }, dirs: 32 };
   JOBS[id + '-peek'] = { ...peekOf(base, 12), kind: 'tank' };   // (on the ground, so the shadow shows which way is up and forward)
 }

@@ -27,6 +27,11 @@ const GROUND = [
   { at: 1161, u: { tank: 1 }, tri: true, doc: 'china', label: 'China' },
   { at: 1215, u: { tank: 1 }, tri: true, doc: 'east', label: 'East' },
   { at: 1213, u: { tank: 1 }, tri: true, doc: 'export', label: 'Export' }];
+// (round 7, ROSTER=<type>, e.g. art: the ground scene with that type instead, today's at Eskisehir and each doctrine's Tripo model where the tanks
+// were: NATO Ankara, Europe Kastamonu, China Kirikkale, East Aksaray, Export Konya)
+const RT = process.env.ROSTER, RNAME = { ifv: 'IFV', art: 'artillery', mlrs: 'rocket launcher', sam: 'SAM' }[RT] || RT;
+if (RT) GROUND.splice(0, GROUND.length, { at: 1160, u: { [RT]: 1 }, tri: false, label: `Today's ${RNAME}` },
+  ...[[1110, 'nato', 'NATO'], [1048, 'europe', 'Europe'], [1161, 'china', 'China'], [1215, 'east', 'East'], [1213, 'export', 'Export']].map(([at, doc, l]) => ({ at, u: { [RT]: 1 }, tri: true, doc, label: `${l} ${RNAME}` })));
 // (AIR3=1: the owner's three-way of 2026-12-10: the Gemini picture, normal-sharp and HD)
 const AIR3 = !!process.env.AIR3, JETS = AIR3 ? [[1213, 'gem'], [1109, 'tripo'], [1161, 'hd']] : [[1109, 'tripo'], [1161, 'today']];
 const SHIPS = [{ at: SEA, u: { frig: 1 }, tri: true, label: 'Tripo frigate' }, { at: 3450, u: { frig: 1 }, tri: false, label: "Today's frigate" }];   // (two zones: two frigates in one zone show as one counter)
@@ -84,7 +89,7 @@ const shot = async (p, n, list) => { await p.screenshot({ path: path.join(SH, n)
     if (want('ground')) { const [ax, ay] = await P(p, 1110);
       for (const [zn, s] of [['play', 5], ['near', 12], ['close', 20]]) for (const m of zn === 'play' ? [null] : [null, 'move', 'fire']) {
         await cam(p, ax - 4, ay - (s >= 20 ? 10 : 3), s, cxG); await settle(p); await mode(p, ids.ground, m); await labels(p, GROUND, ids.ground, s); await p.waitForTimeout(300);
-        await shot(p, `ground-${dk}-${zn}${m ? '-' + m : ''}.jpg`, list); }
+        await shot(p, `${RT || 'ground'}-${dk}-${zn}${m ? '-' + m : ''}.jpg`, list); }
       await mode(p, ids.ground, null); await nolab(p); }
     // THE TRANSPORT (owner 2026-12-09: "the 3 soldiers ride in it while moving, get out when stopped or fighting, and the vehicle stays parked behind
     // them"): the Tripo squad at Karabuk, close in: riding (inside), getting out, out and standing, firing
@@ -135,7 +140,7 @@ const shot = async (p, n, list) => { await p.screenshot({ path: path.join(SH, n)
         await mode(q, L, 'move'); for (let i = 0; i <= 40; i++) { await q.evaluate(([id, a]) => { TRIPO_ANG[id] = a; window.__im.redraw(); }, [turn, i / 40 * Math.PI * 2]); await q.waitForTimeout(100); }
         await q.evaluate(id => { delete TRIPO_ANG[id]; }, turn); await mode(q, L, 'fire'); await q.waitForTimeout(3500); }
       const vp = await q.video().path(); await v.ctx.close();
-      const mp4 = path.join(CL, `${sc}-${dk}.mp4`);
+      const mp4 = path.join(CL, `${sc === 'ground' && RT ? RT : sc}-${dk}.mp4`);
       execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', ss.toFixed(2), '-i', vp, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '24', '-movflags', '+faststart', mp4]);
       console.log(mp4, fs.statSync(mp4).size); }
   }
