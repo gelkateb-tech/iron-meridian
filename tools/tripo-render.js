@@ -58,6 +58,22 @@ const APC = { kind: 'tank', glb: '/tripo-out/glb/apc-hd.glb', size: 6.2, axis: '
 JOBS['apc-europe'] = { ...APC, frames: range(16, d => range(2, f => ({ d, dirs: 16, ...tankDrive(f * 2) }))).flat(), groups: { drive: [0, 2] }, dirs: 16 };
 JOBS['apc-peek'] = { ...APC, frames: [{ d: 14, dirs: 16 }], groups: { all: [0, 1] }, dirs: 1 };
 for (const doc of DOCS) JOBS['tank-peek-' + doc] = { kind: 'tank', glb: TANKGLB(doc), ...TANK, yaw: TANKYAW[doc] ?? TANK.yaw, ss: 3, tint: 0, camo: PAINT[doc].camo, frames: [{ d: 14, dirs: 16 }, { d: 0, dirs: 16 }], groups: { all: [0, 2] }, dirs: 1 };
+// ROUND 7, THE ROSTER IN HD (owner 2026-12-10 05:55): every ground vehicle as the tank, 16 directions x (2 driving + 4 firing), each doctrine its own
+// model with its own camouflage. Sized from the game's TMG table [length m, share of a tank's length]: drawn at the tank's px a metre x share x 9.8 / length,
+// so every type's top rung is as sharp on screen as the tank's. The rocket launcher and the SAM fire from their launch rails, not the front, so their
+// firing frames are a small rock with no muzzle flash (the game draws the rockets and missiles itself, fx.js).
+const R7G = { ifv: [8, 0.86, true], art: [10, 1, true], mlrs: [8, 0.86, false], sam: [9.6, 0.92, false] };
+const R7YAW = JSON.parse(process.env.R7YAW || '{}');   // {model id: yaw} once the peek has shown how Tripo laid each model
+const r7ppm = (L, sh) => +(TANK.ppm * sh * TANK.size / L).toFixed(2);
+const r7Rock = f => ({ pitch: [-0.014, -0.009, -0.004, 0][f], bob: [0.01, 0.005, 0, 0][f] });
+for (const [t, [L, sh, gun]] of Object.entries(R7G)) for (const doc of DOCS) {
+  const id = `${t}-${doc}`, base = { kind: 'tank', glb: `/tripo-out/glb/${id}-hd.glb`, ...TANK, size: L, ppm: r7ppm(L, sh), half: TANK.half * L / TANK.size,
+    flashSize: TANK.flashSize * L / TANK.size, yaw: R7YAW[id] ?? TANK.yaw, ss: 3, tint: 0, camo: PAINT[doc].camo };
+  const fire = gun ? f => tankFire(f + 1) : r7Rock;
+  JOBS[id] = { ...base, frames: range(16, d => [...range(2, f => ({ d, dirs: 16, ...tankDrive(f * 2) })), ...range(4, f => ({ d, dirs: 16, ...fire(f) }))]).flat(), groups: { drive: [0, 2], fire: [2, 4] }, dirs: 16 };
+  JOBS[id + '-peek'] = { ...base, ppm: 16, frames: [{ d: 14, dirs: 16 }, { d: 2, dirs: 16 }], groups: { all: [0, 2] }, dirs: 1 };
+}
+
 // a quick look at a model (orientation, waterline): 4 headings, big
 JOBS.peek = { kind: 'tank', glb: process.env.PEEK || '/tripo-out/glb/jet-model.glb', size: 10, axis: 'xz', yaw: 0, look: 0.8, ppm: 40, half: 6.5, frames: range(4, d => ({ d, dirs: 4 })), groups: { all: [0, 4] }, dirs: 1, sink: +(process.env.SINK || 0) };
 

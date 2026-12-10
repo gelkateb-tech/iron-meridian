@@ -27,6 +27,23 @@ const KEY = process.env.TRIPO_API_KEY;
 if (!KEY) { console.error('TRIPO_API_KEY is not set: stopping.'); process.exit(2); }
 const H = { Authorization: 'Bearer ' + KEY };
 
+// round 7: <type>-<doctrine>-hd from ul-<type>-<doctrine>-1-side (the five doctrines; already-made ones left out), and the three contract
+// vehicles, the same for every nation, from ul-<type>-merc-1-side. Batches run by type with --only (R7_BATCH below names them).
+const R7_DOCS = ['nato', 'east', 'china', 'europe', 'export'];
+const R7_TYPES = { ifv: 'Infantry Fighting Vehicle', art: 'Mobile Artillery', mlrs: 'Rocket Artillery', sam: 'Mobile SAM',
+  jet: 'Strike Fighter', asf: 'Air Superiority Fighter', heli: 'Attack Helicopter', drone: 'Recon UAV', sdrone: 'Strike Drone', swarm: 'Swarm Drones',
+  frig: 'Frigate', sub: 'Attack Submarine', crui: 'Cruiser', carr: 'Aircraft Carrier' };
+const R7_DONE = new Set(['jet-europe', 'frig-europe']);   // made in rounds 4 and 5 (jet-hd, frig-hd)
+const R7_MERC = { mgrd: 'Contract Guards', mmad: 'Contract Air Defence', mdrn: 'Contract Drone Team' };
+function R7() {
+  const out = [];
+  for (const [t, nm] of Object.entries(R7_TYPES)) for (const g of R7_DOCS) if (!R7_DONE.has(t + '-' + g))
+    out.push({ id: `${t}-${g}-hd`, type: 'image_to_model', input: `../assets/art-src/ul-${t}-${g}-1-side.webp`, cost: 40, note: `${nm}, ${g}, HD`, hd: true });
+  for (const [t, nm] of Object.entries(R7_MERC))
+    out.push({ id: `${t}-merc-hd`, type: 'image_to_model', input: `../assets/art-src/ul-${t}-merc-1-side.webp`, cost: 40, note: `${nm}, HD`, hd: true });
+  return out;
+}
+
 // Soldier first (the real test), the tank last.
 // Expected credit cost per task, from Tripo's public API price list (estimates; check
 // the price page before a real run). The script refuses to start unless the balance covers the sum.
@@ -56,6 +73,10 @@ const PLAN = [
   { id: 'frig-hd',        type: 'image_to_model',     input: '../assets/art-src/ul-frig-europe-1-side.webp', cost: 40, note: 'frigate, HD', hd: true },
   // (owner 2026-12-10 04:55: "Make the Europe tank in HD (40 credits), so all five tanks match.")
   { id: 'tank-europe-hd', type: 'image_to_model',     input: '../assets/art-src/ul-tank-europe-1-side.webp', cost: 40, note: 'Europe tank, HD', hd: true },
+  // round 7, the full roster in HD (owner 2026-12-10 05:55: "The full HD roster plan: OK"; "Start the roster with the units whose pictures are
+  // already OK'd. Units waiting on my picture decisions wait."): every type whose look-1 picture is on master, each doctrine from its own picture.
+  // (The transports, anti-air guns, the unit-art-3 types and the four soldiers wait for the owner's picture decisions.)
+  ...R7(),
 ];
 
 

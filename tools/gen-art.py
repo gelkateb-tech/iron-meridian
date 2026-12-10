@@ -3620,6 +3620,46 @@ for _g, _body in _TC_MAA2.items():
     UNIT_LOOKS[f'tc-maa-{_g}-2'] = {**UNIT_LOOKS[f'tc-maa-{_g}'], 'subject': UL_CLS['gnd']['side'].format(u='mobile anti-aircraft gun') + ' ' + _body + _TC_MAA2_FRAME
         + _TC_GEN1.format(kind='anti-aircraft vehicle')}
 
+# ---- THE FOUR SOLDIERS' POSE PICTURES (Step 1c, owner 2026-12-10 05:55: "The 4 soldier pose pictures (about $0.40, 2 options each, weapon held
+# clear of the body like soldier C): yes. Show me."). Made like soldier C: the kit in words, taken from each soldier's own picture (Special Forces,
+# Paratroopers and Marines from the Europe look 1 pictures on unit-art-3; Contract Riflemen from ul-mrif-merc-1 on master), NO soldier picture
+# attached (an attached soldier's pose gets copied), only the two style buildings. One figure each (the model is recoloured per doctrine).
+#   tc-<k>-a: the weapon held level at arm's length in front of him (soldier C's pose, the one the owner picked)
+#   tc-<k>-b: the low ready, arms forward, the weapon angled down well out in front of his hips
+_TC_SOLX_FRAME = ("A single {u}, seen from a front three-quarter side view from slightly above (about 30 degrees down), turned toward the lower right of the "
+    "picture so that the viewer sees his front and one side. The whole soldier, from the boots to the top of his head and the whole weapon, is centred and "
+    "fills about 85 percent of the picture's height, inside the frame with a margin all round. Only this one soldier: no other person, no vehicle, no "
+    "ground, only a faint, tight soft shadow under the boots. ")
+_TC_SOLX_KIT = {
+    'spec': ('special forces soldier', "The soldier (Europe special forces, generation 1, Cold War era kit): a lean, fit commando in a dark, almost black "
+             "beret, a camouflage smock and trousers in a grey-green and brown splinter pattern, a chest rig with several magazine pouches, a compact "
+             "backpack with a short radio antenna, boots, and a compact carbine with a long, thick suppressor on its barrel."),
+    'para': ('paratrooper', "The soldier (Europe paratrooper, generation 1, Cold War era kit): a rounded steel-style helmet covered with a camouflage "
+             "net, a uniform in a grey-green and brown splinter camouflage, parachute harness straps over his chest and shoulders, a webbing belt with "
+             "ammunition pouches, a pack with a rolled bedroll strapped on top, jump boots, and a compact carbine with a folding metal stock."),
+    'mar': ('marine', "The soldier (Europe marine, generation 1, Cold War era kit): a rounded steel-style helmet covered with a camouflage net, a "
+            "hooded smock and trousers in a grey-green and brown splinter camouflage, a padded olive load-bearing vest with pouches on the chest, a "
+            "large rucksack on his back, boots with gaiters, and a plain rifle with a dark stock."),
+    'mrif': ('armed private military contractor', "The soldier (a contract rifleman, a modern private military contractor, the same for every "
+             "nation): a light tan ballistic helmet with ear protectors, sunglasses, a short beard, a tan plate carrier with a few pouches over a plain "
+             "grey long-sleeved shirt, plain tan trousers with knee pads, a small assault pack, and a compact modern carbine of this game's own design "
+             "with a short optic sight on top.")}
+_TC_SOLX_POSE = {
+    'a': "His pose: he stands upright facing the lower right, feet a little apart. He holds the weapon in both hands, level and pointing straight ahead, "
+         "with both arms stretched forward so the weapon is held out at arm's length in front of his belly, well away from his body: a wide gap of plain "
+         "background shows between the weapon and his chest, belly and legs. Elbows slightly away from his sides.",
+    'b': "His pose: he stands upright facing the lower right, feet a little apart, holding the weapon in both hands at the low ready: both arms reach "
+         "forward and away from his body, the weapon angled forward and down well out in front of his hips, about a forearm's length from his belly "
+         "and thighs, its muzzle pointing at the ground ahead of his feet. Elbows slightly away from his sides."}
+_TC_SOLX_TAIL = (" The weapon is one clean, straight, rigid piece and is clearly separate from his body: plain background is visible between the weapon "
+    "and his chest, belly and legs along its whole length; it touches him only where his hands grip it. No sling crosses his body. His arms do not touch "
+    "his torso: a little plain background shows between each upper arm and his sides. Plain unmarked kit, no text, numbers, flags or badges of any kind.")
+for _s, (_u, _kit) in _TC_SOLX_KIT.items():
+    for _k, _pose in _TC_SOLX_POSE.items():
+        UNIT_LOOKS[f'tc-{_s}-{_k}'] = {'unit': _u, 'unit_key': 'inf', 'cls': 'man', 'kind': 'side', 'group': 'merc' if _s == 'mrif' else 'europe', 'look': 1,
+            'fresh': True, 'aspect': '1:1', 'prefix': _TC_SOL_PREFIX2, 'subject': _TC_SOLX_FRAME.format(u=_u) + _kit + ' ' + _pose + _TC_SOLX_TAIL,
+            'style': STYLE_V2_SIDE, 'refs': list(UNIT_ANCHORS)}
+
 def ul_path(r):
     """a reference picture's file in assets/art-src (a full file name, or a stem: .png then .webp), or None"""
     for q in (r, r + '.png', r + '.webp'):

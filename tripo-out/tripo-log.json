@@ -293,6 +293,27 @@
       "file": "glb/tank-europe-hd.glb",
       "render": "glb/tank-europe-hd-render.img",
       "balance_after": 1870
+    },
+    "ifv-nato-hd": {
+      "task_id": "e2ab3e9a-211f-45b5-ae4d-8941c10710c1",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:01:30.242Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/ifv-nato-hd.glb",
+      "render": "glb/ifv-nato-hd-render.img",
+      "balance_after": 1830
+    },
+    "ifv-east-hd": {
+      "task_id": "4ce07b7a-88b8-47cb-8a9b-74601ec25584",
+      "expected_cost": 40,
+      "status": "running",
+      "created": "2026-12-10T11:02:59.897Z"
     }
   },
   "balance_checks": [
@@ -363,6 +384,34 @@
     {
       "at": "2026-12-10T09:58:10.827Z",
       "balance": 1910
+    },
+    {
+      "at": "2026-12-10T10:56:34.670Z",
+      "balance": 1870
+    },
+    {
+      "at": "2026-12-10T11:01:12.565Z",
+      "balance": 1870
+    },
+    {
+      "at": "2026-12-10T11:01:12.838Z",
+      "balance": 1870
+    },
+    {
+      "at": "2026-12-10T11:01:13.111Z",
+      "balance": 1870
+    },
+    {
+      "at": "2026-12-10T11:01:13.409Z",
+      "balance": 1870
+    },
+    {
+      "at": "2026-12-10T11:01:19.424Z",
+      "balance": 1870
+    },
+    {
+      "at": "2026-12-10T11:01:26.808Z",
+      "balance": 1870
     }
   ],
   "first_balance": 500,

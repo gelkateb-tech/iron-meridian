@@ -95,6 +95,11 @@ LADDERS = {'jet': ('tri-jet', [22, 15.5, 5.5, 3.9]), 'jet-hd': ('tri-jet-hd', [2
 # (round 5, 2026-12-10: every model on the ladder: the squads, each doctrine's tank, the transport)
 for _d in DOCS: LADDERS['sol-' + _d] = ('tri-sol-' + _d, [64, 45, 16, 11.3]); LADDERS['tank-' + _d] = ('tri-tank-' + _d, [30, 21, 7.5, 5.3])
 LADDERS['apc-europe'] = ('tri-apc-europe', [45, 32, 11.2, 8])
+# (round 7, the roster in HD: each ground type's ladder is the tank's, scaled to its own top px a metre (tripo-render.js r7ppm), so it draws as sharp)
+R7G = {'ifv': (8, 0.86), 'art': (10, 1), 'mlrs': (8, 0.86), 'sam': (9.6, 0.92)}
+for _t, (_L, _sh) in R7G.items():
+    _p = 30 * _sh * 9.8 / _L
+    for _d in DOCS: LADDERS[f'{_t}-{_d}'] = (f'tri-{_t}-{_d}', [round(_p * f, 2) for f in (1, 0.7, 0.25, 0.1767)])
 def sharpen(im, amt):
     a = im.getchannel('A'); rgb = im.convert('RGB').filter(ImageFilter.UnsharpMask(radius=0.8, percent=amt, threshold=1)); out = rgb.convert('RGBA'); out.putalpha(a); return out
 def ladder_sheet(name, job, ppm, air, sea):

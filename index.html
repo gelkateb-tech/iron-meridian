@@ -8575,9 +8575,10 @@ if (TRIPO){ const sc = document.createElement('script'); sc.src = 'tripo-out/sho
       mid.onload = hi.onload = go; mid.src = 'tripo-out/show/game/' + t + '.webp'; hi.src = 'tripo-out/show/game/' + t + '-hi.webp'; } };
   document.head.appendChild(sc); }
 const tripoDoc = (id, o) => (window.TRIPO_DOC && TRIPO_DOC[id]) || TRIPO_D || ulGroup(o);
-function tripoType(t, c){ if (!TRIPO || c.owner !== PLAYER || (t !== 'tank' && t !== 'sol' && t !== 'mot' && t !== 'frig')) return null;   // (a rifle force stands as 'mot' (rifleman and transport) or 'sol')
+function tripoType(t, c){ if (!TRIPO || c.owner !== PLAYER) return null;   // (a rifle force stands as 'mot' (rifleman and transport) or 'sol')
   const id = c.list[0].id; if (window.TRIPO_IDS && !TRIPO_IDS.has(id)) return null; const d = tripoDoc(id, c.owner);
-  const n = t === 'tank' ? 'tri-tank-' + d : t === 'frig' ? 'tri-frig' : 'tri-sol-' + d; return U3D.mapMeta(n) ? n : null; }
+  // (round 7, the roster in HD: any type with its doctrine's sheet, tri-<type>-<doctrine>; the Europe frigate of round 5 is still 'tri-frig')
+  const n = t === 'sol' || t === 'mot' ? 'tri-sol-' + d : t === 'frig' && d === 'europe' ? 'tri-frig' : 'tri-' + t + '-' + d; return U3D.mapMeta(n) ? n : null; }
 // INFANTRY WITH ITS TRANSPORT (owner 2026-12-09: "the 3 soldiers ride in it while moving, get out when stopped or fighting, and the vehicle stays
 // parked behind them"): a rifle force ('mot') whose doctrine has a Tripo transport sheet (tri-apc-<doctrine>). On the move only the vehicle shows
 // (the men are inside). When it stops or fights, the squad climbs out of the rear door, walks round the vehicle's near side and stands in front
