@@ -36,7 +36,7 @@ const load = url => cache[url] || (cache[url] = new Promise((res, rej) => loader
 function prep(root, { size, axis, yaw = 0, tint = 0, sink = 0 }) {
   const g = new T.Group(), inner = new T.Group(); inner.add(root); inner.rotation.y = yaw; g.add(inner);
   root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
-    const m = o.material; if (m && m.isMeshStandardMaterial) { m.envMapIntensity = 0; if (tint && !m.userData.tinted) { m.userData.tinted = true; m.color.multiplyScalar(tint); } } } });   // (tint once: the clones share their materials)
+    const m = o.material; if (m && m.isMeshStandardMaterial) { m.envMapIntensity = 0; for (const t of [m.map, m.normalMap, m.roughnessMap, m.metalnessMap]) if (t) { t.anisotropy = R.capabilities.getMaxAnisotropy(); t.needsUpdate = true; }   /* (sharp textures at grazing angles) */ if (tint && !m.userData.tinted) { m.userData.tinted = true; m.color.multiplyScalar(tint); } } } });   // (tint once: the clones share their materials)
   g.updateMatrixWorld(true); let b = new T.Box3().setFromObject(g);
   const ext = axis === 'y' ? b.max.y - b.min.y : Math.max(b.max.x - b.min.x, b.max.z - b.min.z), k = size / ext;
   inner.scale.setScalar(k); g.updateMatrixWorld(true); b = new T.Box3().setFromObject(g);
@@ -141,7 +141,7 @@ window.render = async job => {
   if (job.camo) for (const it of items) applyCamo(it.g, holder, job.camo);
   GND.visible = job.kind !== 'air';   // (an aircraft in flight casts no shadow under itself: the game draws its shadow on the ground far below)
   const fl = flash(); fl.visible = false; S.add(fl); const flL = new T.PointLight(0xffc070, 0, 6); S.add(flL);
-  const half = job.half, ppm = job.ppm, SS = 2, Z = Math.ceil(half * ppm) * 2;
+  const half = job.half, ppm = job.ppm, SS = job.ss || 2, Z = Math.ceil(half * ppm) * 2;   // (ss: supersampling, rendered ss times larger and shrunk)
   R.setSize(Z * SS, Z * SS);
   for (const l of [SUN, ...SKY]) { const c = l.shadow.camera; c.left = c.bottom = -half - 2; c.right = c.top = half + 2; c.near = 0.5; c.far = 80; c.updateProjectionMatrix(); }
   CAM.left = -half; CAM.right = half; CAM.top = half; CAM.bottom = -half; CAM.updateProjectionMatrix();

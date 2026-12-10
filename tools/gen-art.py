@@ -3566,6 +3566,42 @@ for _k, _pose in (('c', "His pose: he stands upright facing the lower right, fee
         'fresh': True, 'aspect': '1:1', 'prefix': _TC_SOL_PREFIX2, 'subject': _TC_SOL_FRAME + _TC_SOL_KIT + ' ' + _pose + _TC_SOL_TAIL, 'style': STYLE_V2_SIDE,
         'refs': list(UNIT_ANCHORS)}
 
+# ---- ROSTER CONCEPTS (Step 1c, owner 2026-12-09 22:25: "You may make the roster's concept pictures (about $1) and show me the sheets";
+# "Transport: B, the 6-wheel one"; "Every doctrine keeps its own tank shape ... If a doctrine has no tank picture of its own, make a Gemini concept
+# first"). One picture each, look 1 (generation 1), the unit-art side view on plain grey, each doctrine's own tank-1 side view attached as its style,
+# paint and family reference:
+#   tc-apc-<doctrine>-b: the six-wheeled troop carrier (Europe's is tc-apc-europe-b, picked), in the other four doctrines' family looks
+#   tc-maa-<doctrine>:   the Mobile Anti-Air Gun (no approved picture yet), all five doctrines
+_TC_DOC_PREFIX = ("The first two attached pictures are two buildings from the same game. They are style references only: copy their rendering style, "
+    "materials, colours, soft studio light from the upper left, level of detail and finish, and their plain flat light grey background; do NOT copy "
+    "anything in them. The third attached picture is this game's {doc} main battle tank, generation 1. Use it only as the reference for the camera angle, "
+    "the size in the frame, the lighting, the rendering style, the paint colour and the {doc} family look. Do NOT copy the tank: draw the new vehicle "
+    "described below.")
+_TC_DOC_NAME = {'nato': 'US/NATO', 'east': 'Eastern', 'china': 'Chinese', 'europe': 'European', 'export': 'Export'}
+_TC_GEN1 = (" Generation 1 of 3, the oldest, a Cold War era design of the same age and finish as the attached tank. Original generic design made for this "
+    "game: it must not be a line-for-line copy of any real {kind}; only the family look described here. Plain unmarked paint, no text, numbers, flags, "
+    "stars, roundels or markings of any kind. One rigid vehicle: no open doors, no loose parts, no crew visible.")
+_TC_APC_B = {
+    'nato': "The vehicle: a six-wheeled armoured personnel carrier in the US/NATO family look: a tall, boxy, slab-sided hull of flat armour plates with sharp edges, a flat sloped nose plate, three large evenly spaced off-road wheels per side, a small remote machine-gun mount on the roof, bolt-on stowage boxes, a large rear ramp door. Paint: matte sand-tan.",
+    'east': "The vehicle: a six-wheeled armoured personnel carrier in the Eastern family look: a long, low, boat-shaped hull with sharply sloped sides and a pointed nose, three large evenly spaced off-road wheels per side, a small conical one-man turret with a short machine gun, smoke-grenade tubes, two small side doors between the wheels and a rear door. Paint: dark olive-green.",
+    'china': "The vehicle: a six-wheeled armoured personnel carrier in the Chinese family look: a clean, smooth, boxy hull with a long sharply sloped front plate, three large evenly spaced off-road wheels per side, a small low rounded turret with a short machine gun set behind the driver, tidy flush hatches, a large rear door. Paint: plain mid-green.",
+    'export': "The vehicle: a six-wheeled armoured personnel carrier in the Export family look (a widely exported older-pattern design): a practical boxy hull with a sloped nose, bolt-on extra armour plates and stowage racks, three large evenly spaced off-road wheels per side, an open-topped machine-gun mount with a small shield on the roof, a large rear door. Paint: faded ochre-sand with a few patches of darker touch-up paint."}
+_TC_MAA = {
+    'nato': "The vehicle: a mobile anti-aircraft gun in the US/NATO family look: a wide tracked hull of flat armour plates, a tall, boxy, slab-sided turret carrying two rapid-fire cannons, one on each side of the turret, and a flat rectangular search radar on a short mast on the turret roof. Paint: matte sand-tan.",
+    'east': "The vehicle: a mobile anti-aircraft gun in the Eastern family look: a low, compact tracked hull, a wide flat turret carrying four short rapid-fire cannons side by side at the front, and a round dish radar folded on a frame at the rear of the turret. Paint: dark olive-green.",
+    'china': "The vehicle: a mobile anti-aircraft gun in the Chinese family look: a clean, smooth tracked hull with a long sloped front plate, a rounded angular turret carrying two rapid-fire cannons side by side, and a flat-panel search radar on a short mast on the turret roof. Paint: plain mid-green.",
+    'europe': "The vehicle: a mobile anti-aircraft gun in the European family look: a long, low, smoothly sloped tracked hull, a sleek rounded turret carrying two long rapid-fire cannons, one on each side of the turret, and a rounded search radar dish on a short mast behind them. Paint: dark grey-green.",
+    'export': "The vehicle: a mobile anti-aircraft gun in the Export family look (a widely exported older-pattern design): a six-wheeled military truck with an armoured cab, and on its open cargo bed a turntable mount carrying two rapid-fire cannons behind a small gun shield, ammunition boxes beside it. Paint: faded ochre-sand with a few patches of darker touch-up paint."}
+for _g, _body in _TC_APC_B.items():
+    UNIT_LOOKS[f'tc-apc-{_g}-b'] = {'unit': 'armoured personnel carrier', 'unit_key': 'apc', 'cls': 'gnd', 'kind': 'side', 'group': _g, 'look': 1, 'fresh': False,
+        'aspect': '1:1', 'prefix': _TC_DOC_PREFIX.format(doc=_TC_DOC_NAME[_g]), 'subject': UL_CLS['gnd']['side'].format(u='armoured personnel carrier') + ' ' + _body
+        + ' It carries a squad of infantry inside; its doors and hatches are shut.' + _TC_GEN1.format(kind='armoured vehicle'), 'style': STYLE_V2_SIDE,
+        'refs': UNIT_ANCHORS + [f'ul-tank-{_g}-1-side']}
+for _g, _body in _TC_MAA.items():
+    UNIT_LOOKS[f'tc-maa-{_g}'] = {'unit': 'mobile anti-aircraft gun', 'unit_key': 'maa', 'cls': 'gnd', 'kind': 'side', 'group': _g, 'look': 1, 'fresh': False,
+        'aspect': '1:1', 'prefix': _TC_DOC_PREFIX.format(doc=_TC_DOC_NAME[_g]), 'subject': UL_CLS['gnd']['side'].format(u='mobile anti-aircraft gun') + ' ' + _body
+        + _TC_GEN1.format(kind='anti-aircraft vehicle'), 'style': STYLE_V2_SIDE, 'refs': UNIT_ANCHORS + [f'ul-tank-{_g}-1-side']}
+
 def ul_path(r):
     """a reference picture's file in assets/art-src (a full file name, or a stem: .png then .webp), or None"""
     for q in (r, r + '.png', r + '.webp'):

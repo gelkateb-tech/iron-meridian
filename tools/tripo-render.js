@@ -30,7 +30,9 @@ for (const doc of DOCS) JOBS['tank-' + doc] = { kind: 'tank', glb: '/tripo-out/g
 for (const doc of DOCS) JOBS['tank-strips-' + doc] = { kind: 'tank', glb: '/tripo-out/glb/tank-model.glb', ...TANK, tint: 0, camo: PAINT[doc].camo, frames: [...range(8, f => ({ d: 14, dirs: 16, ...tankDrive(f) })), ...range(16, d => ({ d, dirs: 16 })), ...range(8, f => ({ d: 14, dirs: 16, ...tankFire(Math.min(5, f)) }))], groups: { drive: [0, 8], turn: [8, 16], fire: [24, 8] }, dirs: 1 };
 // THE FIGHTER (Europe, 2026-12-09) in flight: 32 headings (it turns all the time on patrol) x 3 attitudes (level, banking left, banking right);
 // sized like the game's parked jet (16.5 m model length, TMG.jet), no shadow under it (the game draws it on the ground below, offset by height)
-const JET = { kind: 'air', glb: '/tripo-out/glb/jet-model.glb', size: 16.5, axis: 'xz', yaw: Math.PI, look: 1.2, ppm: 16, half: 10.5 };
+// (2026-12-10, owner: "Re-render the same fighter sharper for phone pixel density": rendered at 22 px a metre (a 3x phone's closest zoom), 3x
+// supersampled with sharp texture filtering; tripo-pack.py makes a ladder of smaller sizes from it so the game never shrinks a sheet below 70%)
+const JET = { kind: 'air', glb: '/tripo-out/glb/jet-model.glb', size: 16.5, axis: 'xz', yaw: Math.PI, look: 1.2, ppm: 22, half: 10.5, ss: 3 };
 JOBS.jet = { ...JET, frames: range(32, d => [0, -0.42, 0.42].map(bank => ({ d, dirs: 32, bank }))).flat(), groups: { level: [0, 1], left: [1, 1], right: [2, 1] }, dirs: 32 };
 JOBS['jet-strips'] = { ...JET, frames: [...range(32, d => ({ d, dirs: 32 })), ...range(12, f => ({ d: 28, dirs: 32, bank: 0.42 * Math.sin(f / 12 * Math.PI * 2) }))], groups: { turn: [0, 32], bank: [32, 12] }, dirs: 1 };
 // THE FRIGATE (Europe): 16 headings x (2 under way: a slow pitch, 4 firing: the bow gun's flash and a little heel); sized like the game's frigate
@@ -47,7 +49,7 @@ JOBS.peek = { kind: 'tank', glb: process.env.PEEK || '/tripo-out/glb/jet-model.g
 (async () => {
   const s = await serve(process.env.THREE_DIR), b = await chromium.launch(), p = await b.newPage();
   p.on('pageerror', e => console.log('page error', e.message));
-  await p.goto(s.url + '/tools/tripo-render.html'); await p.waitForFunction(() => window.ready, null, { timeout: 60000 });
+  await p.goto(s.url + '/tools/tripo-render.html'); await p.waitForFunction(() => window.ready, null, { timeout: 180000 }); p.setDefaultTimeout(600000);
   for (const [name, job] of Object.entries(JOBS)) {
     if (ONLY.length && !ONLY.includes(name)) continue;
     if (job.glb && !fs.existsSync(path.join(__dirname, '..', job.glb))) { console.log('no model yet: skip', name); continue; }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Tripo test, round 2 (Step 1c, 2026-12-09): the game with ?tripo=1 at Ankara, the Tripo units next to today's units, desktop (1440 x 900)
-// and phone (390 x 844), device scale 2. bash tools/mkpage.sh first. Pictures to tripo-out/show/shots2/, clips (mp4) to tripo-out/show/clips2/.
+// and phone (390 x 844, device scale 3), desktop at device scale 2. bash tools/mkpage.sh first. Pictures to tripo-out/show/shots2/, clips (mp4) to tripo-out/show/clips2/.
 //   node tools/tripo-shots2.js [ground|air|sea ...]
 // Scenes (Turkey; every force of the player removed first; fog off; the clock at local noon):
 //   ground: Eskisehir today's tank, Ankara the Tripo tank in Turkey's own doctrine camouflage (NATO), Bolu today's rifle squad, Karabuk the
@@ -10,7 +10,7 @@
 //   sea:    the Tripo Frigate in the sea zone off Karabuk (Mediterranean Sea VI, the Black Sea coast), today's Frigate in the Black Sea zone off Samsun; each shot on its own
 'use strict';
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), { execFileSync } = require('child_process');
-const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'tripo-out/show'), SH = path.join(OUT, 'shots2'), CL = path.join(OUT, 'clips2'), TMP = path.join(ROOT, '.test/tripo-video2');
+const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'tripo-out/show'), SH = path.join(OUT, process.env.SHOTS_DIR || 'shots2'), CL = path.join(OUT, process.env.CLIPS_DIR || 'clips2'), TMP = path.join(ROOT, '.test/tripo-video2');
 const pickNation = require(path.join(ROOT, '.test/pick-nation.js'));
 for (const d of [SH, CL, TMP]) fs.mkdirSync(d, { recursive: true });
 fs.rmSync(path.join(ROOT, '.test/tripo-out'), { recursive: true, force: true });
@@ -29,7 +29,7 @@ const GROUND = [
   { at: 1213, u: { tank: 1 }, tri: true, doc: 'export', label: 'Export' }];
 const SHIPS = [{ at: SEA, u: { frig: 1 }, tri: true, label: 'Tripo frigate' }, { at: 3450, u: { frig: 1 }, tri: false, label: "Today's frigate" }];   // (two zones: two frigates in one zone show as one counter)
 const DEV = { desk: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, isMobile: false, hasTouch: false },
-  phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
+  phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: +(process.env.PHONE_DPR || 3), isMobile: true, hasTouch: true } };   // (3: a modern phone's pixel density; round 2's first shots used 2)
 const errors = [];
 async function open(b, dk, video) {
   const ctx = await b.newContext({ ...DEV[dk], ...(video ? { recordVideo: { dir: TMP, size: DEV[dk].viewport } } : {}) }), t0 = Date.now(), p = await ctx.newPage();
