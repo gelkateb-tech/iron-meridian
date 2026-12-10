@@ -86,6 +86,15 @@ const shot = async (p, n, list) => { await p.screenshot({ path: path.join(SH, n)
         await cam(p, ax - 4, ay - (s >= 20 ? 10 : 3), s, cxG); await settle(p); await mode(p, ids.ground, m); await labels(p, GROUND, ids.ground, s); await p.waitForTimeout(300);
         await shot(p, `ground-${dk}-${zn}${m ? '-' + m : ''}.jpg`, list); }
       await mode(p, ids.ground, null); await nolab(p); }
+    // THE TRANSPORT (owner 2026-12-09: "the 3 soldiers ride in it while moving, get out when stopped or fighting, and the vehicle stays parked behind
+    // them"): the Tripo squad at Karabuk, close in: riding (inside), getting out, out and standing, firing
+    if (want('mount')) { const sq = ids.ground[3], [qx, qy] = await pos(p, sq);
+      for (const [n, fo, wait] of [['riding', 'drive', 2400], ['getting-out', null, 800], ['out', null, 2200], ['firing', 'fire', 800]]) {
+        await cam(p, qx, qy, 20); await settle(p); await p.evaluate(([id, fo]) => { if (fo) TRIPO_FORCE[id] = fo; else delete TRIPO_FORCE[id]; window.__im.redraw(); }, [sq, fo]);
+        if (n === 'getting-out') await p.evaluate(id => { TRIPO_FORCE[id] = 'drive'; window.__im.redraw(); }, sq), await p.waitForTimeout(400), await p.evaluate(id => { delete TRIPO_FORCE[id]; }, sq);
+        const t0 = Date.now(); while (Date.now() - t0 < wait) { await p.evaluate(() => window.__im.redraw()); await p.waitForTimeout(50); }
+        await shot(p, `mount-${dk}-${n}.jpg`, list); }
+      await p.evaluate(id => { delete TRIPO_FORCE[id]; }, sq); }
     if (want('sea')) for (const [i, w] of [[0, 'tripo'], [1, 'today']]) { const [sx, sy] = await pos(p, ids.ships[i]);
       for (const [zn, s] of [['play', 5], ['near', 12], ['close', 20]]) for (const m of zn === 'play' || w === 'today' ? [null] : [null, 'fire']) {
         await cam(p, sx, sy, s); await settle(p); await mode(p, ids.ships, m); await labels(p, SHIPS, ids.ships, s); await p.waitForTimeout(300);
@@ -112,13 +121,16 @@ const shot = async (p, n, list) => { await p.screenshot({ path: path.join(SH, n)
       fs.writeFileSync(path.join(SH, `speed-${dk}.json`), JSON.stringify(perf)); console.log(dk, perf); }
     await ctx.close();
     // the clips: ground (move with the tank turning once round, then fire), air (the far zoom, then following the Tripo fighter close in), sea (turn, then fire)
-    for (const sc of ['ground', 'air', 'sea']) { if (!want(sc)) continue;
+    for (const sc of ['ground', 'air', 'sea', 'mount']) { if (!want(sc)) continue;
       const v = await open(b, dk, true), q = v.p;
       if (sc === 'ground') { const [ax, ay] = await P(q, 1110); await cam(q, ax - 4, ay - 10, 20, cxG); await settle(q); }
       if (sc === 'sea') { const [sx, sy] = await pos(q, v.ids.ships[0]); await cam(q, sx, sy, 20); await settle(q); }
+      if (sc === 'mount') { const [qx, qy] = await pos(q, v.ids.ground[3]); await cam(q, qx, qy, 20); await settle(q); }
       if (sc === 'air') { await q.evaluate(() => { window.__im.S.speed = 1; }); const [bx, by] = await P(q, 1109), [kx, ky] = await P(q, 1161); await cam(q, (bx + kx) / 2, (by + ky) / 2, far); await settle(q); }
       const ss = (Date.now() - v.t0) / 1000;
-      if (sc === 'air') { await keep(q, v.ids); await q.waitForTimeout(5000); for (let i = 0; i < 50; i++) { if (i % 10 === 0) await keep(q, v.ids); const [x, y] = await pos(q, v.ids.jets[0]); await cam(q, x, y, i < 25 ? 12 : 20); await q.waitForTimeout(100); } }
+      if (sc === 'mount') { const id = v.ids.ground[3], step = async (fo, ms) => { await q.evaluate(([id, fo]) => { if (fo) TRIPO_FORCE[id] = fo; else delete TRIPO_FORCE[id]; }, [id, fo]); await q.waitForTimeout(ms); };
+        await step('drive', 3000); await step(null, 4000); await step('fire', 3000); await step('drive', 4000); }   // (riding, getting out and standing, firing, getting back in)
+      else if (sc === 'air') { await keep(q, v.ids); await q.waitForTimeout(5000); for (let i = 0; i < 50; i++) { if (i % 10 === 0) await keep(q, v.ids); const [x, y] = await pos(q, v.ids.jets[0]); await cam(q, x, y, i < 25 ? 12 : 20); await q.waitForTimeout(100); } }
       else { const L = sc === 'ground' ? v.ids.ground : v.ids.ships, id = L[1 - (sc === 'sea' ? 1 : 0)] ?? L[0], turn = sc === 'sea' ? v.ids.ships[0] : v.ids.ground[1];
         await mode(q, L, 'move'); for (let i = 0; i <= 40; i++) { await q.evaluate(([id, a]) => { TRIPO_ANG[id] = a; window.__im.redraw(); }, [turn, i / 40 * Math.PI * 2]); await q.waitForTimeout(100); }
         await q.evaluate(id => { delete TRIPO_ANG[id]; }, turn); await mode(q, L, 'fire'); await q.waitForTimeout(3500); }

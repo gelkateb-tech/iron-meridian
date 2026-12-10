@@ -8583,7 +8583,7 @@ function tripoType(t, c){ if (!TRIPO || c.owner !== PLAYER || (t !== 'tank' && t
 // (the men are inside). When it stops or fights, the squad climbs out of the rear door, walks round the vehicle's near side and stands in front
 // of it (TRIPO_OUT s), the vehicle parked behind; when it moves off they walk back in first. Offsets in the transport's model metres (TMG.mot).
 const TRIPO_OUT = 1.6, TRIMNT = new Map();
-function tripoMount(q, c, TR, lut, now, mv, fight, calm, rot){ const d = TR.slice(8), V = 'tri-apc-' + d, MV = U3D.mapMeta(V); if (!MV) return undefined;
+function tripoMount(q, c, TR, lut, now, mv, fight, calm, rot){ const d = TR.slice(8), V = U3D.mapMeta('tri-apc-' + d) ? 'tri-apc-' + d : 'tri-apc-europe', MV = U3D.mapMeta(V); if (!MV) return undefined;   // (the batch of 2026-12-10 has the Europe transport only: every doctrine rides in it until its own is made)
   const id = c.list[0].id, fo = window.TRIPO_FORCE && TRIPO_FORCE[id], move = fo ? fo === 'drive' || fo === 'walk' : mv, fire = fo ? fo === 'fire' : fight;
   let E = TRIMNT.get(id); if (!E){ E = {out:move ? 0 : 1, t:now}; TRIMNT.set(id, E); if (TRIMNT.size > 600) TRIMNT.delete(TRIMNT.keys().next().value); }
   const dt = Math.min(0.1, Math.max(0, (now - E.t)/1000)); E.t = now; const goal = move ? 0 : 1; if (E.out !== goal){ E.out = calm ? goal : goal ? Math.min(1, E.out + dt/TRIPO_OUT) : Math.max(0, E.out - dt/TRIPO_OUT); animFast(); }
@@ -8596,7 +8596,8 @@ function tripoMount(q, c, TR, lut, now, mv, fight, calm, rot){ const d = TR.slic
   const seg = goal ? [P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]] : [P[i][0] - P[i + 1][0], P[i][1] - P[i + 1][1]], wa = Math.atan2(seg[0]*sa + seg[1]*ca, seg[0]*ca - seg[1]*sa);
   const G = TRIPO_META[TR].groups, mode = walking ? 'walk' : fire ? 'fire' : null, g = mode && G[mode] ? G[mode] : [0, 1], k = mode && !calm ? Math.floor(now/1000*(mode === 'fire' ? 9 : 8) + (id % 7)*0.37) % g[1] : 0;
   const [ds, rs] = figCell(TR, walking ? wa : ang), MS = U3D.mapMeta(TR), ss = q.s*tmWpm('sol')/tmWpm('mot'), sa0 = E.out <= 0 ? 0 : Math.min(1, E.out/0.12);
-  const drawV = () => figDraw(V, dv*MV.frames + gv[0] + kv, q.x, q.y, q.s, lut, now, q.a, rv + rot), drawS = () => sa0 > 0.01 ? figDraw(TR, ds*MS.frames + g[0] + k, sx, sy, ss, lut, now, q.a*sa0, rs) : null;
+  const fv = TRIPO_META[V].ladder ? tripoFig : figDraw, fs = TRIPO_META[TR].ladder ? tripoFig : figDraw;
+  const drawV = () => fv(V, dv*MV.frames + gv[0] + kv, q.x, q.y, q.s, lut, now, q.a, rv + rot), drawS = () => sa0 > 0.01 ? fs(TR, ds*MS.frames + g[0] + k, sx, sy, ss, lut, now, q.a*sa0, rs) : null;
   let rV, rS; if (sy < q.y){ rS = drawS(); rV = drawV(); } else { rV = drawV(); rS = drawS(); }   // (the nearer one, lower on the screen, drawn last)
   if (rV && rS){ const a = rV.box, b = rS.box; rV.box = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]; }
   return rV || rS; }

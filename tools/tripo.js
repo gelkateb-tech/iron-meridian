@@ -20,7 +20,8 @@ const API = 'https://api.tripo3d.ai/v2/openapi';
 const OUT = path.join(__dirname, '..', 'tripo-out');
 const LOG = path.join(OUT, 'tripo-log.json');
 const GLB = path.join(OUT, 'glb');           // downloads only (untrusted)
-const CAP = 500;   // round 1: 500 at start, 165 spent (owner caps 150, then 170). Round 2 (owner 2026-12-09): "Stay within the 335 credits, and don't top up without my OK": the
+const CAP = 1e9;   // (2026-12-10: the owner topped up and said "Never go past the balance": the per-step balance check below is the guard)
+const CAP_OLD = 500;   // round 1: 500 at start, 165 spent (owner caps 150, then 170). Round 2 (owner 2026-12-09): "Stay within the 335 credits, and don't top up without my OK": the
                   // whole budget is 500 spent in all, so the balance can never be taken below 0 and no step starts unless the balance covers it
 const KEY = process.env.TRIPO_API_KEY;
 if (!KEY) { console.error('TRIPO_API_KEY is not set: stopping.'); process.exit(2); }
@@ -39,20 +40,22 @@ const PLAN = [
   // round 2 (2026-12-09), normal quality (owner answer 4: "Normal quality, not HD")
   { id: 'jet-model',      type: 'image_to_model',     input: '../assets/art-src/ul-jet-europe-1-side.webp',  cost: 30, note: 'fighter, image to 3D' },
   { id: 'frig-model',     type: 'image_to_model',     input: '../assets/art-src/ul-frig-europe-1-side.webp', cost: 30, note: 'frigate, image to 3D' },
-  // only after the owner's OK of the concept pictures (rule 12:32); input = the picked concept, set by --pick-soldier / --pick-apc
-  { id: 'soldier2-model', type: 'image_to_model',     input: '../assets/art-src/tc-inf-europe-PICK.webp',    cost: 30, note: 'soldier, rifle held away' },
+  // round 5 (owner 2026-12-10 01:41: "HD for every Tripo model from now on"; "Next batch, all HD, in this order: 1. The soldier (C), with Tripo's
+  // auto-rig: model, skeleton, walk and fire. 2. The transport (B). 3. The other four doctrines' tanks, each from its own doctrine's tank picture
+  // ... 4. Remake the frigate in HD.")
+  { id: 'soldier2-model', type: 'image_to_model',     input: '../assets/art-src/tc-inf-europe-c.webp',       cost: 40, note: 'soldier C, HD', hd: true },
   { id: 'soldier2-check', type: 'animate_prerigcheck', from: 'soldier2-model',             cost: 0,  note: 'can it be rigged?' },
   { id: 'soldier2-rig',   type: 'animate_rig',         from: 'soldier2-model',             cost: 25, note: 'biped skeleton' },
   { id: 'soldier2-walk',  type: 'animate_retarget',    from: 'soldier2-rig', anim: 'preset:walk',  cost: 10, note: 'walk loop' },
   { id: 'soldier2-fire',  type: 'animate_retarget',    from: 'soldier2-rig', anim: 'preset:shoot', cost: 10, note: 'fire loop' },
-  { id: 'apc-model',      type: 'image_to_model',     input: '../assets/art-src/tc-apc-europe-PICK.webp',    cost: 30, note: 'infantry transport, image to 3D' },
-  // round 3 (owner 2026-12-09 23:45: "Yes: make one HD fighter (about 60 credits, 215 left)"): the same picture, HD texture and HD geometry
-  { id: 'jet-hd',         type: 'image_to_model',     input: '../assets/art-src/ul-jet-europe-1-side.webp',  cost: 60, note: 'fighter, HD texture + HD geometry', hd: true },
+  { id: 'apc-hd',         type: 'image_to_model',     input: '../assets/art-src/tc-apc-europe-b.webp',       cost: 40, note: 'transport B, HD', hd: true },
+  { id: 'tank-nato-hd',   type: 'image_to_model',     input: '../assets/art-src/ul-tank-nato-1-side.webp',   cost: 40, note: 'NATO tank, HD', hd: true },
+  { id: 'tank-east-hd',   type: 'image_to_model',     input: '../assets/art-src/ul-tank-east-1-side.webp',   cost: 40, note: 'East tank, HD', hd: true },
+  { id: 'tank-china-hd',  type: 'image_to_model',     input: '../assets/art-src/ul-tank-china-1-side.webp',  cost: 40, note: 'China tank, HD', hd: true },
+  { id: 'tank-export-hd', type: 'image_to_model',     input: '../assets/art-src/ul-tank-export-1-side.webp', cost: 40, note: 'Export tank, HD', hd: true },
+  { id: 'frig-hd',        type: 'image_to_model',     input: '../assets/art-src/ul-frig-europe-1-side.webp', cost: 40, note: 'frigate, HD', hd: true },
 ];
-const pick = (flag, ids) => { const i = process.argv.indexOf(flag); if (i < 0) return; const v = process.argv[i + 1];
-  if (!/^[ab]$/.test(v)) { console.error(flag + ' takes a or b'); process.exit(2); }
-  for (const s of PLAN) if (ids.includes(s.id)) s.input = s.input.replace('PICK', v); };
-pick('--pick-soldier', ['soldier2-model']); pick('--pick-apc', ['apc-model']);
+
 
 const log = fs.existsSync(LOG) ? JSON.parse(fs.readFileSync(LOG, 'utf8')) : { tasks: {} };
 const save = () => fs.writeFileSync(LOG, JSON.stringify(log, null, 2));
@@ -102,6 +105,7 @@ async function runStep(s) {
   let d;
   try { d = await waitTask(rec.task_id); }
   catch (e) { if (/ (failed|cancelled|banned|expired|unknown)$/.test(e.message)) { rec.status = 'failed'; save(); } throw e; }
+  if (d.consumed_credit != null) rec.consumed_credit = d.consumed_credit;
   rec.status = 'success'; rec.output_keys = Object.keys(d.output || {}); if (d.consumed_credit != null) rec.consumed_credit = d.consumed_credit; save();
   if (d.output && d.output.riggable !== undefined) rec.riggable = d.output.riggable;
   const url = d.output && (d.output.pbr_model || d.output.model);
@@ -152,6 +156,7 @@ async function originals() {   // free: every logged task read again by its id, 
   for (const s of todo) {
     const b = await api('GET', '/user/balance'), spent = log.first_balance - b.balance;   // (balance already excludes credits held by a running task)
     if (spent + s.cost > CAP) { console.log(`STOP before ${s.id}: spent ${spent}, next ~${s.cost}, cap ${CAP}.`); process.exit(4); }
+    if (b.balance < s.cost) { console.log(`STOP before ${s.id}: balance ${b.balance} is below its ~${s.cost} credits. Never past the balance (owner).`); process.exit(4); }
     let rec;
     try { rec = await runStep(s); }
     catch (e) {

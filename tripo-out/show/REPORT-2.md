@@ -145,3 +145,29 @@ The time to draw a frame at the closest zoom with every ground unit moving, Trip
 - **The sharp method for every model:** `tools/tripo-pack.py` LADDERS makes the size ladder for any model; the game reads it from the sheet table (`ladder` in tri.js, `tripoRung` / `tripoFig` in index.html). The frigate now uses it too (re-rendered 3x supersampled).
 - **Concept redos** (about $0.16; Gemini balance about $15.84): China's transport (a tall box, clearly not East's), NATO's transport (door shut), NATO's and Europe's anti-air guns (twin cannons raised at the sky, radars). All passed the check.
 - **Totals for the owner's pick:** next batch (transport B, soldier C, four tanks) 225 normal / 285 HD; with the frigate remade in HD 325. Full roster about 3,760 normal / about 4,980 HD.
+
+## Round 5 (10 December): the HD batch (owner, 10 December 01:41)
+
+The owner: "HD for every Tripo model from now on." Tripo's balance after the owner's $20 top-up, read back from Tripo before starting: **2,235 credits**.
+
+| Order | Model (all HD) | Tripo tasks | Credits (Tripo's own figure) | Balance after |
+|---|---|---|---|---|
+| 1 | Soldier C | model 40, rig check 0, skeleton 25, walk 10, fire 10 | 85 | 2,150 |
+| 2 | Transport B (Europe) | model | 40 | 2,110 |
+| 3 | NATO tank | model | 40 | 2,070 |
+| 3 | East tank | model | 40 | 2,030 |
+| 3 | China tank | model | 40 | 1,990 |
+| 3 | Export tank | model | 40 | 1,950 |
+| 4 | Frigate | model | 40 | 1,910 |
+| | **Batch** | | **325** | **1,910** |
+
+- Each tank from its own doctrine's tank picture (five different shapes), with its doctrine's camouflage on top. Tripo laid three of them (NATO, East, China) and the HD frigate along another axis; they are turned a quarter in the renderer so the gun or bow leads (the first frigate shots showed it sideways, with the game's foam ring round its real heading; fixed and re-shot).
+- The Europe tank is still round 1's normal-quality model (the owner's batch named the other four); an HD Europe tank would be 40 credits.
+- Tone matched to each model's own picture: the transport darkened (0.5) to its picture; the HD frigate keeps the approved frigate's tone; the tanks wear their doctrine camouflage; the HD fighter as in round 4.
+- The HD fighter is now our fighter (`tri-jet`). Every model is rendered 3x supersampled and packed on the sharp ladder.
+- The squad is the new soldier (rifle held level in both hands), recoloured per doctrine. Tripo's rig check said "not riggable" again, and the rig worked again.
+- The transport: only the Europe one exists in this batch, so every doctrine's squad rides in it for now.
+
+- In game (sheets5/, shots5/, clips5/): the squad riding, climbing out, standing in front of its parked transport and firing; the five tanks round Ankara; the HD frigate. Desktop and phone (3x). No page errors.
+- Speed (headless, software graphics, a busy machine): desktop 88.9 ms a frame with the Tripo sheets vs 101.1 without; phone size 30.9 vs 34.5.
+- Checks: golden same; rules unchanged.

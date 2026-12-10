@@ -60,12 +60,16 @@ def strip(name, ims, ms):
     return sh
 
 meta = {}
-strips = []   # (label, sheet image)
+strips = []
+# PACK_ONLY=job,job: rebuild only those models' ladders, keeping every other entry of the existing tri.js (no strips, no contact sheet)
+ONLY = [j for j in os.environ.get('PACK_ONLY', '').split(',') if j]
+if ONLY:
+    src = open(os.path.join(GAME, 'tri.js')).read(); meta = json.loads(src[src.index('{'):src.rindex('}') + 1])   # (label, sheet image)
 # the soldiers: one sheet per doctrine; owner strips from direction 1 of 8 (towards the bottom right, like the card pictures)
-for doc in DOCS:
+for doc in ([] if ONLY else DOCS):
     job = 'sol-' + doc
     if not os.path.exists(os.path.join(WORK, job, 'meta.json')): print('missing', job); continue
-    meta['tri-sol-' + doc] = game_sheet('tri-sol-' + doc, job)
+    pass   # (its game sheets: the ladder, below)
     m, ims = frames(job); F = m['frames']; d = 1
     for g, (a, n) in m['groups'].items():
         seq = ims[d * F + a: d * F + a + n]
@@ -73,8 +77,8 @@ for doc in DOCS:
             sh = strip(f'soldiers-{g}-{doc}-{z}', scaled(seq, ppm / m['ppm']), 125 if g == 'walk' else 110)
             strips.append((f'soldiers {g}, {doc}, {z} ({ppm} px/m)', sh))
 # the tank, one sheet per doctrine camouflage; the strips: every doctrine driving, and Europe also turning and firing
-for doc in DOCS:
-    if os.path.exists(os.path.join(WORK, 'tank-' + doc, 'meta.json')): meta['tri-tank-' + doc] = game_sheet('tri-tank-' + doc, 'tank-' + doc)
+for doc in ([] if ONLY else DOCS):
+    pass   # (its game sheets: the ladder, below)
     if not os.path.exists(os.path.join(WORK, 'tank-strips-' + doc, 'meta.json')): continue
     m, ims = frames('tank-strips-' + doc)
     for g, (a, n) in m['groups'].items():
@@ -88,6 +92,9 @@ for doc in DOCS:
 # own size. LADDERS: job -> (game name, the big sheets' px a metre); each pair is name, name-b, name-c, name-d. The game reads the ladder from the
 # base sheet's meta ('ladder': [[sheet, level, px a metre], ...], biggest first).
 LADDERS = {'jet': ('tri-jet', [22, 15.5, 5.5, 3.9]), 'jet-hd': ('tri-jet-hd', [22, 15.5, 5.5, 3.9]), 'frig': ('tri-frig', [54.4, 38.5, 13.6, 9.6])}
+# (round 5, 2026-12-10: every model on the ladder: the squads, each doctrine's tank, the transport)
+for _d in DOCS: LADDERS['sol-' + _d] = ('tri-sol-' + _d, [64, 45, 16, 11.3]); LADDERS['tank-' + _d] = ('tri-tank-' + _d, [30, 21, 7.5, 5.3])
+LADDERS['apc-europe'] = ('tri-apc-europe', [45, 32, 11.2, 8])
 def sharpen(im, amt):
     a = im.getchannel('A'); rgb = im.convert('RGB').filter(ImageFilter.UnsharpMask(radius=0.8, percent=amt, threshold=1)); out = rgb.convert('RGBA'); out.putalpha(a); return out
 def ladder_sheet(name, job, ppm, air, sea):
@@ -102,12 +109,13 @@ def ladder_sheet(name, job, ppm, air, sea):
     return {'w': w, 'h': h, 'ox': round((m['ox'] - x0) * k, 2), 'oy': round((m['oy'] - y0) * k, 2), 'ppm': ppm, 'air': air, 'sea': sea, 'bb': bb,
             'dirs': m['dirs'], 'frames': m['frames'], 'cols': COLS, 'groups': m['groups']}
 for job, (base, ppms) in LADDERS.items():
+    if ONLY and job not in ONLY: continue
     if not os.path.exists(os.path.join(WORK, job, 'meta.json')): continue
     names = [base] + [base + '-' + c for c in 'bcd'][:len(ppms) - 1]; rungs = []
     for nm, ppm in zip(names, ppms):
         meta[nm] = ladder_sheet(nm, job, ppm, job.startswith('jet'), job == 'frig'); rungs += [[nm, 1, ppm], [nm, 0, ppm / 2]]
     meta[base]['ladder'] = sorted(rungs, key=lambda r: -r[2])
-for job, key, ms in (('jet-strips', 'jet', {'turn': 70, 'bank': 120}), ('frig-strips', 'frig', {'turn': 160, 'fire': 110})):
+for job, key, ms in (() if ONLY else (('jet-strips', 'jet', {'turn': 70, 'bank': 120}), ('frig-strips', 'frig', {'turn': 160, 'fire': 110}))):
     if not os.path.exists(os.path.join(WORK, job, 'meta.json')): continue
     m, ims = frames(job)
     for g, (a, n) in m['groups'].items():
@@ -118,6 +126,7 @@ for job, key, ms in (('jet-strips', 'jet', {'turn': 70, 'bank': 120}), ('frig-st
 with open(os.path.join(GAME, 'tri.js'), 'w') as f:
     f.write('// The Tripo test sheets (tools/tripo-pack.py): read by index.html with ?tripo=1 only.\nwindow.TRIPO_META = ' + json.dumps(meta, separators=(',', ':')) + ';\n')
 
+if ONLY: print('packed only', ONLY, 'sheets', len(meta)); sys.exit(0)
 # the contact sheet: a grid on a grass ground (the map's land tone), each cell a strip at map size with its name; the tank rows also 2x
 GROUND = (104, 112, 74, 255)
 try: font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 20); big_font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 26)
