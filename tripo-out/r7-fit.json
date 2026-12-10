@@ -8,6 +8,10 @@
  "art-nato": {
   "yaw": 4.712389
  },
+ "asf-nato": {
+  "tint": 0.45,
+  "yaw": 4.712389
+ },
  "ifv-europe": {
   "gunAbove": "height",
   "gunHigh": 0.45,
