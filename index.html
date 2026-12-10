@@ -9432,6 +9432,9 @@ function sbmPaint(W, H){ if (dugOk) return sbmPic(W, H); const u = W/10, pd = Ma
   g.save(); path(); g.clip(); const k = 0.66*W/64; g.translate(W/2 - 32*k, H*0.43 - 37*k); g.scale(k, k); g.fillStyle = '#3d2606'; g.fill(castlePath(), 'evenodd'); g.restore();   // the garrison castle (owner 2026-11-19, as in Conflict of Nations)
   path(); g.lineWidth = Math.max(1, 1.15*u); g.strokeStyle = '#fff3cf'; g.stroke();   // the light edge
   return c; }
+// the dug-in shield on a counter shows only from DUG_HEX hexPx (owner 2026-12-10 17:10: hidden far out, shown once the units read clearly), fading in over DUG_BAND
+// more px, no pop. DUG_HEX is the owner's call; proposed 122 = where the unit models and the flag tags fade in (TM_F0), 31 is the old play zoom (always shown before)
+const DUG_HEX = 122, DUG_BAND = 14, dugShow = hexPx => smooth01((hexPx - DUG_HEX)/DUG_BAND);
 function sandbagMark(x, y, ps){ const W = Math.max(10, Math.ceil(11*ps*1.05*dpr - 0.01)), H = Math.round(W*1.14), key = W; let c = SBM.get(key);
   if (!c){ c = sbmPaint(W, H); if (SBM.size > 12) SBM.clear(); SBM.set(key, c); }
   const pd = c.pad, X = Math.round((x - W/2/dpr)*dpr)/dpr - pd/dpr, Y = Math.round((y - H/2/dpr)*dpr)/dpr - pd/dpr; ctx.drawImage(c, X, Y, c.width/dpr, c.height/dpr);
@@ -12251,8 +12254,9 @@ function badgeDraw(x, y, a, L, n, tk, icon, mixed, selected, moving, fighting, m
   if (fighting && !afxReduced()){ const k = 0.5 + 0.5*Math.sin(now*Math.PI*2/1600); animAmb(); ctx.save(); ctx.translate(x0, y0); badgeShape(ctx, D, E.fw, D.fh - E.ft, D.rr, 2); ctx.strokeStyle = `rgba(255,96,80,${(0.12 + 0.3*k).toFixed(3)})`; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }   // the red edge breathes
   let bg = null;
   if (!minor){ const cmd = L.some(cmdOf), dug = counter.dug && !moving;
-    if (dug){ const r = sandbagMark(far ? x0 + 3 : x0 + 8, y0 + H + 2.5, 0.9);   // (hangs under the bar's lower left: clear of the flag, the count and the tag)
-      if (ctx.globalAlpha > 0.35 && DUGHIT.length < 400){ r.own = !!a && a.owner === PLAYER; DUGHIT.push(r); } }   // dug in: its own small hit box (hover or tap: what it means)
+    const dugA = dug ? dugShow(view.s*HS0) : 0;
+    if (dugA > 0.01){ const ga = ctx.globalAlpha; ctx.globalAlpha = ga*dugA; const r = sandbagMark(far ? x0 + 3 : x0 + 8, y0 + H + 2.5, 0.9); ctx.globalAlpha = ga*dugA;   // (hangs under the bar's lower left: clear of the flag, the count and the tag)
+      if (ctx.globalAlpha > 0.35 && DUGHIT.length < 400){ r.own = !!a && a.owner === PLAYER; DUGHIT.push(r); } ctx.globalAlpha = ga; }   // dug in: its own small hit box (hover or tap: what it means)
     if (cmd){ const sx = far ? x0 - 1.5 : x0 - 4.5, sy = far ? y0 - 1.5 : y0 + 4; ctx.font = `700 10px ${BODY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(3,6,8,.9)'; ctx.strokeText('★', sx, sy); ctx.fillStyle = '#e2a23d'; ctx.fillText('★', sx, sy); }
     if (a && a.owner === PLAYER && !supplied(a)) supplyMark(x0 + W + (far ? 1.5 : 3.5), y0 - (far ? 1.5 : 2.5));   // out of supply
     if (a && wornWing(a) && a.owner === PLAYER) wrenchMark(x0 + W + (far ? 6 : 9), y0 + H + 4, 1);   // (no health strips on the map: the army bar shows the health)
