@@ -972,8 +972,17 @@
     "mdrn-merc-hd": {
       "task_id": "bea02dec-02c8-404c-91e7-0043fe30c72d",
       "expected_cost": 40,
-      "status": "running",
-      "created": "2026-12-10T12:02:44.307Z"
+      "status": "success",
+      "created": "2026-12-10T12:02:44.307Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/mdrn-merc-hd.glb",
+      "render": "glb/mdrn-merc-hd-render.img",
+      "balance_after": 30
     }
   },
   "balance_checks": [
