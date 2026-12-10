@@ -162,7 +162,7 @@ img.ri.wide{width:auto !important}   /* a wide resource picture (electronics): a
 /* Main */
 main{grid-column:2; grid-row:2; min-height:0; min-width:0; display:grid; grid-template-columns:minmax(0,1fr) 344px; gap:0}
 #mapwrap{position:relative; min-height:0; border:0; border-radius:0; overflow:hidden; background:var(--sea)}
-#map{position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; display:block}
+#map{position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:default; display:block}
 #mapov{position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none}
 #mapov[hidden]{display:none}
 .mapctl{position:absolute; left:12px; bottom:12px; display:flex; flex-direction:column; gap:1px; padding:3px; border-radius:11px; background:rgba(57,62,65,.82); box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 6px 18px rgba(0,0,0,.45)}
@@ -245,6 +245,15 @@ main{grid-column:2; grid-row:2; min-height:0; min-width:0; display:grid; grid-te
 @media (min-width:821px) and (max-width:1259px) and (min-height:501px){ #mapwrap:has(#tut:not([hidden])):has(#map.aiming) #hint{top:10px; bottom:auto; left:50%; transform:translateX(-50%); max-width:calc(100% - 140px)} }
 @media (max-width:820px){ #mapwrap:has(#cmdbar:not([hidden])) #hint{bottom:auto} #cmdbar{bottom:44px; gap:2px; padding:4px; max-width:calc(100% - 16px); overflow-x:auto} #cmdbar .cb{min-width:46px; font-size:9.5px} #cmdbar .cb kbd{display:none} }
 #miniframe{position:absolute; right:5px; bottom:5px; width:250px; height:136px; border-radius:6px; pointer-events:none; background:linear-gradient(180deg, rgba(92,98,100,.55), rgba(58,63,66,.7)), var(--tex) center / cover, #4c5154; border:1px solid rgba(255,255,255,.1); box-shadow:0 6px 20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08)}
+/* the last force you tapped (a small picture and its unit count, bottom left); it stays while the map pans and zooms, and goes when a province is tapped or a screen opens */
+#lastu{position:absolute; left:12px; bottom:176px; z-index:5; display:grid; place-items:center; width:64px; height:46px; padding:0 8px 0 0; border:0; background:none; cursor:pointer; filter:drop-shadow(0 3px 5px rgba(0,0,0,.55)); transition:transform .12s var(--ease), filter .15s}
+#lastu[hidden]{display:none}
+#lastu::before{content:""; position:absolute; inset:0; clip-path:polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%); background:linear-gradient(180deg, #3d5560, #26373f); box-shadow:inset 0 0 0 2px #7fd0dc}
+#lastu:hover{filter:drop-shadow(0 3px 5px rgba(0,0,0,.55)) brightness(1.08)} #lastu:active{transform:scale(.94)}
+#lastu .ut{--us:42px; position:relative; z-index:1; margin-left:-6px; background:none; box-shadow:none; border-radius:0}
+#lastu .lun{position:absolute; z-index:2; top:-8px; right:2px; min-width:20px; height:20px; padding:0 5px; border-radius:10px; background:#d9332b; box-shadow:0 0 0 2px #fff, 0 1px 3px rgba(0,0,0,.5); color:#fff; font:800 12px/20px var(--body); text-align:center}
+@media (max-width:820px){ #lastu{left:8px; bottom:calc(var(--sideh, 0px) + 62px); width:54px; height:40px; transition:bottom .26s var(--ease)} #lastu .ut{--us:36px} }   /* phones: above the command bar, which spans the width, and above the open panel */
+@media (max-width:820px) and (orientation:landscape){ #lastu{bottom:calc(var(--sideh, 0px) + 8px)} }   /* landscape: the command bar is centred, the corner is free */
 #mini{position:absolute; right:10px; bottom:10px; width:240px; height:126px; border:1px solid var(--line); border-radius:4px; background:#05090b; cursor:pointer; touch-action:none; box-shadow:0 6px 20px rgba(0,0,0,.5)}
 #tip{position:absolute; z-index:5; width:230px; pointer-events:none; background:linear-gradient(180deg, rgba(67,72,75,.9), rgba(61,66,69,.94)), var(--tex) center / cover, rgba(66,71,74,.96); border:1px solid var(--line); border-radius:5px; padding:9px 11px; font-size:12.5px; display:flex; flex-direction:column; gap:4px; box-shadow:0 8px 24px rgba(0,0,0,.45)}
 #tip b{font-size:13.5px}
@@ -1631,7 +1640,6 @@ h2{color:#fff; text-shadow:var(--cn-num)}
 .rs-run{background:rgba(79,208,222,.85); color:#06232a!important; text-shadow:none!important} .rs-q{background:rgba(79,208,222,.85); color:#06232a!important; text-shadow:none!important}
 .rs-open{background:rgba(95,191,74,.88); color:#0c2208!important; text-shadow:none!important}
 .rs-ban.full .rs-bpt > b{color:#b8f0ad}
-.rs-note{margin:4px 8px 12px}
 /* a Mark upgrade left running by an earlier save: a thin third bar under the slots, until it is done */
 .rs-eng{display:grid; grid-template-columns:auto minmax(0, 1fr) minmax(60px, 140px) auto; align-items:center; gap:8px; margin:-2px 8px 8px; padding:5px 10px; border-radius:2px; background:rgba(0,0,0,.22);
   box-shadow:inset 0 0 0 1px rgba(143,163,170,.35); font:600 11.5px/1.1 var(--body); color:#d7e1e4} .rs-eng > span:first-of-type{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -2626,14 +2634,15 @@ html.reduced .dp-msg.fresh{animation:none}
    Phone first (440 px): 30 px day column, 82-120 px columns, 70 px rows; a wide screen scales them up. */
 .rk-top{position:sticky; top:0; z-index:5; flex:none; background:#2b3d45; box-shadow:0 4px 12px rgba(0,0,0,.45)}
 .rk-ban{position:relative; isolation:isolate; display:flex; align-items:center; gap:12px; height:62px; padding:0 10px 0 11px; overflow:hidden;
-  background:linear-gradient(90deg, #12191d 0, var(--g0) 13%, var(--g1) 40%, var(--g2) 66%, var(--g1) 85%, var(--g0) 100%);
-  box-shadow:inset 0 -1px 0 rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14)}
+  background:linear-gradient(90deg, #f7fafb 0, #e8eff2 20%, rgba(232,239,242,.55) 36%, rgba(232,239,242,0) 56%), linear-gradient(90deg, var(--g2) 0, var(--g1) 50%, var(--g0) 100%);
+  box-shadow:inset 0 -1px 0 rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.5)}
 .rk-ban::before{content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
-  background:repeating-linear-gradient(180deg, rgba(255,255,255,0) 0 2px, rgba(255,255,255,.07) 2px 3px, rgba(0,0,0,0) 3px 5px, rgba(0,0,0,.08) 5px 6px),
-    linear-gradient(180deg, transparent 0 15%, rgba(255,255,255,.24) 16% 18.5%, transparent 20.5% 40%, rgba(255,255,255,.15) 41% 45.5%, transparent 47.5% 63%, rgba(0,0,0,.24) 64% 68.5%, transparent 70.5% 81%, rgba(255,255,255,.2) 82% 83.5%, transparent 85%);
-  -webkit-mask-image:linear-gradient(90deg, transparent 3%, #000 24%, #000 72%, transparent 97%); mask-image:linear-gradient(90deg, transparent 3%, #000 24%, #000 72%, transparent 97%)}
-.rk-ban::after{content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(104deg, transparent 28%, rgba(255,255,255,.26) 46%, transparent 60%), linear-gradient(180deg, rgba(255,255,255,.14), transparent 45%, rgba(0,0,0,.28))}
-.sheet.rsch .rk-ban h1{flex:1; min-width:0; margin:0; font:800 31px/1 var(--display); letter-spacing:.03em; text-transform:uppercase; color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.4), 0 0 14px rgba(0,0,0,.35)}
+  background:repeating-linear-gradient(180deg, rgba(255,255,255,0) 0 2px, rgba(255,255,255,.06) 2px 3px, rgba(0,0,0,0) 3px 5px, rgba(0,0,0,.07) 5px 6px);
+  -webkit-mask-image:linear-gradient(90deg, transparent 40%, #000 75%, #000 100%); mask-image:linear-gradient(90deg, transparent 40%, #000 75%, #000 100%)}
+.rk-ban::after{content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(180deg, rgba(255,255,255,.18), transparent 45%, rgba(0,0,0,.18))}
+/* the flag the badge hangs on: a waving banner in the doctrine's colour at the right end of the band */
+.rk-flag{position:absolute; top:0; right:0; z-index:-1; width:min(250px, 52%); height:100%; pointer-events:none; filter:drop-shadow(-2px 0 3px rgba(0,0,0,.3))}
+.sheet.rsch .rk-ban h1{flex:1; min-width:0; margin:0; font:800 31px/1 var(--display); letter-spacing:.03em; text-transform:uppercase; color:#15222a; text-shadow:0 1px 0 rgba(255,255,255,.7)}
 .rk-back, .rk-x{flex:none; display:grid; place-items:center; width:38px; height:38px; padding:0; border-radius:2px; color:#fff; cursor:pointer; transition:filter .15s, transform .12s;
   border:1px solid #c9f3f8; background:linear-gradient(180deg, #4aa7b6, #23707e); box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 2px 4px rgba(0,0,0,.5)}
 .rk-x{width:34px; height:34px; border-color:#f6b9b3; background:linear-gradient(180deg, #e5504a, #b3241f)}
@@ -2647,12 +2656,12 @@ html.reduced .dp-msg.fresh{animation:none}
 .rk-sem{position:relative; z-index:1; flex:none; display:grid; place-items:center; width:48px; height:48px; margin-right:-14px; color:#eaf7f9}
 .rk-sem::before{content:""; position:absolute; inset:7px; z-index:-1; transform:rotate(45deg); border:2px solid #a6dde5; background:radial-gradient(circle, #63b6c4, #2b6c7a 72%); box-shadow:0 0 0 1px rgba(0,0,0,.55), 0 2px 5px rgba(0,0,0,.45)}
 .rk-sem svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
-.rk-rib{display:inline-block; padding:5px 12px 5px 22px; font:800 17px/1 var(--display); letter-spacing:.02em; text-transform:uppercase; white-space:nowrap;
-  color:color-mix(in srgb, var(--g2) 38%, #fff); text-shadow:0 1px 1px rgba(0,0,0,.45); background:linear-gradient(180deg, var(--g1), var(--g0)); box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.rk-rib{display:inline-block; padding:5px 12px 5px 30px; font:800 17px/1 var(--display); letter-spacing:.02em; text-transform:uppercase; white-space:nowrap;
+  color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.6); background:linear-gradient(90deg, #f3f7f9 0, #dbe6eb 9%, var(--g2) 30%, var(--g1) 62%, var(--g0) 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .rk-slots .rs-slot.full{justify-content:flex-start; gap:8px; padding:0 10px 0 6px; cursor:pointer; transition:background-color .15s}
 .rk-slots .rs-slot.full:hover{background:linear-gradient(180deg, #435b63, #374d55)}
 .rk-si{display:flex; flex-direction:column; gap:3px; min-width:0; flex:1}
-.rk-si .rk-rib{align-self:flex-start; padding:2px 8px; font-size:11px}
+.rk-si .rk-rib{align-self:flex-start; padding:2px 10px 2px 14px; font-size:11px; background:linear-gradient(90deg, #f3f7f9 0, #dbe6eb 6%, var(--g2) 22%, var(--g1) 58%, var(--g0) 100%)}
 .rk-si b{font:700 13px/1.15 var(--body); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 1px rgba(0,0,0,.5)}
 .rk-top .rs-bar{display:block; height:6px; background:rgba(0,0,0,.45); box-shadow:inset 0 0 0 1px rgba(143,163,170,.35); overflow:hidden}
 .rk-top .rs-bar i{display:block; height:100%; width:0; background:linear-gradient(180deg, #92f07c, #3f9a2c); box-shadow:0 0 6px rgba(110,220,90,.6); transition:width .4s var(--ease)}
@@ -3628,6 +3637,7 @@ html.mkg #sheet .mk-n{background:rgba(79,208,222,.2); color:#dff8fb; font:700 11
       <div id="globe" aria-label="Globe view"><div class="ghint">Drag to turn · scroll to zoom · double-click to land there · Esc for the flat map</div></div>
       <div id="hint"></div>
       <div id="cmdbar" hidden></div>
+      <button id="lastu" data-act="lastu" hidden aria-label="Back to the force you last tapped" title="Back to your last force"></button>
       <div id="mslcf" hidden role="dialog" aria-modal="false" aria-labelledby="mslcf-h"></div>
       <div id="chooser" hidden role="dialog" aria-label="Select city or troops"></div>
       <div id="tip" hidden></div>
@@ -8119,6 +8129,7 @@ const ovlOn = k => mapOvl[k] && polMode();
 // routes always (red, with the blockade icon). Selecting a fleet no longer shows them.
 const tradeOn = () => SET.shipRoutes === true;
 const sel = {army:null, prov:null, target:null, group:[], foe:null, atk:null};   // foe: a foreign force you tapped (its read-only army bar); atk: the enemy force an ASF Attack is aimed at (rules/air.js HARASSMENT)
+const LASTU = {id:null, S:null};   // the last force tapped (the button lastu)
 let boxSel = null, rallyFor = null, rallyPick = null, aimMsl = null;   // rallyFor: the city whose rally point is being set; rallyPick: the spot tapped but not yet confirmed {p}
 let targetPath = null;
 function rgba(hex, a){ const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; }
@@ -14585,7 +14596,7 @@ function cmdBarHTML(){ const a = sel.army !== null ? armyById(sel.army) : null; 
     + '<span class="sep"></span>' + b('split-open', '⑂', 'Split', '', !!SPLIT, count(a) < 2 || fl, fl ? flt : 'Split: choose which units leave') + b('merge', '⊕', 'Merge', '', false, here < 2 || fl, fl ? flt : '') + b('stop', '■', 'Halt', 'X', false, fl || (!a.path.length && a.to === null && !a.sail), fl ? flt : 'Stop right now, where the force stands')
     + '<span class="sep"></span>' + b('cm-stance', ({hold:'⛨', defend:'⚑', retreat:'↩'})[a.stance || 'hold'], STANCES[a.stance || 'hold'][0], '', false, shipsOnly(a), STANCES[a.stance || 'hold'][1] + ' Click to change.')
     + (paraOnly(a) ? b('drop', '⬇', 'Air drop', '', dropFor === a.id, fl, fl ? flt : '') : ''); }   // no Close button: tap empty map (or Esc) to deselect
-function renderCmdBar(){ const el = $('cmdbar'); if (!el) return; const h = S && S.started && $('modal').hidden ? cmdBarHTML() : ''; el.hidden = !h; setHTML(el, h); cv.classList.toggle('aiming', !!cmdMode || wpMode || dropFor !== null || !!aimMsl); }
+function renderCmdBar(){ const el = $('cmdbar'); if (!el) return; const h = S && S.started && $('modal').hidden ? cmdBarHTML() : ''; el.hidden = !h; setHTML(el, h); cv.classList.toggle('aiming', !!cmdMode || wpMode || dropFor !== null || !!aimMsl || rallyFor !== null); }
 function sendToTarget(a, keep = false){
   if (sel.target !== null && sel.surprise && sel.surprise.some(n => !atWar(PLAYER, n))){ const viol = sel.surprise.filter(n => !atWar(PLAYER, n)); confirmSurprise(viol, () => { for (const n of viol) surpriseWar(PLAYER, n); sel.surprise = null; targetPath = pathFor(a, a.to !== null ? a.to : a.at, sel.target); sendToTarget(a, keep); }); return; }
   if (sel.chase != null){ for (const x of groupArmies()) if (!x.air) x.chase = sel.chase; sel.chase = null; }   // (after the surprise attack is confirmed: a chase needs a war)
@@ -14620,11 +14631,20 @@ function undoTap(){ const a = sel.army !== null ? armyById(sel.army) : null; if 
 function atPlanEnd(a, x, y){ const st = stopsOf(a); if (!st.length) return false; const q = st[st.length - 1], [ex, ey] = toScreen(q.x, q.y); return Math.hypot(ex - x, ey - y) < 14; }
 // a drawn counter's own square (not its marks or margins) under the tap: it wins over a city's point under it (a force pinned on a city is tapped by its badge)
 function coreAt(x, y, noWing = false){ for (let i = hits.length - 1; i >= 0; i--){ const h = hits[i]; if (noWing && h.wing) continue; const mx = h.w*0.22, my = h.h*0.22; if (x >= h.x + mx && x <= h.x + h.w - mx && y >= h.y + my && y <= h.y + h.h - my) return h; } return null; }
-function selectArmy(id, add = false){ if (tab !== 'cmd') setTab('cmd');
+// the last force tapped, for the button at the bottom left of the map (lastu): it keeps a picture of the force's main unit and its unit count
+function lastuSync(){ const el = $('lastu'); if (!el) return;
+  const a = LASTU.id !== null && LASTU.S === S && S && S.started ? armyById(LASTU.id) : null, n = a ? count(a) : 0;
+  if (!a || a.owner !== PLAYER || !n || !$('modal').hidden){ if (!el.hidden){ el.hidden = true; el.dataset.sig = ''; } return; }
+  const t = leadT(a), ua = t && UART[artT(t, PLAYER)]; if (ua && !ART.img(ua[0])) ART.want(ua[0]);
+  const h = `${t ? unitPic(t, 'xl') : ''}<b class="lun">${n}</b>`; if (el.dataset.sig !== h){ el.dataset.sig = h; setHTML(el, h); }   // (compared as markup: the picture changes from the drawn icon to the unit's art once the art has loaded)
+  if (el.hidden) el.hidden = false; }
+function lastuGo(){ const a = LASTU.S === S && LASTU.id !== null ? armyById(LASTU.id) : null; if (!a || a.owner !== PLAYER) return; selectArmy(a.id); const [wx, wy] = armyPos(a); camGo(wx, wy); }
+window.addEventListener('im-bart', lastuSync);   // (the unit's picture arrived)
+function selectArmy(id, add = false){ if (tab !== 'cmd') setTab('cmd'); LASTU.id = id; LASTU.S = S;
   if (add && sel.army !== null){ const g = new Set(sel.group.length ? sel.group : [sel.army]); if (g.has(id) && g.size > 1){ g.delete(id); sel.group = [...g]; sel.army = sel.group[0]; renderSide(true); return; } g.add(id); sel.group = [...g]; sel.army = id; renderSide(true); return; }
   if (id !== sel.army) wpMode = false; sel.group = []; sel.foe = null; sel.army = id; sel.prov = null; sel.target = null; targetPath = null; hoverPath = null; renderSide(true); }
 function selectFoe(id){ wpMode = false; if (tab !== 'cmd') setTab('cmd'); sel.group = []; sel.army = null; sel.prov = null; sel.target = null; sel.foe = id; targetPath = null; hoverPath = null; renderSide(true); }
-function selectProv(p){ if (tab !== 'cmd') setTab('cmd'); wpMode = false; sel.group = []; sel.foe = null; CS.det = false; if (rallyFor !== null){ rallyFor = null; rallyPick = null; }
+function selectProv(p){ if (tab !== 'cmd') setTab('cmd'); LASTU.id = null; wpMode = false; sel.group = []; sel.foe = null; CS.det = false; if (rallyFor !== null){ rallyFor = null; rallyPick = null; }
   if (aimMsl && !mslQuick(aimMsl.k) && p !== aimMsl.from){ mslPick(p); return; }
   if (aimMsl){ const am = aimMsl; aimMsl = null; if (p !== am.from && launchMissile(PLAYER, am.from, p, am.k)){ sel.prov = am.from; renderSide(true); return; } } sel.prov = p; sel.army = null; sel.target = null; targetPath = null; hoverPath = null; renderSide(true); if (G.P[p].city) ftipAsk('city'); if (window.innerWidth <= 820){ const sd = document.getElementById('side'); if (sd) sd.scrollTop = 0; } }
 let sideOpen = false;   // phones: the command panel opened by hand (advisor shield, dispatches), until closed or the selection clears
@@ -15319,6 +15339,7 @@ function resStep(now){ rcntRaf = 0; let busy = false;
   if (busy) rcntRaf = requestAnimationFrame(resStep); }
 function renderSide(force){
   if (force) lastSig = {};
+  lastuSync();
   const N = S.nations[PLAYER], inc = income(PLAYER);
   setHTML($('natchip'), `${flagHTML(PLAYER, innerWidth <= 480 ? 17 : 21, 'big', innerWidth <= 480 ? 28 : 34)}<b>${N.name}</b><b class="nsh" aria-hidden="true">${natShort(N.name)}</b>`); setTip($('natchip'), `${N.name}\nYour nation · capital ${G.P[N.capital].cityName || G.P[N.capital].name}`);
   const resTips = [];   // the figures and tooltips are written by resSync (the numbers count to new values), so this markup only changes with the daily rates
@@ -15781,6 +15802,10 @@ function rkFace(nd, K){ const scn = k => ({in:`<span class="rk-in"><span class="
   if (nd.kind === 'unlock' && !RK_NOPIC[nd.id]) return scn(rKey(nd));
   return {in:'', over:`<span class="rk-face">${rkSym(rkSymOf(nd), 28)}</span>`}; }
 // the banner's colour sweep by nation group (docs/DOCTRINES.md section 1 colours): dark, main, light
+// the waving banner behind the badge (colours of the doctrine's band): the left edge ripples like cloth, folds run down it
+const rkFlag = BC => `<svg class="rk-flag" viewBox="0 0 260 70" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rkfg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="${BC[2]}"/><stop offset=".45" stop-color="${BC[1]}"/><stop offset="1" stop-color="${BC[0]}"/></linearGradient></defs>
+  <path d="M52 0C34 14 70 24 48 37S40 58 56 70H260V0Z" fill="url(#rkfg)"/>
+  <path d="M96 0C108 20 88 46 100 70H124C112 46 132 20 120 0Z" fill="#fff" opacity=".16"/><path d="M150 0C162 20 142 46 154 70H170C158 46 178 20 166 0Z" fill="#000" opacity=".16"/><path d="M204 0C216 20 196 46 208 70H228C216 46 236 20 224 0Z" fill="#fff" opacity=".1"/></svg>`;
 const RK_BAN = {nato:['#0b2350', '#2861c4', '#7fb0ff'], east:['#3a0610', '#b21d31', '#ff5d5d'], china:['#463004', '#bd8716', '#ffd56b'], europe:['#05333a', '#21909c', '#86e6ee'], export:['#33270f', '#917447', '#e4c78f']};
 // research time as the card shows it: 1d, 1d 3h, 5h
 const rkDur = h => h >= 24 ? `${Math.floor(h/24)}d${h % 24 ? ' ' + (h % 24) + 'h' : ''}` : `${h}h`;
@@ -15817,7 +15842,7 @@ function researchHTML(){
   // the top (CoN layout): the RESEARCH banner in the nation group's colour (back left, the group's emblem in a white diamond, close right), then the two slots
   let h = `<div class="rk-top" style="--g0:${BC[0]};--g1:${BC[1]};--g2:${BC[2]}"><div class="rk-ban">
       <button class="rk-back" data-act="${view === 'tree' ? 'rback' : 'resume'}" aria-label="${view === 'tree' ? 'Back to the research list' : 'Back to the map'}" title="Back">${rkUi('back', 24)}</button>
-      <h1>Research</h1><span class="rk-bemb" title="${NGROUP_BY[g].name} · ${NGROUP_BY[g].idn}">${rkEmb(g, 60)}</span>
+      ${rkFlag(BC)}<h1>Research</h1><span class="rk-bemb" title="${NGROUP_BY[g].name} · ${NGROUP_BY[g].idn}">${rkEmb(g, 60)}</span>
       <button class="rk-x" data-act="resume" aria-label="Close research" title="Back to the map">${rkUi('x', 18)}</button></div>
     <div class="rk-slots">${rSlotHTML(1, R)}${rSlotHTML(2, R2)}</div>
     ${FTIP === 'research' ? `<div class="rs-tip" role="note">${tipIco('research')}<span class="tt">${FTIPS.research.t}</span><button class="btn primary" data-act="tip-ok">Got it</button><button class="tskip" data-act="tip-skip">Skip all tips</button></div>` : ''}
@@ -15834,7 +15859,7 @@ function researchHTML(){
         <span class="rs-dm"><span class="dmi">${rPic('cat-' + C.id)}</span></span>
         <span class="rs-bt"><b>${C.name}</b><span><span class="rnl">${C.role}</span><span class="rns">${RROLE[C.id] || C.role}</span></span></span>
         <span class="rs-bpw" aria-hidden="true"></span><span class="rs-bp"><span class="rs-bpt">${run ? `<em class="rs-run">Slot #1</em>` : ''}${qd ? `<em class="rs-q">Slot #2</em>` : ''}${open ? `<em class="rs-open">${open} open</em>` : ''}<b>${dn}<small>/${tot}</small></b></span><span class="rs-pb"><i style="width:${Math.round(dn/tot*100)}%"></i></span></span></button>`; }
-    h += `</div><p class="rnote rs-note">${icon('rare', 13)}<span><b>Rare materials drive research.</b> Unit unlocks, upgrades and new generations cost money, materials and rare materials. Firepower and Protection cost few rare materials. Every project opens on its own day. ${t1 != null && N.rare < t1 ? `You need ${fmt(Math.ceil(t1 - N.rare))} more for the cheapest open project${inc.net.rare > 0.05*RES_K ? ` (about ${Math.ceil((t1 - N.rare)/inc.net.rare)} d at +${fmt(inc.net.rare)} a day)` : ''}. ` : ''}Rare materials come from rare-earth cities (Resources map; an Arms Industry there adds 25% per level), your capital, trade routes and the Market.</span></p>`;
+    h += `</div>`;
     return h;
   }
   // a category's tree
@@ -16715,6 +16740,7 @@ document.addEventListener('click', e => {
   if (b.dataset.kind && b.closest('#dock') && b.dataset.kind === modalKind && !$('modal').hidden){ closeModal(); return; }
   const act = b.dataset.act, a = sel.army !== null ? armyById(sel.army) : null;
   switch (act){
+    case 'lastu': lastuGo(); break;
     case 'army': selectArmy(+b.dataset.id); { const x = armyById(+b.dataset.id); if (x){ const [wx, wy] = armyPos(x); const [sx, sy] = toScreen(wx, wy); if (sx < 0 || sy < 0 || sx > cw || sy > ch) camGo(wx, wy); } } break;
     case 'prov': selectProv(+b.dataset.id); break;
     case 'tab': setTab(b.dataset.tab); renderSide(); break;
@@ -17137,7 +17163,7 @@ let pickClassic = false;
 /*@TEST*/if (location.protocol === 'file:' && !/[?&]start=nations\b/.test(location.search)){ pickClassic = true; pickScn = 'world'; }/*@ENDTEST*/
 let speedBefore = 0;
 const DOCK_KINDS = ['prod', 'market', 'armies', 'research', 'diplo', 'settings', 'help', 'airguide', 'intel', 'cities', 'mob', 'cbld'];
-function openModal(html, kind = ''){ if (kind !== 'cities' && openModal.kind === 'cities') cpReset(); modalKind = kind; if (kind === 'war') LB.warAt = Date.now(); if ((kind === 'picker' || kind === 'title') && $('menuGlobe').parentNode !== $('modal')) $('modal').prepend($('menuGlobe')); if (kind !== 'mob' && kind !== 'cbld') CMOD_FROM = '';
+function openModal(html, kind = ''){ LASTU.id = null; lastuSync(); if (kind !== 'cities' && openModal.kind === 'cities') cpReset(); modalKind = kind; if (kind === 'war') LB.warAt = Date.now(); if ((kind === 'picker' || kind === 'title') && $('menuGlobe').parentNode !== $('modal')) $('modal').prepend($('menuGlobe')); if (kind !== 'mob' && kind !== 'cbld') CMOD_FROM = '';
   // a bar tab still holding focus (More after its menu, or the last tab used) lets it go when another window opens, so only that window's tab reads as active
   { const fe = document.activeElement; if (fe && fe.closest && fe.closest('#dock') && fe.dataset.kind !== kind) fe.blur(); }
   $('modal').classList.toggle('docked', !!S && DOCK_KINDS.includes(kind)); $('modal').classList.toggle('ingame', !!S && kind !== 'picker' && kind !== 'title'); hdrSync(true); $('modal').classList.toggle('menu', (kind === 'picker' || kind === 'title') && !ART.failed('menu-background')); $('modal').classList.toggle('mtitle', kind === 'title');   /* menu art; without it the old look over the map */ if (S && $('modal').hidden){ speedBefore = S.speed; } if (S) S.speed = 0; $('sheet').className = 'sheet' + (kind === 'war' ? ' warn' : '') + (kind === 'research' ? ' rsch' : kind === 'mob' || kind === 'cbld' ? ' rsch cmod' : '') + (kind === 'research' || kind === 'airguide' || kind === 'cities' || kind === 'help' || kind === 'stats' || kind === 'replay' ? ' wide' : kind === 'diplo' ? ' dpl' : kind === 'picker' || kind === 'prod' || kind === 'armies' || kind === 'market' || kind === 'cities' ? ' mid' : ''); const same = !$('modal').hidden && kind === openModal.kind && kind !== '', top0 = $('sheet').scrollTop; openModal.kind = kind; $('sheet').innerHTML = html; lastSig.sheet = html; $('modal').hidden = false; if (kind === 'research'){ ftipAsk('research'); rHint(); } $('sheet').scrollTop = same ? top0 : 0; if (S) renderSide(); }
