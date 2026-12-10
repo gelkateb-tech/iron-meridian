@@ -6103,31 +6103,65 @@ function dtFarFinish(J, img){ DT.pend.delete(J.key); const T = GEO.terrain; if (
   g.clearRect(X, Y, w, h); g.drawImage(T, X, Y, w, h, X, Y, w, h); g.globalCompositeOperation = 'hard-light'; g.drawImage(D, DT_A, DT_A, w, h, X, Y, w, h); g.globalCompositeOperation = 'source-over';
   F.mv[J.ty*Math.ceil(T.width/DT_N) + J.tx] = J.mv + 1; F.v++; DT.made++;
   if (layer && layer.s === view.s){ DT.hold.push([J.tx, J.ty, DT_RF]); if (!DT.holdT) DT.holdT = performance.now(); } }
-// MAP-TEX (Step 1b; owner 2026-12-10 01:41: "the warmer game look (c), with the mountain add-on at the close zooms"): the test areas'
-// texture pages (tools/map-tex-pages.py), each [area, r (texels a map unit), x, y, w, h (map units)]: per area three levels from the 1' data
-// (r 1.25, 2.5, 5; the shippable world data) and two finer ones from the 15" mountain add-on (r 10, 20; a smaller square). Drawn over the
-// far texture and the detail tiles, clipped to the game's own land (the game draws all water), the level the zoom needs cross-fading into
-// the next finer one; their edges fade out into today's ground. A level is loaded when the view first wants it, and kept. ?tex=0: today's
-// ground only (the before/after shots).
-const MTX_PAGES = [['ankara', 1.25, 2208, 519, 262, 309], ['ankara', 2.5, 2208, 519, 262, 309], ['ankara', 5, 2208, 519, 262, 309], ['ankara', 10, 2317, 655, 44, 51], ['ankara', 20, 2317, 655, 44, 51], ['amazon', 1.25, 1135, 1070, 263, 261], ['amazon', 2.5, 1135, 1070, 263, 261], ['amazon', 5, 1135, 1070, 263, 261], ['amazon', 10, 1245, 1179, 43, 43], ['amazon', 20, 1245, 1179, 43, 43], ['caucasus', 1.25, 2318, 466, 263, 319], ['caucasus', 2.5, 2318, 466, 263, 319], ['caucasus', 5, 2318, 466, 263, 319], ['caucasus', 10, 2428, 608, 43, 52], ['caucasus', 20, 2428, 608, 43, 52]];
-const MTX = {im:new Map(), drawn:[], deep:0.5, grey:0.85,   // (deep: the strength of the tint's deepening coat over the new ground; grey: how much of the grey tint is taken out there; see the political tint in renderPart)
+// MAP-TEX (Step 1b; owner 2026-12-10 01:41: "the warmer game look (c), with the mountain add-on at the close zooms"; 03:29: "Keep the
+// mountain add-on (about 17 MB), since a phone only loads the pages in view"; 04:55: "... then the full world texture"): the whole world's
+// ground (tools/map-world-pages.py, packed by tools/map-world-pack.py into MTX_W). Five levels of 512 px pages on one world grid, r 1.25,
+// 2.5, 5 texels a map unit (the 1' data; every page that touches land) and r 10, 20 (the 15" mountain add-on, only where the relief is
+// over 800 m, its edge faded by the pages' alpha). A level is a pack file or two; each page is fetched on its own (an HTTP byte range) and
+// decoded on its own, so a phone loads only the pages in view (where a host ignores byte ranges, the pack is fetched once, whole, and
+// sliced). Drawn over the far texture and the detail tiles, clipped to the game's own land (the game draws all water): the finest level the
+// view wants whole, page by page (a page not in yet: its piece of the coarsest one), each finer level cross-fading in over it, the
+// add-on over the r 5 pages. Page edges are snapped to device pixels, so neighbouring pages meet without a hairline. Pages not drawn for a
+// while are dropped past MTX.cap. ?tex=0: today's ground only (the before/after shots).
+const MTX_W = /*MTXW*/null/*MTXW*/;
+const MTX = {drawn:[], deep:0.5, grey:0.85, pend:0, n:0, tick:0, L:null,   // (deep: the strength of the tint's deepening coat over the new ground; grey: how much of the grey tint is taken out there; see the political tint in renderPart)
+  cap:typeof window !== 'undefined' && 'ontouchstart' in window ? 72 : 160,   // (decoded pages kept: 1 MB each)
   on:typeof location === 'undefined' || !/[?&]tex=0\b/.test(location.search)};
-function mtxImg(p){ const f = p[0] + '-' + String(p[1]).replace('.', '_'), E = MTX.im.get(f); if (E) return E.ok ? E.im : null;
-  const im = new Image(), e = {im, ok:false}; MTX.im.set(f, e); im.onload = () => { e.ok = true; layerKey = ''; redraw(); }; im.onerror = () => { e.bad = true; }; im.src = 'assets/maptex/' + f + '.webp'; return null; }
-function mtxDraw(c, vx0, vy0, vx1, vy1, CV){ MTX.drawn = []; if (!MTX.on || !MTX_PAGES.length) return;
-  const need = view.s*Math.min(dpr, 2), A = new Map();   // (device texels a map unit the view wants; phones count as 2x)
-  for (const p of MTX_PAGES) if (!(p[2] > vx1 || p[2] + p[4] < vx0 || p[3] > vy1 || p[3] + p[5] < vy0)) (A.get(p[0]) || A.set(p[0], []).get(p[0])).push(p);
-  if (!A.size) return;
-  c.save(); if (CV) c.clip(CV, 'evenodd'); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-  for (const L of A.values()){ L.sort((a, b) => a[1] - b[1]);
-    // each level's share: the coarsest whole, each finer one from nothing (the view wants the one below) to whole (it wants this one)
-    const al = L.map((p, i) => i ? Math.max(0, Math.min(1, (need - L[i - 1][1])/(p[1] - L[i - 1][1]))) : 1);
-    // within one rectangle a whole level hides the coarser ones under it: start each rectangle at its last whole level
-    const go = L.map(() => true); for (let i = 0; i < L.length; i++) if (al[i] >= 1) for (let j = 0; j < i; j++) if (L[j][4] === L[i][4] && L[j][5] === L[i][5]) go[j] = false;
-    for (let i = 0; i < L.length; i++){ const p = L[i]; if (al[i] <= 0){ if (i && need >= 0.5*L[i - 1][1]) mtxImg(p); continue; }   // (the next finer level loads ahead, from half way)
-      if (!go[i]) continue; const im = mtxImg(p); if (!im) continue; c.globalAlpha = al[i]; c.drawImage(im, p[2], p[3], p[4], p[5]);
-      if (p[4] === L[0][4] && p[5] === L[0][5] && !MTX.drawn.some(d => d[1][0] === p[0])) MTX.drawn.push([im, p]); } }   // (an image of the area's whole rectangle: its edge fade is the area's own, for mtxDeepen)
-  c.restore(); }
+function mtxInit(){ if (MTX.L || !MTX_W) return MTX.L;
+  MTX.L = MTX_W.L.map(([r, packs, idx]) => { const L = {r, S:MTX_W.PX/r, pg:new Map(), packs:packs.map(f => ({f, buf:null, range:undefined, busy:false, wait:[]}))};
+    idx.forEach((a, k) => { let off = 0; for (let n = 0; n < a.length; n += 3){ L.pg.set(a[n]*4096 + a[n + 1], {k, off, len:a[n + 2], im:null, st:0, t:0}); off += a[n + 2]; } L.packs[k].size = off; }); return L; });
+  return MTX.L; }
+function mtxLoad(L, e){ e.st = 1; MTX.pend++; const P = L.packs[e.k], blob = b => new Blob([b], {type:'image/webp'});
+  const fail = () => { e.st = 3; MTX.pend--; }, decode = bl => { const fin = im => { e.im = im; e.st = 2; MTX.pend--; MTX.n++; layerKey = ''; redraw(); };
+    if (window.createImageBitmap) createImageBitmap(bl).then(fin, fail); else { const im = new Image(), u = URL.createObjectURL(bl); im.onload = () => { URL.revokeObjectURL(u); fin(im); }; im.onerror = () => { URL.revokeObjectURL(u); fail(); }; im.src = u; } };
+  if (P.buf) return decode(blob(new Uint8Array(P.buf, e.off, e.len)));
+  if (P.busy && P.range !== true){ P.wait.push(e); return; }   // (the pack's first request finds out whether the host serves byte ranges; the rest wait for it)
+  P.busy = true; const x = new XMLHttpRequest(); x.open('GET', 'assets/maptex/' + P.f); x.responseType = 'arraybuffer';
+  if (P.range !== false) x.setRequestHeader('Range', 'bytes=' + e.off + '-' + (e.off + e.len - 1));
+  const next = () => { const W = P.wait; P.wait = []; for (const w of W){ MTX.pend--; mtxLoad(L, w); } };
+  x.onload = () => { const b = x.response;
+    const ok = x.status === 200 || x.status === 206 || x.status === 0;   // (0: file://, which may or may not honour the range)
+    if (ok && b && b.byteLength === P.size){ P.range = false; P.buf = b; decode(blob(new Uint8Array(b, e.off, e.len))); }   // (the host ignored the range: the whole pack, kept and sliced)
+    else if (ok && b && b.byteLength === e.len){ P.range = true; decode(blob(b)); }
+    else fail();
+    next(); };
+  x.onerror = () => { P.busy = false; fail(); for (const w of P.wait){ w.st = 0; MTX.pend--; } P.wait = []; };
+  x.send(); }
+function mtxPg(L, i, j, load){ const e = L.pg.get(i*4096 + j); if (!e) return undefined; e.t = MTX.tick; if (e.st === 2) return e.im; if (!e.st && load) mtxLoad(L, e); return null; }
+function mtxTrim(){ if (MTX.n <= MTX.cap) return; const old = [];
+  for (const L of MTX.L) for (const e of L.pg.values()) if (e.st === 2 && e.t < MTX.tick - 1) old.push(e);
+  old.sort((a, b) => a.t - b.t); for (const e of old.slice(0, MTX.n - MTX.cap)){ if (e.im.close) e.im.close(); e.im = null; e.st = 0; MTX.n--; } }
+function mtxDraw(c, vx0, vy0, vx1, vy1, CV){ MTX.drawn = []; if (!MTX.on || !mtxInit()) return; MTX.tick++;
+  const Ls = MTX.L, PX = MTX_W.PX, X0 = MTX_W.X0, Y0 = MTX_W.Y0, need = view.s*Math.min(dpr, 2);   // (device texels a map unit the view wants; phones count as 2x)
+  // each level's share: the coarsest whole, each finer one from nothing (the view wants the one below) to whole (it wants this one)
+  const al = Ls.map((L, k) => k ? Math.max(0, Math.min(1, (need - Ls[k - 1].r)/(L.r - Ls[k - 1].r))) : 1);
+  let f = 0; for (let k = 0; k < Ls.length; k++) if (al[k] >= 1) f = k;
+  const nb = Ls.filter(L => L.r <= 5).length, b = Math.min(f, nb - 1), T = c.getTransform();   // (b: the base, the finest whole level of the pages that cover all land)
+  const box = (x, y, s) => { const u = Math.round(T.a*x + T.e), v = Math.round(T.d*y + T.f); return [u, v, Math.round(T.a*(x + s) + T.e) - u, Math.round(T.d*(y + s) + T.f) - v]; };
+  const each = (L, fn) => { const i0 = Math.floor((vx0 - X0)/L.S), j0 = Math.floor((vy0 - Y0)/L.S), i1 = Math.floor((vx1 - X0)/L.S), j1 = Math.floor((vy1 - Y0)/L.S);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) fn(i, j, X0 + i*L.S, Y0 + j*L.S); };
+  c.save(); if (CV) c.clip(CV, 'evenodd'); c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.globalAlpha = 1;
+  each(Ls[b], (i, j, x, y) => { const im = mtxPg(Ls[b], i, j, true); if (im === undefined) return; const d = box(x, y, Ls[b].S);
+    if (im){ c.drawImage(im, d[0], d[1], d[2], d[3]); MTX.drawn.push([x, y, Ls[b].S]); return; }
+    for (let k = b - 1; k >= 0; k--){ const q = 1 << (b - k), pi = Math.floor(i/q), pj = Math.floor(j/q), pim = mtxPg(Ls[k], pi, pj, k === 0);   // (not in yet: a coarser page's piece; only the coarsest is fetched for it)
+      if (!pim) continue; c.drawImage(pim, (i - pi*q)*PX/q, (j - pj*q)*PX/q, PX/q, PX/q, d[0], d[1], d[2], d[3]); MTX.drawn.push([x, y, Ls[b].S]); return; } });
+  for (let k = b + 1; k < Ls.length; k++){ const L = Ls[k], a = al[k], pre = !a && need >= 0.5*Ls[k - 1].r;   // (the next finer level loads ahead, from half way)
+    if (!a && !pre) break;
+    const hideIf = k + 1 < Ls.length && L.r >= 10 && al[k + 1] >= 1 ? Ls[k + 1] : null;   // (an add-on page under a whole finer add-on level whose pages are in: hidden)
+    each(L, (i, j, x, y) => { const im = mtxPg(L, i, j, true); if (!im || !a) return;
+      if (hideIf){ let all = true; for (let q = 0; q < 4 && all; q++){ const e = hideIf.pg.get((2*i + (q & 1))*4096 + 2*j + (q >> 1)); if (e && e.st !== 2) all = false; } if (all) return; }
+      const d = box(x, y, L.S); c.globalAlpha = a; c.drawImage(im, d[0], d[1], d[2], d[3]); }); }
+  c.restore(); mtxTrim(); }
 function dtFarDrop(){ const F = DT.far; DT.far = null; if (F){ F.cv.width = F.cv.height = 0; if (F.mip) F.mip.width = F.mip.height = 0; } }
 // the texture the layer draws: the far texture (its half-size mip once a texel is under 0.62 device px), else the plain one
 function dtFarTex(s = view.s){ const T = GEO.terrain, F = DT.far; if (!F || F.T !== T || !dtFarOn()) return T;
@@ -12940,12 +12974,12 @@ function renderPart(vis, lite, R, k, dx0, dy0, dx1, dy1, full){ const mx = layer
     { for (let n = 0; n < S.nations.length; n++){ if (!S.nations[n].alive || !nOnL(n)) continue; t.fillStyle = rgba(tintOf(n), TONE_A[mapTone(n)]); t.fill(NA(n)); }   // (each power's real shapes, one plain colour)
       for (const [ci, a] of NEUC()){ t.fillStyle = rgba(tintOf(NEUTRAL, ci), TONE_A.neu); t.fill(a); } }   // independents: the quiet grey (by country, one path each)
     t.globalCompositeOperation = 'destination-in'; if (CV && hexPx >= 7){ t.fillStyle = '#000'; t.fill(CV, 'evenodd'); } else t.drawImage(G.landMask, 0, 0, WORLD_W, WORLD_H); t.globalCompositeOperation = 'source-over'; t.restore();
-    // MAP-TEX: the new ground's cover (the drawn pages' alpha, so through their own edge fade): MX.m; the grey of other countries and independents
+    // MAP-TEX: the new ground's cover (the rects of the pages drawn, mtxDraw): MX.m; the grey of other countries and independents
     // over it: MX.g, taken MTX.grey out of the tint there, so the 'color' blend leaves the new ground most of its own colour (owner 2026-12-10
     // 03:29: "make other countries' grey tint lighter over the new ground, so jungles stay green and deserts stay warm")
     let MX = null; if (MTX.drawn.length){ MX = {m:auxC('mtxm'), g:auxC('mtxg')}; const gm = MX.m.getContext('2d'), gg = MX.g.getContext('2d');
       for (const g of [gm, gg]){ g.save(); clipA(g); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(dx0 - ax, dy0 - ay, dw, dh); g.setTransform(dpr*view.s, 0, 0, dpr*view.s, dpr*ox - ax, dpr*oy - ay); }
-      for (const [im, p] of MTX.drawn) gm.drawImage(im, p[2], p[3], p[4], p[5]); gm.restore();
+      gm.fillStyle = '#000'; for (const d of MTX.drawn) gm.fillRect(d[0], d[1], d[2], d[2]); gm.restore();
       gg.fillStyle = '#000'; for (let n = 0; n < S.nations.length; n++) if (S.nations[n].alive && nOnL(n) && mapTone(n) === 'other') gg.fill(NA(n)); for (const [, a] of NEUC()) gg.fill(a);
       gg.setTransform(1, 0, 0, 1, 0, 0); gg.globalCompositeOperation = 'destination-in'; gg.drawImage(MX.m, 0, 0); gg.restore();
       const t2 = tc.getContext('2d'); t2.save(); clipA(t2); t2.globalCompositeOperation = 'destination-out'; t2.globalAlpha = MTX.grey; t2.drawImage(MX.g, 0, 0); t2.restore(); }
@@ -18485,7 +18519,7 @@ if (location.protocol === 'file:' && window.__im) { window.__im.cb = CB; CB.redo
 if (location.protocol === 'file:' && window.__im) Object.defineProperty(window.__im, 'zoomState', {value:() => { const hp = view.s*HS0, F = DT.far, ft = dtFarTex(), RS = coastRings(hp);   // (tools/zoom-probe.js: every zoom-dependent part of the ground)
   const ring = RS === COASTR ? 'coast' : RS === COASTR_MID ? 'mid' : RS === COASTR_HI1 ? 'hi1' : RS === COASTR_HI ? 'hi' : RS === COASTR_B0 ? 'b0' : '?';
   return {s:view.s, x:view.x, y:view.y, minS:minScale(), hexPx:hp, dpr, dtAlpha:dtAlpha(), dtBucket:dtBucket(), dtTexelPx:view.s*Math.min(dpr, 1.5)/DT_R[dtBucket()], far:ft === GEO.terrain ? 'plain' : F && ft === F.cv ? 'far' : F && ft === F.mip ? 'mip' : '?',
-    farTexelDevPx:dpr*view.s/DT_RF, lod:lodBand(hp), coast:ring, cbl:!!(G.terrain && G.terrain.cbl), lite:mapLite(), tiles:DT.cache.size, globe:!!GLOBE && GLOBE.on(), why:{dtReady:DT.ready.length, dtHold:DT.hold.length, dtJob:!!DT.job, dtBusy:DT.busy, fade:FADE.length, lite:!!(layer && layer.lite), q:layer && layer.q ? layer.q.length : -1, sq:layer && layer.sq ? layer.sq.length : -1, cityPend:CITY_PEND, cwant:CWANT.size, snow:!!SNOWT, mtx:[...MTX.im.values()].filter(e => !e.ok && !e.bad).length, sea:!!SEAJ.it || SEAJ.q.length, rdst:RD.st}}; }});
+    farTexelDevPx:dpr*view.s/DT_RF, lod:lodBand(hp), coast:ring, cbl:!!(G.terrain && G.terrain.cbl), lite:mapLite(), tiles:DT.cache.size, globe:!!GLOBE && GLOBE.on(), why:{dtReady:DT.ready.length, dtHold:DT.hold.length, dtJob:!!DT.job, dtBusy:DT.busy, fade:FADE.length, lite:!!(layer && layer.lite), q:layer && layer.q ? layer.q.length : -1, sq:layer && layer.sq ? layer.sq.length : -1, cityPend:CITY_PEND, cwant:CWANT.size, snow:!!SNOWT, mtx:MTX.pend, sea:!!SEAJ.it || SEAJ.q.length, rdst:RD.st}}; }});
 if (location.protocol === 'file:' && window.__im) Object.defineProperties(window.__im, {rd:{get:() => RD}, ambIdle:{value:() => ambIdle()}, mapBusy:{value:() => !!(RD.st || RD.dirty || DT.busy > 0 || CITY_PEND || SNOWT || SEAJ.it || SEAJ.q.length)}, wrap:{value:{W:WRAP_W, X0:WRAP_X0, WW:WORLD_W, WH:WORLD_H, minScale:() => minScale(), ks:() => wrapKs(0)}}, redraw:{value:ms => redraw(ms)}, bg:{value:on => on ? bgPause() : bgResume()}});   // the redraw scheduler (Battery saver tests); mapBusy: the map still converging (bands, tiles, city bakes): tests wait for it before comparing shots
 if (location.protocol === 'file:' && window.__im) Object.defineProperties(window.__im, {pathDbg:{get:() => PATHDBG}, netDraw:{value:() => netDraw()}, legGeom:{value:(a, u, v) => legGeom(a, u, v)}, clearSel:{value:() => clearSel()}, wpMode:{get:() => wpMode, set:v => { wpMode = !!v; renderSide(true); }}, stopTap:{value:(a, p, x, y) => stopTap(a, p, x, y)}, undoTap:{value:() => undoTap()}, coreAt:{value:(x, y) => coreAt(x, y)}, stopRoutes:{value:a => stopRoutes(a)}, cmdMode:{get:() => cmdMode}, lastPT:{get:() => lastPT}, recallAir:{value:a => recallAir(a)}, cityPt:{value:p => { const m = cityPts.find(q => q.p === p); return m ? [m.x, m.y] : null; }}});   // (unit controls and waypoints: .test/controls.js, .test/waypoints.js; aircraft: .test/air-tap.js)
 if (location.protocol === 'file:' && window.__im) Object.defineProperties(window.__im, {toast:{value:(t, k, p) => toast(t, k, p)}, camFly:{get:() => camFly}, flyHome:{value:() => flyHome()}, camGo:{value:(x, y, s, o) => camGo(x, y, s, o)}, CAMSNAP:{get:() => CAMSNAP}, flyHold:{value:ms => { if (camFly) camFly.hold = ms; }}});   // tests: hold the start flight at ms (screenshots of a mid frame)
