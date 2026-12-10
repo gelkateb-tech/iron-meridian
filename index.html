@@ -10263,6 +10263,7 @@ function bnFrontMake(I, q, nm, M, mir, wx0, wy0, Ww, Hw, pkW, N, ki, kf){ const 
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), sx = W/(bx1 - bx0), sy = H/(by1 - by0), px = v => v/sx;
   g.setTransform(sx, 0, 0, sy, -bx0*sx, -by0*sy); g.lineJoin = 'miter';
   const kR = Math.max(0, Math.min(1, (pkc - 1.1)/0.6)), kW = Math.max(0, Math.min(1, (pkc - 1.8)/0.8)), kD = Math.max(0, Math.min(1, (pkc - 2.2)/0.6)), kO = Math.max(0, Math.min(1, (1.3 - pkc)/0.5)), OL = kO > 0 && pkc >= 0.5 ? new Path2D() : null, C = cityPal(I);
+  C.cb = cbFor(I);
   if (TF.length){ const TR = [new Path2D(), new Path2D(), new Path2D()], TH = new Path2D(); for (const t of TF){ const [x, y, r] = t; TR[t[5] || 0].moveTo(x + r, y); TR[t[5] || 0].arc(x, y, r, 0, Math.PI*2); const r2 = r*0.62, hx = x - r*0.28, hy = y - r*0.3; TH.moveTo(hx + r2, hy); TH.arc(hx, hy, r2, 0, Math.PI*2); }
     for (let k = 0; k < 3; k++){ g.fillStyle = C.tree[k]; g.fill(TR[k]); } g.fillStyle = C.treeHi; g.globalAlpha = 0.8; g.fill(TH); g.globalAlpha = 1; }   // (as cityPlanDraw draws them, under the buildings)
   for (const b of B) c3Bld(g, b, C, kR, kW, kD, px, OL);
@@ -11239,6 +11240,7 @@ const C3SC = document.createElement('canvas');   // scratch for a bake's shadows
 const C3_WARM = ['#ffd9a0', '#ffc77e', '#ffe4bc', '#ffcf94'];
 function* cityPlanDraw(g, I, S, X0, Y0, night){ const P = yield* cityPlanWait(I); if (!P) return;
   const Ek = I.E/KM_W, pk = S/(2*Ek), pkc = pk/cityOver(), W = g.canvas.width, H = g.canvas.height, C = cityPal(I), px = v => v/pk;
+  C.cb = cbFor(I); if (!CB.ready) cbLoad();   // (the city look's pictures: cbDraw)
   const x0 = X0/pk - Ek, y0 = Y0/pk - Ek, x1 = (X0 + W)/pk - Ek, y1 = (Y0 + H)/pk - Ek, m = 4/pk;   // the canvas in city km (and a few px round it)
   const T0 = () => g.setTransform(pk, 0, 0, pk, Ek*pk - X0, Ek*pk - Y0);
   const inB = bb => bb[0] < x1 + m && bb[2] > x0 - m && bb[1] < y1 + m && bb[3] > y0 - m;
@@ -11314,7 +11316,8 @@ function* cityPlanDraw(g, I, S, X0, Y0, night){ const P = yield* cityPlanWait(I)
   // shadows on the ground, to the south-east: one soft fill for all (overlaps do not darken twice), a fainter longer one round it, a firmer
   // one far out (a building small on screen still stands on its shadow); kept to the land (no shadow on the sea or a lake)
   { const SH = new Path2D(), SH2 = new Path2D();
-    for (const b of Bv){ const q = b.q, H0 = b.z0 + b.h, dx = C3_SUN*H0, dy = C3_SUN*H0, pts = []; for (let k = 0; k < 4; k++) pts.push([q[2*k], q[2*k + 1]], [q[2*k] + dx, q[2*k + 1] + dy]);
+    for (const b of Bv){ if (C.cb && CB_META[cbKind(b)]) continue; const q = b.q, H0 = b.z0 + b.h, dx = C3_SUN*H0, dy = C3_SUN*H0, pts = [];   // (a picture: its own shadow)
+      for (let k = 0; k < 4; k++) pts.push([q[2*k], q[2*k + 1]], [q[2*k] + dx, q[2*k + 1] + dy]);
       for (const [Pa, f] of pkc >= 0.8 ? [[SH, 1], [SH2, 1.35]] : [[SH, 1]]){ const hl = f === 1 ? c3Hull(pts) : c3Hull(pts.map((p, i) => i & 1 ? [p[0] + dx*(f - 1), p[1] + dy*(f - 1)] : p)); hl.forEach((p, i) => i ? Pa.lineTo(p[0], p[1]) : Pa.moveTo(p[0], p[1])); Pa.closePath(); } }   // (the fainter long shadow only where it shows)
     for (const t of Tv){ const r = t[2], o = r*0.9; SH.moveTo(t[0] + o + r, t[1] + o); SH.arc(t[0] + o, t[1] + o, r, 0, Math.PI*2); }
     if (C3SC.width < W || C3SC.height < H){ C3SC.width = Math.max(C3SC.width, W); C3SC.height = Math.max(C3SC.height, H); }
@@ -11389,10 +11392,47 @@ function cityLotDraw(g, I, LT, S, X0, Y0, W, H, pk, pkc, C, WY, hk){ const Ek = 
   gs.globalAlpha = 1;
   if (I.landC){ const lw = I.landC.width/S; gs.setTransform(1, 0, 0, 1, 0, 0); gs.globalCompositeOperation = 'destination-in'; gs.drawImage(I.landC, (RX + X0)*lw, (RY + Y0)*lw, RW*lw, RH*lw, RX, RY, RW, RH); gs.globalCompositeOperation = 'source-over'; }
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(C3LS, RX, RY, RW, RH, RX, RY, RW, RH); }
+// THE CITY LOOK (owner 2026-12-10 01:41, Step 2): Gemini's whole ordinary buildings, one shared set for every town (assets/art/cb-<type>.webp,
+// cut out by tools/cutout-angled.py: the same camera and light as the level 1-5 building pictures) stand in place of the plan's drawn boxes:
+// each building of the plan (its lot, close in; its part, far out) takes the picture its kind and height call for (towers the office tower,
+// sheds a factory or a warehouse, pitched-roof and edge houses the house, low flat blocks the shops, the rest the apartment block; the plan
+// already builds a big town taller and a small one low), standing on its footprint's centre, as wide as the footprint, flipped and tinted by
+// its own seed (variety at no cost), with its own soft shadow (none drawn by the plan for it). The domed halls and stadiums stay drawn.
+// Test first: Ankara only (CB.towns); ?cb=0 the drawn boxes everywhere, ?cb=all every town. Night: the plan's lights as before.
+const CB_META = {"cb-apartments":{"ax":0.4425,"ay":0.5997,"h":256,"l":0.0451,"r":0.8331,"w":247},"cb-factory":{"ax":0.4588,"ay":0.6685,"h":220,"l":0.0069,"r":0.9193,"w":256},"cb-house":{"ax":0.4195,"ay":0.6454,"h":221,"l":0.0192,"r":0.8399,"w":256},"cb-office":{"ax":0.3078,"ay":0.7152,"h":256,"l":0.009,"r":0.606,"w":203},"cb-shops":{"ax":0.4853,"ay":0.6348,"h":251,"l":0.1016,"r":0.9074,"w":256},"cb-warehouse":{"ax":0.4606,"ay":0.6188,"h":199,"l":0.007,"r":0.9211,"w":256}};   // cb-<type>: the cut-out's size, ground anchor (ax, ay), the building's left and right edges l, r (fractions; tools/cutout-angled.py)
+const CB_TINT = [[1, 1, 1], [1, 0.93, 0.83], [0.9, 0.94, 1], [0.84, 0.84, 0.84], [1, 0.88, 0.84]];
+const CB = {im:{}, mip:new Map(), ready:false, towns:new Set(['Ankara']),
+  on:typeof location === 'undefined' || !/[?&]cb=0\b/.test(location.search), all:typeof location !== 'undefined' && /[?&]cb=all\b/.test(location.search)};
+function cbLoad(){ const K = Object.keys(CB_META); if (!CB.on || !K.length || CB.started) return; CB.started = true; let n = 0;
+  for (const k of K){ const im = new Image(); im.onload = () => { CB.im[k] = im; if (++n === K.length){ CB.ready = true; try { cityLotsRedo(); } catch (e) {} redraw(); } };
+    im.onerror = () => { CB.on = false; }; im.src = 'assets/art/' + k + '.webp'; } }
+const cbFor = I => CB.on && CB.ready && (CB.all || CB.towns.has(G.P[I.p].cityName));
+// the picture for a building of the plan (null: drawn as before)
+function cbKind(b){ if (b.t === 4 || b.t === 5) return null; const sd = b.sd || ((b.c + 7)*131 + Math.round(b.h*10));
+  if (b.t === 3) return (sd & 2) ? 'cb-factory' : 'cb-warehouse';
+  if (b.t === 2 || b.lv === 3 || b.h >= 9) return 'cb-office';
+  if (b.t === 1 || (b.sp && b.sp.k === 'h')) return 'cb-house';
+  return b.h < 3.2 ? 'cb-shops' : 'cb-apartments'; }
+// a flipped, tinted copy at about the size asked (halved from the full picture, each step its own canvas, made once)
+function cbPic(k, fl, tn, wpx){ const im = CB.im[k]; if (!im) return null; const W0 = im.naturalWidth, H0 = im.naturalHeight; let lv = 0; while (lv < 4 && (W0 >> (lv + 1)) >= wpx*1.25) lv++;
+  const key = k + '|' + fl + '|' + tn + '|' + lv; let c = CB.mip.get(key); if (c) return c;
+  if (lv === 0){ c = document.createElement('canvas'); c.width = W0; c.height = H0; const g = c.getContext('2d'); if (fl){ g.translate(W0, 0); g.scale(-1, 1); } g.drawImage(im, 0, 0);
+    const T = CB_TINT[tn]; if (tn){ const d = g.getImageData(0, 0, W0, H0), a = d.data; for (let i = 0; i < a.length; i += 4){ a[i] *= T[0]; a[i + 1] *= T[1]; a[i + 2] *= T[2]; } g.putImageData(d, 0, 0); } }
+  else { const s = cbPic(k, fl, tn, (W0 >> (lv - 1))/1.25 + 1); if (!s) return null; c = document.createElement('canvas'); c.width = Math.max(1, Math.round(s.width/2)); c.height = Math.max(1, Math.round(s.height/2));
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(s, 0, 0, c.width, c.height); }
+  CB.mip.set(key, c); return c; }
+// draws building b as its picture (g in city km, px: km per bake px); false: none for it
+function cbDraw(g, b, px){ const k = cbKind(b), M = k && CB_META[k]; if (!M) return false; const q = b.q;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (let i = 0; i < 8; i += 2){ x0 = Math.min(x0, q[i]); x1 = Math.max(x1, q[i]); y0 = Math.min(y0, q[i + 1]); y1 = Math.max(y1, q[i + 1]); }
+  const fw = x1 - x0, fh = y1 - y0, sd = (b.sd || ((b.c + 7)*131 + Math.round(b.h*10))) >>> 0, fl = (sd >> 3) & 1, tn = k === 'cb-office' ? (sd >> 5) % 2 * 2 : (sd >> 5) % CB_TINT.length;
+  const bw = Math.min(Math.max(fw, fh)*1.05, Math.sqrt(fw*fh)*CB.k), Wk = bw/(M.r - M.l), Hk = Wk*M.h/M.w;
+  const c = cbPic(k, fl, tn, Wk/px(1)); if (!c) return false;
+  const ax = fl ? 1 - M.ax : M.ax; g.drawImage(c, (x0 + x1)/2 - ax*Wk, (y0 + y1)/2 - M.ay*Hk, Wk, Hk); return true; }
+CB.k = 1.25;
 // a building of the plan drawn in g (city km): its walls that face the eye shaded by how they face the light, then its lit roof, close in its
 // windows and roof plant (cityPlanDraw; bnFront draws the same buildings over a picture standing behind them); OL: the outline gathered
 // for the smallest tiers
-function c3Bld(g, b, C, kR, kW, kD, px, OL){ const q = b.q, o = c3O(q), z0 = b.z0, H0 = z0 + b.h, tn = b.tn || 0, pal = b.t === 2 ? C.glass[tn][b.c % 3] : b.t === 1 ? C.pitch[tn][b.c % 6] : C.roof[tn][b.c % 6];
+function c3Bld(g, b, C, kR, kW, kD, px, OL){ if (C.cb && cbDraw(g, b, px)) return; const q = b.q, o = c3O(q), z0 = b.z0, H0 = z0 + b.h, tn = b.tn || 0, pal = b.t === 2 ? C.glass[tn][b.c % 3] : b.t === 1 ? C.pitch[tn][b.c % 6] : C.roof[tn][b.c % 6];
     const bx = C3_LEAN*z0, byy = -z0, tx = C3_LEAN*H0, ty = -H0;
     if (OL && !b.on && b.z0 + b.h >= 4){ const hl = c3HullB(b); hl.forEach((p, i) => i ? OL.lineTo(p[0], p[1]) : OL.moveTo(p[0], p[1])); OL.closePath(); }
     if (b.t === 5){ // a stadium: its oval stands round a green pitch
@@ -18373,6 +18413,7 @@ if (location.protocol === 'file:' && window.__im) window.__im.wx = {   // test o
 if (location.protocol === 'file:' && window.__im) window.__im.wfx = {W:WFX, FXW, cover:(x, y, w) => wfxCover(x, y, w), start:(k, x, y, o) => wfxStart(k, x, y, o), strike:(k, x, y, o) => wfxStrike(k, x, y, o), dev:k => devFx(k), cap:h => wfxCap(h), freeze:t => { WFX.fz = t || 0; redraw(); }, dbg:on => { WFX.dbg = on ? [] : null; }, spr:(k, a, b, c) => k === 'fire' ? wfxFire(a, b) : k === 'ring' ? wfxRing(a) : k === 'scorch' ? wfxScorch() : wfxSmoke(a, b, c), get pos(){ return WFX.dbg; }, AFX, PART, WRECKS, mark:(p, h) => afxMark(p, h), explode:(x, y, b) => explode(x, y, b), puff:(x, y, o) => afxPuff(x, y, o)};
 if (location.protocol === 'file:' && window.__im) Object.defineProperties(window.__im, {BFX:{get:() => BFX}, BSM:{get:() => BSM}, hits:{get:() => hits}, hitx:{get:() => HITX}, season:{value:p => season(p)}, geo:{get:() => GEO}, tintOf:{value:(o, c) => tintOf(o, c)}, isWet:{value:(x, y) => isWet(x, y)}});   // the battle fire hook (figures' firing points) and the battle smoke
 if (location.protocol === 'file:' && window.__im) window.__im.mtx = MTX;   // (tools/map-tex-speed.js: the test areas' ground on and off)
+if (location.protocol === 'file:' && window.__im) { window.__im.cb = CB; CB.redo = () => cityLotsRedo(); CB.cbt = CBT; }   // (the city look: its pictures on and off, CB.k; the bakes redone; their timings)
 if (location.protocol === 'file:' && window.__im) Object.defineProperty(window.__im, 'zoomState', {value:() => { const hp = view.s*HS0, F = DT.far, ft = dtFarTex(), RS = coastRings(hp);   // (tools/zoom-probe.js: every zoom-dependent part of the ground)
   const ring = RS === COASTR ? 'coast' : RS === COASTR_MID ? 'mid' : RS === COASTR_HI1 ? 'hi1' : RS === COASTR_HI ? 'hi' : RS === COASTR_B0 ? 'b0' : '?';
   return {s:view.s, x:view.x, y:view.y, minS:minScale(), hexPx:hp, dpr, dtAlpha:dtAlpha(), dtBucket:dtBucket(), dtTexelPx:view.s*Math.min(dpr, 1.5)/DT_R[dtBucket()], far:ft === GEO.terrain ? 'plain' : F && ft === F.cv ? 'far' : F && ft === F.mip ? 'mip' : '?',

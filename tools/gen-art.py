@@ -1314,6 +1314,46 @@ GROW_END['v2-local-industry'] = (": new pieces line up with the existing ones al
     "goods. Every piece stands on the plain flat uniform light grey background with only its own soft shadow: no ground pad, "
     "slab, paved yard, patch of earth or outline around the site. No text, no letters, no numbers, no flags, no emblems, no logos.")
 LI_NAMES = ('v2-local-industry-1', 'v2-local-industry-2', 'v2-local-industry-3')
+# THE CITY LOOK (owner 2026-12-10 01:41, Step 2): whole ordinary buildings for every town in the world, one shared set (no regional
+# styles; only the HQ keeps its own look), at the same camera and light as the level 1-5 building pictures (attached as the style
+# anchors: CITY_REFS), so they read as 3D on the map. A hard 30 styles; 6 first (CITY_FIRST), shown on Ankara, then the other 24.
+# Ordinary buildings only: no stadiums, nothing that is already a game building. Cut out with tools/cutout-angled.py like the others.
+#   python3 -I tools/gen-art.py --batch --review --ref assets/art-src/ba-ab-hospital-3.png --ref assets/art-src/ba-ab-recruiting-office-2.png v2-city-house ...
+CITY_REFS = ['ba-ab-hospital-3.png', 'ba-ab-recruiting-office-2.png']   # in assets/art-src/
+REF_INTRO['v2-city'] = ("The attached pictures are this game's building pictures: the STYLE ANCHOR. Match them closely in camera angle "
+    "(the same angled view from above, about 45 degrees down, three-quarter corner view), lighting from the upper left with the soft "
+    "shadow to the lower right, the realistic but clean 3D game-model render, the materials, the colour palette and the plain light "
+    "grey background. Draw only the ONE ordinary civilian building described here, not the attached buildings: no vehicles, no "
+    "people, no military things, no medical signs.\n\n")
+CITY_ALONE = (" A single ordinary civilian city building standing alone, its whole footprint visible, standing directly on the plain "
+              "grey background with only its own soft shadow: no ground pad, no slab, no pavement, no garden, no fence, no trees, no "
+              "street, no vehicles, no people. Plain neutral colours that can be tinted later: pale render, light concrete, grey or "
+              "terracotta roof; no strong colour, no signs, no lettering, no logos." + V2_SCALE)
+SUBJECTS['v2-city-house'] = (
+    "A small detached two-storey family house: a simple rectangular plan, a pitched terracotta tiled roof with one short chimney, "
+    "pale cream rendered walls, white window frames with a few dark windows on each visible side, a small front door under a "
+    "tiny porch roof." + CITY_ALONE)
+SUBJECTS['v2-city-apartments'] = (
+    "A plain six-storey residential apartment block of a modern city: a long rectangular slab, flat roof with a low parapet and "
+    "two small rooftop plant boxes, light beige rendered walls in a regular grid of windows, a column of small recessed balconies "
+    "on the long side, a simple glass entrance at the ground floor." + CITY_ALONE)
+SUBJECTS['v2-city-office'] = (
+    "A modern fifteen-storey office tower of a city centre: a slender square tower, blue-grey glass curtain walls in a fine grid "
+    "of pale grey metal mullions, a slightly wider two-storey glass lobby podium at its foot, a flat roof with a small plant room "
+    "box and a low parapet. Tall: it stands about four times as high as the house." + CITY_ALONE)
+SUBJECTS['v2-city-shops'] = (
+    "A short row of three joined two-storey shop buildings of a town high street, each a slightly different height and wall "
+    "shade (pale cream, light sand, light grey), flat roofs with low parapets, large ground-floor shop windows with plain "
+    "awnings in muted grey-green and dull red, small upper-floor windows." + CITY_ALONE)
+SUBJECTS['v2-city-factory'] = (
+    "A medium civilian factory building of a town's industrial quarter: a long single hall with a sawtooth roof of north-light "
+    "skylights, pale grey corrugated steel cladding over a low brick base, two large roller doors on the long side, one slim "
+    "round brick chimney at one end, a small flat-roofed two-storey office block joined to the other end." + CITY_ALONE)
+SUBJECTS['v2-city-warehouse'] = (
+    "A large plain logistics warehouse: a wide low box with a very shallow pitched roof of pale grey metal sheet with a few "
+    "translucent skylight strips, light grey insulated metal wall panels, a row of four loading-dock doors along the long "
+    "side under a narrow canopy, one personnel door." + CITY_ALONE)
+CITY_FIRST = ('v2-city-house', 'v2-city-apartments', 'v2-city-office', 'v2-city-shops', 'v2-city-factory', 'v2-city-warehouse')
 
 # ---- BUNKER MAP-VIEW OPTIONS (owner 2026-11-18: "flat and cartoonish next to the new buildings"; the green patch breaks the rule "no
 # ground patch, only a soft shadow"). OPTIONS ONLY: nothing here replaces assets/art/bn-fort-*. Level 1 of each option is a new picture
