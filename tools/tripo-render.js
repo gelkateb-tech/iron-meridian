@@ -63,15 +63,41 @@ for (const doc of DOCS) JOBS['tank-peek-' + doc] = { kind: 'tank', glb: TANKGLB(
 // so every type's top rung is as sharp on screen as the tank's. The rocket launcher and the SAM fire from their launch rails, not the front, so their
 // firing frames are a small rock with no muzzle flash (the game draws the rockets and missiles itself, fx.js).
 const R7G = { ifv: [8, 0.86, true], art: [10, 1, true], mlrs: [8, 0.86, false], sam: [9.6, 0.92, false] };
-const R7YAW = JSON.parse(process.env.R7YAW || '{}');   // {model id: yaw} once the peek has shown how Tripo laid each model
+// each model's fit, set from its quick look (tripo-out/r7-fit.json, {model id: {yaw, tint}}): yaw where Tripo laid the model along another axis;
+// tint (aircraft, ships, contract vehicles: they keep their picture's own paint) so the render under the map's sun has its picture's tone
+const R7FIT = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tripo-out/r7-fit.json'), 'utf8')); } catch (e) { return {}; } })();
+const fit = (id, k, dflt) => (R7FIT[id] && R7FIT[id][k] != null ? R7FIT[id][k] : dflt);
 const r7ppm = (L, sh) => +(TANK.ppm * sh * TANK.size / L).toFixed(2);
 const r7Rock = f => ({ pitch: [-0.014, -0.009, -0.004, 0][f], bob: [0.01, 0.005, 0, 0][f] });
-for (const [t, [L, sh, gun]] of Object.entries(R7G)) for (const doc of DOCS) {
-  const id = `${t}-${doc}`, base = { kind: 'tank', glb: `/tripo-out/glb/${id}-hd.glb`, ...TANK, size: L, ppm: r7ppm(L, sh), half: TANK.half * L / TANK.size,
-    flashSize: TANK.flashSize * L / TANK.size, yaw: R7YAW[id] ?? TANK.yaw, ss: 3, tint: 0, camo: PAINT[doc].camo };
+const peekOf = (base, ppm) => ({ ...base, ppm, frames: [{ d: 14, dirs: 16 }, { d: 2, dirs: 16 }], groups: { all: [0, 2] }, dirs: 1 });
+const r7Ground = (id, glb, L, sh, gun, camo) => {
+  const base = { kind: 'tank', glb, ...TANK, size: L, ppm: r7ppm(L, sh), half: TANK.half * L / TANK.size,
+    flashSize: TANK.flashSize * L / TANK.size, yaw: fit(id, 'yaw', TANK.yaw), ss: 3, tint: camo ? 0 : fit(id, 'tint', 0), camo };
   const fire = gun ? f => tankFire(f + 1) : r7Rock;
   JOBS[id] = { ...base, frames: range(16, d => [...range(2, f => ({ d, dirs: 16, ...tankDrive(f * 2) })), ...range(4, f => ({ d, dirs: 16, ...fire(f) }))]).flat(), groups: { drive: [0, 2], fire: [2, 4] }, dirs: 16 };
-  JOBS[id + '-peek'] = { ...base, ppm: 16, frames: [{ d: 14, dirs: 16 }, { d: 2, dirs: 16 }], groups: { all: [0, 2] }, dirs: 1 };
+  JOBS[id + '-peek'] = peekOf(base, 26);
+};
+for (const [t, [L, sh, gun]] of Object.entries(R7G)) for (const doc of DOCS) r7Ground(`${t}-${doc}`, `/tripo-out/glb/${t}-${doc}-hd.glb`, L, sh, gun, PAINT[doc].camo);
+// the three contract vehicles (the same for every nation, their picture's own paint: no doctrine camouflage), sized as the game's 'hmv' (5.2 m, 0.62)
+for (const t of ['mgrd', 'mmad', 'mdrn']) r7Ground(`${t}-merc`, `/tripo-out/glb/${t}-merc-hd.glb`, 5.2, 0.62, t === 'mgrd', null);
+// AIRCRAFT as the fighter (32 headings x level / banking left / banking right), each sized from TMG at the fighter's sharpness (the helicopter banks
+// less). (The helicopter's rotor: still to do once its models are in; a still rotor must not be what the game shows.)
+const R7A = { jet: [16.5, 0.86], asf: [19.5, 0.98], heli: [17, 0.82] };
+const airPpm = (L, sh) => +(JET.ppm * sh * JET.size / (0.86 * L)).toFixed(2);
+for (const [t, [L, sh]] of Object.entries(R7A)) for (const doc of DOCS) {
+  if (t === 'jet' && doc === 'europe') continue;   // (the Europe fighter: round 5, JOBS.jet)
+  const id = `${t}-${doc}`, base = { ...JET, glb: `/tripo-out/glb/${id}-hd.glb`, size: L, ppm: airPpm(L, sh), half: JET.half * L / JET.size, yaw: fit(id, 'yaw', JET.yaw), tint: fit(id, 'tint', 0) };
+  JOBS[id] = { ...base, frames: range(32, d => [0, -0.42, 0.42].map(bank => ({ d, dirs: 32, bank: t === 'heli' ? bank * 0.4 : bank }))).flat(), groups: { level: [0, 1], left: [1, 1], right: [2, 1] }, dirs: 32 };
+  JOBS[id + '-peek'] = { ...peekOf(base, 12), kind: 'tank' };   // (on the ground, so the shadow shows which way is up and forward)
+}
+// SHIPS as the frigate (16 headings x 2 under way + 4 firing), the hull under the waterline cut away; the surfaced submarine rides deeper
+const R7S = { frig: [7.4, 1.25, 0.14], sub: [8.6, 1.15, 0.4] };
+for (const [t, [L, sh, sink]] of Object.entries(R7S)) for (const doc of DOCS) {
+  if (t === 'frig' && doc === 'europe') continue;   // (the Europe frigate: round 5, JOBS.frig)
+  const id = `${t}-${doc}`, base = { ...FRIG, glb: `/tripo-out/glb/${id}-hd.glb`, size: L, ppm: +(FRIG.ppm * sh * FRIG.size / (1.25 * L)).toFixed(2), half: FRIG.half * L / FRIG.size,
+    flashSize: FRIG.flashSize * L / FRIG.size, sink: fit(id, 'sink', sink), yaw: fit(id, 'yaw', FRIG.yaw), tint: fit(id, 'tint', 0) };
+  JOBS[id] = { ...base, frames: range(16, d => [...range(2, f => ({ d, dirs: 16, ...frigSail(f) })), ...range(4, f => ({ d, dirs: 16, ...(t === 'sub' ? { pitch: [-0.006, -0.003, 0, 0][f] } : frigFire(f)) }))]).flat(), groups: { drive: [0, 2], fire: [2, 4] }, dirs: 16 };
+  JOBS[id + '-peek'] = peekOf(base, 20);
 }
 
 // a quick look at a model (orientation, waterline): 4 headings, big

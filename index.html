@@ -8575,7 +8575,8 @@ if (TRIPO){ const sc = document.createElement('script'); sc.src = 'tripo-out/sho
       mid.onload = hi.onload = go; mid.src = 'tripo-out/show/game/' + t + '.webp'; hi.src = 'tripo-out/show/game/' + t + '-hi.webp'; } };
   document.head.appendChild(sc); }
 const tripoDoc = (id, o) => (window.TRIPO_DOC && TRIPO_DOC[id]) || TRIPO_D || ulGroup(o);
-function tripoType(t, c){ if (!TRIPO || c.owner !== PLAYER) return null;   // (a rifle force stands as 'mot' (rifleman and transport) or 'sol')
+const TRIPO_AIR = new Set(['jet', 'asf', 'heli', 'drone', 'sdrone', 'swarm', 'bomb', 'stealth', 'mpa', 'awacs']);
+function tripoType(t, c){ if (!TRIPO || c.owner !== PLAYER || TRIPO_AIR.has(t)) return null;   // (aircraft: their sheets are in flight, with no ground shadow: tripoJet)   // (a rifle force stands as 'mot' (rifleman and transport) or 'sol')
   const id = c.list[0].id; if (window.TRIPO_IDS && !TRIPO_IDS.has(id)) return null; const d = tripoDoc(id, c.owner);
   // (round 7, the roster in HD: any type with its doctrine's sheet, tri-<type>-<doctrine>; the Europe frigate of round 5 is still 'tri-frig')
   const n = t === 'sol' || t === 'mot' ? 'tri-sol-' + d : t === 'frig' && d === 'europe' ? 'tri-frig' : 'tri-' + t + '-' + d; return U3D.mapMeta(n) ? n : null; }
@@ -8621,8 +8622,9 @@ function tripoFig(t, ci, x, y, s, lut, now, alpha, rot){ const R = tripoRung(t, 
     if (Math.abs(rot) > 1e-4){ ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.drawImage(E.c, -E.L.ox*k, -E.L.oy*k, w, h); ctx.restore(); } else ctx.drawImage(E.c, x - E.L.ox*k, y - E.L.oy*k, w, h);
     ctx.globalAlpha = ga; ctx.imageSmoothingQuality = q0; }
   const b = E.L.bb[ci] || E.L.bb[0]; return {box:[x + (b[0] - E.L.ox)*k, y + (b[1] - E.L.oy)*k, x + (b[2] - E.L.ox)*k, y + (b[3] - E.L.oy)*k], lvl:E.L.lvl}; }
-function tripoJet(a){ if (!TRIPO || a.owner !== PLAYER || wingT(a) !== 'jet' || (window.TRIPO_IDS && !TRIPO_IDS.has(a.id)) || (window.TRIPO_GEM && TRIPO_GEM[a.id])) return null;   // (test hooks: TRIPO_JET {wing id: sheet}, e.g. 'tri-jet-hd'; TRIPO_GEM {wing id: doctrine}: that wing shows the doctrine's Gemini picture instead)
-  const t = (window.TRIPO_JET && TRIPO_JET[a.id]) || 'tri-jet'; return U3D.mapMeta(t) ? t : null; }
+function tripoJet(a){ const wt = wingT(a); if (!TRIPO || a.owner !== PLAYER || (wt !== 'jet' && wt !== 'asf') || (window.TRIPO_IDS && !TRIPO_IDS.has(a.id)) || (window.TRIPO_GEM && TRIPO_GEM[a.id])) return null;   // (test hooks: TRIPO_JET {wing id: sheet}, e.g. 'tri-jet-hd'; TRIPO_GEM {wing id: doctrine}: that wing shows the doctrine's Gemini picture instead)
+  // (round 7: each doctrine's own sheet, tri-<type>-<doctrine>; the Europe fighter of round 5 is 'tri-jet'. The helicopter waits for its rotor.)
+  const d = tripoDoc(a.id, a.owner), t = (window.TRIPO_JET && TRIPO_JET[a.id]) || (wt === 'jet' && d === 'europe' ? 'tri-jet' : 'tri-' + wt + '-' + d); return U3D.mapMeta(t) ? t : null; }
 function tripoAirDraw(t, a, x, y, Dp, ang, alt, bank, now, hexPx){ const M = U3D.mapMeta(t); if (!M) return null; const lut = tmLut(viewLight());
   const sPark = tmScale('jet', hexPx), Lcss = Math.min(Math.max(16.5*sPark, Dp*1.6), Dp*1.6*2.4), s = Lcss/16.5, dp = s*dpr;
   // the sheet: the smallest whose px a metre is at least this size on screen (so it is only ever shrunk a little), else the biggest there is
