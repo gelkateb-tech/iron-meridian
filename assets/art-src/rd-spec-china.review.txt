@@ -1,0 +1,3 @@
+FLAG
+- 1. The rifle is not a bullpup design; the magazine is placed in front of the rear grip.
+- 2. Visible drawn dark outlines give an illustrated look instead of matching the anchor 3D render style.
