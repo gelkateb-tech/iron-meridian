@@ -149,6 +149,13 @@ function makeWatch(R, opts = {}){
       if (a.air){ if (gr || sh) flag('mixed-wing', o, [id], `wing ${id} also holds ground units or ships`);
         const b = a.air.base; if (!G.P[b]) flag('invalid-ref', o, [id, 'base'], `wing ${id} base ${b} does not exist`);
         else { if (!a.fly && a.air.car == null && a.at !== b) flag('wing-not-at-base', o, [id], () => `wing ${id} at ${P.name} but its base is ${G.P[b].name}`);
+          // AIR LANDING (docs/AIR-LANDING-1210.md), written from the decision, not read from the rules' baseOk: a wing on the ground (not aboard a
+          // carrier) stands at an Airbase (level I+) of its own nation or a friend's, or, swarm drones alone, at an own city. Never on open land or
+          // the sea; in an own city with no Airbase only while its nation has no airbase and no carrier anywhere (it waits there to rebase)
+          if (!a.fly && a.air.car == null && X.count(a) > 0){ const B0 = G.P[b], ob = S.owner[b], swarm = AIR.every(t => t === 'swarm' || !(a.u[t] > 0));
+            if (B0.sea || !B0.city) flag('wing-on-open-land', o, [id], () => `wing ${id} on the ground at ${B0.name}, ${B0.sea ? 'the sea with no carrier' : 'land with no city'}`);
+            else if (!((S.bld[b].air > 0 && friendlyRO(S, o, ob)) || (swarm && ob === o)) && (S.bld.some((L, q) => L.air > 0 && S.owner[q] === o && !G.P[q].sea) || S.armies.some(c => c.owner === o && c.u.carr > 0)))
+              flag('wing-off-airfield', o, [id], () => `wing ${id} on the ground at ${B0.cityName || B0.name} (Airbase ${S.bld[b].air || 0}, held by ${nm(ob)}) while ${nm(o)} has an airbase or carrier`); }
           const f = a.fly; if (f && !flySeen.has(f)){ flySeen.add(f);
             if (!G.P[f.tgt]) flag('invalid-ref', o, [id, 'tgt'], `wing ${id} flies to province ${f.tgt}, which does not exist`);
             else if (f.kind !== 'drop'){ const b0 = a.air.car != null && G.P[a.at] ? a.at : b, d = X.hexDist(G.P[b0].cc, G.P[f.tgt].cc), r = X.wingRange(a); if (d > r + 1e-9) flag('air-out-of-range', o, [id], () => `${f.kind} mission to ${G.P[f.tgt].name}: ${d.toFixed(1)} hexes from base ${G.P[b0].name}, range ${r}`); } } }   // (a carrier wing: from where it took off, a.at; its base follows the carrier's next stop)
@@ -684,6 +691,38 @@ function mechanics(srcx = SRCX){ const t0 = Date.now(), R = new Function(srcx)()
       const cd = w.air.cd, o5 = act('orderAir again at once (rearming)', () => api.orderAir(w, tgt.id), () => X.airCheck(w, tgt.id).why);
       check('air', 'a wing flies its mission, comes back and must rearm before the next', o4.e.kind === 'done' && !w.fly && cd > 0 && o5.r === false && /Rearm/i.test(o5.e.why + o5.e.toast), `back after ${h} h, rearm ${cd} h; second order: ${o5.e.kind} ${o5.e.toast || o5.e.why}`);
       const farT = G.P.find(P => !P.sea && X.hexDist(ab.cc, P.cc) > X.wingRange(w) + 2); w.air.cd = 0; if (farT){ const o6 = act(`orderAir to ${farT.name}, out of range`, () => api.orderAir(w, farT.id), () => X.airCheck(w, farT.id).why); check('air', 'a mission out of range is refused, with a reason', o6.r === false && /range/i.test(o6.e.toast + o6.e.why), o6.e.kind + ': ' + (o6.e.toast || o6.e.why)); } } }
+  // ---- AIR LANDING (owner 2026-12-09 part 7; docs/AIR-LANDING-1210.md): aircraft land only at an Airbase (own or an ally's) or aboard a carrier,
+  // and every mission flies back to its base. A nation with no carrier, three cities or more and open land; its capital its one airbase
+  { const {S, G} = fresh(107);
+    const N = S.nations.find(M => M.alive && !S.armies.some(b => b.owner === M.id && b.u.carr > 0) && G.P.filter(P => S.owner[P.id] === M.id && P.city && !P.sea).length >= 3 && G.P.some(P => S.owner[P.id] === M.id && !P.city && !P.sea)), n = N.id;
+    const own = G.P.filter(P => S.owner[P.id] === n && !P.sea), ab = G.P[N.capital]; for (const P of own) S.bld[P.id].air = P.id === ab.id ? Math.max(1, S.bld[P.id].air || 0) : 0;
+    const w = X.addArmy(n, ab.id, {asf:1}); w.air = {base:ab.id, cd:0}; const r = X.wingRange(w), inR = P => X.hexDist(ab.cc, P.cc) <= r && P.id !== ab.id;
+    const open = own.find(P => !P.city && inR(P)), c2 = own.filter(P => P.city && inR(P)).sort((x, y) => X.hexDist(ab.cc, x.cc) - X.hexDist(ab.cc, y.cc))[0];
+    if (open){ const o = act(`orderAir rebase to ${open.name} (open land)`, () => api.orderAir(w, open.id, 'rebase'), () => X.airCheck(w, open.id, null, 'rebase').why);
+      check('air', 'a rebase onto open land is refused, with a reason', o.r === false && !w.fly && /Airbase/.test(o.e.toast + o.e.why), o.e.kind + ': ' + (o.e.toast || o.e.why)); }
+    // a strike from the capital on an enemy force on open land: it strikes and flies back to its base
+    const foeN = S.nations.find(M => M.alive && M.id !== n), sp = open || own.find(P => !P.city && inR(P));
+    if (foeN && sp){ api.declareWar(n, foeN.id); const e = X.addArmy(foeN.id, sp.id, {inf:2}), j = X.addArmy(n, ab.id, {jet:1}); j.air = {base:ab.id, cd:0};
+      const o = act(`orderAir strike on ${foeN.name}'s infantry at ${sp.name}`, () => api.orderAir(j, sp.id), () => X.airCheck(j, sp.id).why); let k = '';
+      const h = hours(72, () => { if (j.fly && !k.includes(j.fly.kind)) k += j.fly.kind + ' '; return !j.fly; });
+      check('air', 'a strike flies out, strikes and lands back at its own Airbase', o.r === true && k.includes('strike') && !j.fly && j.at === ab.id && j.air.base === ab.id, `${o.e.kind}, back after ${h} h at ${G.P[j.at].name}; enemy ${X.count(e)} left`); }
+    if (c2){ const o = act(`orderAir rebase to ${c2.cityName} (a city with no Airbase)`, () => api.orderAir(w, c2.id, 'rebase'), () => X.airCheck(w, c2.id, null, 'rebase').why);
+      check('air', 'a rebase to a city with no Airbase is refused, with a reason', o.r === false && !w.fly && /no Airbase/.test(o.e.toast + o.e.why), o.e.kind + ': ' + (o.e.toast || o.e.why));
+      S.bld[c2.id].air = 1; const o2 = act(`orderAir rebase to ${c2.cityName} (Airbase I now)`, () => api.orderAir(w, c2.id, 'rebase')); const h = hours(48, () => !w.fly);
+      check('air', 'a rebase to an own Airbase is flown and the wing lands there', o2.r === true && !w.fly && w.at === c2.id && w.air.base === c2.id, `${o2.e.kind}, landed after ${h} h at ${G.P[w.at].name}, base ${G.P[w.air.base].name}`);
+      w.air.cd = 0; const pt = own.find(P => !P.city && X.hexDist(c2.cc, P.cc) <= r && !S.armies.some(b => b.at === P.id && b.owner !== n));
+      if (pt){ const o3 = act(`orderAir patrol over ${pt.name} (open land)`, () => api.orderAir(w, pt.id)); let away = false; const h3 = hours(72, () => { if (w.fly) away = true; return !w.fly; });
+        check('air', 'a patrol over open land flies back and lands at its own Airbase', o3.r === true && away && !w.fly && w.at === c2.id && w.air.base === c2.id, `${o3.e.kind}, back after ${h3} h at ${G.P[w.at].name}`); }
+      w.air.cd = 0; S.bld[c2.id].air = 0; api.tick();
+      check('air', 'a wing whose Airbase is wrecked to nothing moves to its nation\'s nearest airbase', X.count(w) > 0 && w.air.base === ab.id && w.at === ab.id, `now at ${G.P[w.at].name}, base ${G.P[w.air.base].name}`);
+      S.bld[ab.id].air = 0; w.air.cd = 0; api.tick(); const q = open || c2;
+      const pc = act(`orderAir patrol from ${ab.cityName} with no Airbase anywhere`, () => api.orderAir(w, q.id), () => X.airCheck(w, q.id).why);
+      check('air', 'with no airbase or carrier left the wing waits in its own city and may only rebase', X.count(w) > 0 && w.at === ab.id && !w.fly && pc.r === false && /only rebase/.test(pc.e.toast + pc.e.why), `at ${G.P[w.at].name}; ${pc.e.kind}: ${pc.e.toast || pc.e.why}`);
+      // an old save: wings parked on open land and in a city with no Airbase load at the nation's airbase (rules/air.js landMigrate)
+      S.bld[ab.id].air = 1; const opn = own.find(P => !P.city), w1 = X.addArmy(n, opn.id, {asf:1}), w2 = X.addArmy(n, c2.id, {jet:1}); w1.air = {base:opn.id, cd:0}; w2.air = {base:c2.id, cd:0};
+      api.restore(JSON.parse(api.saveJSON())); const S2 = api.S, m1 = S2.armies.find(x => x.id === w1.id), m2 = S2.armies.find(x => x.id === w2.id);
+      check('air', 'an old save\'s wings parked on open land or in a city with no Airbase load at an airbase, and the seat is told', m1 && m2 && m1.air.base === ab.id && m1.at === ab.id && m2.air.base === ab.id && m2.at === ab.id && (S2.log || []).some(e => /moved to an airbase/.test(e.text || '')),
+        m1 && m2 ? `${G.P[m1.at].name} and ${G.P[m2.at].name}` : 'a wing is gone'); } }
   // ---- convoys and blockades
   { const {S, G} = fresh(105); const T = X.trS(), r = T.routes.find(x => x.kind === 'sea' && x.b >= 0 && x.path && x.path.length >= 3);
     check('convoy', 'the new game has sea trade routes between nations', !!r, `${T.routes.length} routes, ${T.routes.filter(x => x.kind === 'sea').length} by sea`);

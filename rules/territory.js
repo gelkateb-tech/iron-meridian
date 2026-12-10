@@ -125,7 +125,7 @@ function terrAnswer(n, id, act, price){ const T = S.terr, o = T && T.offers.find
 function terrMoveOut(p, seller, buyer){ let dest = -1;
   const near = (n, ok) => { const seen = new Set([p]), q = [p]; for (let h = 0; h < q.length; h++) for (const v of G.P[q[h]].nbs){ if (seen.has(v)) continue; seen.add(v); if (S.owner[v] === n && !G.P[v].sea && ok(v)) return v; q.push(v); } return -1; };
   for (const a of S.armies){ if (a.owner < 0 || a.owner === buyer || friendly(a.owner, buyer) || !count(a)) continue;
-    if (a.air){ if (a.fly || a.air.base !== p) continue; const nb = nearestAirbase(a.owner, p); if (nb >= 0 && nb !== p){ a.air.base = nb; atMove(a, nb); a.air.cd = Math.max(a.air.cd || 0, 2); } else for (const t of UT) a.u[t] = 0; continue; }
+    if (a.air){ if (a.fly || a.air.base !== p) continue; const h = airHome(a, p); if (h && h.p !== p){ a.air.base = h.p; a.air.car = h.car; atMove(a, h.p); a.air.cd = Math.max(a.air.cd || 0, 2); } else for (const t of UT) a.u[t] = 0; continue; }   // (an airbase or a carrier: AIR LANDING, rules/air.js)
     if (a.to === p){ a.to = null; a.t = 0; a.path = []; a.legFrom = null; a.dest = null; if (a.wp) delete a.wp; a.forced = false; continue; }   // on the way in: it stays where it set out from
     if (a.at !== p || a.to !== null) continue;   // (leaving already: it goes on)
     const d = shipsOnly(a) ? (G.P[p].nbs.find(v => G.P[v].sea) ?? near(a.owner, v => portOk(a.owner, v))) : near(a.owner, () => true);
