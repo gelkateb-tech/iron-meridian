@@ -16,7 +16,7 @@ Lines marked TODO are filled in before sending. Saved word for word to the shots
 8. **Gemini icon pass**: the plane in the unit marker, the 4 side buttons as shields with advisor portraits, the dug-in shield, the profile hologram (a real 360° turn), placeholder shop tabs hidden. TODO spend. 7 questions below.
 9. **Bubbles, names and anchors** (your part 3): one glossy bubble on every city and countryside province (the diamonds and dark markers are gone), names declutter when zoomed out, port anchors only close in. Sheets: shots/2026-12-10/bubbles/. 8 questions below.
 10. **Day/night line**: the dark line in your Atlantic photo was a seam where two copies of the sky-light picture met at the sun's own meridian. Now it's one seamless fill. The sunrise and sunset glow is unchanged. Please check it on the Dev Build: it never showed on my test renderer.
-11. **Roads round two**: TODO counts before→after (dead-end dots, stubs, crossings, spur triangles), sheets.
+11. **Roads round two** (merged): at play / closest zoom, roads ending in a dot 1313 / 586 → 0 / 0; stubs going nowhere 406 / 424 → 1 / 0; crossings with no junction 50 / 123 → 2 / 2; the spur triangles to a province point 88 / 347 → 1 / 4. Movement and the road speed bonus are exactly the same (checked). Phones are slightly faster. Sheets: shots/2026-12-10/roads2/.
 12. **Full world texture**: TODO status (warm look (c) with the mountain add-on; built at full quality: world about 60 MB, add-on about 45-50 MB).
 13. **Tripo** (from the Tripo session): all 46 OK'd-picture models made; 30 credits left; stopped spending. TODO its own list.
 
@@ -70,11 +70,12 @@ Lines marked TODO are filled in before sending. Saved word for word to the shots
 30. Decisions 1-7 (my defaults in brackets).
 
 **Roads**
-31. TODO (if the roads job leaves any).
+31. Towns lay their buildings along the roads, so where a road inside a town changed, the town is laid out again. Ankara's centre looks a little different (same density; ankara-close-desk-sheet.jpg). OK, or keep the roads inside towns as they were?
+32. A dot still shows where two or more roads really meet at a province point. Keep those, or no dots at all?
 
 **Tripo** (from the Tripo session)
-32. The soldier pose choice, and the 49-picture sheet (39 marked red; redoing them costs about $2).
-33. The top-up for the remaining 25 models (Cruiser, Carrier, Recon UAV, Strike Drone, Swarm Drones; 1,000 credits).
+33. The soldier pose choice, and the 49-picture sheet (39 marked red; redoing them costs about $2).
+34. The top-up for the remaining 25 models (Cruiser, Carrier, Recon UAV, Strike Drone, Swarm Drones; 1,000 credits).
 
 **Still open from before**
-34. The gold price table (docs/GOLD-PRICES-1209.md).
+35. The gold price table (docs/GOLD-PRICES-1209.md).
