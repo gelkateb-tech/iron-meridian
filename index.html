@@ -11423,9 +11423,13 @@ const CB_META = {"cb-apartments":{"ax":0.4411,"ay":0.6233,"h":256,"l":0.0465,"r"
 const CB_TINT = [[1, 1, 1], [1, 0.93, 0.83], [0.9, 0.94, 1], [0.84, 0.84, 0.84], [1, 0.88, 0.84]];
 const CB = {im:{}, mip:new Map(), ready:false, towns:new Set(['Ankara']),
   on:typeof location === 'undefined' || !/[?&]cb=0\b/.test(location.search), all:typeof location === 'undefined' || !/[?&]cb=ankara\b/.test(location.search)};
-function cbLoad(){ const K = Object.keys(CB_META); if (!CB.on || !K.length || CB.started) return; CB.started = true; let n = 0;
-  for (const k of K){ const im = new Image(); im.onload = () => { CB.im[k] = im; if (++n === K.length){ CB.ready = true; try { cityLotsRedo(); } catch (e) {} redraw(); } };
-    im.onerror = () => { CB.on = false; }; im.src = 'assets/art/' + k + '.webp'; } }
+// the 36 pictures come packed in one lossless sheet (tools/cb-atlas.py: the Dev Build's file limit), each cut out once into its own canvas
+const CB_ATLAS = {"apartments":[0,0,246,256],"block12":[258,0,218,256],"bungalow":[516,0,256,183],"carpark":[774,0,256,229],"college":[1032,0,256,254],"cornershop":[1290,0,256,255],"courtyard":[0,258,256,227],"deptstore":[258,258,249,256],"factory":[516,258,256,220],"hotel":[774,258,202,256],"house":[1032,258,256,222],"mall":[1290,258,256,219],"mill":[0,516,256,202],"mixed35":[258,516,212,256],"office":[516,516,202,256],"office4":[774,516,256,254],"office8":[1032,516,226,256],"res18":[1290,516,207,256],"res25":[0,774,197,256],"res35":[258,774,170,256],"school":[516,774,246,256],"semi":[774,774,256,233],"shops":[1032,774,256,251],"slab":[1290,774,256,239],"supermarket":[0,1032,256,219],"terrace":[258,1032,256,214],"tower25":[516,1032,193,256],"tower40":[774,1032,219,256],"tower55":[1032,1032,170,256],"tower70":[1290,1032,168,256],"twin":[0,1290,229,256],"unit":[258,1290,256,193],"villa":[516,1290,256,247],"walkup":[774,1290,255,256],"warehouse":[1032,1290,256,199],"workshops":[1290,1290,238,256]};
+function cbLoad(){ const K = Object.keys(CB_META); if (!CB.on || !K.length || CB.started) return; CB.started = true; const im = new Image();
+  im.onload = () => { for (const k of K){ const a = CB_ATLAS[k.slice(3)]; if (!a){ CB.on = false; return; } const c = document.createElement('canvas'); c.width = a[2]; c.height = a[3];
+      c.getContext('2d').drawImage(im, a[0], a[1], a[2], a[3], 0, 0, a[2], a[3]); CB.im[k] = c; }
+    CB.ready = true; try { cityLotsRedo(); } catch (e) {} redraw(); };
+  im.onerror = () => { CB.on = false; }; im.src = 'assets/art/cb-atlas.webp'; }
 const cbFor = I => CB.on && CB.ready && (CB.all || CB.towns.has(G.P[I.p].cityName));
 const cbLvOf = I => G.P[I.p].city && S && S.owner && typeof cityLv === 'function' ? Math.max(1, cityLv(I.p)) : 4;   // (the town's level for its buildings' kinds)
 // the picture for a building of the plan in a town of level L (1-7; null: drawn as before). Each level adds kinds to the one below
@@ -11453,7 +11457,7 @@ function cbKind(b, L = 4){ if (b.t === 4 || b.t === 5) return null; const sd = (
   return cbOne(L, sd, ['res18', 'block12', 'twin'], ['block12', 'slab'], ['apartments'], ['walkup']); }
 const CB_GLASS = new Set(['cb-office', 'cb-office8', 'cb-tower25', 'cb-tower40', 'cb-tower55', 'cb-tower70', 'cb-hotel', 'cb-mixed35']);
 // a flipped, tinted copy at about the size asked (halved from the full picture, each step its own canvas, made once)
-function cbPic(k, fl, tn, wpx){ const im = CB.im[k]; if (!im) return null; const W0 = im.naturalWidth, H0 = im.naturalHeight; let lv = 0; while (lv < 4 && (W0 >> (lv + 1)) >= wpx*1.25) lv++;
+function cbPic(k, fl, tn, wpx){ const im = CB.im[k]; if (!im) return null; const W0 = im.width, H0 = im.height; let lv = 0; while (lv < 4 && (W0 >> (lv + 1)) >= wpx*1.25) lv++;
   const key = k + '|' + fl + '|' + tn + '|' + lv; let c = CB.mip.get(key); if (c) return c;
   if (lv === 0){ c = document.createElement('canvas'); c.width = W0; c.height = H0; const g = c.getContext('2d'); if (fl){ g.translate(W0, 0); g.scale(-1, 1); } g.drawImage(im, 0, 0);
     const T = CB_TINT[tn]; if (tn){ const d = g.getImageData(0, 0, W0, H0), a = d.data; for (let i = 0; i < a.length; i += 4){ a[i] *= T[0]; a[i + 1] *= T[1]; a[i + 2] *= T[2]; } g.putImageData(d, 0, 0); } }
