@@ -41,6 +41,16 @@ How it is applied:
 
 - Never cut game quality to save money: not Gemini, Tripo, Blender or file size. The only place to save is picking the right model and effort for each job. If a cheaper way looks worse, take the better one and tell me the cost.
 
+## The owner's rule of 10 December 2026, 16:48 (verbatim; part C, for every session)
+
+> C. STANDING RULE FOR BOTH SESSIONS: DON'T DECIDE FOR ME
+> - When you don't know what I want on anything I'd see or feel in the game (looks, sizes, what shows on the map, how something plays), don't pick it yourself. Put the question on my list, park that item, and keep going with other queued work that's already decided.
+> - Never stop working because of a question, and never guess either.
+> - Add this rule to the docs, so every new session follows it.
+> - Nothing merges to master without my OK. The Tripo units in A2 have it.
+
+How to keep it: a session never ends its turn idle while decided work is queued, and never waits on a background job when something else can run. Open questions go in one list (docs/MORNING-REPLY-*.md or the next reply).
+
 ## Older standing rules that still hold
 
 **Messages and pictures (shots branch)**
