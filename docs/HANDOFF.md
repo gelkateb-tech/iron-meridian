@@ -1,8 +1,14 @@
-# Handoff: 2026-12-10 06:00 UTC (Step 1b session, branch claude/compassionate-cray-r5zl80)
+# Handoff: 2026-12-10 11:15 UTC (Step 1b/2 session, branch claude/compassionate-cray-r5zl80)
 
 Read first: docs/STANDING-RULES.md, then this section, then docs/OWNER-NOTES-2026-12-10.md (owner 01:41, verbatim: map pick, city look, Tripo HD), docs/OWNER-NOTES-2026-12-09.md (22:25, 23:45), docs/MAP-ZOOM-1209.md ("Texture tests, 10 December"), docs/QUEUE.md Step 1b/1c lines dated 2026-12-10.
 
 ## Where things stand (10 December)
+
+- **10 Dec ~11:15 UTC: OVERNIGHT (owner rules, verbatim in docs/OWNER-NOTES-2026-12-10.md "overnight rules"): keep working; questions go in one list; morning: one reply (finished, which Dev Build, every open question).** Running now:
+  - Win-limit test games (tools/win-limits.js: AI-only 45-60 day games, hawks stand in for a strong player, set coalitions; outputs in the scratchpad wl-*.json). The owner decides the limits; until then the win stays the land rule.
+  - Helpers in worktrees (merge into this branch after review): Step 1 quick fixes (Sonnet, medium), the plane landing rule (Opus, high), Nuclear Submarine + globe proposals (Opus, high, docs only), the 30 city buildings (Sonnet, medium; gen-art.py + cutout-city.py, CB_META for 36).
+  - Committed: city levels + VP by level + growth + CBRN on cities + AI by level (24abeaa7), town look by level (CLV_LOOK, lookPop). Note: Istanbul (L7) still draws small: its footprint is capped by its province's size (r0 in cityPlanGen): tune with the 7-level side-by-side.
+  - Next for this session: the 36 buildings into CB_META, the 7 levels side by side (desktop + phone), then the Gemini icon pass (Step 1 h: cost first, sheet), then Step 1b leftovers (owner 12:32 part 3: bubbles, names, anchors, clouds, day/night, roads; preload waits for the final texture).
 
 - Session branch claude/compassionate-cray-r5zl80 (pushed). Not merged to master, no Dev Build since v85. On it: the plane badge fix (above the drawn plane), the flat far plane icon without its dark edge, the texture test tools (tools/map-tex-test.py, map-tex-blender.py, map-tex-gemini.py, map-tex-grade.py) and docs. Golden same.
 - **10 Dec 10:30 UTC: owner 04:55 (verbatim in docs/OWNER-NOTES-2026-12-10.md; rule 0 in STANDING-RULES). Tripo part 2 passed to the Tripo session. Done and sent: city buildings fuller (Ankara again), the 36-type list (docs/CITY-LOOK-1210.md) and the population/VP proposal (docs/POP-VP-PROPOSAL-1210.md, levels drafted in tools/city-levels-draft.json). Waiting for both OKs; then the other 30 buildings and the city levels together. Nothing merges without the owner's OK; Dev Build first.**
