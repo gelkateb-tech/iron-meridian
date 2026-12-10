@@ -363,12 +363,12 @@ function treatyPropose(me, n, k){ if (!TREATY_K.includes(k)) return {ok:false, w
 /* ---------------- The screen's readers: pure, they write nothing (UI-1; IMP-17: opening Diplomacy must not change the game) ---------------- */
 const REL_NONE = Object.freeze({st:'peace', since:0, until:null});
 const relView = (a, b) => a === b ? {st:'self'} : (S.rel && S.rel[rkeyC(a, b)]) || REL_NONE;
-// every nation's numbers in one pass: victory points (land held, as the top bar), provinces, cities, average morale, capital, progress towards
+// every nation's numbers in one pass: victory points (VP, or land held while the land rule stands: winHeld, as the top bar), provinces, cities, average morale, capital, progress towards
 // victory (0..1: the better of land and capitals), coalition ({id, name, members, leader} or null)
 function natStatsAll(){ const K = S.nations.length, prov = new Array(K).fill(0), cities = new Array(K).fill(0), mor = new Array(K).fill(0);
   for (let p = 0; p < G.P.length; p++){ const o = S.owner[p]; if (!(o >= 0) || G.P[p].sea) continue; prov[o]++; if (G.P[p].city) cities[o]++; mor[o] += moraleOf(p); }
   const BL = blocsView(), out = [];
-  for (const N of S.nations){ const n = N.id, vp = landHeld(n), need = landNeed(n), caps = capsHeld(n), B = BL.find(b => b.members.includes(n)) || null;
+  for (const N of S.nations){ const n = N.id, vp = winHeld(n), need = winNeed(n), caps = capsHeld(n), B = BL.find(b => b.members.includes(n)) || null;
     out.push({n, alive:N.alive, vp, provinces:prov[n], cities:cities[n], morale:prov[n] ? Math.round(mor[n]/prov[n]) : 0, capital:N.alive ? N.capital : -1,
       capitalName:N.alive && G.P[N.capital] ? provName(N.capital) : '', progress:Math.min(1, Math.max(need ? vp/need : 0, caps/WIN_CAPS)), need, caps, bloc:B}); }
   return out; }

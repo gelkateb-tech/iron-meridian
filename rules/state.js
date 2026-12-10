@@ -648,22 +648,31 @@ const landNeed = n => tiered() ? Math.max(Math.ceil(scnLand()*winShare()), (N0 =
   : SCN === 'world' ? Math.max(Math.ceil(scnLand()*winShare()), (S.nations[n].prov0 || 0) + SCENARIOS[SCN].extra)
   : Math.max(Math.ceil(scnLand()*0.4), (S.nations[n].prov0In ?? S.nations[n].prov0 ?? 0) + SCENARIOS[SCN].extra);
 const growth = n => score(n) - (S.nations[n].score0 || 0);
+// THE WIN IN VICTORY POINTS (owner 10 Dec 05:55, CoN's way): one fixed VP limit for every nation alone (WIN_VP), a coalition's that limit times
+// COAL_VP_F[its members] (2: 1.6 ... 5: 3.2; more count as 5). The numbers come from the test games (tools/win-limits.js) and the owner's OK;
+// until then (WIN_VP null) the land rule stands. Winning by holding starting capitals stays either way
+let WIN_VP = null; const COAL_VP_F = [1, 1, 1.6, 2.13, 2.67, 3.2];
+const vpWin = () => WIN_VP != null && tiered();
+const winHeld = n => vpWin() ? score(n) : landHeld(n), winNeed = n => vpWin() ? WIN_VP : landNeed(n);
+const coalNeed = (me, k) => vpWin() ? Math.ceil(WIN_VP*COAL_VP_F[Math.min(5, Math.max(2, k))]) : Math.ceil(landNeed(me)*1.8);
+const coalHeld = B => B.members.reduce((s0, m) => s0 + winHeld(m), 0);
 const capsHeld = n => S.nations.filter(N => S.owner[N.cap0] === n).length;
 // the verdict for seat `me`, if the game is decided for it: S.over ('win' or 'lose') and S.overReason
 function verdict(me){
-  const mine = landHeld(me);
+  const mine = winHeld(me);
   if (!S.nations[me].alive) S.over = 'lose';
-  else if (S.nations.every(n => n.id === me || !n.alive) || mine >= landNeed(me) || capsHeld(me) >= WIN_CAPS) S.over = 'win';
-  else if ((B => B && (B.members.reduce((s0, m) => s0 + landHeld(m), 0) >= Math.ceil(landNeed(me)*1.8) || B.members.reduce((s0, m) => s0 + capsHeld(m), 0) >= coalCaps()))(blocOf(me))){ S.over = 'win'; S.overReason = 'coalition'; }
+  else if (S.nations.every(n => n.id === me || !n.alive) || mine >= winNeed(me) || capsHeld(me) >= WIN_CAPS) S.over = 'win';
+  else if ((B => B && (coalHeld(B) >= coalNeed(me, B.members.length) || B.members.reduce((s0, m) => s0 + capsHeld(m), 0) >= coalCaps()))(blocOf(me))){ S.over = 'win'; S.overReason = 'coalition'; }
   else if (Number.isFinite(DAY_LIMIT) && S.hour >= DAY_LIMIT*24){ const top = S.nations.filter(n => n.alive).sort((a, b) => growth(b.id) - growth(a.id))[0]; S.over = top.id === me ? 'win' : 'lose'; S.overReason = 'time'; }
-  else { const rival = S.nations.find(n => n.id !== me && n.alive && (landHeld(n.id) >= landNeed(n.id) || capsHeld(n.id) >= WIN_CAPS)); if (rival){ S.over = 'lose'; S.overReason = rival.name; }
-    else { const RB = blocs().find(B => !B.members.includes(me) && (B.members.reduce((s0, m) => s0 + capsHeld(m), 0) >= coalCaps())); if (RB){ S.over = 'lose'; S.overReason = `the ${RB.name}`; } } }
+  else { const rival = S.nations.find(n => n.id !== me && n.alive && (winHeld(n.id) >= winNeed(n.id) || capsHeld(n.id) >= WIN_CAPS)); if (rival){ S.over = 'lose'; S.overReason = rival.name; }
+    else { const RB = blocs().find(B => !B.members.includes(me) && (B.members.reduce((s0, m) => s0 + capsHeld(m), 0) >= coalCaps() || (vpWin() && coalHeld(B) >= coalNeed(B.members[0], B.members.length)))); if (RB){ S.over = 'lose'; S.overReason = `the ${RB.name}`; } } }
 }
 // the game ends with the first seat's verdict (S.over is kept once per game: one seat today; a game with several seats needs one each).
 // With no seat at all the game ends when a nation reaches the victory conditions: S.over 'end', S.overReason its name
 function checkEnd(){
   if (S.over) return;
   quietly(() => { const L = seats(); for (const me of L){ verdict(me); if (S.over) break; }
-    if (!L.length){ const top = S.nations.find(n => n.alive && (landHeld(n.id) >= landNeed(n.id) || capsHeld(n.id) >= WIN_CAPS)); if (top){ S.over = 'end'; S.overReason = top.name; } } });
+    if (!L.length){ const top = S.nations.find(n => n.alive && (winHeld(n.id) >= winNeed(n.id) || capsHeld(n.id) >= WIN_CAPS)); if (top){ S.over = 'end'; S.overReason = top.name; }
+      else if (vpWin()){ const TB = blocs().find(B => coalHeld(B) >= coalNeed(B.members[0], B.members.length)); if (TB){ S.over = 'end'; S.overReason = `the ${TB.name}`; } } } });
   if (S.over) IM.emit('over');
 }
