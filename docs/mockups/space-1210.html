@@ -1,0 +1,206 @@
+<!doctype html><html><head>
+<!-- Mockup source for proposals a, b, c (globe, Space Force, satellite). Game shots (game-shots/) are not committed: take them with a test-page game, see docs/STORE-1210.md. --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Mockup (proposals a, b, c of 10 December): ?s=globe|load|impact|point|jam|radar, add &phone for the phone layout. Drawn over real game shots; nothing here is game code. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{--display:"Big Shoulders Display","Arial Narrow",sans-serif;--body:"Barlow","Segoe UI",sans-serif;--teal:#4fd0de;--vio:#b77bff;--red:#ff5048;--own:#8fe3ff}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#eef3f5;font-family:var(--body)}
+#bg{position:absolute;inset:0;background-size:100% 100%}
+svg#o{position:absolute;inset:0;z-index:2;width:100%;height:100%;overflow:visible}
+.note{position:absolute;z-index:9;font:600 10px/1 var(--body);color:#ffcf6b;background:rgba(0,0,0,.65);padding:4px 7px;border-radius:4px;letter-spacing:.06em}
+.lbl{font:700 11px/1 var(--body);letter-spacing:.06em}
+.tag{position:absolute;z-index:3;white-space:nowrap;font:700 11px/1 var(--body);letter-spacing:.08em;padding:4px 7px;border-radius:4px;background:rgba(6,10,14,.82);box-shadow:inset 0 0 0 1px currentColor}
+.legend{position:absolute;z-index:4;padding:10px 12px;border-radius:8px;background:rgba(8,13,16,.86);box-shadow:inset 0 0 0 1px rgba(79,208,222,.35),0 4px 14px rgba(0,0,0,.6);font:500 12px/1 var(--body)}
+.legend h4{margin:0 0 8px;font:800 13px/1 var(--display);letter-spacing:.14em;color:var(--teal)}
+.legend div{display:flex;align-items:center;gap:8px;margin:6px 0}.legend i{display:inline-block;width:18px;height:10px;border-radius:2px}
+.hint{position:absolute;z-index:4;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:20px;background:rgba(8,13,16,.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);font:500 12.5px/1.2 var(--body)}
+/* panel (right side on desktop, bottom sheet on phone) */
+.panel{position:absolute;z-index:5;background:linear-gradient(180deg,#1a2830,#111b21);box-shadow:inset 0 0 0 1px rgba(143,163,170,.25),0 6px 24px rgba(0,0,0,.6);overflow:hidden}
+.desk .panel{left:1105px;top:98px;width:325px;bottom:60px;border-radius:6px;padding:14px}
+.phone .panel{left:0;right:0;bottom:59px;border-radius:14px 14px 0 0;padding:12px 14px 10px}
+.phone .panel:before{content:"";position:absolute;left:50%;top:5px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:rgba(255,255,255,.25)}
+.ph{display:flex;gap:12px;align-items:center}.ph .pic{flex:none;width:64px;height:64px;border-radius:8px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(79,208,222,.25),rgba(0,0,0,0) 65%),linear-gradient(180deg,#22343f,#141f26);box-shadow:inset 0 0 0 1.5px rgba(79,208,222,.5)}
+.ph small{display:block;font:700 10.5px/1 var(--body);letter-spacing:.16em;color:var(--teal)}.ph b{display:block;font:800 23px/1 var(--display);letter-spacing:.05em;text-transform:uppercase;margin:3px 0}.ph span{font-size:12px;color:#a9bcc2}
+.pips{display:flex;gap:3px;margin-top:5px}.pips i{width:16px;height:5px;border-radius:2px;background:#2b3b45}.pips i.on{background:var(--teal)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(143,163,170,.14);font-size:12.5px}.row span{color:#a9bcc2}.row b{font-weight:700}
+.sec{margin:12px 0 6px;font:800 13px/1 var(--display);letter-spacing:.14em;color:#c9d6da}
+.hp{height:8px;border-radius:4px;background:#2a1414;overflow:hidden;margin-top:4px}.hp i{display:block;height:100%;background:linear-gradient(90deg,#5fd36a,#3aa848)}
+.btn{display:grid;place-items:center;height:44px;border-radius:8px;font:800 19px/1 var(--display);letter-spacing:.1em}
+.btn.vio{color:#fff;background:linear-gradient(180deg,#a06cf0,#6a3fc0);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 8px rgba(0,0,0,.5)}
+.btn.off{color:#c4b5dc;background:linear-gradient(180deg,#3a3150,#272037);box-shadow:inset 0 0 0 1.5px #5c4c80}
+.btn.teal{color:#08181c;background:linear-gradient(180deg,#a8f1f8,#3fb3c2);box-shadow:inset 0 1px 0 #e8fdff,0 3px 8px rgba(0,0,0,.5)}
+.btn.grey{color:#e7f6f8;background:linear-gradient(180deg,#3b5563,#273b46);box-shadow:inset 0 0 0 1.5px #6f879a}
+.box{border-radius:8px;padding:9px 10px;margin:8px 0;background:rgba(183,123,255,.1);box-shadow:inset 0 0 0 1px rgba(183,123,255,.45);font-size:12.5px;line-height:1.35}
+.box b{color:#d9c2ff}
+.tg{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12.5px;border-bottom:1px solid rgba(143,163,170,.12)}.tg em{font-style:normal;margin-left:auto;font-size:11px;color:#a9bcc2}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.small{font-size:11.5px;color:#93a7ae;line-height:1.35}
+table.lv{width:100%;border-collapse:collapse;font-size:12px}table.lv td,table.lv th{padding:6px 4px;text-align:left;border-bottom:1px solid rgba(143,163,170,.14)}table.lv th{font:700 10.5px/1 var(--body);letter-spacing:.1em;color:#8fa4ab}
+table.lv tr.j td{color:#d9c2ff}table.lv tr.now td{background:rgba(79,208,222,.1)}
+/* loading screen */
+.load{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#0c1a24 0,#03070a 70%)}
+.disc{position:absolute;border-radius:50%;box-shadow:0 0 0 2px rgba(120,190,255,.25),0 0 50px 8px rgba(80,160,255,.35),inset -30px -20px 60px rgba(0,0,0,.6)}
+.title{position:absolute;left:0;right:0;text-align:center;font:800 56px/1 var(--display);letter-spacing:.22em;text-shadow:0 3px 0 rgba(0,0,0,.6),0 0 30px rgba(79,208,222,.35)}
+.bar{position:absolute;left:50%;height:12px;border-radius:6px;background:#0d1a21;box-shadow:inset 0 0 0 1px rgba(79,208,222,.45)}.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#2f9fb0,#8af0fa)}
+.ltxt{position:absolute;left:0;right:0;text-align:center;font:600 14px/1.4 var(--body);color:#cfe2e7;letter-spacing:.04em}
+/* toast */
+.toast{position:absolute;z-index:6;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:8px;background:linear-gradient(180deg,#3a1513,#1f0b0a);box-shadow:inset 0 0 0 1.5px #ff5048,0 4px 16px rgba(0,0,0,.6);font:600 13px/1.3 var(--body)}
+.toast b{display:block;font:800 17px/1 var(--display);letter-spacing:.1em;color:#ff8a80}
+</style></head><body>
+<div id="bg"></div><svg id="o"></svg><div id="ui"></div>
+<script>
+const Q=new URLSearchParams(location.search), PH=Q.has('phone'), SC=Q.get('s')||'globe', G='game-shots/';
+document.body.className=PH?'phone':'desk';
+const W=PH?393:1440, H=PH?660:900, o=document.getElementById('o'), ui=document.getElementById('ui'), bg=document.getElementById('bg');
+o.setAttribute('viewBox',`0 0 ${W} ${H}`);
+let S='', U='';
+const svg=s=>S+=s, html=s=>U+=s;
+// satellite sprite: body, two panels, a glow
+function sat(x,y,col,k=1,rot=-20){ return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><circle r="13" fill="${col}" opacity=".18"/><rect x="-20" y="-4" width="13" height="8" fill="#1d3550" stroke="${col}" stroke-width="1.2"/><rect x="7" y="-4" width="13" height="8" fill="#1d3550" stroke="${col}" stroke-width="1.2"/><line x1="-20" y1="0" x2="20" y2="0" stroke="${col}" stroke-width=".6" opacity=".7"/><rect x="-5" y="-5.5" width="10" height="11" rx="2" fill="#e8eef2" stroke="${col}" stroke-width="1.4"/><circle cy="5.5" r="2" fill="${col}"/></g>`; }
+function tag(x,y,t,col,anchor='l'){ html(`<div class="tag" style="color:${col};left:${x}px;top:${y}px;${anchor==='r'?'transform:translateX(-100%)':anchor==='c'?'transform:translateX(-50%)':''}">${t}</div>`); }
+function note(t,css){ html(`<div class="note" style="${css}">${t}</div>`); }
+function boom(x,y,r,kind){ // explosion: nuclear (white-orange, rings), hit (orange), chem (green cloud)
+  if(kind==='nuc') return `<g transform="translate(${x} ${y})"><circle r="${r*2.6}" fill="none" stroke="#ffd9a0" stroke-width="${r*.12}" opacity=".55"/><circle r="${r*1.9}" fill="none" stroke="#fff" stroke-width="${r*.06}" opacity=".7"/><circle r="${r*1.5}" fill="url(#gN)"/><circle r="${r*.55}" fill="#fff"/></g>`;
+  if(kind==='chem') return `<g transform="translate(${x} ${y})" opacity=".9">${[[0,0,1],[.5,-.3,.75],[-.55,.2,.8],[.2,.5,.7],[-.2,-.55,.6]].map(([a,b,c])=>`<circle cx="${a*r}" cy="${b*r}" r="${c*r}" fill="url(#gC)"/>`).join('')}</g>`;
+  return `<g transform="translate(${x} ${y})"><circle r="${r*1.6}" fill="url(#gH)"/><circle r="${r*.45}" fill="#fff6d0"/>${[0,45,90,135,180,225,270,315].map(a=>`<line x1="0" y1="0" x2="${Math.cos(a*Math.PI/180)*r*1.5}" y2="${Math.sin(a*Math.PI/180)*r*1.5}" stroke="#ffd27a" stroke-width="${r*.08}" opacity=".7"/>`).join('')}</g>`; }
+svg(`<defs>
+<radialGradient id="gN"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ffe7a8"/><stop offset=".6" stop-color="#ff8a2a" stop-opacity=".85"/><stop offset="1" stop-color="#ff3d00" stop-opacity="0"/></radialGradient>
+<radialGradient id="gH"><stop offset="0" stop-color="#fff3c0"/><stop offset=".4" stop-color="#ff9a2a" stop-opacity=".9"/><stop offset="1" stop-color="#ff4a00" stop-opacity="0"/></radialGradient>
+<radialGradient id="gC"><stop offset="0" stop-color="#d8ff6a" stop-opacity=".75"/><stop offset=".7" stop-color="#8fd13a" stop-opacity=".45"/><stop offset="1" stop-color="#5a9a20" stop-opacity="0"/></radialGradient>
+<radialGradient id="gV"><stop offset="0" stop-color="#b77bff" stop-opacity=".35"/><stop offset="1" stop-color="#b77bff" stop-opacity="0"/></radialGradient>
+<linearGradient id="trO" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>`);
+// quadratic arc helpers
+const qp=(a,c,b,t)=>[(1-t)*(1-t)*a[0]+2*(1-t)*t*c[0]+t*t*b[0],(1-t)*(1-t)*a[1]+2*(1-t)*t*c[1]+t*t*b[1]];
+function arcPart(a,c,b,t0,t1,n=30){ let d=''; for(let i=0;i<=n;i++){ const p=qp(a,c,b,t0+(t1-t0)*i/n); d+=(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);} return d; }
+function missile(a,c,b,t,col,{dash=false,lw=2.4,head=true}={}){ const p=qp(a,c,b,t), p2=qp(a,c,b,t+.01), ang=Math.atan2(p2[1]-p[1],p2[0]-p[0])*180/Math.PI;
+  let s=`<path d="${arcPart(a,c,b,0,t)}" fill="none" stroke="${col}" stroke-width="${lw*2.4}" opacity=".18" stroke-linecap="round"/><path d="${arcPart(a,c,b,0,t)}" fill="none" stroke="${col}" stroke-width="${lw}" stroke-linecap="round" opacity=".9"/>`;
+  if(dash) s+=`<path d="${arcPart(a,c,b,t,1)}" fill="none" stroke="${col}" stroke-width="${lw*.7}" stroke-dasharray="${lw*2.5} ${lw*2.5}" opacity=".85"/>`;
+  if(head) s+=`<g transform="translate(${p[0]} ${p[1]}) rotate(${ang})" filter="url(#glow)"><path d="M${7*lw/2.4} 0 L${-5*lw/2.4} ${-3*lw/2.4} L${-3*lw/2.4} 0 L${-5*lw/2.4} ${3*lw/2.4}Z" fill="#fff" stroke="${col}" stroke-width="1"/></g>`;
+  return s; }
+// ---------------------------------------------------------------- GLOBE SCREENS (desk coords, mapped for phone)
+const GC=[548,470], GR=313, PC=[196,345], PR=165, k=PH?PR/GR:1;
+const P=(x,y)=>PH?[PC[0]+(x-GC[0])*k,PC[1]+(y-GC[1])*k]:[x,y], C=PH?PC:GC, R=PH?PR:GR;
+function orbit(rot,sx,sy,col,op=.55){ const rx=R*sx, ry=R*sy; return `<g transform="translate(${C[0]} ${C[1]}) rotate(${rot})"><ellipse rx="${rx}" ry="${ry}" fill="none" stroke="${col}" stroke-width="1.2" opacity="${op*.6}" mask="url(#behind)" stroke-dasharray="4 5"/><path d="M${-rx} 0 A${rx} ${ry} 0 0 0 ${rx} 0" fill="none" stroke="${col}" stroke-width="1.4" opacity="${op}"/></g>`; }
+const onOrbit=(rot,sx,sy,th)=>{ const rx=R*sx, ry=R*sy, x=rx*Math.cos(th), y=ry*Math.sin(th), r=rot*Math.PI/180; return [C[0]+x*Math.cos(r)-y*Math.sin(r), C[1]+x*Math.sin(r)+y*Math.cos(r)]; };
+function globeBase(file){ bg.style.backgroundImage=`url(${G}${PH?'phone':'desk'}-${file}.png)`;
+  svg(`<mask id="behind" maskUnits="userSpaceOnUse"><rect width="${W}" height="${H}" fill="#fff"/><circle cx="${C[0]}" cy="${C[1]}" r="${R+2}" fill="#000"/></mask>`); }
+
+if(SC==='globe'){ globeBase('globe-war');
+  const A=P(545,470), T=P(655,487), I=P(512,458), At=P(478,490), M=P(588,322), Is=P(685,528), Sl=P(580,478);
+  // orbits
+  svg(orbit(-18,1.28,.3,'#8fe3ff')+orbit(22,1.36,.24,'#8fe3ff',.45)+orbit(-58,1.22,.2,'#ff8a80',.5));
+  // own satellites, one with its ground strip
+  const s1=onOrbit(-18,1.28,.3,.75), s2=onOrbit(22,1.36,.24,2.1), e1=onOrbit(-58,1.22,.2,1.9);
+  svg(`<path d="M${P(630,420)} Q${P(668,500)} ${P(700,610)}" fill="none" stroke="#8fe3ff" stroke-width="${PH?10:20}" opacity=".22" stroke-linecap="round"/>`);
+  svg(`<line x1="${s1[0]}" y1="${s1[1]}" x2="${P(668,500)[0]}" y2="${P(668,500)[1]}" stroke="#8fe3ff" stroke-width="1" stroke-dasharray="3 3" opacity=".6"/>`);
+  svg(sat(...s1,'#8fe3ff',PH?.75:1.15,-18)+sat(...s2,'#8fe3ff',PH?.7:1,22)+sat(...e1,'#ff6a5f',PH?.7:1.05,-58));
+  // missiles: own ballistic to Tehran (in flight), own cruise to Athens (low), enemy nuclear to Istanbul (dashed predicted path)
+  const up=PH?.53:1;
+  svg(missile(A,[ (A[0]+T[0])/2, A[1]-150*up ],T,.68,'#ffffff',{lw:PH?1.6:2.6}));
+  svg(missile(I,[(I[0]+At[0])/2,I[1]-22*up],At,.7,'#dff6ff',{lw:PH?1.3:2}));
+  svg(missile(M,P(440,350),I,.5,'#ff5048',{dash:true,lw:PH?1.8:2.8}));
+  svg(`<g transform="translate(${I})"><circle r="${PH?7:13}" fill="none" stroke="#ff5048" stroke-width="1.6"/><circle r="${PH?11:20}" fill="none" stroke="#ff5048" stroke-width="1" stroke-dasharray="3 3"/></g>`);
+  // anti-satellite shot: thin bright line from a silo to the spotted enemy satellite, flash on hit
+  svg(`<line x1="${Sl[0]}" y1="${Sl[1]}" x2="${e1[0]}" y2="${e1[1]}" stroke="#c9f6ff" stroke-width="${PH?1:1.4}" filter="url(#glow)" opacity=".9"/>`+boom(e1[0],e1[1],PH?5:9,'hit'));
+  // explosions: earlier strike in Iran, chemical cloud
+  svg(boom(...Is,PH?6:11,'hit'));
+  if(PH){ tag(e1[0]-8,e1[1]-30,'SPOTTED','#ff8a80','c'); tag(I[0]-58,I[1]+10,'NUCLEAR · 0:42','#ff8a80'); }
+  else { tag(e1[0]+18,e1[1]-30,'IRAN · SPOTTED BY RADAR','#ff8a80'); tag(I[0]-190,I[1]+16,'INCOMING NUCLEAR · 0:42','#ff8a80'); tag(s1[0]+20,s1[1]+8,'YOUR RECON SATELLITE','#8fe3ff'); tag(T[0]+16,T[1]-16,'BALLISTIC · 0:18','#ffffff'); tag(e1[0]+18,e1[1]-8,'ANTI-SATELLITE HIT','#c9f6ff'); }
+  // legend + spin hint
+  const lg=`<h4>ON THE GLOBE</h4><div><i style="background:#7fd65a"></i>Your empire</div><div><i style="background:#e0625a"></i>At war with you</div><div><svg width="18" height="12" viewBox="-22 -9 44 18">${sat(0,0,'#8fe3ff',.9,0)}</svg>Your satellites</div><div><svg width="18" height="12" viewBox="-22 -9 44 18">${sat(0,0,'#ff6a5f',.9,0)}</svg>Enemy satellite (radar)</div><div><i style="height:3px;background:#fff"></i>Your missiles</div><div><i style="height:3px;background:repeating-linear-gradient(90deg,#ff5048 0 4px,transparent 4px 7px)"></i>Incoming, its path</div>`;
+  if(PH){ html(`<div class="legend" style="left:6px;right:6px;top:186px;padding:5px 8px;display:flex;flex-wrap:wrap;gap:0 12px;font-size:10.5px;background:rgba(8,13,16,.72)">${lg.replace('<h4>ON THE GLOBE</h4>','').replace(/<div>/g,'<div style="margin:3px 0">')}</div>`);
+    html(`<div class="hint" style="left:50%;transform:translateX(-50%);top:524px;font-size:11px;white-space:nowrap;padding:6px 10px"><span style="font-size:15px">☝</span>Spin with one finger · pinch to zoom</div>`);
+    svg(`<path d="M${C[0]-125} ${C[1]+135} Q${C[0]} ${C[1]+190} ${C[0]+125} ${C[1]+135}" fill="none" stroke="#fff" stroke-width="2" opacity=".7" marker-end="url(#ah)"/><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#fff"/></marker></defs>`);
+    note('MOCKUP · globe in a war','right:66px;top:240px'); }
+  else { html(`<div class="legend" style="left:70px;top:520px">${lg}</div>`);
+    svg(`<defs><marker id="ah" markerWidth="9" markerHeight="9" refX="4" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#fff"/></marker></defs><path d="M${C[0]-210} ${C[1]+270} Q${C[0]} ${C[1]+350} ${C[0]+210} ${C[1]+270}" fill="none" stroke="#fff" stroke-width="2.2" opacity=".65" marker-end="url(#ah)"/>`);
+    html(`<div class="hint" style="left:${C[0]}px;top:${C[1]+325}px;transform:translateX(-50%)">Drag to spin it freely · it keeps turning a little when you let go</div>`);
+    note('MOCKUP · globe in a war · drawn over a real game shot','left:440px;top:136px'); }
+}
+
+if(SC==='load'){ bg.style.background='radial-gradient(ellipse at 50% 45%,#0c1a24 0,#03070a 70%)';
+  let st=''; let sd=7; const rnd=()=>(sd=(sd*9301+49297)%233280)/233280; const rD=PH?126:236, cD=[W/2,PH?300:450]; for(let i=0;i<(PH?90:220);i++){ const sx=rnd()*W, sy=rnd()*H; if(Math.hypot(sx-cD[0],sy-cD[1])<rD){ rnd(); rnd(); continue; } st+=`<circle cx="${sx}" cy="${sy}" r="${rnd()*1.2+.2}" fill="#fff" opacity="${rnd()*.7+.2}"/>`; }
+  svg(st);
+  const r=PH?122:230, cx=W/2, cy=PH?300:450, kk=r/313;
+  html(`<div class="disc" style="left:${cx-r}px;top:${cy-r}px;width:${2*r}px;height:${2*r}px;background:url(${G}desk-globe.png) ${-(548-313)*kk}px ${-(470-313)*kk}px/${1440*kk}px ${900*kk}px"></div>`);
+  svg(`<defs><marker id="ah" markerWidth="9" markerHeight="9" refX="4" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#8af0fa"/></marker></defs><path d="M${cx-r*.95} ${cy+r*.55} Q${cx} ${cy+r*1.35} ${cx+r*.95} ${cy+r*.55}" fill="none" stroke="#8af0fa" stroke-width="2" opacity=".7" marker-end="url(#ah)"/>`);
+  html(`<div class="title" style="top:${PH?78:110}px;font-size:${PH?34:60}px">IRON MERIDIAN</div>`);
+  html(`<div class="ltxt" style="top:${PH?140:190}px;font-size:${PH?11:13}px;color:#7fa9b3;letter-spacing:.2em">THE GAME'S LOGO GOES HERE ONCE IT IS MADE</div>`);
+  const bw=PH?260:520; html(`<div class="bar" style="width:${bw}px;margin-left:${-bw/2}px;top:${cy+r+(PH?60:80)}px"><i style="width:64%"></i></div>`);
+  html(`<div class="ltxt" style="top:${cy+r+(PH?82:104)}px">Loading the map… 64%</div>`);
+  html(`<div class="ltxt" style="top:${cy+r+(PH?110:136)}px;font-weight:500;font-size:${PH?12:13}px;color:#8fa4ab;padding:0 20px">The globe turns slowly while the game loads; it is the same globe you play on.</div>`);
+  note('MOCKUP · loading screen','left:10px;top:10px'); }
+
+// ---------------------------------------------------------------- FLAT MAP SCREENS
+const MAP=PH?{rad:[250,288],tgt:[196,320],kmpx:6.0,sat:[305,352],old:[80,240],aa:[232,300],rs:[186,372]}:{rad:[615,503],tgt:[546,560],kmpx:3.43,sat:[705,585],old:[330,452],aa:[600,556],rs:[565,615]};
+function mapBase(sh=90){ const f=`url(${G}${PH?'phone':'desk'}-map-war.png)`; bg.style.backgroundImage=f; if(PH) bg.innerHTML=`<div style="position:absolute;left:0;top:90px;width:393px;height:511px;background:${f} 0 ${-90-sh}px/393px 660px"></div>`; }
+function radarIcon(x,y,s=1,lv='IV'){ return `<g transform="translate(${x} ${y}) scale(${s})"><circle r="15" fill="#0d1d24" stroke="#4fd0de" stroke-width="2"/><path d="M-7 6 L0 -2 L7 6" fill="none" stroke="#e8f6f8" stroke-width="2"/><path d="M-6 -6 A8 8 0 0 1 6 -6" fill="none" stroke="#e8f6f8" stroke-width="1.8"/><path d="M-9 -9 A12.5 12.5 0 0 1 9 -9" fill="none" stroke="#4fd0de" stroke-width="1.4"/><circle cy="-2" r="2" fill="#e8f6f8"/><rect x="-10" y="16" width="20" height="11" rx="3" fill="#4fd0de"/><text y="24.5" text-anchor="middle" font-family="Barlow" font-weight="800" font-size="9" fill="#06161a">${lv}</text></g>`; }
+function foeUnit(x,y,s=1,ico='aa'){ return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-13 -13 H13 V7 L0 15 L-13 7Z" fill="#7a1d1a" stroke="#ff7a70" stroke-width="2"/><path d="M-6 6 L0 -6 L6 6" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M-8 -1 L-3 -8 M8 -1 L3 -8" stroke="#fff" stroke-width="1.6"/></g>`; }
+function jag(x,y,r){ let d=''; for(let i=0;i<=48;i++){ const a=i/48*Math.PI*2, rr=r+(i%2?3:-2); d+=(i?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+' '+(y+Math.sin(a)*rr).toFixed(1);} return d+'Z'; }
+
+if(SC==='jam'){ mapBase(); const [rx,ry]=MAP.rad, [tx,ty]=MAP.tgt, rr=450/MAP.kmpx, s=PH?.75:1;
+  svg(`<circle cx="${rx}" cy="${ry}" r="${rr}" fill="rgba(79,208,222,.07)" stroke="#4fd0de" stroke-width="1.6" stroke-dasharray="6 5"/>`);
+  svg(`<circle cx="${tx}" cy="${ty}" r="${PH?26:40}" fill="url(#gV)"/>`);
+  svg(`<line x1="${rx}" y1="${ry}" x2="${tx}" y2="${ty}" stroke="#b77bff" stroke-width="${PH?5:7}" opacity=".25"/><line x1="${rx}" y1="${ry}" x2="${tx}" y2="${ty}" stroke="#d9c2ff" stroke-width="1.6" stroke-dasharray="2 4" filter="url(#glow)"/>`);
+  svg(foeUnit(tx,ty,s)+`<path d="${jag(tx,ty,PH?17:23)}" fill="none" stroke="#b77bff" stroke-width="2" filter="url(#glow)"/>`);
+  svg(sat(...MAP.sat,'#ff6a5f',PH?.6:.9,-10)+radarIcon(rx,ry,s));
+  // other targets in range (lit while picking): an enemy radar station and an AWACS
+  svg(foeUnit(...MAP.aa,s*.8)+`<g transform="translate(${MAP.rs}) scale(${s})"><circle r="12" fill="#7a1d1a" stroke="#ff7a70" stroke-width="2"/><path d="M-6 6 L0 -2 L6 6 M-5 -6 A7 7 0 0 1 5 -6" fill="none" stroke="#fff" stroke-width="1.8"/></g>`);
+  if(!PH){
+    tag(tx-14,ty+26,'JAMMED 1:42','#d9c2ff','c'); tag(rx+22,ry-30,'YOUR RADAR STATION IV · 450 km','#7fe6f0'); tag(MAP.sat[0]+16,MAP.sat[1]-24,'SPOTTED','#ff8a80'); }
+  else { tag(tx-4,ty+16,'JAMMED 1:42','#d9c2ff','c'); tag(MAP.sat[0]-6,MAP.sat[1]-24,'SPOTTED','#ff8a80','c'); }
+  const body=`<div class="ph"><div class="pic"><svg width="46" height="46" viewBox="-18 -18 36 50">${radarIcon(0,0,1.05)}</svg></div><div><small>BUILDING · DIYARBAKIR</small><b>Radar Station</b><span>Level IV · range 450 km</span><div class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div></div>
+  <div class="box"><b>Jamming Mobile SAM · Aleppo</b> · 1:42 left<br>Its anti-air hits 50% less while jammed.</div>
+  <div class="btn off">JAM · COOLDOWN 10:18</div><div class="small" style="margin-top:5px;text-align:center">Next jam: $25M + 3,000 electronics · lasts 2 h</div>`;
+  const targets=`<div class="sec">IN RANGE NOW</div>
+  <div class="tg"><span class="dot" style="background:#b77bff"></span>Mobile SAM · Aleppo<em>jammed</em></div>
+  <div class="tg"><span class="dot" style="background:#ff6a5f"></span>Reconnaissance Satellite · Iran<em>spotted, passing</em></div>
+  <div class="tg"><span class="dot" style="background:#ff6a5f"></span>Radar Station II · Syria<em>can be jammed</em></div>
+  <div class="tg"><span class="dot" style="background:#ff6a5f"></span>Mobile Anti-Air · Raqqa<em>can be jammed</em></div>`;
+  if(PH){ html(`<div class="panel" style="padding-top:16px">${body.replace('<div class="small" style="margin-top:5px;text-align:center">','<div class="small" style="margin-top:4px;text-align:center">')}</div>`); note('MOCKUP · jamming','left:8px;top:192px'); }
+  else { html(`<div class="panel">${body}${targets}<div class="sec">THE RULES</div><div class="small">Tap Jam, then a lit target in range. A jam lasts 2 hours; the cooldown is 12 hours from its start. A target already jammed can't be jammed again until it ends. Whoever jams first wins: a jammed radar or AWACS can't jam back.</div></div>`); note('MOCKUP · jamming, drawn over a real game shot','left:20px;top:136px'); }
+}
+
+if(SC==='radar'){ mapBase(PH?160:90); if(PH){ for(const kk of ['rad','old']) MAP[kk]=[MAP[kk][0],MAP[kk][1]-70]; } const [rx,ry]=MAP.rad, rr=300/MAP.kmpx, old=MAP.old, s=PH?.75:1;
+  svg(`<circle cx="${old[0]}" cy="${old[1]}" r="${450/MAP.kmpx}" fill="rgba(79,208,222,.05)" stroke="#4fd0de" stroke-width="1.2" stroke-dasharray="4 5" opacity=".7"/>`+radarIcon(...old,s,'IV'));
+  svg(`<circle cx="${rx}" cy="${ry}" r="${rr}" fill="rgba(143,227,255,.10)" stroke="#bff3ff" stroke-width="2" stroke-dasharray="8 5"/><g opacity=".75">${radarIcon(rx,ry,s,'I')}</g>`);
+  if(!PH){ tag(rx+24,ry-30,'NEW STATION · LEVEL I · 300 km','#bff3ff'); tag(old[0]-20,old[1]+34,'YOUR 1st STATION · IV','#7fe6f0','c'); }
+  const lv=`<table class="lv"><tr><th>LEVEL</th><th>RANGE</th><th>COST (2nd station)</th><th>TIME</th></tr>
+  <tr class="now"><td>I</td><td>300 km</td><td>$78M</td><td>3 d</td></tr><tr><td>II</td><td>350 km</td><td>$125M</td><td>3 d</td></tr><tr><td>III</td><td>400 km</td><td>$200M</td><td>3 d</td></tr><tr class="j"><td>IV ✦ jam</td><td>450 km</td><td>$640M</td><td>6 d</td></tr><tr class="j"><td>V ✦ jam</td><td>500 km</td><td>$511M</td><td>4.5 d</td></tr></table>`;
+  const head=`<div class="ph"><div class="pic"><svg width="46" height="46" viewBox="-18 -18 36 50">${radarIcon(0,0,1.05,'I')}</svg></div><div><small>BUILD · DIYARBAKIR PROVINCE</small><b>Radar Station</b><span>Any province · one per province</span></div></div>`;
+  const cost=`<div class="box" style="background:rgba(79,208,222,.08);box-shadow:inset 0 0 0 1px rgba(79,208,222,.4)"><b style="color:#bff3ff">Your 2nd station costs ×1.3</b><br>3rd ×1.69 · 4th ×2.2 · 5th ×2.9. A destroyed one stops counting.</div>`;
+  if(PH){ html(`<div class="panel" style="padding-top:16px">${head}<div style="margin-top:6px">${lv.replace(/COST \(2nd station\)/,'COST ×1.3')}</div><div class="btn teal" style="margin-top:8px;height:40px">BUILD LEVEL I · $78M</div></div>`); note('MOCKUP · radar station','left:8px;top:192px'); }
+  else { html(`<div class="panel">${head}<div class="sec">SEES WITHIN ITS RANGE</div><div class="small">Locates aircraft, missiles in flight, ships and satellites ('?' marker, never identifies). Ground forces only in its own province and next to it. Everyone can see it, bomb it and hit it with missiles.</div><div class="sec">LEVELS</div>${lv}${cost}<div class="btn teal" style="margin-top:10px">BUILD LEVEL I</div><div class="small" style="text-align:center;margin-top:5px">$78M · 13k materials · 15.6k electronics · 3 days</div></div>`); note('MOCKUP · building a radar station, drawn over a real game shot','left:20px;top:136px'); }
+}
+
+// ---------------------------------------------------------------- ZOOMED GLOBE: impacts, pointing the Watch Satellite
+// zoomed globe (camera distance 2.05): places worked out from Turkey's edges in the shot; the phone 'point' view slides the globe up 100 px so the sheet does not cover it
+const ZDK={ist:[415,435],ank:[474,450],teh:[748,514],teh2:[672,478],baku:[648,446],kmpx:6,from:[537,516],to:[762,532],satp:[537,420]};
+const ZPH0={ist:[105,334],ank:[146,346],teh:[298,425],teh2:[262,372],baku:[270,343],kmpx:8.8};
+const ZPH=SC==='point'?{kmpx:8.8,from:[187,296],to:[290,322],satp:[187,226]}:ZPH0;
+if(SC==='impact'||SC==='point'){ const zf=`url(${G}${PH?'phone':'desk'}-globe-zoom.png)`; bg.style.backgroundImage=zf; if(PH&&SC==='point') bg.innerHTML=`<div style="position:absolute;left:0;top:90px;width:393px;height:511px;background:${zf} 0 -190px/393px 660px"></div>`; const Zc=PH?ZPH:ZDK;
+  if(SC==='impact'){ const {ist,teh,mos,baku,kmpx}=Zc, f=PH?.55:1;
+    svg(boom(...ist,22*f,'nuc')+boom(...teh,13*f,'hit')+boom(...baku,22*f,'chem'));
+    svg(missile(Zc.ank,[(Zc.ank[0]+Zc.teh2[0])/2,Zc.ank[1]-120*f],Zc.teh2,.72,'#fff',{lw:2.6*f}));
+    if(PH){ tag(ist[0],ist[1]+44*f,'NUCLEAR','#ffd9a0','c'); tag(baku[0]-20,baku[1]+24,'CHEMICAL','#d8ff6a','c'); tag(teh[0]-10,teh[1]+14,'HIT','#ffd27a','c'); }
+    else { tag(ist[0],ist[1]+62,'NUCLEAR STRIKE · ISTANBUL','#ffd9a0','c'); tag(teh[0],teh[1]+26,'BALLISTIC HIT','#ffd27a','c'); tag(baku[0],baku[1]+40,'CHEMICAL CLOUD · YEREVAN','#d8ff6a','c'); }
+    html(`<div class="toast" style="${PH?'left:10px;right:10px;top:190px':'left:420px;top:130px'}"><div><b>NUCLEAR STRIKE ON ISTANBUL</b>Russia's Nuclear Ballistic Missile hit. Tap to see the damage.</div></div>`);
+    note('MOCKUP · impacts on the zoomed globe',PH?'left:8px;top:166px':'left:20px;top:136px'); }
+  if(SC==='point'){ const {from,to,satp,kmpx}=Zc, r=250/kmpx;
+    svg(`<line x1="${satp[0]}" y1="${satp[1]}" x2="${from[0]}" y2="${from[1]}" stroke="#8fe3ff" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>`);
+    svg(`<circle cx="${from[0]}" cy="${from[1]}" r="${r}" fill="none" stroke="#8fe3ff" stroke-width="1.4" stroke-dasharray="3 4" opacity=".6"/>`);
+    svg(`<path d="M${from} Q${(from[0]+to[0])/2} ${(from[1]+to[1])/2-40} ${to}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#ah2)"/><defs><marker id="ah2" markerWidth="9" markerHeight="9" refX="4" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#fff"/></marker></defs>`);
+    svg(`<circle cx="${to[0]}" cy="${to[1]}" r="${r}" fill="rgba(143,227,255,.16)" stroke="#bff3ff" stroke-width="2.4"/><circle cx="${to[0]}" cy="${to[1]}" r="4" fill="#fff"/>`);
+    svg(sat(...satp,'#8fe3ff',PH?.9:1.4,-15)+`<circle cx="${satp[0]}" cy="${satp[1]}" r="${PH?22:32}" fill="none" stroke="#bff3ff" stroke-width="1.5"/>`);
+    tag(to[0],PH?to[1]-r-26:to[1]+r+8,PH?'250 km · ARRIVES 0:49':'WATCH HERE · 250 km · ARRIVES IN 0:49','#bff3ff','c');
+    const card=`<div class="ph"><div class="pic"><svg width="56" height="40" viewBox="-24 -14 48 28">${sat(0,0,'#8fe3ff',1,0)}</svg></div><div><small>YOUR WATCH SATELLITE</small><b>Watch Satellite</b><span>Level II · lasts 5 d 14 h more</span></div></div>
+    <div class="row"><span>HP</span><b>12 / 12</b></div><div class="hp"><i style="width:100%"></i></div>
+    <div class="row"><span>View radius</span><b>250 km</b></div><div class="row"><span>Shows</span><b>every unit, its level and HP</b></div>`;
+    if(PH){ html(`<div class="panel" style="padding-top:16px">${card}<div style="display:flex;gap:8px;margin-top:8px"><div class="btn grey" style="flex:1;height:40px">CANCEL</div><div class="btn teal" style="flex:2;height:40px">WATCH HERE</div></div></div>`); note('MOCKUP · pointing a satellite','left:8px;top:192px'); }
+    else { html(`<div class="panel">${card}<div class="row"><span>Now</span><b>moving · sees nothing</b></div><div class="sec">POINT IT</div><div class="small">1. Tap Point. 2. Tap the spot on the globe or the map; the ring shows its real size. 3. Confirm. It moves at 1,500 km/h and sees nothing while it moves.</div><div style="display:flex;gap:8px;margin-top:12px"><div class="btn grey" style="flex:1">CANCEL</div><div class="btn teal" style="flex:2">WATCH HERE</div></div></div>`); note('MOCKUP · pointing the Watch Satellite on the globe, over a real game shot','left:20px;top:136px'); }
+  }
+}
+o.innerHTML+=S; ui.innerHTML=U;
+</script></body></html>

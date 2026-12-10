@@ -1,0 +1,141 @@
+<!doctype html><html><head>
+<!-- Mockup source for proposal d (stealth). Game shots (game-shots/) are not committed: take them with a test-page game, see docs/STORE-1210.md. --><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{--display:"Big Shoulders Display","Arial Narrow",sans-serif;--body:"Barlow","Segoe UI",sans-serif;--teal:#4fd0de;--red:#ff6b5e;--amb:#f3b23e;--grn:#8fdc9c;--G:game-shots/}
+*{box-sizing:border-box} html,body{margin:0;overflow:hidden;font-family:var(--body);color:#eef3f5;background:#05080a}
+.stage{position:relative;overflow:hidden}
+.shot{position:absolute;inset:0;background-size:100% 100%}
+.cut{position:absolute;background-repeat:no-repeat}
+.mock{position:absolute;z-index:50;font:700 11px/1 var(--body);letter-spacing:.14em;color:#1c1306;background:linear-gradient(180deg,#ffe592,#e3ad35);padding:5px 9px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.eye{display:inline-block;vertical-align:-3px}
+/* stealth line in the wing panel */
+.sline{position:absolute;border-radius:4px;background:rgba(20,30,34,.35);box-shadow:inset 3px 0 0 var(--c);padding:8px 10px 8px 13px}
+.sline .h{display:flex;align-items:center;gap:8px;font:700 13px/1.1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.sline .h .chip{margin-left:auto;font:700 10px/1 var(--body);letter-spacing:.1em;padding:4px 7px;border-radius:3px;background:var(--c);color:#16120a}
+.sline p{margin:5px 0 0;font:500 12px/1.35 var(--body);color:#c9d6da}
+.badge{position:absolute;display:flex;align-items:center;gap:4px;padding:3px 7px 3px 5px;border-radius:10px;background:rgba(14,20,24,.86);box-shadow:0 0 0 1.5px var(--c),0 2px 6px rgba(0,0,0,.6);font:700 11px/1 var(--body);letter-spacing:.08em;color:var(--c);z-index:5}
+.toast{position:absolute;display:flex;gap:10px;align-items:flex-start;padding:10px 14px 10px 12px;border-radius:6px;background:linear-gradient(180deg,#24343c,#18242a);box-shadow:inset 3px 0 0 var(--c),0 6px 18px rgba(0,0,0,.6),0 0 0 1px rgba(143,163,170,.25);font:500 13px/1.35 var(--body);color:#e6eef0;z-index:6}
+.toast b{color:#fff}
+.legend{position:absolute;z-index:6;padding:10px 12px;border-radius:8px;background:rgba(10,16,20,.9);box-shadow:0 0 0 1px rgba(79,208,222,.35),0 6px 18px rgba(0,0,0,.6)}
+.legend h4{margin:0 0 7px;font:800 14px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
+.legend div{display:flex;gap:8px;align-items:center;font:500 12px/1.3 var(--body);color:#d6e1e4;margin:5px 0}
+.legend i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
+/* the game's '?' contact plate, faint */
+.unk{position:absolute;width:26px;height:26px;border-radius:5px;background:rgba(92,104,112,.9);border:1.5px dashed rgba(230,236,240,.9);display:grid;place-items:center;font:700 16px/1 var(--body);color:#eef2f4;box-shadow:0 2px 5px rgba(0,0,0,.5)}
+.unk.faint{opacity:.75;background:rgba(92,104,112,.55)}
+.ring{position:absolute;border-radius:50%;border:1.5px dashed rgba(240,244,246,.55);box-shadow:0 0 10px rgba(240,244,246,.15) inset}
+/* composed pages */
+.page{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 20%,rgba(30,52,62,.55),#070b0e 70%)}
+.hdr{position:absolute;left:24px;right:24px;top:16px;display:flex;align-items:baseline;gap:16px}
+.hdr h1{margin:0;font:800 30px/1 var(--display);letter-spacing:.06em;text-transform:uppercase}
+.hdr span{font:500 14px/1.2 var(--body);color:#9fb3ba}
+.col{position:absolute;border-radius:12px;padding:3px;background:linear-gradient(160deg,#9fb2c4 0%,#56697d 18%,#2c3a4a 55%,#4b5f73 100%);box-shadow:0 4px 14px rgba(0,0,0,.55)}
+.col .in{position:relative;height:100%;border-radius:9px;overflow:hidden;background:linear-gradient(180deg,#1f3140,#12202a 70%,#0e1820);box-shadow:inset 0 0 0 1.5px rgba(79,208,222,.55)}
+.col .map{position:relative;overflow:hidden;background-repeat:no-repeat}
+.col .cap{padding:10px 14px 12px}
+.col .cap h3{margin:0 0 4px;display:flex;align-items:center;gap:8px;font:800 20px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.col .cap .by{font:500 12.5px/1.4 var(--body);color:#c6d3d7}
+.col .cap .by b{color:#fff;font-weight:600}
+.col .cap .ds{margin-top:8px;padding:7px 9px;border-radius:5px;background:rgba(0,0,0,.35);font:500 12px/1.35 var(--body);color:#dfe8ea;box-shadow:inset 3px 0 0 var(--c)}
+.col .cap .ds em{font-style:normal;color:#8fa4ab;font-size:11px;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:2px}
+.tap{position:absolute;z-index:4;width:230px;padding:9px 11px;border-radius:6px;background:rgba(20,30,35,.95);box-shadow:0 0 0 1px rgba(143,163,170,.35),0 6px 16px rgba(0,0,0,.6);font:500 12px/1.35 var(--body);color:#d7e2e5}
+.tap b{display:block;color:#fff;font-size:13px;margin-bottom:3px}
+.tap .k{color:#8fa4ab}
+/* army info stealth section */
+.ai{position:absolute;padding:0 26px;background:#384a51}
+.ai .t{font:600 11px/1 var(--body);letter-spacing:.2em;color:#c4d2d6;margin:14px 0 10px;text-transform:uppercase}
+.ai table{width:100%;border-collapse:collapse}
+.ai td{font:500 12.5px/1.35 var(--body);color:#dbe5e8;padding:6px 6px;border-top:1px solid rgba(255,255,255,.08);vertical-align:top}
+.ai td:first-child{width:118px;color:#fff;font-weight:600;white-space:nowrap}
+.ai td .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:7px;box-shadow:0 0 5px var(--c)}
+.ai .now{margin-top:8px;padding:7px 10px;border-radius:4px;background:rgba(0,0,0,.22);box-shadow:inset 3px 0 0 var(--red);font:600 12.5px/1.3 var(--body);color:#ffd0cb}
+.ai .now span{color:#c9d6da;font-weight:500}
+</style></head><body>
+<div id="root"></div>
+<script>
+const Q=new URLSearchParams(location.search), S=Q.get('s'), PH=Q.has('phone'), W=PH?393:1440, H=PH?660:900, G='game-shots/';
+const root=document.getElementById('root'); root.className='stage'; root.style.width=W+'px'; root.style.height=H+'px';
+const eye=(c,open=true,s=16)=>open?`<svg class="eye" width="${s}" height="${s}" viewBox="0 0 24 24"><path fill="${c}" d="M12 5C6.5 5 2.6 9 1 12c1.6 3 5.5 7 11 7s9.4-4 11-7c-1.6-3-5.5-7-11-7zm0 2.6a4.4 4.4 0 1 1 0 8.8 4.4 4.4 0 0 1 0-8.8zm0 2.2a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z"/></svg>`
+ :`<svg class="eye" width="${s}" height="${s}" viewBox="0 0 24 24"><path fill="${c}" d="M12 6c-5.2 0-8.9 3.6-10.5 6 .7 1 1.7 2.2 3 3.2L3 17.7 4.3 19 20.7 2.7 19.4 1.4l-3.1 3.1A10.7 10.7 0 0 0 12 6zm8.5 2.8-2 2a6 6 0 0 1-7.7 7.7l-1.4 1.4c.8.1 1.7.1 2.6.1 5.2 0 8.9-3.6 10.5-6-.5-.8-1.2-1.8-2-2.7z"/></svg>`;
+const cut=(src,sx,sy,w,h,dx,dy,iw,ih)=>`<div class="cut" style="left:${dx}px;top:${dy}px;width:${w}px;height:${h}px;background-image:url(${G}${src});background-size:${iw}px ${ih}px;background-position:${-sx}px ${-sy}px"></div>`;
+const MOCK=(x,y)=>`<div class="mock" style="left:${x}px;top:${y}px">MOCKUP</div>`;
+let h='';
+if(S==='owner' && !PH){
+ h+=`<div class="shot" style="background-image:url(${G}desk-own-wing.png)"></div>`;
+ // panel: keep the top, insert the stealth line after "Over Aleppo", push the rest down
+ h+=cut('desk-own-wing.png',1104,282,328,478,1104,360,1440,900);
+ h+=`<div style="position:absolute;left:1104px;top:282px;width:328px;height:78px;background:#415a62"></div>`;
+ h+=`<div class="sline" style="--c:var(--red);left:1119px;top:284px;width:300px"><div class="h">${eye('#ff6b5e')} Seen by enemy radar <span class="chip">IDENTIFIED</span></div><p>An enemy Mobile SAM within 150 km has it on radar. They see its nation, type and size.</p></div>`;
+ // map badge by the wing, toast, legend
+ h+=`<div class="badge" style="--c:var(--red);left:408px;top:476px">${eye('#ff6b5e',true,13)}SEEN</div>`;
+ h+=`<div class="toast" style="--c:var(--red);left:300px;top:128px;width:470px">${eye('#ff6b5e',true,18)}<div><b>1st Stealth Bomber Wing is seen by enemy radar</b> near Aleppo. An enemy Mobile SAM has it identified.</div></div>`;
+ h+=`<div class="legend" style="left:16px;top:430px;width:250px"><h4>The wing's stealth line</h4>
+  <div style="--c:var(--grn)"><i></i><span><b>Hidden from enemy radar</b>: nothing of theirs sees it</span></div>
+  <div style="--c:var(--amb)"><i></i><span><b>Faint contact</b>: an AWACS or Radar Station shows a '?' where it flies</span></div>
+  <div style="--c:var(--red)"><i></i><span><b>Seen by enemy radar</b>: identified (SAM, jammer, warship, Phased-Array AWACS)</span></div></div>`;
+ h+=MOCK(1010,104);
+}
+if(S==='owner' && PH){
+ h+=`<div class="shot" style="background-image:url(${G}phone-own-wing.png)"></div>`;
+ h+=`<div style="position:absolute;left:8px;top:546px;width:378px;height:56px;background:#3c535a"></div>`;
+ h+=`<div class="sline" style="--c:var(--red);left:22px;top:549px;width:352px;padding:6px 10px 6px 12px"><div class="h" style="font-size:12px">${eye('#ff6b5e',true,15)} Seen by enemy radar <span class="chip">IDENTIFIED</span></div><p style="font-size:11px;margin-top:4px">An enemy Mobile SAM has this wing on radar (150 km).</p></div>`;
+ h+=`<div class="badge" style="--c:var(--red);left:214px;top:166px;font-size:10px">${eye('#ff6b5e',true,12)}SEEN</div>`;
+ h+=`<div class="toast" style="--c:var(--red);left:94px;top:95px;width:206px;min-height:60px;align-items:center;background:#1c2a30;padding:7px 9px 7px 10px;font-size:11px;gap:6px">${eye('#ff6b5e',true,15)}<div><b>1st Stealth Bomber Wing is seen by enemy radar</b> near Aleppo.</div></div>`;
+ h+=MOCK(8,100);
+}
+if(S==='enemy' && !PH){
+ h+=`<div class="page"></div><div class="hdr"><h1>What the defender sees</h1><span>A Syrian Stealth Bomber wing raiding Adana, seen from Turkey. Same moment, three kinds of radar cover.</span></div>`;
+ const k=1.35, sx=188, sy=340, cw=444, chh=545, X=[24,498,972];
+ const cols=[
+  {c:'var(--grn)',src:'desk-enemy-hidden.png',t:`${eye('#8fdc9c',false,20)} Not seen`,by:`<b>No radar that sees stealth</b> near it. Your land, troops, fighters, satellites and UAVs never show it.`,ds:'No dispatch. You learn of it when the bombs fall: then it is shown identified over the target for 1 hour.'},
+  {c:'var(--amb)',src:'desk-enemy-hidden.png',t:`${eye('#f3b23e',true,20)} Faint contact`,by:`<b>AWACS</b> within 250 km, <b>Radar Station III-IV</b> within half its range, <b>Radar Station V</b> within its range. Never says whose or what.`,ds:'Faint radar contact near Adana: an unknown stealth aircraft.',faint:1},
+  {c:'var(--red)',src:'desk-enemy-sam.png',t:`${eye('#ff6b5e',true,20)} Identified`,by:`<b>Mobile SAM or jammer</b> within 150 km (Long-Range SAM 200), <b>frigate or cruiser</b> within 100 km, <b>Phased-Array AWACS</b> within 125 km.`,ds:'Syrian Stealth Bombers (3) seen near Adana by your Mobile SAM.'}];
+ cols.forEach((C,i)=>{ const top=70, mh=chh;
+  h+=`<div class="col" style="--c:${C.c};left:${X[i]}px;top:${top}px;width:${cw}px;height:812px"><div class="in"><div class="map" style="height:${mh}px;background-image:url(${G}${C.src});background-size:${1440*k}px ${900*k}px;background-position:${-sx*k}px ${-sy*k}px">`;
+  if(C.faint){ const px=(352-sx)*k, py=(548-sy)*k; h+=`<div class="ring" style="left:${px-40}px;top:${py-40}px;width:80px;height:80px"></div><div class="unk faint" style="left:${px-16}px;top:${py-16}px;width:32px;height:32px;font-size:19px">?</div>
+   <div class="tap" style="left:${px-150}px;top:${py+52}px;width:300px"><b>Faint radar contact</b>An unknown stealth aircraft. Nation, type and size unknown.<br><span class="k">Seen by:</span> your AWACS over Malatya<br><span class="k">To identify it:</span> a Mobile SAM within 150 km, a Phased-Array AWACS within 125 km</div>`; }
+  h+=`</div><div class="cap"><h3>${C.t}</h3><div class="by">${C.by}</div><div class="ds"><em>Dispatch</em>${C.ds}</div></div>`;
+  if(i===0) h+=`<div style="position:absolute;left:14px;right:14px;bottom:14px;font:500 12px/1.4 var(--body);color:#9fb3ba">The map is the real game: here nothing is drawn where the wing flies (today's rule).</div>`;
+  if(i===1) h+=`<div style="position:absolute;left:14px;right:14px;bottom:14px;font:500 12px/1.4 var(--body);color:#9fb3ba">Drawn over the real map: today's '?' contact plate, made faint, with a dashed ring.</div>`;
+  if(i===2) h+=`<div style="position:absolute;left:14px;right:14px;bottom:14px;font:500 12px/1.4 var(--body);color:#9fb3ba">Real game drawing (today's rule, a SAM next door): the wing and its counter, as any identified enemy wing.</div>`;
+  h+=`</div></div>`; });
+ h+=`<div style="position:absolute;left:24px;right:24px;top:612px;height:0"></div>`;
+ h+=MOCK(1330,22);
+}
+if(S==='enemy' && PH){
+ h+=`<div class="page"></div><div style="position:absolute;left:12px;top:10px;right:12px"><div style="font:800 21px/1 var(--display);letter-spacing:.06em;text-transform:uppercase">What the defender sees</div><div style="font:500 11px/1.3 var(--body);color:#9fb3ba;margin-top:3px">A Syrian Stealth Bomber wing over Adana, seen from Turkey</div></div>`;
+ const k=1.45, sx=172-135, sy=410-60, cw=377, mh=120;
+ const rows=[
+  {c:'var(--grn)',src:'phone-enemy-hidden.png',t:`${eye('#8fdc9c',false,15)} Not seen`,by:'No radar that sees stealth near it.',ds:'none. Shown for 1 h over the target once it bombs.'},
+  {c:'var(--amb)',src:'phone-enemy-hidden.png',t:`${eye('#f3b23e',true,15)} Faint contact`,by:'AWACS 250 km, Radar Station III-IV half range, V full range.',ds:'Faint radar contact near Adana.',faint:1},
+  {c:'var(--red)',src:'phone-enemy-sam.png',t:`${eye('#ff6b5e',true,15)} Identified`,by:'SAM or jammer 150 km, warship 100 km, Phased-Array AWACS 125 km.',ds:'Syrian Stealth Bombers (3) seen near Adana.'}];
+ rows.forEach((C,i)=>{ const top=52+i*203;
+  h+=`<div class="col" style="--c:${C.c};left:8px;top:${top}px;width:${cw}px;height:200px;padding:2px"><div class="in"><div class="map" style="height:${mh}px;background-image:url(${G}${C.src});background-size:${393*k}px ${660*k}px;background-position:${-sx*k}px ${-sy*k}px">`;
+  if(C.faint){ const px=(172-sx)*k, py=(410-sy)*k; h+=`<div class="ring" style="left:${px-28}px;top:${py-28}px;width:56px;height:56px"></div><div class="unk faint" style="left:${px-12}px;top:${py-12}px;width:24px;height:24px;font-size:14px">?</div>
+   <div class="tap" style="left:${px-200}px;top:${py-54}px;width:166px;font-size:10.5px;padding:6px 8px"><b style="font-size:11.5px">Faint radar contact</b>Unknown stealth aircraft. Seen by your AWACS.</div>`; }
+  h+=`</div><div class="cap" style="padding:7px 10px"><h3 style="font-size:16px;margin-bottom:3px">${C.t}</h3><div class="by" style="font-size:11px">${C.by}</div><div class="ds" style="margin-top:5px;padding:4px 7px;font-size:10.5px">Dispatch: ${C.ds}</div></div></div></div>`; });
+ h+=MOCK(300,14);
+}
+if(S==='card' && !PH){
+ h+=`<div class="shot" style="background-image:url(${G}desk-army-info.png)"></div>`;
+ const ins=262; h+=cut('desk-army-info.png',441,236,558,900-236-ins,441,236+ins,1440,900);
+ h+=`<div class="ai" style="left:441px;top:236px;width:558px;height:${ins}px"><div class="t">Stealth · in flight</div><table>
+  <tr><td><span class="dot" style="--c:var(--grn)"></span>Hidden from</td><td>Your enemies' plain sight: troops, fighters, UAVs, satellites, their own land</td></tr>
+  <tr><td><span class="dot" style="--c:var(--amb)"></span>Faint contact</td><td>AWACS within 250 km · Radar Station III-IV within half its range · Radar Station V within its range</td></tr>
+  <tr><td><span class="dot" style="--c:var(--red)"></span>Identified</td><td>Mobile SAM or jammer within 150 km (Long-Range SAM 200) · frigate or cruiser 100 km · Phased-Array AWACS 125 km</td></tr></table>
+  <div class="now">${eye('#ff6b5e',true,14)} Now: seen by enemy radar (identified). <span>Air defence hits it 35% as often as a Heavy Bomber, fighters 40%.</span></div></div>`;
+ h+=MOCK(1010,124);
+}
+if(S==='card' && PH){
+ h+=`<div class="shot" style="background-image:url(${G}phone-army-info.png)"></div>`;
+ const y0=262, ins=232; h+=cut('phone-army-info.png',17,y0,360,642-y0-ins,17,y0+ins,393,660);
+ h+=`<div class="ai" style="left:17px;top:${y0}px;width:360px;height:${ins}px;padding:0 12px"><div class="t" style="margin:10px 0 7px">Stealth · in flight</div><table>
+  <tr><td style="width:96px"><span class="dot" style="--c:var(--grn)"></span>Hidden</td><td style="font-size:11.5px">Troops, fighters, UAVs, satellites, enemy land</td></tr>
+  <tr><td><span class="dot" style="--c:var(--amb)"></span>Faint</td><td style="font-size:11.5px">AWACS 250 km · Radar Station III-IV half range · V full range</td></tr>
+  <tr><td><span class="dot" style="--c:var(--red)"></span>Identified</td><td style="font-size:11.5px">SAM or jammer 150 km (Long-Range SAM 200) · warship 100 km · Phased-Array AWACS 125 km</td></tr></table>
+  <div class="now" style="font-size:11.5px">${eye('#ff6b5e',true,13)} Now: seen by enemy radar (identified)</div></div>`;
+ h+=MOCK(296,114);
+}
+root.innerHTML=h;
+</script></body></html>

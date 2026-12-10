@@ -90,10 +90,10 @@ No other branch has shop, gold, deal or payment work (every remote branch checke
 
 ### How it gets built
 22. **Base branch.** `store-1210` is from master, but the shop code changed on the main session's branch (tabs hidden, deal opens the shop), which is not on master. Built on master, it would collide at the merge. **Recommend: once you OK the main branch for master (or now, on store-1210 only), bring it into store-1210 first, then build.** Nothing goes to master without your OK either way.
-23. **What "build the store" includes.** **Recommend three steps, in this order, each shown to you before the next:** (1) the prices job (every number above into the data, tests updated, old-save guard), Sonnet medium; (2) the shop and deal restyle with the pictures, Opus high; (3) the gold test build of section 2 (dev wallet, top-bar gold, speed-up, heal, supplier buttons), Opus high. Or stop after (2) and do (3) as its own job.
+23. **What "build the store" includes.** **Recommend three steps, in this order, each shown to you before the next:** (1) the prices job (every number above into the data, tests updated, old-save guard), a lighter model at medium effort; (2) the shop and deal restyle with the pictures, strongest model at high effort; (3) the gold test build of section 2 (dev wallet, top-bar gold, speed-up, heal, supplier buttons), strongest model at high effort. Or stop after (2) and do (3) as its own job.
 24. **Old saves:** nobody holds gold today, so nothing converts. A one-time guard (`goldScale: 2`) converts any gold held later, rounding up. **Recommend yes.**
 25. **Store limit:** $100 a day per account (to protect young players), unchanged. **Recommend yes.**
 
 ## 6. Model and effort
 
-This list and the mockups: Opus, high (shop look and gold balance are things you'd see and feel). The planned build steps are in decision 23.
+This list and the mockups: strongest model, high effort (shop look and gold balance are things you'd see and feel). The planned build steps are in decision 23.
