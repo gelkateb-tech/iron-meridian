@@ -121,8 +121,32 @@ def classify(c, pen):
     for k in range(len(MT.CLASSES)): d[..., k] = np.sum((c - P[k])**2, -1)
     d += pen; d -= d.min(-1, keepdims=True); w = np.exp(d*np.float32(-1/0.0006)); return w/w.sum(-1, keepdims=True)
 
-def albedo_a(h, c, lat, mpp_r, mpp_c):
-    """tools/map-tex-test.py albedo_a, the slopes with each row's ground size (mpp_r: rows x 1), the water's reach with the region's (mpp_c)"""
+# A third fix found on the whole world: the snow line is one curve by latitude (from the test areas), which put the whole Tibetan plateau
+# (4500-5000 m, 30-36 N) and most of the Pamir under snow; there the real snow line is 5500-6000 m (dry, high ground all round). So in low
+# and middle latitudes the line is at least the ground's mean height round about (1.25 degree box, sea counted as 0) + SNOW_LIFT: a high
+# plateau stays brown and only its ranges are white; the Himalaya's south face, the Alps, the Caucasus, the Andes keep their snow as before
+# (their surroundings are low), and from 40 to 50 degrees the lift fades out (Greenland's ice, Scandinavia, Alaska as before). The mean
+# height is one fixed world grid (0.25 degree), the same for every level and region: no seam.
+SNOW_LIFT = float(os.environ.get('MTX_SNOW_LIFT', '600'))
+_HM = {}
+def hmean_grid(D):
+    fn = os.path.join(WD, 'hmean025.npy')
+    if 'g' not in _HM:
+        if not os.path.exists(fn):
+            e = np.load(os.path.join(D, 'elev60.npy'), mmap_mode='r'); g = np.zeros((720, 1440), np.float32)
+            for k in range(0, 720, 60): g[k:k + 60] = np.maximum(np.asarray(e[k*15:(k + 60)*15], np.float32), 0).reshape(60, 15, 1440, 15).mean((1, 3))
+            g = cv2.blur(np.pad(g, ((0, 0), (8, 8)), mode='wrap'), (5, 5), borderType=cv2.BORDER_REFLECT)[:, 8:-8]
+            np.save(fn, g)
+        _HM['g'] = np.load(fn)
+    return _HM['g']
+def snow_floor(D, lon, lat):
+    """the snow line's floor (m) on the lon x lat grid: the ground's mean height round about + SNOW_LIFT, faded out from 40 to 50 degrees"""
+    hm = bil_e(hmean_grid(D), lon, lat, -180, 90, 0.25, True)
+    return (hm + SNOW_LIFT)*np.clip((50 - np.abs(lat))/10, 0, 1)[:, None] - 1e4*(np.abs(lat) >= 50)[:, None]
+
+def albedo_a(h, c, lat, mpp_r, mpp_c, floor=None):
+    """tools/map-tex-test.py albedo_a, the slopes with each row's ground size (mpp_r: rows x 1), the water's reach with the region's (mpp_c);
+    floor: the snow line's floor (snow_floor)"""
     sl = slope_rows(h, mpp_r); ne = np.clip((c.min(-1) - 0.975)/0.02, 0, 1)
     def grow(m, km):
         for _ in range(max(1, round(km*1000/mpp_c))): m = m | np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)
@@ -134,6 +158,7 @@ def albedo_a(h, c, lat, mpp_r, mpp_c):
     nat = w @ MT.NAT + 1.2*(c - w @ MT.PROTO)
     nat = nat*(1 - wet[..., None]) + MT.SEA*wet[..., None]
     line = np.interp(np.abs(lat), [0, 25, 35, 43, 50, 60, 70], [4900, 5200, 4000, 3100, 2500, 1300, 600])
+    if floor is not None: line = np.maximum(line, floor)
     snow = np.clip((h - line)/500 + 0.5, 0, 1)*np.clip((55 - sl)/15, 0, 1)
     rock = np.clip((h - 1400)/1200, 0, 1)*np.clip((sl - 16)/14, 0, 1)*(1 - snow)
     a = nat*(1 - rock[..., None]) + MT.ROCK*rock[..., None]; a = a*(1 - snow[..., None]) + MT.SNOW*snow[..., None]
@@ -289,7 +314,7 @@ def region(r, bi, bj, srcs, out_dir):
     if r <= 5: hgt, col = srcs['w'].sample(lon, lat)
     else:
         col = srcs['ne'].sample(lon, lat); hgt = srcs['e15'].sample(lon, lat, lambda: srcs['w1'].sample(lon, lat)[0])
-    a, water, snow, rock, wts = albedo_a(hgt, col, LAT2(lat, len(lon)), mpp_r, mpp_c)
+    a, water, snow, rock, wts = albedo_a(hgt, col, LAT2(lat, len(lon)), mpp_r, mpp_c, snow_floor(srcs['D'], lon, lat))
     cc = albedo_c(a, lon, lat, mpp_r, water, snow, rock, wts, r)
     ex = np.maximum(1.5, 2.4*np.sqrt(mpp_r/100)); hp = (np.maximum(hgt, 0)/mpp_r*ex).astype(np.float32)
     lit, done = render(hp, cc, needC, os.path.join(out_dir, f'tmp-{bi}-{bj}'))
@@ -312,13 +337,13 @@ def region(r, bi, bj, srcs, out_dir):
 def LAT2(lat, w): return np.broadcast_to(lat[:, None], (len(lat), w))
 
 def sources(D, T, r):
-    if r <= 5: return {'w': World1m(D, {1.25: 4, 2.5: 2, 5: 1}[r])}
+    if r <= 5: return {'w': World1m(D, {1.25: 4, 2.5: 2, 5: 1}[r]), 'D': D}
     w1 = {}
     class Lazy:
         def sample(self, lon, lat):
             if 'w' not in w1: w1['w'] = World1m(D, 1)
             return w1['w'].sample(lon, lat)
-    return {'ne': Ne1(D), 'e15': Etopo15(T, {10: 2, 20: 1}[r]), 'w1': Lazy()}
+    return {'ne': Ne1(D), 'e15': Etopo15(T, {10: 2, 20: 1}[r]), 'w1': Lazy(), 'D': D}
 
 def regions_of(r): return sorted({(i//B, j//B) for i, j, _ in PLAN['levels'][str(r)]})
 
