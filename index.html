@@ -17052,7 +17052,19 @@ function devPanelHTML(){ const al = S.nations.filter(N => N.alive), U = UNITS[DE
     <div class="dv-n${DEVUI.note ? DEVUI.ok ? ' ok' : ' bad' : ''}">${DEVUI.note || (U.cls === 'naval' ? 'Ships: a sea zone or a coastal province.' : 'Ground and air: any land province.')}</div></div>
   <div class="dv-s"><div class="dv-l">Effects test</div>${DEV_CFX.map(r => `<div class="dv-r">${r.map(([k, t]) => `<button class="dv-b" data-dev="cfx" data-k="${k}">${t}</button>`).join('')}</div>`).join('')}<div class="dv-r">${[['hit', 'Hit'], ['miss', 'Miss'], ['kill', 'Kill']].map(([k, t]) => `<button class="dv-b" data-dev="cfxv" data-k="${k}" aria-pressed="${(DEVUI.fxv || 'hit') === k}">${t}</button>`).join('')}</div><div class="dv-n">Each button places a real shooter of that type beside the selected province (or the middle of the view) and an enemy target force there (a frigate at sea for the warship), then fires: Hit flashes and shakes the target, Kill destroys it.</div></div>
   <div class="dv-s"><div class="dv-l">Strike effects</div>${DEV_FX.map(r => `<div class="dv-r">${r.map(([k, t]) => `<button class="dv-b" data-dev="wfx" data-k="${k}">${t}</button>`).join('')}</div>`).join('')}
-    <div class="dv-n">At the selected province, else the map centre.</div></div>`; }
+    <div class="dv-n">At the selected province, else the map centre.</div></div>
+  <div class="dv-s"><div class="dv-l">Explosion examples</div><div class="dv-r"><button class="dv-t" data-dev="xb" aria-pressed="${FXW.xbOn()}"><i></i><span>New looks on real strikes and battles<small>Examples to choose from, this browser tab only (docs/EXPLOSIONS-PLAN-1210.md)</small></span></button></div>
+    ${DEV_XB.map(r => `<div class="dv-r">${r.map(([k, t]) => `<button class="dv-b" data-dev="xbk" data-k="${k}">${t}</button>`).join('')}</div>`).join('')}
+    <div class="dv-n">The new looks, at the selected province, else the map centre (switch on or not). Globe: opens the globe and plays the three warheads.</div></div>`; }
+// the explosion examples' buttons (docs/EXPLOSIONS-PLAN-1210.md): each missile body and warhead, the battle blasts by unit kind, a city hit, the globe
+const DEV_XB = [[['cm', 'Cruise'], ['ccm', 'Cruise chem.'], ['ncm', 'Cruise nuclear']], [['bm', 'Ballistic'], ['chem', 'Ballistic chem.'], ['nuc', 'Ballistic nuclear']],
+  [['icbm', 'ICBM (nuclear)'], ['city', 'City hit'], ['globe', 'Globe']], [['exI', 'Infantry'], ['exA', 'Artillery'], ['exT', 'Armour']], [['exF', 'Aircraft'], ['exL', 'Ship']]];
+function devXb(k){ if (!S || !S.started) return; const p = sel.prov != null && sel.prov >= 0 && G.P[sel.prov] ? sel.prov : -1, [wx, wy] = p >= 0 ? [G.P[p].x, G.P[p].y] : screenToWorld(cw/2, ch/2);
+  if (k === 'globe'){ if (!GLOBE || !GLOBE.ok()) return; if (!GLOBE.on()) GLOBE.enter('button'); setTimeout(() => { const c = GLOBE.xbLL();
+      FXW.xbGlobe($('globe'), (lon, lat, alt) => GLOBE.xbProj(lon, lat, alt), [{k:'conv', lon:c.lon - 7, lat:c.lat + 4, at:0}, {k:'chem', lon:c.lon - 1, lat:c.lat - 5, at:900}, {k:'nuc', lon:c.lon + 8, lat:c.lat + 1, at:1800}]); }, 900); return; }
+  const c = worldToCell(wx, wy), q = c >= 0 ? G.prov[c] : -1;
+  if (k === 'city'){ const P = G.P[p >= 0 && G.P[p].city ? p : PLAYER >= 0 ? S.nations[PLAYER].capital : 0]; FXW.xbStrike('bm', P.x, P.y, {force:true, p:P.id}); return; }
+  if (k[0] === 'e') FXW.xbStart(k, wx, wy, {force:true, sea:q >= 0 && G.P[q].sea}); else FXW.xbStrike(k, wx, wy, {force:true, p:q >= 0 ? q : undefined}); }
 // the strike-effect test buttons: each fires one effect where the developer looks (the selected province, else the middle of the map)
 const DEV_CFX = [[['tank', 'Tank'], ['art', 'Artillery'], ['mlrs', 'Rockets']], [['inf', 'Infantry'], ['ship', 'Warship'], ['cruise', 'Cruise']], [['ballistic', 'Ballistic'], ['icbm', 'ICBM'], ['fighter', 'Fighter']],
   [['bomber', 'Bomber'], ['drone', 'Strike drone'], ['swarm', 'Swarm']], [['sam', 'Air defence: missile'], ['samd', 'Air defence: drone'], ['samw', 'Anti-drone: swarm']], [['recon', 'Recon (no fire)'], ['all', 'All in turn']]];
@@ -17115,6 +17127,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-dev]
     else if (k === 'fill' && S && S.started){ devFill(S.nations[PLAYER]); DEVUI.ok = true; DEVUI.note = 'Stocks filled.'; renderSide(true); devRender(); }
     else if (k === 'pick'){ DEVUI.pick = !DEVUI.pick; DEVUI.note = ''; devRender(); }
     else if (k === 'wfx') devFx(b.dataset.k);
+    else if (k === 'xb'){ FXW.xbSet(!FXW.xbOn()); devRender(); }
+    else if (k === 'xbk') devXb(b.dataset.k);
     else if (k === 'cfx') devCfx(b.dataset.k);
     else if (k === 'cfxv'){ DEVUI.fxv = b.dataset.k; devRender(); }
     else if (k.startsWith('dp') && S && S.started) devDiplo(k, b.dataset.k);
@@ -17741,6 +17755,9 @@ GLOBE = (() => {
     if (mode === 'menu') R.domElement.classList.add('shown');
   }
   return {tick, enter, exit, flyTo, pickAt, jumpAt,
+    /*@TEST*/xbProj(lon, lat, alt = 0){ if (!cam || !R) return [0, 0, -1]; const c = R.domElement, v = dirOf(lon, lat), q = v.clone().multiplyScalar(1 + alt).project(cam), cp = cam.position.clone();   // (the explosion examples' globe mock-up: lon/lat -> css px of the globe, and how far it faces the camera past the horizon)
+      return [(q.x + 1)/2*c.clientWidth, (1 - q.y)/2*c.clientHeight, v.dot(cp.clone().normalize()) - 1/cp.length()]; },
+    xbLL:() => ({lon:ll.lon, lat:ll.lat}),/*@ENDTEST*/
     on:() => on, ok:() => state === 'ready', covering:() => on && performance.now() - fadeT0 > 420,
     toggle(){ if (on) exit(); else enter('button'); },
     leave(){ if (on) exit(null, null, true); },               // something else moved the flat map: show it
@@ -18326,6 +18343,7 @@ if (location.protocol === 'file:' && window.__im) window.__im.wx = {   // test o
   at:(lon, lat) => { let row = 0, bd = 1e9; for (let r = 0; r < H; r++){ const d = Math.abs(cellLat(r*W) - lat); if (d < bd){ bd = d; row = r; } } return [OX + ((((lon - WORLD.lon0) % 360 + 360) % 360)/360*W - 0.5)*HS*SQ3, OY + row*HS*1.5]; },
   put:(kind, lon, lat, r = 70, seed = 321.5) => { const [x, y] = window.__im.wx.at(lon, lat); S.storms = [{id:S.nid++, x, y, r, vx:0, vy:0, life:9999, kind, seed}]; return [x, y]; },
   clear:() => { S.storms = []; } };
+if (location.protocol === 'file:' && window.__im) window.__im.xbg = list => FXW.xbGlobe($('globe'), (lon, lat, alt) => GLOBE.xbProj(lon, lat, alt), list); window.__im.xbgz = f => GLOBE.zoom(f);   // (explosion examples: the globe mock-up)
 if (location.protocol === 'file:' && window.__im) window.__im.wfx = {W:WFX, FXW, cover:(x, y, w) => wfxCover(x, y, w), start:(k, x, y, o) => wfxStart(k, x, y, o), strike:(k, x, y, o) => wfxStrike(k, x, y, o), dev:k => devFx(k), cap:h => wfxCap(h), freeze:t => { WFX.fz = t || 0; redraw(); }, dbg:on => { WFX.dbg = on ? [] : null; }, spr:(k, a, b, c) => k === 'fire' ? wfxFire(a, b) : k === 'ring' ? wfxRing(a) : k === 'scorch' ? wfxScorch() : wfxSmoke(a, b, c), get pos(){ return WFX.dbg; }, AFX, PART, WRECKS, mark:(p, h) => afxMark(p, h), explode:(x, y, b) => explode(x, y, b), puff:(x, y, o) => afxPuff(x, y, o)};
 if (location.protocol === 'file:' && window.__im) Object.defineProperties(window.__im, {BFX:{get:() => BFX}, BSM:{get:() => BSM}, hits:{get:() => hits}, hitx:{get:() => HITX}, season:{value:p => season(p)}, geo:{get:() => GEO}, tintOf:{value:(o, c) => tintOf(o, c)}, isWet:{value:(x, y) => isWet(x, y)}});   // the battle fire hook (figures' firing points) and the battle smoke
 if (location.protocol === 'file:' && window.__im) Object.defineProperties(window.__im, {rd:{get:() => RD}, ambIdle:{value:() => ambIdle()}, mapBusy:{value:() => !!(RD.st || RD.dirty || DT.busy > 0 || CITY_PEND || SNOWT || SEAJ.it || SEAJ.q.length)}, wrap:{value:{W:WRAP_W, X0:WRAP_X0, WW:WORLD_W, WH:WORLD_H, minScale:() => minScale(), ks:() => wrapKs(0)}}, redraw:{value:ms => redraw(ms)}, bg:{value:on => on ? bgPause() : bgResume()}});   // the redraw scheduler (Battery saver tests); mapBusy: the map still converging (bands, tiles, city bakes): tests wait for it before comparing shots
@@ -18463,6 +18481,7 @@ IM.on('fxMissile', E => { const m = E.m, P = G.P[m.to]; if (!booted || !(m.owner
   if (!E.hit){ const ia = E.by != null ? armyById(E.by) : null, seeI = ia && (ia.owner === PLAYER || armyVisible(ia, visibleSet(PLAYER))), F = G.P[m.from];   // (fx.js: the interceptor's streak meets the missile over its target; both burst)
     intercept(seeI ? dispPos(ia) : [P.x + 4, P.y + 3], [P.x, P.y], {kind:mslCar(m.k), from:!!seeI, aid:seeI ? ia.id : null, dir:Math.atan2(F.y - P.y, wdx(P.x, F.x))}); return; }
   const dealt = E.dealt, [ex, ey] = fxOff(P.x + (Math.random() - 0.5)*6, P.y + (Math.random() - 0.5)*4, 6);
+  /*@TEST*/if (FXW.xbOn()){ const F0 = G.P[m.from]; FXW.xbStrike(m.k, ex, ey, {p:m.to, from:F0 ? [F0.x, F0.y] : null}); } else/*@ENDTEST*/
   wfxStrike({bm:'bm', ccm:'chem', chem:'chem', ncm:'ncm', nuc:'nuc'}[m.k] || 'cm', ex, ey, {p:m.to});   // the blast, its crater, the burning city, the shake and the boom (fx.js: chemical, nuclear; the Nuclear Cruise Missile's smaller)
   if (dealt > 0) fx('dmg', m.to, {text:`−${dealt}`, color:'#ffb27a', wx:ex, wy:ey, dy:-20});   // (the number over the blast itself; no wreck fire: the burning city's smoke is enough)
   if (E.nb){ const vis = visibleSet(PLAYER); for (const [q, d] of E.nb) if (d >= 0.5 && (vis.has(q) || S.owner[q] === PLAYER || stationaryAt(q).some(b => b.owner === PLAYER))) fx('dmg', q, {text:`−${Math.round(d)}`, color:'#ffc98a', dy:-14}); } });   // (a nuclear strike: the number over each neighbouring province hit)
@@ -18481,15 +18500,16 @@ IM.on('fxBlast', E => { const P = G.P[E.p]; if (!booted || !P || !visibleSet(PLA
 // spread over the game hour (at most about 3.5 s), at most 6 a battle an hour (3 on Low or with the Battery saver)
 const BLOSS = new Map(), FXW_K = {cm:'cruise', bm:'ballistic', chem:'chemical', nuc:'nuclear', ncm:'nuclearCruise', icbm:'icbm'};
 const mainT = a => { let b = null, bv = 0; for (const t in a.u) if (a.u[t] > 0 && UNITS[t] && a.u[t]*UNITS[t].hp > bv){ bv = a.u[t]*UNITS[t].hp; b = t; } return b; };   // a force's main unit type (by hit points)
-const blastSize = t => { const U = UNITS[t]; return !U ? 'S' : U.cls === 'naval' ? 'L' : U.dr ? 'S' : U.cls === 'air' || U.cls === 'armored' || t === 'art' || t === 'sam' || t === 'maa' || t === 'jam' ? 'M' : 'S'; };
+const blastSize = t => { /*@TEST*/if (FXW.xbOn()) return FXW.xbBlastK(t, UNITS[t]);/*@ENDTEST*/ const U = UNITS[t]; return !U ? 'S' : U.cls === 'naval' ? 'L' : U.dr ? 'S' : U.cls === 'air' || U.cls === 'armored' || t === 'art' || t === 'sam' || t === 'maa' || t === 'jam' ? 'M' : 'S'; };
 function battleBlasts(p, owners, sides, lostBy){ const B = S.bt && S.bt[p], P = G.P[p]; if (!P) return; if (BLOSS.size > 600) BLOSS.clear();
   const cap = SET.fx !== 'high' || saverOn() ? 3 : 6, span = Math.min(3500, 850/(HOURS_PER_SEC[S.speed] || HOURS_PER_SEC[1])), jobs = [];
   owners.forEach((o, oi) => { const sz = [], bs = B && B.s[o], key = p + ':' + o;
-    if (bs && bs.lost){ const seen = BLOSS.get(key), same = seen && seen.h0 === B.h0, got = {L:0, M:0, S:0};
+    if (bs && bs.lost){ const seen = BLOSS.get(key), same = seen && seen.h0 === B.h0, got = {L:0, M:0, S:0/*@TEST*/, I:0, A:0, T:0, F:0/*@ENDTEST*/};
       for (const t in bs.lost){ const d = bs.lost[t] - (same ? seen.l[t] || 0 : 0); if (d > 0.2) got[blastSize(t)] += d; } BLOSS.set(key, {h0:B.h0, l:{...bs.lost}});
-      for (const z of ['L', 'M', 'S']) for (let i = 0; i < Math.min(2, Math.ceil(got[z] - 0.2)); i++) sz.push(z); }
-    const lost = lostBy ? lostBy[oi] || 0 : 0, W = {S:0, M:0, L:0}; for (const a of sides.get(o) || []) for (const t in a.u) if (a.u[t] > 0 && UNITS[t]) W[blastSize(t)] += a.u[t]*UNITS[t].hp;
-    const main = W.L > 0 && W.L >= W.M*0.5 ? 'L' : W.M > W.S*0.6 ? 'M' : 'S';
+      for (const z in got) for (let i = 0; i < Math.min(2, Math.ceil(got[z] - 0.2)); i++) sz.push(z); }
+    const lost = lostBy ? lostBy[oi] || 0 : 0, W = {S:0, M:0, L:0/*@TEST*/, I:0, A:0, T:0, F:0/*@ENDTEST*/}; for (const a of sides.get(o) || []) for (const t in a.u) if (a.u[t] > 0 && UNITS[t]) W[blastSize(t)] += a.u[t]*UNITS[t].hp;
+    let main = W.L > 0 && W.L >= W.M*0.5 ? 'L' : W.M > W.S*0.6 ? 'M' : 'S';
+    /*@TEST*/if (FXW.xbOn()) main = W.L > 0 && W.L >= (W.T + W.A)*0.5 ? 'L' : ['T', 'A', 'F', 'I'].reduce((b, z) => W[z] > W[b] ? z : b, 'I');/*@ENDTEST*/
     for (let i = 0, n = lost >= 0.3 ? (lost >= 4 ? 2 : 1) : 0; i < n; i++) sz.push(main);   // the hits it takes
     const c = CLPOS.get(key) || [P.x, P.y], fo = owners.find(q => q !== o && CLPOS.has(p + ':' + q)), f = fo != null ? CLPOS.get(p + ':' + fo) : null;
     const at = f ? [c[0] + (f[0] - c[0])*0.3, c[1] + (f[1] - c[1])*0.3] : c;   // (a third of the way towards the enemy's counter)
