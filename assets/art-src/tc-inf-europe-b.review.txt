@@ -1,0 +1,3 @@
+FLAG
+- 1. The soldier's pose and rifle placement fail the specific prompt instructions; the rifle floats unsupported across torso.
+- 2. Severe clipping and an unheld floating rifle violate clean, polished 3D render quality.

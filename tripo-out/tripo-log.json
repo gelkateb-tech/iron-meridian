@@ -1,0 +1,1113 @@
+{
+  "tasks": {
+    "soldier-model": {
+      "task_id": "3e83d978-ec55-4946-b7b1-66988b94b835",
+      "expected_cost": 30,
+      "status": "success",
+      "created": "2026-12-04T22:55:58.331Z",
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/soldier-model.glb",
+      "balance_after": 410
+    },
+    "soldier-check": {
+      "task_id": "9deb3517-2204-44fd-b8e1-c72e17365910",
+      "expected_cost": 0,
+      "status": "success",
+      "created": "2026-12-04T23:26:29.046Z",
+      "output_keys": [
+        "riggable",
+        "rig_type",
+        "topology"
+      ],
+      "riggable": false,
+      "balance_after": 410
+    },
+    "soldier-rig": {
+      "task_id": "055c3f51-b1cf-47ca-b111-5116c824d559",
+      "expected_cost": 25,
+      "status": "success",
+      "created": "2026-12-04T23:26:35.270Z",
+      "output_keys": [
+        "model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/soldier-rig.glb",
+      "balance_after": 385
+    },
+    "soldier-walk": {
+      "task_id": "6fa01a19-9e59-478e-b0e0-0dd30856d9fa",
+      "expected_cost": 10,
+      "status": "success",
+      "created": "2026-12-04T23:30:26.111Z",
+      "output_keys": [
+        "model"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/soldier-walk.glb",
+      "balance_after": 375
+    },
+    "soldier-fire": {
+      "task_id": "0df00c61-3c56-4fb5-925b-854b8c107ce8",
+      "expected_cost": 10,
+      "status": "success",
+      "created": "2026-12-04T23:30:44.735Z",
+      "output_keys": [
+        "model"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/soldier-fire.glb",
+      "balance_after": 365
+    },
+    "tank-model": {
+      "task_id": "73895179-3926-4ccc-8566-257bfaed5d1f",
+      "expected_cost": 30,
+      "status": "success",
+      "created": "2026-12-04T23:31:16.409Z",
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/tank-model.glb",
+      "balance_after": 335
+    },
+    "jet-model": {
+      "task_id": "d5bd649b-3310-4bf0-8323-27a954ae773c",
+      "expected_cost": 30,
+      "status": "success",
+      "created": "2026-12-09T20:42:07.595Z",
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/jet-model.glb",
+      "render": "glb/jet-model-render.img",
+      "balance_after": 305
+    },
+    "frig-model": {
+      "task_id": "233f73d0-443d-4cd0-a02e-6ae26bea6e57",
+      "expected_cost": 30,
+      "status": "success",
+      "created": "2026-12-09T20:43:19.942Z",
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/frig-model.glb",
+      "render": "glb/frig-model-render.img",
+      "balance_after": 275
+    },
+    "jet-hd": {
+      "task_id": "a08f803e-c61a-4b9d-ba44-f2158bf5b6da",
+      "expected_cost": 60,
+      "status": "success",
+      "created": "2026-12-10T04:49:32.934Z",
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "consumed_credit": 40,
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/jet-hd.glb",
+      "render": "glb/jet-hd-render.img",
+      "balance_after": 235
+    },
+    "soldier2-model": {
+      "task_id": "2e22d4b2-1d19-45cf-9f1c-367cd5c8fc95",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T06:44:03.803Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/soldier2-model.glb",
+      "render": "glb/soldier2-model-render.img",
+      "balance_after": 2195
+    },
+    "soldier2-check": {
+      "task_id": "d8c9ddc3-b173-476b-8369-4f001dc5b5ee",
+      "expected_cost": 0,
+      "status": "success",
+      "created": "2026-12-10T06:45:09.069Z",
+      "consumed_credit": 0,
+      "output_keys": [
+        "riggable",
+        "rig_type",
+        "topology"
+      ],
+      "riggable": false,
+      "balance_after": 2195
+    },
+    "soldier2-rig": {
+      "task_id": "7980e448-4f39-404c-8d29-b0becbd73145",
+      "expected_cost": 25,
+      "status": "success",
+      "created": "2026-12-10T06:45:15.145Z",
+      "consumed_credit": 25,
+      "output_keys": [
+        "model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/soldier2-rig.glb",
+      "render": "glb/soldier2-rig-render.img",
+      "balance_after": 2170
+    },
+    "soldier2-walk": {
+      "task_id": "14d4ad30-51ce-4b02-9118-9d228bc646ad",
+      "expected_cost": 10,
+      "status": "success",
+      "created": "2026-12-10T06:46:10.608Z",
+      "consumed_credit": 10,
+      "output_keys": [
+        "model"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/soldier2-walk.glb",
+      "balance_after": 2160
+    },
+    "soldier2-fire": {
+      "task_id": "888f28d9-37b2-4b35-9e54-b8f9ecd15fc3",
+      "expected_cost": 10,
+      "status": "success",
+      "created": "2026-12-10T06:46:23.296Z",
+      "consumed_credit": 10,
+      "output_keys": [
+        "model"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/soldier2-fire.glb",
+      "balance_after": 2150
+    },
+    "apc-hd": {
+      "task_id": "bb8f6223-0ab4-42bc-b6da-5fd27dc6f43a",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T06:46:38.004Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/apc-hd.glb",
+      "render": "glb/apc-hd-render.img",
+      "balance_after": 2110
+    },
+    "tank-nato-hd": {
+      "task_id": "fea6baf8-ecd4-4897-9ef4-488e04416708",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T06:48:08.315Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/tank-nato-hd.glb",
+      "render": "glb/tank-nato-hd-render.img",
+      "balance_after": 2070
+    },
+    "tank-east-hd": {
+      "task_id": "74776bc2-f683-4184-830d-122c6aedab6d",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T06:49:21.287Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/tank-east-hd.glb",
+      "render": "glb/tank-east-hd-render.img",
+      "balance_after": 2030
+    },
+    "tank-china-hd": {
+      "task_id": "a09644f4-de78-47d3-92d7-adb75ac22a95",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T06:50:35.132Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/tank-china-hd.glb",
+      "render": "glb/tank-china-hd-render.img",
+      "balance_after": 1990
+    },
+    "tank-export-hd": {
+      "task_id": "c7afd3b4-45ee-4903-a3ed-3cda330b7c2e",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T06:51:43.512Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/tank-export-hd.glb",
+      "render": "glb/tank-export-hd-render.img",
+      "balance_after": 1950
+    },
+    "frig-hd": {
+      "task_id": "e0f19ac1-e6dc-4677-8090-bfa11a2e8d2a",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T06:52:56.394Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/frig-hd.glb",
+      "render": "glb/frig-hd-render.img",
+      "balance_after": 1910
+    },
+    "tank-europe-hd": {
+      "task_id": "c753f2f1-b4b0-4c43-af2b-c125b9372e2b",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T09:58:14.630Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/tank-europe-hd.glb",
+      "render": "glb/tank-europe-hd-render.img",
+      "balance_after": 1870
+    },
+    "ifv-nato-hd": {
+      "task_id": "e2ab3e9a-211f-45b5-ae4d-8941c10710c1",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:01:30.242Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/ifv-nato-hd.glb",
+      "render": "glb/ifv-nato-hd-render.img",
+      "balance_after": 1830
+    },
+    "ifv-east-hd": {
+      "task_id": "4ce07b7a-88b8-47cb-8a9b-74601ec25584",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:02:59.897Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/ifv-east-hd.glb",
+      "render": "glb/ifv-east-hd-render.img",
+      "balance_after": 1790
+    },
+    "ifv-china-hd": {
+      "task_id": "96db2065-0a0a-49fa-ae50-e0541db07dc7",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:04:18.581Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/ifv-china-hd.glb",
+      "render": "glb/ifv-china-hd-render.img",
+      "balance_after": 1750
+    },
+    "ifv-europe-hd": {
+      "task_id": "15122edc-6571-42bd-aa43-7828d1f094cd",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:05:36.898Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/ifv-europe-hd.glb",
+      "render": "glb/ifv-europe-hd-render.img",
+      "balance_after": 1710
+    },
+    "ifv-export-hd": {
+      "task_id": "a4073955-abbd-4b76-bedf-1c58c046951c",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:07:08.550Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/ifv-export-hd.glb",
+      "render": "glb/ifv-export-hd-render.img",
+      "balance_after": 1670
+    },
+    "art-nato-hd": {
+      "task_id": "c1822e90-6421-4a5e-9382-efae2515f25d",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:08:29.626Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/art-nato-hd.glb",
+      "render": "glb/art-nato-hd-render.img",
+      "balance_after": 1630
+    },
+    "art-east-hd": {
+      "task_id": "698bd2ab-ba84-43c0-9b89-61de0f86cba4",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:10:24.149Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/art-east-hd.glb",
+      "render": "glb/art-east-hd-render.img",
+      "balance_after": 1590
+    },
+    "art-china-hd": {
+      "task_id": "8977a18a-798a-4b5e-89f5-9d3c6fd1a8a0",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:12:56.960Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/art-china-hd.glb",
+      "render": "glb/art-china-hd-render.img",
+      "balance_after": 1550
+    },
+    "art-europe-hd": {
+      "task_id": "b9ef9f88-909d-4e60-b177-f1c6200b0659",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:14:05.679Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/art-europe-hd.glb",
+      "render": "glb/art-europe-hd-render.img",
+      "balance_after": 1510
+    },
+    "art-export-hd": {
+      "task_id": "5a30a6eb-951f-4423-8d29-85ad5cb38063",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:15:13.885Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/art-export-hd.glb",
+      "render": "glb/art-export-hd-render.img",
+      "balance_after": 1470
+    },
+    "mlrs-nato-hd": {
+      "task_id": "0fd859b6-7152-45e1-8fc8-429c65993faf",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:16:42.773Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/mlrs-nato-hd.glb",
+      "render": "glb/mlrs-nato-hd-render.img",
+      "balance_after": 1430
+    },
+    "mlrs-east-hd": {
+      "task_id": "9cf7e380-a050-4f27-8832-ca7b464afdef",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:18:05.303Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/mlrs-east-hd.glb",
+      "render": "glb/mlrs-east-hd-render.img",
+      "balance_after": 1390
+    },
+    "mlrs-china-hd": {
+      "task_id": "4dca7447-9a28-4e82-b7de-9f54f452bb64",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:19:29.163Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/mlrs-china-hd.glb",
+      "render": "glb/mlrs-china-hd-render.img",
+      "balance_after": 1350
+    },
+    "mlrs-europe-hd": {
+      "task_id": "6e19c251-d59f-44d4-9a20-afa9b0c8b7ee",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:20:58.122Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/mlrs-europe-hd.glb",
+      "render": "glb/mlrs-europe-hd-render.img",
+      "balance_after": 1310
+    },
+    "mlrs-export-hd": {
+      "task_id": "ddc64d87-3947-471d-a0ee-94cd2818a4f1",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:22:11.839Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/mlrs-export-hd.glb",
+      "render": "glb/mlrs-export-hd-render.img",
+      "balance_after": 1270
+    },
+    "sam-nato-hd": {
+      "task_id": "d21f6d92-06a8-40bf-94e6-704676c1de24",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:23:31.729Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/sam-nato-hd.glb",
+      "render": "glb/sam-nato-hd-render.img",
+      "balance_after": 1230
+    },
+    "sam-east-hd": {
+      "task_id": "28684b1b-a975-4427-81c1-4273bc037efb",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:24:44.980Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/sam-east-hd.glb",
+      "render": "glb/sam-east-hd-render.img",
+      "balance_after": 1190
+    },
+    "sam-china-hd": {
+      "task_id": "910d3539-483a-4353-85d2-7bd009ff12ee",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:26:08.163Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/sam-china-hd.glb",
+      "render": "glb/sam-china-hd-render.img",
+      "balance_after": 1150
+    },
+    "sam-europe-hd": {
+      "task_id": "57356f49-70bb-4c67-b730-85ff4e06bbaf",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:27:17.464Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/sam-europe-hd.glb",
+      "render": "glb/sam-europe-hd-render.img",
+      "balance_after": 1110
+    },
+    "sam-export-hd": {
+      "task_id": "934a935f-8f04-4756-990e-4a4a7de9a15b",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:28:30.228Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/sam-export-hd.glb",
+      "render": "glb/sam-export-hd-render.img",
+      "balance_after": 1070
+    },
+    "jet-nato-hd": {
+      "task_id": "33818484-9795-4e1d-ae79-f4211f3baf3d",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:30:08.120Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/jet-nato-hd.glb",
+      "render": "glb/jet-nato-hd-render.img",
+      "balance_after": 1030
+    },
+    "jet-east-hd": {
+      "task_id": "1bde94bd-4948-4127-9337-0c4ec3474e29",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:31:15.466Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/jet-east-hd.glb",
+      "render": "glb/jet-east-hd-render.img",
+      "balance_after": 990
+    },
+    "jet-china-hd": {
+      "task_id": "42a6ea47-f55d-45d1-81e1-14a61b9e6ba8",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:32:18.972Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/jet-china-hd.glb",
+      "render": "glb/jet-china-hd-render.img",
+      "balance_after": 950
+    },
+    "jet-export-hd": {
+      "task_id": "79d31a0b-674f-443f-9ca8-a6173fe706c7",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:33:27.758Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/jet-export-hd.glb",
+      "render": "glb/jet-export-hd-render.img",
+      "balance_after": 910
+    },
+    "asf-nato-hd": {
+      "task_id": "7c1ac047-709d-4299-82bf-33ecfd6e2dac",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:34:29.386Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/asf-nato-hd.glb",
+      "render": "glb/asf-nato-hd-render.img",
+      "balance_after": 870
+    },
+    "asf-east-hd": {
+      "task_id": "ca2c92d9-a8c2-4893-b34c-1d032548f8a1",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:35:36.592Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/asf-east-hd.glb",
+      "render": "glb/asf-east-hd-render.img",
+      "balance_after": 830
+    },
+    "asf-china-hd": {
+      "task_id": "ad598df0-740d-4536-9b63-bfacb462e953",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:36:50.882Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/asf-china-hd.glb",
+      "render": "glb/asf-china-hd-render.img",
+      "balance_after": 790
+    },
+    "asf-europe-hd": {
+      "task_id": "df53df18-a14e-435b-b85a-130397a44d00",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:38:02.871Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/asf-europe-hd.glb",
+      "render": "glb/asf-europe-hd-render.img",
+      "balance_after": 750
+    },
+    "asf-export-hd": {
+      "task_id": "edc1a0b3-ef39-43f8-8d95-e3dd471ef274",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:39:15.852Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/asf-export-hd.glb",
+      "render": "glb/asf-export-hd-render.img",
+      "balance_after": 710
+    },
+    "heli-nato-hd": {
+      "task_id": "d70be28c-90f9-4286-a6ee-fa10dbf6a938",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:41:26.307Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/heli-nato-hd.glb",
+      "render": "glb/heli-nato-hd-render.img",
+      "balance_after": 670
+    },
+    "heli-east-hd": {
+      "task_id": "4e99c910-81bf-49d5-b884-ab310973dba8",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:43:51.623Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/heli-east-hd.glb",
+      "render": "glb/heli-east-hd-render.img",
+      "balance_after": 630
+    },
+    "heli-china-hd": {
+      "task_id": "b30a4d72-6228-4cad-9c93-377ac2ca921c",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:44:59.489Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/heli-china-hd.glb",
+      "render": "glb/heli-china-hd-render.img",
+      "balance_after": 590
+    },
+    "heli-europe-hd": {
+      "task_id": "adcde4a2-afad-4911-a907-7a29f25db18a",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:46:07.397Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/heli-europe-hd.glb",
+      "render": "glb/heli-europe-hd-render.img",
+      "balance_after": 550
+    },
+    "heli-export-hd": {
+      "task_id": "a8008185-57dd-46a1-8aa4-bd0019906200",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:47:09.789Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/heli-export-hd.glb",
+      "render": "glb/heli-export-hd-render.img",
+      "balance_after": 510
+    },
+    "frig-nato-hd": {
+      "task_id": "5483c469-5946-4a75-ad76-6738b2b6210e",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:48:37.260Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/frig-nato-hd.glb",
+      "render": "glb/frig-nato-hd-render.img",
+      "balance_after": 470
+    },
+    "frig-east-hd": {
+      "task_id": "a1963ae9-ff99-4301-886e-d7d10640de6f",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:50:05.730Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/frig-east-hd.glb",
+      "render": "glb/frig-east-hd-render.img",
+      "balance_after": 430
+    },
+    "frig-china-hd": {
+      "task_id": "cea7c6d9-8f26-433e-9aaa-683f8684164e",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:51:54.951Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/frig-china-hd.glb",
+      "render": "glb/frig-china-hd-render.img",
+      "balance_after": 390
+    },
+    "frig-export-hd": {
+      "task_id": "6be13ed2-dabe-44c6-934f-8a79285ee99c",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:53:23.779Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/frig-export-hd.glb",
+      "render": "glb/frig-export-hd-render.img",
+      "balance_after": 350
+    },
+    "sub-nato-hd": {
+      "task_id": "c569e171-4282-4517-994f-d34926f8bcbd",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:54:25.919Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/sub-nato-hd.glb",
+      "render": "glb/sub-nato-hd-render.img",
+      "balance_after": 310
+    },
+    "sub-east-hd": {
+      "task_id": "8a389c0e-71bc-4f0b-afe7-be133ed94d77",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:55:28.631Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/sub-east-hd.glb",
+      "render": "glb/sub-east-hd-render.img",
+      "balance_after": 270
+    },
+    "sub-china-hd": {
+      "task_id": "418e5876-8a10-433e-babd-40b4daf957eb",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:56:30.929Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/sub-china-hd.glb",
+      "render": "glb/sub-china-hd-render.img",
+      "balance_after": 230
+    },
+    "sub-europe-hd": {
+      "task_id": "c4984706-0036-48eb-8ae7-468d85d75b1d",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:57:37.706Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/sub-europe-hd.glb",
+      "render": "glb/sub-europe-hd-render.img",
+      "balance_after": 190
+    },
+    "sub-export-hd": {
+      "task_id": "03169593-4ea3-4c0e-91d5-85b7d12b98ba",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:58:59.930Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/sub-export-hd.glb",
+      "render": "glb/sub-export-hd-render.img",
+      "balance_after": 150
+    },
+    "mgrd-merc-hd": {
+      "task_id": "4d09a41b-b117-4c53-a7ff-fa7318abd959",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T12:00:07.145Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/mgrd-merc-hd.glb",
+      "render": "glb/mgrd-merc-hd-render.img",
+      "balance_after": 110
+    },
+    "mmad-merc-hd": {
+      "task_id": "fefee060-a0de-44d4-82df-d967a742c091",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T12:01:31.422Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/mmad-merc-hd.glb",
+      "render": "glb/mmad-merc-hd-render.img",
+      "balance_after": 70
+    },
+    "mdrn-merc-hd": {
+      "task_id": "bea02dec-02c8-404c-91e7-0043fe30c72d",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T12:02:44.307Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/mdrn-merc-hd.glb",
+      "render": "glb/mdrn-merc-hd-render.img",
+      "balance_after": 30
+    }
+  },
+  "balance_checks": [
+    {
+      "at": "2026-12-04T22:53:37.608Z",
+      "balance": 500
+    },
+    {
+      "at": "2026-12-04T22:53:43.361Z",
+      "balance": 500
+    },
+    {
+      "at": "2026-12-04T22:55:37.395Z",
+      "balance": 440
+    },
+    {
+      "at": "2026-12-04T22:55:47.518Z",
+      "balance": 440
+    },
+    {
+      "at": "2026-12-04T22:55:55.454Z",
+      "balance": 440
+    },
+    {
+      "at": "2026-12-04T23:26:26.278Z",
+      "balance": 410
+    },
+    {
+      "at": "2026-12-04T23:27:07.594Z",
+      "balance": 385
+    },
+    {
+      "at": "2026-12-04T23:30:25.442Z",
+      "balance": 385
+    },
+    {
+      "at": "2026-12-09T20:41:45.063Z",
+      "balance": 335
+    },
+    {
+      "at": "2026-12-09T20:41:45.290Z",
+      "balance": 335
+    },
+    {
+      "at": "2026-12-09T20:42:04.571Z",
+      "balance": 335
+    },
+    {
+      "at": "2026-12-10T04:49:24.523Z",
+      "balance": 275
+    },
+    {
+      "at": "2026-12-10T04:49:30.520Z",
+      "balance": 275
+    },
+    {
+      "at": "2026-12-10T06:43:18.080Z",
+      "balance": 2235
+    },
+    {
+      "at": "2026-12-10T06:43:51.991Z",
+      "balance": 2235
+    },
+    {
+      "at": "2026-12-10T06:44:00.331Z",
+      "balance": 2235
+    },
+    {
+      "at": "2026-12-10T09:58:10.827Z",
+      "balance": 1910
+    },
+    {
+      "at": "2026-12-10T10:56:34.670Z",
+      "balance": 1870
+    },
+    {
+      "at": "2026-12-10T11:01:12.565Z",
+      "balance": 1870
+    },
+    {
+      "at": "2026-12-10T11:01:12.838Z",
+      "balance": 1870
+    },
+    {
+      "at": "2026-12-10T11:01:13.111Z",
+      "balance": 1870
+    },
+    {
+      "at": "2026-12-10T11:01:13.409Z",
+      "balance": 1870
+    },
+    {
+      "at": "2026-12-10T11:01:19.424Z",
+      "balance": 1870
+    },
+    {
+      "at": "2026-12-10T11:01:26.808Z",
+      "balance": 1870
+    },
+    {
+      "at": "2026-12-10T11:30:05.254Z",
+      "balance": 1070
+    },
+    {
+      "at": "2026-12-10T15:22:27.489Z",
+      "balance": 30
+    }
+  ],
+  "first_balance": 500,
+  "failures": [
+    {
+      "step": "tank-model",
+      "error": "fetch failed"
+    },
+    {
+      "step": "soldier-model",
+      "error": "Command failed: curl -sS --fail --retry 3 -o /home/user/iron-meridian/tripo-out/glb/soldier-model.glb <signed download URL removed>",
+      "at": "2026-12-04T22:56:55.627Z"
+    }
+  ],
+  "lost": [
+    {
+      "step": "tank-model",
+      "note": "two image_to_model tasks (first run): the first finished, then the download step failed with 'fetch failed' and the old script made its one retry as a new task; the script was stopped before either id was saved. 60 credits spent, no model kept."
+    }
+  ],
+  "task_lookup_check": "No Tripo endpoint lists past tasks (GET /task: 405, GET /tasks: 404). A task can only be read by its id, so the two lost tank tasks cannot be found."
+}
