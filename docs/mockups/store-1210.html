@@ -1,0 +1,138 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Store mockup (10 Dec 2026, docs/STORE-1210.md). Open with ?s=gold|deal|sub|speed and &phone. The speed screen needs a game screenshot in docs/mockups/game-shots/ (desk-map.png, phone-map.png; not kept in git). Not game code. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{--A:../../assets/art/; --display:"Big Shoulders Display","Arial Narrow",sans-serif; --body:"Barlow","Segoe UI",sans-serif;
+ --teal:#4fd0de; --gold:#f3c64a; --gold2:#b8861f; --steel1:#7d93a8; --steel2:#3a4b5e; --steel3:#1f2b38;}
+*{box-sizing:border-box} html,body{margin:0;height:100%;background:#05080a;color:#eef3f5;font-family:var(--body)}
+body{background:radial-gradient(ellipse at 50% 30%, rgba(20,40,50,.5), #05080a 70%), url(../../assets/art/menu-background.webp) center/cover; }
+.frame{position:relative;margin:0 auto;max-width:1120px;height:100vh;display:flex;flex-direction:column;background:rgba(8,13,16,.86);box-shadow:0 0 0 1px rgba(79,208,222,.08),0 0 60px rgba(0,0,0,.7)}
+/* top bar */
+.top{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;background:linear-gradient(180deg,#1a272e,#121c21);border-bottom:1px solid rgba(143,163,170,.18)}
+.top .who{flex:1;line-height:1.1} .top .who b{font:800 17px/1 var(--display);letter-spacing:.06em;text-transform:uppercase} .top .who small{display:block;font-size:11px;color:#9fb0b6;margin-top:3px}
+.goldblk{display:flex;align-items:center;gap:6px;height:36px;padding:0 4px 0 6px;border-radius:7px;background:linear-gradient(180deg,#3a2f12,#21190a);box-shadow:inset 0 0 0 1.5px #c9962a, inset 0 1px 0 rgba(255,230,150,.35),0 2px 6px rgba(0,0,0,.5)}
+.goldblk img{width:30px;height:24px;object-fit:contain} .goldblk b{font:800 18px/1 var(--display);color:#ffe08a;letter-spacing:.03em;min-width:50px;text-align:right}
+.goldblk i{display:grid;place-items:center;width:26px;height:26px;border-radius:5px;background:linear-gradient(180deg,#5fd36a,#2e9a3c);font:800 20px/1 var(--body);color:#fff;font-style:normal;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.ib{width:38px;height:38px;border-radius:7px;background:linear-gradient(180deg,#3c5160,#24333d);box-shadow:inset 0 0 0 1.5px #6f879a;display:grid;place-items:center}
+.ib img{width:28px}
+/* banner */
+.ban{position:relative;height:72px;background:url(../../assets/art/lb-shop-header.webp) center 45%/cover} .ban:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,10,12,.92) 0,rgba(6,10,12,.5) 35%,rgba(6,10,12,.05) 70%)}
+.ban h1{position:absolute;left:20px;top:50%;transform:translateY(-50%);margin:0;z-index:1;font:800 34px/1 var(--display);letter-spacing:.06em}
+/* tabs */
+.tabs{display:flex;background:#0d1519}
+.tabs button{flex:1;height:54px;border:0;background:linear-gradient(180deg,#1d2a32,#141e24);color:#9fb3ba;font:700 13px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:9px;border-bottom:2px solid #24343c}
+.tabs button.on{background:linear-gradient(180deg,#3b5563,#273b46);color:#fff;border-bottom:3px solid var(--teal);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.tabs img{width:30px;height:24px;object-fit:contain}
+.body{flex:1;overflow:hidden;padding:14px 18px 0;position:relative}
+/* offers bar */
+.offers{position:relative;display:flex;align-items:center;gap:12px;height:52px;padding:0 10px 0 6px;border-radius:9px;background:linear-gradient(90deg,#2a2210,#4a3a12 40%,#2a2210);box-shadow:inset 0 0 0 1.5px #d6a43a, inset 0 1px 0 rgba(255,230,150,.3)}
+.offers img{height:44px;width:64px;object-fit:cover;border-radius:6px;box-shadow:0 0 0 1px rgba(255,220,140,.4)}
+.offers .t{flex:1} .offers .t b{display:block;font:800 18px/1 var(--display);letter-spacing:.08em;color:#ffe08a;text-transform:uppercase} .offers .t small{font-size:12px;color:#e9d7a6}
+.timer{font:700 14px/1 var(--body);font-variant-numeric:tabular-nums;color:#fff;padding:7px 10px;border-radius:6px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(255,220,140,.35)}
+.plus30{font:800 22px/1 var(--display);color:#1c1306;padding:6px 12px;border-radius:6px;background:linear-gradient(180deg,#ffe38f,#e8b23a);box-shadow:inset 0 1px 0 #fff6cf,0 2px 4px rgba(0,0,0,.5)}
+.qh{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 10px} .qh span{font:600 13px/1 var(--body);color:#b9c8cd;letter-spacing:.04em}
+.q{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--teal);background:rgba(10,30,36,.8);color:#fff;font:800 16px/1 var(--body);display:grid;place-items:center}
+/* pack cards (steel frame + teal inner line, like the side buttons) */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{position:relative;border-radius:12px;padding:3px;background:linear-gradient(160deg,#9fb2c4 0%,#56697d 18%,#2c3a4a 55%,#4b5f73 100%);box-shadow:0 4px 14px rgba(0,0,0,.55)}
+.card .in{position:relative;height:100%;border-radius:9px;padding:10px 10px 12px;background:radial-gradient(ellipse at 50% 42%,rgba(79,208,222,.16),rgba(79,208,222,0) 60%),linear-gradient(180deg,#1f3140,#12202a 70%,#0e1820);box-shadow:inset 0 0 0 1.5px rgba(79,208,222,.55),inset 0 0 0 3px rgba(10,18,24,.9),inset 0 1px 0 4px rgba(255,255,255,.04);display:flex;flex-direction:column;align-items:center}
+.card.on{background:linear-gradient(160deg,#c9f6fb,#4fd0de 30%,#1f8796 70%,#4fd0de)} .card.on .in{box-shadow:inset 0 0 0 1.5px rgba(160,245,252,.9),inset 0 0 22px rgba(79,208,222,.35)}
+.card.on:after{content:"";position:absolute;inset:-4px;border-radius:15px;box-shadow:0 0 18px rgba(79,208,222,.55);pointer-events:none}
+.amt{font:800 25px/1 var(--display);letter-spacing:.04em;color:#ffd96b;text-shadow:0 2px 0 rgba(0,0,0,.6);margin-top:4px}
+.amt small{display:block;text-align:center;font:600 11px/1.2 var(--body);letter-spacing:.14em;color:#9fb3ba;margin-top:3px}
+.pic{flex:1;width:100%;min-height:0;display:grid;place-items:center} .pic img{max-width:78%;max-height:118px;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
+.price{position:relative;min-width:118px;height:36px;padding:0 18px;display:grid;place-items:center;font:800 21px/1 var(--display);letter-spacing:.04em;color:#fff;
+ clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);background:linear-gradient(180deg,#56708a,#2d3e50);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.price:before{content:"";position:absolute;inset:2px;clip-path:inherit;background:linear-gradient(180deg,#2c4253,#172531);z-index:-1}
+.priceW{filter:drop-shadow(0 0 0 1px #000)} .card.on .price{background:linear-gradient(180deg,#a8f1f8,#3fb3c2)}
+.best{position:absolute;top:-11px;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap;font:800 13px/1 var(--display);letter-spacing:.12em;color:#1c1306;padding:5px 12px 5px;border-radius:5px;background:linear-gradient(180deg,#ffe9a6,#e3ad35);box-shadow:inset 0 1px 0 #fff7d6,0 2px 5px rgba(0,0,0,.6)}
+.per{font-size:11.5px;color:#8fa4ab;margin-top:6px;letter-spacing:.02em}
+/* pay bar */
+.pay{display:flex;align-items:center;gap:12px;padding:10px 16px;margin:0;background:linear-gradient(180deg,#16222a,#0f181d);border-top:1px solid rgba(143,163,170,.18)}
+.pay .sel{display:flex;align-items:center;gap:8px;font:700 13px/1 var(--body);letter-spacing:.06em;padding:8px 10px;border-radius:6px;background:rgba(0,0,0,.4);white-space:nowrap} .pay .sel img{width:26px}
+.paybtn{flex:1;height:46px;border:0;border-radius:8px;font:800 21px/1 var(--display);letter-spacing:.08em;color:#2b2310;background:linear-gradient(180deg,#ffe592,#e3ad35 55%,#c48e22);box-shadow:inset 0 1px 0 #fff7d6,0 3px 8px rgba(0,0,0,.5)}
+.paybtn.off{filter:saturate(.25) brightness(.7)} .pay small{display:block;text-align:center;color:#8fa4ab;font-size:11px;margin-top:4px}
+/* bottom nav */
+.nav{display:flex;height:58px;background:linear-gradient(180deg,#1b282f,#111a1f);border-top:1px solid rgba(143,163,170,.2)}
+.nav div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 12px/1 var(--body);color:#c5d2d6} .nav img{width:30px;height:26px;object-fit:contain} .nav .on{background:linear-gradient(180deg,#2f4652,#1d2c34);box-shadow:inset 0 3px 0 var(--teal);color:#fff}
+.note{position:absolute;right:10px;top:62px;z-index:4;font:600 10px/1 var(--body);color:#ffcf6b;background:rgba(0,0,0,.6);padding:4px 7px;border-radius:4px;letter-spacing:.06em}
+/* deal popup */
+.dim{position:absolute;inset:0;background:rgba(3,6,8,.72);display:grid;place-items:center;z-index:5}
+.deal{position:relative;width:360px;border-radius:14px;padding:3px;background:linear-gradient(160deg,#ffe9a6,#b8861f 30%,#4a3a12 60%,#d6a43a)}
+.deal .in{border-radius:11px;overflow:hidden;background:#0b1116;box-shadow:inset 0 0 0 1.5px rgba(255,220,140,.5)}
+.deal .art{position:relative;height:250px;background:url(../../assets/art/lb-deal-gold.webp) center 70%/cover}
+.deal .art:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 70%,rgba(255,200,90,.25),rgba(0,0,0,0) 50%),linear-gradient(180deg,rgba(11,17,22,.85) 0,rgba(11,17,22,0) 30%,rgba(11,17,22,0) 65%,#0b1116 100%)}
+.deal h2{position:absolute;top:16px;left:0;right:0;margin:0;text-align:center;z-index:1;font:800 30px/1 var(--display);letter-spacing:.08em}
+.deal .sub{position:absolute;top:52px;left:0;right:0;text-align:center;z-index:1;font:500 13.5px/1.2 var(--body);color:#dfe8eb}
+.deal .tm{position:absolute;top:80px;left:50%;transform:translateX(-50%);z-index:1}
+.shield{position:relative;margin:-58px auto 0;width:150px;height:116px;z-index:2;display:grid;place-items:center;
+ clip-path:polygon(50% 100%,0 70%,0 0,100% 0,100% 70%);background:linear-gradient(180deg,#ffe9a6,#c48e22)}
+.shield:before{content:"";position:absolute;inset:4px;clip-path:inherit;background:linear-gradient(180deg,#3b2b0c,#20180a)}
+.shield b{position:relative;font:800 52px/1 var(--display);color:#ffe08a;margin-top:-14px;text-shadow:0 2px 0 #000,0 0 14px rgba(255,200,90,.5)}
+.deal .ln{text-align:center;font:500 14px/1.35 var(--body);color:#dfe8eb;margin:10px 22px 4px} .deal .ln b{color:#ffe08a}
+.deal .btns{padding:10px 22px 4px;display:grid;gap:9px} .deal .btns button{height:46px;border:0;border-radius:8px;font:800 19px/1 var(--display);letter-spacing:.08em}
+.deal .go{color:#2b2310;background:linear-gradient(180deg,#ffe592,#e3ad35 55%,#c48e22);box-shadow:inset 0 1px 0 #fff7d6}
+.deal .see{color:#e7f6f8;background:linear-gradient(180deg,#3b5563,#273b46);box-shadow:inset 0 0 0 1.5px #6f879a}
+.deal .no{text-align:center;padding:10px 0 16px;color:#b9c8cd;font:500 14px/1 var(--body);text-decoration:underline}
+.x{position:absolute;top:10px;right:10px;z-index:3;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);display:grid;place-items:center;font:600 18px/1 var(--body)}
+/* war cabinet head */
+.wch{display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:10px;background:linear-gradient(180deg,#1d2c36,#131e25);box-shadow:inset 0 0 0 1px rgba(143,163,170,.25);margin-bottom:16px}
+.wch img{width:54px} .wch b{font:800 24px/1 var(--display);letter-spacing:.06em} .wch .st{font-size:12.5px;color:#9fb3ba;margin-top:4px} .wch .q{margin-left:auto}
+.grid4{grid-template-columns:repeat(4,1fr)}
+.perks{margin:14px 4px 0;padding:0;list-style:none;font-size:13.5px;line-height:1.5;color:#d4dfe3} .perks li{padding-left:18px;position:relative} .perks li:before{content:"";position:absolute;left:2px;top:8px;width:7px;height:7px;transform:rotate(45deg);background:var(--teal)}
+/* in-match speed-up sheet */
+.map{position:absolute;inset:0;background:url(../../assets/art/mapbg.jpg) center/cover}
+.sheet{position:relative;width:440px;border-radius:12px;padding:3px;background:linear-gradient(160deg,#9fb2c4,#3a4b5e 40%,#56697d)}
+.sheet .in{border-radius:9px;background:linear-gradient(180deg,#1b2a34,#0f1a21);padding:16px 18px 18px;box-shadow:inset 0 0 0 1.5px rgba(79,208,222,.5)}
+.sheet h3{margin:0 0 12px;font:800 22px/1 var(--display);letter-spacing:.07em;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.sw{width:34px;height:34px;border-radius:7px;display:grid;place-items:center;background:linear-gradient(180deg,#ffe592,#c48e22);box-shadow:inset 0 1px 0 #fff7d6}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(143,163,170,.15);font-size:14px} .row span{color:#9fb3ba} .row b{font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.1);margin:12px 0 4px;overflow:hidden} .bar i{display:block;height:100%;width:46%;background:linear-gradient(90deg,#4fd0de,#9ff0f7)}
+.gl{display:inline-flex;align-items:center;gap:5px} .gl img{width:22px}
+.two{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:16px} .two button{height:46px;border:0;border-radius:8px;font:800 19px/1 var(--display);letter-spacing:.07em}
+/* phone */
+body.ph .frame{max-width:none} body.ph .grid{grid-template-columns:repeat(2,1fr);gap:10px} body.ph .grid4{grid-template-columns:repeat(2,1fr)}
+body.ph .amt{font-size:21px} body.ph .pic img{max-height:84px} body.ph .price{min-width:100px;font-size:18px;height:32px} body.ph .body{padding:12px 12px 0}
+body.ph .ban{height:60px} body.ph .ban h1{font-size:28px} body.ph .tabs button{height:48px;font-size:12px}
+body.ph .offers .t small{display:none} body.ph .offers img{width:48px} body.ph .plus30{font-size:18px;padding:5px 8px} body.ph .timer{font-size:12px;padding:6px 7px}
+body.ph .deal{width:340px} body.ph .sheet{width:360px} body.ph .pay .sel{display:none} body.ph .nav div{font-size:11px} body.ph .wch b{font-size:20px} body.ph .perks{font-size:12.5px}
+body.ph .top .who small{display:none}
+</style></head><body><div id="root"></div>
+<script>
+const ART='../../assets/art/', ph=location.search.includes('phone'); if(ph) document.body.classList.add('ph');
+const scr=new URLSearchParams(location.search).get('s')||'gold';
+const G=n=>n.toLocaleString('en-US');
+const PACKS=[[1.99,2750,1],[5.99,8300,2],[12.99,18000,3],[24.99,40000,4],[59.99,100000,5],[119.99,225000,6]];
+const topBar=`<div class="top"><img src="${ART}lb-ic-profile.webp" style="width:34px"><div class="who"><b>Commander</b><small>Recruit · Lv 1</small></div>
+ <div class="goldblk"><img src="${ART}res-gold-x.g2.webp"><b>${scr==='speed'?'18,000':'3,450'}</b><i>+</i></div><div class="ib"><img src="${ART}lb-ic-more.webp"></div></div>`;
+const nav=`<div class="nav">${[['profile','Profile'],['games','Games'],['shop','Shop'],['pass','Command Pass'],['more','More']].map(([k,t])=>`<div class="${k==='shop'?'on':''}"><img src="${ART}lb-ic-${k}.webp">${t}</div>`).join('')}</div>`;
+const tabs=on=>`<div class="tabs"><button class="${on==='gold'?'on':''}"><img src="${ART}res-gold-x.g2.webp">Gold</button><button class="${on==='sub'?'on':''}"><img src="${ART}lb-sub-badge.webp">War Cabinet</button></div>`;
+const offers=`<div class="offers"><img src="${ART}lb-deal-gold.webp"><div class="t"><b>Gold week</b><small>+30% gold on any one pack</small></div><span class="plus30">+30%</span><span class="timer">22:41:09</span></div>`;
+const card=(p,i,sel)=>`<div class="card ${sel?'on':''}">${i===6?'<span class="best">BEST OFFER</span>':''}<div class="in"><div class="amt">${G(p[1])}<small>GOLD</small></div><div class="pic"><img src="${ART}lb-gold-${p[2]}.webp"></div><div class="price">$${p[0].toFixed(2)}</div></div></div>`;
+const pay=(lbl,pr)=>`<div class="pay"><div class="sel"><img src="${ART}res-gold-x.g2.webp">${lbl}</div><div style="flex:1"><button class="paybtn off" style="width:100%">PAY ${pr}</button><small>Payments are not connected yet.</small></div></div>`;
+let h='';
+if(scr==='gold'||scr==='deal'){
+ h=`<div class="frame">${topBar}<div class="ban"><h1>SHOP</h1></div>${tabs('gold')}<div class="body">${offers}<div class="qh"><span>What gold buys in a game</span><span class="q">?</span></div><div class="grid">${PACKS.map((p,i)=>card(p,i+1,i===2)).join('')}</div></div>${pay('18,000 GOLD','$12.99')}${nav}<span class="note">MOCKUP · numbers = recommended curve, not decided</span></div>`;
+ if(scr==='deal') h+=`<div class="dim"><div class="deal"><div class="in"><div class="art"><h2>GOLD WEEK</h2><div class="sub">More gold on any one pack while it lasts</div><div class="tm"><span class="timer">22:41:09</span></div><span class="x">×</span></div><div class="shield"><b>+30%</b></div><div class="ln">The 18,000 pack gives <b>23,400 gold</b>.<br>One pack, once, while the timer runs.</div><div class="btns"><button class="go">GET +30% GOLD</button><button class="see">SEE ALL PACKS</button></div><div class="no">No thanks</div></div></div></div>`;
+}
+if(scr==='sub'){
+ const L=[[30,7.99,'Adds 30 days'],[60,11.99,'$6.00 per 30 days','Save 25%'],[186,23.99,'$3.87 per 30 days','Save 52%'],[365,39.99,'$3.29 per 30 days','Save 59%']];
+ h=`<div class="frame">${topBar}<div class="ban"><h1>SHOP</h1></div>${tabs('sub')}<div class="body">${offers.replace('Gold week','War Cabinet deal').replace('+30% gold on any one pack','Your first 30 days for $3.99').replace('+30%','$3.99').replace('lb-deal-gold','lb-deal-sub')}<div style="height:14px"></div>
+ <div class="wch"><img src="${ART}lb-sub-badge.webp"><div><b>WAR CABINET</b><div class="st">[ Not active ]</div></div><span class="q">?</span></div>
+ <div class="grid grid4">${L.map((x,i)=>`<div class="card ${i===3?'on':''}">${i===3?'<span class="best">BEST OFFER</span>':''}<div class="in"><div class="amt">${x[0]} DAYS<small>WAR CABINET</small></div><div class="pic"><img src="${ART}lb-sub-badge.webp" style="max-height:${ph?70:96}px"></div><div class="price">$${x[1]}</div><div class="per">${x[2]}${x[3]?' · <b style="color:#ffd96b">'+x[3]+'</b>':''}</div></div></div>`).join('')}</div>
+ <ul class="perks"><li><b>Longer queues</b> · up to 4 units and 4 buildings in each city</li><li><b>Fire modes</b> · Aggressive, Offensive, Return Fire, Shoot on Sight</li><li><b>Fire control</b> and <b>rally point extras</b></li></ul></div>${pay('365 DAYS','$39.99')}${nav}<span class="note">MOCKUP · War Cabinet prices are decided (WC-1)</span></div>`;
+}
+if(scr==='speed'){
+ const bg=ph?'game-shots/phone-map.png':'game-shots/desk-map.png';
+ const [SW,SH,X0,Y0,RH,GW]=ph?[393,660,50,45,46,54]:[1440,900,180,40,56,170], RW=SW-X0, k=(RW-GW)/RW;
+ h=`<div class="map" style="background:url(${bg}) 0 0/${SW}px ${SH}px no-repeat"></div>
+ <div style="position:absolute;z-index:6;left:${X0}px;top:${Y0}px;width:${RW-GW}px;height:${RH}px;background:url(${bg}) ${-X0*k}px ${-Y0}px/${SW*k}px ${SH}px no-repeat"></div>
+ <div style="position:absolute;z-index:6;left:${SW-GW}px;top:${Y0}px;width:${GW}px;height:${RH}px;display:flex;${ph?'flex-direction:column;justify-content:center;gap:0':'gap:10px;justify-content:center'};align-items:center;background:linear-gradient(180deg,#f6d36a,#d9a326 60%,#b8861f);box-shadow:inset 0 1px 0 #fff3c4,inset 1px 0 0 rgba(0,0,0,.35)">
+  <img src="${ART}res-gold-x.g2.webp" style="width:${ph?26:46}px"><b style="font:800 ${ph?13:24}px/1 var(--display);color:#2b1d05">${ph?'18K':'18,000'}</b></div>
+ <div class="dim" style="background:rgba(3,6,8,.5)"><div class="sheet"><div class="in"><h3><span class="sw"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="11" r="7" fill="none" stroke="#2b2310" stroke-width="2.2"/><path d="M10 11V7M8 2h4" stroke="#2b2310" stroke-width="2.2" stroke-linecap="round"/></svg></span>Speed up</h3>
+ <div class="row"><span>Job</span><b>Main Battle Tank · Ankara</b></div><div class="row"><span>Time left</span><b>11 h 20 min</b></div><div class="row"><span>Skips</span><b>11 h 20 min (done now)</b></div>
+ <div class="row"><span>Your gold</span><b class="gl"><img src="${ART}res-gold-x.g2.webp">18,000 → 17,095</b></div><div class="row" style="border:0"><span>Today</span><b>11 of 24 hours used</b></div><div class="bar"><i></i></div>
+ <div class="two"><button style="color:#e7f6f8;background:linear-gradient(180deg,#3b5563,#273b46);box-shadow:inset 0 0 0 1.5px #6f879a">CANCEL</button><button style="color:#2b2310;background:linear-gradient(180deg,#ffe592,#e3ad35 55%,#c48e22)"><span class="gl" style="font:inherit"><img src="${ART}res-gold-x.g2.webp">905 · SPEED UP</span></button></div></div></div></div><span class="note" style="position:fixed;z-index:9;top:auto;bottom:80px;left:10px;right:auto">MOCKUP · gold block placement and price not decided</span>`;
+}
+document.getElementById('root').innerHTML=h;
+</script></body></html>
