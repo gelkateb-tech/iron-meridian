@@ -77,6 +77,14 @@ const PLAN = [
   // already OK'd. Units waiting on my picture decisions wait."): every type whose look-1 picture is on master, each doctrine from its own picture.
   // (The transports, anti-air guns, the unit-art-3 types and the four soldiers wait for the owner's picture decisions.)
   ...R7(),
+  // part B (owner 2026-12-10 16:48): "SOLDIER POSES: pose B (the low ready) for all four"; "Animation: all I want is a little movement in the hands
+  // and the feet walking. Keep it simple. The gun has to move with the hands and never bend."; "Build one soldier first, show me it walking in the game
+  // (desktop and phone), then do the other three after my OK." First: the Contract Riflemen (their pose B picture needs no redo). Walk only: the
+  // firing pose is the renderer's own (a recoil kick of the upper body and the flash), so no shoot clip bends the arms.
+  { id: 'solb-mrif-model', type: 'image_to_model',     input: '../assets/art-src/tc-mrif-b.webp', cost: 40, note: 'Contract Riflemen, pose B, HD', hd: true },
+  { id: 'solb-mrif-check', type: 'animate_prerigcheck', from: 'solb-mrif-model', cost: 0,  note: 'can it be rigged?' },
+  { id: 'solb-mrif-rig',   type: 'animate_rig',         from: 'solb-mrif-model', cost: 25, note: 'biped skeleton' },
+  { id: 'solb-mrif-walk',  type: 'animate_retarget',    from: 'solb-mrif-rig', anim: 'preset:walk', cost: 10, note: 'walk loop' },
 ];
 
 
