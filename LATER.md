@@ -84,6 +84,10 @@ Each one needs pictures later, in the same angled style as the other buildings: 
   - Each jam costs a medium amount of resources (to propose). Each extra radar station costs more than the last, and so does each extra AWACS.
   - Not in: no spaceport, no orbital strike, no separate jamming unit, no other space extras.
 
+## City landmarks (owner 2026-12-10; undecided, not now)
+- Owner's words: "a famous landmark on top of iconic cities only (Eiffel Tower, Big Ben, the Kremlin, the Statue of Liberty and so on), in the same Gemini style as the 30 shared buildings, about $0.07 each. Decide after the city look is done."
+- Undecided: decide after the city look (Step 2's 30 shared building styles) is done. Not part of the city look's $2.10.
+
 ## Final visual polish pass (the last week before launch; don't start earlier)
 Owner, 2026-11-15. Model: Fable 5.2 (the owner's explicit choice for this pass).
 - Scope: the whole game's look and theme, not just the sea: the map (land textures, a sea with lots of moving waves, coasts, borders, cities, lighting, day and night), the UI panels, colours, fonts, icons and animations, so everything feels like one premium, expensive-looking game.

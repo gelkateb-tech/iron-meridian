@@ -138,3 +138,9 @@ So about +0.1 s far out and +0.3 s close in on the slowed phone (about a quarter
 whole and the tint coat's mask. The full world's 512 px pages draw only what is on screen, which takes most of it back. Loading: each page
 decodes once, 0.15-1.2 s on the slowed phone, while today's ground stays on screen (no blank). Memory: about 14 MB decoded per area (all
 five levels); the world's pages are kept only near the view (the preload item of part 3).
+
+Owner 03:29 (map OK): keep the warm look and the mountain add-on (about 17 MB); green and red stay solid up close with the deepening coat;
+other countries' grey lighter over the new ground. Done: over the new ground (the pages' cover, through their edge fade) MTX.grey = 0.85 of
+the grey tint of other countries and independents is taken out before the coats, and the deepening coat leaves the grey out, so jungles stay
+green and deserts warm; borders still mark the countries. Sheet: shots/2026-12-10/map-texture/v85-warm-grey-lighter.jpg (as sent | lighter;
+tools/zoom-probe.js --mtxgrey 0 for the "as sent" side).

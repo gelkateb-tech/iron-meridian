@@ -6100,7 +6100,7 @@ function dtFarFinish(J, img){ DT.pend.delete(J.key); const T = GEO.terrain; if (
 // the next finer one; their edges fade out into today's ground. A level is loaded when the view first wants it, and kept. ?tex=0: today's
 // ground only (the before/after shots).
 const MTX_PAGES = [['ankara', 1.25, 2208, 519, 262, 309], ['ankara', 2.5, 2208, 519, 262, 309], ['ankara', 5, 2208, 519, 262, 309], ['ankara', 10, 2317, 655, 44, 51], ['ankara', 20, 2317, 655, 44, 51], ['amazon', 1.25, 1135, 1070, 263, 261], ['amazon', 2.5, 1135, 1070, 263, 261], ['amazon', 5, 1135, 1070, 263, 261], ['amazon', 10, 1245, 1179, 43, 43], ['amazon', 20, 1245, 1179, 43, 43], ['caucasus', 1.25, 2318, 466, 263, 319], ['caucasus', 2.5, 2318, 466, 263, 319], ['caucasus', 5, 2318, 466, 263, 319], ['caucasus', 10, 2428, 608, 43, 52], ['caucasus', 20, 2428, 608, 43, 52]];
-const MTX = {im:new Map(), drawn:[], deep:0.5,   // (deep: the strength of the tint's deepening coat over the new ground: see the political tint in renderPart)
+const MTX = {im:new Map(), drawn:[], deep:0.5, grey:0.85,   // (deep: the strength of the tint's deepening coat over the new ground; grey: how much of the grey tint is taken out there; see the political tint in renderPart)
   on:typeof location === 'undefined' || !/[?&]tex=0\b/.test(location.search)};
 function mtxImg(p){ const f = p[0] + '-' + String(p[1]).replace('.', '_'), E = MTX.im.get(f); if (E) return E.ok ? E.im : null;
   const im = new Image(), e = {im, ok:false}; MTX.im.set(f, e); im.onload = () => { e.ok = true; layerKey = ''; redraw(); }; im.onerror = () => { e.bad = true; }; im.src = 'assets/maptex/' + f + '.webp'; return null; }
@@ -12856,6 +12856,15 @@ function renderPart(vis, lite, R, k, dx0, dy0, dx1, dy1, full){ const mx = layer
     { for (let n = 0; n < S.nations.length; n++){ if (!S.nations[n].alive || !nOnL(n)) continue; t.fillStyle = rgba(tintOf(n), TONE_A[mapTone(n)]); t.fill(NA(n)); }   // (each power's real shapes, one plain colour)
       for (const [ci, a] of NEUC()){ t.fillStyle = rgba(tintOf(NEUTRAL, ci), TONE_A.neu); t.fill(a); } }   // independents: the quiet grey (by country, one path each)
     t.globalCompositeOperation = 'destination-in'; if (CV && hexPx >= 7){ t.fillStyle = '#000'; t.fill(CV, 'evenodd'); } else t.drawImage(G.landMask, 0, 0, WORLD_W, WORLD_H); t.globalCompositeOperation = 'source-over'; t.restore();
+    // MAP-TEX: the new ground's cover (the drawn pages' alpha, so through their own edge fade): MX.m; the grey of other countries and independents
+    // over it: MX.g, taken MTX.grey out of the tint there, so the 'color' blend leaves the new ground most of its own colour (owner 2026-12-10
+    // 03:29: "make other countries' grey tint lighter over the new ground, so jungles stay green and deserts stay warm")
+    let MX = null; if (MTX.drawn.length){ MX = {m:auxC('mtxm'), g:auxC('mtxg')}; const gm = MX.m.getContext('2d'), gg = MX.g.getContext('2d');
+      for (const g of [gm, gg]){ g.save(); clipA(g); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(dx0 - ax, dy0 - ay, dw, dh); g.setTransform(dpr*view.s, 0, 0, dpr*view.s, dpr*ox - ax, dpr*oy - ay); }
+      for (const [im, p] of MTX.drawn) gm.drawImage(im, p[2], p[3], p[4], p[5]); gm.restore();
+      gg.fillStyle = '#000'; for (let n = 0; n < S.nations.length; n++) if (S.nations[n].alive && nOnL(n) && mapTone(n) === 'other') gg.fill(NA(n)); for (const [, a] of NEUC()) gg.fill(a);
+      gg.setTransform(1, 0, 0, 1, 0, 0); gg.globalCompositeOperation = 'destination-in'; gg.drawImage(MX.m, 0, 0); gg.restore();
+      const t2 = tc.getContext('2d'); t2.save(); clipA(t2); t2.globalCompositeOperation = 'destination-out'; t2.globalAlpha = MTX.grey; t2.drawImage(MX.g, 0, 0); t2.restore(); }
     // clear national colours over the relief, at one strength from the world view to close up (MAP-2: the same colours at every zoom; owner,
     // fix-map: every owned province clearly tinted at every zoom)
     base.save(); base.setTransform(1, 0, 0, 1, 0, 0); let tA = 0.52, tB = 0.27;
@@ -12864,11 +12873,9 @@ function renderPart(vis, lite, R, k, dx0, dy0, dx1, dy1, full){ const mx = layer
     base.globalCompositeOperation = 'source-over'; base.globalAlpha = tB; base.drawImage(tc, dx0 - ax, dy0 - ay, dw, dh, dx0, dy0, dw, dh); base.restore();
     // MAP-TEX: over the new ground (lighter and warmer than today's) the 'color' tint keeps its light, so your green went pastel and an enemy's
     // red salmon; there a coat of the same tint laid with 'multiply' deepens them again (owner 2026-12-10 01:41: "If any of them get lost, adjust
-    // those colours, not the land"). Only where the new ground lies, through its own edge fade (the drawn pages' alpha as the mask)
-    if (MTX.drawn.length){ const m = auxC('mtxm'), g = m.getContext('2d'); g.save(); clipA(g); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(dx0 - ax, dy0 - ay, dw, dh);
-      g.setTransform(dpr*view.s, 0, 0, dpr*view.s, dpr*ox - ax, dpr*oy - ay); for (const [im, p] of MTX.drawn) g.drawImage(im, p[2], p[3], p[4], p[5]);
-      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.drawImage(tc, 0, 0); g.restore();
-      base.save(); base.setTransform(1, 0, 0, 1, 0, 0); base.globalCompositeOperation = 'multiply'; base.globalAlpha = MTX.deep; base.drawImage(m, dx0 - ax, dy0 - ay, dw, dh, dx0, dy0, dw, dh); base.restore(); } }   // (a plain thin coat, not soft-light: dark colours gave a brown cast)
+    // those colours, not the land"; 03:29: "My green and the enemy red stay solid up close"). Not over the grey (see above): it stays light
+    if (MX){ const g = MX.m.getContext('2d'); g.save(); clipA(g); g.globalCompositeOperation = 'source-in'; g.drawImage(tc, 0, 0); g.globalCompositeOperation = 'destination-out'; g.drawImage(MX.g, 0, 0); g.restore();
+      base.save(); base.setTransform(1, 0, 0, 1, 0, 0); base.globalCompositeOperation = 'multiply'; base.globalAlpha = MTX.deep; base.drawImage(MX.m, dx0 - ax, dy0 - ay, dw, dh, dx0, dy0, dw, dh); base.restore(); } }   // (a plain thin coat, not soft-light: dark colours gave a brown cast)
   // cities: part of the ground, clipped to the coast once; laid after the political tint so concrete keeps its own colour, under the fog,
   // snow, roads, rivers and borders of the overlay
   let anyC = false; if (cityFade(hexPx) > 0) cityEach(wx0, wy0, wx1, wy1, () => { anyC = true; });   // (no coast clip to build for a rect with no town)
