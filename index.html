@@ -4618,17 +4618,19 @@ function worldLines(G){ const P = G.P, LK = G.LK;
   { const CW = HS*SQ3, len = q => { let l = 0; for (let i = 1; i < q.length; i++) l += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); return l; };
     // rivers meander more and on a shorter wave than roads; railways bend least (long gentle curves)
     lines.riversT = rPolys.map(q => tiledPath(q.map(p => naturalLine(p, CW*0.22, CW*1.5, CW*0.2, 10)), 96, 24));
-    const ND = netDraw(G), RD = ND ? ND.byCls.map(q => q.map(c => [c.pts, c.len, c.way])) : dPolys.map(q => chainPolys(q).map(p => [naturalLine(p, CW*0.4, CW*2.2, CW*0.22, 20), len(p)])), RL = chainPolys(qPolys).map(p => [naturalLine(p, CW*0.45, CW*3.6, CW*0.24, 30), len(p)]);
+    const ND = netDraw(G), RD = ND ? ND.byCls.map(q => q.map(c => [c.pts, c.len, c.way, c.zb, c.far])) : dPolys.map(q => chainPolys(q).map(p => [naturalLine(p, CW*0.4, CW*2.2, CW*0.22, 20), len(p)])), RL = chainPolys(qPolys).map(p => [naturalLine(p, CW*0.45, CW*3.6, CW*0.24, 30), len(p)]);
     lines.roadsT = RD.map((q, i) => tiledPath(q.map(e => e[0]), 96, 16, i >= 2));   // (the highways' and main roads' runs kept: the lamps along them through a town at night, cityLinesNight)
     // the roads shown a little earlier than the rest: those between provinces (on a link's way: every province has one, MAP-3) and the longer local ones
-    lines.roadsMain = tiledPath(RD[2].filter(e => e[2] || e[1] >= CW*5).map(e => e[0]), 96, 16, true);
-    lines.tracksWay = tiledPath(RD[1].filter(e => e[2]).map(e => e[0]), 96, 16);
+    const mainRd = e => e[3] !== undefined ? e[3] <= 1 : e[2] || e[1] >= CW*5, wayTr = e => e[3] !== undefined ? e[3] <= 2 : e[2];   // (netDraw's zoom band c.zb: no road drawn at a zoom stops where its next piece is not drawn yet)
+    lines.roadsMain = tiledPath(RD[2].filter(mainRd).map(e => e[0]), 96, 16, true);
+    lines.tracksWay = tiledPath(RD[1].filter(wayTr).map(e => e[0]), 96, 16);
     lines.roadsCity = ND ? tiledPath(RD[2].filter(e => e[1] >= CW*5).map(e => e[0]), 96, 16, true) : lines.roadsMain;   // (the towns' streets and night lamps follow the longer roads only, as before MAP-3)   // the tracks between provinces: shown before the local tracks
     if (ND){ const thin = q => q.map(e => dpLine(e[0], CW*0.05));   // (mid zoom: the same lines with fewer points, a cell is only a few px there; within 0.05 cell of the curve the forces follow)
-      lines.lo = {hw:tiledPath(thin(RD[3]), 96, 32), rd:tiledPath(thin(RD[2].filter(e => e[2] || e[1] >= CW*5)), 96, 32), tw:tiledPath(thin(RD[1].filter(e => e[2])), 96, 32)};
+      const farRd = RD[2].filter(mainRd).concat(RD[1].filter(e => e[4]));   // (under hex 70 a track carrying a road on to the next drawn road is drawn with the roads: netDraw c.far)
+      lines.lo = {hw:tiledPath(thin(RD[3]), 96, 32), rd:tiledPath(thin(farRd), 96, 32), tw:tiledPath(thin(RD[1].filter(wayTr)), 96, 32)};
       const thin2 = q => q.map(e => dpLine(e[0], CW*0.08));   // (under 40 px a hex: a cell is under 23 px, coarser still, within 2 px of it)
-      lines.lo2 = {hw:tiledPath(thin2(RD[3]), 192, 64), rd:tiledPath(thin2(RD[2].filter(e => e[2] || e[1] >= CW*5)), 192, 64)};
-      lines.overFog = true; lines.hubs = G.P.filter(P => !P.sea && P.lk.size && ND.net.cOf(P.id) !== undefined).map(P => P.id); }   // (the roads go over the fog; the centre points where roads meet)
+      lines.lo2 = {hw:tiledPath(thin2(RD[3]), 192, 64), rd:tiledPath(thin2(farRd), 192, 64)};
+      lines.overFog = true; lines.hubs = ND.hubs; }   // (the roads go over the fog; the centre points where two roads or more meet, by zoom band: netDraw)
     lines.railsT = tiledPath(RL.map(e => e[0]), 96, 16); lines.railsMain = tiledPath(RL.filter(e => e[1] >= CW*6).map(e => e[0]), 96, 16);
     lines.roadPl = ND ? null : RD.flatMap(q => q.map(e => e[0])); lines.railPl = RL.map(e => e[0]); RNET.road = RNET.rail = null; RROUTE.clear(); RLEG.clear(); rnetSoon(); }   // (the drawn lines, for the forces on the road: roadRoute)
   loadWorld.lines = lines;
@@ -4671,6 +4673,37 @@ function netDraw(g = G){ if (NETD && NETD.G === g && NETD.L === LINES) return NE
     const c = {n:nd, pts:smooth(raw, true), cls:Math.max(1, Math.min(3, dc(nd[0], nd[1]))), len, way:onWay.has(ek(nd[0], nd[1]))}; chains.push(c); byCls[c.cls].push(c); for (let k = 1; k < nd.length; k++) ofEdge.set(ek(nd[k - 1], nd[k]), c); };
   for (let i = 0; i < n; i++) if (brk(i)) for (const j of A[i]) if (!seen.has(ek(i, j))) take(i, j);
   for (let i = 0; i < n; i++) for (const j of A[i]) if (!seen.has(ek(i, j))) take(i, j);   // (rings with no fork)
+  // ROADS round two (owner 2026-12-09 12:32 part 3: "some roads stop dead in a little dot, some short stubs go nowhere"): the zoom band each
+  // chain is drawn from, c.zb (drawWaysOver: 1 from hex 26, highways from 22; 2 from 70; 3 from 100; 4 from 140). By class as before (a
+  // highway 1; a road between provinces or a local one of 5 cells or more 1, a shorter local road 3; a track between provinces 2, a local one 4),
+  // then no road drawn at a zoom may stop where its next piece is not drawn yet: such an end is carried on along the hidden pieces when they
+  // reach a drawn road, a province centre or the road's real end (a coast, a border) within 8 cells (shown from that band on: a road from 26,
+  // a track from 70; a track carrying a road on far out, under hex 70, is drawn there with the roads: c.far), else the local road or track
+  // that leads there is drawn only from the band its next piece comes in (a highway or a road between provinces stays). The centre dot of a province
+  // is drawn only where two roads or more meet in the band (hubs[b - 1]): a road ending at a province's point ends at its pin (MAP-18), no dot.
+  const atN = new Map(); for (const c of chains) for (const e of [c.n[0], c.n[c.n.length - 1]]){ let a = atN.get(e); if (!a) atN.set(e, a = []); a.push(c); }
+  // (a short piece of a better class, under 1.5 cells from a fork, that goes on only as a track, a local one: drawn as that track, not as a
+  // little stub of road with a faint line after it)
+  for (const c of chains){ if (c.way || c.cls < 2 || c.len >= CW*1.5) continue; for (const [e, f] of [[c.n[0], c.n[c.n.length - 1]], [c.n[c.n.length - 1], c.n[0]]]){ if (centre.has(e) || A[e].length !== 2 || !(A[f].length >= 3 || centre.has(f))) continue;
+      const o = atN.get(e).find(x => x !== c); if (o && o.cls === 1){ byCls[c.cls].splice(byCls[c.cls].indexOf(c), 1); c.cls = 1; byCls[1].push(c); break; } } }
+  for (const c of chains) c.zb = c.cls === 3 ? 1 : c.cls === 2 ? (c.way || c.len >= CW*5 ? 1 : 3) : (c.way ? 2 : 4);
+  const shown = (c, b) => c.zb <= b || (b === 1 && !!c.far);
+  { const far = (c, e) => c.n[0] === e ? c.n[c.n.length - 1] : c.n[0], vd = (i, b) => { let d = 0; for (const c of atN.get(i) || []) if (shown(c, b)) d++; return d; };
+    const prom = (c, b) => c.cls === 2 ? (b <= 2 ? 1 : 0) : c.cls === 1 ? 2 : 0;   // (the band a hidden piece is drawn from to carry a road on in band b; 0: it cannot be)
+    const tried = new Set();   // (an end searched in vain is not searched again)
+    for (let pass = 0; pass < 6; pass++){ let ch = 0;
+      for (let b = 1; b <= 3; b++) for (const [e, L] of atN){ if (L.length < 2 || A[e].length < 2 || centre.has(e) || tried.has(e*4 + b) || vd(e, b) !== 1) continue;
+        // carried on: the shortest run of hidden pieces to a drawn road, a province centre or the road's real end, within 8 cells
+        const dist = new Map([[e, 0]]), via = new Map(), q = [[0, e]]; let hit = -1;
+        while (q.length){ let bi = 0; for (let k = 1; k < q.length; k++) if (q[k][0] < q[bi][0]) bi = k; const [d, u] = q.splice(bi, 1)[0]; if (d > dist.get(u)) continue;
+          if (u !== e && (vd(u, b) >= 1 || centre.has(u) || A[u].length === 1)){ hit = u; break; }
+          for (const c of atN.get(u) || []){ if (shown(c, b) || !prom(c, b)) continue; const v = far(c, u), nd = d + c.len; if (nd > CW*8 || nd >= (dist.has(v) ? dist.get(v) : Infinity)) continue; dist.set(v, nd); via.set(v, [u, c]); q.push([nd, v]); } }
+        if (hit >= 0){ for (let v = hit; v !== e;){ const [u, c] = via.get(v); c.zb = Math.min(c.zb, prom(c, b)); if (b === 1 && c.cls === 1) c.far = 1; v = u; } ch++; continue; }
+        // else the local road or track leading there drawn from a later band (back to its drawn fork)
+        const run = []; let cur = e, c = L.find(x => shown(x, b)); for (let g = 0; c && g < 400; g++){ run.push(c); const f = far(c, cur); if (f === e || centre.has(f) || vd(f, b) !== 2) break; c = atN.get(f).find(x => shown(x, b) && x !== c); cur = f; }
+        if (run.length && run.every(x => !x.way && (x.cls === 1 || (x.cls === 2 && b <= 2)))){ for (const x of run){ if (x.cls === 2) x.zb = 3; else if (b === 1 && x.far) x.far = 0; else x.zb = 4; } ch++; } else tried.add(e*4 + b); }
+      if (!ch) break; } }
+  const hubs = [1, 2, 3, 4].map(b => { const o = []; for (const P of g.P){ if (P.sea) continue; const c = net.cOf(P.id); if (c === undefined) continue; let d = 0; for (const x of atN.get(c) || []) if (shown(x, b)) d++; if (d >= 2) o.push(P.id); } return o; });
   // a link's way: its chains end to end, from a's centre to b's (world points)
   const WP = new Map(), wayPts = (a, b) => { const k = a + '>' + b; if (WP.has(k)) return WP.get(k); const w = net.way(a, b); let out = null;
     if (w && w.length > 1){ out = []; const joints = []; for (let i = 0; i < w.length - 1;){ const c = ofEdge.get(ek(w[i], w[i + 1])); if (!c){ out = null; break; } const fw = c.n[0] === w[i], m = c.n.length - 1, P = fw ? c.pts : c.pts.slice().reverse();
@@ -4682,7 +4715,7 @@ function netDraw(g = G){ if (NETD && NETD.G === g && NETD.L === LINES) return NE
   let lanesPath = null; const lanesAll = () => { if (lanesPath && lanesPath.S === S) return lanesPath.p; lanesPath = {S, p:new Path2D()};
     for (const [k] of net.lanes){ const [u, v] = k.split(',').map(Number); if (!g.P[u].sea && !g.P[u].city) continue; const P = lanePts(u, v); if (!P) continue; lanesPath.p.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) lanesPath.p.lineTo(P[i][0], P[i][1]); }
     return lanesPath.p; };
-  return (NETD = {G:g, L:LINES, net, chains, byCls, wayPts, lanePts, lanesAll}); }
+  return (NETD = {G:g, L:LINES, net, chains, byCls, wayPts, lanePts, lanesAll, hubs}); }
 // (the map's geometry and base layer are rebuilt only when a nation's colour really changed: any other setting saved, a map style or an overlay
 //  switched, a tip marked seen, the volume moved, leaves the base map as it is; MAP-2, map-modes N)
 function applyPalette(){ if (!S || !S.nations) return; let ch = false; for (const N of S.nations){ if (!N.color0) N.color0 = N.color; const c = SET.cb ? CB_PAL[N.id % CB_PAL.length] : N.color0; if (N.color !== c){ N.color = c; ch = true; } } if (ch){ geoDirty = true; layerKey = ''; } }
@@ -12700,8 +12733,9 @@ function drawWaysOver(c, LN, px, hexPx, wx0, wy0, wx1, wy1, lite){ const ramp = 
   if (RD && fr > 0){ const r = T(RD), rg = HR && HR.n ? HR.rd : null; if (!lite){ c.strokeStyle = `rgba(${K.cs},${(0.24 + 0.06*z)*fr})`; c.lineWidth = (1.9 + 0.9*z)*px; SKc(r, rg); } c.strokeStyle = `rgba(${K.rd},${(0.56 + 0.14*z)*fr})`; c.lineWidth = (0.75 + 0.5*z)*px; SKc(r, rg); }
   if (HW){ const h = T(HW), rg = HR && HR.nh ? HR.hw : null; if (!lite){ c.strokeStyle = `rgba(${K.cs},${(0.34 + 0.08*z)*a})`; c.lineWidth = (2.5 + 1.3*z)*px; SKc(h, rg); } c.strokeStyle = `rgba(${K.hw},${(0.76 + 0.12*z)*a})`; c.lineWidth = (1.25 + 0.65*z)*px; SKc(h, rg); }
   // the centre point of every province where its roads meet (where a province is captured), close in: a small light ring with a dark dot
+  // (only where two roads or more meet at this zoom: a road ending at a province's point ends at its pin, no dot; ROADS round two)
   if (hexPx >= 50 && LN.hubs && !moving){ const k = ramp(50, 75), r0 = (1.6 + 1.2*ramp(75, 200))*px, P2 = new Path2D(); let n = 0;
-    for (const p of LN.hubs){ const P = G.P[p]; if (P.city || P.x < wx0 || P.x > wx1 || P.y < wy0 || P.y > wy1) continue; P2.moveTo(P.x + r0, P.y); P2.arc(P.x, P.y, r0, 0, Math.PI*2); n++; }
+    for (const p of LN.hubs[hexPx >= 140 ? 3 : hexPx >= 100 ? 2 : hexPx >= 70 ? 1 : 0]){ const P = G.P[p]; if (P.city || P.x < wx0 || P.x > wx1 || P.y < wy0 || P.y > wy1) continue; P2.moveTo(P.x + r0, P.y); P2.arc(P.x, P.y, r0, 0, Math.PI*2); n++; }
     if (n){ c.fillStyle = `rgba(20,16,10,${0.85*k})`; c.fill(P2); c.strokeStyle = `rgba(244,232,198,${0.95*k})`; c.lineWidth = 1.1*px; c.stroke(P2); } }
   c.restore(); }
 // at night the roads are stroked once more over the night tint, faintly (the map stays dark; the road net stays readable)
