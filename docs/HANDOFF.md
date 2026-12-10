@@ -115,7 +115,8 @@ Start here in a fresh session. Read in this order:
 - Tripo: all nations' units; the old look flashing before a sheet loads; mixed looks.
 - Tripo picks (shots/2026-12-10/tripo-redo/, reply messages/2026-12-10/22-43-reply-tripo.md): sheets 01-09 old or new per unit; sheet 10 soldier pictures (SF, Paratroopers; Marines new or old); Rocket Artillery or SAM option 1 (11) or 2 (12). Tripo still 30 credits; nothing built.
 - City size table (docs/CITY-*.md, the cities test report). Growth 1%/day. Supertall.
-- Dug-in icon zoom: the proposed value comes with the fixes-1210b shots.
+- Dug-in icon zoom: 122 now (fade to 136), or 90, or 60 (shots/2026-12-10/fixes-a4a5/).
+- Peace icon (shots/2026-12-10/peace-icon/; merged ef1e1cb0, today's icon still the default, ?peaceIcon=dove|hand|flag on the test page): which of the three; a frameless bolder version for the 36 px list diamonds (a new Gemini picture); redo the other five relation icons to match (a separate job)?
 - World texture (merged into the session branch 2b61dfb4; sheets shots/2026-12-10/map-world/): 1 the mountain add-on is 60 MB not ~17 MB: keep full, or a smaller footprint (relief over 1200 m, or r20 only over 1500 m)? 2 keep the snow-line fix on high plateaus (Tibet was all white)? 3 square paint patches at the closest phone zooms: keep, or a smoother finish for r20 only? 4 phone settled render +0.35 to +0.75 s (slowed phone): accept, or a follow-up to win part back?
 - Cargo ships (merged 88f97223; sheets shots/2026-12-10/cargo/): 1 when the 36-ship drawing cap cuts ships zoomed out, keep the route-list order or spread them across routes (drawing only)? 2 zoomed out the ships fade to nothing: keep lanes-only there, or keep ships visible further out? 3 a player who picked Off before today gets On once (can't be told from the old default): OK?
 - Win limits options; the gold table's 10 questions.
