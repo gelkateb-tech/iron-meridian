@@ -612,8 +612,23 @@
     "jet-east-hd": {
       "task_id": "1bde94bd-4948-4127-9337-0c4ec3474e29",
       "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:31:15.466Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/jet-east-hd.glb",
+      "render": "glb/jet-east-hd-render.img",
+      "balance_after": 990
+    },
+    "jet-china-hd": {
+      "task_id": "42a6ea47-f55d-45d1-81e1-14a61b9e6ba8",
+      "expected_cost": 40,
       "status": "running",
-      "created": "2026-12-10T11:31:15.466Z"
+      "created": "2026-12-10T11:32:18.972Z"
     }
   },
   "balance_checks": [
