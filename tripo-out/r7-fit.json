@@ -90,6 +90,9 @@
  "mlrs-europe": {
   "yaw": 4.712389
  },
+ "mmad-merc": {
+  "tint": 0.86
+ },
  "sub-china": {
   "tint": 0.53,
   "yaw": 3.141593
