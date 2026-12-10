@@ -20,7 +20,7 @@ const pickNation = require(path.join(ROOT, '.test/pick-nation.js'));
   for (const hex of [12, 31, 146.8, 240]){
     const r = await p.evaluate(async ([lat, lon, hex]) => { const im = window.__im, v = im.view, s = hex/12, x = OX + ((lon - WORLD.lon0)/360*W - 0.5)*HS*SQ3, y = OY + (YMAX - miller(lat))/(YMAX - YMIN)*(H - 1)*HS*1.5, m = document.getElementById('map').getBoundingClientRect();
       v.s = s; v.x = m.width/2 - x*s; v.y = m.height/2 - y*s; im.clampView(); const g0 = im.mtx.got, t0 = performance.now(); im.redraw(); im.renderLayer(); let tl = 0;
-      for (let i = 0; i < 600; i++){ await new Promise(r => setTimeout(r, 50)); if (!im.mtx.pend){ if (!tl) tl = performance.now() - t0; if (i > 20) break; } else tl = 0; im.renderLayer(); }
+      for (let i = 0; i < 1200; i++){ await new Promise(r => setTimeout(r, 50)); if (!im.mtx.pend){ if (!tl) tl = performance.now() - t0; if (i > 20) break; } else tl = 0; }   // (the game's own redraws only)
       const time = on => { im.mtx.on = on; im.renderLayer(); const t = []; for (let i = 0; i < 5; i++){ const t0 = performance.now(); im.renderLayer(); t.push(performance.now() - t0); } t.sort((a, b) => a - b); return Math.round(t[2]); };
       const off = time(false), on = time(true); let buf = 0; for (const L of im.mtx.L) for (const P of L.packs) if (P.buf) buf += P.buf.byteLength;
       return {hex, newMs:on, todayMs:off, pagesInMs:Math.round(tl), fetchedKB:Math.round((im.mtx.got - g0)/1024), decoded:im.mtx.n, decodedMB:im.mtx.n, packBufMB:+(buf/1048576).toFixed(1)}; }, [LAT, LON, hex]);
