@@ -20,4 +20,31 @@ the new map; then the list of 30 types for OK, then the other 24.
   as with the drawn boxes (70-100 ms each); the first time a picture is tinted adds a little to one bake.
 - Golden same.
 
-Next after the owner's OK: list the 30 types for OK, then the other 24 (one batch, about $0.80), then every town.
+
+## Owner 04:55: style OK; fuller; the type list
+
+- Fuller on their lots (CB.k 1.9, CB.cap 1.71): Ankara looks as packed as with the old boxes. Sent to the owner.
+
+### The types proposed: 36 (30 is not enough for 7 clearly different levels: the tall ones need 11 sizes)
+
+Made (6): 1 house (2 storeys), 2 apartment block (6), 3 office tower (15, glass), 4 row of shops (2), 5 factory, 6 warehouse.
+
+New (30):
+- Low homes: 7 bungalow (1 storey), 8 terraced row houses (2), 9 semi-detached pair (2), 10 small walk-up block (3), 11 modern flat-roofed villa (2)
+- Mid-rise homes: 12 courtyard corner block (4), 13 long slab block (9), 14 residential block (12)
+- High-rise homes: 15 residential tower (18), 16 residential tower with balconies (25), 17 slim residential tower (35), 18 twin residential towers on a podium (25)
+- Shops: 19 corner shop with flats above (3), 20 supermarket, 21 shopping mall, 22 department store (5), 23 multi-storey car park (5)
+- Offices: 24 small office block (4), 25 office block (8), 26 stone and glass office tower (25), 27 glass skyscraper with setbacks (40), 28 skyscraper with a crown (55), 29 slim tapering supertall (70), 30 hotel tower (30), 31 mixed-use tower on a wide podium (35)
+- Work: 32 small workshops, 33 old brick mill (4), 34 small industrial unit
+- Everyday public: 35 school (3), 36 college block (5)
+
+Which level uses which (each level adds to the one below; the share of tall ones rises with it):
+- Level 1, small town: houses, bungalows, row houses, shops, workshops
+- Level 2: + semi-detached, corner shops, walk-ups, supermarket, warehouse
+- Level 3: + apartment blocks, courtyard blocks, school, factory, industrial units
+- Level 4: + slab blocks, office blocks, department store, car park, old mill, college
+- Level 5: + 12-storey blocks, the 15-storey office tower, 18-storey towers, hotel, mall
+- Level 6: + 25-storey towers (homes and offices), twin towers, mixed-use tower
+- Level 7, packed capital: + 35, 40, 55 and 70-storey towers in a dense core
+
+Cost of the 30: about $1.05-1.35 of Gemini (one batch, the same pictures as one at a time); the 36 in all about $1.40, inside the $2.10.

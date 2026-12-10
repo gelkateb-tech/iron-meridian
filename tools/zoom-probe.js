@@ -1,7 +1,7 @@
 // The zoom probe (Step 1b, map texture and zoom): a slow, settled zoom over one place, from the widest flat view to the closest zoom, on
 // desktop and phone. At each step the map is left to finish (no tile, bake or sea job pending), then screenshotted, and the state of every
 // zoom-dependent part of the ground is written down, so every point where the look switches can be found and explained.
-//   node tools/zoom-probe.js <tag> [--at lat,lon] [--steps n] [--only desk|phone] [--noon] [--q query (e.g. tex=0)] [--hex h1,h2,...] [--war Name,Name] [--mtxgrey v] [--cwait ms] [--page file]      (bash tools/mkpage.sh first)
+//   node tools/zoom-probe.js <tag> [--at lat,lon] [--steps n] [--only desk|phone] [--noon] [--q query (e.g. tex=0)] [--hex h1,h2,...] [--war Name,Name] [--mtxgrey v] [--cwait ms] [--page file] [--cbk v]      (bash tools/mkpage.sh first)
 // Out (not kept in git): .shots-zoom/<tag>/<dev>-<nn>.png and <tag>/<dev>.json (one row per step: view.s, hex px, the detail tiles' bucket and
 // fade, the far texture in use, the border and coast bands). tools/zoom-switch.py reads them and finds the jumps.
 'use strict';
@@ -19,6 +19,7 @@ const DEV = {desk:{viewport:{width:1440, height:900}, deviceScaleFactor:2, isMob
     if (await p.locator('[data-act="start"]').count()) await p.click('[data-act="start"]');
     await p.waitForFunction(() => window.__im && window.__im.S && !window.__im.camFly, null, { timeout: 120000 }); await p.waitForTimeout(1500);
     await p.evaluate(() => { document.querySelectorAll('.toast').forEach(t => t.remove()); const im = window.__im; im.S.speed = 0; im.SET.tipsOff = true; im.SET.saver = false; im.redraw(); });
+    if (arg('cbk')) await p.evaluate(v => { const c = window.__im.cb; c.k = v; c.cap = Math.max(1.05, v*0.9); c.redo(); window.__im.redraw(); }, +arg('cbk'));   // (--cbk v: the city look's buildings, how full on their lots)
     if (arg('mtxgrey')) await p.evaluate(v => { window.__im.mtx.grey = v; }, +arg('mtxgrey'));   // (--mtxgrey v: how much grey tint is taken out over the new ground, for before/after)
     if (arg('war')) console.log('war:', await p.evaluate(names => { const im = window.__im, out = []; for (const n of names){ const N = im.S.nations.find(x => x.name === n); if (N){ im.fix.declareWar(im.S.nations.find(x => x.name === 'Turkey').id, N.id); out.push(n); } } im.redraw(); return out; }, arg('war').split(',')));   // (--war A,B: at war with these, so the enemy red shows)
     if (NOON) await p.evaluate(lon => { const S = window.__im.S; S.sunOff = 0; S.hour = Math.floor(S.hour/24)*24 + 24 + Math.round(((12 - lon/15) + 48) % 24); window.__im.redraw(); }, LON);   /* (--noon: local noon at the place, as tools/road-shots.js does) */

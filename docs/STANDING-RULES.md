@@ -37,6 +37,10 @@ How it is applied:
 
 > Every new unit gets a Gemini concept picture first, in its doctrine's style. I OK it. Then Tripo makes the 3D model from it.
 
+## The owner's rule of 10 December 2026, 04:55 (verbatim)
+
+- Never cut game quality to save money: not Gemini, Tripo, Blender or file size. The only place to save is picking the right model and effort for each job. If a cheaper way looks worse, take the better one and tell me the cost.
+
 ## Older standing rules that still hold
 
 **Messages and pictures (shots branch)**

@@ -5,6 +5,7 @@ Read first: docs/STANDING-RULES.md, then this section, then docs/OWNER-NOTES-202
 ## Where things stand (10 December)
 
 - Session branch claude/compassionate-cray-r5zl80 (pushed). Not merged to master, no Dev Build since v85. On it: the plane badge fix (above the drawn plane), the flat far plane icon without its dark edge, the texture test tools (tools/map-tex-test.py, map-tex-blender.py, map-tex-gemini.py, map-tex-grade.py) and docs. Golden same.
+- **10 Dec 10:30 UTC: owner 04:55 (verbatim in docs/OWNER-NOTES-2026-12-10.md; rule 0 in STANDING-RULES). Tripo part 2 passed to the Tripo session. Done and sent: city buildings fuller (Ankara again), the 36-type list (docs/CITY-LOOK-1210.md) and the population/VP proposal (docs/POP-VP-PROPOSAL-1210.md, levels drafted in tools/city-levels-draft.json). Waiting for both OKs; then the other 30 buildings and the city levels together. Nothing merges without the owner's OK; Dev Build first.**
 - **10 Dec 09:20 UTC: city look, the first 6 buildings are in the game on Ankara and sent to the owner (docs/CITY-LOOK-1210.md); waiting for the style OK. Then the 30-type list, the other 24, then the full world texture.**
 - **10 Dec 09:40: owner OK'd the warm map (03:29); grey lighter done. NOW: Step 2's city look, 6 buildings first on Ankara (brief verbatim in docs/OWNER-NOTES-2026-12-10.md part 2), then the full world texture.**
 - **10 Dec 08:30: the warm look is in the game for the test areas and sent to the owner; waiting for the OK** (docs/MAP-ZOOM-1209.md "In the game"). Then Step 2's city look starts.

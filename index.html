@@ -11425,10 +11425,10 @@ function cbPic(k, fl, tn, wpx){ const im = CB.im[k]; if (!im) return null; const
 function cbDraw(g, b, px){ const k = cbKind(b), M = k && CB_META[k]; if (!M) return false; const q = b.q;
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (let i = 0; i < 8; i += 2){ x0 = Math.min(x0, q[i]); x1 = Math.max(x1, q[i]); y0 = Math.min(y0, q[i + 1]); y1 = Math.max(y1, q[i + 1]); }
   const fw = x1 - x0, fh = y1 - y0, sd = (b.sd || ((b.c + 7)*131 + Math.round(b.h*10))) >>> 0, fl = (sd >> 3) & 1, tn = k === 'cb-office' ? (sd >> 5) % 2 * 2 : (sd >> 5) % CB_TINT.length;
-  const bw = Math.min(Math.max(fw, fh)*1.05, Math.sqrt(fw*fh)*CB.k), Wk = bw/(M.r - M.l), Hk = Wk*M.h/M.w;
+  const bw = Math.min(Math.max(fw, fh)*CB.cap, Math.sqrt(fw*fh)*CB.k), Wk = bw/(M.r - M.l), Hk = Wk*M.h/M.w;
   const c = cbPic(k, fl, tn, Wk/px(1)); if (!c) return false;
   const ax = fl ? 1 - M.ax : M.ax; g.drawImage(c, (x0 + x1)/2 - ax*Wk, (y0 + y1)/2 - M.ay*Hk, Wk, Hk); return true; }
-CB.k = 1.25;
+CB.k = 1.9; CB.cap = 1.71;   // (owner 04:55: "make them fuller on their lots, so cities look as packed as before")
 // a building of the plan drawn in g (city km): its walls that face the eye shaded by how they face the light, then its lit roof, close in its
 // windows and roof plant (cityPlanDraw; bnFront draws the same buildings over a picture standing behind them); OL: the outline gathered
 // for the smallest tiers
