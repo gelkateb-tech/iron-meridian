@@ -17971,15 +17971,15 @@ function lbHide(){ wcSync(); LB.on = false; $('lobby').hidden = true; clearTimeo
 function lbToast(t){ const el = $('lbToast'); if (!el) return; el.textContent = t; el.classList.add('show'); clearTimeout(lbToast.t); lbToast.t = setTimeout(() => el.classList.remove('show'), 2600); }
 // ---- the profile's turning hologram (owner 2026-12-09 part 5: "animate the hologram globe that's already in the profile picture itself, as a seamless loop in the
 // same hologram style; nothing new on top"). The globe painted in the war-room picture was unwrapped once into a longitude x latitude strip (assets/art/lb-holo.webp,
-// tools/prep-holo.py: its front half is the picture's own pixels, its back half the same half mirrored, so a turn closes without a seam). Here the strip is
+// tools/prep-holo.py: the picture's own front, and a whole world generated from the game's earth in the picture's colours for the rest, so a turn is a real full turn and closes at 90 s). Here the strip is
 // projected back onto a disc exactly over the picture's globe (the picture's cover fit is worked out from the screen) and slid round a little at a time; at rest it
 // is the picture, pixel for pixel. The canvas sits under the shade that darkens the picture, so it takes the same light. It redraws only when the picture moves by a
-// pixel or so (about 11 times a second), stops while the profile is not on screen, the tab is hidden or Reduced motion is on, and the Battery saver draws it smaller.
+// pixel or so (about 20 times a second), stops while the profile is not on screen, the tab is hidden or Reduced motion is on, and the Battery saver draws it smaller.
 // Where the browser will not let the page read the strip (a file opened from disk), the picture simply stays still.
-const HOLO = {cx:979, cy:449, r:205, pw:1920, ph:1072, TW:1024, TH:512, rate:14.6, per:280};   // (the globe in the 1920 x 1072 picture, the strip, texels a second: 4 degrees a second, a turn of the 280-degree strip in 70 s)
+const HOLO = {cx:979, cy:449, r:205, pw:1920, ph:1072, TW:2048, TH:512, rate:22.76, per:360};   // (the globe in the 1920 x 1072 picture, the full 360-degree strip, texels a second: 4 degrees a second, a whole turn in 90 s)
 const LBH = {st:0, tex:null, N:0, base:null, row:null, al:null, img:null, cv:null, g:null, raf:0, t0:0, last:-1, want:false};
-function lbHoloLoad(){ if (LBH.st) return; LBH.st = 1; const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = HOLO.TW; c.height = HOLO.TH; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
-      LBH.tex = new Uint32Array(g.getImageData(0, 0, HOLO.TW, HOLO.TH).data.buffer.slice(0)); LBH.st = 2; } catch (e) { LBH.st = -1; } if (LBH.want) lbHolo(true); }; im.onerror = () => { LBH.st = -1; }; im.src = 'assets/art/lb-holo.webp'; }
+function lbHoloLoad(){ if (LBH.st) return; LBH.st = 1; const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = HOLO.TW; c.height = HOLO.TH*2; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+      LBH.tex = new Uint32Array(g.getImageData(0, 0, HOLO.TW, HOLO.TH*2).data.buffer.slice(0)); LBH.st = 2; } catch (e) { LBH.st = -1; } if (LBH.want) lbHolo(true); }; im.onerror = () => { LBH.st = -1; }; im.src = 'assets/art/lb-holo.webp'; }
 function lbHoloBuild(N){ const {TW, TH} = HOLO, base = new Int32Array(N*N), row = new Int32Array(N*N), al = new Uint8Array(N*N);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++){ const nx = (i + 0.5)/N*2 - 1, ny = (j + 0.5)/N*2 - 1, d2 = nx*nx + ny*ny, k = j*N + i; if (d2 >= 1) continue;
     const lat = Math.asin(-ny), lon = Math.atan2(nx, Math.sqrt(1 - d2)); base[k] = Math.round((lon*180/Math.PI + HOLO.per/2)/HOLO.per*TW) & (TW - 1);
@@ -17990,8 +17990,14 @@ function lbHoloPlace(){ const cv = LBH.cv, L = $('lobby'), vw = L.clientWidth, v
   const N = saverOn() ? 240 : Math.max(240, Math.min(420, Math.round(2*HOLO.r*sc*Math.min(2, window.devicePixelRatio || 1)))); if (N !== LBH.N){ lbHoloBuild(N); cv.width = cv.height = N; LBH.g = cv.getContext('2d'); } }
 function lbHoloFrame(now){ LBH.raf = 0; if (!LBH.want || document.hidden || $('lobby').hidden || afxReduced()) return;
   const sh = Math.max(0, Math.floor((now - LBH.t0)/1000*HOLO.rate));
-  if (sh !== LBH.last){ LBH.last = sh; const {tex, base, row, al, img, N} = LBH, out = new Uint32Array(img.data.buffer), M = HOLO.TW - 1;
-    for (let k = 0; k < out.length; k++){ const a = al[k]; out[k] = a ? ((tex[row[k] + ((base[k] - sh) & M)] & 0x00ffffff) | (a << 24)) >>> 0 : 0; }
+  if (sh !== LBH.last){ LBH.last = sh; const {tex, base, row, al, img, N} = LBH, out = new Uint32Array(img.data.buffer), M = HOLO.TW - 1, deg = (sh & M)*360/HOLO.TW, O1 = HOLO.TW*HOLO.TH;
+    // two strips in the picture: 0 keeps most of the picture's own globe (at rest and for the first and last turns of the loop), 1 only its calm middle (no smeared edge when it turns to the middle);
+    // m is how far the turn is on strip 1: 0 up to 20 degrees, 1 from 45 to 315, 0 again from 340 (so the last frame of the loop is the first)
+    const sm = v => v*v*(3 - 2*v), m = deg < 20 || deg >= 340 ? 0 : deg < 45 ? sm((deg - 20)/25) : deg < 315 ? 1 : sm((340 - deg)/25), mi = Math.round(m*256);
+    if (mi === 0 || mi === 256){ const o = mi ? O1 : 0;
+      for (let k = 0; k < out.length; k++){ const a = al[k]; out[k] = a ? ((tex[o + row[k] + ((base[k] - sh) & M)] & 0x00ffffff) | (a << 24)) >>> 0 : 0; } }
+    else for (let k = 0; k < out.length; k++){ const a = al[k]; if (!a){ out[k] = 0; continue; } const i = row[k] + ((base[k] - sh) & M), u = tex[i], v = tex[O1 + i];
+      const r = ((u & 255)*(256 - mi) + (v & 255)*mi) >> 8, g = (((u >> 8) & 255)*(256 - mi) + ((v >> 8) & 255)*mi) >> 8, b = (((u >> 16) & 255)*(256 - mi) + ((v >> 16) & 255)*mi) >> 8; out[k] = ((a << 24) | (b << 16) | (g << 8) | r) >>> 0; }
     LBH.g.putImageData(img, 0, 0); }
   LBH.raf = requestAnimationFrame(lbHoloFrame); }
 function lbHolo(on){ LBH.want = on; if (!LBH.cv) LBH.cv = $('lbHolo');

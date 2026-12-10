@@ -37,8 +37,11 @@ No Gemini picture is needed for the profile globe (it is made from the existing 
 - Side buttons: `assets/art/sb-home|notes|advisor|relations.webp` (tools/prep-icons.py), one `<img class="sbi">` a button, same sizes as before. Pressed (relations): a teal glow.
 - Jet tag icon (jet and Air Superiority Fighter only): `assets/art/ic-air.webp` / `@2x` in `uiconNavy`; other aircraft keep their silhouettes.
 - Dug-in mark: `assets/art/ic-dug.webp` / `@2x` in `sbmPaint` (the code-drawn shield stays as the fallback until the picture has loaded).
-- Profile: the three.js globe is no longer moved onto the profile. The picture's own hologram turns: `assets/art/lb-holo.webp` (made from menu-background.webp by
-  tools/prep-holo.py, no new art), projected by `lbHolo` onto a canvas exactly over the globe, under the shade; 4 degrees a second, a loop of 70 s, redrawn about 15 times a second,
-  smaller with the Battery saver, off with Reduced motion or a hidden tab. Needs the page to be allowed to read the strip (https, or file:// with the test flag); otherwise the picture stays still.
+- Profile: the three.js globe is no longer moved onto the profile. The picture's own hologram turns instead: `assets/art/lb-holo.webp` (2048 x 1024, two 360-degree strips; tools/prep-holo.py, no API call)
+  holds the picture's own globe unwrapped for the front and, for the rest of the world, a world generated from the game's own earth (assets/art/earth-day.webp) in the picture's colours
+  (sea with its rings, teal land with speckle, orange coast and glow, all sampled from the picture; the earth is fitted to the picture's continents). `lbHolo` projects it onto a canvas exactly
+  over the globe, under the shade: 4 degrees a second, a whole turn in 90 s (the last frame is the first), redrawn about 20 times a second, smaller with the Battery saver, off with Reduced motion or a hidden tab.
+  Strip 0 keeps most of the picture's front (at rest it is the picture); strip 1 keeps only its calm middle, and the page fades to it over the first 45 degrees and back over the last 20.
+  Needs the page to be allowed to read the strip (https, or file:// with the test flag); otherwise the picture stays still.
 - Shop: the Command Pass and Looks tabs are hidden (`SHOP_PH`), their code stays. A tap on the deal card opens the shop (Gold; the War Cabinet deal opens War Cabinet).
 - Not done (waits for the gold prices): the deal popup art and the shop art.
