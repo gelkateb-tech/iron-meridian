@@ -2640,9 +2640,10 @@ html.reduced .dp-msg.fresh{animation:none}
   background:repeating-linear-gradient(180deg, rgba(255,255,255,0) 0 2px, rgba(255,255,255,.06) 2px 3px, rgba(0,0,0,0) 3px 5px, rgba(0,0,0,.07) 5px 6px);
   -webkit-mask-image:linear-gradient(90deg, transparent 40%, #000 75%, #000 100%); mask-image:linear-gradient(90deg, transparent 40%, #000 75%, #000 100%)}
 .rk-ban::after{content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(180deg, rgba(255,255,255,.18), transparent 45%, rgba(0,0,0,.18))}
-/* the flag the badge hangs on: a waving banner in the doctrine's colour at the right end of the band */
-.rk-flag{position:absolute; top:0; right:0; z-index:-1; width:min(250px, 52%); height:100%; pointer-events:none; filter:drop-shadow(-2px 0 3px rgba(0,0,0,.3))}
-.sheet.rsch .rk-ban h1{flex:1; min-width:0; margin:0; font:800 31px/1 var(--display); letter-spacing:.03em; text-transform:uppercase; color:#15222a; text-shadow:0 1px 0 rgba(255,255,255,.7)}
+/* the band as a waving cloth flag (rkCloth: white behind the title sweeping into the doctrine's colour in streaks, a solid block of it under the badge);
+   the gradients above stay as the fallback when no picture could be made */
+.rk-ban[data-fk]::before, .rk-ban[data-fk]::after{display:none}
+.sheet.rsch .rk-ban h1{flex:1; min-width:0; margin:0; font:800 31px/1 var(--display); letter-spacing:.03em; text-transform:uppercase; color:#15222a; text-shadow:0 1px 0 rgba(255,255,255,.75), 0 0 10px rgba(255,255,255,.55)}
 .rk-back, .rk-x{flex:none; display:grid; place-items:center; width:38px; height:38px; padding:0; border-radius:2px; color:#fff; cursor:pointer; transition:filter .15s, transform .12s;
   border:1px solid #c9f3f8; background:linear-gradient(180deg, #4aa7b6, #23707e); box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 2px 4px rgba(0,0,0,.5)}
 .rk-x{width:34px; height:34px; border-color:#f6b9b3; background:linear-gradient(180deg, #e5504a, #b3241f)}
@@ -2657,7 +2658,7 @@ html.reduced .dp-msg.fresh{animation:none}
 .rk-sem::before{content:""; position:absolute; inset:7px; z-index:-1; transform:rotate(45deg); border:2px solid #a6dde5; background:radial-gradient(circle, #63b6c4, #2b6c7a 72%); box-shadow:0 0 0 1px rgba(0,0,0,.55), 0 2px 5px rgba(0,0,0,.45)}
 .rk-sem svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
 .rk-rib{display:inline-block; padding:5px 12px 5px 30px; font:800 17px/1 var(--display); letter-spacing:.02em; text-transform:uppercase; white-space:nowrap;
-  color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.6); background:linear-gradient(90deg, #f3f7f9 0, #dbe6eb 9%, var(--g2) 30%, var(--g1) 62%, var(--g0) 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+  color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.75), 0 0 5px rgba(0,0,0,.35); background:linear-gradient(90deg, #f3f7f9 0, #dbe6eb 9%, var(--g2) 30%, var(--g1) 62%, var(--g0) 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 1px 2px rgba(0,0,0,.4)}
 .rk-slots .rs-slot.full{justify-content:flex-start; gap:8px; padding:0 10px 0 6px; cursor:pointer; transition:background-color .15s}
 .rk-slots .rs-slot.full:hover{background:linear-gradient(180deg, #435b63, #374d55)}
 .rk-si{display:flex; flex-direction:column; gap:3px; min-width:0; flex:1}
@@ -16053,10 +16054,63 @@ function rkFace(nd, K){ const scn = k => ({in:`<span class="rk-in"><span class="
   if (nd.kind === 'unlock' && !RK_NOPIC[nd.id]) return scn(rKey(nd));
   return {in:'', over:`<span class="rk-face">${rkSym(rkSymOf(nd), 28)}</span>`}; }
 // the banner's colour sweep by nation group (docs/DOCTRINES.md section 1 colours): dark, main, light
-// the waving banner behind the badge (colours of the doctrine's band): the left edge ripples like cloth, folds run down it
-const rkFlag = BC => `<svg class="rk-flag" viewBox="0 0 260 70" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rkfg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="${BC[2]}"/><stop offset=".45" stop-color="${BC[1]}"/><stop offset="1" stop-color="${BC[0]}"/></linearGradient></defs>
-  <path d="M52 0C34 14 70 24 48 37S40 58 56 70H260V0Z" fill="url(#rkfg)"/>
-  <path d="M96 0C108 20 88 46 100 70H124C112 46 132 20 120 0Z" fill="#fff" opacity=".16"/><path d="M150 0C162 20 142 46 154 70H170C158 46 178 20 166 0Z" fill="#000" opacity=".16"/><path d="M204 0C216 20 196 46 208 70H228C216 46 236 20 224 0Z" fill="#fff" opacity=".1"/></svg>`;
+// the RESEARCH band and the Slot labels (owner 10 December 17:10: "like a waving flag"): a waving cloth flag in a doctrine's colours (dark, main, light), painted once per colour and size: a still picture, nothing animates.
+// W, H: the size in device pixels; o.blk: the solid block at the right end (device px; 0 for none); o.wh: where the white ends (device px);
+// o.soft: the gentler version (the Slot labels); o.seed: the streak pattern. Returns a JPEG data URL ('' without a canvas).
+function rkCloth(BC, W, H, o){
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const cx = c.getContext('2d'); if (!cx) return '';
+  const im = cx.createImageData(W, H), d = im.data, hx = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), mix = (a, b, t) => [a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t, a[2] + (b[2] - a[2])*t];
+  const C0 = hx(BC[0]), C1 = hx(BC[1]), C2 = hx(BC[2]), WT = [247, 249, 250], soft = !!o.soft, sm = t => t <= 0 ? 0 : t >= 1 ? 1 : t*t*(3 - 2*t);
+  let sd = (o.seed || 7) >>> 0; const rnd = () => (sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const blk = o.blk || 0, xb = W - blk, x0 = o.wh, span = Math.max(1, xb - x0), A0 = H*(soft ? .06 : .085), lam = Math.max(H*2.6, W/(soft ? 2.1 : 4.4)), ph = rnd()*6.28;
+  const CB = mix(C1, C0, .12);   // the block's colour: the doctrine's colour, a little deeper
+  // the streaks: bands across the cloth, each with its own colour and the point where its colour starts (a pointed tip, like a brush stroke)
+  const st = []; let y = -A0*1.4 - 2;
+  while (y < H + A0*1.4 + 2){ const h = H*(soft ? .2 + rnd()*.24 : .045 + rnd()*.12), r = rnd(), hi = r < (soft ? .25 : .2), dk = !hi && r < .55;
+    const t = hi ? .5 + rnd()*.4 : dk ? -(.3 + rnd()*.55) : rnd()*.6 - .25;
+    let col = t > 0 ? mix(C1, C2, t) : mix(C1, C0, -t); if (hi) col = mix(col, WT, (soft ? .06 : .14) + rnd()*(soft ? .1 : .18));
+    st.push({y0:y, y1:y + h, hh:h/2, u0:x0 + rnd()*span*(soft ? .07 : .27) - (hi ? span*.06 : 0), len:span*(soft ? .1 + rnd()*.12 : .12 + rnd()*.22), tip:H*(soft ? .4 + rnd()*.5 : .5 + rnd()*1.4), col, w:WT.map(v => v - rnd()*(soft ? 4 : 6))});
+    y += h; }
+  const n1 = (i, s) => { const v = Math.sin(i*127.1 + s*311.7)*43758.5453; return v - Math.floor(v); };   // a hash in [0, 1)
+  const conv = Math.min(span*.4, W*(soft ? .1 : .07)), cnv0 = xb - conv;   // the streaks run into the block's plain colour over this width
+  let R = 0, G = 0, B = 0;
+  const colAt = (s, px, vv) => { const e = Math.min(1, Math.abs(vv - s.y0 - s.hh)/s.hh), a = sm((px - s.u0 - s.tip*e*e)/s.len), q = blk ? sm((px - cnv0)/conv) : 0, c = s.col, w = s.w;
+    const tr = c[0] + (CB[0] - c[0])*q, tg = c[1] + (CB[1] - c[1])*q, tb = c[2] + (CB[2] - c[2])*q; R = w[0] + (tr - w[0])*a; G = w[1] + (tg - w[1])*a; B = w[2] + (tb - w[2])*a; };
+  // per column: the wave's phase along the cloth, how far it flaps (the free end more) and how coloured it is (the folds and the grain show less on the white)
+  const sA = new Float32Array(W), cA = new Float32Array(W), kA = new Float32Array(W), wA = new Float32Array(W), gs = soft ? 9 : 22, F = soft ? .07 : .16, Gb = soft ? .05 : .08, Sp = soft ? .025 : .045;
+  for (let px = 0; px < W; px++){ const t = 6.2832*px/lam; sA[px] = Math.sin(t); cA[px] = Math.cos(t); kA[px] = A0*(.3 + .7*px/W); wA[px] = .3 + .7*sm((px - x0)/(span*.5)); }
+  for (let py = 0, i0 = 0; py < H; py++){ const vy = py/H, rs = n1(py, 3.1)*97, ry = py*.37, xe = xb + H*.1*Math.sin(5.1*vy + ph), sB = Math.sin(ph - 2.1*vy), cB = Math.cos(ph - 2.1*vy), lt = 1.07 - .15*vy;   // xe: the block's edge, a fold of the cloth
+    let fl = -1, a0 = 0, a1 = 0;
+    for (let px = 0; px < W; px++){ const cs = cA[px]*cB - sA[px]*sB, vv = py + kA[px]*(sA[px]*cB + cA[px]*sB);
+      let i = i0; while (i > 0 && vv < st[i].y0) i--; while (i < st.length - 1 && vv >= st[i].y1) i++; i0 = i;
+      const s = st[i], dt = vv - s.y0, db = s.y1 - vv; colAt(s, px, vv);
+      if ((dt < .6 && i > 0) || (db < .6 && i < st.length - 1)){ const r0 = R, g0 = G, b0 = B, f = dt < .6 ? .5 - dt/1.2 : .5 - db/1.2; colAt(st[dt < .6 ? i - 1 : i + 1], px, vv); R = r0 + (R - r0)*f; G = g0 + (G - g0)*f; B = b0 + (B - b0)*f; }
+      // the folds (light on the slopes, shade in the troughs), the light from above, a brushed grain along the threads, a fine speckle, the shade at the block's edge
+      const wf = wA[px], ix = px/gs + rs, f = Math.floor(ix), fr = ix - f; if (f !== fl){ fl = f; a0 = n1(f, ry); a1 = n1(f + 1, ry); }
+      const br = a0 + (a1 - a0)*fr*fr*(3 - 2*fr) - .5; let hs = Math.imul(px, 374761393) + Math.imul(py, 668265263); hs = Math.imul(hs ^ (hs >>> 13), 1274126177); const sp = ((hs ^ (hs >>> 16)) >>> 0)/4294967296 - .5;
+      const eg = blk && px < xe + 2 ? 1 - .2*sm(1 - (xe - px)/(H*.16)) : 1;
+      const sh = (1 + F*wf*cs) * lt * (1 + Gb*wf*br) * eg + Sp*wf*sp;
+      const j = (py*W + px)*4; d[j] = R*sh; d[j + 1] = G*sh; d[j + 2] = B*sh; d[j + 3] = 255; } }
+  cx.putImageData(im, 0, 0); try { return c.toDataURL('image/jpeg', .9); } catch (e) { return ''; } }
+// the cloth pictures made so far (one CSS rule each, in <style id="rkcloth">: the sheet's markup stays short) and the band's measured width.
+// The band's picture is made for its width (rounded to 40 px, measured once the screen shows) so the solid block under the badge keeps its size;
+// the Slot labels share one picture a doctrine.
+const RKC = {done:new Set(), w:0};
+const rkClothCSS = r => { let el = document.getElementById('rkcloth'); if (!el){ el = document.createElement('style'); el.id = 'rkcloth'; document.head.appendChild(el); } el.appendChild(document.createTextNode(r + '\n')); };
+function rkClothKey(g, BC){ if (!RKC.w) return ''; const wide = innerWidth > 820, h = wide ? 70 : 62, w = Math.max(280, Math.round(RKC.w/40)*40), k = `${g}-${w}-${h}`;
+  if (RKC.done.has(k)) return k;
+  const dp = Math.min(2, window.devicePixelRatio || 1), u = rkCloth(BC, Math.round(w*dp), Math.round(h*dp), {blk:(wide ? 170 : 146)*dp, wh:(wide ? 176 : 112)*dp, seed:11});
+  if (!u) return ''; RKC.done.add(k); rkClothCSS(`.rk-ban[data-fk="${k}"]{background:url(${u}) 0 0 / 100% 100% no-repeat}`); return k; }
+function rkRibCloth(g, BC){ if (RKC.done.has(g + '-rib')) return; RKC.done.add(g + '-rib'); const dp = Math.min(2, window.devicePixelRatio || 1), r = rkCloth(BC, 160*dp, 30*dp, {wh:2*dp, soft:1, seed:5});
+  if (r) rkClothCSS(`.rk-top[data-g="${g}"] .rk-rib{background-image:url(${r}), linear-gradient(90deg, var(--g1), var(--g0)); background-size:100% 100%}`); }
+// once the research screen shows (and when the window is resized): the band's real width, and its picture for that width
+function rkClothFit(){ const b = document.querySelector('.rk-top .rk-ban'), t = b && b.closest('.rk-top'); if (!b || !t || !b.offsetWidth) return; const w = b.offsetWidth;
+  if (b.dataset.fk && Math.abs(w - RKC.w) < 20) return; RKC.w = w; const k = rkClothKey(t.dataset.g, RK_BAN[t.dataset.g] || RK_BAN.export); if (k) b.dataset.fk = k; }
+window.addEventListener('resize', () => { if (modalKind === 'research' && !$('modal').hidden) rkClothFit(); });
+// made ahead in a quiet moment once a game runs (the band's likely width, checked again when the screen opens), so the first open of the research screen does not wait for it
+(function rkClothWarm(){ setTimeout(() => { if (S && S.started && $('modal').hidden && RKC.wg !== ulGroup(PLAYER)){ const g = ulGroup(PLAYER), BC = RK_BAN[g] || RK_BAN.export;
+  (window.requestIdleCallback || (f => setTimeout(f, 0)))(() => { if (!RKC.w) RKC.w = innerWidth <= 820 ? innerWidth : Math.min(1120, innerWidth); RKC.wg = g; rkClothKey(g, BC); rkRibCloth(g, BC); }, {timeout:3000}); }
+  rkClothWarm(); }, 5000); })();
 const RK_BAN = {nato:['#0b2350', '#2861c4', '#7fb0ff'], east:['#3a0610', '#b21d31', '#ff5d5d'], china:['#463004', '#bd8716', '#ffd56b'], europe:['#05333a', '#21909c', '#86e6ee'], export:['#33270f', '#917447', '#e4c78f']};
 // research time as the card shows it: 1d, 1d 3h, 5h
 const rkDur = h => h >= 24 ? `${Math.floor(h/24)}d${h % 24 ? ' ' + (h % 24) + 'h' : ''}` : `${h}h`;
@@ -16091,9 +16145,10 @@ function researchHTML(){
   if (RV.br && !RCAT_BY[RV.br]) RV.br = null;
   const inc = income(PLAYER), view = RV.br ? 'tree' : 'list';
   // the top (CoN layout): the RESEARCH banner in the nation group's colour (back left, the group's emblem in a white diamond, close right), then the two slots
-  let h = `<div class="rk-top" style="--g0:${BC[0]};--g1:${BC[1]};--g2:${BC[2]}"><div class="rk-ban">
+  const fk = rkClothKey(g, BC); rkRibCloth(g, BC);
+  let h = `<div class="rk-top" data-g="${g}" style="--g0:${BC[0]};--g1:${BC[1]};--g2:${BC[2]}"><div class="rk-ban"${fk ? ` data-fk="${fk}"` : ''}>
       <button class="rk-back" data-act="${view === 'tree' ? 'rback' : 'resume'}" aria-label="${view === 'tree' ? 'Back to the research list' : 'Back to the map'}" title="Back">${rkUi('back', 24)}</button>
-      ${rkFlag(BC)}<h1>Research</h1><span class="rk-bemb" title="${NGROUP_BY[g].name} · ${NGROUP_BY[g].idn}">${rkEmb(g, 60)}</span>
+      <h1>Research</h1><span class="rk-bemb" title="${NGROUP_BY[g].name} · ${NGROUP_BY[g].idn}">${rkEmb(g, 60)}</span>
       <button class="rk-x" data-act="resume" aria-label="Close research" title="Back to the map">${rkUi('x', 18)}</button></div>
     <div class="rk-slots">${rSlotHTML(1, R)}${rSlotHTML(2, R2)}</div>
     ${FTIP === 'research' ? `<div class="rs-tip" role="note">${tipIco('research')}<span class="tt">${FTIPS.research.t}</span><button class="btn primary" data-act="tip-ok">Got it</button><button class="tskip" data-act="tip-skip">Skip all tips</button></div>` : ''}
@@ -17418,7 +17473,7 @@ const DOCK_KINDS = ['prod', 'market', 'armies', 'research', 'diplo', 'settings',
 function openModal(html, kind = ''){ LASTU.id = null; lastuSync(); if (kind !== 'cities' && openModal.kind === 'cities') cpReset(); modalKind = kind; if (kind === 'war') LB.warAt = Date.now(); if ((kind === 'picker' || kind === 'title') && $('menuGlobe').parentNode !== $('modal')) $('modal').prepend($('menuGlobe')); if (kind !== 'mob' && kind !== 'cbld') CMOD_FROM = '';
   // a bar tab still holding focus (More after its menu, or the last tab used) lets it go when another window opens, so only that window's tab reads as active
   { const fe = document.activeElement; if (fe && fe.closest && fe.closest('#dock') && fe.dataset.kind !== kind) fe.blur(); }
-  $('modal').classList.toggle('docked', !!S && DOCK_KINDS.includes(kind)); $('modal').classList.toggle('ingame', !!S && kind !== 'picker' && kind !== 'title'); hdrSync(true); $('modal').classList.toggle('menu', (kind === 'picker' || kind === 'title') && !ART.failed('menu-background')); $('modal').classList.toggle('mtitle', kind === 'title');   /* menu art; without it the old look over the map */ if (S && $('modal').hidden){ speedBefore = S.speed; } if (S) S.speed = 0; $('sheet').className = 'sheet' + (kind === 'war' ? ' warn' : '') + (kind === 'research' ? ' rsch' : kind === 'mob' || kind === 'cbld' ? ' rsch cmod' : '') + (kind === 'research' || kind === 'airguide' || kind === 'cities' || kind === 'help' || kind === 'stats' || kind === 'replay' ? ' wide' : kind === 'diplo' ? ' dpl' : kind === 'picker' || kind === 'prod' || kind === 'armies' || kind === 'market' || kind === 'cities' ? ' mid' : ''); const same = !$('modal').hidden && kind === openModal.kind && kind !== '', top0 = $('sheet').scrollTop; openModal.kind = kind; $('sheet').innerHTML = html; lastSig.sheet = html; $('modal').hidden = false; if (kind === 'research'){ ftipAsk('research'); rHint(); } $('sheet').scrollTop = same ? top0 : 0; if (S) renderSide(); }
+  $('modal').classList.toggle('docked', !!S && DOCK_KINDS.includes(kind)); $('modal').classList.toggle('ingame', !!S && kind !== 'picker' && kind !== 'title'); hdrSync(true); $('modal').classList.toggle('menu', (kind === 'picker' || kind === 'title') && !ART.failed('menu-background')); $('modal').classList.toggle('mtitle', kind === 'title');   /* menu art; without it the old look over the map */ if (S && $('modal').hidden){ speedBefore = S.speed; } if (S) S.speed = 0; $('sheet').className = 'sheet' + (kind === 'war' ? ' warn' : '') + (kind === 'research' ? ' rsch' : kind === 'mob' || kind === 'cbld' ? ' rsch cmod' : '') + (kind === 'research' || kind === 'airguide' || kind === 'cities' || kind === 'help' || kind === 'stats' || kind === 'replay' ? ' wide' : kind === 'diplo' ? ' dpl' : kind === 'picker' || kind === 'prod' || kind === 'armies' || kind === 'market' || kind === 'cities' ? ' mid' : ''); const same = !$('modal').hidden && kind === openModal.kind && kind !== '', top0 = $('sheet').scrollTop; openModal.kind = kind; $('sheet').innerHTML = html; lastSig.sheet = html; $('modal').hidden = false; if (kind === 'research'){ ftipAsk('research'); rHint(); rkClothFit(); } $('sheet').scrollTop = same ? top0 : 0; if (S) renderSide(); }
 // in-game panels with a title band get CoN's red close box in it (added after each render, so every panel has one without touching its markup)
 new MutationObserver(() => { const sh = $('sheet'), m = $('modal'); if (!sh || m.hidden || !m.classList.contains('ingame') || !S || !S.started) return;
   const hd = sh.firstElementChild; if (!hd || !(hd.classList.contains('rhead') || hd.classList.contains('hhead')) || hd.querySelector(':scope > .mx')) return;
