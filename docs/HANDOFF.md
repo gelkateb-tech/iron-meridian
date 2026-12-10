@@ -4,6 +4,8 @@ Read first: docs/STANDING-RULES.md, then this section, then docs/OWNER-NOTES-202
 
 ## Where things stand (10 December)
 
+- **10 Dec 22:40 UTC: master = de17a2e7 = the Tripo units merged (owner's A2 OK), default on (?tripo=0 today's), sheets in assets/units-tri/ fetched on first draw; golden same. build.js refuses on master (926 files, 318.7 MB > 500 / 256 MB): no claude.ai Dev Build from master until the owner picks a host. The session branch has NOT taken master yet (so it can still publish to claude.ai if the owner says yes to Q2). Running: cities3d (+ ct-tex Sonnet batch), fixes-1210b, fx-blasts-1210, ui-polish-1210, cargo-1210.**
+
 - **10 Dec 21:55 UTC: owner 16:48 (UTC-5; verbatim in OWNER-NOTES-2026-12-10.md; rule C in STANDING-RULES).** Reply sent (shots messages/2026-12-10/21-55-reply-main.md). Running (worktree agents): A2 Tripo merge to master (Opus high, branch tripo-merge-1210; owner OK'd this master merge; push master only after review + golden); A3 cities test (Opus high, cities3d-1210; returns first with the texture list + cost, then a Sonnet-medium Gemini batch job, then resume it); A4+A5 bubbles resource-only + planes on top (Sonnet medium, fixes-1210b). Tripo units don't fit claude.ai (≈950 files, >400 MB with the texture): owner picks hosting (Q1) and whether fixes go on a claude.ai Dev Build without Tripo (Q2). Part B is the Tripo session's (owner pasted it there).
 
 - **10 Dec ~14:00 UTC (overnight rules still on).** Since 12:45, merged into this branch and pushed:
