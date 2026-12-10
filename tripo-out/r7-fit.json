@@ -17,6 +17,10 @@
   "gunAbove": "height",
   "gunHigh": 0.7
  },
+ "jet-china": {
+  "tint": 0.42,
+  "yaw": 4.712389
+ },
  "jet-east": {
   "tint": 0.79,
   "yaw": 4.712389

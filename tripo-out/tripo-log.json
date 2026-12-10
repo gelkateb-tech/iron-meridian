@@ -627,8 +627,23 @@
     "jet-china-hd": {
       "task_id": "42a6ea47-f55d-45d1-81e1-14a61b9e6ba8",
       "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:32:18.972Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/jet-china-hd.glb",
+      "render": "glb/jet-china-hd-render.img",
+      "balance_after": 950
+    },
+    "jet-export-hd": {
+      "task_id": "79d31a0b-674f-443f-9ca8-a6173fe706c7",
+      "expected_cost": 40,
       "status": "running",
-      "created": "2026-12-10T11:32:18.972Z"
+      "created": "2026-12-10T11:33:27.758Z"
     }
   },
   "balance_checks": [
