@@ -153,6 +153,29 @@ function pinRoot(ga) { if (ga.pinned) return; ga.pinned = true; const info = [];
       for (let i = 0; i < tr.values.length; i += 3) { tr.values[i] = bn.position.x; tr.values[i + 1] = bn.position.y; tr.values[i + 2] = bn.position.z; } }
     info.push(clip.name + ':' + best.name + ':' + br.toFixed(3)); }
   console.log('pinned', info.join(' ')); }
+// the gun never bends (owner 2026-12-10 16:48 B2: "all I want is a little movement in the hands and the feet walking. Keep it simple. The gun has to move
+// with the hands and never bend"): the arms keep their bind pose (their tracks are dropped from the clip, so the hands keep their grip and move only with
+// the upper body's sway), and the gun's vertices (the very dark ones between the knees and the shoulders) are tied to one hand bone alone, so no
+// bone of the legs or hips can pull on them
+const ARM_RE = /(shoulder|clavicle|arm|elbow|hand|wrist|finger|thumb|index|middle|ring|pinky)/i;
+function rigidGun(ga, opt) { if (ga.rigid) return ga.rigid; const info = { dropped: 0, gun: 0, verts: 0 };
+  for (const clip of ga.animations || []) { const n = clip.tracks.length; clip.tracks = clip.tracks.filter(tr => !ARM_RE.test(tr.name.split('.')[0])); info.dropped += n - clip.tracks.length; }
+  ga.scene.updateMatrixWorld(true);
+  const named = re => { let b = null; ga.scene.traverse(o => { if (!b && o.isBone && re.test(o.name)) b = o; }); return b; };
+  const wy = b => b ? b.getWorldPosition(new T.Vector3()).y : null;
+  const kneeY = wy(named(opt.knee || /(R_?Knee|RightLeg$|R_?Calf|Right_?Knee)/i)), topY = wy(named(opt.top || /(R_?Shoulder|RightShoulder|R_?Clavicle|Neck)/i));
+  info.kneeY = kneeY; info.topY = topY;
+  ga.scene.traverse(m => { if (!m.isSkinnedMesh) return; const hand = m.skeleton.bones.findIndex(b => (opt.hand || /(R_?Hand$|RightHand$)/i).test(b.name)); if (hand < 0) { info.noHand = true; return; }
+    const img = m.material.map && m.material.map.image; if (!img) return; const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0); const px = x.getImageData(0, 0, c.width, c.height).data;
+    const pos = m.geometry.attributes.position, uv = m.geometry.attributes.uv, si = m.geometry.attributes.skinIndex, sw = m.geometry.attributes.skinWeight, v = new T.Vector3();
+    for (let i = 0; i < pos.count; i++) { info.verts++;
+      const u = uv.getX(i), w = uv.getY(i), X = Math.min(c.width - 1, Math.max(0, Math.floor((u % 1 + 1) % 1 * c.width))), Y = Math.min(c.height - 1, Math.max(0, Math.floor((w % 1 + 1) % 1 * c.height)));
+      const k = (Y * c.width + X) * 4, L = (px[k] + px[k + 1] + px[k + 2]) / 3; if (L >= (opt.dark || 32)) continue;
+      v.fromBufferAttribute(pos, i); m.boneTransform(i, v); v.applyMatrix4(m.matrixWorld); if (kneeY !== null && v.y < kneeY) continue; if (topY !== null && v.y > topY) continue;
+      si.setXYZW(i, hand, 0, 0, 0); sw.setXYZW(i, 1, 0, 0, 0); info.gun++; }
+    si.needsUpdate = sw.needsUpdate = true; });
+  console.log('rigid gun', JSON.stringify(info)); return (ga.rigid = info); }
 window.bones = async url => { const ga = await load(url); const n = []; ga.scene.traverse(o => { if (o.isBone) n.push(o.name); }); return n; };
 window.prepTypes = {};
 // job: {kind:'tank'|'squad', glb, glbAnim?, size, axis, yaw, tones?, srcTones?, ppm, half, look, frames:[{d, dirs, t, recoil, flash, bob, pitch}], members?}
@@ -162,6 +185,7 @@ window.render = async job => {
   const items = [];   // {g, mixer, action, phase}
   if (job.kind === 'squad') {
     const ga = job.glbAnim ? await load(job.glbAnim) : gl; pinRoot(ga);
+    if (job.rigidGun) job.rigidInfo = rigidGun(ga, job.rigidGun);
     for (const m of job.members) {
       const root = SU.clone(ga.scene);
       if (job.tones) root.traverse(o => { if (o.isMesh && o.material.map) { o.material = o.material.clone(); o.material.map = recolour(o.material.map, job.tones, job.srcTones); } });
@@ -201,7 +225,7 @@ window.render = async job => {
   }
   const v = new T.Vector3(0, 0, 0).project(CAM);
   S.remove(holder); S.remove(fl); S.remove(flL); GND.visible = true; for (const it of items) if (it.fx) S.remove(it.fx);
-  return { frames: out, Z, ox: (v.x + 1) / 2 * Z, oy: (1 - v.y) / 2 * Z };
+  return { frames: out, Z, ox: (v.x + 1) / 2 * Z, oy: (1 - v.y) / 2 * Z, rigid: job.rigidInfo };
 };
 
 // the model's nose: the far tip along +z after prep (the barrel), at the height of the points there

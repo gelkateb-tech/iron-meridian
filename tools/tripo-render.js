@@ -102,6 +102,9 @@ for (const [t, [L, sh, sink]] of Object.entries(R7S)) for (const doc of DOCS) {
   JOBS[id + '-peek'] = peekOf(base, 20);
 }
 
+// the rigid-gun walk (owner 2026-12-10 16:48 B2), tried on a rigged walk clip: one soldier, 8 walking frames, side-on (d 2 of 8) and three-quarter (d 1)
+for (const [nm, rg] of [['solrig-test', {}], ['solrig-base', null]]) JOBS[nm] = { kind: 'squad', ...SOL, ppm: 110, half: 1.6, glb: process.env.SOLRIG || SOLGLB.walk, glbAnim: process.env.SOLRIG || SOLGLB.walk,
+  members: [{ x: 0, z: 0, phase: 0, turn: 0, k: 1 }], rigidGun: rg, frames: [...range(8, f => ({ d: 2, dirs: 8, t: f / 8 })), ...range(8, f => ({ d: 1, dirs: 8, t: f / 8 }))], groups: { side: [0, 8], tq: [8, 8] }, dirs: 1 };
 // a quick look at a model (orientation, waterline): 4 headings, big
 JOBS.peek = { kind: 'tank', glb: process.env.PEEK || '/tripo-out/glb/jet-model.glb', size: 10, axis: 'xz', yaw: 0, look: 0.8, ppm: 40, half: 6.5, frames: range(4, d => ({ d, dirs: 4 })), groups: { all: [0, 4] }, dirs: 1, sink: +(process.env.SINK || 0) };
 
@@ -124,6 +127,7 @@ JOBS.peek = { kind: 'tank', glb: process.env.PEEK || '/tripo-out/glb/jet-model.g
       if (anim === 'fire') { j2.clipWin = [0.3, 0.95]; j2.squadFlash = 0.45; }   // (the clip stands up first: only its kneeling, aiming part loops)
       for (let c = 0; c < fr.length; c += 16) {   // (in batches: a page call returns at most 16 frames)
         const r = await p.evaluate(j => window.render(j), { ...j2, frames: fr.slice(c, c + 16) });
+        if (r.rigid) console.log(name, 'rigid gun', JSON.stringify(r.rigid));
         r.frames.forEach((d, k) => fs.writeFileSync(path.join(dir, 'f' + String(idx[c + k]).padStart(3, '0') + '.png'), Buffer.from(d.split(',')[1], 'base64')));
         meta = { Z: r.Z, ox: r.ox, oy: r.oy, ppm: job.ppm, dirs: job.dirs, frames: job.frames.length / job.dirs, groups: job.groups, n: job.frames.length }; i += r.frames.length; } }
     if (job.tones) meta.tones = job.tones;
