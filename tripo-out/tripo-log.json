@@ -597,8 +597,17 @@
     "jet-nato-hd": {
       "task_id": "33818484-9795-4e1d-ae79-f4211f3baf3d",
       "expected_cost": 40,
-      "status": "running",
-      "created": "2026-12-10T11:30:08.120Z"
+      "status": "success",
+      "created": "2026-12-10T11:30:08.120Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/jet-nato-hd.glb",
+      "render": "glb/jet-nato-hd-render.img",
+      "balance_after": 1030
     }
   },
   "balance_checks": [
