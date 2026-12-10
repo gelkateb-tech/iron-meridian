@@ -15,7 +15,7 @@ const ROOT = path.join(__dirname, '..'), DIST = path.join(ROOT, 'dist');
 const BASE_SCRIPTS = ['world.js', 'nations.js', 'lines.js', 'coast.js', 'coast-hi.js', 'borders.js', 'borders-hi.js', 'units3d.js', 'fx.js', 'lobby-data.js', 'rank-insignia.js', 'xp.js'];
 let SCRIPTS = BASE_SCRIPTS;   // main() adds the rules files the page loads (<script src="rules/x.js">)
 const QUIET = process.argv.includes('--quiet');
-const SKIP_ASSETS = new Set(['art-src']);   // source art for tools/prep-art.py: never loaded by the game, so left out of both builds
+const SKIP_ASSETS = new Set(['art-src', 'maptex-src']);   // source art (tools/prep-art.py; maptex-src: the ground swatches of tools/map-tex-test.py): never loaded by the game, so left out of both builds
 // Files kept in the repository but left out of both builds (the artifact host holds at most 511 files per version, so FILE_LIMIT below stops a build with more than 500):
 //   ula-int-*, ri-u_int   pictures of a unit that left the game (the Interceptor, anti-air job 2)
 //   ri-*                  the research pictures one by one: the page draws them from the packed sheets assets/art/ria-*.webp (tools/riatlas.py; the check in main() fails the build when a file is not in the table)
