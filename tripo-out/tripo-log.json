@@ -462,8 +462,83 @@
     "mlrs-east-hd": {
       "task_id": "9cf7e380-a050-4f27-8832-ca7b464afdef",
       "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:18:05.303Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/mlrs-east-hd.glb",
+      "render": "glb/mlrs-east-hd-render.img",
+      "balance_after": 1390
+    },
+    "mlrs-china-hd": {
+      "task_id": "4dca7447-9a28-4e82-b7de-9f54f452bb64",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:19:29.163Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/mlrs-china-hd.glb",
+      "render": "glb/mlrs-china-hd-render.img",
+      "balance_after": 1350
+    },
+    "mlrs-europe-hd": {
+      "task_id": "6e19c251-d59f-44d4-9a20-afa9b0c8b7ee",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:20:58.122Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/mlrs-europe-hd.glb",
+      "render": "glb/mlrs-europe-hd-render.img",
+      "balance_after": 1310
+    },
+    "mlrs-export-hd": {
+      "task_id": "ddc64d87-3947-471d-a0ee-94cd2818a4f1",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:22:11.839Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/mlrs-export-hd.glb",
+      "render": "glb/mlrs-export-hd-render.img",
+      "balance_after": 1270
+    },
+    "sam-nato-hd": {
+      "task_id": "d21f6d92-06a8-40bf-94e6-704676c1de24",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:23:31.729Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/sam-nato-hd.glb",
+      "render": "glb/sam-nato-hd-render.img",
+      "balance_after": 1230
+    },
+    "sam-east-hd": {
+      "task_id": "28684b1b-a975-4427-81c1-4273bc037efb",
+      "expected_cost": 40,
       "status": "running",
-      "created": "2026-12-10T11:18:05.303Z"
+      "created": "2026-12-10T11:24:44.980Z"
     }
   },
   "balance_checks": [

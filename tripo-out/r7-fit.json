@@ -9,6 +9,15 @@
   "yaw": 4.712389
  },
  "ifv-europe": {
+  "gunAbove": "height",
+  "gunHigh": 0.45,
+  "yaw": 4.712389
+ },
+ "ifv-export": {
+  "gunAbove": "height",
+  "gunHigh": 0.7
+ },
+ "mlrs-europe": {
   "yaw": 4.712389
  }
 }

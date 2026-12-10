@@ -176,8 +176,12 @@ window.probe = async job => {
   const b = new T.Box3().setFromObject(g), pts = []; const v = new T.Vector3();
   /* (round 7, gunHigh: a short gun on a turret does not reach past the hull's nose, so its muzzle is the frontmost point ABOVE that share of the
      height, not the frontmost point of all: the IFV's cannon, not its bow) */
-  const y0 = job.gunHigh ? b.min.y + job.gunHigh * (b.max.y - b.min.y) : -Infinity, all = [];
-  g.traverse(o => { if (o.isMesh) { const pa = o.geometry.attributes.position; for (let i = 0; i < pa.count; i += 7) { v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld); if (v.y > y0) all.push(v.clone()); } } });
+  /* (gunAbove: 'bow': the gun is looked for only above the bow, i.e. above the highest point of the front fifth of the length, plus a little:
+     a turret cannon that ends behind the bow is then the frontmost thing left) */
+  const H = b.max.y - b.min.y, L = b.max.z - b.min.z, verts = [];
+  g.traverse(o => { if (o.isMesh) { const pa = o.geometry.attributes.position; for (let i = 0; i < pa.count; i += 3) { v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld); verts.push(v.clone()); } } });
+  const bowTop = verts.reduce((a, p) => p.z > b.max.z - 0.2 * L ? Math.max(a, p.y) : a, -Infinity);
+  const y0 = job.gunAbove === 'bow' ? bowTop + 0.03 * H : job.gunHigh ? b.min.y + job.gunHigh * H : -Infinity, all = verts.filter(p => p.y > y0);
   const zMax = all.reduce((a, p) => Math.max(a, p.z), -Infinity); for (const p of all) if (p.z > zMax - 0.25) pts.push(p);
   const m = pts.reduce((a, p) => a.add(p), new T.Vector3()).multiplyScalar(1 / Math.max(1, pts.length));
   return { box: [b.min.toArray(), b.max.toArray()], muzzle: [m.x, m.y, zMax], n: pts.length };

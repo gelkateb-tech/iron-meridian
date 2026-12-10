@@ -62,7 +62,7 @@ for (const doc of DOCS) JOBS['tank-peek-' + doc] = { kind: 'tank', glb: TANKGLB(
 // model with its own camouflage. Sized from the game's TMG table [length m, share of a tank's length]: drawn at the tank's px a metre x share x 9.8 / length,
 // so every type's top rung is as sharp on screen as the tank's. The rocket launcher and the SAM fire from their launch rails, not the front, so their
 // firing frames are a small rock with no muzzle flash (the game draws the rockets and missiles itself, fx.js).
-const R7G = { ifv: [8, 0.86, true], art: [10, 1, true], mlrs: [8, 0.86, false], sam: [9.6, 0.92, false] };
+const R7G = { ifv: [8, 0.86, true, 'bow'], art: [10, 1, true, 0.45], mlrs: [8, 0.86, false], sam: [9.6, 0.92, false] };   // (4th: where the muzzle is looked for: the IFV's short cannon sits on its turret above the bow and ends behind it, 'bow'; else a share of the height)
 // each model's fit, set from its quick look (tripo-out/r7-fit.json, {model id: {yaw, tint}}): yaw where Tripo laid the model along another axis;
 // tint (aircraft, ships, contract vehicles: they keep their picture's own paint) so the render under the map's sun has its picture's tone
 const R7FIT = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tripo-out/r7-fit.json'), 'utf8')); } catch (e) { return {}; } })();
@@ -70,14 +70,15 @@ const fit = (id, k, dflt) => (R7FIT[id] && R7FIT[id][k] != null ? R7FIT[id][k] :
 const r7ppm = (L, sh) => +(TANK.ppm * sh * TANK.size / L).toFixed(2);
 const r7Rock = f => ({ pitch: [-0.014, -0.009, -0.004, 0][f], bob: [0.01, 0.005, 0, 0][f] });
 const peekOf = (base, ppm) => ({ ...base, ppm, frames: [{ d: 14, dirs: 16 }, { d: 2, dirs: 16 }], groups: { all: [0, 2] }, dirs: 1 });
-const r7Ground = (id, glb, L, sh, gun, camo) => {
+const r7Ground = (id, glb, L, sh, gun, camo, gunHigh = 0.45) => {
   const base = { kind: 'tank', glb, ...TANK, size: L, ppm: r7ppm(L, sh), half: TANK.half * L / TANK.size,
-    flashSize: TANK.flashSize * L / TANK.size, yaw: fit(id, 'yaw', TANK.yaw), ss: 3, tint: camo ? 0 : fit(id, 'tint', 0), camo, gunHigh: fit(id, 'gunHigh', 0.45) };
+    flashSize: TANK.flashSize * L / TANK.size, yaw: fit(id, 'yaw', TANK.yaw), ss: 3, tint: camo ? 0 : fit(id, 'tint', 0), camo, gunHigh: fit(id, 'gunHigh', gunHigh), gunAbove: fit(id, 'gunAbove', gunHigh === 'bow' ? 'bow' : null) };
   const fire = gun ? f => tankFire(f + 1) : r7Rock;
   JOBS[id] = { ...base, frames: range(16, d => [...range(2, f => ({ d, dirs: 16, ...tankDrive(f * 2) })), ...range(4, f => ({ d, dirs: 16, ...fire(f) }))]).flat(), groups: { drive: [0, 2], fire: [2, 4] }, dirs: 16 };
   JOBS[id + '-peek'] = peekOf(base, 26);
+  if (gun) JOBS[id + '-gun'] = { ...base, ppm: 40, frames: [{ d: 14, dirs: 16, ...tankFire(1) }, { d: 6, dirs: 16, ...tankFire(1) }], groups: { all: [0, 2] }, dirs: 1 };   // (the flash check)
 };
-for (const [t, [L, sh, gun]] of Object.entries(R7G)) for (const doc of DOCS) r7Ground(`${t}-${doc}`, `/tripo-out/glb/${t}-${doc}-hd.glb`, L, sh, gun, PAINT[doc].camo);
+for (const [t, [L, sh, gun, gh]] of Object.entries(R7G)) for (const doc of DOCS) r7Ground(`${t}-${doc}`, `/tripo-out/glb/${t}-${doc}-hd.glb`, L, sh, gun, PAINT[doc].camo, gh);
 // the three contract vehicles (the same for every nation, their picture's own paint: no doctrine camouflage), sized as the game's 'hmv' (5.2 m, 0.62)
 for (const t of ['mgrd', 'mmad', 'mdrn']) r7Ground(`${t}-merc`, `/tripo-out/glb/${t}-merc-hd.glb`, 5.2, 0.62, t === 'mgrd', null);
 // AIRCRAFT as the fighter (32 headings x level / banking left / banking right), each sized from TMG at the fighter's sharpness (the helicopter banks
