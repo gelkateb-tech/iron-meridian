@@ -34,12 +34,20 @@ The caucasus crop reaches 45.35N, so it uses both N60E030 and N45E030 stacked; t
 | amazon-ne1.png | 240×240 | 1′ | −1.100000 | −5.100000 | −62.016667 | −58.016667 | 82,524 |
 | caucasus-elev15s.png | 960×960 | 15″ | 45.350000 | 41.350000 | 40.441667 | 44.441667 | 930,290 |
 | caucasus-ne1.png | 240×240 | 1′ | 45.350000 | 41.350000 | 40.433333 | 44.433333 | 96,409 |
+| ankara-elev60s-24.png | 1440×1440 | 1′ (1/60°) | 51.933333 | 27.933333 | 20.866667 | 44.866667 | 2,129,741 |
+| ankara-ne1-24.png | 1440×1440 | 1′ | 51.933333 | 27.933333 | 20.866667 | 44.866667 | 2,731,312 |
+| amazon-elev60s-24.png | 1440×1440 | 1′ | 8.900000 | −15.100000 | −72.016667 | −48.016667 | 1,844,158 |
+| amazon-ne1-24.png | 1440×1440 | 1′ | 8.900000 | −15.100000 | −72.016667 | −48.016667 | 2,788,932 |
+| caucasus-elev60s-24.png | 1440×1440 | 1′ | 55.350000 | 31.350000 | 30.433333 | 54.433333 | 1,906,089 |
+| caucasus-ne1-24.png | 1440×1440 | 1′ | 55.350000 | 31.350000 | 30.433333 | 54.433333 | 2,821,666 |
 | world-elev60s-5400.png | 5400×2700 | 4′ (1/15°) | 90 | −90 | −180 | 180 | 16,753,865 |
 | world-ne1-5400.jpg | 5400×2700 | 4′ | 90 | −90 | −180 | 180 | 1,387,420 |
 
 Each crop is 4°×4° around its centre (ankara 39.93N 32.86E; amazon 3.10S 60.02W, Manaus; caucasus 43.35N 42.44E, Elbrus), with the edges snapped to the nearest source pixel edge, so the 15″ and 1′ crops of an area can differ by up to 0.5 source pixel.
 
 Elevation ranges (metres): ankara −2069 to 3191 (Black Sea corner), amazon 3 to 269, caucasus −1838 to 5583 (Elbrus peak averaged over a 15″ cell), world −10461 to 6750 (after 4×4 area averaging).
+
+The `*-24.png` files are 24°×24° crops around the same three centres, taken at the sources' native 1′ pixels with no resampling: elevation from the ETOPO 2022 60s global GeoTIFF (same +11000 encoding), colour from NE1_HR_LC.tif. Edges are snapped to source pixel edges; both sources share the same 1′ grid, so each area's elevation and NE1 crops cover exactly the same area. None of them reaches 90N/90S, so none is clipped. Elevation ranges (metres): ankara −5117 to 5256, amazon −4774 to 5736 (Andes and Caribbean), caucasus −2929 to 5256.
 
 World files: 60s ETOPO and 1′ NE1 (both 21600×10800) area-averaged over 4×4 pixel blocks to 5400×2700.
 
