@@ -6123,8 +6123,8 @@ function dtFarFinish(J, img){ DT.pend.delete(J.key); const T = GEO.terrain; if (
 // ground (tools/map-world-pages.py, packed by tools/map-world-pack.py into MTX_W). Five levels of 512 px pages on one world grid, r 1.25,
 // 2.5, 5 texels a map unit (the 1' data; every page that touches land) and r 10, 20 (the 15" mountain add-on, only where the relief is
 // over 800 m, its edge faded by the pages' alpha). A level is a pack file or two; each page is fetched on its own (an HTTP byte range) and
-// decoded on its own, so a phone loads only the pages in view (where a host ignores byte ranges, the pack is fetched once, whole, and
-// sliced). Drawn over the far texture and the detail tiles, clipped to the game's own land (the game draws all water): the finest level the
+// decoded on its own, so a phone loads only the pages in view. Nothing assumes the host serves ranges: a pack's first request finds out
+// (a 206 of the page's length: ranges; the whole pack back, or an error: the pack is fetched once, whole, kept and sliced). Drawn over the far texture and the detail tiles, clipped to the game's own land (the game draws all water): the finest level the
 // view wants whole, page by page (a page not in yet: its piece of the coarsest one), each finer level cross-fading in over it, the
 // add-on over the r 5 pages. Page edges are snapped to device pixels, so neighbouring pages meet without a hairline. Pages not drawn for a
 // while are dropped past MTX.cap. ?tex=0: today's ground only (the before/after shots).
@@ -6134,7 +6134,7 @@ const MTX = {drawn:[], deep:0.5, grey:0.85, pend:0, n:0, tick:0, got:0, L:null, 
   cap:typeof window !== 'undefined' && 'ontouchstart' in window ? 72 : 160,   // (decoded pages kept: 1 MB each)
   on:typeof location === 'undefined' || !/[?&]tex=0\b/.test(location.search)};
 function mtxInit(){ if (MTX.L || !MTX_W) return MTX.L;
-  MTX.L = MTX_W.L.map(([r, packs, idx]) => { const L = {r, S:MTX_W.PX/r, pg:new Map(), packs:packs.map(f => ({f, buf:null, range:undefined, busy:false, wait:[]}))};
+  MTX.L = MTX_W.L.map(([r, packs, idx]) => { const L = {r, S:MTX_W.PX/r, pg:new Map(), packs:packs.map(f => ({f, buf:null, range:undefined, busy:false, wait:[], bad:0}))};
     idx.forEach((a, k) => { let off = 0; for (let n = 0; n < a.length; n += 3){ L.pg.set(a[n]*4096 + a[n + 1], {k, off, len:a[n + 2], im:null, st:0, t:0}); off += a[n + 2]; } L.packs[k].size = off; }); return L; });
   return MTX.L; }
 function mtxLoad(L, e){ e.st = 1; MTX.pend++; const P = L.packs[e.k], blob = b => new Blob([b], {type:'image/webp'});
@@ -6145,13 +6145,18 @@ function mtxLoad(L, e){ e.st = 1; MTX.pend++; const P = L.packs[e.k], blob = b =
   P.busy = true; const x = new XMLHttpRequest(); x.open('GET', 'assets/maptex/' + P.f); x.responseType = 'arraybuffer';
   if (P.range !== false) x.setRequestHeader('Range', 'bytes=' + e.off + '-' + (e.off + e.len - 1));
   const next = () => { const W = P.wait; P.wait = []; for (const w of W){ MTX.pend--; mtxLoad(L, w); } };
+  // no usable answer: a ranged request is tried again as one whole-pack fetch (some hosts refuse ranges); a whole-pack fetch that fails
+  // twice gives the pack up (its pages stay on today's ground) rather than asking again at every render
+  const miss = () => { P.busy = false; MTX.pend--; e.st = 0;
+    if (P.range !== false){ P.range = false; mtxLoad(L, e); next(); return; }
+    if (++P.bad >= 2){ e.st = 3; for (const w of P.wait){ w.st = 3; MTX.pend--; } P.wait = []; return; }
+    mtxLoad(L, e); next(); };
   x.onload = () => { const b = x.response;
     const ok = x.status === 200 || x.status === 206 || x.status === 0;   // (0: file://, which may or may not honour the range)
-    if (ok && b && b.byteLength === P.size){ P.range = false; P.buf = b; MTX.got += b.byteLength; decode(blob(new Uint8Array(b, e.off, e.len))); }   // (the host ignored the range: the whole pack, kept and sliced)
-    else if (ok && b && b.byteLength === e.len){ P.range = true; MTX.got += e.len; decode(blob(b)); }
-    else fail();
-    next(); };
-  x.onerror = () => { P.busy = false; fail(); for (const w of P.wait){ w.st = 0; MTX.pend--; } P.wait = []; };
+    if (ok && b && b.byteLength === P.size){ P.range = false; P.buf = b; MTX.got += b.byteLength; decode(blob(new Uint8Array(b, e.off, e.len))); next(); }   // (the host ignored the range: the whole pack, kept and sliced)
+    else if (ok && b && b.byteLength === e.len && P.range !== false){ P.range = true; MTX.got += e.len; decode(blob(b)); next(); }
+    else miss(); };
+  x.onerror = miss;
   x.send(); }
 function mtxPg(L, i, j, load){ const e = L.pg.get(i*4096 + j); if (!e) return undefined; e.t = MTX.tick; if (e.st === 2) return e.im; if (!e.st && load) mtxLoad(L, e); return null; }
 function mtxTrim(){ if (MTX.n <= MTX.cap) return; const old = [];
