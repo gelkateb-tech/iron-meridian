@@ -30,7 +30,11 @@ const GROUND = [
 // (round 7, ROSTER=<type>, e.g. art: the ground scene with that type instead, today's at Eskisehir and each doctrine's Tripo model where the tanks
 // were: NATO Ankara, Europe Kastamonu, China Kirikkale, East Aksaray, Export Konya)
 const RT = process.env.ROSTER, RNAME = { ifv: 'IFV', art: 'artillery', mlrs: 'rocket launcher', sam: 'SAM' }[RT] || RT;
-if (RT) GROUND.splice(0, GROUND.length, { at: 1160, u: { [RT]: 1 }, tri: false, label: `Today's ${RNAME}` },
+// (ROSTER=merc: the three contract vehicles, the same for every nation: each Tripo one next to today's)
+if (RT === 'merc') GROUND.splice(0, GROUND.length, { at: 1110, u: { mgrd: 1 }, tri: true, label: 'Contract Guards' }, { at: 1160, u: { mgrd: 1 }, tri: false, label: "Today's Guards" },
+  { at: 1161, u: { mmad: 1 }, tri: true, label: 'Contract Air Defence' }, { at: 1215, u: { mmad: 1 }, tri: false, label: "Today's Air Defence" },
+  { at: 1048, u: { mdrn: 1 }, tri: true, label: 'Contract Drone Team' }, { at: 1213, u: { mdrn: 1 }, tri: false, label: "Today's Drone Team" });
+else if (RT) GROUND.splice(0, GROUND.length, { at: 1160, u: { [RT]: 1 }, tri: false, label: `Today's ${RNAME}` },
   ...[[1110, 'nato', 'NATO'], [1048, 'europe', 'Europe'], [1161, 'china', 'China'], [1215, 'east', 'East'], [1213, 'export', 'Export']].map(([at, doc, l]) => ({ at, u: { [RT]: 1 }, tri: true, doc, label: `${l} ${RNAME}` })));
 // (AIR3=1: the owner's three-way of 2026-12-10: the Gemini picture, normal-sharp and HD)
 const AIR3 = !!process.env.AIR3; let JETS = AIR3 ? [[1213, 'gem'], [1109, 'tripo'], [1161, 'hd']] : [[1109, 'tripo'], [1161, 'today']];
@@ -38,6 +42,10 @@ const AIR3 = !!process.env.AIR3; let JETS = AIR3 ? [[1213, 'gem'], [1109, 'tripo
 const AIRT = process.env.AIRR || 'jet', AP = process.env.AIRR ? 'air-' + AIRT : 'air';
 if (process.env.AIRR) JETS = [[1109, 'nato'], [1161, 'china'], [1213, 'export'], [1215, 'east'], [1048, 'europe']];
 const SHIPS = [{ at: SEA, u: { frig: 1 }, tri: true, label: 'Tripo frigate' }, { at: 3450, u: { frig: 1 }, tri: false, label: "Today's frigate" }];   // (two zones: two frigates in one zone show as one counter)
+// (round 7, SEAR=<type> (frig, sub): that type for each doctrine in its own sea zone near Turkey, today's in a sixth; each shot in turn; files sea-<type>-...)
+const ST = process.env.SEAR, SNAME = { frig: 'frigate', sub: 'submarine' }[ST] || ST;
+if (ST) SHIPS.splice(0, SHIPS.length, ...[[3303, 'nato', 'NATO'], [3325, 'east', 'East'], [3450, 'china', 'China'], [3158, 'europe', 'Europe'], [3294, 'export', 'Export']].map(([at, doc, l]) => ({ at, u: { [ST]: 1 }, tri: true, doc, label: `${l} ${SNAME}` })),
+  { at: 3382, u: { [ST]: 1 }, tri: false, label: `Today's ${SNAME}` });
 const DEV = { desk: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, isMobile: false, hasTouch: false },
   phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: +(process.env.PHONE_DPR || 3), isMobile: true, hasTouch: true } };   // (3: a modern phone's pixel density; round 2's first shots used 2)
 const errors = [];
@@ -55,7 +63,7 @@ async function open(b, dk, video) {
     for (let i = S.armies.length - 1; i >= 0; i--) if (S.armies[i].owner === 0) S.armies.splice(i, 1);
     window.TRIPO_IDS = new Set(); window.TRIPO_DOC = {}; window.TRIPO_FORCE = {}; window.TRIPO_ANG = {}; const out = { ground: [], ships: [], jets: [] };
     if (!AIR3) for (const f of F) { const a = im.addArmy(0, f.at, f.u); out.ground.push(a.id); if (f.tri) TRIPO_IDS.add(a.id); if (f.doc) TRIPO_DOC[a.id] = f.doc; }
-    if (!AIR3) for (const f of SHIPS) { const a = im.addArmy(0, f.at, f.u); out.ships.push(a.id); if (f.tri) TRIPO_IDS.add(a.id); }
+    if (!AIR3) for (const f of SHIPS) { const a = im.addArmy(0, f.at, f.u); out.ships.push(a.id); if (f.tri) TRIPO_IDS.add(a.id); if (f.doc) TRIPO_DOC[a.id] = f.doc; }
     // two Strike Fighter wings from Ankara's airbase on Patrol (as .test/patrol-loop-shots.js sets one up): the Tripo one over Bolu, today's over Kirikkale
     // the wings (JETS): [patrol target, kind]; kind 'tripo' (the normal-sharp Tripo fighter), 'hd' (the HD one), 'gem' (the Europe fighter's Gemini
     // picture, as the game draws a picture), 'today' (today's fighter of the player's own doctrine)
@@ -103,10 +111,10 @@ const shot = async (p, n, list) => { await p.screenshot({ path: path.join(SH, n)
         const t0 = Date.now(); while (Date.now() - t0 < wait) { await p.evaluate(() => window.__im.redraw()); await p.waitForTimeout(50); }
         await shot(p, `mount-${dk}-${n}.jpg`, list); }
       await p.evaluate(id => { delete TRIPO_FORCE[id]; }, sq); }
-    if (want('sea')) for (const [i, w] of [[0, 'tripo'], [1, 'today']]) { const [sx, sy] = await pos(p, ids.ships[i]);
+    if (want('sea')) for (const [i, w] of (ST ? SHIPS.map((f, i) => [i, f.doc || 'today']) : [[0, 'tripo'], [1, 'today']])) { const [sx, sy] = await pos(p, ids.ships[i]);
       for (const [zn, s] of [['play', 5], ['near', 12], ['close', 20]]) for (const m of zn === 'play' || w === 'today' ? [null] : [null, 'fire']) {
         await cam(p, sx, sy, s); await settle(p); await mode(p, ids.ships, m); await labels(p, SHIPS, ids.ships, s); await p.waitForTimeout(300);
-        await shot(p, `sea-${dk}-${w}-${zn}${m ? '-' + m : ''}.jpg`, list); }
+        await shot(p, `sea${ST ? '-' + ST : ''}-${dk}-${w}-${zn}${m ? '-' + m : ''}.jpg`, list); }
       await mode(p, ids.ships, null); await nolab(p); }
     if (want('air')) { await p.evaluate(() => { window.__im.S.speed = 1; });
       const PT = await Promise.all(JETS.map(j => P(p, j[0]))), mx = PT.reduce((a, q) => a + q[0], 0) / PT.length, my = PT.reduce((a, q) => a + q[1], 0) / PT.length;
@@ -143,7 +151,7 @@ const shot = async (p, n, list) => { await p.screenshot({ path: path.join(SH, n)
         await mode(q, L, 'move'); for (let i = 0; i <= 40; i++) { await q.evaluate(([id, a]) => { TRIPO_ANG[id] = a; window.__im.redraw(); }, [turn, i / 40 * Math.PI * 2]); await q.waitForTimeout(100); }
         await q.evaluate(id => { delete TRIPO_ANG[id]; }, turn); await mode(q, L, 'fire'); await q.waitForTimeout(3500); }
       const vp = await q.video().path(); await v.ctx.close();
-      const mp4 = path.join(CL, `${sc === 'ground' && RT ? RT : sc === 'air' ? AP : sc}-${dk}.mp4`);
+      const mp4 = path.join(CL, `${sc === 'ground' && RT ? RT : sc === 'air' ? AP : sc === 'sea' && ST ? 'sea-' + ST : sc}-${dk}.mp4`);
       execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', ss.toFixed(2), '-i', vp, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '24', '-movflags', '+faststart', mp4]);
       console.log(mp4, fs.statSync(mp4).size); }
   }
