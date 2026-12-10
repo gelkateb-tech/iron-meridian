@@ -3754,6 +3754,52 @@ for _n, (_base, _old, _how, _change, _real, _kind) in RD.items():
                       'refs': list(UNIT_ANCHORS) + [_old]}
 
 
+# ---- STEP 1c REDOS, second try (2026-12-10). Checked by eye: with the old picture attached as the reference, several "new designs" came back
+# nearly the old ones, the outline fixes came back with their outlines, and the East and Export rifles stayed close to real ones (their own
+# descriptions were too close). So:
+#   rd2-<type>-<doctrine> (a new design): drawn fresh from its text, the old picture NOT attached (only the style references, as the first pictures were made)
+#   rd2-<soldier>-<doctrine> (a rifle): an edit with ONLY the old picture attached, and a rifle described to look nothing like a real one
+#   tc-<soldier>-b3, rd2-spec-europe, rd2-spec-china (no outlines): drawn fresh from the original text, nothing attached but the style references
+_RD2_NOLINE = (" Rendered as a clean 3D model with NO drawn outlines anywhere: no black or dark lines around the figure, its clothes, pouches or "
+    "weapon, and no ink or comic-book linework; every edge comes only from the light and shading, exactly like the attached style references.")
+import re
+def _rd2_fresh(base, design, real, kind):
+    b = UNIT_LOOKS[base]; sub = b['subject']; i = min(k for k in (sub.find('Family look'), sub.find('The vehicle:')) if k >= 0)
+    paint = re.search(r'Paint: [^.]*\.', sub[i:]); paint = paint.group(0) if paint else ''
+    return {**b, 'subject': sub[:i] + f"The design (this game's own): {design} {paint} Generation 1 of 3, the oldest, a Cold War era design. It must not "
+        f"look like {real}, nor closely like any other real {kind}. Plain unmarked paint, no text, numbers, flags, stars, roundels or markings of any kind." + _RD2_NOLINE}
+_RD2_JAM = "a six-wheeled military truck carrying a tall, closed box body for the jamming equipment, with several thin antenna masts and a small dish on its roof; its cab: "
+for _n, _base, _design, _real, _kind in [
+    ('maa-china', 'tc-maa-china', "a mobile anti-aircraft gun on a clean, smooth tracked hull with a long sloped front plate. Its turret: a tall, narrow, faceted box set at the rear of the hull, with one short, thick cannon on each side of the turret (two in all), both raised to point at the sky at about 35 degrees, and a tall cylindrical drum radar standing on a post on the turret roof. No long main gun: it must never read as a tank.", 'a Type 80 or Type 95 anti-aircraft vehicle or a Gepard', 'anti-aircraft vehicle'),
+    ('maa-europe', 'tc-maa-europe-2', "a mobile anti-aircraft gun on a long, low, smoothly sloped tracked hull. Its turret: a wide, flat, wedge-shaped turret at the middle of the hull carrying four short, thin rapid-fire cannons in a row across its front, all raised toward the sky at about 35 degrees, and a wide, slim, curved radar bar standing upright on a mast behind them. No long main gun: it must never read as a tank.", 'an AMX-13 DCA, a Gepard or a Shilka', 'anti-aircraft vehicle'),
+    ('jam-china', 'ul-jam-china-1-side', _RD2_JAM + "a smooth, angular, forward-control cab of our own sitting over the front wheels with no bonnet, a wide one-piece wraparound windscreen and a narrow horizontal grille band between slim headlights.", 'an Ural, ZIL or KrAZ truck', 'military truck'),
+    ('jam-europe', 'ul-jam-europe-1-side', _RD2_JAM + "a short-bonnet cab of our own: a low, gently sloped bonnet, a square cab with large side windows and a wide grille of horizontal slats between rectangular headlights.", 'an M35, Unimog or Ural truck', 'military truck'),
+    ('jam-export', 'ul-jam-export-1-side', _RD2_JAM + "a boxy cab of our own with a flat, square bonnet, a mesh grille guard over a plain grille, round headlights on the front wings and a small roof rack.", 'an Ural, ZIL or M35 truck', 'military truck'),
+    ('bomb-china', 'ul-bomb-china-1-side', "a bomber of our own: a mid-set wing with a gentle sweep and NO engines under it, two jet engines buried in the wing roots with long intakes in the wing's front edge, a single tall swept fin with the tailplane halfway up it, and a solid pointed nose with a dark radar fairing under it.", 'an Il-28, an H-5 or a Canberra', 'bomber'),
+    ('bomb-export', 'ul-bomb-export-1-side', "a mid-size jet bomber of our own: a gently swept wing set on TOP of the body, two jet engines in slim pods on short pylons hanging under that wing, a cross-shaped tail with the tailplane halfway up the fin, and a rounded solid nose with a small chin window; no glazed nose.", 'an Il-28, an H-5 or a Canberra', 'bomber'),
+    ('mpa-east', 'ul-mpa-east-1-side', "a flying boat of our own: a deep, boat-shaped hull, a STRAIGHT high wing set on a short pylon above the hull carrying two turboprop engines, small floats under the wing tips, and a SINGLE tall fin with the tailplane at its top (a T-tail). No gull wing, no twin fins.", 'a PBM Mariner or a Be-6', 'flying boat'),
+    ('mpa-export', 'ul-mpa-export-1-side', "an older-pattern amphibian of our own: a short, stubby boat hull with a stepped bottom, a wing carried on struts well above the hull with two piston engines, small floats under the wing, and a single fin with a tall rudder. No twin fins, no four engines.", 'a Sunderland, a Catalina or an Albatross', 'flying boat'),
+    ('awacs-east', 'ul-awacs-east-1-side', "a body of our own under the dome: a long, slim body with a LOW swept wing, two jet engines in pods under the wing and a T-tail. The round radar dome stands on two struts on top of the body, centred, just behind the wings. No propellers, no high wing.", 'an An-12, a C-130 or an A-50', 'transport aircraft')]:
+    _g = _n.split('-')[1]; UNIT_LOOKS[f'rd2-{_n}'] = _rd2_fresh(_base, _design, _real, _kind)
+_RD2_RIFLE_EDIT = ("Edit the attached picture of a soldier. Keep the soldier exactly as he is: his face, helmet or cap, uniform, camouflage, kit, pack, pose, "
+    "hands, the camera, the light and the plain grey background. Replace ONLY the rifle in his hands with a different rifle of this game's own design, "
+    "held the same way: {rifle} The new rifle must look clearly different from the one in the picture and must not look like {real} or any other "
+    "real rifle. No drawn outlines: every edge comes only from the light and shading.")
+_RD2_RIFLES = {
+    'east': "a compact rifle with a smooth, rounded, dark olive polymer body and stock moulded in one piece, a thick round barrel shroud with a row of round cooling holes along it, a short STRAIGHT box magazine, and a raised carry handle with a sight on top. No wooden parts, no curved magazine, no skeleton stock.",
+    'export': "a sturdy rifle of plain grey steel and dark wood: a solid straight wooden stock with a thick rubber butt pad, a squared steel body with a flat side plate, a short STRAIGHT box magazine, and a plain barrel ending in a slotted cylinder. No curved magazine, no long wooden front grip."}
+for _t, _g, _real in [('spec', 'east', 'an AK rifle'), ('spec', 'export', 'an AK rifle'), ('para', 'east', 'an AK rifle'), ('para', 'export', 'an M1 carbine'),
+                      ('mar', 'east', 'an AK rifle'), ('mar', 'export', 'an M1 Garand')]:
+    _b = UNIT_LOOKS[f'ul-{_t}-{_g}-1-side']
+    UNIT_LOOKS[f'rd2-{_t}-{_g}'] = {**_b, 'fresh': False, 'prefix': _RD2_RIFLE_EDIT.format(rifle=_RD2_RIFLES[_g], real=_real), 'subject': '', 'refs': [f'ul-{_t}-{_g}-1-side.webp']}
+for _s in ('spec', 'para', 'mar'):
+    UNIT_LOOKS[f'tc-{_s}-b3'] = {**UNIT_LOOKS[f'tc-{_s}-b'], 'subject': UNIT_LOOKS[f'tc-{_s}-b']['subject'] + _RD2_NOLINE}
+UNIT_LOOKS['rd2-spec-europe'] = {**UNIT_LOOKS['ul-spec-europe-1-side'], 'subject': UNIT_LOOKS['ul-spec-europe-1-side']['subject'] + _RD2_NOLINE}
+UNIT_LOOKS['rd2-spec-china'] = {**UNIT_LOOKS['ul-spec-china-1-side'], 'subject': UNIT_LOOKS['ul-spec-china-1-side']['subject'].replace('a short rifle with a folding stock and a suppressor',
+    "a short, compact rifle of this game's own design with its magazine behind the pistol grip (a bullpup), a smooth angular body and a suppressor") + _RD2_NOLINE}
+RD2 = [n for n in UNIT_LOOKS if n.startswith('rd2-') or (n.startswith('tc-') and n.endswith('-b3'))]
+
+
 def ul_path(r):
     """a reference picture's file in assets/art-src (a full file name, or a stem: .png then .webp), or None"""
     for q in (r, r + '.png', r + '.webp'):
