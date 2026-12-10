@@ -10480,9 +10480,17 @@ function cityInfo(p, lo = false){ let I = CINFO.get(p); if (I){ CINFO.delete(p);
 // a town's radius r and the half side E of its square (world px): game scale, two to three times the real urban radius, with a floor, so even a
 // small town reads at play zoom; a big city may spread past its small province. From the first draw of cityInfoGen's own sequence, so the
 // building lots (cityLots) know it without the town's masks
+// a town may spread past its province's own size up to this (km): 40, more for the big levels (a level 7 city on a small coastal province, Istanbul)
+const cityFloorKm = pop => Math.max(40, 12*Math.pow(pop, 0.8));
+// a town on a narrow neck of land (Istanbul between two seas) builds on its land only: so its radius grows by the water inside its circle, up to
+// 1.45 times, for about the built land of an inland town of its level (the share of land read off the province cells, 97 points in the disc)
+const CLAND = new Map();
+function cityLandK(P, r){ const key = P.id + ':' + Math.round(r); let k = CLAND.get(key); if (k != null) return k; let n = 0, l = 0;
+  for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++){ if (i*i + j*j > 30) continue; n++; const c = worldToCell(P.x + i/5.5*r, P.y + j/5.5*r); const q = c >= 0 ? G.P[G.prov[c]] : null; if (q && !q.sea) l++; }
+  k = Math.min(1.45, 1/Math.sqrt(Math.max(0.35, l/n))); CLAND.set(key, k); return k; }
 function cityR(p){ const P = G.P[p], u = ((Math.imul((Math.imul(p + 1, 2654435761) ^ 0x5bd1e995) >>> 0, 1664525) + 1013904223) >>> 0)/4294967296;
   const pop = Math.max(0.05, lookPop(P)), Rprov = Math.sqrt(P.cells.length)*HS*0.62;
-  const rkm = Math.max(34, Math.min(125, 16 + 20*Math.sqrt(pop)))*(P.capFlag ? 1.12 : 1)*(0.92 + u*0.16), r = Math.min(rkm*KM_W, Math.max(Rprov*2.2, 40*KM_W)); return {r, E:r*2.3}; }
+  const rkm = Math.max(34, Math.min(125, 16 + 20*Math.sqrt(pop)))*(P.capFlag ? 1.12 : 1)*(0.92 + u*0.16), r0 = Math.min(rkm*KM_W, Math.max(Rprov*2.2, cityFloorKm(pop)*KM_W)), r = r0*cityLandK(P, r0); return {r, E:r*2.3}; }
 function* cityInfoGen(p, P, lo){ const I = cityParams(p, P);
   I.lo = lo; yield* cityMasks(I, lo ? 56 : 0);
   const ms = document.createElement('canvas'); ms.width = ms.height = 64; const gs = ms.getContext('2d'); gs.fillStyle = '#000'; gs.fillRect(0, 0, 64, 64); gs.imageSmoothingQuality = 'high'; gs.drawImage(I.maskS || I.mask, 0, 0, 64, 64);
@@ -10864,7 +10872,7 @@ function* cityPlanGen(I){ if (I.plan) return I.plan; if (!I.aM) return null;
   const tree = (x, y, r, lv, th, ci = 0) => { if (at(occ, x, y)) return false; T.push([x, y, r, lv, th, ci]); return true; };
   // the towns round it: a lot goes to the town whose core is nearer (by their sizes and weights); where the two are about even, open land
   // between them (towns that run together keep a gap of country between their buildings)
-  const r0 = Q => Math.min(Math.max(34, Math.min(125, 16 + 20*Math.sqrt(Math.max(0.05, lookPop(Q)))))*(Q.capFlag ? 1.12 : 1)*KM_W, Math.max(Math.sqrt(Q.cells.length)*HS*0.62*2.2, 40*KM_W))/KM_W, wq = Q => Math.pow(Math.max(0.05, lookPop(Q)), 0.22)*(Q.capFlag ? 1.15 : 1);
+  const r0 = Q => { const r = Math.min(Math.max(34, Math.min(125, 16 + 20*Math.sqrt(Math.max(0.05, lookPop(Q)))))*(Q.capFlag ? 1.12 : 1)*KM_W, Math.max(Math.sqrt(Q.cells.length)*HS*0.62*2.2, cityFloorKm(Math.max(0.05, lookPop(Q)))*KM_W)); return r*cityLandK(Q, r)/KM_W; }, wq = Q => Math.pow(Math.max(0.05, lookPop(Q)), 0.22)*(Q.capFlag ? 1.15 : 1);
   const rS = r0(P0), wS = wq(P0), nbr = [];
   for (const Q of G.P){ if (!Q.city || Q.sea || Q.id === I.p) continue; let dx = Q.x - I.x; if (Math.abs(dx) > WORLD_W/2) dx -= Math.sign(dx)*WORLD_W; const dy = Q.y - I.y; if (Math.abs(dx) < 2*I.E && Math.abs(dy) < 2*I.E) nbr.push([dx/KM_W, dy/KM_W, r0(Q), wq(Q)]); }
   const own = (x, y) => { const a = (1.4 - Math.hypot(x, y)/rS)*wS; let b = -1e9; for (const n of nbr){ const dn = Math.hypot(x - n[0], y - n[1])/n[2]; if (dn < 1.4) b = Math.max(b, (1.4 - dn)*n[3]); } return b < -1e8 ? 9 : (a - b)/Math.max(0.2, (wS + 1)/2); };
@@ -11461,7 +11469,7 @@ function cbDraw(g, b, px, L){ const k = cbKind(b, L), M = k && CB_META[k]; if (!
 CB.k = 1.9; CB.cap = 1.71;   // (owner 04:55: "make them fuller on their lots, so cities look as packed as before")
 // CITY LEVELS (owner 10 Dec 05:55): a town's size, height and density follow its level (1-7, rules/economy.js cityLv) live, as a population
 // on the scale the city plan was tuned to (its game population: under 1 a small town with no towers, over 4 a big one); before a game, its game population
-const CLV_LOOK = [0.3, 0.3, 0.7, 1.4, 2.8, 5.2, 9, 15];
+const CLV_LOOK = [0.2, 0.2, 0.55, 1.2, 2.7, 5.2, 9, 16];
 const lookPop = P => P.city && S && S.owner && typeof cityLv === 'function' ? CLV_LOOK[cityLv(P.id)] : (P.pop0 || 0.3);
 // a level changed: the towns are planned again (rarely: a few a game day), at most once every 2 seconds
 let CLV_T = 0; IM.on('clv', () => { if (CLV_T) return; CLV_T = setTimeout(() => { CLV_T = 0; cityLotsRedo(); CNR.r = null; redraw(); }, 2000); });
@@ -18473,7 +18481,7 @@ if (location.protocol === 'file:' && window.__im) window.__im.wx = {   // test o
 if (location.protocol === 'file:' && window.__im) window.__im.wfx = {W:WFX, FXW, cover:(x, y, w) => wfxCover(x, y, w), start:(k, x, y, o) => wfxStart(k, x, y, o), strike:(k, x, y, o) => wfxStrike(k, x, y, o), dev:k => devFx(k), cap:h => wfxCap(h), freeze:t => { WFX.fz = t || 0; redraw(); }, dbg:on => { WFX.dbg = on ? [] : null; }, spr:(k, a, b, c) => k === 'fire' ? wfxFire(a, b) : k === 'ring' ? wfxRing(a) : k === 'scorch' ? wfxScorch() : wfxSmoke(a, b, c), get pos(){ return WFX.dbg; }, AFX, PART, WRECKS, mark:(p, h) => afxMark(p, h), explode:(x, y, b) => explode(x, y, b), puff:(x, y, o) => afxPuff(x, y, o)};
 if (location.protocol === 'file:' && window.__im) Object.defineProperties(window.__im, {BFX:{get:() => BFX}, BSM:{get:() => BSM}, hits:{get:() => hits}, hitx:{get:() => HITX}, season:{value:p => season(p)}, geo:{get:() => GEO}, tintOf:{value:(o, c) => tintOf(o, c)}, isWet:{value:(x, y) => isWet(x, y)}});   // the battle fire hook (figures' firing points) and the battle smoke
 if (location.protocol === 'file:' && window.__im) window.__im.mtx = MTX;   // (tools/map-tex-speed.js: the test areas' ground on and off)
-if (location.protocol === 'file:' && window.__im) { window.__im.cb = CB; CB.redo = () => cityLotsRedo(); CB.cbt = CBT; CB.plan = p => { const I = cityInfo(p); return I ? cityPlan(I) : null; }; }   // (the city look: its pictures on and off, CB.k; the bakes redone; their timings)
+if (location.protocol === 'file:' && window.__im) { window.__im.cb = CB; CB.redo = () => cityLotsRedo(); CB.cbt = CBT; CB.plan = p => { const I = cityInfo(p); return I ? cityPlan(I) : null; }; CB.size = p => { const P = G.P[p], R = cityR(p), I = cityInfo(p); return {lp:lookPop(P), cells:P.cells.length, rKm:R.r/KM_W, floor:cityFloorKm(lookPop(P)), prov:Math.sqrt(P.cells.length)*HS*0.62*2.2/KM_W, Ir:I && I.r/KM_W, M:I && I.M, aM:I && I.aM ? [...I.aM].filter(v => v > 60).length : null}; }; }   // (the city look: its pictures on and off, CB.k; the bakes redone; their timings)
 if (location.protocol === 'file:' && window.__im) Object.defineProperty(window.__im, 'zoomState', {value:() => { const hp = view.s*HS0, F = DT.far, ft = dtFarTex(), RS = coastRings(hp);   // (tools/zoom-probe.js: every zoom-dependent part of the ground)
   const ring = RS === COASTR ? 'coast' : RS === COASTR_MID ? 'mid' : RS === COASTR_HI1 ? 'hi1' : RS === COASTR_HI ? 'hi' : RS === COASTR_B0 ? 'b0' : '?';
   return {s:view.s, x:view.x, y:view.y, minS:minScale(), hexPx:hp, dpr, dtAlpha:dtAlpha(), dtBucket:dtBucket(), dtTexelPx:view.s*Math.min(dpr, 1.5)/DT_R[dtBucket()], far:ft === GEO.terrain ? 'plain' : F && ft === F.cv ? 'far' : F && ft === F.mip ? 'mip' : '?',
