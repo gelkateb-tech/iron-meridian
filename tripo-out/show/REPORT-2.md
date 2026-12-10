@@ -176,3 +176,29 @@ The owner: "HD for every Tripo model from now on." Tripo's balance after the own
 
 - The Europe tank remade in HD from its own picture: 40 credits (Tripo's own figure), balance **1,870**. Tripo laid it along the other axis like three of the others; turned a quarter in the renderer. All five tanks are now HD (sheets6/tripo-r6-five-tanks.jpg).
 - The full-roster plan in HD: tripo-out/show/ROSTER-HD-PLAN.md (sheets6/tripo-r6-roster-plan.jpg). The owner OK'd it at 05:55, Paratroopers and Marines as their own models included.
+
+## Round 7 (10 December): the HD roster, the units with OK'd pictures (owner, 05:55, 10:59 and 11:02)
+
+The owner OK'd the full HD roster at 05:55, then at 10:59: "no top-up tonight. Use the current balance (about 1,870 credits). Read it back before you start, and never go past it. When it runs low, stop and tell me." Balance read back before starting: **1,870**. Spending stopped at **30**.
+
+| Batch | Models (all HD, each doctrine from its own picture) | Credits (Tripo's own figure, 40 each) |
+|---|---|---|
+| 1 | Infantry Fighting Vehicle, Mobile Artillery, Rocket Artillery, Mobile SAM: five doctrines each (20) | 800 |
+| 2 | Strike Fighter (NATO, East, China, Export; Europe's is round 5's), Air Superiority Fighter x5, Attack Helicopter x5, Frigate (NATO, East, China, Export; Europe's is round 5's), Attack Submarine x5, Contract Guards, Contract Air Defence, Contract Drone Team (26) | 1,040 |
+| | **46 models** | **1,840** (1,870 to 30) |
+
+Waiting for tomorrow's top-up (OK'd pictures): Cruiser, Aircraft Carrier, Recon UAV, Strike Drone, Swarm Drones (25 models, 1,000). Waiting for the owner's picture decisions: transports, anti-air guns, the unit-art-3 types, the four soldiers.
+
+How each model was fitted (tripo-out/r7-fit.json, every one looked at by eye beside its picture):
+- **Turned:** Tripo laid 21 of the 46 along another axis; each turned a quarter or a half so its gun, nose or bow leads.
+- **Tone:** aircraft, ships and contract vehicles keep their picture's own paint, darkened or lifted to the picture's tone under the map's sun (tools/tripo-tone.py, calibrated on round 5's two tints set by eye). Ground vehicles wear their doctrine's camouflage, as the tanks do.
+- **Muzzle flash:** at the gun's muzzle, checked by eye on every gun vehicle (a short turret cannon behind the bow is found above the bow). The rocket launcher, SAM and the contract vehicles fire with a small rock and no flash (their launchers and the Guards' sideways roof gun have no forward muzzle); the game draws their shots.
+- **Helicopters:** Tripo's still rotor blades are taken out of the model and a translucent spinning-rotor disc is drawn in their place, banking with the helicopter.
+- **Submarines:** ride deep (40% of the hull under water); the Export one 30%, so its hull reads as one boat.
+- **Contract Air Defence:** its two-man missile team is part of the model, as in its picture, so they ride along beside the jeep when it drives.
+
+In game (behind ?tripo=1 only): every type with its doctrine's sheet (tri-<type>-<doctrine>) is drawn from it; fighters, air superiority fighters and helicopters fly with theirs (never used parked: those sheets have no ground shadow). Shots and clips: shots7/, clips7/ (each type's five doctrines next to today's, desktop and phone 3x).
+
+Sheets: 412 files, 209 MB for every Tripo model so far (8 files a model, about 1 to 4.3 MB a model).
+
+Originals: the 46 HD models and their full-size renders are on tripo-originals.
