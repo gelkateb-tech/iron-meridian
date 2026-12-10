@@ -687,8 +687,23 @@
     "asf-china-hd": {
       "task_id": "ad598df0-740d-4536-9b63-bfacb462e953",
       "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:36:50.882Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/asf-china-hd.glb",
+      "render": "glb/asf-china-hd-render.img",
+      "balance_after": 790
+    },
+    "asf-europe-hd": {
+      "task_id": "df53df18-a14e-435b-b85a-130397a44d00",
+      "expected_cost": 40,
       "status": "running",
-      "created": "2026-12-10T11:36:50.882Z"
+      "created": "2026-12-10T11:38:02.871Z"
     }
   },
   "balance_checks": [
