@@ -258,3 +258,13 @@ How it works from now on:
 - v3.11 — Arms Factory pricing: first factory $25M, each extra one a nation owns +40%.
 - v3.10 — Test build with developer mode and a public build with all dev/test code stripped at build time.
 - v3.9 — Sleek counters, mixed-stack icon, troop models, nothing moves while zooming.
+
+## Dev Build v86 (2026-12-10): overnight work (owner's overnight rules), not merged to master
+- From branch claude/compassionate-cray-r5zl80 at 61f51a83; one publish of 35 changed files (478 served; play.html never published). Nothing merged to master: waits for the owner's OK.
+- City look on every town (36 building types, 7 levels; ?cb=ankara the old Ankara-only test, ?cb=0 the drawn boxes); city levels, VP by level, growth and the AI by level in the rules (owner 05:55 OK; the win stays the land rule until the limits are set).
+- Step 1 quick fixes: crosshair only while picking a target; "Rare materials drive research" box gone; research header and Slot labels fade into our blue with the waving banner end; a bottom-left last-force button.
+- Plane landing rule (AIR-7): wings land only at an Airbase or a carrier (docs/AIR-LANDING-1210.md).
+- Icons: shield side buttons with advisor portraits, the plane in the air tag, the dug-in shield, the profile hologram as a real turn; shop placeholder tabs hidden.
+- Map: one glossy bubble on every city and countryside province (diamonds and dark markers gone), names declutter by city level, port anchors from hex 40-55 (DECISIONS MAP-18).
+- Day/night: the thin dark line at the sun's meridian is gone (one repeating fill for the far light).
+- The warm map look stays on the three test areas (Ankara, the Amazon, the Caucasus) until the full world texture lands.

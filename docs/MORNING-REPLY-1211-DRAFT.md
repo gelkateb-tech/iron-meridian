@@ -22,7 +22,7 @@ Lines marked TODO are filled in before sending. Saved word for word to the shots
 
 ## Dev Build
 
-TODO: version number and link. Everything above except TODO is on it. Not merged to master: waiting for your OK.
+**Dev Build v86** (https://claude.ai/artifact/EKDR7pckn3hPkoJVuxoe7R), published 10 Dec 14:00 UTC with items 1-10. TODO: a later version if roads / world texture land before morning. Not merged to master: waiting for your OK.
 
 ## Questions waiting for you
 

@@ -12,6 +12,7 @@ Read first: docs/STANDING-RULES.md, then this section, then docs/OWNER-NOTES-202
 - **Running:** roads round two (worktree agent, Opus high, branch roads2-1210: dead-end dots, stubs, crossings with no junction, spur triangles; movement unchanged). World texture cloud session (render ~13:30 → ~00:30 UTC, mountain add-on after). Tripo session (credits 30 left; waits for top-up).
 - **Waits for the world texture:** clouds (realistic, on the globe, fade sooner), snow detail, preload/keep zoom levels.
 - **Morning:** Dev Build from this branch + ONE reply (finished, Dev Build, every question), merged with the Tripo session's list.
+- **Dev Build v86** published 14:00 UTC (version 1796911204-3dcf, 478 files; RELEASES.md). Byte ranges can't be tested from here; the world session was told to probe at runtime (Range bytes=0-0 → 206 or whole-pack fallback).
 - **Morning reply draft:** docs/MORNING-REPLY-1211-DRAFT.md (fill the TODO lines, then send once).
 
 - **10 Dec 12:45 UTC (overnight, owner rules verbatim in docs/OWNER-NOTES-2026-12-10.md "overnight rules").** Done since 11:15 and on this branch (60405d74 + later):
