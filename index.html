@@ -2273,7 +2273,7 @@ details.more[open] summary.btn{border-color:var(--cn-teal); box-shadow:inset 0 0
 /* the relation diamond */
 .dp-dm{position:relative; flex:none; display:inline-grid; place-items:center; width:var(--d); height:var(--d); color:#fff}
 .dp-dm::before{content:''; position:absolute; inset:14.6%; transform:rotate(45deg); background:linear-gradient(135deg, rgba(255,255,255,.18), rgba(0,0,0,.14)), var(--dc); border-radius:1px; box-shadow:0 0 0 1px rgba(4,10,13,.9), inset 0 0 0 1.5px rgba(255,255,255,.28), 0 2px 4px rgba(0,0,0,.45)}
-.dp-dm > .dpi{position:relative}
+.dp-dm > .dpi{position:relative} .dpi-pe{display:block; object-fit:contain; filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
 .dp-rs .dp-dm > .dpi{filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}   /* (the big diamonds only: 136 filtered icons would slow the list) */
 .dp-dm.want::after{content:''; position:absolute; inset:5%; transform:rotate(45deg); border:2px dashed #ffd27a; border-radius:2px}
 .dp-emb{position:absolute; right:-4px; bottom:-4px; display:grid; place-items:center; width:52%; height:52%; border-radius:50%; background:#18232a; box-shadow:0 0 0 1.5px #fff, 0 1px 3px rgba(0,0,0,.6)}
@@ -7616,7 +7616,9 @@ const DPI = {
   map:'<circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4z"/>',
   city:'<path d="M3 20.5V11h4.5v9.5M7.5 20.5V6.5L12 4v16.5M12 20.5V9h4v11.5M16 20.5v-7h5v7" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M1.8 20.5h20.4M9.3 8.5h1M9.3 11.5h1M9.3 14.5h1M13.6 12h.8M13.6 15h.8M4.8 14h1M4.8 17h1M18 16h1" stroke="currentColor" stroke-width="1.6"/>',
   shield:'<path d="M12 2.5l8 3v6c0 4.9-3.4 8.6-8 10.1-4.6-1.5-8-5.2-8-10.1v-6z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="1.8"/>'};
-const dpI = (k, sz = 20, fill = 'currentColor') => `<svg class="dpi" viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="${fill}" aria-hidden="true">${DPI[k] || ''}</svg>`;
+// TEST ONLY (peace icon options, owner 10 Dec): ?peaceIcon=dove|hand|flag swaps the Diplomacy peace glyph for a candidate picture (shield-framed painted pictures, 52:58 like the side buttons); default: today's icon
+let PEACE_OPT = null; /*@TEST*/PEACE_OPT = (/[?&]peaceIcon=(dove|hand|flag)\b/.exec(location.search) || [])[1] || null;/*@ENDTEST*/
+const dpI = (k, sz = 20, fill = 'currentColor') => k === 'peace' && PEACE_OPT ? `<img class="dpi dpi-pe" src="assets/art/peace-opt-${PEACE_OPT}.webp" alt="" width="${Math.round(sz*1.2*52/58)}" height="${Math.round(sz*1.2)}" draggable="false">` : `<svg class="dpi" viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="${fill}" aria-hidden="true">${DPI[k] || ''}</svg>`;
 // the six relations: colour, name (rules state rel.st)
 const DM_COL = {war:'#c8372d', truce:'#c47a12', peace:'#2f8a4a', nap:'#2f6db0', pass:'#1a9aa5', ally:'#7b52c7'};
 const REL_WORD = {war:'War', truce:'Ceasefire', peace:'Peace', nap:'Non-aggression pact', pass:'Right of way', ally:'Shared-intel alliance'};
@@ -18769,7 +18771,7 @@ if (location.protocol === 'file:' && window.__im) window.__im.hitOf = id => { co
 if (location.protocol === 'file:' && window.__im) Object.assign(window.__im, {cp:{get CP(){ return CP; }, plan:(kind, k, ids) => cpPlan(kind, k, ids), buildWhy:(p, k) => buildWhy(p, k), trainWhy:(p, t) => trainWhy(p, t), buildCost:(k, p) => buildCost(PLAYER, k, nextLvl(p, k), p), ucost:t => ucost(PLAYER, t), cities:() => cpCities().map(P => P.id), units:() => UT.slice(), render:() => renderSide(true)}});
 if (location.protocol === 'file:' && window.__im) Object.defineProperties(window.__im, {BV:{get:() => BV}, GEO:{get:() => GEO}, lodBand:{value:h => lodBand(h)}, provAtV:{value:(x, y) => provAt(x, y)}, provAtW:{value:(x, y, b) => provAtW(x, y, b)}, provAtCell:{value:(x, y) => { const c = worldToCell(...screenToWorld(x, y)); return c >= 0 ? G.prov[c] : -1; }}, PLAY:{get:() => PLAY}, provFill:{value:(p, b) => provFill(p, b)}, bvWantHi:{value:() => bvWantHi()}, bvHiWanted:{value:() => !GEO || !GEO.bv || view.s*HS0 < 36 || !!BV.f2}, coastSets:{value:() => ({L:COASTR, B0:COASTR_B0, H1:COASTR_HI1, H2:COASTR_HI, MID:COASTR_MID})}});   // real borders (.test/borders-real.js)
 if (location.protocol === 'file:' && window.__im) window.__im.rally = {route:(c, p) => rallyRoute(c, p), get mode(){ return rallyFor; }, get pick(){ return rallyPick; }, spawn:(n, p, t) => spawn(n, p, t), why:(c, p) => rallyWhy(c, p)};
-if (location.protocol === 'file:' && window.__im) window.__im.dp = {open:() => openDiplo(), nation:n => openNationPage(n), go:(v, n) => dpGo(v, n), trade:(n, o) => dpTradeOpen(n, o), html:() => diploHTML(), render:() => dpRender(), side:() => renderSide(true), get DV(){ return DV; }, NET, modalKind:() => modalKind, toast:(t, k) => toastShow(t, k || 'info', null)};   // (Diplomacy tests: .test/diplo-screens.js)
+if (location.protocol === 'file:' && window.__im) window.__im.dp = {dm:(st, sz) => dpDm(st, sz, 'Your'), open:() => openDiplo(), nation:n => openNationPage(n), go:(v, n) => dpGo(v, n), trade:(n, o) => dpTradeOpen(n, o), html:() => diploHTML(), render:() => dpRender(), side:() => renderSide(true), get DV(){ return DV; }, NET, modalKind:() => modalKind, toast:(t, k) => toastShow(t, k || 'info', null)};   // (Diplomacy tests: .test/diplo-screens.js)
 /*@ENDTEST*/
 document.addEventListener('visibilitychange', () => { if (document.hidden){ if (S) save(); bgPause(); } else bgResume(); });
 window.addEventListener('pagehide', () => { if (S) save(); bgPause(); });

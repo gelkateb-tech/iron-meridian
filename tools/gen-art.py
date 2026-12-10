@@ -971,6 +971,29 @@ for _i, _d in enumerate(RK_DESIGN, 1):
         "enamel-and-metal badge like the other attached icons, tilted slightly so it is seen in three-quarter view from slightly above, "
         "with depth on its edges. Bold, simple, chunky shapes with clear gaps between them, so the count reads at 24 pixels. The insignia "
         "is the only object: no ribbon, no pin, no backing card, no extra decoration beyond what is described.")
+# ---- PEACE ICON OPTIONS 1210 (owner, 10 December 17:10, point 5): three candidates for the Diplomacy "peace" icon, in the side buttons' look: the
+# same shield frame (SB_FRAME_PE, as the finished side button sent as picture 1), a bold painted picture inside that must read at 24 pixels.
+# Owner picks. assets/art-src/lb-pe-<dove|hand|flag>.png; tools/prep-peace.py makes assets/art/peace-opt-*.webp (no API call).
+LB_SB_REF = ['assets/art-src/lb-ref-sb.webp'] + LB_G2[:1]
+SB_FRAME_PE = ("Picture 1 is a finished button of a set: draw ONE more button of the same set, with exactly the same shield-shaped frame (flat top edge, "
+    "straight vertical sides, pointed bottom, about 52 units wide and 58 units tall, thick glossy dark slate-blue steel with a thin glowing "
+    "cyan-teal line along its inner edge, a light rim on the upper and left edges, a recessed inner shield-shaped panel), the same size, the same "
+    "soft studio light from the upper left, the same flat light grey background. Only the painted picture inside the panel differs. It must read as "
+    "PEACE at a glance even at 24 pixels: very bold, very simple, one big shape that fills most of the panel, high contrast against the panel, "
+    "no fine detail. ")
+SB_TAIL_PE = (" No text, no letters, no numbers, no real flags, no emblems, no red cross, no weapons. No outer glow or shadow plate outside the "
+    "frame: the frame itself is the outline.")
+LOBBY_PICS['lb-pe-dove'] = _lb('cut', '1:1', '1K', LB_SB_REF, SB_FRAME_PE + "The painted picture inside: a glossy painted white dove in flight, "
+    "wings raised and spread, seen from the side, holding a small green olive branch with a few leaves in its beak; soft grey-blue shading on the "
+    "white feathers so it keeps its shape. The panel behind it is a calm mid-blue so the white dove stands out strongly." + SB_TAIL_PE)
+LOBBY_PICS['lb-pe-hand'] = _lb('cut', '1:1', '1K', LB_SB_REF, SB_FRAME_PE + "The painted picture inside: a glossy painted handshake seen from "
+    "the side, two forearms in plain dark olive-green and dark navy sleeves clasping hands in the middle, big simple hands with warm skin tones "
+    "(one slightly lighter, one slightly darker), thumbs clearly over the grip; the clasp is the centre and fills the panel. The panel behind it is "
+    "a calm mid-blue." + SB_TAIL_PE)
+LOBBY_PICS['lb-pe-flag'] = _lb('cut', '1:1', '1K', LB_SB_REF, SB_FRAME_PE + "The painted picture inside: a glossy painted plain white flag of "
+    "truce on a slim brown wooden pole, the pole standing slightly slanted, the pure white cloth waving to the right with two soft folds and "
+    "light grey-blue shading, no emblem or marking at all on it. The panel behind it is a calm mid-blue so the white cloth stands out strongly." + SB_TAIL_PE)
+for _n in ('lb-pe-dove', 'lb-pe-hand', 'lb-pe-flag'): LOBBY_PICS[_n]['flat'] = True
 LB_OUT = {'21:9': (1680, 560), '1:1': (512, 512), '2:3': (480, 720), '16:9': (800, 450)}   # --prep-lobby sizes (a 21:9 picture: its middle 3:1 strip)
 LB_REVIEW = (
     "You are the quality checker for the menu and shop pictures of a strategy game. Picture 1 is the NEW picture to check. {refs}\n\n"
