@@ -1,4 +1,22 @@
-# Handoff: 2026-12-09 12:45 UTC (after Dev Build v85)
+# Handoff: 2026-12-10 06:00 UTC (Step 1b session, branch claude/compassionate-cray-r5zl80)
+
+Read first: docs/STANDING-RULES.md, then this section, then docs/OWNER-NOTES-2026-12-10.md (owner 01:41, verbatim: map pick, city look, Tripo HD), docs/OWNER-NOTES-2026-12-09.md (22:25, 23:45), docs/MAP-ZOOM-1209.md ("Texture tests, 10 December"), docs/QUEUE.md Step 1b/1c lines dated 2026-12-10.
+
+## Where things stand (10 December)
+
+- Session branch claude/compassionate-cray-r5zl80 (pushed). Not merged to master, no Dev Build since v85. On it: the plane badge fix (above the drawn plane), the flat far plane icon without its dark edge, the texture test tools (tools/map-tex-test.py, map-tex-blender.py, map-tex-gemini.py, map-tex-grade.py) and docs. Golden same.
+- **Step 1b (Opus, high): the owner picked the warm game look of way (c)** ('g' grade in tools/map-tex-grade.py) **with the mountain add-on at the close zooms**. NOW: build it into the game for the test areas (Ankara, the Amazon, the Caucasus), then in-game shots desktop + phone at every zoom, file size, phone speed, the before/after zoom clip; check own green, enemy red, borders and units stand out on the warm land (if lost, adjust those colours, not the land) and show the owner. Then the full world texture, then the part 3 items (QUEUE 1b).
+- Data: the public-domain data (NOAA ETOPO 2022, Natural Earth I) is on helper branch claude/mapdata-step1b-1796873631 (mapdata/README.md has the bounds). The world-wide 15"/30" downloads need the "iron-meridian" environment (env_0182vAUsXUopdyC6RzoocCWm; it allows www.ngdc.noaa.gov and naciscdn.org). This session could not move onto it; a new session started on it can.
+- Blender: pip bpy 5.3.1 works in a venv (python3.11 venv, `pip install bpy`), Cycles CPU, ~30 s a 1024 px frame.
+- **Step 2, first item (the city look)** waits for the owner's OK of the warm map in game. Brief verbatim in OWNER-NOTES-2026-12-10.md part 2.
+- **Step 1c Tripo**: cloud session session_01KVGBc1ap4jrvH7QKg7RrWZ (Opus, high), branch tripo-test, originals on tripo-originals. Owner 01:41 part 3 sent to it word for word (HD for all; owner topped up $20; batch: soldier C, transport B, four tanks, frigate HD; then in-game shots). Relay its replies to the owner word for word with pictures, and the owner's answers back.
+- Balances: Gemini about $15.8 (Tripo session spent ~$0.16 on concept redos). Tripo: 235 credits before the owner's $20 top-up; the Tripo session reads the new balance.
+
+---
+
+# Previous handoff (2026-12-09 12:45)
+
+## Handoff: 2026-12-09 12:45 UTC (after Dev Build v85)
 
 Start here in a fresh session. Read in this order:
 1. **docs/STANDING-RULES.md**: the owner's rules 1-3 and the 12:32 unit-concept rule, verbatim, plus every older standing rule. These override everything else.
