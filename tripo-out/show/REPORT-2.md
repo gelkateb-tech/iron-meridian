@@ -171,3 +171,8 @@ The owner: "HD for every Tripo model from now on." Tripo's balance after the own
 - In game (sheets5/, shots5/, clips5/): the squad riding, climbing out, standing in front of its parked transport and firing; the five tanks round Ankara; the HD frigate. Desktop and phone (3x). No page errors.
 - Speed (headless, software graphics, a busy machine): desktop 88.9 ms a frame with the Tripo sheets vs 101.1 without; phone size 30.9 vs 34.5.
 - Checks: golden same; rules unchanged.
+
+## Round 6 (10 December): the Europe tank in HD, and the full-roster plan (owner, 10 December 04:55)
+
+- The Europe tank remade in HD from its own picture: 40 credits (Tripo's own figure), balance **1,870**. Tripo laid it along the other axis like three of the others; turned a quarter in the renderer. All five tanks are now HD (sheets6/tripo-r6-five-tanks.jpg).
+- The full-roster plan in HD: tripo-out/show/ROSTER-HD-PLAN.md (sheets6/tripo-r6-roster-plan.jpg). The owner OK'd it at 05:55, Paratroopers and Marines as their own models included.
