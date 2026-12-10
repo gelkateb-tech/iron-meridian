@@ -12408,6 +12408,8 @@ function counter(c, a, L, n, selected, fighting, now){
 // heading, with a soft dark copy of it on the ground below (sh: its offset, css px; it slips sideways in a bank). False while the picture is not
 // loaded: the flat icon stands in
 const AIRSH = new Map();
+// the screen box [x0, y0, x1, y1] a w by h picture turned by rot about (x, y) really covers, padded 2 px (the badge stands above it)
+function airBox(x, y, w, h, rot){ const c = Math.abs(Math.cos(rot)), s = Math.abs(Math.sin(rot)), hx = (w*c + h*s)/2 + 2, hy = (w*s + h*c)/2 + 2; return [x - hx, y - hy, x + hx, y + hy]; }
 function airPic(kind, x, y, L, ang, sh){ const n = UART[kind] && UART[kind][0]; if (!n) return false; const Lp = L*1.6, px = Math.max(8, Math.round(Lp*dpr)), im = ART.sprite(n, px); if (!im) return false;
   const key = n + '|' + px; let sc = AIRSH.get(key);
   if (!sc){ const t = document.createElement('canvas'); t.width = im.width; t.height = im.height; const g = t.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#000'; g.fillRect(0, 0, t.width, t.height);
@@ -12415,7 +12417,7 @@ function airPic(kind, x, y, L, ang, sh){ const n = UART[kind] && UART[kind][0]; 
     if (AIRSH.size > 80) AIRSH.clear(); AIRSH.set(key, sc); }
   const f = Lp/im.width, pd = sc.pd*f;
   if (sh){ ctx.save(); ctx.translate(x + sh[0], y + sh[1]); ctx.rotate(ang + Math.PI/2); ctx.globalAlpha *= 0.3; ctx.drawImage(sc, -Lp/2 - pd, -Lp/2 - pd, Lp + 2*pd, Lp + 2*pd); ctx.restore(); }
-  ctx.save(); ctx.translate(x, y); ctx.rotate(ang + Math.PI/2); ctx.drawImage(im, -Lp/2, -Lp/2, Lp, Lp); ctx.restore(); return true; }
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang + Math.PI/2); ctx.drawImage(im, -Lp/2, -Lp/2, Lp, Lp); ctx.restore(); return airBox(x, y, Lp, Lp, ang + Math.PI/2); }
 // a wing in flight as the picture it has parked at its base (owner 2026-12-02, C10 option C): its group-and-level picture (the Air Superiority Fighter its one
 // flying picture, as parked: owner 2026-11-30, B5), never smaller than when parked (at most 2.4 times the old flight picture), with depth: a soft ground
 // shadow that falls further from the plane the higher it flies, and a stronger roll in turns (the plane and its shadow narrow). False while the type has no
@@ -12425,7 +12427,7 @@ function airLook(a, x, y, L, ang, alt, bank){ const ut = wingT(a); if (!TMG[ut])
   const Ag = tmArtGeom(ut, n0), Lp = Math.min(Math.max(L*1.6, Ag.k*view.s), L*1.6*2.4), px = figBucket(Lp*dpr), im = ART.sprite(n0, px, {clean:1}); if (!im) return false;   // (the picture and its blurred shadow are made in the ground figures' size steps (19% apart, never drawn larger than made) and drawn at the exact size: a plane that climbs, or a zoom, reuses them; the soft shadow is made at half that size, a quarter of the blur work and the memory, and drawn scaled up)
   const ga = ctx.globalAlpha, rot = ang + Math.PI/2, sh = figShadow(n0, Math.max(8, px >> 1));
   if (sh){ const S2 = Lp*(1 + 2*sh.pad), o = Lp*(0.18 + 0.42*alt); ctx.save(); ctx.globalAlpha = ga*0.32; ctx.translate(x + o*0.7, y + o); ctx.rotate(rot); ctx.scale(1 - 0.3*Math.abs(bank), 1); ctx.drawImage(sh, -S2/2, -S2/2, S2, S2); ctx.restore(); }
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); if (bank) ctx.scale(1 - 0.18*Math.abs(bank), 1); ctx.drawImage(im, -Lp/2, -Lp/2, Lp, Lp); ctx.restore(); return true; }
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); if (bank) ctx.scale(1 - 0.18*Math.abs(bank), 1); ctx.drawImage(im, -Lp/2, -Lp/2, Lp, Lp); ctx.restore(); return airBox(x, y, Lp, Lp, rot); }
 // a flat aircraft icon in flight: the unit's silhouette (UICON) in its side's light tone with a dark casing, turned to its heading (the icons are
 // drawn nose up; the side-on helicopter and truck stay level, facing their way)
 const AIRC = new Map();
@@ -12436,8 +12438,9 @@ function casedIconC(t, W, col){ const key = t + '|' + W + '|' + col + '|' + dpr;
 function flatAir(t, x, y, L, ang, col, sh){ const W = Math.max(8, Math.round(L*1.25*dpr)), c = casedIconC(t, W, col); if (!c) return false;
   const side = t === 'heli' || t === 'truck', flip = side && Math.cos(ang) < 0, rot = side ? 0 : ang + Math.PI/2, w = c.width/dpr, h = c.height/dpr;
   if (sh && !side){ const s0 = uiconC(t, W, '#000000'); ctx.save(); ctx.globalAlpha *= 0.22; ctx.translate(x + sh[0], y + sh[1]); ctx.rotate(rot); ctx.drawImage(s0, -s0.width/dpr/2, -s0.height/dpr/2, s0.width/dpr, s0.height/dpr); ctx.restore(); }
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); if (flip) ctx.scale(-1, 1); ctx.drawImage(c, -w/2, -h/2, w, h); ctx.restore(); return true; }
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); if (flip) ctx.scale(-1, 1); ctx.drawImage(c, -w/2, -h/2, w, h); ctx.restore(); return airBox(x, y, w, h, rot); }
 const airTone = o => sideHi(sideOf(o));
+const airBoxes = new Map();   // per wing id: the screen box its picture was drawn in this frame
 let MONO = 'IBM Plex Mono, monospace', BODY = 'Barlow, sans-serif', DISPLAY = 'Impact, sans-serif';
 // the view's x is free (the map wraps east-west); its scale never below the zoom-out limit (a resize or rotation zooms in round the middle), and
 // its y keeps the world's top and bottom edges at or past the screen's (the world fills the height: no band of nothing over the Arctic)
@@ -14053,7 +14056,7 @@ function draw(now){ draw.now = now;
   FXM.PLATECLIP = null; FXM.PLATEBOX = plateBoxes(hits);   // (this frame's plates; the aircraft below are not in it)
   drawIntelLegend(vis, unkA.length);
   // aircraft in flight: formation of jets with contrails
-  const dtV = Math.min(0.1, (now - (draw.lastT || now))/1000), airLbl = []; draw.lastT = now; WBADGE.clear();
+  const dtV = Math.min(0.1, (now - (draw.lastT || now))/1000), airLbl = []; draw.lastT = now; WBADGE.clear(); airBoxes.clear();
   for (const a of S.armies){ if (!a.air || !count(a)) continue; const v = wingVis(a, now, dtV); if (!v) continue; animFast();
     const pU = a.owner !== PLAYER && loWing(a) ? (c0 => c0 >= 0 ? G.prov[c0] : -1)(worldToCell(v.x, v.y)) : -1, lo = a.owner !== PLAYER && loHidden(a, PLAYER, pU), spot = pU >= 0 && !!a.fly && !lo;   // a foreign Stealth Bomber wing no SAM or jammer of yours is close to (spot: one is)
     if ((!armyVisible(a, vis) && !visAt(vis, v.x, v.y) && !spot) || (a.owner !== PLAYER && a.u.drone && uavLv(a.owner) >= 3 && !uavSpotted(v)) || lo){   // stealthy UAVs (III+) only show near your air defence or under your AWACS; stealth bombers only near your SAMs and jammers
@@ -14090,7 +14093,8 @@ function draw(now){ draw.now = now;
       // bank: the plane narrows across its heading while it turns, and its shadow slips sideways
       const bq = 1 - 0.2*Math.abs(bank), bsh = Math.max(3, 0.1*Dp)*bank, shx = -sa0*bsh, shy = ca0*bsh, banked = Math.abs(bank) > 0.02;
       if (banked){ ctx.save(); ctx.translate(px0, py0); ctx.rotate(ang); ctx.scale(1, bq); ctx.rotate(-ang); ctx.translate(-px0, -py0); }
-      if (!(hexPx >= 14 && (airLook(a, px0, py0, Dp, ang, alt, bank) || airPic(kind, px0, py0, Dp, ang, [shx + 2 + 7*alt, shy + 3 + 14*alt])))) flatAir(kind, px0, py0, Dp, ang, airTone(a.owner), [shx + 2 + 7*alt, shy + 3 + 14*alt]);
+      const abx = (hexPx >= 14 && (airLook(a, px0, py0, Dp, ang, alt, bank) || airPic(kind, px0, py0, Dp, ang, [shx + 2 + 7*alt, shy + 3 + 14*alt]))) || flatAir(kind, px0, py0, Dp, ang, airTone(a.owner), [shx + 2 + 7*alt, shy + 3 + 14*alt]);
+      if (abx) airBoxes.set(a.id, abx);   // (the box really drawn: the badge goes above it)
       if (banked) ctx.restore(); }
     if (a.owner === PLAYER){ ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(226,162,61,.5)'; ctx.lineWidth = 1.2; const [tx, ty] = toScreenFrom(v.x, x, T.x, T.y); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(...(phB ? toScreenFrom(v.x, x, B.x, B.y) : [tx, ty])); ctx.stroke(); ctx.restore(); }   // (from the wing's own copy: the line keeps to its flight)
     // the wing's badge (owner, 2026-11-30, item 6: "the same badge as every other unit: flag on top, then the count"): the flag at its real
@@ -14098,7 +14102,7 @@ function draw(now){ draw.now = now;
     // its pictures; zoomed out the far marker (the side-colour square with the white diamond) just above it, the two cross-fading over the same band
     // of zoom as the ground badges (tmU). Badges of wings flying close together are stacked apart (never one over the other)
     { const wsel = a.id === sel.army || sel.group.includes(a.id), minor = a.owner !== PLAYER && (a.owner === NEUTRAL || !atWar(PLAYER, a.owner)), n = count(a), tk = forceSide(a), ic = ucIcon(wingT(a), a.owner);
-      const U = tmOn() ? tmU(hexPx) : 0, ta = ucTagA(U), da = ucDiaA(U), near = ta >= 0.5, D = plateDims(n, 1, minor, near), top = y + bob - Lf*0.5;
+      const U = tmOn() ? tmU(hexPx) : 0, ta = ucTagA(U), da = ucDiaA(U), near = ta >= 0.5, D = plateDims(n, 1, minor, near), top = Math.min(y + bob - Lf*0.5, (airBoxes.get(a.id) || [0, 1e9])[1] - 3);
       let by = top - (near ? PLATE_GAP + D.h/2 + 3 : 2 + D.h/2), bx = x; const bw = D.w + D.ox + 4, bh0 = D.h + 4;
       for (let t = 0; t < 4; t++){ const q = airLbl.find(r => Math.abs(r[0] - bx) < (r[2] + bw)/2 && Math.abs(r[1] - by) < (r[3] + bh0)/2); if (!q) break; by = q[1] - (q[3] + bh0)/2 - 1; }
       airLbl.push([bx, by, bw, bh0]); const ga = ctx.globalAlpha, rc = [], kA = counter.ang, kD = counter.dug; counter.ang = null; counter.dug = false;   // (no heading chevron, no dug-in shield in the air)
