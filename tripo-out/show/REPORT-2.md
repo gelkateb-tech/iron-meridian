@@ -207,3 +207,10 @@ Sheets: 412 files, 209 MB for every Tripo model so far (8 files a model, about 1
 Originals: the 46 HD models and their full-size renders are on tripo-originals.
 
 Round 7 status (2026-12-10 16:30 UTC): all 46 models in game behind ?tripo=1; every type's shots and clips in shots7/ and clips7/ (desktop and phone). Balance 30, spending stopped until the owner's top-up. Clean speed run (idle machine, middle of 5): Tripo at or under today's on every type, except the contract vehicles on desktop at 59.8 against 57.4 ms (inside the run-to-run spread). Owner reply and morning list: shots messages/2026-12-10/15-24-reply-tripo.md and 16-28-reply-tripo.md. Open for the owner: top-up, soldier poses, picture sheet rows, and the 18 look-alikes in OK'd pictures.
+
+Part B (owner 2026-12-10 16:48), status 22:45 UTC. Standing rule C, word for word: "When you don't know what I want on anything I'd see or feel in the game (looks, sizes, what shows on the map, how something plays), don't pick it yourself. Put the question on my list, park that item, and keep going with other queued work that's already decided. Never stop working because of a question, and never guess either." "Nothing merges to master without my OK."
+- B1: waits for the top-up on Tripo's side (balance 30). Steps ready: R7 crui, carr, drone, sdrone, swarm (25 models).
+- B2: rigid-gun walk in tools/tripo-render.html (rigidGun); Contract Riflemen pose B steps solb-mrif-* in tools/tripo.js (75 credits), first; the other three after the owner's OK.
+- B3: new pictures rd-*/rd2-* (assets/art-src); sheets in sheets8/ and on shots 2026-12-10/tripo-redo/. Nothing built until the owner picks.
+- B4: no drawn outlines on any of the 46 built models' pictures (a measurement, then by eye).
+- B5: option pictures opt1-sam-*, opt2-mlrs-*; owner picks.
