@@ -80,7 +80,7 @@ const r7Ground = (id, glb, L, sh, gun, camo, gunHigh = 0.45) => {
 };
 for (const [t, [L, sh, gun, gh]] of Object.entries(R7G)) for (const doc of DOCS) r7Ground(`${t}-${doc}`, `/tripo-out/glb/${t}-${doc}-hd.glb`, L, sh, gun, PAINT[doc].camo, gh);
 // the three contract vehicles (the same for every nation, their picture's own paint: no doctrine camouflage), sized as the game's 'hmv' (5.2 m, 0.62)
-for (const t of ['mgrd', 'mmad', 'mdrn']) r7Ground(`${t}-merc`, `/tripo-out/glb/${t}-merc-hd.glb`, 5.2, 0.62, t === 'mgrd', null);
+for (const t of ['mgrd', 'mmad', 'mdrn']) r7Ground(`${t}-merc`, `/tripo-out/glb/${t}-merc-hd.glb`, 5.2, 0.62, false, null);   // (no muzzle flash: the Guards' roof gun points sideways in its model, so a flash could not sit at its muzzle; a small rock, the game draws the shot)
 // AIRCRAFT as the fighter (32 headings x level / banking left / banking right), each sized from TMG at the fighter's sharpness (the helicopter banks
 // less). The helicopter's still blades are replaced by a spinning-rotor disc (tripo-render.html addRotorDisc; rotorCut in r7-fit.json if 'auto' misjudges).
 const R7A = { jet: [16.5, 0.86], asf: [19.5, 0.98], heli: [17, 0.82] };

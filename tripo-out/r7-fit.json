@@ -83,6 +83,10 @@
   "tint": 0.41,
   "yaw": 4.712389
  },
+ "mgrd-merc": {
+  "gunAbove": "bow",
+  "tint": 0.51
+ },
  "mlrs-europe": {
   "yaw": 4.712389
  },

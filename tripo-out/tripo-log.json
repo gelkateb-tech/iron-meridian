@@ -942,8 +942,23 @@
     "mgrd-merc-hd": {
       "task_id": "4d09a41b-b117-4c53-a7ff-fa7318abd959",
       "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T12:00:07.145Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/mgrd-merc-hd.glb",
+      "render": "glb/mgrd-merc-hd-render.img",
+      "balance_after": 110
+    },
+    "mmad-merc-hd": {
+      "task_id": "fefee060-a0de-44d4-82df-d967a742c091",
+      "expected_cost": 40,
       "status": "running",
-      "created": "2026-12-10T12:00:07.145Z"
+      "created": "2026-12-10T12:01:31.422Z"
     }
   },
   "balance_checks": [
