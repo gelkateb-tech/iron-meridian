@@ -105,16 +105,23 @@ Start here in a fresh session. Read in this order:
 1. **Step 1b: map texture and zoom** (Opus, high). Free part first: a slow zoom recording globe to close-up, desktop and phone, every switch point and why. Then 2-3 ways to make the texture (Blender from public-domain data / Gemini / mix; can Blender run in the cloud container?), tested on Ankara at every zoom, desktop and phone, file size and phone speed. Cost first, before/after zoom clip, **wait for the owner's pick**. The part 3 additions (city diamonds out, one resource bubble everywhere, decluttered names, later port anchors, satellite-photo clouds also on the globe and fading sooner, soft day/night edge keeping the glow, preloaded zoom levels tuned on the final texture, snow detail, roads round two) are in its scope now, so the map and zoom are reworked once. Photos: shots/2026-12-09/owner-refs/ (fetch shots with an explicit refspec).
 2. Then the rest of Step 1 in docs/QUEUE.md order (1c Tripo, 1d name and logo, 1e flags, 1f casualties, 1g quick fixes, 1h art pass). 1g and 1h do not depend on the map and can run beside 1b if the owner wants speed.
 
-## Open questions for the owner
+## Open questions for the owner (10 Dec 23:00 UTC; each item parked, other decided work goes on)
 
-- The gold table's 10 questions (they answer separately).
-- Closing the five old branches (blocked here).
-- The War Cabinet Extras button at the Mercenary Outpost (untested, left out).
+- Hosting: A Cloudflare Pages or B Netlify (docs/HOSTING-PROPOSAL.md), and whether to add a login lock. Master (Tripo units) is over the Dev Build host's limits, so it cannot be published there.
+- A4/A5 fixes: put them on a claude.ai Dev Build without the Tripo units? (The session branch has not merged master, so it can still publish.)
+- Planes on top: only the same owner's planes go over ground units today. Should allies count as the same side?
+- Clouds point 9 (rain storms are rules: they ground aircraft and slow forces): a keep them shown another way / b draw rain like the blizzards / c remove rain storms from the rules.
+- Tripo: all nations' units; the old look flashing before a sheet loads; mixed looks.
+- City size table (docs/CITY-*.md, the cities test report). Growth 1%/day. Supertall.
+- Dug-in icon zoom: the proposed value comes with the fixes-1210b shots.
+- Win limits options; the gold table's 10 questions.
+- Older lists still open: icons (7), bubbles (rim, held points, anchors, fade bands, sizes, fixtures), plane landing (6), Nuclear Sub (9), globe (7), roads (Ankara layout, junction dots).
+- Closing the five old branches (blocked here). The War Cabinet Extras button at the Mercenary Outpost (untested, left out).
 
 ## Balances
 
-- **Gemini:** about $16.7 (tools/gen-art.py guard; floor $5; cost first; stop and ask past $12 in one job).
-- **Tripo:** 335 credits.
+- **Gemini:** about $12.3 (10 Dec evening; tools/gen-art.py guard; floor $5; cost first; stop and ask past $12 in one job).
+- **Tripo:** 30 credits at 22:16 UTC 10 Dec (the owner's $32 top-up had not arrived yet).
 
 ## Rules a new session must keep (short; full text in docs/STANDING-RULES.md)
 
