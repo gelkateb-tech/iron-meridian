@@ -9,7 +9,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLACES = {   # name: (lat, lon, extra zoom-probe args)
     'ankara': (39.93, 32.86, []), 'amazon': (-3.10, -60.02, []), 'caucasus': (43.35, 42.44, ['--war', 'Russia']), 'sahara': (24.5, 9.5, []),
     'himalaya': (27.99, 86.93, []), 'siberia-arctic': (72.6, 127.0, []), 'us-midwest': (41.9, -93.4, []), 'southeast-asia': (17.5, 102.5, []),
-    'australia': (-25.3, 131.0, [])}
+    'australia': (-25.3, 131.0, []),
+    # page-seam close-ups: a corner of the r 5 regions, so the region edges (and page edges) of every level cross at the screen's middle
+    # (marked by two short red ticks left and right of it, clear of the ground under the corner)
+    'seam-mountains': (33.3222, 109.6523, []), 'seam-plains': (33.3222, -103.1822, [])}
 HEX = [12, 31, 146.8, 240]
 
 def font(n):
@@ -25,6 +28,9 @@ def sheet(src, dk, title, out):
     for k, (im, r) in enumerate(zip(ims, rows)):
         x, y = (k % cols)*cw, 36 + (k//cols)*ch; S.paste(im.resize((cw, ch), Image.LANCZOS), (x, y))
         d.rectangle((x + 6, y + 6, x + 150, y + 32), fill=(0, 0, 0)); d.text((x + 12, y + 9), f"hex {r['hexPx']:.0f}", fill=(255, 255, 255), font=font(18))
+        if 'seam' in title:   # (the corner: the place is in the middle of the map area)
+            k = cw/im.size[0]*im.size[0]/(1440 if dk == 'desk' else 393); mx, my = x + (r.get('mapLeft', 0) + r['mapW']/2)*k, y + (r.get('mapTop', 0) + r['mapH']/2)*k
+            for sx in (-1, 1): d.line((mx + sx*6, my, mx + sx*16, my), fill=(255, 0, 0), width=2)
     S.save(out, quality=86)
 
 def main(out, names, extra):

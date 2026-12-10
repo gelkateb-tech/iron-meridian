@@ -105,6 +105,12 @@ def bil_e(img, lon, lat, w, n, d, wrap):
     return r0*(1 - ey(dy)) + r1*ey(dy)
 
 # ---- way (c), with each texel row's own ground size ----
+# Two fixes found on the whole world (not visible in the test areas): one swatch tile laid again and again over a wide even ground (the
+# Greenland ice, the Amazon canopy at r 5) shows as a regular pattern, stripes or a grid of dots. So a swatch copy whose tile spans under
+# SWQ[1] texels fades to its own mean colour (none of its detail left at SWQ[0] texels: the far levels, the second, smaller copy), and the
+# tiles' placement is shifted smoothly in world space, WARP[0] of a tile over WARP[1] tiles, so the repeats no longer line up.
+SWQ = tuple(float(v) for v in os.environ.get('MTX_SWQ', '8,32').split(','))
+WARP = tuple(float(v) for v in os.environ.get('MTX_WARP', '0.35,4').split(','))
 def slope_rows(h, mpp_r):
     gy, gx = np.gradient(h); return np.degrees(np.arctan(np.hypot(gx, gy)/mpp_r))
 
@@ -138,6 +144,8 @@ def albedo_c(a, lon, lat, mpp_r, water, snow, rock, w):
     S = MT.swatches(); km = MT.SW_KM*1000; kpx = (mpp_r[:, 0]/(km/1024)).astype(np.float64)
     LON, LAT = lon[None, :], lat[:, None]
     X = (LON*111.32*np.cos(np.radians(LAT)))*1000/km; Y = np.broadcast_to((-LAT*110.57)*1000/km, X.shape)
+    if WARP[0] > 0:   # (the tiles' long-range regularity broken: their placement shifted smoothly, WARP[0] of a tile over WARP[1] tiles)
+        X, Y = X + WARP[0]*warp_noise(X/WARP[1], Y/WARP[1], 11), Y + WARP[0]*warp_noise(X/WARP[1], Y/WARP[1], 12)
     X2, Y2 = (X*0.799 - Y*0.602)/0.37 + 0.31, (X*0.602 + Y*0.799)/0.37 + 0.67
     ws = {}
     for i, cl in enumerate(MT.CLASSES): ws[cl[3]] = ws.get(cl[3], 0) + w[..., i]
@@ -149,7 +157,9 @@ def albedo_c(a, lon, lat, mpp_r, water, snow, rock, w):
         key = (id(t), k)
         if key not in BD: BD[key] = np.ascontiguousarray(MT.box_down(t, k), np.float32)
         tt = BD[key]; h, wd = tt.shape[:2]
-        return cv2.remap(tt, ((XX % 1)*wd).astype(np.float32), ((YY % 1)*h).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
+        v = cv2.remap(tt, ((XX % 1)*wd).astype(np.float32), ((YY % 1)*h).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
+        q = min(1.0, max(0.0, (1024/k - SWQ[0])/(SWQ[1] - SWQ[0])))   # (a tile only a few texels across repeats as a regular pattern,
+        return v if q >= 1 else q*v + (1 - q)*tt.reshape(-1, 3).mean(0)   #  moire ripples over a wide even ground: it fades to its mean)
     for k, wk in ws.items():
         if float(np.max(wk)) < 1e-4: continue
         t, mean = S[k]; smp = np.zeros_like(a)
@@ -172,7 +182,7 @@ MOT_STD = 0.261/0.81/math.sqrt(1 + 0.6**2 + 0.35**2)   # (the test normalised it
 #  deviation of 0.261 of the peak, measured over 33 seeds; a cubic-interpolated unit lattice has a deviation of about 0.81)
 def hashn(ix, iy, o):
     """a fixed normal random number for each lattice point (ix, iy) of octave o"""
-    h = (ix.astype(np.uint64)*np.uint64(0x9E3779B97F4A7C15) ^ iy.astype(np.uint64)*np.uint64(0xC2B2AE3D27D4EB4F) ^ np.uint64(o*0x165667B19E3779F9 + 0x27D4EB2F165667C5))
+    h = (ix.astype(np.uint64)*np.uint64(0x9E3779B97F4A7C15) ^ iy.astype(np.uint64)*np.uint64(0xC2B2AE3D27D4EB4F) ^ np.uint64((o*0x165667B19E3779F9 + 0x27D4EB2F165667C5) % 2**64))
     for s, m in ((33, 0xFF51AFD7ED558CCD), (33, 0xC4CEB9FE1A85EC53)): h = (h ^ (h >> np.uint64(s)))*np.uint64(m)
     h ^= h >> np.uint64(33)
     u1 = ((h >> np.uint64(11)).astype(np.float64) + 0.5)/2.0**53; u2 = (((h*np.uint64(0x9E3779B97F4A7C15)) >> np.uint64(11)).astype(np.float64) + 0.5)/2.0**53
@@ -199,6 +209,13 @@ def mottle_world(wx, wy, r, amp=0.04):
         for k in range(4): col += rowi[iy - gy[0] - 1 + k]*wys[k][:, None]
         n += a*col
     return 1 + amp*n*MOT_STD
+
+def warp_noise(u, v, o):
+    """smooth value noise (cubic, unit lattice) at u, v (2-D arrays), about -1..1, the same everywhere in the world"""
+    iu = np.floor(u).astype(np.int64); iv = np.floor(v).astype(np.int64); wu = cubic_w(u - iu); wv = cubic_w(v - iv); out = np.zeros(u.shape, np.float32)
+    for a in range(4):
+        for b in range(4): out += hashn(iu - 1 + a, iv - 1 + b, o)*wu[a]*wv[b]
+    return out*0.6
 
 def grade(c, mot):
     """tools/map-tex-grade.py grade 'g' (the warm game look), the mottle given (world space)"""

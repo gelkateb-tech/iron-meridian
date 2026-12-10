@@ -24,7 +24,7 @@ const DEV = {desk:{viewport:{width:1440, height:900}, deviceScaleFactor:2, isMob
     if (arg('war')) console.log('war:', await p.evaluate(names => { const im = window.__im, out = []; for (const n of names){ const N = im.S.nations.find(x => x.name === n); if (N){ im.fix.declareWar(im.S.nations.find(x => x.name === 'Turkey').id, N.id); out.push(n); } } im.redraw(); return out; }, arg('war').split(',')));   // (--war A,B: at war with these, so the enemy red shows)
     if (NOON) await p.evaluate(lon => { const S = window.__im.S; S.sunOff = 0; S.hour = Math.floor(S.hour/24)*24 + 24 + Math.round(((12 - lon/15) + 48) % 24); window.__im.redraw(); }, LON);   /* (--noon: local noon at the place, as tools/road-shots.js does) */
     const MAP = await p.evaluate(() => { const r = document.getElementById('map').getBoundingClientRect(), sd = document.getElementById('side'), q = sd && sd.offsetParent ? sd.getBoundingClientRect() : null;
-      const w = q && q.width < r.width*0.6 && q.left > r.left + r.width*0.4 ? q.left - r.left : r.width; return { w, h: r.height }; });
+      const w = q && q.width < r.width*0.6 && q.left > r.left + r.width*0.4 ? q.left - r.left : r.width; return { w, h: r.height, top: r.top, left: r.left }; });
     const settle = async () => { for (let i = 0, ok = 0; i < 300 && ok < 3; i++){ await p.waitForTimeout(150); ok = await p.evaluate(() => { const w = window.__im.zoomState().why; return !w.dtBusy && !w.dtJob && !w.dtReady && !w.dtHold && !w.sea && !w.mtx && !w.snow && !w.lite && !(w.q > 0) && !(w.sq > 0); }) ? ok + 1 : 0;   /* (the ground's own jobs only: mapBusy() also counts CITY_PEND, which never clears at some views, see the Step 1b report) */ } await p.waitForTimeout(300); };
     const s0 = await p.evaluate(() => window.__im.zoomState().minS), s1 = 20, rows = [];
     const HEX = arg('hex') ? arg('hex').split(',').map(Number) : null;   // (--hex: these hex sizes only, in css px: view.s = hex/12)
@@ -34,6 +34,6 @@ const DEV = {desk:{viewport:{width:1440, height:900}, deviceScaleFactor:2, isMob
       await settle(); if (arg('cwait') && s*12 >= 100) await p.waitForTimeout(+arg('cwait'));   // (--cwait ms: close in, time for the city bakes, which settle() does not wait for)
       const r = await p.evaluate(() => window.__im.zoomState());
       const f = path.join(OUT, `${dk}-${String(i).padStart(2, '0')}.png`); await p.screenshot({ path: f });
-      rows.push(Object.assign({i, file:path.basename(f), mapW:MAP.w, mapH:MAP.h}, st, r)); console.log(dk, i, r.s.toFixed(3), 'hex', r.hexPx.toFixed(1), 'dt', r.dtAlpha.toFixed(2), 'b' + r.dtBucket, r.far, 'lod' + r.lod, r.coast); }
+      rows.push(Object.assign({i, file:path.basename(f), mapW:MAP.w, mapH:MAP.h, mapTop:MAP.top, mapLeft:MAP.left}, st, r)); console.log(dk, i, r.s.toFixed(3), 'hex', r.hexPx.toFixed(1), 'dt', r.dtAlpha.toFixed(2), 'b' + r.dtBucket, r.far, 'lod' + r.lod, r.coast); }
     fs.writeFileSync(path.join(OUT, dk + '.json'), JSON.stringify(rows, null, 1)); await ctx.close(); }
   await b.close(); if (errors.length){ console.log('page errors:', errors.slice(0, 5)); process.exit(1); } })().catch(e => { console.error(e); process.exit(1); });

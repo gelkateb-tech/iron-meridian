@@ -6114,7 +6114,8 @@ function dtFarFinish(J, img){ DT.pend.delete(J.key); const T = GEO.terrain; if (
 // add-on over the r 5 pages. Page edges are snapped to device pixels, so neighbouring pages meet without a hairline. Pages not drawn for a
 // while are dropped past MTX.cap. ?tex=0: today's ground only (the before/after shots).
 const MTX_W = /*MTXW*/null/*MTXW*/;
-const MTX = {drawn:[], deep:0.5, grey:0.85, pend:0, n:0, tick:0, L:null,   // (deep: the strength of the tint's deepening coat over the new ground; grey: how much of the grey tint is taken out there; see the political tint in renderPart)
+const MTX = {drawn:[], deep:0.5, grey:0.85, pend:0, n:0, tick:0, got:0, L:null,   // (got: bytes fetched, for tools/map-tex-speed.js)
+    // (deep: the strength of the tint's deepening coat over the new ground; grey: how much of the grey tint is taken out there; see the political tint in renderPart)
   cap:typeof window !== 'undefined' && 'ontouchstart' in window ? 72 : 160,   // (decoded pages kept: 1 MB each)
   on:typeof location === 'undefined' || !/[?&]tex=0\b/.test(location.search)};
 function mtxInit(){ if (MTX.L || !MTX_W) return MTX.L;
@@ -6131,8 +6132,8 @@ function mtxLoad(L, e){ e.st = 1; MTX.pend++; const P = L.packs[e.k], blob = b =
   const next = () => { const W = P.wait; P.wait = []; for (const w of W){ MTX.pend--; mtxLoad(L, w); } };
   x.onload = () => { const b = x.response;
     const ok = x.status === 200 || x.status === 206 || x.status === 0;   // (0: file://, which may or may not honour the range)
-    if (ok && b && b.byteLength === P.size){ P.range = false; P.buf = b; decode(blob(new Uint8Array(b, e.off, e.len))); }   // (the host ignored the range: the whole pack, kept and sliced)
-    else if (ok && b && b.byteLength === e.len){ P.range = true; decode(blob(b)); }
+    if (ok && b && b.byteLength === P.size){ P.range = false; P.buf = b; MTX.got += b.byteLength; decode(blob(new Uint8Array(b, e.off, e.len))); }   // (the host ignored the range: the whole pack, kept and sliced)
+    else if (ok && b && b.byteLength === e.len){ P.range = true; MTX.got += e.len; decode(blob(b)); }
     else fail();
     next(); };
   x.onerror = () => { P.busy = false; fail(); for (const w of P.wait){ w.st = 0; MTX.pend--; } P.wait = []; };
@@ -6155,7 +6156,7 @@ function mtxDraw(c, vx0, vy0, vx1, vy1, CV){ MTX.drawn = []; if (!MTX.on || !mtx
     if (im){ c.drawImage(im, d[0], d[1], d[2], d[3]); MTX.drawn.push([x, y, Ls[b].S]); return; }
     for (let k = b - 1; k >= 0; k--){ const q = 1 << (b - k), pi = Math.floor(i/q), pj = Math.floor(j/q), pim = mtxPg(Ls[k], pi, pj, k === 0);   // (not in yet: a coarser page's piece; only the coarsest is fetched for it)
       if (!pim) continue; c.drawImage(pim, (i - pi*q)*PX/q, (j - pj*q)*PX/q, PX/q, PX/q, d[0], d[1], d[2], d[3]); MTX.drawn.push([x, y, Ls[b].S]); return; } });
-  for (let k = b + 1; k < Ls.length; k++){ const L = Ls[k], a = al[k], pre = !a && need >= 0.5*Ls[k - 1].r;   // (the next finer level loads ahead, from half way)
+  for (let k = b + 1; k < Ls.length; k++){ const L = Ls[k], a = al[k], pre = !a && al[k - 1] >= 0.5;   // (the next finer level loads ahead once the one below it is half faded in)
     if (!a && !pre) break;
     const hideIf = k + 1 < Ls.length && L.r >= 10 && al[k + 1] >= 1 ? Ls[k + 1] : null;   // (an add-on page under a whole finer add-on level whose pages are in: hidden)
     each(L, (i, j, x, y) => { const im = mtxPg(L, i, j, true); if (!im || !a) return;
