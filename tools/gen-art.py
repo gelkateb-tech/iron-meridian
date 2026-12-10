@@ -904,7 +904,7 @@ LOBBY_PICS['lb-ic-air'] = _lb('cut', '1:1', '1K', LB_G2, "A small icon of a jet 
     "single dark navy blue (#1d2c45) with soft lighter-blue gloss highlights and a few fine light panel lines, so it still reads as a "
     "dark navy silhouette on a white tile. An original, made-up swept-wing fighter jet seen straight from ABOVE (a top-down plan "
     "view), flying diagonally with its nose to the upper right at 45 degrees: a long slim fuselage with a pointed nose, a small "
-    "canopy, two broad swept main wings, two smaller tailplanes and two engine nozzles at the back. It must not resemble any real "
+    "canopy, two broad swept main wings, two smaller tailplanes and two engine nozzles at the back. The aircraft is PERFECTLY SYMMETRICAL about its own long axis (the left wing and tailplane are exact mirror images of the right ones), flat and not banked or tilted, like a flat silhouette plan view of a plane, the whole picture only turned 45 degrees. It must not resemble any real "
     "aircraft. The whole aircraft, wing tips included, fits inside the frame and fills about 85 percent of its diagonal. It must read "
     "as an aeroplane at 16 pixels: bold and simple, a wide wingspan, no clutter, no missiles, no markings, no roundels.")
 LOBBY_PICS['lb-ic-dug'] = _lb('cut', '1:1', '1K', LB_G2, "A small icon meaning 'dug in' for the badge of a military force on a map: ONE bold "

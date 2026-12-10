@@ -1,0 +1,2 @@
+FLAG
+- 1. SUBJECT: Shield top edge is angled instead of flat, and house is shown in three-quarter view, not front.

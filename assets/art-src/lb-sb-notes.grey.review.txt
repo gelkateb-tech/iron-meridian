@@ -1,0 +1,2 @@
+FLAG
+- 1. The shield has a pointed top edge instead of the requested flat top edge.

@@ -1,0 +1,2 @@
+FLAG
+- 1. SUBJECT: The shield has a pointed apex at the top rather than the specified flat top edge.
