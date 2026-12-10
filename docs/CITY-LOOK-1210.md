@@ -62,4 +62,4 @@ ground's jobs done after a zoom jump; "pan" = frame times while the map is dragg
 
 The city look on every town costs about the same as before: panning is no slower, memory within about 50 MB, and the towns finish
 baking a few seconds to about 20 s later than with drawn boxes. The settle times are long in all three because this machine was also
-running three other jobs during the test; the town look stays on screen (today's boxes, then the pictures) while it bakes, so nothing is blank.
+running three other jobs during the test, so they are slower than a real phone would be.
