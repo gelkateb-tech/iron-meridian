@@ -107,9 +107,10 @@ def bil_e(img, lon, lat, w, n, d, wrap):
 # ---- way (c), with each texel row's own ground size ----
 # Two fixes found on the whole world (not visible in the test areas): one swatch tile laid again and again over a wide even ground (the
 # Greenland ice, the Amazon canopy at r 5) shows as a regular pattern, stripes or a grid of dots. So a swatch copy whose tile spans under
-# SWQ[1] texels fades to its own mean colour (none of its detail left at SWQ[0] texels: the far levels, the second, smaller copy), and the
+# SWQ[1] texels at the equator fades to its own mean colour (none of its detail left at SWQ[0] texels: the far levels, the second, smaller
+# copy; measured at the equator, so a level fades the same at every latitude: near the poles a tile spans more texels), and the
 # tiles' placement is shifted smoothly in world space, WARP[0] of a tile over WARP[1] tiles, so the repeats no longer line up.
-SWQ = tuple(float(v) for v in os.environ.get('MTX_SWQ', '8,32').split(','))
+SWQ = tuple(float(v) for v in os.environ.get('MTX_SWQ', '6,30').split(','))
 WARP = tuple(float(v) for v in os.environ.get('MTX_WARP', '0.35,4').split(','))
 def slope_rows(h, mpp_r):
     gy, gx = np.gradient(h); return np.degrees(np.arctan(np.hypot(gx, gy)/mpp_r))
@@ -138,7 +139,7 @@ def albedo_a(h, c, lat, mpp_r, mpp_c):
     a = nat*(1 - rock[..., None]) + MT.ROCK*rock[..., None]; a = a*(1 - snow[..., None]) + MT.SNOW*snow[..., None]
     return np.clip(a, 0, 1).astype(np.float32), water, snow.astype(np.float32), rock.astype(np.float32), w.astype(np.float32)
 
-def albedo_c(a, lon, lat, mpp_r, water, snow, rock, w):
+def albedo_c(a, lon, lat, mpp_r, water, snow, rock, w, r):
     """tools/map-tex-test.py albedo_c in world space; the swatch's pre-shrink (anti-aliasing) by each row's ground size, between the two
     nearest half-octave sizes"""
     S = MT.swatches(); km = MT.SW_KM*1000; kpx = (mpp_r[:, 0]/(km/1024)).astype(np.float64)
@@ -153,12 +154,13 @@ def albedo_c(a, lon, lat, mpp_r, water, snow, rock, w):
     L = np.log2(np.maximum(kpx, 1e-6))*2; l0 = np.floor(L); fr = (L - l0).astype(np.float32)
     det = np.zeros_like(a); col = np.zeros_like(a); tot = np.zeros(a.shape[:2], np.float32)
     BD = {}
-    def samp(t, k, XX, YY):   # (MT.bilinear on the swatch, wrapped at its edges: OpenCV's remap, the same sampling)
+    neq = 1024*(km/1024)/((1/r)*UNIT_DEG*111320)   # (a swatch tile's width in texels at the equator: the level's own measure, the same at every latitude)
+    def samp(t, k, XX, YY, sc):   # (MT.bilinear on the swatch, wrapped at its edges: OpenCV's remap, the same sampling)
         key = (id(t), k)
         if key not in BD: BD[key] = np.ascontiguousarray(MT.box_down(t, k), np.float32)
         tt = BD[key]; h, wd = tt.shape[:2]
         v = cv2.remap(tt, ((XX % 1)*wd).astype(np.float32), ((YY % 1)*h).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
-        q = min(1.0, max(0.0, (1024/k - SWQ[0])/(SWQ[1] - SWQ[0])))   # (a tile only a few texels across repeats as a regular pattern,
+        q = min(1.0, max(0.0, (neq*sc - SWQ[0])/(SWQ[1] - SWQ[0])))   # (a tile only a few texels across repeats as a regular pattern,
         return v if q >= 1 else q*v + (1 - q)*tt.reshape(-1, 3).mean(0)   #  moire ripples over a wide even ground: it fades to its mean)
     for k, wk in ws.items():
         if float(np.max(wk)) < 1e-4: continue
@@ -166,7 +168,7 @@ def albedo_c(a, lon, lat, mpp_r, water, snow, rock, w):
         for lv in np.unique(np.concatenate([l0, l0 + 1])):
             rw = np.where(l0 == lv, 1 - fr, 0) + np.where(l0 + 1 == lv, fr, 0); rs = np.nonzero(rw > 0)[0]
             if not len(rs): continue
-            kk = 2**(lv/2); s1 = 0.5*samp(t, kk, X[rs], Y[rs]) + 0.5*samp(t, kk/0.37, X2[rs], Y2[rs])
+            kk = 2**(lv/2); s1 = 0.5*samp(t, kk, X[rs], Y[rs], 1) + 0.5*samp(t, kk/0.37, X2[rs], Y2[rs], 0.37)
             smp[rs] += rw[rs][:, None, None]*s1
         det += wk[..., None]*smp/np.maximum(mean, 0.02); col += wk[..., None]*smp; tot += wk
     det /= np.maximum(tot, 1e-6)[..., None]; col /= np.maximum(tot, 1e-6)[..., None]
@@ -288,7 +290,7 @@ def region(r, bi, bj, srcs, out_dir):
     else:
         col = srcs['ne'].sample(lon, lat); hgt = srcs['e15'].sample(lon, lat, lambda: srcs['w1'].sample(lon, lat)[0])
     a, water, snow, rock, wts = albedo_a(hgt, col, LAT2(lat, len(lon)), mpp_r, mpp_c)
-    cc = albedo_c(a, lon, lat, mpp_r, water, snow, rock, wts)
+    cc = albedo_c(a, lon, lat, mpp_r, water, snow, rock, wts, r)
     ex = np.maximum(1.5, 2.4*np.sqrt(mpp_r/100)); hp = (np.maximum(hgt, 0)/mpp_r*ex).astype(np.float32)
     lit, done = render(hp, cc, needC, os.path.join(out_dir, f'tmp-{bi}-{bj}'))
     g = grade(lit, mottle_world(wx, wy, r))
