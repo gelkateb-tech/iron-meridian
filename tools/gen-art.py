@@ -872,6 +872,48 @@ LOBBY_PICS['lb-ic-pass'] = _lb('cut', '1:1', '1K', LB_G2, "A menu icon for the s
     "tenth of the ribbon's width, not a wide band. View: the medal and its ribbon are seen in the same three-quarter view from slightly "
     "above as the attached icons, turned about 30 degrees to one side, so the star's thickness and bevels and the folded depth of the "
     "ribbon show; not front-on, not flat.")
+# ---- ICONS 1210 (owner, 9 December 2026, part 5: "one Gemini art pass, glossy style, so they all match"): the four side buttons of the map
+# (home, dispatches, advisor, relations overlay) as painted shield buttons, the air-unit icon of the badge tag and the dug-in shield. All drawn with
+# the glossy C14 icons (LB_G2) attached, as 'cut' pictures. The shield buttons' layout (a pointed shield, a painted picture inside) follows what the
+# owner showed of another game for LAYOUT only: the look here is the game's own dark steel-teal frame with a cyan rim. docs/ICONS-1210.md.
+#   python3 -I tools/prep-icons.py   makes assets/art/sb-*.webp, ic-air-jet(.@2x).webp, ic-dug(.@2x).webp from the cut-outs (no API call)
+SB_FRAME = ("A button for the side rail of a strategy game's map: ONE shield-shaped button, seen straight from the front. The shield has a "
+    "flat top edge, straight vertical sides and a pointed bottom, like a pentagon, about 52 units wide and 58 units tall, filling the "
+    "frame's height with a small margin. A thick, glossy, bevelled frame of dark slate-blue steel runs all round, with a thin bright "
+    "cyan-teal glowing line along its inner edge and a light rim on the upper and left edges; inside the frame is a recessed inner "
+    "shield-shaped panel holding the painted picture described here, which fills most of the panel. The same soft studio light from "
+    "the upper left as the attached icons. ")
+SB_TAIL = (" No text, no letters, no numbers, no flags, no emblems, no badge count, no red dot. No outer glow or shadow plate outside the "
+    "frame: the frame itself is the outline. Every button of the set is drawn identically in frame, size and light, only the picture "
+    "inside differs.")
+LOBBY_PICS['lb-sb-home'] = _lb('cut', '1:1', '1K', LB_G2, SB_FRAME + "The painted picture inside: a glossy, painted small house seen from the front, "
+    "with a warm cream wall, a dark red-brown pitched roof, a little chimney, one warm lit window and a dark door; it reads as the "
+    "'home' sign." + SB_TAIL)
+LOBBY_PICS['lb-sb-notes'] = _lb('cut', '1:1', '1K', LB_G2, SB_FRAME + "The painted picture inside: a glossy painted clipboard, a "
+    "dark steel board with a bright steel clip at the top holding a cream paper that carries four short lines of plain dark scribble "
+    "(not letters, only lines), seen slightly from above, a little tilted; it reads as 'reports and dispatches'." + SB_TAIL)
+LOBBY_PICS['lb-sb-advisor'] = _lb('cut', '1:1', '1K', LB_G2, SB_FRAME + "The painted picture inside: a painted head-and-shoulders portrait of a "
+    "generic, invented military advisor, a calm grey-haired man of about fifty with a short grey beard stubble, a confident friendly "
+    "look straight at the viewer, in a plain dark olive-green peaked service cap with no badge and a plain olive uniform collar with "
+    "no insignia, no medals, no patches. A semi-realistic painted game-portrait with soft studio light, shown to the chest, filling "
+    "the whole inner panel; not a real person, not a likeness of anyone." + SB_TAIL)
+LOBBY_PICS['lb-sb-relations'] = _lb('cut', '1:1', '1K', LB_G2, SB_FRAME + "The painted picture inside: a glossy painted round disc, one "
+    "half (the left) bright cream-white and the other half (the right) deep blue-teal, like a half-lit moon or a day-and-night "
+    "button, with a soft shine on the lit half; it reads as a 'switch the overlay on and off' sign." + SB_TAIL)
+LOBBY_PICS['lb-ic-air'] = _lb('cut', '1:1', '1K', LB_G2, "A small icon of a jet aircraft for the unit-type tag of a map marker, drawn in a "
+    "single dark navy blue (#1d2c45) with soft lighter-blue gloss highlights and a few fine light panel lines, so it still reads as a "
+    "dark navy silhouette on a white tile. An original, made-up swept-wing fighter jet seen straight from ABOVE (a top-down plan "
+    "view), flying diagonally with its nose to the upper right at 45 degrees: a long slim fuselage with a pointed nose, a small "
+    "canopy, two broad swept main wings, two smaller tailplanes and two engine nozzles at the back. It must not resemble any real "
+    "aircraft. The whole aircraft, wing tips included, fits inside the frame and fills about 85 percent of its diagonal. It must read "
+    "as an aeroplane at 16 pixels: bold and simple, a wide wingspan, no clutter, no missiles, no markings, no roundels.")
+LOBBY_PICS['lb-ic-dug'] = _lb('cut', '1:1', '1K', LB_G2, "A small icon meaning 'dug in' for the badge of a military force on a map: ONE bold "
+    "shield (flat top, curved sides, pointed bottom) in glossy amber-gold, with a dark brown crenellated castle tower (three battlements "
+    "on top, a small arched gate) in its upper half, and under it, across the lower half of the shield, a stacked wall of three rows of "
+    "tan sandbags with dark seams. A light cream rim along the shield's edge, then a thin dark outline. Chunky and simple: it must be "
+    "clearly readable at 14 pixels, with strong contrast between the amber shield, the dark castle and the tan bags. No text, no "
+    "letters, no numbers, no emblem, no flag.")
+for _n in ('lb-sb-home', 'lb-sb-notes', 'lb-sb-advisor', 'lb-sb-relations', 'lb-ic-air', 'lb-ic-dug'): LOBBY_PICS[_n]['flat'] = True   # (seen from the front or from above, not in the three-quarter view)
 LOBBY_PICS['lb-news-2'] = _lb('scene', '16:9', '1K', ['assets/art-src/lb-news-2.v1.webp'], "A news picture for a polish round. The "
     "attached picture is the first version of this picture. Make the SAME scene: the same wet road at dusk, the same camera, framing "
     "and composition, the same street lamps, power poles, trees and distant chimneys, the same puddles and reflections, the same teal "
@@ -946,7 +988,7 @@ LB_REVIEW = (
     "name each failed point by its number and a short plain reason (under 20 words each).")
 def lb_text(name):
     P = LOBBY_PICS[name]
-    if P['kind'] == 'cut': return P['text'] + '\n\n' + LB_CUT
+    if P['kind'] == 'cut': return P['text'] + '\n\n' + (LB_CUT.replace('the same three-quarter view from slightly above, ', '') if P.get('flat') else LB_CUT)   # (flat: its own view, front or from above)
     sc = LB_SCENE.replace("like the attached picture of the game's command room when one is attached", 'like the attached first version') if P.get('rev') else LB_SCENE
     assert sc != LB_SCENE or not P.get('rev')
     return P['text'] + '\n\n' + sc + ('\n\n' + LB_WIDE if P['aspect'] == '21:9' else '')
