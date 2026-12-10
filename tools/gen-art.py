@@ -1354,6 +1354,162 @@ SUBJECTS['v2-city-warehouse'] = (
     "translucent skylight strips, light grey insulated metal wall panels, a row of four loading-dock doors along the long "
     "side under a narrow canopy, one personnel door." + CITY_ALONE)
 CITY_FIRST = ('v2-city-house', 'v2-city-apartments', 'v2-city-office', 'v2-city-shops', 'v2-city-factory', 'v2-city-warehouse')
+SUBJECTS['v2-city-bungalow'] = (
+    "A small detached single-storey bungalow: a low rectangular plan with a gently pitched hipped roof of grey-brown tiles, "
+    "pale cream rendered walls, white window frames with a few dark windows on each visible side, a small front door with a "
+    "narrow porch roof, one short chimney. It is very low: only about a third as high as the six-storey apartment block." + CITY_ALONE)
+SUBJECTS['v2-city-terrace'] = (
+    "A short terrace of five joined two-storey town houses in one continuous row: a shared pitched terracotta roof with a "
+    "small chimney stack at each party wall, walls in alternating pale cream and light sand render, each house with its own "
+    "front door and two dark windows above and below, slightly stepped front walls." + CITY_ALONE)
+SUBJECTS['v2-city-semi'] = (
+    "A semi-detached pair of two-storey houses sharing one middle wall: one wide pitched terracotta tiled roof with a "
+    "chimney on the shared ridge, pale cream rendered walls, white window frames, two small front doors side by side under "
+    "small porch roofs, mirrored layout." + CITY_ALONE)
+SUBJECTS['v2-city-walkup'] = (
+    "A small three-storey walk-up apartment block: a compact rectangular plan with a flat roof and a low parapet, light "
+    "beige rendered walls in a regular grid of small windows, a central stair tower with a tall narrow window on the front, "
+    "a plain entrance door at the ground floor. About half as high as the six-storey apartment block." + CITY_ALONE)
+SUBJECTS['v2-city-villa'] = (
+    "A modern flat-roofed two-storey villa: two white-rendered rectangular boxes stacked and offset, a wide flat roof "
+    "overhang, large dark glass windows on the ground floor, a cantilevered upper floor with a long ribbon window, light "
+    "grey concrete trim, a small terrace with a thin glass balustrade." + CITY_ALONE)
+SUBJECTS['v2-city-courtyard'] = (
+    "A four-storey courtyard corner block: an L-shaped perimeter block of two long wings meeting at a corner, enclosing an "
+    "open inner courtyard that is visible from above, flat roof with a low parapet, light beige rendered walls in a regular "
+    "grid of windows, small recessed balconies, a wide arched passage through one wing." + CITY_ALONE)
+SUBJECTS['v2-city-slab'] = (
+    "A long nine-storey residential slab block: a very long, narrow rectangular slab, flat roof with a low parapet, pale "
+    "grey concrete panel walls in a regular grid of windows, a column of small balconies at regular intervals on the long "
+    "side, a single-storey glass entrance at the middle. About one and a half times as high as the six-storey apartment "
+    "block and much longer." + CITY_ALONE)
+SUBJECTS['v2-city-block12'] = (
+    "A twelve-storey residential block: a rectangular slab with a flat roof, a low parapet and a small rooftop lift motor "
+    "room, light beige and pale grey rendered walls in a regular grid of windows, rows of small balconies on the long side, "
+    "a two-storey glass entrance base. About twice as high as the six-storey apartment block." + CITY_ALONE)
+SUBJECTS['v2-city-res18'] = (
+    "An eighteen-storey residential tower: a square-ish tower with a flat roof, a low parapet and a small rooftop plant "
+    "box, pale cream rendered walls in a regular grid of windows, a vertical column of small balconies at each corner, a "
+    "two-storey glass entrance base. About three times as high as the six-storey apartment block." + CITY_ALONE)
+SUBJECTS['v2-city-res25'] = (
+    "A twenty-five-storey residential tower with balconies: a slender rectangular tower, flat roof with a small plant room, "
+    "light concrete walls in a regular grid of windows, a continuous stack of projecting balconies with thin glass "
+    "balustrades on two sides, a two-storey entrance base. About four times as high as the six-storey apartment block." + CITY_ALONE)
+SUBJECTS['v2-city-res35'] = (
+    "A slim thirty-five-storey residential tower: a narrow, elegant, almost square tower, flat roof with a small plant "
+    "room, pale grey and white walls in a fine grid of windows with slim vertical white fins, a few recessed balconies, a "
+    "two-storey glass base. Very tall and slender: about six times as high as the six-storey apartment block." + CITY_ALONE)
+SUBJECTS['v2-city-twin'] = (
+    "Twin residential towers on a podium: two identical twenty-five-storey slender towers standing side by side on one "
+    "shared low two-storey podium, flat roofs with small plant rooms, pale cream and light grey walls in a regular grid of "
+    "windows with small balconies, a glass entrance in the podium. Each tower is about four times as high as the six-storey "
+    "apartment block." + CITY_ALONE)
+SUBJECTS['v2-city-cornershop'] = (
+    "A three-storey corner shop with flats above: a building on a street corner with a cut-off, rounded corner, a flat roof "
+    "with a low parapet, a ground floor with large shop windows and a plain muted grey-green awning wrapping the corner, "
+    "two floors of flats above with pale cream rendered walls and small windows with tiny balconies." + CITY_ALONE)
+SUBJECTS['v2-city-supermarket'] = (
+    "A large low supermarket: a wide single-storey box with a flat roof and a slightly raised front entrance bay in glass, "
+    "light grey and white cladding panels with a pale band along the top, a wide glass entrance, a few rooftop air-handling "
+    "units, a side service door and a small loading bay. Very low: lower than a two-storey house but very wide." + CITY_ALONE)
+SUBJECTS['v2-city-mall'] = (
+    "A big shopping mall of two to three storeys: a very wide, long building with a flat roof, a glass-roofed central "
+    "atrium rising slightly above the rest, pale concrete and light grey panel walls with long bands of glass, several wide "
+    "glass entrances with flat canopies, rooftop plant units. Wide rather than tall: about as high as the six-storey "
+    "apartment block but several times as long." + CITY_ALONE)
+SUBJECTS['v2-city-deptstore'] = (
+    "A five-storey department store: a solid rectangular building with a flat roof, a low parapet and rooftop plant boxes, "
+    "pale stone-coloured cladding with tall plain vertical window bays and few windows on the upper floors, a wide glass "
+    "ground floor with a deep flat entrance canopy at the corner. A little lower than the six-storey apartment block but "
+    "much broader." + CITY_ALONE)
+SUBJECTS['v2-city-carpark'] = (
+    "A five-storey multi-storey car park: a plain rectangular concrete structure with open sides, each deck showing its "
+    "horizontal concrete floor slabs and slim columns with horizontal safety rails, a ramp tower at one end with a simple "
+    "stair core, a flat open roof deck. Light grey concrete. The decks are empty: no cars at all." + CITY_ALONE)
+SUBJECTS['v2-city-office4'] = (
+    "A small four-storey office block: a compact rectangular building with a flat roof and a low parapet, pale grey stone "
+    "panels and bands of blue-grey glass windows, a recessed glass entrance with a small flat canopy, a small rooftop plant "
+    "box. A little lower than the six-storey apartment block." + CITY_ALONE)
+SUBJECTS['v2-city-office8'] = (
+    "An eight-storey office block: a rectangular building with a flat roof, a low parapet and a rooftop plant room, a "
+    "regular grid of blue-grey glass and pale grey metal panels, a two-storey glass lobby at the base. About one and a "
+    "third times as high as the six-storey apartment block." + CITY_ALONE)
+SUBJECTS['v2-city-tower25'] = (
+    "A twenty-five-storey stone and glass office tower: a rectangular tower with pale limestone-coloured stone piers "
+    "running up the full height between bands of blue-grey glass, a flat roof with a screened plant enclosure, a wide glass "
+    "lobby at the base. About four times as high as the six-storey apartment block." + CITY_ALONE)
+SUBJECTS['v2-city-tower40'] = (
+    "A forty-storey glass skyscraper with setbacks: a tall rectangular tower with a blue-grey glass curtain wall in a fine "
+    "grid of pale grey mullions, two stepped setbacks that narrow the upper floors, a flat roof with a screened plant room, "
+    "a glass podium at the base. Very tall: about six to seven times as high as the six-storey apartment block." + CITY_ALONE)
+SUBJECTS['v2-city-tower55'] = (
+    "A fifty-five-storey skyscraper with a crown: a tall slender tower with a glass curtain wall in silver-grey and blue- "
+    "grey, slightly tapering upper floors, topped with a plain stepped crown of glass and metal ending in a short mast. "
+    "Very tall: about nine times as high as the six-storey apartment block." + CITY_ALONE)
+SUBJECTS['v2-city-tower70'] = (
+    "A seventy-storey slim tapering supertall tower: a very tall, narrow tower with a smooth pale silver-grey and blue-grey "
+    "glass facade that tapers gradually toward the top, ending in a slender pointed spire. The tallest building of the set: "
+    "about eleven to twelve times as high as the six-storey apartment block." + CITY_ALONE)
+SUBJECTS['v2-city-hotel'] = (
+    "A thirty-storey hotel tower: a slim rectangular tower with a flat roof and a rooftop terrace enclosure, a facade of "
+    "pale stone panels with a regular grid of windows and a small balcony at each room, a low two-storey glass entrance "
+    "podium with a wide flat canopy. About five times as high as the six-storey apartment block." + CITY_ALONE)
+SUBJECTS['v2-city-mixed35'] = (
+    "A thirty-five-storey mixed-use tower on a wide podium: a slim glass tower rising from a wide three-storey podium that "
+    "covers the whole plot, the podium in pale stone with large glass shopfronts and a flat terrace roof, the tower in "
+    "blue-grey glass with a flat roof and a plant room. The tower is about six times as high as the six-storey apartment "
+    "block." + CITY_ALONE)
+SUBJECTS['v2-city-workshops'] = (
+    "A cluster of small workshops and sheds: five or six small joined low buildings of different sizes standing close "
+    "together, each with a simple pitched or mono-pitch roof of grey metal sheet, walls of pale brick and grey corrugated "
+    "cladding, a few roller doors and small windows, one small round brick flue. Low, one storey each." + CITY_ALONE)
+SUBJECTS['v2-city-mill'] = (
+    "An old four-storey brick mill: a long rectangular building of weathered red-brown brick with regular rows of tall "
+    "arched windows, a shallow pitched slate-grey roof with a small skylight row, a slim square stair tower at one end and "
+    "a tall round brick chimney beside it. Solid and plain, about as high as the six-storey apartment block, thanks to tall "
+    "floors." + CITY_ALONE)
+SUBJECTS['v2-city-unit'] = (
+    "A small industrial unit: a compact single-storey rectangular shed with a low pitched roof of pale grey metal sheet, "
+    "grey insulated cladding over a low concrete base, one roller door and one personnel door on the front, a small flat- "
+    "roofed office annex with a few windows. Very plain." + CITY_ALONE)
+SUBJECTS['v2-city-school'] = (
+    "A three-storey school building: a long rectangular building with a flat roof and a low parapet, pale brick and cream "
+    "render walls in regular rows of large windows, a slightly projecting central entrance bay with a glass door and a "
+    "small flat canopy. No schoolyard, no playground, no sports pitch, no flagpole." + CITY_ALONE)
+SUBJECTS['v2-city-college'] = (
+    "A five-storey college building: a broad rectangular block with a flat roof and a low parapet, light stone and pale "
+    "grey panel walls with tall regular windows, a projecting glazed central entrance hall rising two storeys, a plain "
+    "square clock-free tower stub at one end. A little lower than the six-storey apartment block." + CITY_ALONE)
+CITY_REST = ('v2-city-bungalow',
+             'v2-city-terrace',
+             'v2-city-semi',
+             'v2-city-walkup',
+             'v2-city-villa',
+             'v2-city-courtyard',
+             'v2-city-slab',
+             'v2-city-block12',
+             'v2-city-res18',
+             'v2-city-res25',
+             'v2-city-res35',
+             'v2-city-twin',
+             'v2-city-cornershop',
+             'v2-city-supermarket',
+             'v2-city-mall',
+             'v2-city-deptstore',
+             'v2-city-carpark',
+             'v2-city-office4',
+             'v2-city-office8',
+             'v2-city-tower25',
+             'v2-city-tower40',
+             'v2-city-tower55',
+             'v2-city-tower70',
+             'v2-city-hotel',
+             'v2-city-mixed35',
+             'v2-city-workshops',
+             'v2-city-mill',
+             'v2-city-unit',
+             'v2-city-school',
+             'v2-city-college')
 
 # ---- BUNKER MAP-VIEW OPTIONS (owner 2026-11-18: "flat and cartoonish next to the new buildings"; the green patch breaks the rule "no
 # ground patch, only a soft shadow"). OPTIONS ONLY: nothing here replaces assets/art/bn-fort-*. Level 1 of each option is a new picture

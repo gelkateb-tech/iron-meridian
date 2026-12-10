@@ -1,0 +1,2 @@
+FLAG
+- 4. FRAMING: The building cluster does not fill 90 percent of the frame; excessive empty grey border.

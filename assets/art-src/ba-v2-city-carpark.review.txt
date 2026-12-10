@@ -1,0 +1,3 @@
+FLAG
+- 1. Lacks the requested ramp tower for vehicle access between floors.
+- 4. Subject fills less than the requested 90 percent of the frame.

@@ -1,0 +1,3 @@
+FLAG
+- 3. BACKGROUND: Features a long, dark directional shadow instead of a faint soft shadow under the object.
+- 4. FRAMING: The building is noticeably off-centre to the left to fit the shadow.

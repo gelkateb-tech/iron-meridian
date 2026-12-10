@@ -1,0 +1,2 @@
+FLAG
+- Point 3: Cast shadow is artificially cut off along a sharp rectangular boundary on the lower right.

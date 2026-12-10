@@ -37,6 +37,8 @@ def fit_surface(a, m):
         co, *_ = np.linalg.lstsq(Am, a.reshape(-1, 3)[sel, c], rcond=None); out[..., c] = A @ co
     return out
 
+THIN_PX = int(os.environ.get('CB_THIN', 5))
+
 def cut(a):
     h, w, _ = a.shape; lum = a @ np.array([0.299, 0.587, 0.114], np.float32)
     flat = local_std(lum, 5) < 2.0
@@ -70,16 +72,28 @@ def cut(a):
     for _ in range(2):
         ob = (~back & ~sh).astype(np.float32); sh &= ~((ndi.uniform_filter(ob, 21) > 0.42) & sh)
     ground = back | sh
-    # the thin pale line left along the shadow's edge (its penumbra, not flat): building pixels in strips under 5 px wide beside the ground
-    ob = ~ground; thin_o = ob & ~ndi.binary_opening(ob, iterations=2) & ndi.binary_dilation(sh, iterations=3) & (spread < 30)
+    # the thin pale line left along the shadow's edge (its penumbra, not flat, or a step in the picture's background): building pixels in strips
+    # under 2*THIN_PX px wide beside the shadow
+    ys = np.nonzero(sh.any(1))[0]; low = (np.arange(h) >= (ys.min() if len(ys) else h))[:, None]   # (at the shadow's rows and below: never a spire or a mast)
+    ob = ~ground; thin_o = ob & ~ndi.binary_opening(ob, iterations=THIN_PX) & ((ndi.binary_dilation(sh, iterations=THIN_PX + 1) & (spread < 30)) | (ndi.binary_dilation(ground, iterations=THIN_PX + 1) & low & (spread < 22)))
     sh |= thin_o; ground |= thin_o
     lo, no = ndi.label(~ground)   # bits apart from the building (left of the shadow's edge): ground; the building is its biggest piece
     if no > 1:
-        sz = ndi.sum(np.ones_like(k), lo, np.arange(1, no + 1)); gone = np.isin(lo, np.nonzero(sz < 0.03*sz.max())[0] + 1); sh |= gone & (k < 0.99); ground |= gone
+        # (also any thin piece apart from the biggest, under 18 px across at its widest: the pale line a step in the picture's background
+        # leaves along a long shadow, as on the tallest towers)
+        L = np.arange(1, no + 1); sz = ndi.sum(np.ones_like(k), lo, L); wd = ndi.maximum(ndi.distance_transform_edt(~ground), lo, L)
+        mk = ndi.mean(k, lo, L); msp = ndi.mean(spread, lo, L)   # (or a pale grey piece about as bright as the ground: background, not a building)
+        big = int(np.argmax(sz)); bad = (sz < 0.03*sz.max()) | (wd < 9) | ((mk > 0.86) & (msp < 25)) | ((wd < 16) & (msp < 20)); bad[big] = False
+        if os.environ.get("CBDBG"): print("pieces", [(int(a), round(float(b), 1), round(float(c), 2), round(float(d), 1)) for a, b, c, d in zip(sz, wd, mk, msp)])
+        gone = np.isin(lo, L[bad]); sh |= gone & (k < 0.99); ground |= gone
     lab2, n2 = ndi.label(~ground)   # specks of 'building' smaller than a few px out in the ground: ground
     if n2:
         sz = ndi.sum(np.ones((h, w)), lab2, np.arange(1, n2 + 1)); small = np.isin(lab2, np.nonzero(sz < 60)[0] + 1); ground |= small; sh |= small & (k < 0.97)
     obj = ~ground
+    # a thin line along the shadow past the building's own sides (columns where the building is under 6% of its fullest column): ground
+    cc = obj.sum(0); cols = np.nonzero(cc > 0.06*cc.max())[0]
+    if len(cols):
+        out = np.ones(w, bool); out[max(0, cols.min() - 3):cols.max() + 4] = False; stray = obj & out[None, :]; obj &= ~stray; ground |= stray; sh |= stray & (k < 0.99)
     # colours: ground shadow as a dark layer, the building solid, its edge un-mixed
     rgba = np.zeros((h, w, 4), np.float32)
     sa = np.clip(1 - k, 0, SHADOW_MAX)*sh

@@ -1,0 +1,2 @@
+FLAG
+- Point 3: Background has a visible rectangular border artifact and the shadow is clipped abruptly on the right.

@@ -1,0 +1,2 @@
+FLAG
+- 1. Building is U-shaped instead of L-shaped, and has five storeys instead of four.

@@ -1,0 +1,3 @@
+FLAG
+- 1. Canopy is placed in the center instead of at the corner as requested.
+- 4. Subject does not fill 90 percent of the frame.
