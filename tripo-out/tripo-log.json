@@ -567,8 +567,23 @@
     "sam-europe-hd": {
       "task_id": "57356f49-70bb-4c67-b730-85ff4e06bbaf",
       "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:27:17.464Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/sam-europe-hd.glb",
+      "render": "glb/sam-europe-hd-render.img",
+      "balance_after": 1110
+    },
+    "sam-export-hd": {
+      "task_id": "934a935f-8f04-4756-990e-4a4a7de9a15b",
+      "expected_cost": 40,
       "status": "running",
-      "created": "2026-12-10T11:27:17.464Z"
+      "created": "2026-12-10T11:28:30.228Z"
     }
   },
   "balance_checks": [
