@@ -259,6 +259,15 @@ How it works from now on:
 - v3.10 — Test build with developer mode and a public build with all dev/test code stripped at build time.
 - v3.9 — Sleek counters, mixed-stack icon, troop models, nothing moves while zooming.
 
+## Dev Build v88 (2026-12-10, 22:52 UTC): owner 16:48 A4/A5, 17:10 points 4 and 6, the full world texture; not merged to master
+- From branch claude/compassionate-cray-r5zl80 at 35fa96cb (v87 was the first half of the same publish: the four biggest texture packs, as one call takes at most 64 MiB). 471 served (play.html never published); 15 test-area texture pages removed. Without the Tripo units: master's unit sheets are over this host's limits (docs/HOSTING-PROPOSAL-1210.md).
+- A4: bubbles only on provinces that produce a resource (no manpower-only bubbles).
+- A5: standing planes draw over the same owner's ground units (allies unchanged: owner question).
+- Point 4: the dug-in shield only from DUG_HEX 122 hexPx (fading in to 136), where the unit models appear; owner to pick the zoom (alternatives 90, 60).
+- Point 6: cargo ships shown from the first frame; Shipping routes setting still turns them off (a stored Off from the old default turns On once).
+- Step 1b: the warm look and mountain add-on over the whole world (8 packs, 67.4 MB, fetched by byte range); snow line fix on high plateaus; swatch repeat fix.
+- Golden same; cargo-1210 test 7/7.
+
 ## Dev Build v86 (2026-12-10): overnight work (owner's overnight rules), not merged to master
 - From branch claude/compassionate-cray-r5zl80 at 61f51a83; one publish of 35 changed files (478 served; play.html never published). Nothing merged to master: waits for the owner's OK.
 - City look on every town (36 building types, 7 levels; ?cb=ankara the old Ankara-only test, ?cb=0 the drawn boxes); city levels, VP by level, growth and the AI by level in the rules (owner 05:55 OK; the win stays the land rule until the limits are set).
