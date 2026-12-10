@@ -93,6 +93,9 @@
  "sub-east": {
   "tint": 0.85
  },
+ "sub-europe": {
+  "tint": 0.89
+ },
  "sub-nato": {
   "tint": 0.83
  }

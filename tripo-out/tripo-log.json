@@ -912,8 +912,23 @@
     "sub-europe-hd": {
       "task_id": "c4984706-0036-48eb-8ae7-468d85d75b1d",
       "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:57:37.706Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/sub-europe-hd.glb",
+      "render": "glb/sub-europe-hd-render.img",
+      "balance_after": 190
+    },
+    "sub-export-hd": {
+      "task_id": "03169593-4ea3-4c0e-91d5-85b7d12b98ba",
+      "expected_cost": 40,
       "status": "running",
-      "created": "2026-12-10T11:57:37.706Z"
+      "created": "2026-12-10T11:58:59.930Z"
     }
   },
   "balance_checks": [
