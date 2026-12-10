@@ -33,7 +33,10 @@ const RT = process.env.ROSTER, RNAME = { ifv: 'IFV', art: 'artillery', mlrs: 'ro
 if (RT) GROUND.splice(0, GROUND.length, { at: 1160, u: { [RT]: 1 }, tri: false, label: `Today's ${RNAME}` },
   ...[[1110, 'nato', 'NATO'], [1048, 'europe', 'Europe'], [1161, 'china', 'China'], [1215, 'east', 'East'], [1213, 'export', 'Export']].map(([at, doc, l]) => ({ at, u: { [RT]: 1 }, tri: true, doc, label: `${l} ${RNAME}` })));
 // (AIR3=1: the owner's three-way of 2026-12-10: the Gemini picture, normal-sharp and HD)
-const AIR3 = !!process.env.AIR3, JETS = AIR3 ? [[1213, 'gem'], [1109, 'tripo'], [1161, 'hd']] : [[1109, 'tripo'], [1161, 'today']];
+const AIR3 = !!process.env.AIR3; let JETS = AIR3 ? [[1213, 'gem'], [1109, 'tripo'], [1161, 'hd']] : [[1109, 'tripo'], [1161, 'today']];
+// (round 7, AIRR=<type> (jet, asf, heli): five wings of that type, one per doctrine, each drawn with its doctrine's own Tripo sheet; files air-<type>-...)
+const AIRT = process.env.AIRR || 'jet', AP = process.env.AIRR ? 'air-' + AIRT : 'air';
+if (process.env.AIRR) JETS = [[1109, 'nato'], [1161, 'china'], [1213, 'export'], [1215, 'east'], [1048, 'europe']];
 const SHIPS = [{ at: SEA, u: { frig: 1 }, tri: true, label: 'Tripo frigate' }, { at: 3450, u: { frig: 1 }, tri: false, label: "Today's frigate" }];   // (two zones: two frigates in one zone show as one counter)
 const DEV = { desk: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, isMobile: false, hasTouch: false },
   phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: +(process.env.PHONE_DPR || 3), isMobile: true, hasTouch: true } };   // (3: a modern phone's pixel density; round 2's first shots used 2)
@@ -47,7 +50,7 @@ async function open(b, dk, video) {
   await p.waitForFunction(() => window.__im && window.__im.S && !window.__im.camFly, null, { timeout: 90000 }); await p.waitForTimeout(1200);
   await p.click('[data-act="tip-skip"]', { timeout: 1500 }).catch(() => {});
   await p.waitForFunction(() => window.TRIPO_META && ['tri-tank-nato', 'tri-jet', 'tri-frig'].every(t => window.U3D.mapMeta(t) && window.U3D.map(t)), null, { timeout: 90000 });
-  const ids = await p.evaluate(([F, SHIPS, SEA, JETS, AIR3]) => { document.querySelectorAll('.toast').forEach(t => t.remove()); const im = window.__im, S = im.S, G = im.G; S.speed = 0; im.SET.tipsOff = true; im.SET.saver = false; DEV.reveal = true; S.sunOff = 0;
+  const ids = await p.evaluate(([F, SHIPS, SEA, JETS, AIR3, AIRT]) => { document.querySelectorAll('.toast').forEach(t => t.remove()); const im = window.__im, S = im.S, G = im.G; S.speed = 0; im.SET.tipsOff = true; im.SET.saver = false; DEV.reveal = true; S.sunOff = 0;
     S.hour = 227*24 + Math.round(((12 - 32.86/15) + 48) % 24);   // (local noon at Ankara)
     for (let i = S.armies.length - 1; i >= 0; i--) if (S.armies[i].owner === 0) S.armies.splice(i, 1);
     window.TRIPO_IDS = new Set(); window.TRIPO_DOC = {}; window.TRIPO_FORCE = {}; window.TRIPO_ANG = {}; const out = { ground: [], ships: [], jets: [] };
@@ -56,12 +59,12 @@ async function open(b, dk, video) {
     // two Strike Fighter wings from Ankara's airbase on Patrol (as .test/patrol-loop-shots.js sets one up): the Tripo one over Bolu, today's over Kirikkale
     // the wings (JETS): [patrol target, kind]; kind 'tripo' (the normal-sharp Tripo fighter), 'hd' (the HD one), 'gem' (the Europe fighter's Gemini
     // picture, as the game draws a picture), 'today' (today's fighter of the player's own doctrine)
-    for (const [tgt, kind] of JETS) { const a = im.addArmy(0, 1110, { jet: 2 }); a.air = { base: 1110, cd: 0 }; a.m = 80; a.fly = { tgt, kind: 'patrol', ph: 'out', t: 0, hrs: 0 }; out.jets.push(a.id);
-      if (kind !== 'today') TRIPO_IDS.add(a.id); if (kind === 'hd') (window.TRIPO_JET = window.TRIPO_JET || {})[a.id] = 'tri-jet-hd'; if (kind === 'gem') (window.TRIPO_GEM = window.TRIPO_GEM || {})[a.id] = 'europe'; }
+    for (const [tgt, kind] of JETS) { const a = im.addArmy(0, 1110, { [AIRT]: 2 }); a.air = { base: 1110, cd: 0 }; a.m = 80; a.fly = { tgt, kind: 'patrol', ph: 'out', t: 0, hrs: 0 }; out.jets.push(a.id);
+      if (kind !== 'today') TRIPO_IDS.add(a.id); if (kind === 'hd') (window.TRIPO_JET = window.TRIPO_JET || {})[a.id] = 'tri-jet-hd'; if (kind === 'gem') (window.TRIPO_GEM = window.TRIPO_GEM || {})[a.id] = 'europe'; if (['nato', 'east', 'china', 'europe', 'export'].includes(kind)) TRIPO_DOC[a.id] = kind; }
     const W = out.jets.map(id => S.armies.find(a => a.id === id));
     for (let i = 0; i < 16 && W.some(a => a.fly && a.fly.ph === 'out'); i++) im.tick();
     for (const a of W) { if (a.fly) a.fly.hrs = 12; im.VW.delete(a.id); }
-    im.air.visibleSet(); im.redraw(); return out; }, [GROUND, SHIPS, SEA, JETS, !!process.env.AIR3]);
+    im.air.visibleSet(); im.redraw(); return out; }, [GROUND, SHIPS, SEA, JETS, !!process.env.AIR3, AIRT]);
   return { ctx, p, t0, ids };
 }
 const keep = (p, ids) => p.evaluate(ids => { const S = window.__im.S; S.hour = 227*24 + Math.round(((12 - 32.86/15) + 48) % 24); for (const id of ids) { const a = S.armies.find(q => q.id === id); if (a && a.fly) a.fly.hrs = 12; } }, ids.jets);   // (the patrol kept going, the clock held at noon: the game runs for the planes to fly)
@@ -108,14 +111,14 @@ const shot = async (p, n, list) => { await p.screenshot({ path: path.join(SH, n)
     if (want('air')) { await p.evaluate(() => { window.__im.S.speed = 1; });
       const PT = await Promise.all(JETS.map(j => P(p, j[0]))), mx = PT.reduce((a, q) => a + q[0], 0) / PT.length, my = PT.reduce((a, q) => a + q[1], 0) / PT.length;
       for (const [zn, s] of [['far', far], ['play', 5]]) { await keep(p, ids); await cam(p, mx, my, s); await settle(p); await p.waitForTimeout(2500); await cam(p, mx, my, s);
-        await shot(p, `air-${dk}-${zn}.jpg`, list);
+        await shot(p, `${AP}-${dk}-${zn}.jpg`, list);
         // the same moment, cropped round each wing at 3x (the owner's complaint is about this size)
         for (const [i, w] of JETS.map((j, i) => [i, j[1]])) { const [x, y0] = await p.evaluate(id => { const b = window.__wingBadge && window.__wingBadge[id], r = document.getElementById('map').getBoundingClientRect(); return b ? [r.left + b.px, r.top + b.py] : [0, 0]; }, ids.jets[i]), y = y0 - (AIR3 ? 0 : 14);   // (the hook is in map coordinates: the page's are offset by the map's place)   // (the plane as drawn, from the page's test hook; a little up, so its badge is in the crop)
           const vp = DEV[dk].viewport, cw = AIR3 ? 170 : 140, ch = AIR3 ? 170 : 140, cx = Math.max(0, Math.min(vp.width - cw, x - cw / 2)), cy = Math.max(0, Math.min(vp.height - ch, y - ch * 0.6));
-          await p.screenshot({ path: path.join(SH, `air-${dk}-${zn}-${w}-crop.png`), clip: { x: cx, y: cy, width: cw, height: ch } }); list.push(`air-${dk}-${zn}-${w}-crop.png`); } }
+          await p.screenshot({ path: path.join(SH, `${AP}-${dk}-${zn}-${w}-crop.png`), clip: { x: cx, y: cy, width: cw, height: ch } }); list.push(`${AP}-${dk}-${zn}-${w}-crop.png`); } }
       // close in: the camera on each wing in turn
       for (const [i, w] of JETS.map((j, i) => [i, j[1]])) for (const [zn, s] of [['near', 12], ['close', 20]]) { await keep(p, ids); const [x, y] = await pos(p, ids.jets[i]); await cam(p, x, y, s); await settle(p);
-        const [x2, y2] = await pos(p, ids.jets[i]); await cam(p, x2, y2, s); await p.waitForTimeout(200); await shot(p, `air-${dk}-${zn}-${w}.jpg`, list); }
+        const [x2, y2] = await pos(p, ids.jets[i]); await cam(p, x2, y2, s); await p.waitForTimeout(200); await shot(p, `${AP}-${dk}-${zn}-${w}.jpg`, list); }
       // where the badge stands from the plane (the test hook window.__wingBadge): the gap between the plane's drawn top and the badge's bottom
       log[dk] = await p.evaluate(ids => ids.map(id => window.__wingBadge && window.__wingBadge[id]), ids.jets);
       await p.evaluate(() => { window.__im.S.speed = 0; }); }
@@ -140,7 +143,7 @@ const shot = async (p, n, list) => { await p.screenshot({ path: path.join(SH, n)
         await mode(q, L, 'move'); for (let i = 0; i <= 40; i++) { await q.evaluate(([id, a]) => { TRIPO_ANG[id] = a; window.__im.redraw(); }, [turn, i / 40 * Math.PI * 2]); await q.waitForTimeout(100); }
         await q.evaluate(id => { delete TRIPO_ANG[id]; }, turn); await mode(q, L, 'fire'); await q.waitForTimeout(3500); }
       const vp = await q.video().path(); await v.ctx.close();
-      const mp4 = path.join(CL, `${sc === 'ground' && RT ? RT : sc}-${dk}.mp4`);
+      const mp4 = path.join(CL, `${sc === 'ground' && RT ? RT : sc === 'air' ? AP : sc}-${dk}.mp4`);
       execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', ss.toFixed(2), '-i', vp, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '24', '-movflags', '+faststart', mp4]);
       console.log(mp4, fs.statSync(mp4).size); }
   }
