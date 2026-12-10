@@ -174,9 +174,13 @@ window.render = async job => {
 window.probe = async job => {
   const gl = await load(job.glb), g = prep(gl.scene.clone(true), { size: job.size, axis: job.axis || 'xz', yaw: job.yaw, sink: job.sink });
   const b = new T.Box3().setFromObject(g), pts = []; const v = new T.Vector3();
-  g.traverse(o => { if (o.isMesh) { const pa = o.geometry.attributes.position; for (let i = 0; i < pa.count; i += 7) { v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld); if (v.z > b.max.z - 0.25) pts.push(v.clone()); } } });
+  /* (round 7, gunHigh: a short gun on a turret does not reach past the hull's nose, so its muzzle is the frontmost point ABOVE that share of the
+     height, not the frontmost point of all: the IFV's cannon, not its bow) */
+  const y0 = job.gunHigh ? b.min.y + job.gunHigh * (b.max.y - b.min.y) : -Infinity, all = [];
+  g.traverse(o => { if (o.isMesh) { const pa = o.geometry.attributes.position; for (let i = 0; i < pa.count; i += 7) { v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld); if (v.y > y0) all.push(v.clone()); } } });
+  const zMax = all.reduce((a, p) => Math.max(a, p.z), -Infinity); for (const p of all) if (p.z > zMax - 0.25) pts.push(p);
   const m = pts.reduce((a, p) => a.add(p), new T.Vector3()).multiplyScalar(1 / Math.max(1, pts.length));
-  return { box: [b.min.toArray(), b.max.toArray()], muzzle: [m.x, m.y, b.max.z], n: pts.length };
+  return { box: [b.min.toArray(), b.max.toArray()], muzzle: [m.x, m.y, zMax], n: pts.length };
 };
 window.ready = true;
 </script>

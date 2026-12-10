@@ -72,7 +72,7 @@ const r7Rock = f => ({ pitch: [-0.014, -0.009, -0.004, 0][f], bob: [0.01, 0.005,
 const peekOf = (base, ppm) => ({ ...base, ppm, frames: [{ d: 14, dirs: 16 }, { d: 2, dirs: 16 }], groups: { all: [0, 2] }, dirs: 1 });
 const r7Ground = (id, glb, L, sh, gun, camo) => {
   const base = { kind: 'tank', glb, ...TANK, size: L, ppm: r7ppm(L, sh), half: TANK.half * L / TANK.size,
-    flashSize: TANK.flashSize * L / TANK.size, yaw: fit(id, 'yaw', TANK.yaw), ss: 3, tint: camo ? 0 : fit(id, 'tint', 0), camo };
+    flashSize: TANK.flashSize * L / TANK.size, yaw: fit(id, 'yaw', TANK.yaw), ss: 3, tint: camo ? 0 : fit(id, 'tint', 0), camo, gunHigh: fit(id, 'gunHigh', 0.45) };
   const fire = gun ? f => tankFire(f + 1) : r7Rock;
   JOBS[id] = { ...base, frames: range(16, d => [...range(2, f => ({ d, dirs: 16, ...tankDrive(f * 2) })), ...range(4, f => ({ d, dirs: 16, ...fire(f) }))]).flat(), groups: { drive: [0, 2], fire: [2, 4] }, dirs: 16 };
   JOBS[id + '-peek'] = peekOf(base, 26);
