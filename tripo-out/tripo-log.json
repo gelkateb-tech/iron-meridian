@@ -582,8 +582,23 @@
     "sam-export-hd": {
       "task_id": "934a935f-8f04-4756-990e-4a4a7de9a15b",
       "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:28:30.228Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/sam-export-hd.glb",
+      "render": "glb/sam-export-hd-render.img",
+      "balance_after": 1070
+    },
+    "jet-nato-hd": {
+      "task_id": "33818484-9795-4e1d-ae79-f4211f3baf3d",
+      "expected_cost": 40,
       "status": "running",
-      "created": "2026-12-10T11:28:30.228Z"
+      "created": "2026-12-10T11:30:08.120Z"
     }
   },
   "balance_checks": [
@@ -682,6 +697,10 @@
     {
       "at": "2026-12-10T11:01:26.808Z",
       "balance": 1870
+    },
+    {
+      "at": "2026-12-10T11:30:05.254Z",
+      "balance": 1070
     }
   ],
   "first_balance": 500,
