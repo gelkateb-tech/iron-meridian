@@ -867,8 +867,23 @@
     "sub-nato-hd": {
       "task_id": "c569e171-4282-4517-994f-d34926f8bcbd",
       "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:54:25.919Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/sub-nato-hd.glb",
+      "render": "glb/sub-nato-hd-render.img",
+      "balance_after": 310
+    },
+    "sub-east-hd": {
+      "task_id": "8a389c0e-71bc-4f0b-afe7-be133ed94d77",
+      "expected_cost": 40,
       "status": "running",
-      "created": "2026-12-10T11:54:25.919Z"
+      "created": "2026-12-10T11:55:28.631Z"
     }
   },
   "balance_checks": [
