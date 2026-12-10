@@ -202,3 +202,5 @@ In game (behind ?tripo=1 only): every type with its doctrine's sheet (tri-<type>
 Sheets: 412 files, 209 MB for every Tripo model so far (8 files a model, about 1 to 4.3 MB a model).
 
 Originals: the 46 HD models and their full-size renders are on tripo-originals.
+
+Round 7 status (2026-12-10 16:30 UTC): all 46 models in game behind ?tripo=1; every type's shots and clips in shots7/ and clips7/ (desktop and phone). Balance 30, spending stopped until the owner's top-up. Clean speed run (idle machine, middle of 5): Tripo at or under today's on every type, except the contract vehicles on desktop at 59.8 against 57.4 ms (inside the run-to-run spread). Owner reply and morning list: shots messages/2026-12-10/15-24-reply-tripo.md and 16-28-reply-tripo.md. Open for the owner: top-up, soldier poses, picture sheet rows, and the 18 look-alikes in OK'd pictures.
