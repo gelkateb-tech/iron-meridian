@@ -642,8 +642,23 @@
     "jet-export-hd": {
       "task_id": "79d31a0b-674f-443f-9ca8-a6173fe706c7",
       "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:33:27.758Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/jet-export-hd.glb",
+      "render": "glb/jet-export-hd-render.img",
+      "balance_after": 910
+    },
+    "asf-nato-hd": {
+      "task_id": "7c1ac047-709d-4299-82bf-33ecfd6e2dac",
+      "expected_cost": 40,
       "status": "running",
-      "created": "2026-12-10T11:33:27.758Z"
+      "created": "2026-12-10T11:34:29.386Z"
     }
   },
   "balance_checks": [
