@@ -552,8 +552,23 @@
     "sam-china-hd": {
       "task_id": "910d3539-483a-4353-85d2-7bd009ff12ee",
       "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:26:08.163Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/sam-china-hd.glb",
+      "render": "glb/sam-china-hd-render.img",
+      "balance_after": 1150
+    },
+    "sam-europe-hd": {
+      "task_id": "57356f49-70bb-4c67-b730-85ff4e06bbaf",
+      "expected_cost": 40,
       "status": "running",
-      "created": "2026-12-10T11:26:08.163Z"
+      "created": "2026-12-10T11:27:17.464Z"
     }
   },
   "balance_checks": [
