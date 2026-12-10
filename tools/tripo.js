@@ -54,6 +54,8 @@ const PLAN = [
   { id: 'tank-china-hd',  type: 'image_to_model',     input: '../assets/art-src/ul-tank-china-1-side.webp',  cost: 40, note: 'China tank, HD', hd: true },
   { id: 'tank-export-hd', type: 'image_to_model',     input: '../assets/art-src/ul-tank-export-1-side.webp', cost: 40, note: 'Export tank, HD', hd: true },
   { id: 'frig-hd',        type: 'image_to_model',     input: '../assets/art-src/ul-frig-europe-1-side.webp', cost: 40, note: 'frigate, HD', hd: true },
+  // (owner 2026-12-10 04:55: "Make the Europe tank in HD (40 credits), so all five tanks match.")
+  { id: 'tank-europe-hd', type: 'image_to_model',     input: '../assets/art-src/ul-tank-europe-1-side.webp', cost: 40, note: 'Europe tank, HD', hd: true },
 ];
 
 

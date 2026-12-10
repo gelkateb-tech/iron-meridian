@@ -278,6 +278,21 @@
       "file": "glb/frig-hd.glb",
       "render": "glb/frig-hd-render.img",
       "balance_after": 1910
+    },
+    "tank-europe-hd": {
+      "task_id": "c753f2f1-b4b0-4c43-af2b-c125b9372e2b",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T09:58:14.630Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/tank-europe-hd.glb",
+      "render": "glb/tank-europe-hd-render.img",
+      "balance_after": 1870
     }
   },
   "balance_checks": [
@@ -344,6 +359,10 @@
     {
       "at": "2026-12-10T06:44:00.331Z",
       "balance": 2235
+    },
+    {
+      "at": "2026-12-10T09:58:10.827Z",
+      "balance": 1910
     }
   ],
   "first_balance": 500,

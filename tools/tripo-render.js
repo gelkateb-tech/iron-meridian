@@ -28,8 +28,8 @@ JOBS['sol-peek'] = { kind: 'squad', ...SOL, tones: TONES.nato, srcTones: COL.eur
 for (const doc of DOCS) JOBS['sol-' + doc] = { kind: 'squad', ...SOL, tones: TONES[doc], srcTones: COL.europe.tones, members: SQUAD, split: true, frames: solFrames, groups: { walk: [0, 8], fire: [8, 6] }, dirs: 8 };
 // the tank: one atlas per doctrine, each in its own camouflage (owner answer 5)
 // (owner 2026-12-09 22:25: "Every doctrine keeps its own tank shape ... Never one tank repainted for all five": each its own model, its camouflage on top)
-const TANKGLB = d => d === 'europe' ? '/tripo-out/glb/tank-model.glb' : `/tripo-out/glb/tank-${d}-hd.glb`;
-const TANKYAW = { nato: 1.5 * Math.PI, east: 1.5 * Math.PI, china: 1.5 * Math.PI };   // (Tripo laid these three models along another axis: turned a quarter so the gun leads)
+const TANKGLB = d => `/tripo-out/glb/tank-${d}-hd.glb`;   // (all five HD since 2026-12-10: the owner had the Europe tank remade so all five match)
+const TANKYAW = { nato: 1.5 * Math.PI, east: 1.5 * Math.PI, china: 1.5 * Math.PI, europe: 1.5 * Math.PI };   // (Tripo laid these three models along another axis: turned a quarter so the gun leads)
 for (const doc of DOCS) JOBS['tank-' + doc] = { kind: 'tank', glb: TANKGLB(doc), ...TANK, yaw: TANKYAW[doc] ?? TANK.yaw, ss: 3, tint: 0, camo: PAINT[doc].camo, frames: tankFrames, groups: { drive: [0, 2], fire: [2, 4] }, dirs: 16 };
 // the strips for the owner, one heading (south-east, the angle of the card pictures) and all 16 headings for the turn
 for (const doc of DOCS) JOBS['tank-strips-' + doc] = { kind: 'tank', glb: TANKGLB(doc), ...TANK, yaw: TANKYAW[doc] ?? TANK.yaw, ss: 3, tint: 0, camo: PAINT[doc].camo, frames: [...range(8, f => ({ d: 14, dirs: 16, ...tankDrive(f) })), ...range(16, d => ({ d, dirs: 16 })), ...range(8, f => ({ d: 14, dirs: 16, ...tankFire(Math.min(5, f)) }))], groups: { drive: [0, 8], turn: [8, 16], fire: [24, 8] }, dirs: 1 };
