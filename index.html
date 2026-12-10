@@ -8560,34 +8560,43 @@ function tmFoot(ts){ const key = ts.join('.') + '|' + tmRW() + '|' + TMAS; let E
    Fog: an unidentified army ('?') shows a neutral figure (a grey tarp-covered load on land, a plain grey hull at sea) of one size, from the
    province alone, never its units, owner's kind of force or a docked fleet; its layout role is neutral too (roleOf). */
 const FIG1 = !/[?&]fig=0\b/.test(location.search);   // (one figure is the default (owner 2026-11-28); ?fig=0 shows the earlier formation of several figures, for comparison)
-// ---- The Tripo test (owner 2026-12-04; off by default, ?tripo=1 only): the player's tanks and rifle squads drawn from sheets baked from 3D models
-// made with Tripo (tools/tripo.js, tools/tripo-render.js, tools/tripo-pack.py; files in tripo-out/show/game). The squad is one rigged soldier drawn
+// ---- THE TRIPO UNITS (the test of 2026-12-04, merged as the game's units: owner 2026-12-10 "make them the units the game uses, with no ?tripo=1
+// needed"; ?tripo=0 shows the earlier units, for comparisons): every force of a unit type that has Tripo sheets is drawn from sheets baked from 3D
+// models made with Tripo (tools/tripo.js, tools/tripo-render.js, tools/tripo-pack.py; files in assets/units-tri). Unit types without a Tripo model
+// keep their earlier look. The squad is one rigged soldier drawn
 // three times, recoloured per doctrine; it walks on the move and kneels and fires in a battle; the tank rocks on the move and recoils with a muzzle
-// flash in a battle. Test hooks: window.TRIPO_IDS (a Set of force ids: only those use the test sheets; unset = all the player's), TRIPO_DOC
+// flash in a battle. Test hooks: window.TRIPO_IDS (a Set of force ids: only those use the Tripo sheets; unset = all), TRIPO_DOC
 // ({force id: doctrine}), TRIPO_FORCE ({force id: 'walk'|'drive'|'fire'}: the animation shown whatever the force does), TRIPO_ANG ({force id: heading in radians}); ?tripodoc=<doctrine>.
-const TRIPO = /[?&]tripo=1\b/.test(location.search), TRIPO_D = (location.search.match(/[?&]tripodoc=(\w+)/) || [])[1] || null;   // (round 2: without ?tripodoc a force wears its nation's own doctrine, ulGroup)
+const TRIPO = !/[?&]tripo=0\b/.test(location.search), TRIPO_D = (location.search.match(/[?&]tripodoc=(\w+)/) || [])[1] || null;   // (round 2: without ?tripodoc a force wears its nation's own doctrine, ulGroup)
 // Round 2 (Step 1c, 2026-12-09): the tank in its doctrine's camouflage (tri-tank-<doctrine>), the squads in one clear base colour per doctrine,
 // the Frigate (tri-frig, the Europe model for every doctrine in this test) and the fighter in flight (tri-jet: 32 headings x level / banking left / right).
-// (the sheets' table is a script, tripo-out/show/game/tri.js (window.TRIPO_META), so the test also runs from a file:// page)
-if (TRIPO){ const sc = document.createElement('script'); sc.src = 'tripo-out/show/game/tri.js'; sc.onerror = () => console.warn('tripo test: tri.js not found');
-  sc.onload = function add(){ if (!window.U3D || !U3D.mapAdd){ setTimeout(add, 200); return; }
-    for (const [t, m] of Object.entries(window.TRIPO_META || {})){ let n = 0; const mid = new Image(), hi = new Image(), go = () => { if (++n === 2) U3D.mapAdd(t, m, mid, hi); };
-      mid.onload = hi.onload = go; mid.src = 'tripo-out/show/game/' + t + '.webp'; hi.src = 'tripo-out/show/game/' + t + '-hi.webp'; } };
+// (the sheets' table is a script, assets/units-tri/tri.js (window.TRIPO_META), so it also runs from a file:// page. Only the table is read at the
+// start: a sheet is fetched the first time a unit of its type, doctrine and size is drawn (U3D.mapReg; tripoReady, tripoRung), and until a type's
+// first sheet has arrived its units show their earlier look)
+if (TRIPO){ const sc = document.createElement('script'); sc.src = 'assets/units-tri/tri.js'; sc.onerror = () => console.warn('Tripo units: tri.js not found');
+  sc.onload = function add(){ if (!window.U3D || !U3D.mapReg){ setTimeout(add, 200); return; }
+    for (const [t, m] of Object.entries(window.TRIPO_META || {})) U3D.mapReg(t, m, 'assets/units-tri/' + t);
+    TRIPO_ON = true; redraw(); };
   document.head.appendChild(sc); }
+let TRIPO_ON = false;   // (the table is read)
+// a Tripo type is ready when any size of its ladder is loaded; asking starts the smallest one's download (the right size follows: tripoRung)
+function tripoReady(t){ const Ld = TRIPO_META[t] && TRIPO_META[t].ladder; if (!Ld) return !!U3D.map(t);
+  for (const [tt, lv] of Ld) if (U3D.mapHas(tt, lv)) return true;
+  U3D.map(Ld[Ld.length - 1][0], 0); return false; }
 const tripoDoc = (id, o) => (window.TRIPO_DOC && TRIPO_DOC[id]) || TRIPO_D || ulGroup(o);
 const TRIPO_AIR = new Set(['jet', 'asf', 'heli', 'drone', 'sdrone', 'swarm', 'bomb', 'stealth', 'mpa', 'awacs']);
-function tripoType(t, c){ if (!TRIPO || c.owner !== PLAYER || TRIPO_AIR.has(t)) return null;   // (aircraft: their sheets are in flight, with no ground shadow: tripoJet)   // (a rifle force stands as 'mot' (rifleman and transport) or 'sol')
+function tripoType(t, c){ if (!TRIPO_ON || TRIPO_AIR.has(t)) return null;   // (aircraft: their sheets are in flight, with no ground shadow: tripoJet)   // (a rifle force stands as 'mot' (rifleman and transport) or 'sol')
   const id = c.list[0].id; if (window.TRIPO_IDS && !TRIPO_IDS.has(id)) return null; const d = tripoDoc(id, c.owner);
   // (round 7, the roster in HD: any type with its doctrine's sheet, tri-<type>-<doctrine>; the Europe frigate of round 5 is still 'tri-frig')
   // (the contract vehicles are drawn by the game as its shared 'hmv'; a force holding one of them shows that vehicle's own sheet, the same for every nation)
-  if (t === 'hmv'){ const k = ['mgrd', 'mmad', 'mdrn'].find(x => c.list.some(a => a.u && a.u[x] > 0)); const n = k && 'tri-' + k + '-merc'; return n && U3D.mapMeta(n) ? n : null; }
-  const n = t === 'sol' || t === 'mot' ? 'tri-sol-' + d : t === 'frig' && d === 'europe' ? 'tri-frig' : 'tri-' + t + '-' + d; return U3D.mapMeta(n) ? n : null; }
+  if (t === 'hmv'){ const k = ['mgrd', 'mmad', 'mdrn'].find(x => c.list.some(a => a.u && a.u[x] > 0)); const n = k && 'tri-' + k + '-merc'; return n && U3D.mapMeta(n) && tripoReady(n) ? n : null; }
+  const n = t === 'sol' || t === 'mot' ? 'tri-sol-' + d : t === 'frig' && d === 'europe' ? 'tri-frig' : 'tri-' + t + '-' + d; return U3D.mapMeta(n) && tripoReady(n) ? n : null; }
 // INFANTRY WITH ITS TRANSPORT (owner 2026-12-09: "the 3 soldiers ride in it while moving, get out when stopped or fighting, and the vehicle stays
 // parked behind them"): a rifle force ('mot') whose doctrine has a Tripo transport sheet (tri-apc-<doctrine>). On the move only the vehicle shows
 // (the men are inside). When it stops or fights, the squad climbs out of the rear door, walks round the vehicle's near side and stands in front
 // of it (TRIPO_OUT s), the vehicle parked behind; when it moves off they walk back in first. Offsets in the transport's model metres (TMG.mot).
 const TRIPO_OUT = 1.6, TRIMNT = new Map();
-function tripoMount(q, c, TR, lut, now, mv, fight, calm, rot){ const d = TR.slice(8), V = U3D.mapMeta('tri-apc-' + d) ? 'tri-apc-' + d : 'tri-apc-europe', MV = U3D.mapMeta(V); if (!MV) return undefined;   // (the batch of 2026-12-10 has the Europe transport only: every doctrine rides in it until its own is made)
+function tripoMount(q, c, TR, lut, now, mv, fight, calm, rot){ const d = TR.slice(8), V = U3D.mapMeta('tri-apc-' + d) ? 'tri-apc-' + d : 'tri-apc-europe', MV = U3D.mapMeta(V); if (!MV || !tripoReady(V)) return undefined;   // (the transport's sheet not loaded yet: the squad on foot)   // (the batch of 2026-12-10 has the Europe transport only: every doctrine rides in it until its own is made)
   const id = c.list[0].id, fo = window.TRIPO_FORCE && TRIPO_FORCE[id], move = fo ? fo === 'drive' || fo === 'walk' : mv, fire = fo ? fo === 'fire' : fight;
   let E = TRIMNT.get(id); if (!E){ E = {out:move ? 0 : 1, t:now}; TRIMNT.set(id, E); if (TRIMNT.size > 600) TRIMNT.delete(TRIMNT.keys().next().value); }
   const dt = Math.min(0.1, Math.max(0, (now - E.t)/1000)); E.t = now; const goal = move ? 0 : 1; if (E.out !== goal){ E.out = calm ? goal : goal ? Math.min(1, E.out + dt/TRIPO_OUT) : Math.max(0, E.out - dt/TRIPO_OUT); animFast(); }
@@ -8615,22 +8624,25 @@ const TRIBOX = new Map();   // (this frame's drawn box of each Tripo fighter, by
 // the sheet ladder (tools/tripo-pack.py: the "sharp" method, owner 2026-12-10 "Keep that render method for every model"): a model's sizes as
 // [[type, level, px a metre], ...] in its TRIPO_META entry; tripoRung picks the smallest at least as big as it is drawn (dp: device px a metre),
 // so a picture is only ever shrunk a little and never stretched; else the biggest loaded
-function tripoRung(t, dp){ const Ld = TRIPO_META[t] && TRIPO_META[t].ladder; if (!Ld) return null;
-  for (let i = Ld.length - 1; i >= 0; i--){ const [tt, lv, ppm] = Ld[i]; if (ppm < dp*0.98 || !U3D.mapMeta(tt)) continue; const L0 = U3D.map(tt, lv); if (L0) return [tt, L0]; }
-  for (const [tt, lv] of Ld){ const L0 = U3D.mapMeta(tt) && U3D.map(tt, lv); if (L0) return [tt, L0]; } return null; }
+// Only the wanted size is fetched; while it loads, the nearest loaded bigger size stands in, else the biggest loaded smaller one (U3D.mapHas: no download)
+function tripoRung(t, dp){ const Ld = TRIPO_META[t] && TRIPO_META[t].ladder; if (!Ld) return null; let w = 0;
+  for (let i = Ld.length - 1; i >= 0; i--) if (Ld[i][2] >= dp*0.98 && U3D.mapMeta(Ld[i][0])){ w = i; break; }
+  const L0 = U3D.map(Ld[w][0], Ld[w][1]); if (L0) return [Ld[w][0], L0];
+  for (let i = w - 1; i >= 0; i--){ const L1 = U3D.mapHas(Ld[i][0], Ld[i][1]); if (L1) return [Ld[i][0], L1]; }
+  for (let i = w + 1; i < Ld.length; i++){ const L1 = U3D.mapHas(Ld[i][0], Ld[i][1]); if (L1) return [Ld[i][0], L1]; } return null; }
 // a figure drawn from its ladder (as figDraw, with the figures' faint rim)
 function tripoFig(t, ci, x, y, s, lut, now, alpha, rot){ const R = tripoRung(t, s*dpr); if (!R) return null; const [tt, L] = R, E = tmCell(tt, L, ci, lut, now), k = s/E.L.ppm, w = E.c.width*k, h = E.c.height*k;
   if (alpha > 0.003){ const ga = ctx.globalAlpha, q0 = ctx.imageSmoothingQuality; ctx.globalAlpha = ga*alpha; if (!E.ol){ E.ol = 1; E.c = figWithOutline(E.c, false); } ctx.imageSmoothingQuality = 'high';
     if (Math.abs(rot) > 1e-4){ ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.drawImage(E.c, -E.L.ox*k, -E.L.oy*k, w, h); ctx.restore(); } else ctx.drawImage(E.c, x - E.L.ox*k, y - E.L.oy*k, w, h);
     ctx.globalAlpha = ga; ctx.imageSmoothingQuality = q0; }
   const b = E.L.bb[ci] || E.L.bb[0]; return {box:[x + (b[0] - E.L.ox)*k, y + (b[1] - E.L.oy)*k, x + (b[2] - E.L.ox)*k, y + (b[3] - E.L.oy)*k], lvl:E.L.lvl}; }
-function tripoJet(a){ const wt = wingT(a); if (!TRIPO || a.owner !== PLAYER || (wt !== 'jet' && wt !== 'asf' && wt !== 'heli') || (window.TRIPO_IDS && !TRIPO_IDS.has(a.id)) || (window.TRIPO_GEM && TRIPO_GEM[a.id])) return null;   // (test hooks: TRIPO_JET {wing id: sheet}, e.g. 'tri-jet-hd'; TRIPO_GEM {wing id: doctrine}: that wing shows the doctrine's Gemini picture instead)
+function tripoJet(a){ const wt = wingT(a); if (!TRIPO_ON || (wt !== 'jet' && wt !== 'asf' && wt !== 'heli') || (window.TRIPO_IDS && !TRIPO_IDS.has(a.id)) || (window.TRIPO_GEM && TRIPO_GEM[a.id])) return null;   // (test hooks: TRIPO_JET {wing id: sheet}, e.g. 'tri-jet-hd'; TRIPO_GEM {wing id: doctrine}: that wing shows the doctrine's Gemini picture instead)
   // (round 7: each doctrine's own sheet, tri-<type>-<doctrine>; the Europe fighter of round 5 is 'tri-jet'. The helicopter's sheet has a spinning-rotor disc.)
-  const d = tripoDoc(a.id, a.owner), t = (window.TRIPO_JET && TRIPO_JET[a.id]) || (wt === 'jet' && d === 'europe' ? 'tri-jet' : 'tri-' + wt + '-' + d); return U3D.mapMeta(t) ? t : null; }
+  const d = tripoDoc(a.id, a.owner), t = (window.TRIPO_JET && TRIPO_JET[a.id]) || (wt === 'jet' && d === 'europe' ? 'tri-jet' : 'tri-' + wt + '-' + d); return U3D.mapMeta(t) && tripoReady(t) ? t : null; }
 function tripoAirDraw(t, a, x, y, Dp, ang, alt, bank, now, hexPx){ const M = U3D.mapMeta(t); if (!M) return null; const lut = tmLut(viewLight());
   const sPark = tmScale('jet', hexPx), Lcss = Math.min(Math.max(16.5*sPark, Dp*1.6), Dp*1.6*2.4), s = Lcss/16.5, dp = s*dpr;
   // the sheet: the smallest whose px a metre is at least this size on screen (so it is only ever shrunk a little), else the biggest there is
-  let pick = tripoRung(t, dp); if (!pick){ const L0 = U3D.map(t, 1) || U3D.map(t); if (!L0) return null; pick = [t, L0]; }
+  const pick = tripoRung(t, dp); if (!pick) return null;
   const [tt, L] = pick, fr = bank > 0.35 ? 2 : bank < -0.35 ? 1 : 0, [d, rr] = figCell(tt, ang), ci = d*L.frames + fr, E = tmCell(tt, L, ci, lut, now), k = s/E.L.ppm, w = E.c.width*k, h = E.c.height*k;
   if (!E.sh){ const q = 4, c = document.createElement('canvas'); c.width = Math.max(2, Math.ceil(E.c.width/q)); c.height = Math.max(2, Math.ceil(E.c.height/q)); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
     g.drawImage(E.c, 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); E.sh = c; }   // (a quarter size, drawn back up smoothed: a soft shadow without a blur filter)

@@ -2,6 +2,9 @@
 
 Branch `tripo-test`. Nothing is merged. The game only changes with `?tripo=1` in the address; without it, it is today's game.
 
+(10 December: merged into the game as its default units; `?tripo=0` shows the earlier units. The sheets are now in `assets/units-tri/`. The review pictures and clips named below (`show/shots*`, `clips*`, `strips`, `sheets*`, `contact-sheet.jpg`, `side-by-side.jpg`) stay on branch `tripo-test` only.)
+
+
 ## In short
 
 - Tripo made a **tank** (from our Europe tank picture) and **one soldier** (from our Europe soldier picture). Tripo rigged the soldier and gave him a **walk** and a **fire** animation.
@@ -39,7 +42,7 @@ All under `tripo-out/`:
   - `-near` is the size when models first appear on the map; `-close` is the closest zoom.
 - `show/shots/`: 14 game shots at Ankara (desktop 1440x900 and phone 390x844, both at 2x): play zoom, near zoom and close zoom; standing, moving and firing.
 - `show/clips/ankara-desk-close.mp4` (10 s, 1.1 MB) and `ankara-phone-close.mp4` (0.2 MB): the units moving, the tank turning once round, then all firing.
-- `show/game/`: the in-game picture sheets (`tri-tank`, `tri-sol-<doctrine>`, each in two sizes) and `tri.js`, their table.
+- `show/game/` (since 10 December: `assets/units-tri/`, the game's own units): the in-game picture sheets (`tri-tank`, `tri-sol-<doctrine>`, each in two sizes) and `tri.js`, their table.
 - `show/doctrine-colors.json`: the uniform colours I sampled from our 5 soldier pictures.
 - `models/`: the 3D models as GLB files, made lighter for git (1024 px textures, a quarter of the triangles): `tank-europe.glb` 2.0 MB, `soldier-walk.glb` 3.7 MB, `soldier-fire.glb` 3.8 MB. The full Tripo downloads (13-17 MB each) are not in git.
 - `tripo-log.json`: every task, its expected cost and the balance after. No key and no download links.

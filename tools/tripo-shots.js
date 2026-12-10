@@ -13,9 +13,7 @@ const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'tripo-out/show')
 const pickNation = require(path.join(ROOT, '.test/pick-nation.js'));
 for (const d of [SH, CL, TMP]) fs.mkdirSync(d, { recursive: true });
 // the test page reads the sheets next to it
-fs.rmSync(path.join(ROOT, '.test/tripo-out'), { recursive: true, force: true });
-fs.mkdirSync(path.join(ROOT, '.test/tripo-out/show'), { recursive: true });
-fs.cpSync(path.join(OUT, 'game'), path.join(ROOT, '.test/tripo-out/show/game'), { recursive: true });
+// (the Tripo sheets are in assets/units-tri, which tools/mkpage.sh copies to .test/ with the rest of assets/)
 const FORCES = [
   { at: 1160, u: { tank: 1 }, tri: false, label: "Today's tank" },
   { at: 1110, u: { tank: 1 }, tri: true, label: 'Tripo tank' },

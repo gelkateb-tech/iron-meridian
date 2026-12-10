@@ -13,9 +13,7 @@ const { chromium } = require('playwright'), path = require('path'), fs = require
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'tripo-out/show'), SH = path.join(OUT, process.env.SHOTS_DIR || 'shots2'), CL = path.join(OUT, process.env.CLIPS_DIR || 'clips2'), TMP = path.join(ROOT, '.test/tripo-video2');
 const pickNation = require(path.join(ROOT, '.test/pick-nation.js'));
 for (const d of [SH, CL, TMP]) fs.mkdirSync(d, { recursive: true });
-fs.rmSync(path.join(ROOT, '.test/tripo-out'), { recursive: true, force: true });
-fs.mkdirSync(path.join(ROOT, '.test/tripo-out/show'), { recursive: true });
-fs.cpSync(path.join(OUT, 'game'), path.join(ROOT, '.test/tripo-out/show/game'), { recursive: true });
+// (the Tripo sheets are in assets/units-tri, which tools/mkpage.sh copies to .test/ with the rest of assets/)
 const ONLY = process.argv.slice(2), want = k => !ONLY.length || ONLY.includes(k);
 const SEA = 3303;
 const GROUND = [

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Tripo test: builds the owner's strips, sheets and the in-game sheets from the frames tools/tripo-render.js wrote.
    python3 -I tools/tripo-pack.py <workdir>
-Out (tripo-out/show/):
-  game/tri-tank(-hi).webp, game/tri-sol-<doctrine>(-hi).webp, game/tri.js   the ?tripo=1 test's sheets (8 columns; cell = direction*frames + frame)
+Out: assets/units-tri/tri-<type>-<doctrine>(-b|-c|-d)(-hi).webp and assets/units-tri/tri.js   the game's Tripo unit sheets (8 columns; cell = direction*frames + frame)
+(tripo-out/show/):
   strips/<name>-<zoom>.webp (animated, loops) and strips/<name>-<zoom>-sheet.webp (the frames side by side), both with transparency
   contact-sheet.jpg   every strip at both map sizes (the smaller one also 2x), on a grass-coloured ground
 Map sizes (device px per metre at dpr 2, from index.html: tmScale = view.s*4.2*TMG[t][1]/TMG[t][0]): the models appear from view.s ~11.5
@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 WORK = sys.argv[1]
-OUT = os.path.join(ROOT, 'tripo-out', 'show'); GAME = os.path.join(OUT, 'game'); STR = os.path.join(OUT, 'strips')
+OUT = os.path.join(ROOT, 'tripo-out', 'show'); GAME = os.path.join(ROOT, 'assets', 'units-tri'); STR = os.path.join(OUT, 'strips')
 for d in (GAME, STR): os.makedirs(d, exist_ok=True)
 DOCS = ['china', 'east', 'europe', 'export', 'nato']
 SIZES = {'tank': {'near': 10.3, 'close': 17.1}, 'sol': {'near': 23.5, 'close': 39.2},
@@ -138,7 +138,7 @@ for job, key, ms in (() if ONLY else (('jet-strips', 'jet', {'turn': 70, 'bank':
             sh = strip(f'{label}-{g}-{z}', scaled(ims[a:a + n], ppm / m['ppm']), ms[g])
             strips.append((f'{label} {g}, {z} ({ppm} px/m)', sh))
 with open(os.path.join(GAME, 'tri.js'), 'w') as f:
-    f.write('// The Tripo test sheets (tools/tripo-pack.py): read by index.html with ?tripo=1 only.\nwindow.TRIPO_META = ' + json.dumps(meta, separators=(',', ':')) + ';\n')
+    f.write('// The Tripo unit sheets (tools/tripo-pack.py): read by index.html (the default; ?tripo=0 shows the earlier units).\nwindow.TRIPO_META = ' + json.dumps(meta, separators=(',', ':')) + ';\n')
 
 if ONLY: print('packed only', ONLY, 'sheets', len(meta)); sys.exit(0)
 # the contact sheet: a grid on a grass ground (the map's land tone), each cell a strip at map size with its name; the tank rows also 2x

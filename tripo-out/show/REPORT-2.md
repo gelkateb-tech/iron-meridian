@@ -1,6 +1,9 @@
 # Tripo test, round 2 (Step 1c): report (9 December 2026)
 
 Branch `tripo-test`. Nothing is merged. The game only changes with `?tripo=1` in the address; without it, it is today's game.
+
+(10 December: merged into the game as its default units; `?tripo=0` shows the earlier units. The sheets are now in `assets/units-tri/`. The review pictures and clips named below (`show/shots*`, `clips*`, `strips`, `sheets*`, `contact-sheet.jpg`, `side-by-side.jpg`) stay on branch `tripo-test` only.)
+
 Model and effort: Opus, high (Rule 2: the Tripo-to-Blender pipeline is quality-critical).
 
 ## In short
