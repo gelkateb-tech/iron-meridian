@@ -103,6 +103,21 @@
       "file": "glb/frig-model.glb",
       "render": "glb/frig-model-render.img",
       "balance_after": 275
+    },
+    "jet-hd": {
+      "task_id": "a08f803e-c61a-4b9d-ba44-f2158bf5b6da",
+      "expected_cost": 60,
+      "status": "success",
+      "created": "2026-12-10T04:49:32.934Z",
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "consumed_credit": 40,
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/jet-hd.glb",
+      "render": "glb/jet-hd-render.img",
+      "balance_after": 235
     }
   },
   "balance_checks": [
@@ -149,6 +164,14 @@
     {
       "at": "2026-12-09T20:42:04.571Z",
       "balance": 335
+    },
+    {
+      "at": "2026-12-10T04:49:24.523Z",
+      "balance": 275
+    },
+    {
+      "at": "2026-12-10T04:49:30.520Z",
+      "balance": 275
     }
   ],
   "first_balance": 500,

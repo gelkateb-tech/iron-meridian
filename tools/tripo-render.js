@@ -32,12 +32,16 @@ for (const doc of DOCS) JOBS['tank-strips-' + doc] = { kind: 'tank', glb: '/trip
 // sized like the game's parked jet (16.5 m model length, TMG.jet), no shadow under it (the game draws it on the ground below, offset by height)
 // (2026-12-10, owner: "Re-render the same fighter sharper for phone pixel density": rendered at 22 px a metre (a 3x phone's closest zoom), 3x
 // supersampled with sharp texture filtering; tripo-pack.py makes a ladder of smaller sizes from it so the game never shrinks a sheet below 70%)
-const JET = { kind: 'air', glb: '/tripo-out/glb/jet-model.glb', size: 16.5, axis: 'xz', yaw: Math.PI, look: 1.2, ppm: 22, half: 10.5, ss: 3 };
+const JET = { kind: 'air', glb: '/tripo-out/glb/jet-model.glb', size: 16.5, axis: 'xz', yaw: Math.PI, look: 1.2, ppm: 22, half: 10.5, ss: 3, tint: 0.5 };   // (tint 0.5: the approved picture's tone; the model came out about 40% paler under the map's sun)
 JOBS.jet = { ...JET, frames: range(32, d => [0, -0.42, 0.42].map(bank => ({ d, dirs: 32, bank }))).flat(), groups: { level: [0, 1], left: [1, 1], right: [2, 1] }, dirs: 32 };
+JOBS['jet-hd'] = { ...JOBS.jet, glb: '/tripo-out/glb/jet-hd.glb' };   // (the HD fighter, 2026-12-10: the same jobs, its own model)
+// a studio view at the unit pictures' angle (about 30 degrees down, nose to the lower right), for the owner's side-by-side with the Gemini picture
+for (const [n, g] of [['studio-jet', '/tripo-out/glb/jet-model.glb'], ['studio-jet-hd', '/tripo-out/glb/jet-hd.glb']])
+  JOBS[n] = { ...JET, tint: +(process.env.TINT || JET.tint || 0), kind: 'tank', glb: g, el: 0.52, ppm: 40, half: 11, ss: 3, frames: [{ d: 3, dirs: 20 }], groups: { all: [0, 1] }, dirs: 1 };
 JOBS['jet-strips'] = { ...JET, frames: [...range(32, d => ({ d, dirs: 32 })), ...range(12, f => ({ d: 28, dirs: 32, bank: 0.42 * Math.sin(f / 12 * Math.PI * 2) }))], groups: { turn: [0, 32], bank: [32, 12] }, dirs: 1 };
 // THE FRIGATE (Europe): 16 headings x (2 under way: a slow pitch, 4 firing: the bow gun's flash and a little heel); sized like the game's frigate
 // (7.4 m model length, TMG.frig, ppm as its sheet); the hull below the waterline cut away (sink: the share of its height under water)
-const FRIG = { kind: 'ship', glb: '/tripo-out/glb/frig-model.glb', size: 7.4, axis: 'xz', yaw: Math.PI, look: 0.5, ppm: 54.4, half: 4.6, sink: 0.14, flashSize: 1.1, tint: 2.4 };   // (tint: the model came out darker than its approved picture's medium blue-grey; lifted to match)
+const FRIG = { kind: 'ship', glb: '/tripo-out/glb/frig-model.glb', size: 7.4, axis: 'xz', yaw: Math.PI, look: 0.5, ppm: 54.4, half: 4.6, sink: 0.14, flashSize: 1.1, tint: 2.4, ss: 3 };   // (ss 3: the sharp method, owner 2026-12-10 "Give it the same sharp re-render as the fighter")   // (tint: the model came out darker than its approved picture's medium blue-grey; lifted to match)
 const frigSail = f => ({ pitch: [0, 0.012][f % 2] }), frigFire = f => ({ flash: [1, 0.55, 0.15, 0][f], pitch: [-0.01, -0.006, -0.002, 0][f] });
 JOBS.frig = { ...FRIG, frames: range(16, d => [...range(2, f => ({ d, dirs: 16, ...frigSail(f) })), ...range(4, f => ({ d, dirs: 16, ...frigFire(f) }))]).flat(), groups: { drive: [0, 2], fire: [2, 4] }, dirs: 16 };
 JOBS['frig-strips'] = { ...FRIG, frames: [...range(16, d => ({ d, dirs: 16 })), ...range(8, f => ({ d: 14, dirs: 16, ...frigFire(Math.min(3, f)) }))], groups: { turn: [0, 16], fire: [16, 8] }, dirs: 1 };

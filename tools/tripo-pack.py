@@ -83,26 +83,30 @@ for doc in DOCS:
         for z, ppm in SIZES['tank'].items():
             sh = strip(f'tank-{g}-{doc}-{z}', scaled(seq, ppm / m['ppm']), {'drive': 120, 'turn': 160, 'fire': 90}[g])
             strips.append((f'tank {g}, {doc}, {z} ({ppm} px/m)', sh))
-if os.path.exists(os.path.join(WORK, 'frig', 'meta.json')): meta['tri-frig'] = game_sheet('tri-frig', 'frig')
-# THE FIGHTER: a ladder of sheet pairs (big, and half of it) from its 22 px a metre render, each made by Lanczos from the full render and lightly
-# sharpened, so the game always draws it at 70-100% of a sheet's own size (owner 2026-12-10: sharper for phone pixel density, no outline)
-JET_LADDER = {'tri-jet': 22, 'tri-jet-b': 15.5, 'tri-jet-c': 5.5, 'tri-jet-d': 3.9}   # (and their halves: 11, 7.75, 2.75, 1.95 px a metre)
+# THE SHARP METHOD (owner 2026-12-10: "Keep that render method for every model"): a model rendered big and supersampled, then a ladder of sheet
+# pairs (a big sheet and its half) made by Lanczos from the full render and lightly sharpened, so the game always draws it at 70-100% of a sheet's
+# own size. LADDERS: job -> (game name, the big sheets' px a metre); each pair is name, name-b, name-c, name-d. The game reads the ladder from the
+# base sheet's meta ('ladder': [[sheet, level, px a metre], ...], biggest first).
+LADDERS = {'jet': ('tri-jet', [22, 15.5, 5.5, 3.9]), 'jet-hd': ('tri-jet-hd', [22, 15.5, 5.5, 3.9]), 'frig': ('tri-frig', [54.4, 38.5, 13.6, 9.6])}
 def sharpen(im, amt):
     a = im.getchannel('A'); rgb = im.convert('RGB').filter(ImageFilter.UnsharpMask(radius=0.8, percent=amt, threshold=1)); out = rgb.convert('RGBA'); out.putalpha(a); return out
-def ladder_sheet(name, job, ppm):
+def ladder_sheet(name, job, ppm, air, sea):
     m, ims = frames(job); k = ppm / m['ppm']; x0, y0, w0, h0 = union_box(ims); n = len(ims)
     w, h = max(2, round(w0 * k)), max(2, round(h0 * k)); w += w % 2; h += h % 2; rows = -(-n // COLS)
-    hi = Image.new('RGBA', (w * COLS, h * rows)); bb = []
+    hi = Image.new('RGBA', (w * COLS, h * rows)); mid = Image.new('RGBA', (w // 2 * COLS, h // 2 * rows)); bb = []
     for i, im in enumerate(ims):
-        c = sharpen(im.crop((x0, y0, x0 + w0, y0 + h0)).resize((w, h), Image.LANCZOS), 60); hi.paste(c, ((i % COLS) * w, (i // COLS) * h))
+        src = im.crop((x0, y0, x0 + w0, y0 + h0)); c = sharpen(src.resize((w, h), Image.LANCZOS), 60); hi.paste(c, ((i % COLS) * w, (i // COLS) * h))
+        mid.paste(sharpen(src.resize((w // 2, h // 2), Image.LANCZOS), 70), ((i % COLS) * (w // 2), (i // COLS) * (h // 2)))
         b = c.getchannel('A').point(lambda v: 255 if v > 170 else 0).getbbox() or (0, 0, w, h); bb.append(list(b))
-    mid = Image.new('RGBA', (w // 2 * COLS, h // 2 * rows))
-    for i, im in enumerate(ims): mid.paste(sharpen(im.crop((x0, y0, x0 + w0, y0 + h0)).resize((w // 2, h // 2), Image.LANCZOS), 70), ((i % COLS) * (w // 2), (i // COLS) * (h // 2)))
     hi.save(os.path.join(GAME, name + '-hi.webp'), quality=90, method=6); mid.save(os.path.join(GAME, name + '.webp'), quality=92, method=6)
-    return {'w': w, 'h': h, 'ox': round((m['ox'] - x0) * k, 2), 'oy': round((m['oy'] - y0) * k, 2), 'ppm': ppm, 'air': True, 'sea': False, 'bb': bb,
+    return {'w': w, 'h': h, 'ox': round((m['ox'] - x0) * k, 2), 'oy': round((m['oy'] - y0) * k, 2), 'ppm': ppm, 'air': air, 'sea': sea, 'bb': bb,
             'dirs': m['dirs'], 'frames': m['frames'], 'cols': COLS, 'groups': m['groups']}
-if os.path.exists(os.path.join(WORK, 'jet', 'meta.json')):
-    for name, ppm in JET_LADDER.items(): meta[name] = ladder_sheet(name, 'jet', ppm)
+for job, (base, ppms) in LADDERS.items():
+    if not os.path.exists(os.path.join(WORK, job, 'meta.json')): continue
+    names = [base] + [base + '-' + c for c in 'bcd'][:len(ppms) - 1]; rungs = []
+    for nm, ppm in zip(names, ppms):
+        meta[nm] = ladder_sheet(nm, job, ppm, job.startswith('jet'), job == 'frig'); rungs += [[nm, 1, ppm], [nm, 0, ppm / 2]]
+    meta[base]['ladder'] = sorted(rungs, key=lambda r: -r[2])
 for job, key, ms in (('jet-strips', 'jet', {'turn': 70, 'bank': 120}), ('frig-strips', 'frig', {'turn': 160, 'fire': 110})):
     if not os.path.exists(os.path.join(WORK, job, 'meta.json')): continue
     m, ims = frames(job)

@@ -136,3 +136,12 @@ The time to draw a frame at the closest zoom with every ground unit moving, Trip
 - **HD fighter cost:** about 60 credits (30 + 10 for HD texture + 20 for HD geometry), from Tripo's add-on prices as noted in the first report. Tripo's web pages cannot be opened from this environment (only its API is allowed), so it is not re-checked; Tripo reports each task's real charge, and the run logs it. Our fighter was made on Tripo's model v2.5 with `geometry_quality: "standard"` (read back from the task, free).
 - **Concept pictures** (Gemini, about $0.52; balance about $16.00): the soldier again without today's soldier attached (C: rifle level at arm's length in both hands; D: A-pose, rifle in the right hand), both passed the check; transport B in the other four doctrines' looks; the Mobile Anti-Air Gun in all five. Sheets `sheets3/tripo-r3-soldier.jpg`, `sheets3/tripo-r3-roster-concepts.jpg`.
 - Every doctrine keeps its own shape (owner): the four other tanks will be made from each doctrine's own tank picture, with its camouflage on top.
+
+## Round 4 (10 December): the owner's answers of 9 December 23:45
+
+- **HD fighter made:** HD texture and HD geometry (`texture_quality` and `geometry_quality` "detailed", model v2.5). **Tripo charged 40 credits, not the 60 estimated** (read back from the task). Balance 235.
+- **The three-way comparison** (sheets4/): the Gemini picture, normal-sharp and HD, at far and play zoom on phone (3x) and desktop, plus close zoom on desktop and a studio view at the Gemini picture's own angle. At far and play zoom the three are close; HD is slightly crisper close in (panel lines, cockpit).
+- **Tone matched to the picture:** the fighter rendered about 40% paler than its approved picture under the map's sun; it is darkened on our side (tint 0.5), as the frigate was lightened.
+- **The sharp method for every model:** `tools/tripo-pack.py` LADDERS makes the size ladder for any model; the game reads it from the sheet table (`ladder` in tri.js, `tripoRung` / `tripoFig` in index.html). The frigate now uses it too (re-rendered 3x supersampled).
+- **Concept redos** (about $0.16; Gemini balance about $15.84): China's transport (a tall box, clearly not East's), NATO's transport (door shut), NATO's and Europe's anti-air guns (twin cannons raised at the sky, radars). All passed the check.
+- **Totals for the owner's pick:** next batch (transport B, soldier C, four tanks) 225 normal / 285 HD; with the frigate remade in HD 325. Full roster about 3,760 normal / about 4,980 HD.

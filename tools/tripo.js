@@ -46,6 +46,8 @@ const PLAN = [
   { id: 'soldier2-walk',  type: 'animate_retarget',    from: 'soldier2-rig', anim: 'preset:walk',  cost: 10, note: 'walk loop' },
   { id: 'soldier2-fire',  type: 'animate_retarget',    from: 'soldier2-rig', anim: 'preset:shoot', cost: 10, note: 'fire loop' },
   { id: 'apc-model',      type: 'image_to_model',     input: '../assets/art-src/tc-apc-europe-PICK.webp',    cost: 30, note: 'infantry transport, image to 3D' },
+  // round 3 (owner 2026-12-09 23:45: "Yes: make one HD fighter (about 60 credits, 215 left)"): the same picture, HD texture and HD geometry
+  { id: 'jet-hd',         type: 'image_to_model',     input: '../assets/art-src/ul-jet-europe-1-side.webp',  cost: 60, note: 'fighter, HD texture + HD geometry', hd: true },
 ];
 const pick = (flag, ids) => { const i = process.argv.indexOf(flag); if (i < 0) return; const v = process.argv[i + 1];
   if (!/^[ab]$/.test(v)) { console.error(flag + ' takes a or b'); process.exit(2); }
@@ -90,7 +92,7 @@ async function runStep(s) {
   if (!rec || !rec.task_id || rec.status === 'failed') {
     let body = { type: s.type };
     if (s.type === 'image_to_model' && /PICK/.test(s.input)) throw new Error(s.id + ': no concept picked (the owner OKs one first)');
-    if (s.type === 'image_to_model') body = { ...body, file: { type: 'webp', file_token: await upload(s.input) }, texture: true, pbr: true };
+    if (s.type === 'image_to_model') body = { ...body, file: { type: 'webp', file_token: await upload(s.input) }, texture: true, pbr: true, ...(s.hd ? { texture_quality: 'detailed', geometry_quality: 'detailed' } : {}) };
     else body.original_model_task_id = log.tasks[s.from].task_id;
     if (s.type === 'animate_rig') Object.assign(body, { out_format: 'glb', rig_type: 'biped' });
     if (s.type === 'animate_retarget') Object.assign(body, { out_format: 'glb', animation: s.anim });
@@ -100,7 +102,7 @@ async function runStep(s) {
   let d;
   try { d = await waitTask(rec.task_id); }
   catch (e) { if (/ (failed|cancelled|banned|expired|unknown)$/.test(e.message)) { rec.status = 'failed'; save(); } throw e; }
-  rec.status = 'success'; rec.output_keys = Object.keys(d.output || {}); save();
+  rec.status = 'success'; rec.output_keys = Object.keys(d.output || {}); if (d.consumed_credit != null) rec.consumed_credit = d.consumed_credit; save();
   if (d.output && d.output.riggable !== undefined) rec.riggable = d.output.riggable;
   const url = d.output && (d.output.pbr_model || d.output.model);
   if (url) {

@@ -145,7 +145,7 @@ window.render = async job => {
   R.setSize(Z * SS, Z * SS);
   for (const l of [SUN, ...SKY]) { const c = l.shadow.camera; c.left = c.bottom = -half - 2; c.right = c.top = half + 2; c.near = 0.5; c.far = 80; c.updateProjectionMatrix(); }
   CAM.left = -half; CAM.right = half; CAM.top = half; CAM.bottom = -half; CAM.updateProjectionMatrix();
-  const el = 0.82, ly = job.look ?? 0.9; CAM.position.set(0, Math.sin(el) * 60 + ly, Math.cos(el) * 60); CAM.lookAt(0, ly, 0); CAM.updateMatrixWorld();
+  const el = job.el ?? 0.82, ly = job.look ?? 0.9;   /* (el: the camera's height angle; the map's is 0.82 rad, a studio view like the unit pictures' about 0.52) */ CAM.position.set(0, Math.sin(el) * 60 + ly, Math.cos(el) * 60); CAM.lookAt(0, ly, 0); CAM.updateMatrixWorld();
   const cv = document.createElement('canvas'); cv.width = cv.height = Z; const cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high';
   for (const f of job.frames) {
     holder.rotation.y = Math.PI / 2 - f.d * Math.PI * 2 / f.dirs;

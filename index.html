@@ -8605,15 +8605,26 @@ function tripoMount(q, c, TR, lut, now, mv, fight, calm, rot){ const d = TR.slic
 // the plane, and a pale top-down picture with no edge melts into the land when small. Here: the plane is the 3D model's own view for its heading
 // and bank (never smaller than parked, at most as today), its soft shadow on the ground below by its height; tripoAirDraw returns its real drawn
 // box, and the badge is placed above that. No outline (owner 2026-12-10: "Take out the black outline ... The plane should read as a plane through a
-// sharper render"): it is drawn from a ladder of sheets (TRIJET, px a metre) picked so it is never shrunk below 70% of a sheet nor stretched.
+// sharper render"): it is drawn from a ladder of sheets (tripoRung) picked so it is never shrunk below 70% of a sheet nor stretched.
 const TRIBOX = new Map();   // (this frame's drawn box of each Tripo fighter, by wing id: its badge stands above it)
-const TRIJET = [['tri-jet', 1, 22], ['tri-jet-b', 1, 15.5], ['tri-jet', 0, 11], ['tri-jet-b', 0, 7.75], ['tri-jet-c', 1, 5.5], ['tri-jet-d', 1, 3.9], ['tri-jet-c', 0, 2.75], ['tri-jet-d', 0, 1.95]];
-function tripoJet(a){ if (!TRIPO || a.owner !== PLAYER || wingT(a) !== 'jet' || (window.TRIPO_IDS && !TRIPO_IDS.has(a.id))) return null; return U3D.mapMeta('tri-jet') ? 'tri-jet' : null; }
+// the sheet ladder (tools/tripo-pack.py: the "sharp" method, owner 2026-12-10 "Keep that render method for every model"): a model's sizes as
+// [[type, level, px a metre], ...] in its TRIPO_META entry; tripoRung picks the smallest at least as big as it is drawn (dp: device px a metre),
+// so a picture is only ever shrunk a little and never stretched; else the biggest loaded
+function tripoRung(t, dp){ const Ld = TRIPO_META[t] && TRIPO_META[t].ladder; if (!Ld) return null;
+  for (let i = Ld.length - 1; i >= 0; i--){ const [tt, lv, ppm] = Ld[i]; if (ppm < dp*0.98 || !U3D.mapMeta(tt)) continue; const L0 = U3D.map(tt, lv); if (L0) return [tt, L0]; }
+  for (const [tt, lv] of Ld){ const L0 = U3D.mapMeta(tt) && U3D.map(tt, lv); if (L0) return [tt, L0]; } return null; }
+// a figure drawn from its ladder (as figDraw, with the figures' faint rim)
+function tripoFig(t, ci, x, y, s, lut, now, alpha, rot){ const R = tripoRung(t, s*dpr); if (!R) return null; const [tt, L] = R, E = tmCell(tt, L, ci, lut, now), k = s/E.L.ppm, w = E.c.width*k, h = E.c.height*k;
+  if (alpha > 0.003){ const ga = ctx.globalAlpha, q0 = ctx.imageSmoothingQuality; ctx.globalAlpha = ga*alpha; if (!E.ol){ E.ol = 1; E.c = figWithOutline(E.c, false); } ctx.imageSmoothingQuality = 'high';
+    if (Math.abs(rot) > 1e-4){ ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.drawImage(E.c, -E.L.ox*k, -E.L.oy*k, w, h); ctx.restore(); } else ctx.drawImage(E.c, x - E.L.ox*k, y - E.L.oy*k, w, h);
+    ctx.globalAlpha = ga; ctx.imageSmoothingQuality = q0; }
+  const b = E.L.bb[ci] || E.L.bb[0]; return {box:[x + (b[0] - E.L.ox)*k, y + (b[1] - E.L.oy)*k, x + (b[2] - E.L.ox)*k, y + (b[3] - E.L.oy)*k], lvl:E.L.lvl}; }
+function tripoJet(a){ if (!TRIPO || a.owner !== PLAYER || wingT(a) !== 'jet' || (window.TRIPO_IDS && !TRIPO_IDS.has(a.id)) || (window.TRIPO_GEM && TRIPO_GEM[a.id])) return null;   // (test hooks: TRIPO_JET {wing id: sheet}, e.g. 'tri-jet-hd'; TRIPO_GEM {wing id: doctrine}: that wing shows the doctrine's Gemini picture instead)
+  const t = (window.TRIPO_JET && TRIPO_JET[a.id]) || 'tri-jet'; return U3D.mapMeta(t) ? t : null; }
 function tripoAirDraw(t, a, x, y, Dp, ang, alt, bank, now, hexPx){ const M = U3D.mapMeta(t); if (!M) return null; const lut = tmLut(viewLight());
   const sPark = tmScale('jet', hexPx), Lcss = Math.min(Math.max(16.5*sPark, Dp*1.6), Dp*1.6*2.4), s = Lcss/16.5, dp = s*dpr;
   // the sheet: the smallest whose px a metre is at least this size on screen (so it is only ever shrunk a little), else the biggest there is
-  let pick = null; for (let i = TRIJET.length - 1; i >= 0; i--){ const [tt, lv, ppm] = TRIJET[i]; if (ppm < dp*0.98 || !U3D.mapMeta(tt)) continue; const L0 = U3D.map(tt, lv); if (L0){ pick = [tt, L0]; break; } }
-  if (!pick){ const L0 = U3D.map(t, 1) || U3D.map(t); if (!L0) return null; pick = [t, L0]; }
+  let pick = tripoRung(t, dp); if (!pick){ const L0 = U3D.map(t, 1) || U3D.map(t); if (!L0) return null; pick = [t, L0]; }
   const [tt, L] = pick, fr = bank > 0.35 ? 2 : bank < -0.35 ? 1 : 0, [d, rr] = figCell(tt, ang), ci = d*L.frames + fr, E = tmCell(tt, L, ci, lut, now), k = s/E.L.ppm, w = E.c.width*k, h = E.c.height*k;
   if (!E.sh){ const q = 4, c = document.createElement('canvas'); c.width = Math.max(2, Math.ceil(E.c.width/q)); c.height = Math.max(2, Math.ceil(E.c.height/q)); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
     g.drawImage(E.c, 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); E.sh = c; }   // (a quarter size, drawn back up smoothed: a soft shadow without a blur filter)
@@ -8739,7 +8750,7 @@ function figQ(q, lut, now, nightK, clBox){ const c = q.c, ua = unitAnim(c.list, 
   if (TR){ const M = U3D.mapMeta(TR), G = TRIPO_META[TR].groups, id = c.list[0].id, fo = window.TRIPO_FORCE && TRIPO_FORCE[id], mode = fo || (fight ? 'fire' : mv ? (G.walk ? 'walk' : 'drive') : null), g = mode && G[mode] ? G[mode] : [0, 1];
     const k = mode && !calm ? Math.floor(now/1000*(mode === 'fire' ? 9 : 8) + (id % 7)*0.37) % g[1] : 0, [d0, rr] = figCell(TR, window.TRIPO_ANG && TRIPO_ANG[id] != null ? TRIPO_ANG[id] : q.ang); if (mode && !calm) animFast();
     const rm = q.t === 'mot' && TR.startsWith('tri-sol-') ? tripoMount(q, c, TR, lut, now, mv, fight, calm, q.art ? 0 : rot) : undefined;   // (with its transport, when its doctrine has one)
-    r = rm !== undefined ? rm : figDraw(TR, d0*M.frames + g[0] + k, q.x, q.y, q.t === 'sol' || q.t === 'mot' ? q.s*tmWpm('sol')/tmWpm(q.t) : q.s, lut, now, q.a, rr + (q.art ? 0 : rot)); }   // (a rifle force standing as 'mot' is sized like the squads, 'sol')
+    r = rm !== undefined ? rm : (TRIPO_META[TR].ladder ? tripoFig : figDraw)(TR, d0*M.frames + g[0] + k, q.x, q.y, q.t === 'sol' || q.t === 'mot' ? q.s*tmWpm('sol')/tmWpm(q.t) : q.s, lut, now, q.a, rr + (q.art ? 0 : rot)); }   // (a rifle force standing as 'mot' is sized like the squads, 'sol')
   else if (q.art){ const a0 = q.ang; q.ang += rot; ctx.globalAlpha = q.a; if (tmArtDraw(q, nightK)) r = {box:q.box, lvl:'art'}; ctx.globalAlpha = 1; q.ang = a0; }
   else { const t = q.t === 'mot' && mv ? 'motr' : q.t, [d0, rr, nf] = figCell(t, q.ang), ci = d0*nf + Math.min(nf - 1, fr);
     if (q.t === 'mot' && !mv){ man = figMan(q.ang, q.s, fight, q.id); man.x = q.x + man.dx; man.y = q.y + man.dy; const [md, mr, mf] = figCell('mots', q.ang); man.ci = md*mf + (fight ? 5 : 0);
@@ -12487,8 +12498,8 @@ function airPic(kind, x, y, L, ang, sh){ const n = UART[kind] && UART[kind][0]; 
 // flying picture, as parked: owner 2026-11-30, B5), never smaller than when parked (at most 2.4 times the old flight picture), with depth: a soft ground
 // shadow that falls further from the plane the higher it flies, and a stronger roll in turns (the plane and its shadow narrow). False while the type has no
 // such picture, or it is not loaded: the old flight picture (airPic) or the flat icon stands in. Drawn inside the bank of the caller (bank: -1 to 1)
-function airLook(a, x, y, L, ang, alt, bank){ const ut = wingT(a); if (!TMG[ut]) return false;
-  const n0 = ut === 'asf' ? (ART.ready(UART.asf[0]) && !ART.standIn(UART.asf[0]) ? UART.asf[0] : null) : ulTopName(ut, a.owner); if (!n0) return false;
+function airLook(a, x, y, L, ang, alt, bank, nm){ const ut = wingT(a); if (!TMG[ut]) return false;   // (nm: a picture's name instead of the wing's own, the ?tripo=1 test's TRIPO_GEM only)
+  const n0 = nm ? (ART.ready(nm) ? nm : (ART.want(nm), null)) : ut === 'asf' ? (ART.ready(UART.asf[0]) && !ART.standIn(UART.asf[0]) ? UART.asf[0] : null) : ulTopName(ut, a.owner); if (!n0) return false;
   const Ag = tmArtGeom(ut, n0), Lp = Math.min(Math.max(L*1.6, Ag.k*view.s), L*1.6*2.4), px = figBucket(Lp*dpr), im = ART.sprite(n0, px, {clean:1}); if (!im) return false;   // (the picture and its blurred shadow are made in the ground figures' size steps (19% apart, never drawn larger than made) and drawn at the exact size: a plane that climbs, or a zoom, reuses them; the soft shadow is made at half that size, a quarter of the blur work and the memory, and drawn scaled up)
   const ga = ctx.globalAlpha, rot = ang + Math.PI/2, sh = figShadow(n0, Math.max(8, px >> 1));
   if (sh){ const S2 = Lp*(1 + 2*sh.pad), o = Lp*(0.18 + 0.42*alt); ctx.save(); ctx.globalAlpha = ga*0.32; ctx.translate(x + o*0.7, y + o); ctx.rotate(rot); ctx.scale(1 - 0.3*Math.abs(bank), 1); ctx.drawImage(sh, -S2/2, -S2/2, S2, S2); ctx.restore(); }
@@ -14159,7 +14170,7 @@ function draw(now){ draw.now = now;
       if (banked){ ctx.save(); ctx.translate(px0, py0); ctx.rotate(ang); ctx.scale(1, bq); ctx.rotate(-ang); ctx.translate(-px0, -py0); }
       const TJ = hexPx >= 14 ? tripoJet(a) : null; if (TJ && banked){ ctx.restore(); }   // (the Tripo fighter shows its bank in its own frames: no squash)
       const tr = TJ ? tripoAirDraw(TJ, a, px0, py0, Dp, ang, alt, bank, now, hexPx) : null; if (tr) TRIBOX.set(a.id, tr.box);
-      if (!tr && !(hexPx >= 14 && (airLook(a, px0, py0, Dp, ang, alt, bank) || airPic(kind, px0, py0, Dp, ang, [shx + 2 + 7*alt, shy + 3 + 14*alt])))) flatAir(kind, px0, py0, Dp, ang, airTone(a.owner), [shx + 2 + 7*alt, shy + 3 + 14*alt]);
+      if (!tr && !(hexPx >= 14 && (airLook(a, px0, py0, Dp, ang, alt, bank, TRIPO && window.TRIPO_GEM && TRIPO_GEM[a.id] ? 'ul-jet-' + TRIPO_GEM[a.id] + '-1-top' : undefined) || airPic(kind, px0, py0, Dp, ang, [shx + 2 + 7*alt, shy + 3 + 14*alt])))) flatAir(kind, px0, py0, Dp, ang, airTone(a.owner), [shx + 2 + 7*alt, shy + 3 + 14*alt]);
       if (banked && !TJ) ctx.restore(); }
     if (a.owner === PLAYER){ ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(226,162,61,.5)'; ctx.lineWidth = 1.2; const [tx, ty] = toScreenFrom(v.x, x, T.x, T.y); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(...(phB ? toScreenFrom(v.x, x, B.x, B.y) : [tx, ty])); ctx.stroke(); ctx.restore(); }   // (from the wing's own copy: the line keeps to its flight)
     // the wing's badge (owner, 2026-11-30, item 6: "the same badge as every other unit: flag on top, then the count"): the flag at its real

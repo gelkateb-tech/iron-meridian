@@ -3602,6 +3602,24 @@ for _g, _body in _TC_MAA.items():
         'aspect': '1:1', 'prefix': _TC_DOC_PREFIX.format(doc=_TC_DOC_NAME[_g]), 'subject': UL_CLS['gnd']['side'].format(u='mobile anti-aircraft gun') + ' ' + _body
         + _TC_GEN1.format(kind='anti-aircraft vehicle'), 'style': STYLE_V2_SIDE, 'refs': UNIT_ANCHORS + [f'ul-tank-{_g}-1-side']}
 
+# (redos, owner 2026-12-09 23:45: "China's transport: make it clearly different from East's, not the same vehicle in another green"; "NATO's transport:
+# no open rear door"; "NATO's and Europe's Mobile Anti-Air Guns: they read as tanks. Make them clearly anti-air guns.")
+_TC_APC_B2 = {
+    'china': "The vehicle: a six-wheeled armoured personnel carrier in the Chinese family look, clearly NOT a low boat-shaped carrier: a tall, slab-sided body with a high flat roof that runs straight back to a vertical rear, a short, steep wedge nose with three small square vision windows for the driver and commander set high at the front, the first pair of wheels well forward and the other two pairs close together at the rear with a clear gap in between, NO turret: a small flat-topped remote machine-gun station on the rear of the roof, flush square side hatches, a big square rear door. Paint: plain mid-green.",
+    'nato': "The vehicle: a six-wheeled armoured personnel carrier in the US/NATO family look: a tall, boxy, slab-sided hull of flat armour plates with sharp edges, a flat sloped nose plate, three large evenly spaced off-road wheels per side, a small remote machine-gun mount on the roof, bolt-on stowage boxes, a rear ramp door that is FULLY CLOSED, flush with the rear of the hull. Paint: matte sand-tan."}
+_TC_MAA2_FRAME = (" It must read at once as an ANTI-AIRCRAFT gun, never as a tank: there is NO long main gun. The guns are short, thick automatic cannons "
+    "with ammunition feed boxes, mounted HIGH on the outside of the turret and raised to point up at the sky at about 35 degrees. The vehicle's front "
+    "faces the lower right of the picture.")
+_TC_MAA2 = {
+    'nato': "The vehicle: a mobile anti-aircraft gun in the US/NATO family look: a wide tracked hull of flat armour plates, a tall, boxy, slab-sided turret like an armoured box, with one short, thick rapid-fire cannon on the outside of each side of the turret (two in all), both raised toward the sky, a large flat rectangular search radar standing upright on a mast on the turret roof, and a small round tracking radar on the turret front between the cannons. Paint: matte sand-tan.",
+    'europe': "The vehicle: a mobile anti-aircraft gun in the European family look: a long, low, smoothly sloped tracked hull, a tall rounded turret with one short, thick rapid-fire cannon on the outside of each side of the turret (two in all), both raised toward the sky, a large dish search radar on a mast at the back of the turret roof, and a small round tracking radar on the turret front between the cannons. Paint: dark grey-green."}
+for _g, _body in _TC_APC_B2.items():
+    UNIT_LOOKS[f'tc-apc-{_g}-b2'] = {**UNIT_LOOKS[f'tc-apc-{_g}-b'], 'subject': UL_CLS['gnd']['side'].format(u='armoured personnel carrier') + ' ' + _body
+        + ' It carries a squad of infantry inside; every door, ramp and hatch is shut.' + _TC_GEN1.format(kind='armoured vehicle')}
+for _g, _body in _TC_MAA2.items():
+    UNIT_LOOKS[f'tc-maa-{_g}-2'] = {**UNIT_LOOKS[f'tc-maa-{_g}'], 'subject': UL_CLS['gnd']['side'].format(u='mobile anti-aircraft gun') + ' ' + _body + _TC_MAA2_FRAME
+        + _TC_GEN1.format(kind='anti-aircraft vehicle')}
+
 def ul_path(r):
     """a reference picture's file in assets/art-src (a full file name, or a stem: .png then .webp), or None"""
     for q in (r, r + '.png', r + '.webp'):
