@@ -17,6 +17,10 @@
   "gunAbove": "height",
   "gunHigh": 0.7
  },
+ "jet-nato": {
+  "tint": 0.41,
+  "yaw": 4.712389
+ },
  "mlrs-europe": {
   "yaw": 4.712389
  }

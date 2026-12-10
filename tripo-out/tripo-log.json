@@ -608,6 +608,12 @@
       "file": "glb/jet-nato-hd.glb",
       "render": "glb/jet-nato-hd-render.img",
       "balance_after": 1030
+    },
+    "jet-east-hd": {
+      "task_id": "1bde94bd-4948-4127-9337-0c4ec3474e29",
+      "expected_cost": 40,
+      "status": "running",
+      "created": "2026-12-10T11:31:15.466Z"
     }
   },
   "balance_checks": [
