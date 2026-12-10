@@ -23,3 +23,22 @@ Pictures (all 1K, square, glossy C14 icons attached as the style, sent as ONE ba
 - Log total before this job: about $73.42 (3423 calls), estimated balance left about $16.72 (stop below $5.00).
 
 No Gemini picture is needed for the profile globe (it is made from the existing war-room picture, below).
+
+## What was spent and made
+
+- 6 pictures (first try) in one batch, each checked, plus ONE redo of the jet icon (`lb-ic-air.v2`; the first one had a banked, lopsided look). A second
+  redo of the dug-in icon (a bolder, brighter prompt) was sent as a batch but the job never returned within the time limit and was stopped before it
+  could be collected, so it is NOT used: the first dug-in picture is in the game, lightened in code (brightness/saturation filter). That job may or
+  may not have been billed by Google (about $0.03 if it was); it is not in the log.
+- Log after the job: see `python3 -I tools/gen-art.py --cost` (about $73.65 in the log, estimated balance left about $16.49).
+
+## Wiring
+
+- Side buttons: `assets/art/sb-home|notes|advisor|relations.webp` (tools/prep-icons.py), one `<img class="sbi">` a button, same sizes as before. Pressed (relations): a teal glow.
+- Jet tag icon (jet and Air Superiority Fighter only): `assets/art/ic-air.webp` / `@2x` in `uiconNavy`; other aircraft keep their silhouettes.
+- Dug-in mark: `assets/art/ic-dug.webp` / `@2x` in `sbmPaint` (the code-drawn shield stays as the fallback until the picture has loaded).
+- Profile: the three.js globe is no longer moved onto the profile. The picture's own hologram turns: `assets/art/lb-holo.webp` (made from menu-background.webp by
+  tools/prep-holo.py, no new art), projected by `lbHolo` onto a canvas exactly over the globe, under the shade; 4 degrees a second, a loop of 70 s, redrawn about 15 times a second,
+  smaller with the Battery saver, off with Reduced motion or a hidden tab. Needs the page to be allowed to read the strip (https, or file:// with the test flag); otherwise the picture stays still.
+- Shop: the Command Pass and Looks tabs are hidden (`SHOP_PH`), their code stays. A tap on the deal card opens the shop (Gold; the War Cabinet deal opens War Cabinet).
+- Not done (waits for the gold prices): the deal popup art and the shop art.
