@@ -95,7 +95,7 @@ const shot = async (p, n, list) => { await p.screenshot({ path: path.join(SH, n)
 
 (async () => {
   const b = await chromium.launch({ args: ['--allow-file-access-from-files'] }), list = [], log = {};
-  for (const dk of ['desk', 'phone']) {
+  for (const dk of (process.env.DEVICE ? [process.env.DEVICE] : ['desk', 'phone'])) {
     const { ctx, p, ids } = await open(b, dk, false), cxG = dk === 'phone' ? 0.5 : 0.45, far = (dk === 'phone' ? 34 : 44) / 12;
     if (want('ground')) { const [ax, ay] = await P(p, 1110);
       for (const [zn, s] of [['play', 5], ['near', 12], ['close', 20]]) for (const m of zn === 'play' ? [null] : [null, 'move', 'fire']) {
