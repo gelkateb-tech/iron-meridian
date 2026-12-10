@@ -123,7 +123,7 @@ const shot = async (p, n, list) => { await p.screenshot({ path: path.join(SH, n)
     if (want('ground')) { const [ax, ay] = await P(p, 1110); await cam(p, ax - 4, ay - 10, 20, cxG); await settle(p); await mode(p, ids.ground, 'move');
       const perf = await p.evaluate(async () => { const run = async () => { let n = 0; const t0 = performance.now(); await new Promise(res => { const f = () => { window.__im.redraw(); n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); }); return +((performance.now() - t0) / n).toFixed(1); };
         const on = await run(); const keep = window.TRIPO_IDS; window.TRIPO_IDS = new Set(); const off = await run(); window.TRIPO_IDS = keep; return { ms_per_frame_tripo: on, ms_per_frame_today: off, note: 'headless, software graphics, this machine; a phone is slower' }; });
-      fs.writeFileSync(path.join(SH, `speed-${dk}.json`), JSON.stringify(perf)); console.log(dk, perf); }
+      fs.writeFileSync(path.join(SH, `speed-${RT ? RT + '-' : ''}${dk}.json`), JSON.stringify(perf)); console.log(dk, perf); }
     await ctx.close();
     // the clips: ground (move with the tank turning once round, then fire), air (the far zoom, then following the Tripo fighter close in), sea (turn, then fire)
     for (const sc of ['ground', 'air', 'sea', 'mount']) { if (!want(sc)) continue;
