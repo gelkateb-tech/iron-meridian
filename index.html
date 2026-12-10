@@ -12431,9 +12431,9 @@ function airLook(a, x, y, L, ang, alt, bank){ const ut = wingT(a); if (!TMG[ut])
 // a flat aircraft icon in flight: the unit's silhouette (UICON) in its side's light tone with a dark casing, turned to its heading (the icons are
 // drawn nose up; the side-on helicopter and truck stay level, facing their way)
 const AIRC = new Map();
-function casedIconC(t, W, col){ const key = t + '|' + W + '|' + col + '|' + dpr; let c = AIRC.get(key); if (c) return c; const ic = uiconC(t, W, col), dk = uiconC(t, W, '#05080a');
+// the flat far plane icon, no dark edge (owner 2026-12-09 23:45: "take its thin dark edge out too, to match"); its margin is kept, so its size is the same
+function casedIconC(t, W, col){ const key = t + '|' + W + '|' + col + '|' + dpr; let c = AIRC.get(key); if (c) return c; const ic = uiconC(t, W, col);
   const p = Math.max(1, Math.round(1.2*dpr)); c = document.createElement('canvas'); c.width = ic.width + 2*p; c.height = ic.height + 2*p; const g = c.getContext('2d');
-  for (let i = 0; i < 8; i++){ const an = i*Math.PI/4; g.drawImage(dk, p + Math.round(Math.cos(an)*p), p + Math.round(Math.sin(an)*p)); }
   g.drawImage(ic, p, p); if (AIRC.size > 160) AIRC.clear(); AIRC.set(key, c); return c; }
 function flatAir(t, x, y, L, ang, col, sh){ const W = Math.max(8, Math.round(L*1.25*dpr)), c = casedIconC(t, W, col); if (!c) return false;
   const side = t === 'heli' || t === 'truck', flip = side && Math.cos(ang) < 0, rot = side ? 0 : ang + Math.PI/2, w = c.width/dpr, h = c.height/dpr;
