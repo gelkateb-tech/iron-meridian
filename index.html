@@ -6927,9 +6927,17 @@ function drawNightWorld(g, t, ga, hr, ox = view.x, pad = 0){ const sl = ((12 - (
   const x0w = OX - HS*SQ3*0.5, wpd = HS*SQ3*W/360, span = 360*wpd;          // world units per degree, per full turn
   const start = x0w + (((sl + 180 - WORLD.lon0) % 360) + 360) % 360*wpd - 180*wpd;
   const vx0 = (-pad - ox)/view.s, vx1 = (cw + pad - ox)/view.s, y0 = OY - HS*0.75, y1 = y0 + HS*1.5*H; g.imageSmoothingEnabled = true; g.globalAlpha = ga;
-  for (let k2 = Math.floor((vx0 - start)/span), k1 = Math.floor((vx1 - start)/span); k2 <= k1; k2++){ const x = start + k2*span;
-    g.drawImage(t, x, y0, span, y1 - y0);
-    g.drawImage(t, 0, 0, 360, 1, x, -WORLD_H, span, y0 + WORLD_H); g.drawImage(t, 0, H - 1, 360, 1, x, y1, span, 2*WORLD_H - y1); } }   // polar margins
+  // one repeating fill, not a copy per turn: the copies met at the sun's own meridian (texture x 0, local noon) and on a GPU canvas their
+  // edges left a thin dark line there that swept across the map with the sun (owner 9 Dec, v83-day-night-line-atlantic.jpg); a pattern
+  // wraps the texture's last column into its first, so there is no edge at all. The texture is padded by its first and last rows above and
+  // below (so the wrap never blends the poles into each other) and the polar margins are a one-row pattern each, stretched as before
+  const P = nightPad(t), fill = (c, sy, h, ya, yb) => { const pt = g.createPattern(c, 'repeat'); pt.setTransform(new DOMMatrix([wpd, 0, 0, h, start, sy])); g.fillStyle = pt; g.fillRect(vx0, ya, vx1 - vx0, yb - ya); };
+  fill(P.c, y0 - (y1 - y0)/H, (y1 - y0)/H, y0, y1); fill(P.top, -WORLD_H, y0 + WORLD_H, -WORLD_H, y0); fill(P.bot, y1, 2*WORLD_H - y1, y1, 2*WORLD_H); }   // the world, then the polar margins
+// a light texture padded by one row above and below (copies of its first and last), and its first and last rows alone; made once per texture
+function nightPad(t){ if (t._pad) return t._pad; const h = t.height, c = document.createElement('canvas'); c.width = 360; c.height = h + 2; const g = c.getContext('2d');
+  g.drawImage(t, 0, 0, 360, 1, 0, 0, 360, 1); g.drawImage(t, 0, 1); g.drawImage(t, 0, h - 1, 360, 1, 0, h + 1, 360, 1);
+  const row = y => { const r = document.createElement('canvas'); r.width = 360; r.height = 1; r.getContext('2d').drawImage(t, 0, y, 360, 1, 0, 0, 360, 1); return r; };
+  return (t._pad = {c, top:row(0), bot:row(h - 1)}); }
 // 0 by day, 1 deep at night, for a world x coordinate (used for light pools)
 let NAX = {h:-1, v:null};
 function nightAtX(wx){ return nightAtX0(wx); }
