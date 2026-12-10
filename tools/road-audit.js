@@ -93,7 +93,83 @@ function audit(Ld, opt = {}){ const {R, draw} = Ld, CW = R.HS*R.SQ3, out = {};
             if (h > CW*T.dblMin && h < CW*Math.min(0.45, 0.1 + 0.2*lD/CW)){ const q = W(c); add('dbl', q[0], q[1], play(D), `a road of ${(lD/CW).toFixed(2)} cells and a road through a junction beside it, ${(h/CW).toFixed(2)} cell apart`); } } } }); }
     out[v] = {P, chains:ND.chains.length, nodes:n, endsOk}; }
   return {maps:out, T, CW}; }
-module.exports = audit;
+// ---- ROADS round two (owner 2026-12-09 12:32 part 3): the roads AS SEEN at a zoom. The page draws a road class only from some zoom on
+// (index.html drawWaysOver): highways from hex 22; the roads between provinces and the longer local ones from 26; the tracks between provinces
+// from 70; every road from 100; every track from 140 (the "bands" 1 to 4 below; the page's own choice per chain is netDraw's c.zb, the old
+// rule when there is none). A road whose next piece is not drawn yet stops dead on screen, so each check runs on the chains drawn in a band:
+//   DOT      a drawn road ending at a province centre where the page draws its centre dot (index.html netDraw hubs; the old rule: every
+//            countryside centre with a road, from hex 50)
+//   POINT    a drawn road ending at a countryside province's point (its bubble pin, MAP-18), no dot: a single clean branch (not a problem)
+//   DEAD     a drawn road ending in open land: not at a province centre, and not a real end of the road at a coast, a big lake or a border
+//            crossing (the old audit's test); with the network, mostly a road whose next piece is drawn only closer in
+//   STUB     a short stub: a drawn road end (not a province centre; at a coast or not) less than STUB_L back to a drawn fork, or a road
+//            piece under STUB_L from a fork that goes on only as a local track (a faint line: it reads as a stub)
+//   CROSS    two drawn roads crossing with no junction (within 0.1 cell of a node both share: a junction), or a drawn road end within TOUCH of
+//            another drawn road it is not joined to (it looks like it runs into or across it)
+//   SPUR     an out-and-back spur to a province point: a province centre whose two drawn roads go to two junctions A and B that are joined by
+//            a drawn road of their own (or both to the same junction), the two roads leaving the centre within SPUR_A degrees of each other
+//            (a narrow triangle), legs under SPUR_L, A-B under SPUR_AB
+//   SMALLTRI three forks (no province centre) joined to each other by three drawn roads, all round under TRI_P (a little triangle)
+const SEEN = {STUB_L:1.5, TOUCH:0.15, SPUR_A:80, SPUR_L:4, SPUR_AB:3, TRI_P:2};   // cells, degrees
+const BANDS = [['play', 60, 1], ['close', 240, 4], ['mid', 85, 2], ['mid2', 120, 3]];   // [name, hexPx, band]
+function shownIn(c, b, CW){ if (c.zb !== undefined) return b >= c.zb || (b === 1 && !!c.far);
+  if (c.cls === 3) return true; if (c.cls === 2) return b >= 3 || c.way || c.len >= CW*5; return b >= 4 || (b >= 2 && c.way); }
+function auditSeen(Ld, opt = {}){ const {R, draw} = Ld, CW = R.HS*R.SQ3, out = {}, lake = require('./roadfix.js').lakeAt(R), T = require('./roadfix.js').TH;
+  const segD = (px, py, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx*dx + dy*dy || 1e-9, t = Math.max(0, Math.min(1, ((px - a[0])*dx + (py - a[1])*dy)/l2)); return Math.hypot(a[0] + dx*t - px, a[1] + dy*t - py); };
+  const Xs = (a, b, c, d) => { const r = [b[0] - a[0], b[1] - a[1]], s = [d[0] - c[0], d[1] - c[1]], den = r[0]*s[1] - r[1]*s[0]; if (Math.abs(den) < 1e-12) return null;
+    const t = ((c[0] - a[0])*s[1] - (c[1] - a[1])*s[0])/den, u = ((c[0] - a[0])*r[1] - (c[1] - a[1])*r[0])/den; return t > 1e-6 && t < 1 - 1e-6 && u > 1e-6 && u < 1 - 1e-6 ? [a[0] + r[0]*t, a[1] + r[1]*t] : null; };
+  const dpLine = draw.dpLine;
+  for (const v of [0, R.MAP_NEW]){ if (v && !R.mapOf(v)) continue; const G = R.mapOf(v), ND = draw(G), net = ND.net, A = net.A, W = i => net.nodeW(i);
+    const provAt = (x, y) => { const c = R.worldToCell(x, y); return c >= 0 ? G.prov[c] : -1; }, where = (x, y) => { const p = provAt(x, y); return p >= 0 ? G.P[p].name : '(sea)'; };
+    const cen = new Map(); for (const P of G.P) if (!P.sea){ const c = net.cOf(P.id); if (c !== undefined) cen.set(c, P); }
+    // a real end of the road (one road in the data) at a coast, a big lake, the map's edge or a border: allowed (as the old audit)
+    const endOk = i => { if (A[i].length !== 1) return false; const [x, y] = W(i), p0 = provAt(x, y); if (x < CW || x > (R.W - 1)*CW) return true;
+      for (let k = 0; k <= 24; k++){ const a = k*Math.PI/6, f = k === 0 ? 0 : k <= 12 ? 1 : 0.5, qx = x + Math.cos(a)*CW*T.END_R*f, qy = y + Math.sin(a)*CW*T.END_R*f, c = R.worldToCell(qx, qy); if (c < 0) return true; const p = G.P[G.prov[c]];
+        if (!p || p.sea || lake(qx, qy) || (p0 >= 0 && p.country !== G.P[p0].country)) return true; } return false; };
+    out[v] = {};
+    for (const [bn, hex, b] of BANDS){ const P = {dot:[], point:[], dead:[], stub:[], cross:[], spur:[], smalltri:[]}, add = (k, x, y, what) => P[k].push({x, y, prov:where(x, y), what});
+      const vis = ND.chains.filter(c => shownIn(c, b, CW)), pts = c => b === 1 && dpLine ? (c.ptsLo || (c.ptsLo = dpLine(c.pts, CW*0.05))) : c.pts;
+      const ofNode = new Map(); vis.forEach((c, ci) => { for (const e of [c.n[0], c.n[c.n.length - 1]]){ let a = ofNode.get(e); if (!a) ofNode.set(e, a = []); a.push(ci); } });
+      const vdeg = i => (ofNode.get(i) || []).length, other = (c, e) => c.n[0] === e ? c.n[c.n.length - 1] : c.n[0];
+      const hubs = ND.hubs ? new Set(ND.hubs[b - 1] || []) : null, dotAt = (i, Pp) => hex >= 50 && !Pp.city && (hubs ? hubs.has(Pp.id) : Pp.lk.size > 0);
+      // the segment grid of the drawn chains (as drawn in this band)
+      const GB = CW*2, grid = new Map(); vis.forEach((c, ci) => { const q = pts(c); for (let k = 1; k < q.length; k++){ const [ax, ay] = q[k - 1], [bx, by] = q[k];
+        for (let x = Math.floor(Math.min(ax, bx)/GB); x <= Math.floor(Math.max(ax, bx)/GB); x++) for (let y = Math.floor(Math.min(ay, by)/GB); y <= Math.floor(Math.max(ay, by)/GB); y++){ const key = x*100000 + y; let g = grid.get(key); if (!g) grid.set(key, g = []); g.push([ci, k]); } } });
+      const near = (x, y, r) => { const s = new Set(); for (let gx = Math.floor((x - r)/GB); gx <= Math.floor((x + r)/GB); gx++) for (let gy = Math.floor((y - r)/GB); gy <= Math.floor((y + r)/GB); gy++){ const g = grid.get(gx*100000 + gy); if (g) for (const e of g) s.add(e); } return [...s]; };
+      // the ends
+      for (const [i, L] of ofNode){ if (L.length !== 1) continue; const [x, y] = W(i), Pp = cen.get(i);
+        if (Pp){ if (dotAt(i, Pp)) add('dot', x, y, `${Pp.city ? 'city' : 'countryside'} centre, one road drawn (${A[i].length} in all)`); else if (!Pp.city) add('point', x, y, 'a branch to the province point'); continue; }
+        // back to the drawn fork
+        let len = 0, e = i, c = vis[L[0]]; for (let g = 0; g < 10000; g++){ len += c.len; const f = other(c, e); if (f === e) break; const Lf = ofNode.get(f) || []; if (Lf.length !== 2 || cen.has(f)) break; const c2 = vis[Lf[0]] === c ? vis[Lf[1]] : vis[Lf[0]]; e = f; c = c2; }
+        if (len < CW*SEEN.STUB_L) add('stub', x, y, `a stub of ${(len/CW).toFixed(2)} cell${endOk(i) ? ' (to a coast or border)' : ''}`);
+        if (!endOk(i)) add('dead', x, y, A[i].length > 1 ? `the road goes on, not drawn at this zoom (${A[i].length} roads in all)` : 'a dead end');
+        // runs into another drawn road it is not joined to
+        let t = Infinity; for (const [ci, k] of near(x, y, CW*SEEN.TOUCH)){ const C = vis[ci]; if (C.n.includes(i)) continue; const q = pts(C); t = Math.min(t, segD(x, y, q[k - 1], q[k])); }
+        if (t < CW*SEEN.TOUCH) add('cross', x, y, `an end ${(t/CW).toFixed(2)} cell from a road it does not join`); }
+      // a short piece of road (not between provinces) from a fork that goes on only as a local track: close in, where tracks are drawn, a
+      // little stub of road with a faint line after it
+      for (const c of vis){ if (c.cls < 2 || c.way || c.len >= CW*SEEN.STUB_L) continue; for (const [e, f] of [[c.n[0], c.n[c.n.length - 1]], [c.n[c.n.length - 1], c.n[0]]]){ if (cen.has(e) || A[e].length !== 2 || !(A[f].length >= 3 || cen.has(f))) continue;
+        const o = (ofNode.get(e) || []).map(ci => vis[ci]).find(x => x !== c); if (o && o.cls === 1){ const [x, y] = W(e); add('stub', x, y, `a road piece of ${(c.len/CW).toFixed(2)} cell going on only as a faint track`); break; } } }
+      // crossings
+      { const seen = []; for (const g of grid.values()) for (let x = 0; x < g.length; x++) for (let y = x + 1; y < g.length; y++){ const [ci, k] = g[x], [cj, m] = g[y]; if (ci === cj && Math.abs(k - m) < 2) continue;
+        const C = vis[ci], D = vis[cj], qc = pts(C), qd = pts(D), p = Xs(qc[k - 1], qc[k], qd[m - 1], qd[m]); if (!p) continue;
+        const sh = [C.n[0], C.n[C.n.length - 1]].filter(e => e === D.n[0] || e === D.n[D.n.length - 1]); if (sh.some(e => { const q = W(e); return Math.hypot(q[0] - p[0], q[1] - p[1]) < CW*0.1; })) continue;
+        if (seen.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < CW*0.1)) continue; seen.push(p); add('cross', p[0], p[1], `class ${C.cls} x ${D.cls}`); } }
+      // spurs out and back to a province centre
+      const dir = (o, q) => Math.atan2(q[1] - o[1], q[0] - o[0]), adiff = (a, b) => { let d = Math.abs(a - b)*180/Math.PI; return d > 180 ? 360 - d : d; };
+      const joined = (a, b) => (ofNode.get(a) || []).map(ci => vis[ci]).find(c => other(c, a) === b);
+      for (const [i, Pp] of cen){ const L = (ofNode.get(i) || []).map(ci => vis[ci]); if (L.length < 2) continue; const o = W(i);
+        for (let x = 0; x < L.length; x++) for (let y = x + 1; y < L.length; y++){ const c1 = L[x], c2 = L[y], a = other(c1, i), bb = other(c2, i); if (a === i || bb === i) continue;
+          if (c1.len > CW*SEEN.SPUR_L || c2.len > CW*SEEN.SPUR_L) continue; const an = adiff(dir(o, W(a)), dir(o, W(bb))); if (an > SEEN.SPUR_A) continue;
+          const ab = a === bb ? {len:0} : joined(a, bb); if (!ab || ab.len > CW*SEEN.SPUR_AB) continue;
+          add('spur', o[0], o[1], `${Pp.name}: roads of ${(c1.len/CW).toFixed(1)} and ${(c2.len/CW).toFixed(1)} cells ${an.toFixed(0)} deg apart to junctions ${(ab.len/CW).toFixed(1)} cell apart`); } }
+      // little triangles of forks
+      { const seenT = new Set(); for (const [i, L] of ofNode){ if (L.length < 3 || cen.has(i)) continue; const nb = L.map(ci => [vis[ci], other(vis[ci], i)]).filter(([, j]) => j !== i && !cen.has(j) && vdeg(j) >= 3);
+        for (let x = 0; x < nb.length; x++) for (let y = x + 1; y < nb.length; y++){ const [c1, j] = nb[x], [c2, k] = nb[y]; if (j === k) continue; const c3 = joined(j, k); if (!c3) continue; const per = c1.len + c2.len + c3.len; if (per >= CW*SEEN.TRI_P) continue;
+          const key = [i, j, k].sort((p, q) => p - q).join(','); if (seenT.has(key)) continue; seenT.add(key); const q = W(i); add('smalltri', q[0], q[1], `three forks ${(per/CW).toFixed(2)} cells all round`); } } }
+      out[v][bn] = {P, hex, chains:vis.length}; } }
+  return {maps:out, SEEN}; }
+module.exports = audit; module.exports.seen = auditSeen; module.exports.shownIn = shownIn;
 if (require.main === module){ const linesF = arg('lines'), LIST = +arg('list', 25), JS = arg('json'), NEAR = (arg('near', '') || '').split(',').filter(Boolean);
   let lines = null; if (linesF){ const w = {}; new Function('window', fs.readFileSync(linesF, 'utf8'))(w); lines = w.LINES; }
   const Ld = require('./road-load.js')({lines, ...(arg('root') ? {root:path.resolve(arg('root'))} : {})}), r = audit(Ld), names = {dead:'dead ends', over:'overshoots (tails)', hook:'hooks and zigzags', cross:'crossings with no junction', tri:'tiny triangles', dbl:'thin double roads'};
@@ -103,5 +179,12 @@ if (require.main === module){ const linesF = arg('lines'), LIST = +arg('list', 2
     for (const k of Object.keys(names)){ const L = M.P[k], pl = L.filter(e => e.play).length; res[v][k] = {all:L.length, play:pl}; console.log(`  ${names[k].padEnd(28)} ${String(L.length).padStart(5)}  (${pl} on roads drawn at play zoom)`); }
     if (NEAR.length) for (const k of Object.keys(names)){ const L = M.P[k].filter(e => NEAR.includes(e.prov)); if (L.length) console.log(`    ${names[k]} in ${NEAR.join(', ')}: ` + L.map(e => `${e.prov} (${e.what})`).join('; ')); }
     if (LIST) for (const k of Object.keys(names)){ const by = new Map(); for (const e of M.P[k]) by.set(e.prov, (by.get(e.prov) || 0) + 1); const top = [...by].sort((a, b) => b[1] - a[1]).slice(0, LIST); if (top.length) console.log(`    ${names[k]} by province: ` + top.map(([p, c]) => `${p} ${c}`).join(', ') + (by.size > LIST ? `, ... (${by.size} provinces)` : '')); } }
-  if (JS) fs.writeFileSync(JS, JSON.stringify({counts:res, thresholds:r.T, problems:Object.fromEntries(Object.entries(r.maps).map(([v, M]) => [v, M.P]))}, null, 0));
+  // the roads as seen (round two): per map, per zoom band
+  const s = auditSeen(Ld), sn = {dot:'roads ending in a dot', dead:'dead ends in open land', stub:'short stubs going nowhere', cross:'crossings with no junction', spur:'out-and-back spurs to a point', smalltri:'little triangles of forks', point:'(branches to a province pin)'}, seenRes = {};
+  for (const [v, M] of Object.entries(s.maps)){ console.log(`as seen, map ${v}: ` + Object.entries(M).map(([bn, B]) => `${bn} (hex ${B.hex}) ${B.chains} roads`).join(', ')); seenRes[v] = {};
+    console.log('  ' + ''.padEnd(32) + Object.keys(M).map(bn => bn.padStart(7)).join(''));
+    for (const k of Object.keys(sn)){ seenRes[v][k] = Object.fromEntries(Object.entries(M).map(([bn, B]) => [bn, B.P[k].length])); console.log(`  ${sn[k].padEnd(32)}` + Object.values(M).map(B => String(B.P[k].length).padStart(7)).join('')); }
+    if (NEAR.length) for (const k of Object.keys(sn)) for (const [bn, B] of Object.entries(M)){ const L = B.P[k].filter(e => NEAR.includes(e.prov)); if (L.length) console.log(`    ${bn} ${sn[k]} in ${NEAR.join(', ')}: ` + L.map(e => `${e.prov} (${e.what})`).join('; ')); }
+    if (LIST) for (const k of Object.keys(sn)){ if (k === 'point') continue; const L = M.play.P[k].concat(M.close.P[k]); const by = new Map(); for (const e of L) by.set(e.prov, (by.get(e.prov) || 0) + 1); const top = [...by].sort((a, b) => b[1] - a[1]).slice(0, LIST); if (top.length) console.log(`    ${sn[k]} (play and close) by province: ` + top.map(([p, c]) => `${p} ${c}`).join(', ') + (by.size > LIST ? `, ... (${by.size} provinces)` : '')); } }
+  if (JS) fs.writeFileSync(JS, JSON.stringify({counts:res, seen:seenRes, thresholds:r.T, seenT:s.SEEN, problems:Object.fromEntries(Object.entries(r.maps).map(([v, M]) => [v, M.P])), seenP:Object.fromEntries(Object.entries(s.maps).map(([v, M]) => [v, Object.fromEntries(Object.entries(M).map(([bn, B]) => [bn, B.P]))]))}, null, 0));
 }

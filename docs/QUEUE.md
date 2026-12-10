@@ -34,7 +34,37 @@ The order is the owner's, verbatim in docs/OWNER-NOTES-2026-12-09.md ("THE ORDER
     - Added by the owner 2026-12-09 12:32 (part 3; Opus, high effort; folded in before the map job goes further, so the map and zoom are reworked once): remove the city diamonds (overrides UNI-15); one bubble kind for the whole map (every city and countryside province: a small bubble with the C14 glossy icon of what it mainly produces; replaces the city diamonds, the dark circle province markers and the zoomed-out city bubbles of 30 November note 19; fades in closer; refs CoN pictures 2-3 of 30 November, v83-province-marker-road-loop.jpg); declutter zoomed out (only capitals and big cities named, small names fade in; v83-zoomed-out-clutter.jpg); port anchors much closer in; clouds realistic like satellite photos in the new ground's style, on the globe too, fading out sooner close in (fully gone before blurry), kept on the globe; day/night: a soft fade instead of the hard line, keep the purple-to-yellow glow (v83-day-night-line-atlantic.jpg); map reloading: new texture first, then preload each zoom level and keep it in memory, tuned once on the final texture; snow with detail; roads round two (dead ends in a dot, stubs, crossings with no junction, the spur loop to the province marker; v83-roads-dead-ends.jpg, v83-province-marker-road-loop.jpg). Photos: shots/2026-12-09/owner-refs/.
     - Part 3's markers, names and anchors (owner 12:32 part 3 and 10 Dec 04:55 part 6): DONE 2026-12-10 on branch map-bubbles-1210, waiting for the owner's look and the merge (UNI-15 overridden; DECISIONS MAP-18). One bubble kind on every city and countryside province (a pale glossy pin with the C14 glossy picture of its main production: a city's main resource, a countryside deposit, else manpower), replacing the city diamonds, the dark oil-field drops and the far city bubbles of note 19; fading in by zoom (capitals and level 5-7 cities hex 9-13, level 3-4 15-22, level 1-2 19-26, countryside 22-30). Names: capitals and level 5-7 cities from hex 8 as before, level 3-4 fade in over hex 14-22, level 1-2 over 20-28. Naval anchors fade in over hex 40-55 (were with the names from hex 8). Golden same. Sheets in shots-bubbles-1210/ of the job's worktree. Clouds, day/night, preload, snow, roads and the texture stay with their own parts of Step 1b.
     - Day/night line (owner 12:32 part 3, v83-day-night-line-atlantic.jpg): DONE 2026-12-10, 89ed2204 on the session branch. Cause: the far light texture was drawn as one copy per turn of the world, and the copies met at the sun's own meridian (local noon; in the photo 11:00 over Washington puts it at about 60°W, where the line is), so on a GPU canvas their edges left a thin dark line that moved with the sun. Now one repeating fill (no edge). The terminator itself was already a soft fade (wide band; sunrise and sunset glow unchanged). The line did not show in the software renderer here, so the owner checks it on the next Dev Build. Golden same; before/after the same picture (only animated waves differ).
-    - Merged 2026-12-10 (4ee642b3): map-bubbles-1210 (golden same, build 479 files). Roads round two running on roads2-1210 (Opus, high).
+    - Merged 2026-12-10 (4ee642b3): map-bubbles-1210 (golden same, build 479 files). Roads round two merged 2026-12-10 (below).
+      - Roads round two (owner 12:32 part 3; v83-roads-dead-ends.jpg, v83-province-marker-road-loop.jpg): DONE 2026-12-10 on branch roads2-1210 (Opus high), waiting for the owner's look and the merge. Movement and the road speed bonus unchanged.
+        - Counted by tools/road-audit.js "as seen" (what is drawn at each zoom band), nations map at play zoom (hex 60) / closest (hex 240), before → after:
+          - roads ending in a dot: 1313 / 586 → 0 / 0
+          - dead ends in open land: 425 / 2 → 2 / 0
+          - short stubs going nowhere: 406 / 424 → 1 / 0
+          - crossings with no junction, including ends stopping just short of a road: 50 / 123 → 2 / 2
+          - out-and-back spurs to a province point (the triangle): 88 / 347 → 1 / 4
+          - little fork triangles: 11 / 33 → 2 / 8
+          - The classic map is about the same (dots 1299 / 578 → 0 / 0, stubs 401 / 419 → 3 / 0, spurs 88 / 342 → 1 / 4).
+        - The fix:
+          - lines.js, by tools/roadfix.js round two (net.r2): 433 stubs under 1.5 cells removed, 72 road ends joined, 345 spurs made one branch, 11 loops, 25 little triangles opened.
+          - index.html netDraw: a road is drawn at a zoom only where its next piece is drawn too (zoom band c.zb, else trimmed back to the fork), and province dots only where two or more drawn roads meet. A road ending at a province now ends at its bubble pin, with no dot.
+          - Same curves, widths, colours and fading as 28 November.
+        - Checks:
+          - tools/road-rules-eq.js: diff EMPTY; no province gains or loses a road in the rules.
+          - Golden: GOLDEN same, ERRORS none.
+          - Build: 479 files.
+          - Phone speed, iPhone at 4x CPU slowdown, over Ohio, median of 5 to 10 runs:
+            - Full map render: play 1203 → 1137 ms, closest 755 → 719 ms.
+            - Pan drawing, 30 frames: play 2513 → 2406 ms, closest 1559 → 1509 ms.
+            - Pan wall time, including background jobs between frames: play 13.2 → 13.8 s, within the ±15% run-to-run spread; closest 7.4 → 7.0 s.
+        - Shots: shots-roads2-1210/ of the job's worktree, desktop 1600 and phone, for the dead-ends photo (Ohio, also at the photo's zoom), France, Germany and Ankara, with before/after sheets.
+        - Left:
+          - 4 spurs (Haifa, Maritime, Mymensingh, Sylhet): the road kept would be on one map only, or would run through another province's centre.
+          - 2 ends near an unjoined road (Prince Edward Island).
+          - 8 little triangles at close zoom that round two could not open.
+          - 2 play-zoom dead ends (Canberra, Port Sudan) where the road goes on as a track for more than 8 cells.
+        - Owner questions:
+          - Towns lay their lots along the roads, so where a road inside a town changed, the town is laid out again. Ankara's centre moved because a 0.7-cell leg to the province point was removed. Ankara is the Step 2 city-look test town: keep this, or leave town roads as they were?
+          - A dot stays where a province point is a real junction (two or more drawn roads meet there). Keep it, or no dots at all?
     - Added by the owner 2026-12-09 20:36: a jungle area in the texture test ("like the Amazon or Congo ... so we can check jungles look realistic too"): the Amazon around Manaus, beside Ankara, at every zoom, desktop and phone.
     - 2026-12-09 21:50: the free part DONE and sent (docs/MAP-ZOOM-1209.md: every switch point and why; films and pictures on shots/2026-12-09/map-zoom/). Waiting for the owner: OK for about $1.60 of Gemini for ways (b) and (c), and the two public-domain data hosts (www.ngdc.noaa.gov, naciscdn.org) in a new iron-meridian cloud environment. Then the three ways tested on Ankara and the Amazon, the before/after clip, and the owner's pick.
     - 2026-12-10 09:40: OWNER OK (03:29): warm look kept, mountain add-on kept; other countries' grey lighter over the new ground DONE (MTX.grey 0.85, sheet sent). Landmarks idea to LATER.md (undecided). NEXT: Step 2 city look (6 buildings on Ankara), then the full world texture.

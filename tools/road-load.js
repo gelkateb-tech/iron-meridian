@@ -3,7 +3,8 @@
 // from index.html as it is, so the tools see the roads exactly as the page draws them.
 //   const L = require('./road-load.js')({root, lines})   root: the checkout (default this one); lines: a LINES object to use instead of root's
 //   L.R: the rules' map helpers {mapOf, MAP_NEW, netOf, worldToCell, cellCenter, nbr, HS, OX, OY, W, H, SQ3, GS}
-//   L.draw(G): the page's netDraw(G) for map G (chains with their drawn points), L.LINES, L.WORLD, L.html
+//   L.draw(G): the page's netDraw(G) for map G (chains with their drawn points and zoom bands, the centre dots by band; L.draw.dpLine the
+//   page's thinning of a line far out), L.LINES, L.WORLD, L.html
 'use strict';
 const fs = require('fs'), path = require('path');
 // a top-level function's source in a script (from "function name(" to its closing brace; strings, regexes and comments skipped)
@@ -27,6 +28,6 @@ module.exports = function load({root = path.join(__dirname, '..'), lines = null}
   const names = ['vnoise', 'meander', 'dpLine', 'roundJoints', 'netDraw'];
   const draw = new Function('R', `'use strict'; const {netOf, worldToCell, HS, OX, OY, SQ3} = R; let NETD = null; const S = null; const LINES = R.LINES;
     ${names.map(n => fnSource(html, n)).join('\n')}
-    return g => { NETD = null; return netDraw(g); };`)({...R, LINES:win.LINES});
+    const f = g => { NETD = null; return netDraw(g); }; f.dpLine = dpLine; return f;`)({...R, LINES:win.LINES});
   return {R, draw, LINES:win.LINES, WORLD:win.WORLD, html, fnSource}; };
 module.exports.fnSource = fnSource;
