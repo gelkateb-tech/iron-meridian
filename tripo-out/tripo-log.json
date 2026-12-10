@@ -447,8 +447,23 @@
     "mlrs-nato-hd": {
       "task_id": "0fd859b6-7152-45e1-8fc8-429c65993faf",
       "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:16:42.773Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/mlrs-nato-hd.glb",
+      "render": "glb/mlrs-nato-hd-render.img",
+      "balance_after": 1430
+    },
+    "mlrs-east-hd": {
+      "task_id": "9cf7e380-a050-4f27-8832-ca7b464afdef",
+      "expected_cost": 40,
       "status": "running",
-      "created": "2026-12-10T11:16:42.773Z"
+      "created": "2026-12-10T11:18:05.303Z"
     }
   },
   "balance_checks": [
