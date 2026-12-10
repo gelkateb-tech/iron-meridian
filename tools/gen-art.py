@@ -3660,6 +3660,100 @@ for _s, (_u, _kit) in _TC_SOLX_KIT.items():
             'fresh': True, 'aspect': '1:1', 'prefix': _TC_SOL_PREFIX2, 'subject': _TC_SOLX_FRAME.format(u=_u) + _kit + ' ' + _pose + _TC_SOLX_TAIL,
             'style': STYLE_V2_SIDE, 'refs': list(UNIT_ANCHORS)}
 
+# ---- STEP 1c REDOS (owner 2026-12-10 16:48, part B3-B5). Each is a new picture beside the old one (the old pictures are kept: the owner picks old
+# or new for each). The old picture is attached LAST, as the reference for the camera, size in the frame, light, paint and finish; the text says
+# what changes. B3: "make new versions of all 39 red ones, with designs of our own, as you suggested under each row"; "The Europe AWACS: its radar
+# dome floats out over the right wing. Put the dome on top of the body, centred, just behind the wings."; "Any picture with a drawn black outline:
+# a new version in the same design, without the outline." B2: "Special Forces B and Paratroopers B have the drawn outlines. Redo those two in the
+# same pose without the outlines." B5: "ROCKET ARTILLERY AND MOBILE SAM LOOK TOO ALIKE ... Option 1: change the SAMs (a radar dish and long round
+# missiles pointing up, so they read as air defence). The rocket artillery stays. Option 2: change the rocket artillery instead. The SAMs stay."
+#   rd-<type>-<doctrine>: a redo of a sheet picture (a new design, or the same design without outlines)
+#   tc-<soldier>-b2: soldier pose B without the outlines
+#   opt1-sam-<doctrine>, opt2-mlrs-<doctrine>: the two options of B5
+_RD_PREFIX = ("The first two attached pictures are two buildings from the same game. They are style references only: copy their rendering style, "
+    "materials, soft studio light from the upper left, level of detail and finish; do NOT copy anything in them. The LAST attached picture is this "
+    "game's current picture of the {doc} {unit}, generation 1. Draw a NEW picture of the same unit that keeps the last picture's camera angle and "
+    "direction, its size and place in the frame, its lighting, its rendering style, its paint colour and finish and its plain flat light grey "
+    "background exactly. {what}")
+_RD_NEW = ("Change the design as follows, and keep everything not named here: {change} The new design is this game's own: it must not look like "
+    "{real}, nor closely like any other real {kind}; it keeps only the {doc} family look.")
+_RD_SAME = "Change nothing in the design: {change}"
+_RD_TAIL = (" No drawn outlines: no black or dark lines drawn around the shapes or their details; every edge comes only from the light and "
+    "shading, as in the style references. Plain unmarked paint, no text, numbers, flags, stars, roundels or markings of any kind. Only this one "
+    "unit, whole, nothing cut off.")
+_RD_DOC = {'nato': 'US/NATO', 'east': 'Eastern', 'china': 'Chinese', 'europe': 'European', 'export': 'Export'}
+_RD_ONLYCAB = "Keep the box body, the antennas, the chassis and the wheels exactly as they are; change only the truck's cab: "
+_RD_RIFLE = ("Keep the soldier, his face, uniform, camouflage, kit, pose and hands exactly as they are; change only the weapon in his hands to a "
+    "rifle of this game's own design: ")
+RD = {   # name: (the old picture's UNIT_LOOKS name, the old file in assets/art-src, 'new' or 'same', the change, the real one it must not look like, the kind)
+    'rd-apc-east': ('tc-apc-east-b', 'tc-apc-east-b.webp', 'new', "a hull of our own: flat, near-vertical slab sides, a short square nose with a flat, upright front plate and a small sloped glacis below it, a flat roof, three evenly spaced pairs of wheels, and a small turret with a short machine gun set off-centre toward the left rear of the roof. Still a six-wheeled armoured personnel carrier, every door and hatch shut.", 'a BTR armoured personnel carrier', 'armoured vehicle'),
+    'rd-jam-nato': ('ul-jam-nato-1-side', 'ul-jam-nato-1-side.webp', 'new', "replace the tracked hull with a tracked hull of our own: longer and lower than now, with a sharply angled wedge front plate rising to a raised, stepped rear cabin that carries the jamming equipment, five road wheels per side with side skirts over their tops. Keep the antenna masts and the equipment boxes on the roof.", 'an M113 armoured personnel carrier', 'armoured vehicle'),
+    'rd-jam-east': ('ul-jam-east-1-side', 'ul-jam-east-1-side.webp', 'new', _RD_ONLYCAB + "a flat-fronted forward-control cab of our own, sitting over the front wheels with no bonnet, a two-piece flat windscreen, a plain flat grille panel and square headlights set in the bumper.", 'a ZIL or Ural military truck', 'military truck'),
+    'rd-jam-china': ('ul-jam-china-1-side', 'ul-jam-china-1-side.webp', 'new', _RD_ONLYCAB + "a smooth, angular cab of our own with a short sloped bonnet, a wide one-piece windscreen that wraps round the corners and a narrow horizontal grille band between slim headlights.", 'an Ural military truck', 'military truck'),
+    'rd-jam-europe': ('ul-jam-europe-1-side', 'ul-jam-europe-1-side.webp', 'new', _RD_ONLYCAB + "a short-bonnet cab of our own: a low, gently sloped bonnet, a square cab with large side windows and a grille of horizontal slats between rectangular headlights.", 'an M35 military truck', 'military truck'),
+    'rd-jam-export': ('ul-jam-export-1-side', 'ul-jam-export-1-side.webp', 'new', _RD_ONLYCAB + "a boxy cab of our own with a flat, square bonnet, a mesh grille guard over a plain grille, round headlights on the front wings and a small roof rack.", 'an Ural military truck', 'military truck'),
+    'rd-bomb-nato': ('ul-bomb-nato-1-side', 'ul-bomb-nato-1-side.webp', 'new', "a big bomber of our own: a long, slim body, a swept wing set low on the body with four jet engines buried in the wing roots (two on each side, their intakes in the wing's front edge, no engine pods), a T-tail, and a solid pointed nose.", 'a B-52 bomber', 'bomber'),
+    'rd-bomb-east': ('ul-bomb-east-1-side', 'ul-bomb-east-1-side.webp', 'new', "a big bomber of our own: a long, slim body, a long swept wing with no engines on it, two big jet engines mounted on the sides of the rear body under a tall T-tail, and a pointed nose with a small window for the bomb aimer.", 'a Tu-16 bomber', 'bomber'),
+    'rd-bomb-china': ('ul-bomb-china-1-side', 'ul-bomb-china-1-side.webp', 'new', "a bomber of our own: a mid-set wing with a gentle sweep, two jet engines buried in the wing roots with long intakes in the wing's front edge, a single tall swept fin, and a solid pointed nose with a dark radar fairing under it.", 'an Il-28 or H-5 bomber', 'bomber'),
+    'rd-bomb-europe': ('ul-bomb-europe-1-side', 'ul-bomb-europe-1-side.webp', 'new', "a slender delta-wing bomber of our own: a large delta wing, four jet engines side by side in one flat box under the middle of the wing, a tall swept fin and a long, sharply pointed nose.", 'a B-52 bomber', 'bomber'),
+    'rd-bomb-export': ('ul-bomb-export-1-side', 'ul-bomb-export-1-side.webp', 'new', "a mid-size jet bomber of our own: a gently swept wing set on top of the body, two jet engines in pods on short pylons under that wing, a cross-shaped tail with the tailplane halfway up the fin, and a rounded solid nose with a small chin window.", 'an Il-28 bomber', 'bomber'),
+    'rd-mpa-nato': ('ul-mpa-nato-1-side', 'ul-mpa-nato-1-side.webp', 'new', "a patrol plane of our own: a high wing on top of the body with two turboprop engines, a long, slim body with a bulged observation window on each side near the tail, a T-tail and a thin boom sticking out behind the tail.", 'a P-3 Orion patrol aircraft', 'patrol aircraft'),
+    'rd-mpa-europe': ('ul-mpa-europe-1-side', 'ul-mpa-europe-1-side.webp', 'new', "a patrol plane of our own: a high wing with two turboprop engines, a deep, rounded body with a large radar bulge under the nose, and a twin-fin tail (an H-shaped tail with a fin at each end of the tailplane).", 'a P-3 Orion patrol aircraft', 'patrol aircraft'),
+    'rd-mpa-east': ('ul-mpa-east-1-side', 'ul-mpa-east-1-side.webp', 'new', "a flying boat of our own: a deep, boat-shaped hull, a straight high wing on a short pylon above the hull carrying two turboprop engines, small floats under the wing tips, and a single tall fin with the tailplane at its top.", 'a PBM Mariner flying boat', 'flying boat'),
+    'rd-mpa-china': ('ul-mpa-china-1-side', 'ul-mpa-china-1-side.webp', 'new', "a flying boat of our own: a long, slim hull, a slightly swept high wing with two jet engines in pods mounted ON TOP of the wing, clear of the spray, small wing-tip floats and a T-tail.", 'an SH-5 flying boat', 'flying boat'),
+    'rd-mpa-export': ('ul-mpa-export-1-side', 'ul-mpa-export-1-side.webp', 'new', "an older-pattern amphibian of our own: a short, stubby boat hull with a stepped bottom, a wing carried on struts above the hull with two piston engines, small floats under the wing and a twin-fin tail.", 'a Short Sunderland flying boat', 'flying boat'),
+    'rd-awacs-nato': ('ul-awacs-nato-1-side', 'ul-awacs-nato-1-side.webp', 'new', "a body of our own under the dome: a long, slim body with a low swept wing, two jet engines in pods under the wing and a T-tail. The round radar dome stands on two struts on top of the body, centred, just behind the wings.", 'an An-12 or C-130 transport', 'transport aircraft'),
+    'rd-awacs-east': ('ul-awacs-east-1-side', 'ul-awacs-east-1-side.webp', 'new', "a body of our own under the dome: a high wing with two large turboprop engines, a raised flight deck, and a rear body that sweeps up into a single fin with the tailplane low on the body. The round radar dome stands on struts on top of the body, centred, just behind the wings.", 'an An-12 transport', 'transport aircraft'),
+    'rd-awacs-china': ('ul-awacs-china-1-side', 'ul-awacs-china-1-side.webp', 'new', "a body of our own under the dome: a high wing with two jet engines in pods mounted on top of the wing next to the body, a short, broad nose and a T-tail. The round radar dome stands on struts on top of the body, centred, just behind the wings.", 'a C-130 transport', 'transport aircraft'),
+    'rd-awacs-europe': ('ul-awacs-europe-1-side', 'ul-awacs-europe-1-side.webp', 'new', "a body of our own under the dome: a sleek mid-set wing with two turboprop engines, a slender pointed nose and a tall swept fin. The round radar dome sits ON TOP OF THE BODY, CENTRED over the body's middle line, just behind the wings, on two short struts; no part of the dome sticks out over either wing.", 'a C-130 transport', 'transport aircraft'),
+    'rd-stealth-nato': ('ul-stealth-nato-1-side', 'ul-stealth-nato-1-side.webp', 'new', "a broad bomber wing of our own: a wide, smooth, blended wing-body, the outer wings swept back more steeply than the inner part, a short straight rear edge with two small V-shaped tail fins, the engine intakes set flush on top of the wing. No fighter canopy: the crew windows are two small flat panels set into the top of the body.", 'an F-117 or a B-2', 'stealth aircraft'),
+    'rd-stealth-europe': ('ul-stealth-europe-1-side', 'ul-stealth-europe-1-side.webp', 'new', "a broad bomber wing of our own: a wide delta-shaped flying wing with a raised, smooth spine for the engines and a straight rear edge, no tail fins. No fighter canopy: the crew windows are two small flat panels set into the top of the spine. It must read as a big bomber, never as a fighter.", 'an F-117', 'stealth aircraft'),
+    'rd-stealth-export': ('ul-stealth-export-1-side', 'ul-stealth-export-1-side.webp', 'new', "a broad bomber wing of our own: a wide, smooth, chunky flying wing with a gently curved front edge, a straight rear edge and two small fins leaning outward at the rear. No fighter canopy: the crew windows are two small flat panels set into the top of the body. It must read as a big bomber, never as a fighter.", 'an F-117', 'stealth aircraft'),
+}
+_RD_MAA_END = (" Keep the vehicle's hull, tracks or wheels and paint; replace the turret and radar with ones of our own. It must read at once as an "
+    "anti-aircraft gun, never as a tank: no long main gun; short, thick automatic cannons raised to point up at the sky at about 35 degrees.")
+for _g, _old, _real, _change in [
+    ('nato', 'tc-maa-nato-2', 'a Gepard anti-aircraft tank', "a low, wide, angular turret of our own with a single central cradle carrying two short, thick cannons side by side close together on top of the turret, and a square, flat-panel search radar folded flat on a short arm at the turret rear."),
+    ('east', 'tc-maa-east', 'a ZSU-57-2 or Shilka anti-aircraft vehicle', "a tall, narrow, box-shaped turret of our own set well back on the hull, with two short, thick cannons stacked one above the other on its right side, and a small upright oval radar on a mast on its left."),
+    ('china', 'tc-maa-china', 'a Type 80 or Type 95 anti-aircraft vehicle', "a rounded, faceted turret of our own with one central cradle carrying two cannons side by side, a cylindrical drum-shaped search radar standing on top of the turret, and a small round tracking radar under the cannons."),
+    ('europe', 'tc-maa-europe-2', 'an AMX-13 DCA anti-aircraft tank', "a sleek, low turret of our own shaped like a wedge, with one short, thick cannon in a pod on each side, both raised, and a wide, slim curved radar bar standing upright on a mast behind them."),
+    ('export', 'tc-maa-export', 'a ZU-23-2 anti-aircraft gun on a truck', "replace the gun on the truck bed with a gun mount of our own: a round, armoured, open-topped tub with a single, short, thick twin-barrel cannon raised toward the sky above it, a sloped front shield and ammunition drums at its sides. Keep the truck and its armoured cab.")]:
+    RD[f'rd-maa-{_g}'] = (_old, _old + '.webp', 'new', _change + _RD_MAA_END, _real, 'anti-aircraft vehicle')
+_RD_RIFLES = {   # soldiers' card pictures: a rifle of the game's own design, per doctrine family
+    'nato': "a compact carbine with a smooth, boxy one-piece body that runs from the stock to the front grip, a short straight magazine just in front of the trigger guard, a flat top with a small square sight, and a short barrel ending in a plain cylindrical muzzle cap.",
+    'east': "a rifle with a long, slab-sided steel body, a wooden front grip, a short straight magazine set well forward of the pistol grip, a skeleton metal stock and a short slotted muzzle.",
+    'china': "a short, compact rifle with its magazine behind the pistol grip (a bullpup), a smooth angular body, a carry rail on top and a short barrel with a plain muzzle.",
+    'export': "a sturdy, older-pattern rifle with a full wooden stock and front grip, a steel body with a short box magazine under it and a plain barrel with a small front sight."}
+for _t, _gs, _real in [('spec', {'nato': 'an M4 carbine', 'east': 'an AK rifle', 'china': 'an AK rifle', 'export': 'an AK rifle'}, None),
+                       ('para', {'nato': 'an AK rifle', 'east': 'an AK rifle', 'export': 'an M1 carbine'}, None),
+                       ('mar', {'nato': 'an M16 rifle', 'east': 'an AK rifle', 'china': 'an AK rifle', 'export': 'an M1 Garand rifle'}, None)]:
+    for _g, _rr in _gs.items():
+        RD[f'rd-{_t}-{_g}'] = (f'ul-{_t}-{_g}-1-side', f'ul-{_t}-{_g}-1-side.webp', 'new', _RD_RIFLE + _RD_RIFLES[_g], _rr, 'rifle')
+RD['rd-spec-europe'] = ('ul-spec-europe-1-side', 'ul-spec-europe-1-side.webp', 'same', "the same soldier, uniform, kit, weapon and pose exactly; only redraw it without the dark outline lines drawn around the uniform, pouches and weapon.", None, None)
+for _s in ('spec', 'para', 'mar'):
+    RD[f'tc-{_s}-b2'] = (f'tc-{_s}-b', f'tc-{_s}-b.webp', 'same', "the same soldier, uniform, kit, weapon and pose exactly (the low ready, the weapon angled forward and down, out in front of his hips); only redraw it without the dark outline lines drawn around his body, uniform, pouches and weapon.", None, None)
+# B5, option 1: the SAMs change (the rocket artillery stays): long round missiles raised steeply on rails, and a radar dish
+_O1 = ("Keep the vehicle (its hull or chassis, cab, wheels or tracks and paint) exactly as it is; replace only the missile launcher on its back. "
+       "The new launcher: {n} long, slim, ROUND missiles, each a white-grey cylinder with a pointed nose and four small fins at the tail, lying "
+       "openly on launch rails (no boxes, no closed containers), all raised steeply to point up at the sky at about 60 degrees, side by side on "
+       "a turntable. Beside them, a clearly visible round radar dish on a short mast. At a glance it must read as an air-defence missile vehicle.")
+for _g, _n in [('nato', 'four'), ('east', 'three'), ('china', 'four'), ('europe', 'two'), ('export', 'two')]:
+    RD[f'opt1-sam-{_g}'] = (f'ul-sam-{_g}-1-side', f'ul-sam-{_g}-1-side.webp', 'same', _O1.format(n=_n), None, None)
+# B5, option 2: the rocket artillery changes (the SAMs stay): the launcher lies low and flat, pointing forward over the cab, an open frame of many thin tubes
+_O2 = ("Keep the vehicle (its hull or chassis, cab, wheels or tracks and paint) exactly as it is; replace only the rocket launcher on its back. "
+       "The new launcher: a long, low, open frame holding {n} thin, bare rocket tubes in tight rows (you can see each tube's round open end), "
+       "lying LOW and almost FLAT along the vehicle's back and pointing straight forward over the cab, raised only a little (about 10 degrees). "
+       "No closed boxes or containers, no radar. At a glance it must read as rocket artillery lying low along the vehicle, never as a raised "
+       "missile launcher.")
+for _g, _n in [('nato', 'twenty-four'), ('east', 'forty'), ('china', 'thirty'), ('europe', 'thirty-six'), ('export', 'twenty')]:
+    RD[f'opt2-mlrs-{_g}'] = (f'ul-mlrs-{_g}-1-side', f'ul-mlrs-{_g}-1-side.webp', 'same', _O2.format(n=_n), None, None)
+for _n, (_base, _old, _how, _change, _real, _kind) in RD.items():
+    _b = UNIT_LOOKS[_base]; _g = _b['group']; _doc = _RD_DOC.get(_g, 'contract')
+    _what = (_RD_NEW.format(change=_change, real=_real, kind=_kind, doc=_doc) if _how == 'new' else _RD_SAME.format(change=_change)) + _RD_TAIL
+    UNIT_LOOKS[_n] = {**_b, 'fresh': False, 'prefix': _RD_PREFIX.format(doc=_doc, unit=_b['unit'], what=_what), 'subject': '',
+                      'refs': list(UNIT_ANCHORS) + [_old]}
+
+
 def ul_path(r):
     """a reference picture's file in assets/art-src (a full file name, or a stem: .png then .webp), or None"""
     for q in (r, r + '.png', r + '.webp'):
