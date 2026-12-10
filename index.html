@@ -6093,6 +6093,31 @@ function dtFarFinish(J, img){ DT.pend.delete(J.key); const T = GEO.terrain; if (
   g.clearRect(X, Y, w, h); g.drawImage(T, X, Y, w, h, X, Y, w, h); g.globalCompositeOperation = 'hard-light'; g.drawImage(D, DT_A, DT_A, w, h, X, Y, w, h); g.globalCompositeOperation = 'source-over';
   F.mv[J.ty*Math.ceil(T.width/DT_N) + J.tx] = J.mv + 1; F.v++; DT.made++;
   if (layer && layer.s === view.s){ DT.hold.push([J.tx, J.ty, DT_RF]); if (!DT.holdT) DT.holdT = performance.now(); } }
+// MAP-TEX (Step 1b; owner 2026-12-10 01:41: "the warmer game look (c), with the mountain add-on at the close zooms"): the test areas'
+// texture pages (tools/map-tex-pages.py), each [area, r (texels a map unit), x, y, w, h (map units)]: per area three levels from the 1' data
+// (r 1.25, 2.5, 5; the shippable world data) and two finer ones from the 15" mountain add-on (r 10, 20; a smaller square). Drawn over the
+// far texture and the detail tiles, clipped to the game's own land (the game draws all water), the level the zoom needs cross-fading into
+// the next finer one; their edges fade out into today's ground. A level is loaded when the view first wants it, and kept. ?tex=0: today's
+// ground only (the before/after shots).
+const MTX_PAGES = [['ankara', 1.25, 2208, 519, 262, 309], ['ankara', 2.5, 2208, 519, 262, 309], ['ankara', 5, 2208, 519, 262, 309], ['ankara', 10, 2317, 655, 44, 51], ['ankara', 20, 2317, 655, 44, 51], ['amazon', 1.25, 1135, 1070, 263, 261], ['amazon', 2.5, 1135, 1070, 263, 261], ['amazon', 5, 1135, 1070, 263, 261], ['amazon', 10, 1245, 1179, 43, 43], ['amazon', 20, 1245, 1179, 43, 43], ['caucasus', 1.25, 2318, 466, 263, 319], ['caucasus', 2.5, 2318, 466, 263, 319], ['caucasus', 5, 2318, 466, 263, 319], ['caucasus', 10, 2428, 608, 43, 52], ['caucasus', 20, 2428, 608, 43, 52]];
+const MTX = {im:new Map(), drawn:[], deep:0.5,   // (deep: the strength of the tint's deepening coat over the new ground: see the political tint in renderPart)
+  on:typeof location === 'undefined' || !/[?&]tex=0\b/.test(location.search)};
+function mtxImg(p){ const f = p[0] + '-' + String(p[1]).replace('.', '_'), E = MTX.im.get(f); if (E) return E.ok ? E.im : null;
+  const im = new Image(), e = {im, ok:false}; MTX.im.set(f, e); im.onload = () => { e.ok = true; layerKey = ''; redraw(); }; im.onerror = () => { e.bad = true; }; im.src = 'assets/maptex/' + f + '.webp'; return null; }
+function mtxDraw(c, vx0, vy0, vx1, vy1, CV){ MTX.drawn = []; if (!MTX.on || !MTX_PAGES.length) return;
+  const need = view.s*Math.min(dpr, 2), A = new Map();   // (device texels a map unit the view wants; phones count as 2x)
+  for (const p of MTX_PAGES) if (!(p[2] > vx1 || p[2] + p[4] < vx0 || p[3] > vy1 || p[3] + p[5] < vy0)) (A.get(p[0]) || A.set(p[0], []).get(p[0])).push(p);
+  if (!A.size) return;
+  c.save(); if (CV) c.clip(CV, 'evenodd'); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  for (const L of A.values()){ L.sort((a, b) => a[1] - b[1]);
+    // each level's share: the coarsest whole, each finer one from nothing (the view wants the one below) to whole (it wants this one)
+    const al = L.map((p, i) => i ? Math.max(0, Math.min(1, (need - L[i - 1][1])/(p[1] - L[i - 1][1]))) : 1);
+    // within one rectangle a whole level hides the coarser ones under it: start each rectangle at its last whole level
+    const go = L.map(() => true); for (let i = 0; i < L.length; i++) if (al[i] >= 1) for (let j = 0; j < i; j++) if (L[j][4] === L[i][4] && L[j][5] === L[i][5]) go[j] = false;
+    for (let i = 0; i < L.length; i++){ const p = L[i]; if (al[i] <= 0){ if (i && need >= 0.5*L[i - 1][1]) mtxImg(p); continue; }   // (the next finer level loads ahead, from half way)
+      if (!go[i]) continue; const im = mtxImg(p); if (!im) continue; c.globalAlpha = al[i]; c.drawImage(im, p[2], p[3], p[4], p[5]);
+      if (p[4] === L[0][4] && p[5] === L[0][5] && !MTX.drawn.some(d => d[1][0] === p[0])) MTX.drawn.push([im, p]); } }   // (an image of the area's whole rectangle: its edge fade is the area's own, for mtxDeepen)
+  c.restore(); }
 function dtFarDrop(){ const F = DT.far; DT.far = null; if (F){ F.cv.width = F.cv.height = 0; if (F.mip) F.mip.width = F.mip.height = 0; } }
 // the texture the layer draws: the far texture (its half-size mip once a texel is under 0.62 device px), else the plain one
 function dtFarTex(s = view.s){ const T = GEO.terrain, F = DT.far; if (!F || F.T !== T || !dtFarOn()) return T;
@@ -12688,6 +12713,7 @@ function renderPart(vis, lite, R, k, dx0, dy0, dx1, dy1, full){ const mx = layer
   // (full or strip) goes without, and the bake forces one full render, so strips never mix the two
   if (!mapLite() && hexPx >= 24 && COASTR_HI.length && G.terrain && G.terrain.cbl === undefined && !coastBleed.t) coastBleed.t = setTimeout(() => { coastBleed.t = 0; if (!G || !G.terrain) return; coastBleed(); layerKey = ''; }, 60);
   if (CV && !mapLite() && hexPx >= 24 && coastRings(hexPx) !== COASTR && G.terrain && G.terrain.cbl){ c.save(); c.clip(CV, 'evenodd'); c.drawImage(G.terrain.cbl, 0, 0, WORLD_W, WORLD_H); c.restore(); }
+  try { mtxDraw(c, vx0, vy0, vx1, vy1, CV); } catch (e) {}   // MAP-TEX: the test areas' new ground (owner 2026-12-10 01:41), over the far texture and the detail tiles, under the sea
   if (CV && hexPx >= 7){ const z = Math.min(1, (hexPx - 7)/4);
     // the baked depth (shallow shelf, slope and abyss) over the texture's sea, clipped to the real shore, at the one strength of every zoom; then
     // shallow-water bands (the flat wash only if the depth could not be baked)
@@ -12835,7 +12861,14 @@ function renderPart(vis, lite, R, k, dx0, dy0, dx1, dy1, full){ const mx = layer
     base.save(); base.setTransform(1, 0, 0, 1, 0, 0); let tA = 0.52, tB = 0.27;
     /*@TEST*/if (window.__tintV312){ const tk = Math.max(0, Math.min(1, (hexPx - 10)/70)), tf = Math.max(0.35, 1 - Math.max(0, hexPx - 80)/160); tA = (0.42 - 0.2*tk)*tf; tB = (0.22 - 0.11*tk)*tf; }/*@ENDTEST*/   // (tests: v3.12's tint strength, easing off close in, for side-by-side sheets)
     base.globalCompositeOperation = 'color'; base.globalAlpha = tA; base.drawImage(tc, dx0 - ax, dy0 - ay, dw, dh, dx0, dy0, dw, dh);
-    base.globalCompositeOperation = 'source-over'; base.globalAlpha = tB; base.drawImage(tc, dx0 - ax, dy0 - ay, dw, dh, dx0, dy0, dw, dh); base.restore(); }   // (a plain thin coat, not soft-light: dark colours gave a brown cast)
+    base.globalCompositeOperation = 'source-over'; base.globalAlpha = tB; base.drawImage(tc, dx0 - ax, dy0 - ay, dw, dh, dx0, dy0, dw, dh); base.restore();
+    // MAP-TEX: over the new ground (lighter and warmer than today's) the 'color' tint keeps its light, so your green went pastel and an enemy's
+    // red salmon; there a coat of the same tint laid with 'multiply' deepens them again (owner 2026-12-10 01:41: "If any of them get lost, adjust
+    // those colours, not the land"). Only where the new ground lies, through its own edge fade (the drawn pages' alpha as the mask)
+    if (MTX.drawn.length){ const m = auxC('mtxm'), g = m.getContext('2d'); g.save(); clipA(g); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(dx0 - ax, dy0 - ay, dw, dh);
+      g.setTransform(dpr*view.s, 0, 0, dpr*view.s, dpr*ox - ax, dpr*oy - ay); for (const [im, p] of MTX.drawn) g.drawImage(im, p[2], p[3], p[4], p[5]);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.drawImage(tc, 0, 0); g.restore();
+      base.save(); base.setTransform(1, 0, 0, 1, 0, 0); base.globalCompositeOperation = 'multiply'; base.globalAlpha = MTX.deep; base.drawImage(m, dx0 - ax, dy0 - ay, dw, dh, dx0, dy0, dw, dh); base.restore(); } }   // (a plain thin coat, not soft-light: dark colours gave a brown cast)
   // cities: part of the ground, clipped to the coast once; laid after the political tint so concrete keeps its own colour, under the fog,
   // snow, roads, rivers and borders of the overlay
   let anyC = false; if (cityFade(hexPx) > 0) cityEach(wx0, wy0, wx1, wy1, () => { anyC = true; });   // (no coast clip to build for a rect with no town)
@@ -18332,10 +18365,11 @@ if (location.protocol === 'file:' && window.__im) window.__im.wx = {   // test o
   clear:() => { S.storms = []; } };
 if (location.protocol === 'file:' && window.__im) window.__im.wfx = {W:WFX, FXW, cover:(x, y, w) => wfxCover(x, y, w), start:(k, x, y, o) => wfxStart(k, x, y, o), strike:(k, x, y, o) => wfxStrike(k, x, y, o), dev:k => devFx(k), cap:h => wfxCap(h), freeze:t => { WFX.fz = t || 0; redraw(); }, dbg:on => { WFX.dbg = on ? [] : null; }, spr:(k, a, b, c) => k === 'fire' ? wfxFire(a, b) : k === 'ring' ? wfxRing(a) : k === 'scorch' ? wfxScorch() : wfxSmoke(a, b, c), get pos(){ return WFX.dbg; }, AFX, PART, WRECKS, mark:(p, h) => afxMark(p, h), explode:(x, y, b) => explode(x, y, b), puff:(x, y, o) => afxPuff(x, y, o)};
 if (location.protocol === 'file:' && window.__im) Object.defineProperties(window.__im, {BFX:{get:() => BFX}, BSM:{get:() => BSM}, hits:{get:() => hits}, hitx:{get:() => HITX}, season:{value:p => season(p)}, geo:{get:() => GEO}, tintOf:{value:(o, c) => tintOf(o, c)}, isWet:{value:(x, y) => isWet(x, y)}});   // the battle fire hook (figures' firing points) and the battle smoke
+if (location.protocol === 'file:' && window.__im) window.__im.mtx = MTX;   // (tools/map-tex-speed.js: the test areas' ground on and off)
 if (location.protocol === 'file:' && window.__im) Object.defineProperty(window.__im, 'zoomState', {value:() => { const hp = view.s*HS0, F = DT.far, ft = dtFarTex(), RS = coastRings(hp);   // (tools/zoom-probe.js: every zoom-dependent part of the ground)
   const ring = RS === COASTR ? 'coast' : RS === COASTR_MID ? 'mid' : RS === COASTR_HI1 ? 'hi1' : RS === COASTR_HI ? 'hi' : RS === COASTR_B0 ? 'b0' : '?';
   return {s:view.s, x:view.x, y:view.y, minS:minScale(), hexPx:hp, dpr, dtAlpha:dtAlpha(), dtBucket:dtBucket(), dtTexelPx:view.s*Math.min(dpr, 1.5)/DT_R[dtBucket()], far:ft === GEO.terrain ? 'plain' : F && ft === F.cv ? 'far' : F && ft === F.mip ? 'mip' : '?',
-    farTexelDevPx:dpr*view.s/DT_RF, lod:lodBand(hp), coast:ring, cbl:!!(G.terrain && G.terrain.cbl), lite:mapLite(), tiles:DT.cache.size, globe:!!GLOBE && GLOBE.on(), why:{dtReady:DT.ready.length, dtHold:DT.hold.length, dtJob:!!DT.job, dtBusy:DT.busy, fade:FADE.length, lite:!!(layer && layer.lite), q:layer && layer.q ? layer.q.length : -1, sq:layer && layer.sq ? layer.sq.length : -1, cityPend:CITY_PEND, cwant:CWANT.size, snow:!!SNOWT, sea:!!SEAJ.it || SEAJ.q.length, rdst:RD.st}}; }});
+    farTexelDevPx:dpr*view.s/DT_RF, lod:lodBand(hp), coast:ring, cbl:!!(G.terrain && G.terrain.cbl), lite:mapLite(), tiles:DT.cache.size, globe:!!GLOBE && GLOBE.on(), why:{dtReady:DT.ready.length, dtHold:DT.hold.length, dtJob:!!DT.job, dtBusy:DT.busy, fade:FADE.length, lite:!!(layer && layer.lite), q:layer && layer.q ? layer.q.length : -1, sq:layer && layer.sq ? layer.sq.length : -1, cityPend:CITY_PEND, cwant:CWANT.size, snow:!!SNOWT, mtx:[...MTX.im.values()].filter(e => !e.ok && !e.bad).length, sea:!!SEAJ.it || SEAJ.q.length, rdst:RD.st}}; }});
 if (location.protocol === 'file:' && window.__im) Object.defineProperties(window.__im, {rd:{get:() => RD}, ambIdle:{value:() => ambIdle()}, mapBusy:{value:() => !!(RD.st || RD.dirty || DT.busy > 0 || CITY_PEND || SNOWT || SEAJ.it || SEAJ.q.length)}, wrap:{value:{W:WRAP_W, X0:WRAP_X0, WW:WORLD_W, WH:WORLD_H, minScale:() => minScale(), ks:() => wrapKs(0)}}, redraw:{value:ms => redraw(ms)}, bg:{value:on => on ? bgPause() : bgResume()}});   // the redraw scheduler (Battery saver tests); mapBusy: the map still converging (bands, tiles, city bakes): tests wait for it before comparing shots
 if (location.protocol === 'file:' && window.__im) Object.defineProperties(window.__im, {pathDbg:{get:() => PATHDBG}, netDraw:{value:() => netDraw()}, legGeom:{value:(a, u, v) => legGeom(a, u, v)}, clearSel:{value:() => clearSel()}, wpMode:{get:() => wpMode, set:v => { wpMode = !!v; renderSide(true); }}, stopTap:{value:(a, p, x, y) => stopTap(a, p, x, y)}, undoTap:{value:() => undoTap()}, coreAt:{value:(x, y) => coreAt(x, y)}, stopRoutes:{value:a => stopRoutes(a)}, cmdMode:{get:() => cmdMode}, lastPT:{get:() => lastPT}, recallAir:{value:a => recallAir(a)}, cityPt:{value:p => { const m = cityPts.find(q => q.p === p); return m ? [m.x, m.y] : null; }}});   // (unit controls and waypoints: .test/controls.js, .test/waypoints.js; aircraft: .test/air-tap.js)
 if (location.protocol === 'file:' && window.__im) Object.defineProperties(window.__im, {toast:{value:(t, k, p) => toast(t, k, p)}, camFly:{get:() => camFly}, flyHome:{value:() => flyHome()}, camGo:{value:(x, y, s, o) => camGo(x, y, s, o)}, CAMSNAP:{get:() => CAMSNAP}, flyHold:{value:ms => { if (camFly) camFly.hold = ms; }}});   // tests: hold the start flight at ms (screenshots of a mid frame)

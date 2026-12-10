@@ -90,3 +90,51 @@ no rivers; the game draws its own.
 
 Gemini spent: about $1.70 (22 pictures; the estimate per picture was $0.034, the real cost about $0.07 with the model's thinking tokens;
 one reply was lost to a script bug before it was saved and is logged at its estimate). Balance about $15.07.
+
+## In the game: the warm game look on the test areas (10 December; owner 01:41: "I pick the warmer game look (c), with the mountain add-on at the close zooms")
+
+What was built (branch claude/compassionate-cray-r5zl80):
+- tools/map-tex-pages.py makes the texture pages: per area five levels, each a picture of a world rectangle in the game's projection, made
+  exactly as the approved sheets (way (c), Blender light, the warm grade 'g'). r 1.25, 2.5, 5 texels a map unit from the 1' data over the
+  24-degree crop; r 10, 20 from the 15" data (the mountain add-on) over the 4-degree square. Water is filled with the nearest land colour (the
+  game draws all water: its coast, lakes, rivers); the outer edge fades out so a test area blends into today's ground. assets/maptex/, 15 files,
+  755 KB for the three areas.
+- index.html MAP-TEX (mtxDraw): drawn over the far texture and the detail tiles, clipped to the game's land, under the sea; the level the zoom
+  wants (device px a map unit, phones counted as 2x) cross-fades into the next finer one; each level loads when first wanted (the next finer one
+  from half way) and is kept. `?tex=0`: today's ground (for before/after).
+- Colour check (owner: "Check that my green, the enemy red, the borders and the units still stand out clearly on the warm land. If any of them
+  get lost, adjust those colours, not the land"): on the lighter warm ground the political tint (a 'color' blend: it keeps the ground's light)
+  went pastel: your green pale, an enemy's red salmon (Russia in the Caucasus shots). Fixed in the tint, not the land: over the new ground only
+  (through its own edge fade) a coat of the same tint is laid with 'multiply' at 0.5 (MTX.deep), so the green and the red are as deep as on
+  today's ground. Borders (country lines, province lines) and units read as before. Roads (pale yellow) are a little weaker on the beige steppe;
+  not changed (roads are hands-off except roads round two). The quiet grey tint of other countries takes about half the colour out of the new
+  ground (the Amazon jungle reads olive): offered to the owner as an option (a lighter grey over the new ground), not changed.
+- The tint's own strength is unchanged (owner, fix-map: every owned province clearly tinted at every zoom), so close in over your own land the
+  green still dominates, as today.
+
+Shots (tools/zoom-probe.js --hex 12,31,146.8,240 --noon --war ..., and --q tex=0 for today): shots/2026-12-10/map-texture/
+v85-warm-ingame-{ankara,amazon,caucasus}-{desk,phone}.jpg, and the zoom clip v85-warm-zoom-clip-ankara.mp4 (desktop, 57 steps, today | new).
+
+File size:
+- Test areas: 755 KB (15 pages).
+- The whole world at 1' (r 1.25-5): about 6.7 MB (measured 0.55 bits a land texel, estimated over the game's land mask; about 670 pages of
+  512 px if cut that way). The Dev Build is at 453 of 500 files, so the world ships packed: a few pack files (one a level) holding the pages,
+  each page decoded on its own; decided in the full-world step.
+- The mountain add-on (15", r 10 and 20): measured 0.8-1.0 bits a texel on mountains (about 9 KB a square degree); covering the land with over
+  800 m of relief (12% of land by map area) about 17 MB; 8% about 12 MB; 25% about 36 MB. The earlier 10 MB guess was low.
+- A phone loads only the pages in view: one area's levels are 0.3-0.4 MB (Ankara 0.28 MB, the Caucasus 0.33 MB, the Amazon 0.14 MB).
+
+Phone speed (tools/map-tex-speed.js: iPhone 14 Pro screen, processor slowed 4x, about a mid-range phone; the median of 5 full map renders,
+the render made when a zoom or pan settles, not every frame):
+
+| Zoom | Ankara today | Ankara new | Caucasus today | Caucasus new |
+|---|---|---|---|---|
+| far (hex 12) | 2249 ms | 2357 ms | 2354 ms | 2432 ms |
+| mid (hex 31) | 2090 ms | 1914 ms | 1560 ms | 1994 ms |
+| near (hex 147) | 712 ms | 1010 ms | 667 ms | 955 ms |
+| closest (hex 240) | 693 ms | 999 ms | 566 ms | 881 ms |
+
+So about +0.1 s far out and +0.3 s close in on the slowed phone (about a quarter of that on a fast phone): the big area pictures drawn
+whole and the tint coat's mask. The full world's 512 px pages draw only what is on screen, which takes most of it back. Loading: each page
+decodes once, 0.15-1.2 s on the slowed phone, while today's ground stays on screen (no blank). Memory: about 14 MB decoded per area (all
+five levels); the world's pages are kept only near the view (the preload item of part 3).
