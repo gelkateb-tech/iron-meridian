@@ -3653,10 +3653,10 @@ html.mkg #sheet .mk-n{background:rgba(79,208,222,.2); color:#dff8fb; font:700 11
       </div>
       <svg class="rail-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute; width:0; height:0; overflow:hidden"><defs><linearGradient id="railgl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e9f1f3"/><stop offset="1" stop-color="#aebec4"/></linearGradient><linearGradient id="railshi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#557a85"/><stop offset=".5" stop-color="#3a5560"/><stop offset="1" stop-color="#26393f"/></linearGradient></defs></svg>
       <div class="rail" id="rail">
-        <button class="shd" id="zhome" data-act="home" aria-label="Go to your capital" title="Go to your capital (H)"><svg class="shp" viewBox="0 0 52 58" aria-hidden="true"><path class="o" d="M3 3h46v36L26 55 3 39z"/><path class="i" d="M7 7h38v30L26 50 7 37z"/></svg><svg class="si" viewBox="0 0 24 24" width="22" height="22" fill="url(#railgl)" stroke="none" aria-hidden="true"><path d="M12 2.6 1.8 11.2l1.6 1.9 1.6-1.3v9.6h5.4v-6h3.2v6h5.4v-9.6l1.6 1.3 1.6-1.9z"/></svg></button>
-        <button class="shd" id="railnotif" data-act="notif" aria-label="Dispatches" title="Dispatches&#10;News, battles and reports from the front"><svg class="shp" viewBox="0 0 52 58" aria-hidden="true"><path class="o" d="M3 3h46v36L26 55 3 39z"/><path class="i" d="M7 7h38v30L26 50 7 37z"/></svg><svg class="si" viewBox="0 0 24 24" width="22" height="22" fill="url(#railgl)" stroke="none" aria-hidden="true"><path fill-rule="evenodd" d="M6.2 3.6h2.6V3a1.4 1.4 0 0 1 1.4-1.4h3.6A1.4 1.4 0 0 1 15.2 3v.6h2.6a2 2 0 0 1 2 2v15.2a2 2 0 0 1-2 2H6.2a2 2 0 0 1-2-2V5.6a2 2 0 0 1 2-2zM7.2 9v1.8h9.6V9zm0 4v1.8h9.6V13zm0 4v1.8h6.4V17z"/><rect x="8.8" y="3" width="6.4" height="3" rx=".9" fill-opacity=".7"/></svg><span class="badge" id="railbadge" hidden></span></button>
-        <button class="shd adv" id="railside" data-act="side-open" aria-label="Command panel" title="Command panel&#10;Your advisor: first steps, your forces and the selected province"><svg class="shp" viewBox="0 0 52 58" aria-hidden="true"><path class="o" d="M3 3h46v36L26 55 3 39z"/><path class="i" d="M7 7h38v30L26 50 7 37z"/></svg><svg class="si" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4.2 21.6c.5-3.9 3.4-5.9 7.8-5.9s7.3 2 7.8 5.9z" fill="#4f6b3a" stroke="#14200d" stroke-width=".9"/><path d="M10 15.9l2 2.6 2-2.6" fill="none" stroke="#e8b923" stroke-width="1"/><circle cx="12" cy="11.4" r="3.7" fill="#e3b48a" stroke="#4a2f1a" stroke-width=".7"/><path d="M7.4 10.4c0-3.6 2-5.9 4.6-5.9s4.6 2.3 4.6 5.9c-1.3-.7-2.9-1-4.6-1s-3.3.3-4.6 1z" fill="#5f7a44" stroke="#14200d" stroke-width=".8"/><path d="M6.6 10.6h10.8" stroke="#2c3b1d" stroke-width="1.2" stroke-linecap="round"/><path d="M11.1 7.2l.9-.9.9.9-.9.9z" fill="#e8b923"/></svg></button>
-        <button class="shd" id="zrel" data-act="relmode" aria-label="Relations overlay" title="Relations overlay" aria-pressed="false"><svg class="shp" viewBox="0 0 52 58" aria-hidden="true"><path class="o" d="M3 3h46v36L26 55 3 39z"/><path class="i" d="M7 7h38v30L26 50 7 37z"/></svg><svg class="si" viewBox="0 0 24 24" width="22" height="22" fill="url(#railgl)" stroke="none" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2.4a7.6 7.6 0 0 0 0 15.2z"/></svg></button>
+        <button class="shd" id="zhome" data-act="home" aria-label="Go to your capital" title="Go to your capital (H)"><img class="sbi" src="assets/art/sb-home.webp" alt="" draggable="false" aria-hidden="true"></button>
+        <button class="shd" id="railnotif" data-act="notif" aria-label="Dispatches" title="Dispatches&#10;News, battles and reports from the front"><img class="sbi" src="assets/art/sb-notes.webp" alt="" draggable="false" aria-hidden="true"><span class="badge" id="railbadge" hidden></span></button>
+        <button class="shd adv" id="railside" data-act="side-open" aria-label="Command panel" title="Command panel&#10;Your advisor: first steps, your forces and the selected province"><img class="sbi" src="assets/art/sb-advisor.webp" alt="" draggable="false" aria-hidden="true"></button>
+        <button class="shd" id="zrel" data-act="relmode" aria-label="Relations overlay" title="Relations overlay" aria-pressed="false"><img class="sbi" src="assets/art/sb-relations.webp" alt="" draggable="false" aria-hidden="true"></button>
       </div>
       <div id="miniframe" aria-hidden="true"></div>
       <canvas id="mini" aria-label="Minimap"></canvas>
@@ -3689,7 +3689,7 @@ html.mkg #sheet .mk-n{background:rgba(79,208,222,.2); color:#dff8fb; font:700 11
 <!--@ENDDEV-->
 <div id="modal" hidden><div id="menuGlobe" aria-hidden="true"></div><div class="sheet" id="sheet"></div></div>
 <!-- the screens outside the game (docs/LOBBY.md): main menu, Games, Shop, Command Pass, More; and the deal card -->
-<div id="lobby" hidden><div class="lb-bg"></div><div class="lb-globe" id="lbGlobe" aria-hidden="true"></div><div class="lb-frame" id="lbFrame"></div><div class="lb-sheet" id="lbSheet" hidden></div><div class="lb-tipbox" id="lbTip" hidden role="dialog" aria-label="Tip"></div><div class="lb-toast" id="lbToast" role="status" aria-live="polite"></div></div>
+<div id="lobby" hidden><div class="lb-bg"><canvas id="lbHolo" aria-hidden="true"></canvas></div><div class="lb-globe" id="lbGlobe" aria-hidden="true"></div><div class="lb-frame" id="lbFrame"></div><div class="lb-sheet" id="lbSheet" hidden></div><div class="lb-tipbox" id="lbTip" hidden role="dialog" aria-label="Tip"></div><div class="lb-toast" id="lbToast" role="status" aria-live="polite"></div></div>
 <div id="deal" hidden></div>
 <style id="lobby-css">
 /* ===================== The screens outside the game (docs/LOBBY.md): main menu, Games (My Games, Find New Games, Archives), Shop,
@@ -3700,10 +3700,14 @@ html.mkg #sheet .mk-n{background:rgba(79,208,222,.2); color:#dff8fb; font:700 11
 #lobby{--lbg:#f3c64a; --lbg2:#b8861f; --lbslate:#24343b; --lbbar:58px; --lbpad:16px; position:fixed; inset:0; z-index:19; display:block; color:#f2f6f7; font-family:var(--body); background:#05080a; overflow:hidden}
 #lobby[hidden], #deal[hidden], #lobby [hidden]{display:none!important}
 #lobby *, #deal *{box-sizing:border-box}
-#lobby .lb-bg{position:absolute; inset:0; background:linear-gradient(180deg, rgba(3,5,6,.55), rgba(3,5,6,.82) 55%, rgba(3,5,6,.9)), url(assets/art/menu-background.webp) center 30% / cover no-repeat, #05080a}
+#lobby .lb-bg{position:absolute; inset:0; background:url(assets/art/menu-background.webp) center 30% / cover no-repeat, #05080a}
+#lobby .lb-bg::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(3,5,6,.55), rgba(3,5,6,.82) 55%, rgba(3,5,6,.9))}
+/* the profile's hologram globe turns inside the picture (lbHolo: the globe painted in the picture, redrawn on a canvas exactly over it, under the shade above) */
+#lbHolo{position:absolute; left:0; top:0; width:0; height:0; pointer-events:none; opacity:0; transition:opacity .7s ease}
+#lbHolo.on{opacity:1}
 #lobby .lb-globe{position:absolute; pointer-events:none; left:50%; bottom:calc(var(--lbbar) + 8px + env(safe-area-inset-bottom, 0px)); width:min(78vw, 360px); aspect-ratio:1; transform:translateX(-50%); opacity:.9}
 #lobby .lb-globe #menuGlobe{display:block; position:absolute; inset:0; width:100%; height:100%}
-#lobby:not(.t-profile) .lb-globe{display:none}
+#lobby .lb-globe{display:none}   /* (the realistic spinning globe that was laid over the profile is gone, owner 2026-12-09 part 5: the picture's own hologram turns instead; the element stays) */
 #lobby .lb-frame{position:relative; z-index:1; height:100%; display:flex; flex-direction:column; max-width:1120px; margin:0 auto}
 #lobby .lb-main{flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; padding:0 0 18px; -webkit-overflow-scrolling:touch}
 #lobby .lb-in{padding:0 var(--lbpad)}
@@ -3999,7 +4003,7 @@ html.lb-phtag .lb-art.ph::after{content:"placeholder"; position:absolute; right:
 /* ---- the deal card (like picture 2): over the lobby or the map; "No thanks" is the clear way out */
 #deal{position:fixed; inset:0; z-index:35; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(0,0,0,.6)}
 #deal *{box-sizing:border-box}
-.dl-card{position:relative; width:min(62vw, 420px); min-width:250px; min-height:min(50vh, 520px); margin-top:-6vh; display:flex; flex-direction:column; align-items:center; gap:8px; padding:18px 14px 10px; border-radius:10px; overflow:hidden; color:#fff; text-align:center; box-shadow:0 0 0 1px rgba(243,198,74,.55), 0 20px 60px rgba(0,0,0,.8)}
+.dl-card{cursor:pointer; position:relative; width:min(62vw, 420px); min-width:250px; min-height:min(50vh, 520px); margin-top:-6vh; display:flex; flex-direction:column; align-items:center; gap:8px; padding:18px 14px 10px; border-radius:10px; overflow:hidden; color:#fff; text-align:center; box-shadow:0 0 0 1px rgba(243,198,74,.55), 0 20px 60px rgba(0,0,0,.8)}
 .dl-card > .lb-art{position:absolute; inset:0; z-index:0}
 .dl-card::before{content:""; position:absolute; inset:0; z-index:0; background:linear-gradient(180deg, rgba(0,0,0,.6), rgba(0,0,0,.1) 45%, rgba(0,0,0,.55))}
 .dl-card > :not(.lb-art){position:relative; z-index:1}
@@ -4041,6 +4045,11 @@ html:not(.reduced) .fp-rel{outline:2px solid rgba(214,250,253,.95); outline-offs
 #app .shd .si{width:34px; height:34px; margin-top:10px; filter:drop-shadow(0 2px 2px rgba(0,0,0,.85)) drop-shadow(0 0 6px rgba(79,208,222,.35))} #app .shd.adv .si{width:46px; height:46px; margin-top:5px}
 #app .shd .shp .i{fill:url(#railshi)} #app .shd .shp .o{stroke-width:2.6}
 #app .shd .badge{top:-3px; left:-6px}
+/* the side buttons are painted shield pictures (assets/art/sb-*.webp, Gemini; tools/prep-icons.py), a whole button each: frame and picture in one (owner 2026-12-09 part 5) */
+#app .shd .sbi{position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:contain; pointer-events:none; user-select:none; -webkit-user-drag:none; transition:filter .14s var(--ease)}
+#app .shd:hover .sbi{filter:brightness(1.12)}
+#app .shd[aria-pressed="true"] .sbi{filter:drop-shadow(0 0 5px #4fd0de) drop-shadow(0 0 2px #9ff3fa) brightness(1.12)}
+#app .shd:focus-visible .sbi{filter:drop-shadow(0 0 3px #fff) brightness(1.12)}
 @media (max-width: 820px){ #app .shd{width:50px; height:56px} #app .rail{gap:3px}
   #app .shd .si{width:28px; height:28px; margin-top:8px} #app .shd.adv .si{width:38px; height:38px; margin-top:4px} }
 /* the rail centred between the top bar and the bottom bar (owner 2026-12-02: "centred better (a bit higher)"): the map area is the space between the two
@@ -4471,6 +4480,11 @@ function rebBadgeBand(w, h){ const W = Math.round(w*dpr), H = Math.round(h*dpr),
 // a white band and a navy chin strap), also for Motorized Infantry, Paratroopers, Special Forces and Anti-Tank Infantry (BADGE_INF); every other type its own silhouette in navy, fitted to the square
 const NAVY = '#1d2c45', UICONN = new Map();
 const BADGE_INF = new Set(['inf', 'para', 'spec', 'at', 'mar']);   // owner, 2026-11-18: on the map badge every infantry type is the same plain helmet (the exact type shows on a tap and in the 3D soldiers)
+// the fighter jets' tag icon is a painted picture (assets/art/ic-air.webp, @2x; Gemini, glossy; owner 2026-12-09 part 5: closer to Conflict of Nations' aircraft icon):
+// a navy plane seen from above, nose to the upper right, drawn instead of the code silhouette once it has loaded (the other aircraft keep theirs)
+const AIR_ICON = new Set(['jet', 'asf']), AIRIMG = [new Image(), new Image()]; let airOk = false;
+AIRIMG[0].src = 'assets/art/ic-air.webp'; AIRIMG[1].src = 'assets/art/ic-air@2x.webp';
+Promise.all(AIRIMG.map(im => im.decode ? im.decode().then(() => 1, () => 0) : 0)).then(r => { if (r[0] && r[1]){ airOk = true; UICONN.clear(); try { UCC.clear(); redraw(); } catch (e) {} } });
 function uiconNavy(t, W){ const k = BADGE_INF.has(t) ? 'inf' : t === 'reb' ? 'reb' : uiconKey(t), key = k + '|' + W; let c = UICONN.get(key); if (c) return c; if (UICONN.size > 300) UICONN.clear();
   c = document.createElement('canvas'); c.width = c.height = Math.max(1, W); const g = c.getContext('2d');
   const helmet = () => { g.fillStyle = NAVY; g.fill(new Path2D('M12 62 C12 35 31 17 55 17 C78 17 91 35 91 56 L96 66 L80 66 C70 61 32 61 12 62 Z'));
@@ -4478,6 +4492,7 @@ function uiconNavy(t, W){ const k = BADGE_INF.has(t) ? 'inf' : t === 'reb' ? 're
     g.strokeStyle = NAVY; g.lineWidth = 6; g.stroke(new Path2D('M33 64 C33 80 47 87 59 81 L66 66')); };
   if (k === 'inf'){ g.scale(W/100, W/100); helmet(); }
   else if (t === 'reb'){ g.scale(W/100, W/100); rifleX(g, NAVY, '#ffffff'); }   // rebels: the crossed rifles (rebBadgeBand has the same emblem in white)
+  else if (airOk && AIR_ICON.has(k)){ const im = AIRIMG[W > 64 ? 1 : 0]; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, W, W); }
   else { const B = uiconBox(t), bw = Math.max(1, B[2] - B[0]), bh = Math.max(1, B[3] - B[1]), f = W/Math.max(bw, bh); g.scale(f, f); g.translate(-B[0] + (Math.max(bw, bh) - bw)/2, -B[1] + (Math.max(bw, bh) - bh)/2); g.fillStyle = NAVY; g.fill(uiconPath(t)); }
   UICONN.set(key, c); return c; }
 // the icon tile for the HTML UI: the same dark square as a picture tile (.ut, size classes xs..lg), the white silhouette on it
@@ -6947,9 +6962,17 @@ function drawNightWorld(g, t, ga, hr, ox = view.x, pad = 0){ const sl = ((12 - (
   const x0w = OX - HS*SQ3*0.5, wpd = HS*SQ3*W/360, span = 360*wpd;          // world units per degree, per full turn
   const start = x0w + (((sl + 180 - WORLD.lon0) % 360) + 360) % 360*wpd - 180*wpd;
   const vx0 = (-pad - ox)/view.s, vx1 = (cw + pad - ox)/view.s, y0 = OY - HS*0.75, y1 = y0 + HS*1.5*H; g.imageSmoothingEnabled = true; g.globalAlpha = ga;
-  for (let k2 = Math.floor((vx0 - start)/span), k1 = Math.floor((vx1 - start)/span); k2 <= k1; k2++){ const x = start + k2*span;
-    g.drawImage(t, x, y0, span, y1 - y0);
-    g.drawImage(t, 0, 0, 360, 1, x, -WORLD_H, span, y0 + WORLD_H); g.drawImage(t, 0, H - 1, 360, 1, x, y1, span, 2*WORLD_H - y1); } }   // polar margins
+  // one repeating fill, not a copy per turn: the copies met at the sun's own meridian (texture x 0, local noon) and on a GPU canvas their
+  // edges left a thin dark line there that swept across the map with the sun (owner 9 Dec, v83-day-night-line-atlantic.jpg); a pattern
+  // wraps the texture's last column into its first, so there is no edge at all. The texture is padded by its first and last rows above and
+  // below (so the wrap never blends the poles into each other) and the polar margins are a one-row pattern each, stretched as before
+  const P = nightPad(t), fill = (c, sy, h, ya, yb) => { const pt = g.createPattern(c, 'repeat'); pt.setTransform(new DOMMatrix([wpd, 0, 0, h, start, sy])); g.fillStyle = pt; g.fillRect(vx0, ya, vx1 - vx0, yb - ya); };
+  fill(P.c, y0 - (y1 - y0)/H, (y1 - y0)/H, y0, y1); fill(P.top, -WORLD_H, y0 + WORLD_H, -WORLD_H, y0); fill(P.bot, y1, 2*WORLD_H - y1, y1, 2*WORLD_H); }   // the world, then the polar margins
+// a light texture padded by one row above and below (copies of its first and last), and its first and last rows alone; made once per texture
+function nightPad(t){ if (t._pad) return t._pad; const h = t.height, c = document.createElement('canvas'); c.width = 360; c.height = h + 2; const g = c.getContext('2d');
+  g.drawImage(t, 0, 0, 360, 1, 0, 0, 360, 1); g.drawImage(t, 0, 1); g.drawImage(t, 0, h - 1, 360, 1, 0, h + 1, 360, 1);
+  const row = y => { const r = document.createElement('canvas'); r.width = 360; r.height = 1; r.getContext('2d').drawImage(t, 0, y, 360, 1, 0, 0, 360, 1); return r; };
+  return (t._pad = {c, top:row(0), bot:row(h - 1)}); }
 // 0 by day, 1 deep at night, for a world x coordinate (used for light pools)
 let NAX = {h:-1, v:null};
 function nightAtX(wx){ return nightAtX0(wx); }
@@ -9395,7 +9418,16 @@ const CASTLE_D = 'M0 0 H15 V10 H24.5 V0 H39.5 V10 H49 V0 H64 V26 L55 32 V74 H40 
 let CASTLEP = null; const castlePath = () => CASTLEP || (CASTLEP = new Path2D(CASTLE_D));
 const castleSVG = (px = 12, col = '#e2a23d') => `<svg class="castle" viewBox="0 0 64 74" width="${px}" height="${Math.round(px*74/64)}" aria-hidden="true"><path fill="${col}" fill-rule="evenodd" d="${CASTLE_D}"/></svg>`;
 const SBM = new Map(); let DUGHIT = [];   // DUGHIT: this frame's marks on screen (their own small hit boxes)
-function sbmPaint(W, H){ const u = W/10, pd = Math.ceil(1.3*u) + 1, c = document.createElement('canvas'); c.width = W + 2*pd; c.height = H + 2*pd; c.pad = pd; const g = c.getContext('2d');
+// the mark is a painted picture (assets/art/ic-dug.webp, @2x: an amber shield with the garrison tower and a wall of sandbags; Gemini, owner 2026-12-09 part 5: "you can't
+// tell what it is, redo it at full resolution"), set in a soft dark halo; until it has loaded the code-drawn shield below is used
+const DUGIMG = [new Image(), new Image()]; let dugOk = false;
+DUGIMG[0].src = 'assets/art/ic-dug.webp'; DUGIMG[1].src = 'assets/art/ic-dug@2x.webp';
+Promise.all(DUGIMG.map(im => im.decode ? im.decode().then(() => 1, () => 0) : 0)).then(r => { if (r[0] && r[1]){ dugOk = true; SBM.clear(); try { redraw(); } catch (e) {} } });
+function sbmPic(W, H){ const u = W/10, k = 1.12, dw = W*k, dh = dw*H/W, pd = Math.ceil((dw - W)/2 + 1.6*u) + 1, c = document.createElement('canvas'); c.width = W + 2*pd; c.height = H + 2*pd; c.pad = pd;
+  const g = c.getContext('2d'), im = DUGIMG[dw > 96 ? 1 : 0]; g.imageSmoothingQuality = 'high'; g.filter = 'brightness(1.22) saturate(1.25) contrast(1.1)'; g.shadowColor = 'rgba(10,12,8,.9)'; g.shadowBlur = 1.4*u;
+  for (let i = 0; i < 2; i++) g.drawImage(im, pd + (W - dw)/2, pd + (H - dh)/2, dw, dh);
+  return c; }
+function sbmPaint(W, H){ if (dugOk) return sbmPic(W, H); const u = W/10, pd = Math.ceil(1.3*u) + 1, c = document.createElement('canvas'); c.width = W + 2*pd; c.height = H + 2*pd; c.pad = pd; const g = c.getContext('2d');
   g.translate(pd, pd); const path = () => { g.beginPath(); g.moveTo(0.3*u, 0.5*u); g.lineTo(W - 0.3*u, 0.5*u); g.lineTo(W - 0.3*u, H*0.5); g.quadraticCurveTo(W - 0.5*u, H*0.86, W/2, H - 0.2*u); g.quadraticCurveTo(0.5*u, H*0.86, 0.3*u, H*0.5); g.closePath(); };
   path(); g.lineJoin = 'round'; g.lineWidth = Math.max(2, 2.7*u); g.strokeStyle = 'rgba(10,12,8,.9)'; g.stroke();   // the dark halo
   path(); const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#ffd56a'); gr.addColorStop(1, '#e19a2c'); g.fillStyle = gr; g.fill();   // the amber face
@@ -11452,14 +11484,19 @@ function cityLotDraw(g, I, LT, S, X0, Y0, W, H, pk, pkc, C, WY, hk){ const Ek = 
 // sheds a factory or a warehouse, pitched-roof and edge houses the house, low flat blocks the shops, the rest the apartment block; the plan
 // already builds a big town taller and a small one low), standing on its footprint's centre, as wide as the footprint, flipped and tinted by
 // its own seed (variety at no cost), with its own soft shadow (none drawn by the plan for it). The domed halls and stadiums stay drawn.
-// Test first: Ankara only (CB.towns); ?cb=0 the drawn boxes everywhere, ?cb=all every town. Night: the plan's lights as before.
+// Every town (owner 04:55 part 4: after the 7 levels side by side, on every town); ?cb=0 the drawn boxes everywhere, ?cb=ankara Ankara only (the test
+// before). Night: the plan's lights as before.
 const CB_META = {"cb-apartments":{"ax":0.4411,"ay":0.6233,"h":256,"l":0.0465,"r":0.8372,"w":246},"cb-block12":{"ax":0.3713,"ay":0.7063,"h":256,"l":0.0068,"r":0.7462,"w":218},"cb-bungalow":{"ax":0.4416,"ay":0.6489,"h":183,"l":0.0147,"r":0.869,"w":256},"cb-carpark":{"ax":0.4879,"ay":0.6607,"h":229,"l":0.0847,"r":0.884,"w":256},"cb-college":{"ax":0.4605,"ay":0.6033,"h":254,"l":0.006,"r":0.916,"w":256},"cb-cornershop":{"ax":0.4101,"ay":0.6811,"h":255,"l":0.0181,"r":0.7974,"w":256},"cb-courtyard":{"ax":0.4745,"ay":0.6598,"h":227,"l":0.0459,"r":0.914,"w":256},"cb-deptstore":{"ax":0.4435,"ay":0.6283,"h":256,"l":0.006,"r":0.8892,"w":249},"cb-factory":{"ax":0.4582,"ay":0.6682,"h":220,"l":0.0058,"r":0.9192,"w":256},"cb-hotel":{"ax":0.3359,"ay":0.7192,"h":256,"l":0.04,"r":0.6071,"w":202},"cb-house":{"ax":0.4156,"ay":0.6743,"h":222,"l":0.0167,"r":0.8406,"w":256},"cb-mall":{"ax":0.4774,"ay":0.488,"h":219,"l":0.0041,"r":0.9265,"w":256},"cb-mill":{"ax":0.4445,"ay":0.6663,"h":202,"l":0.0057,"r":0.8685,"w":256},"cb-mixed35":{"ax":0.3613,"ay":0.7411,"h":256,"l":0.0069,"r":0.7115,"w":212},"cb-office":{"ax":0.3058,"ay":0.7178,"h":256,"l":0.0075,"r":0.6048,"w":202},"cb-office4":{"ax":0.3863,"ay":0.6693,"h":254,"l":0.0068,"r":0.7589,"w":256},"cb-office8":{"ax":0.3472,"ay":0.6825,"h":256,"l":0.0028,"r":0.6852,"w":226},"cb-res18":{"ax":0.3345,"ay":0.7154,"h":256,"l":0.0043,"r":0.6614,"w":207},"cb-res25":{"ax":0.2756,"ay":0.7252,"h":256,"l":0.0079,"r":0.5456,"w":197},"cb-res35":{"ax":0.2117,"ay":0.7307,"h":256,"l":0.0034,"r":0.4218,"w":170},"cb-school":{"ax":0.4594,"ay":0.6058,"h":256,"l":0.0071,"r":0.923,"w":246},"cb-semi":{"ax":0.4489,"ay":0.6321,"h":233,"l":0.0148,"r":0.9123,"w":256},"cb-shops":{"ax":0.4854,"ay":0.6365,"h":251,"l":0.1016,"r":0.9074,"w":256},"cb-slab":{"ax":0.4626,"ay":0.6563,"h":239,"l":0.0035,"r":0.9208,"w":256},"cb-supermarket":{"ax":0.4981,"ay":0.5309,"h":219,"l":0.0703,"r":0.9286,"w":256},"cb-terrace":{"ax":0.4644,"ay":0.6572,"h":214,"l":0.0061,"r":0.9382,"w":256},"cb-tower25":{"ax":0.3285,"ay":0.6993,"h":256,"l":0.0073,"r":0.6471,"w":193},"cb-tower40":{"ax":0.4315,"ay":0.6728,"h":256,"l":0.2104,"r":0.6498,"w":219},"cb-tower55":{"ax":0.1919,"ay":0.7593,"h":256,"l":0.007,"r":0.3798,"w":170},"cb-tower70":{"ax":0.1588,"ay":0.7942,"h":256,"l":0.0036,"r":0.3127,"w":168},"cb-twin":{"ax":0.404,"ay":0.7036,"h":256,"l":0.0065,"r":0.7935,"w":229},"cb-unit":{"ax":0.4485,"ay":0.6595,"h":193,"l":0.0113,"r":0.8789,"w":256},"cb-villa":{"ax":0.5374,"ay":0.5605,"h":247,"l":0.1859,"r":0.8857,"w":256},"cb-walkup":{"ax":0.5263,"ay":0.6201,"h":256,"l":0.2143,"r":0.8398,"w":255},"cb-warehouse":{"ax":0.46,"ay":0.6197,"h":199,"l":0.0058,"r":0.921,"w":256},"cb-workshops":{"ax":0.4808,"ay":0.6266,"h":256,"l":0.031,"r":0.9218,"w":238}};
 const CB_TINT = [[1, 1, 1], [1, 0.93, 0.83], [0.9, 0.94, 1], [0.84, 0.84, 0.84], [1, 0.88, 0.84]];
 const CB = {im:{}, mip:new Map(), ready:false, towns:new Set(['Ankara']),
-  on:typeof location === 'undefined' || !/[?&]cb=0\b/.test(location.search), all:typeof location !== 'undefined' && /[?&]cb=all\b/.test(location.search)};
-function cbLoad(){ const K = Object.keys(CB_META); if (!CB.on || !K.length || CB.started) return; CB.started = true; let n = 0;
-  for (const k of K){ const im = new Image(); im.onload = () => { CB.im[k] = im; if (++n === K.length){ CB.ready = true; try { cityLotsRedo(); } catch (e) {} redraw(); } };
-    im.onerror = () => { CB.on = false; }; im.src = 'assets/art/' + k + '.webp'; } }
+  on:typeof location === 'undefined' || !/[?&]cb=0\b/.test(location.search), all:typeof location === 'undefined' || !/[?&]cb=ankara\b/.test(location.search)};
+// the 36 pictures come packed in one lossless sheet (tools/cb-atlas.py: the Dev Build's file limit), each cut out once into its own canvas
+const CB_ATLAS = {"apartments":[0,0,246,256],"block12":[258,0,218,256],"bungalow":[516,0,256,183],"carpark":[774,0,256,229],"college":[1032,0,256,254],"cornershop":[1290,0,256,255],"courtyard":[0,258,256,227],"deptstore":[258,258,249,256],"factory":[516,258,256,220],"hotel":[774,258,202,256],"house":[1032,258,256,222],"mall":[1290,258,256,219],"mill":[0,516,256,202],"mixed35":[258,516,212,256],"office":[516,516,202,256],"office4":[774,516,256,254],"office8":[1032,516,226,256],"res18":[1290,516,207,256],"res25":[0,774,197,256],"res35":[258,774,170,256],"school":[516,774,246,256],"semi":[774,774,256,233],"shops":[1032,774,256,251],"slab":[1290,774,256,239],"supermarket":[0,1032,256,219],"terrace":[258,1032,256,214],"tower25":[516,1032,193,256],"tower40":[774,1032,219,256],"tower55":[1032,1032,170,256],"tower70":[1290,1032,168,256],"twin":[0,1290,229,256],"unit":[258,1290,256,193],"villa":[516,1290,256,247],"walkup":[774,1290,255,256],"warehouse":[1032,1290,256,199],"workshops":[1290,1290,238,256]};
+function cbLoad(){ const K = Object.keys(CB_META); if (!CB.on || !K.length || CB.started) return; CB.started = true; const im = new Image();
+  im.onload = () => { for (const k of K){ const a = CB_ATLAS[k.slice(3)]; if (!a){ CB.on = false; return; } const c = document.createElement('canvas'); c.width = a[2]; c.height = a[3];
+      c.getContext('2d').drawImage(im, a[0], a[1], a[2], a[3], 0, 0, a[2], a[3]); CB.im[k] = c; }
+    CB.ready = true; try { cityLotsRedo(); } catch (e) {} redraw(); };
+  im.onerror = () => { CB.on = false; }; im.src = 'assets/art/cb-atlas.webp'; }
 const cbFor = I => CB.on && CB.ready && (CB.all || CB.towns.has(G.P[I.p].cityName));
 const cbLvOf = I => G.P[I.p].city && S && S.owner && typeof cityLv === 'function' ? Math.max(1, cityLv(I.p)) : 4;   // (the town's level for its buildings' kinds)
 // the picture for a building of the plan in a town of level L (1-7; null: drawn as before). Each level adds kinds to the one below
@@ -11487,7 +11524,7 @@ function cbKind(b, L = 4){ if (b.t === 4 || b.t === 5) return null; const sd = (
   return cbOne(L, sd, ['res18', 'block12', 'twin'], ['block12', 'slab'], ['apartments'], ['walkup']); }
 const CB_GLASS = new Set(['cb-office', 'cb-office8', 'cb-tower25', 'cb-tower40', 'cb-tower55', 'cb-tower70', 'cb-hotel', 'cb-mixed35']);
 // a flipped, tinted copy at about the size asked (halved from the full picture, each step its own canvas, made once)
-function cbPic(k, fl, tn, wpx){ const im = CB.im[k]; if (!im) return null; const W0 = im.naturalWidth, H0 = im.naturalHeight; let lv = 0; while (lv < 4 && (W0 >> (lv + 1)) >= wpx*1.25) lv++;
+function cbPic(k, fl, tn, wpx){ const im = CB.im[k]; if (!im) return null; const W0 = im.width, H0 = im.height; let lv = 0; while (lv < 4 && (W0 >> (lv + 1)) >= wpx*1.25) lv++;
   const key = k + '|' + fl + '|' + tn + '|' + lv; let c = CB.mip.get(key); if (c) return c;
   if (lv === 0){ c = document.createElement('canvas'); c.width = W0; c.height = H0; const g = c.getContext('2d'); if (fl){ g.translate(W0, 0); g.scale(-1, 1); } g.drawImage(im, 0, 0);
     const T = CB_TINT[tn]; if (tn){ const d = g.getImageData(0, 0, W0, H0), a = d.data; for (let i = 0; i < a.length; i += 4){ a[i] *= T[0]; a[i + 1] *= T[1]; a[i + 2] *= T[2]; } g.putImageData(d, 0, 0); } }
@@ -12287,7 +12324,7 @@ function heartGndBox(p, x, y, w2, h2){ const g = heartGnd(p, x, y); if (g === 2)
 // zoom until the hour turns (a pan asks the same question every frame)
 function heartNames(p, hexPx){ const M = HEARTF.nm; if (M.S !== S || M.h !== S.hour || M.G !== G || M.size > 400){ M.clear(); M.S = S; M.h = S.hour; M.G = G; }
   const key = p + '|' + hexPx.toFixed(3); let R = M.get(key); if (R) return R; const P = G.P[p], s = view.s, kl = Math.min(zoomK(hexPx), 2), f0 = ctx.font; R = {own:null, near:[], mk:[]};
-  const box = Q => { const cap = isCapital(Q.id), tier = lookPop(Q) >= 8 ? 2 : lookPop(Q) >= 2.5 ? 1 : 0, t = cap && hexPx >= 4 ? Q.cityName : Q.city && hexPx >= 8 ? Q.cityName : hexPx >= 9 && Math.sqrt(Q.cells.length)*HS*s >= 16 ? Q.name : ''; if (!t) return null;
+  const box = Q => { const cap = isCapital(Q.id), tier = lookPop(Q) >= 8 ? 2 : lookPop(Q) >= 2.5 ? 1 : 0, t = cap && hexPx >= 4 ? Q.cityName : Q.city && cityNameIn(Q.id, false, hexPx) > 0.02 ? Q.cityName : hexPx >= 9 && Math.sqrt(Q.cells.length)*HS*s >= 16 ? Q.name : ''; if (!t) return null;
     let x = (Q.x - P.x)*s, y = (Q.y - P.y)*s; if (t === Q.name && !Q.city && !cap && G.lakeLab && G.lakeLab.has(Q.id)){ const z = G.lakeLab.get(Q.id); x = (z[0] - P.x)*s; y = (z[1] - P.y)*s; }
     const f = cap ? 12.5 : Q.city ? 10.5 + tier*0.6 : 10, fnt = `${cap || tier === 2 ? 600 : Q.city ? 500 : 400} ${f}px ${BODY}`; ctx.font = fnt; const w = mtw(t, fnt) + 6, y0 = Q.city ? y + 11*kl : y - f/2;
     return [x - w/2, y0 - 1, x + w/2, y0 + f + 2]; };
@@ -12414,13 +12451,6 @@ function heartSpot0(c, d, u, Rm, hexPx, hb, taken){ const D0 = Math.max(d, Rm), 
       const cost = c0 + 40*g + 90*nb + (real ? 0 : 20*r[3] + (r[3] === 1.5 ? 200 : 0)); if (cost < bc){ best = [vx, vy]; bc = cost; } if (cost === c0) break; } }   // (on a neighbour's ground only where its own province has no room)
   return !best || (bc === 0 && d >= Rm) ? null : best; }
 const HMK = new Map();
-function heartSprite(hd, pip = true){ const key = hd.toFixed(1) + '|' + dpr + '|' + (pip ? 1 : 0); let c = HMK.get(key); if (c) return c; if (HMK.size > 40) HMK.clear();
-  const P = 5, W = 2*(hd + P), n = Math.ceil(W*dpr); c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.scale(n/W, n/W); const m = W/2;
-  const dia = () => { g.beginPath(); g.moveTo(m, m - hd); g.lineTo(m + hd, m); g.lineTo(m, m + hd); g.lineTo(m - hd, m); g.closePath(); };
-  g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 3*dpr; dia(); g.fillStyle = 'rgba(8,10,12,.92)'; g.fill(); g.restore();   // a soft dark halo (busy city ground, bright night lights)
-  dia(); g.lineJoin = 'miter'; g.lineWidth = 1.1; g.strokeStyle = 'rgba(8,10,12,.92)'; g.stroke(); dia(); g.fillStyle = '#f2ead3'; g.fill();
-  if (pip){ g.beginPath(); g.arc(m, m, Math.max(0.8, hd*0.27), 0, Math.PI*2); g.fillStyle = 'rgba(14,16,18,.95)'; g.fill(); }   // (the empty point's dark pip; on a held point the force's own dot takes its place)
-  c.W = W; HMK.set(key, c); return c; }
 // a held point's ring: one arc per side standing on it (cols: their colours, the first at the top), on a dark backing; painted once per size and sides
 function heartRing(R, cols){ const key = 'r' + R.toFixed(1) + '|' + cols.join(',') + '|' + dpr; let c = HMK.get(key); if (c) return c; if (HMK.size > 60) HMK.clear();
   const W = 2*(R + 4), n = Math.ceil(W*dpr); c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.scale(n/W, n/W); const m = W/2, k = cols.length, gap = k > 1 ? 0.32 : 0; g.lineCap = 'butt';
@@ -12442,6 +12472,61 @@ function mkAt(b){ const M = HMKB, out = []; if (!M.length) return out; const g =
   const x0 = Math.max(0, Math.floor(b[0]/64) + 4), x1 = Math.min(W - 1, Math.floor(b[2]/64) + 4), y0 = Math.max(0, Math.floor(b[1]/64) + 4), y1 = Math.min(H - 1, Math.floor(b[3]/64) + 4);
   for (let gx = x0; gx <= x1; gx++) for (let gy = y0; gy <= y1; gy++){ const L = g.c[gx*H + gy]; if (L) for (const m of L) if (ovlB(m, b) && !out.includes(m)) out.push(m); } return out; } /*@TEST*/const HMDBG = [];/*@ENDTEST*/   // the cities' provinces (kept per map and game: useWorld sets which provinces are cities)
 const ovlB = (q, b) => q[0] < b[2] && q[2] > b[0] && q[1] < b[3] && q[3] > b[1];
+/* ---------------- The map's bubbles (owner 2026-12-09 12:32, Step 1b; overrides UNI-15) ----------------
+   One kind of bubble for the whole map: every city and every countryside province carries a small pin whose round head holds the glossy picture
+   (C14 Style 2: RES_PIC, no new art) of what it mainly produces, the tip of the pin on the province's point (a city's centre point, where forces
+   stand to hold or take it). It replaces the cream centre-point diamonds, the dark oil-field drops and the far city bubbles of 30 November (note 19).
+   What it shows (bubK): a city its one main resource (rules/economy.js cityMain); a countryside province the biggest of its trickles (provYield:
+   an oil field oil, iron hills (with or without ore) iron, an ore deposit alone materials, ECO_RUR); a plain countryside province, whose own
+   output is its people, manpower (RES: manpower comes from 'populous countryside').
+   When: each fades in by zoom over a band by importance (bubIn): capitals and big cities (level 5-7, rules/economy.js cityLv) first, then the other
+   cities by level, then the countryside. A bubble whose head would cover a more important one's fades out by how much it would (the heads' distance
+   on screen: a smooth function of the zoom, so nothing pops in or out). None on a held point: the force's counter stands there, its ring marks it.
+   Display only: it is no tap target (a tap goes to what lies under it, as before), and the names are drawn over it. Each look (picture, size, rim,
+   pixel ratio) is painted once (BUBC) and blitted. ?bub=side: the head's rim in the holder's side colour (yours green, at war red ...), to compare. */
+const BUB_SIDE = typeof location !== 'undefined' && /[?&]bub=side\b/.test(location.search);
+const bubK = p => { const P = G.P[p]; if (P.city) return cityMain(p) || 'cash'; if (P.oil) return 'oil';
+  const ir = (P.ore ? ECO_RUR.ironOre : 0) + (P.iron ? ECO_RUR.iron : 0), mt = P.ore ? ECO_RUR.metal : 0; return ir > mt ? 'iron' : mt > 0 ? 'metal' : 'mp'; };
+// the zoom bands (hex px): [start, end] of each kind's fade in
+const BUB_BAND = {big:[9, 13], mid:[15, 22], small:[19, 26], land:[22, 30]};
+const bubKind = (p, cap) => !G.P[p].city && !cap ? 'land' : cap || cityLv(p) >= 5 ? 'big' : cityLv(p) >= 3 ? 'mid' : 'small';
+const bubIn = (kind, hexPx) => { const b = BUB_BAND[kind]; return smooth01((hexPx - b[0])/(b[1] - b[0])); };
+// a city's name by zoom (owner 12:32: "only capitals and big cities show names. Small city names fade in as you zoom closer"): capitals and
+// cities of level 5-7 from hex 8 (CN_HEX) as before, level 3-4 fading in over hex 14-22, level 1-2 over 20-28
+const CNAME_BAND = {mid:[14, 22], small:[20, 28]};
+const cityNameIn = (p, cap, hexPx) => { if (hexPx < CN_HEX) return 0; if (cap || cityLv(p) >= 5) return 1; const b = CNAME_BAND[cityLv(p) >= 3 ? 'mid' : 'small']; return smooth01((hexPx - b[0])/(b[1] - b[0])); };
+// the naval cities' anchors (owner 12:32 and 10 Dec 04:55: "only appearing much closer in than now"): fading in over hex 40-55 (was: with the names, from hex 8)
+const NC_BAND = [40, 55], ncIn = hexPx => smooth01((hexPx - NC_BAND[0])/(NC_BAND[1] - NC_BAND[0]));
+// the head's diameter, css px: 15 far out, 18 at play zoom, 24 close in (log of the zoom)
+const bubD = hexPx => Math.min(24, Math.max(15, 15 + 3.6*Math.log2(Math.max(1, hexPx/12))));
+const BUBC = new Map(), BUBI = {};
+function bubImg(k){ let im = BUBI[k]; if (!im){ im = BUBI[k] = new Image(); im.onload = () => { BUBC.clear(); redraw(); }; im.src = 'assets/art/res-' + RES_PIC[k] + '@2x.webp'; }
+  return im.complete && im.naturalWidth ? im : null; }
+// one bubble painted: D its head's diameter (whole css px), rim '' (a quiet dark edge) or a colour. {c, W, H, tx, ty}: its canvas, css size, the tip in it
+function bubSprite(k, D, rim){ const key = k + '|' + D + '|' + rim + '|' + dpr; let c = BUBC.get(key); if (c) return c; const im = bubImg(k); if (!im) return null; if (BUBC.size > 200) BUBC.clear();
+  const r = D/2, tl = D*0.36, pd = 4, W = D + 2*pd, H = D + tl + 2*pd, cx = W/2, cy = pd + r, ty = cy + r + tl, ph = Math.acos(r/(r + tl));   // (ph: where the tip's lines meet the head, tangent)
+  c = document.createElement('canvas'); c.width = Math.ceil(W*dpr); c.height = Math.ceil(H*dpr); const g = c.getContext('2d'); g.scale(c.width/W, c.height/H);
+  const pin = () => { g.beginPath(); g.moveTo(cx, ty); g.arc(cx, cy, r, Math.PI/2 + ph, Math.PI/2 - ph); g.closePath(); };
+  g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 3*dpr; g.shadowOffsetY = 1*dpr; pin(); g.fillStyle = 'rgba(10,13,15,.9)'; g.fill(); g.restore();   // a soft shadow under it
+  pin(); const gr = g.createLinearGradient(0, cy - r, 0, ty); gr.addColorStop(0, '#fbf8ef'); gr.addColorStop(0.62, '#e2dccb'); gr.addColorStop(1, '#c9c0a8'); g.fillStyle = gr; g.fill();   // the pale glassy body
+  g.lineJoin = 'round'; g.lineWidth = 1.1; g.strokeStyle = 'rgba(10,13,15,.85)'; g.stroke();   // a thin dark edge: it reads on bright desert and snow too
+  if (rim){ g.beginPath(); g.arc(cx, cy, r - 1.5, 0, Math.PI*2); g.lineWidth = Math.max(1.6, D*0.1); g.strokeStyle = rim; g.stroke(); }
+  { const hg = g.createRadialGradient(cx - r*0.25, cy - r*0.55, 0, cx - r*0.25, cy - r*0.55, r*0.9); hg.addColorStop(0, 'rgba(255,255,255,.75)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.save(); g.beginPath(); g.arc(cx, cy, r - 1, 0, Math.PI*2); g.clip(); g.fillStyle = hg; g.fillRect(cx - r, cy - r, D, D); g.restore(); }   // the gloss
+  { const ar = im.naturalWidth/im.naturalHeight, bw = D*(rim ? 0.72 : 0.8), bh = D*(rim ? 0.66 : 0.72), h = Math.min(bh, bw/ar), w = h*ar; g.imageSmoothingQuality = 'high'; g.drawImage(im, cx - w/2, cy - h/2 + D*0.01, w, h); }   // the resource picture
+  c = {c, W, H, tx:cx, ty}; BUBC.set(key, c); return c; }
+// this frame's bubbles. L: [{p, x, y (the point on screen), a (its zoom fade times its fog dim), pri}]; held: the held points (no bubble there)
+function drawBubbles(L, hexPx, held){ if (!L.length) return; const D = bubD(hexPx), Di = Math.ceil(D), k = D/Di, r = D/2, lift = D*0.36 + r;   // (lift: the tip to the head's middle)
+  L.sort((a, b) => b.pri - a.pri); const GC = 48, grid = new Map(), ga = ctx.globalAlpha, need = D*1.04;   // (heads closer than this overlap)
+  for (const B of L){ if (held.has(B.p)) continue; const hx = B.x, hy = B.y - lift; let f = 1;
+    for (let gx = Math.floor((hx - need)/GC), g1 = Math.floor((hx + need)/GC); gx <= g1 && f > 0; gx++) for (let gy = Math.floor((hy - need)/GC), h1 = Math.floor((hy + need)/GC); gy <= h1 && f > 0; gy++){ const Q = grid.get(gx*8192 + gy); if (Q) for (const q of Q){ const d = Math.hypot(q[0] - hx, q[1] - hy); if (d < need*1.5) f = Math.min(f, 1 - q[2]*(1 - smooth01((d - need*0.7)/(need*0.8)))); } }   // (fully in from 1.5 heads apart, gone under 0.7 of one, weighed by the other's own fade)
+    const a = B.a*Math.max(0, f); if (a < 0.02) continue;
+    { const kq = Math.floor(hx/GC)*8192 + Math.floor(hy/GC); let Q = grid.get(kq); if (!Q) grid.set(kq, Q = []); Q.push([hx, hy, B.a*Math.max(0, f)]); }
+    const sp = bubSprite(B.k, Di, BUB_SIDE ? sideT(sideOf(S.owner[B.p]))[0] : ''); if (!sp) continue;
+    const w = sp.W*k, h = sp.H*k; ctx.globalAlpha = ga*Math.min(1, a); ctx.drawImage(sp.c, B.x - sp.tx*k, B.y - sp.ty*k, w, h);
+    /*@TEST*/if (BUBDBG) BUBDBG.push({p:B.p, k:B.k, x:+B.x.toFixed(1), y:+B.y.toFixed(1), a:+a.toFixed(3), D:+D.toFixed(2), box:[B.x - sp.tx*k, B.y - sp.ty*k, B.x - sp.tx*k + w, B.y - sp.ty*k + h].map(v => Math.round(v))});/*@ENDTEST*/ }
+  ctx.globalAlpha = ga; }
+/*@TEST*/let BUBDBG = null;/*@ENDTEST*/
 // names: the boxes of the names drawn this frame (city, province and power names: their places are the names' own, never moved for a marker)
 function heartMarks(clusters, unkA, hexPx, vis, names){ HTAG.clear(); if (!S || !G) return;
   if (!HCITY || HCITY.G !== G || HCITY.S !== S){ HCITY = G.P.filter(P => !P.sea && P.city).sort((a, b) => a.y - b.y).map(P => P.id); HCITY.ys = HCITY.map(p => G.P[p].y); HCITY.G = G; HCITY.S = S; }   // (by their y: a frame looks only at the band on screen)
@@ -12459,18 +12544,18 @@ function heartMarks(clusters, unkA, hexPx, vis, names){ HTAG.clear(); if (!S || 
   const GC = 64, grid = new Map(), put = (a, b, c, d) => { const q = [a, b, c, d]; for (let gx = Math.floor(a/GC), g1 = Math.floor(c/GC); gx <= g1; gx++) for (let gy = Math.floor(b/GC), h1 = Math.floor(d/GC); gy <= h1; gy++){ const k = gx*4096 + gy; let L = grid.get(k); if (!L) grid.set(k, L = []); L.push(q); } };
   for (const q of names) put(q[0] + 3, q[1] + 1, q[2] - 3, q[3] - 2); for (const q of NCHIT) put(q[0], q[1], q[2], q[3]);
   const onName = b => { for (let gx = Math.floor(b[0]/GC), g1 = Math.floor(b[2]/GC); gx <= g1; gx++) for (let gy = Math.floor(b[1]/GC), h1 = Math.floor(b[3]/GC); gy <= h1; gy++){ const L = grid.get(gx*4096 + gy); if (L) for (let i = 0; i < L.length; i++) if (ovlB(L[i], b)) return true; } return false; };
-  let spP = null, spN = null;   // (the marker pictures: looked up once a frame, not per city)   // (the names near a box, by a coarse grid: a frame tests only its own few)
+  // (the names near a box, by a coarse grid: a frame tests only its own few)
   const one = p => { const P = G.P[p], sy = P.y*view.s + view.y; if (sy < -M || sy > ch + M) return; const x = wrapSX(P.x*view.s + view.x), y = sy; if (x < -M || x > cw + M) return;
     const L = on.get(p), held = !!(L && L.length), own = names.lab.get(p), far = held || (own && own.city) ? 1 : fin; if (far <= 0.01) return;
     // the names stay where they are (owner: "City names stay where they are"; the label pass never moves a city's name or its anchor for a marker):
     // a city's marker (a capital's too: no capital marker, owner 2026-12-02) that would lie on a name or an anchor is left out; a held point's always shows (drawn over the name),
     // and a held one tells which city it is by a small name tag when the city's own name is not by it
     const r0 = held ? R + 2.4 : hd + 1.5, r1 = held ? r0 : hd + 1, onN = onName([x - r1, y - r1, x + r1, y + r1]);   // (a marker clear of the lettering by a px or more shows)
-    /*@TEST*/if (!window.__ucNoDbg) HMDBG.push({p, x:+x.toFixed(2), y:+y.toFixed(2), r:+r0.toFixed(2), sides:held ? L.map(q => q.s) : [], drawn:held || !onN ? 1 : 0, onName:onN ? 1 : 0, a:+far.toFixed(2)});/*@ENDTEST*/
-    if (onN && !held) return;
+    /*@TEST*/if (!window.__ucNoDbg) HMDBG.push({p, x:+x.toFixed(2), y:+y.toFixed(2), r:+r0.toFixed(2), sides:held ? L.map(q => q.s) : [], drawn:held ? 1 : 0, onName:onN ? 1 : 0, a:+far.toFixed(2)});/*@ENDTEST*/
+    if (!held) return;   // (an empty point has no mark of its own any more: its bubble's tip is on it, drawBubbles; owner 2026-12-09 12:32, UNI-15 overridden)
     const dim = vis.has(p) ? 1 : 0.6;
     if (held){ const rs = heartRing(R, L.map(q => q.s === 'unk' ? '#b9c3c8' : sideHi(q.s))), RW = rs.W; ctx.drawImage(rs, x - RW/2, y - RW/2, RW, RW); }   // (the ring: one picture per size and sides, made once)
-    const sp = held ? (spN || (spN = heartSprite(hd, false))) : (spP || (spP = heartSprite(hd, true))), W = sp.W; const al = ga*dim*far; if (al !== ga) ctx.globalAlpha = al; ctx.drawImage(sp, x - W/2, y - W/2, W, W); if (al !== ga) ctx.globalAlpha = ga;   // (the state is set only when it changes: a call each)
+    // (no diamond in the ring any more (owner 2026-12-09 12:32: "City diamonds: remove them"): the force's own dot stands in its middle, posDots)
     if (held && hexPx >= 8){ const nb = own && own.city ? own : null, f = 10, nearOwn = nb && Math.hypot(Math.max(nb[0] - x, 0, x - nb[2]), Math.max(nb[1] - y, 0, y - nb[3])) <= R + 1.5*(nb[3] - nb[1]);
       if (!nearOwn){ const t = P.cityName || P.name, fnt = `600 ${f}px ${BODY}`; ctx.font = fnt; const w = mtw(t, fnt) + 4;
         const C = [[x + R + 3, y - f/2 - 1], [x - R - 3 - w, y - f/2 - 1], [x - w/2, y + R + 2], [x + R + 1, y + R - 2], [x - R - 1 - w, y + R - 2]];
@@ -13953,9 +14038,10 @@ function draw(now){ draw.now = now;
       if (placed.some(q => (Math.abs(q.x - x) < (q.w + w)/2 && Math.abs(q.y - y) < 18) || (q.nm === nm && Math.hypot(q.x - x, q.y - y) < 260))) continue;
       const sb = [x - w/2, y - 8, x + w/2, y + 8]; if (bxNear(boxes0, sb).some(q => q.unit && q[0] < sb[2] && q[2] > sb[0] && q[1] < sb[3] && q[3] > sb[1])) continue;
       placed.push({x, y, w, nm}); boxes0.push(sb); ctx.fillText(nm, x, y); } }
-  NCHIT = []; const ncLate = [];   // (NCHIT: the naval-city anchors drawn this frame, ncMark)
+  NCHIT = []; const ncLate = [], ncA = ncIn(hexPx);   // (NCHIT: the naval-city anchors drawn this frame, ncMark; ncA: their fade by zoom, NC_BAND)
   cityPts = []; cityNames = []; NMLAST.clear();   // the cities on screen: each one's point with its tap radius (nothing is drawn there), and the boxes of the city names drawn
   const labs = [], lateLabs = [], LPL = new Map(); let capLab = null;   // LPL: placed name boxes per province
+  const BUBL = [];   // (this frame's bubbles: drawBubbles, after the province walk)
   const MKB = HMKB = [], mkR = heartHd(hexPx) + 2.5, HELDN = new Set(); for (const c of clusters) if (c.heart && c.hp != null && c.fm) HELDN.add(c.hp);   // units in cities: the centre-point markers of this frame (heartMarks): the province and power names keep off them (a city's name and its anchor never move for one: the marker gives way)
   for (let p = 0; p < G.P.length; p++){
     const P = G.P[p]; if (P.sea) continue;
@@ -13968,16 +14054,22 @@ function draw(now){ draw.now = now;
     if (cap && hexPx >= 2) cityPts.push({p, x, y:y + CITY_DY*kl, r:(8.7 + tier)*kl});
     else if (P.city && showCity) cityPts.push({p, x, y:y + CITY_DY*kl, r:([2.8, 3.6, 4.6][tier] + 1.8)*kl});
     if ((P.city || cap) && hexPx >= 8) MKB.push([x - mkR, y - mkR, x + mkR, y + mkR, p]);   // (its centre-point marker: from hex 8, a capital's as any city's (no capital marker: owner 2026-12-02))
-    if (P.oil && hexPx >= 8 && Math.sqrt(P.cells.length)*HS*view.s >= 22){ const ox = x + (P.city || cap ? 10*kl : 0), oy = y + (P.city || cap ? CITY_DY : 9)*kl; ctx.beginPath(); ctx.arc(ox, oy + 1.2*kl, 2.8*kl, 0, Math.PI*2); ctx.moveTo(ox - 2.4*kl, oy); ctx.lineTo(ox, oy - 4.2*kl); ctx.lineTo(ox + 2.4*kl, oy); ctx.fillStyle = '#16140f'; ctx.fill(); ctx.strokeStyle = 'rgba(243,234,210,.8)'; ctx.lineWidth = 1; ctx.stroke(); }
+    // its bubble (drawBubbles: what it mainly produces, fading in by zoom; it replaces the oil-field drop and the cities' diamonds, owner 2026-12-09 12:32)
+    { const bk = bubKind(p, cap), ba = bubIn(bk, hexPx); if (ba > 0.01) BUBL.push({p, x, y, k:bubK(p), a:ba*(vis.has(p) ? 1 : 0.6), pri:(bk === 'big' ? 4e6 : bk === 'mid' ? 3e6 : bk === 'small' ? 2e6 : 0) + (cap ? 5e5 : 0) + P.cells.length}); }
     // (a capital's name from hex CN_HEX: further out its country's name stands in for it; a plain province's name only while that province is tapped
     // (selected) or, with a mouse, under the pointer, whose card names it too: owner 2026-11-30, B3 and B4)
     // (the tapped one goes in right after the capitals' names, before the other cities' (which step aside for it), with spots round its middle to try:
     // a name the player asked for is not left out for a crowd of town names and markers at mid zoom; a small one too. The one under the mouse as before)
-    { const Rpx = Math.sqrt(P.cells.length)*HS*view.s, pSel = p === sel.prov && !P.city && !cap, label = cap && hexPx >= CN_HEX ? P.cityName : P.city && hexPx >= 8 ? P.cityName : hexPx >= 9 && (pSel || (Rpx >= 16 && p === hoverProv)) ? P.name : '';
+    // (a city's name by zoom, cityNameIn: capitals and big cities from hex 8, the smaller ones fading in closer; owner 2026-12-09 12:32, declutter)
+    { const Rpx = Math.sqrt(P.cells.length)*HS*view.s, pSel = p === sel.prov && !P.city && !cap, nIn = P.city || cap ? cityNameIn(p, cap, hexPx) : 0, label = (cap || P.city) && nIn > 0.02 ? P.cityName : hexPx >= 9 && (pSel || (Rpx >= 16 && p === hoverProv)) ? P.name : '';
       if (label && label === P.name && !P.city && !cap && G.lakeLab && G.lakeLab.has(p)){ const q = G.lakeLab.get(p), [lx, ly] = toScreen(q[0], q[1]); labs.push({t:label, x:lx, y:ly, pri:P.cells.length + (vis.has(p) ? 1e5 : 0), cap, city:P.city, tier, a:dim, p, my:ly + CITY_DY*kl, mr:[4.6, 5.4, 6.4][tier]*kl}); }
-      else if (label) labs.push({t:label, x, y:y + (P.city ? (CITY_DY + 11)*kl : 0), pri:(cap ? 3e6 : pSel ? 2.9e6 : P.city ? 2e6 + tier*2e5 : 0) + P.cells.length + (vis.has(p) ? 1e5 : 0), cap, city:P.city, tier, a:dim, p, sel:pSel, my:y + CITY_DY*kl, mr:cap ? (8.7 + tier)*kl : [4.6, 5.4, 6.4][tier]*kl}); }
+      else if (label) labs.push({t:label, x, y:y + (P.city ? (CITY_DY + 11)*kl : 0), pri:(cap ? 3e6 : pSel ? 2.9e6 : P.city ? 2e6 + tier*2e5 : 0) + P.cells.length + (vis.has(p) ? 1e5 : 0), cap, city:P.city, tier, a:dim*(label === P.cityName && (P.city || cap) ? nIn : 1), p, sel:pSel, my:y + CITY_DY*kl, mr:cap ? (8.7 + tier)*kl : [4.6, 5.4, 6.4][tier]*kl}); }
     ctx.globalAlpha = 1;
   }
+  { const held = new Set(); for (const c of clusters) if (c.hp != null && !c.moving) held.add(c.hp); for (const a of unkA) if (!a.air && heartCity(a.at) && heartOn(a)) held.add(a.at);   // (the held points: heartMarks' ring and the counter stand there)
+    /*@TEST*/BUBDBG = window.__bubDbg ? [] : null;/*@ENDTEST*/
+    try { drawBubbles(BUBL, hexPx, held); } catch (e) { if (!drawBubbles.err){ drawBubbles.err = 1; console.warn('bubbles', e); } }   // (under the names, the anchors and the counters)
+    /*@TEST*/if (BUBDBG) window.__bubDbg = BUBDBG;/*@ENDTEST*/ }
   const ovl = (q, b) => q[0] < b[2] && q[2] > b[0] && q[1] < b[3] && q[3] > b[1];
   ctx.globalAlpha = 1;
   // power names: big and faint area labels; yours is told apart by its light fill alone. A name lies on its own nation's land (both ends and nearly all of its
@@ -14127,7 +14219,7 @@ function draw(now){ draw.now = now;
       /*@TEST*/if (labDbg) labDbg.push({t:L.t, p:L.p, k:L.cap ? 'cap' : L.city ? 'city' : 'prov', b:b.slice(0, 4).map(Math.round), late:late ? 1 : 0, a:+L.a.toFixed(3)});/*@ENDTEST*/
       if (late) lateLabs.push([L, lx, ly, ctx.font]);
       else if (L.a > 0.01){ labNight(L, lx, ly); ctx.globalAlpha = L.a*(L.city ? 1 : 0.8); labHalo(L, lx, ly); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(3,6,8,.8)'; ctx.strokeText(L.t, lx, ly); ctx.fillStyle = L.city ? '#ece6d4' : '#cfc9b8'; ctx.fillText(L.t, lx, ly); }
-      if ((L.city || L.cap) && L.a > 0.01 && hexPx >= 8 && navalCity(L.p)){ const m = ncPlace(L, lx, ly, f, w, b, boxes); if (m){ if (late) ncLate.push(m); else ncMark(m); } } }
+      if ((L.city || L.cap) && L.a*ncA > 0.01 && navalCity(L.p)){ const m = ncPlace(L, lx, ly, f, w, b, boxes, ncA); if (m){ if (late) ncLate.push(m); else ncMark(m); } } }
     ctx.globalAlpha = 1; ctx.textBaseline = 'middle'; }
   if (!pnDone) placePN(false);   // (once the province names are up, the other powers' names come last)
   ctx.globalAlpha = 1;
@@ -14833,7 +14925,7 @@ const tip = document.getElementById('tip');
    pixel (cities merge: with the pictures on their lots London's anchor at hex 25 on a phone was dropped for a neighbour's Naval Yard picture whose
    box corner, its transparent edge, touched the tile's bottom row by 0.1 px). Only its painted part counts (bnPaints: its solid cells, BNFOOT), not
    its box's see-through corners (Adapazari's anchor at hex 40 was dropped for a neighbour's Recruiting Office whose empty top corner met the tile).
-   It shows with the city names (from hexPx 8; not beside a capital's name zoomed further out) and is sized to them. Hovering it says what it means (NC_TIP); the city sheet says the same. */
+   It shows beside the city names, sized to them, only close in: it fades in over hex 40-55 (NC_BAND; owner 2026-12-09 12:32, "they show far too early"; it came with the names from hexPx 8 before). Hovering it says what it means (NC_TIP); the city sheet says the same. */
 const NC_TIP = 'Naval city: Naval Yard can be built here; troops board and land here';
 const NC_ICON = '<svg class="ncic" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x=".7" y=".7" width="22.6" height="22.6" rx="4" fill="#0e1e2e" stroke="#ece6d4" stroke-width="1.4"/><g transform="translate(3.6 3.4) scale(.7)" fill="#ece6d4"><circle cx="12" cy="4.6" r="2.6" fill="none" stroke="#ece6d4" stroke-width="2.4"/><path d="M10.8 7.2h2.4v13.4h-2.4zM7 10h10v2H7zM2.8 13.2c.4 4.8 4.1 8.2 9.2 8.2s8.8-3.4 9.2-8.2l-2.6 1.7c-.7 2.8-3.3 4.3-6.6 4.3s-5.9-1.5-6.6-4.3z"/></g></svg>';
 const NC_GLYPH = new Path2D('M10.8 7.2h2.4v13.4h-2.4zM7 10h10v2H7zM2.8 13.2c.4 4.8 4.1 8.2 9.2 8.2s8.8-3.4 9.2-8.2l-2.6 1.7c-.7 2.8-3.3 4.3-6.6 4.3s-5.9-1.5-6.6-4.3z');   // (the research screen's anchor, its ring drawn apart)
@@ -14847,12 +14939,12 @@ function bnPaints(q, r, g){ const x0 = Math.max(q[0], r[0] + g), x1 = Math.min(q
   for (let i = 0; i < 12; i++){ const t0 = Y + (i - 0.5)*kh; if (t0 + 2*kh <= y0 || t0 >= y1) continue;
     for (let j = 0; j < 16; j++){ const k = i*16 + j; if (!(parseInt(F[k >> 2], 16) & (8 >> (k & 3)))) continue; const l0 = q[0] + ((q.fp[1] ? 15 - j : j) - 0.5)*kw; if (l0 + 2*kw > x0 && l0 < x1) return true; } }
   return false; }
-function ncPlace(L, lx, ly, f, w, b, boxes){ const s = Math.round(Math.min(17, Math.max(12, f + 3))), y0 = Math.round(ly + f/2 - s/2 + 0.5);
+function ncPlace(L, lx, ly, f, w, b, boxes, za = 1){ const s = Math.round(Math.min(17, Math.max(12, f + 3))), y0 = Math.round(ly + f/2 - s/2 + 0.5);
   for (const x0 of [Math.floor(lx - w/2 - s - 2), Math.ceil(lx + w/2 + 2)]){ const bx = [x0 - 1, y0 - 1, x0 + s + 1, y0 + s + 1];
     if (bx[0] < 0 || bx[2] > cw || bx[1] < 0 || bx[3] > ch) continue;
     if (bxNear(boxes, bx).some(q => q !== b && (q.b3 ? bnPaints(q, [x0, y0, x0 + s, y0 + s], 1) : q[0] < bx[2] && q[2] > bx[0] && q[1] < bx[3] && q[3] > bx[1]))) continue;   // (a building picture only where the tile itself would cover its painted part: bnPaints)
     if (cpNear(bx).some(m => m.p !== L.p && m.x + m.r > bx[0] && m.x - m.r < bx[2] && m.y + m.r > bx[1] && m.y - m.r < bx[3])) continue;
-    bx.nc = true; boxes.push(bx); const m = {p:L.p, x:x0, y:y0, s, a:L.a}; NCHIT.push([x0, y0, x0 + s, y0 + s, L.p]); return m; }
+    bx.nc = true; boxes.push(bx); const m = {p:L.p, x:x0, y:y0, s, a:L.a*za}; if (za >= 0.5) NCHIT.push([x0, y0, x0 + s, y0 + s, L.p]); return m; }   // (its tip on hover once it is half in)
   return null; }
 // the anchor in its frame: a dark navy tile with a light rim (the oil marker's colours), the anchor in the names' cream
 function ncMark(m){ const { x, y, s } = m; ctx.save(); ctx.globalAlpha = Math.min(1, m.a);
@@ -18132,6 +18224,44 @@ function lbShow(tab, seg){
   lbSheet(null); lbRender(); }
 function lbHide(){ wcSync(); LB.on = false; $('lobby').hidden = true; clearTimeout(LB.menuT); LB.menuT = 0; lbTipEnd(false); lbSheet(null); LB.enteredAt = performance.now(); LB.calm = 0; }
 function lbToast(t){ const el = $('lbToast'); if (!el) return; el.textContent = t; el.classList.add('show'); clearTimeout(lbToast.t); lbToast.t = setTimeout(() => el.classList.remove('show'), 2600); }
+// ---- the profile's turning hologram (owner 2026-12-09 part 5: "animate the hologram globe that's already in the profile picture itself, as a seamless loop in the
+// same hologram style; nothing new on top"). The globe painted in the war-room picture was unwrapped once into a longitude x latitude strip (assets/art/lb-holo.webp,
+// tools/prep-holo.py: the picture's own front, and a whole world generated from the game's earth in the picture's colours for the rest, so a turn is a real full turn and closes at 90 s). Here the strip is
+// projected back onto a disc exactly over the picture's globe (the picture's cover fit is worked out from the screen) and slid round a little at a time; at rest it
+// is the picture, pixel for pixel. The canvas sits under the shade that darkens the picture, so it takes the same light. It redraws only when the picture moves by a
+// pixel or so (about 20 times a second), stops while the profile is not on screen, the tab is hidden or Reduced motion is on, and the Battery saver draws it smaller.
+// Where the browser will not let the page read the strip (a file opened from disk), the picture simply stays still.
+const HOLO = {cx:979, cy:449, r:205, pw:1920, ph:1072, TW:2048, TH:512, rate:22.76, per:360};   // (the globe in the 1920 x 1072 picture, the full 360-degree strip, texels a second: 4 degrees a second, a whole turn in 90 s)
+const LBH = {st:0, tex:null, N:0, base:null, row:null, al:null, img:null, cv:null, g:null, raf:0, t0:0, last:-1, want:false};
+function lbHoloLoad(){ if (LBH.st) return; LBH.st = 1; const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = HOLO.TW; c.height = HOLO.TH*2; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+      LBH.tex = new Uint32Array(g.getImageData(0, 0, HOLO.TW, HOLO.TH*2).data.buffer.slice(0)); LBH.st = 2; } catch (e) { LBH.st = -1; } if (LBH.want) lbHolo(true); }; im.onerror = () => { LBH.st = -1; }; im.src = 'assets/art/lb-holo.webp'; }
+function lbHoloBuild(N){ const {TW, TH} = HOLO, base = new Int32Array(N*N), row = new Int32Array(N*N), al = new Uint8Array(N*N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++){ const nx = (i + 0.5)/N*2 - 1, ny = (j + 0.5)/N*2 - 1, d2 = nx*nx + ny*ny, k = j*N + i; if (d2 >= 1) continue;
+    const lat = Math.asin(-ny), lon = Math.atan2(nx, Math.sqrt(1 - d2)); base[k] = Math.round((lon*180/Math.PI + HOLO.per/2)/HOLO.per*TW) & (TW - 1);
+    row[k] = Math.min(TH - 1, Math.max(0, Math.floor((0.5 - lat/Math.PI)*TH)))*TW; al[k] = Math.round(255*Math.max(0, Math.min(1, (1 - Math.sqrt(d2))/0.05))); }
+  LBH.N = N; LBH.base = base; LBH.row = row; LBH.al = al; LBH.img = new ImageData(N, N); LBH.last = -1; }
+function lbHoloPlace(){ const cv = LBH.cv, L = $('lobby'), vw = L.clientWidth, vh = L.clientHeight; if (!cv || !vw) return; const sc = Math.max(vw/HOLO.pw, vh/HOLO.ph), ox = (vw - HOLO.pw*sc)/2, oy = (vh - HOLO.ph*sc)*0.3;   // (background: center 30% / cover)
+  cv.style.left = (ox + (HOLO.cx - HOLO.r)*sc) + 'px'; cv.style.top = (oy + (HOLO.cy - HOLO.r)*sc) + 'px'; cv.style.width = cv.style.height = (2*HOLO.r*sc) + 'px';
+  const N = saverOn() ? 240 : Math.max(240, Math.min(420, Math.round(2*HOLO.r*sc*Math.min(2, window.devicePixelRatio || 1)))); if (N !== LBH.N){ lbHoloBuild(N); cv.width = cv.height = N; LBH.g = cv.getContext('2d'); } }
+function lbHoloFrame(now){ LBH.raf = 0; if (!LBH.want || document.hidden || $('lobby').hidden || afxReduced()) return;
+  const sh = Math.max(0, Math.floor((now - LBH.t0)/1000*HOLO.rate));
+  if (sh !== LBH.last){ LBH.last = sh; const {tex, base, row, al, img, N} = LBH, out = new Uint32Array(img.data.buffer), M = HOLO.TW - 1, deg = (sh & M)*360/HOLO.TW, O1 = HOLO.TW*HOLO.TH;
+    // two strips in the picture: 0 keeps most of the picture's own globe (at rest and for the first and last turns of the loop), 1 only its calm middle (no smeared edge when it turns to the middle);
+    // m is how far the turn is on strip 1: 0 up to 20 degrees, 1 from 45 to 315, 0 again from 340 (so the last frame of the loop is the first)
+    const sm = v => v*v*(3 - 2*v), m = deg < 20 || deg >= 340 ? 0 : deg < 45 ? sm((deg - 20)/25) : deg < 315 ? 1 : sm((340 - deg)/25), mi = Math.round(m*256);
+    if (mi === 0 || mi === 256){ const o = mi ? O1 : 0;
+      for (let k = 0; k < out.length; k++){ const a = al[k]; out[k] = a ? ((tex[o + row[k] + ((base[k] - sh) & M)] & 0x00ffffff) | (a << 24)) >>> 0 : 0; } }
+    else for (let k = 0; k < out.length; k++){ const a = al[k]; if (!a){ out[k] = 0; continue; } const i = row[k] + ((base[k] - sh) & M), u = tex[i], v = tex[O1 + i];
+      const r = ((u & 255)*(256 - mi) + (v & 255)*mi) >> 8, g = (((u >> 8) & 255)*(256 - mi) + ((v >> 8) & 255)*mi) >> 8, b = (((u >> 16) & 255)*(256 - mi) + ((v >> 16) & 255)*mi) >> 8; out[k] = ((a << 24) | (b << 16) | (g << 8) | r) >>> 0; }
+    LBH.g.putImageData(img, 0, 0); }
+  LBH.raf = requestAnimationFrame(lbHoloFrame); }
+function lbHolo(on){ LBH.want = on; if (!LBH.cv) LBH.cv = $('lbHolo');
+  if (!on || afxReduced()){ if (LBH.cv) LBH.cv.classList.remove('on'); return; }
+  if (LBH.st === 0){ lbHoloLoad(); return; } if (LBH.st !== 2) return;
+  lbHoloPlace(); if (!LBH.cv.classList.contains('on')){ LBH.t0 = performance.now(); LBH.last = -1; }   // (it comes in turned to 0: exactly the picture)
+  if (!LBH.raf) LBH.raf = requestAnimationFrame(t => { lbHoloFrame(t); LBH.cv.classList.add('on'); }); }
+window.addEventListener('resize', () => { if (LBH.want && LBH.st === 2) lbHoloPlace(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && LBH.want) lbHolo(true); });
 async function lbRender(){
   const id = ++LB.rid, tab = LB.tab;
   const [st, prof, wal, games] = await Promise.all([LOBBY.status(), LOBBY.profile(), LOBBY.wallet(), LOBBY.myGames()]);
@@ -18148,7 +18278,8 @@ async function lbRender(){
   fr.innerHTML = (tab === 'profile' ? '' : lbTopHTML(prof, wal)) + `<div class="lb-main" id="lbMain" data-k="${tab}:${tab === 'games' ? LB.seg : tab === 'shop' ? LB.shop : ''}">${body}</div>` + after + lbBarHTML(unread);
   const m = $('lbMain'); if (m && LB.scroll[m.dataset.k]) m.scrollTop = LB.scroll[m.dataset.k];
   // the globe: on the main menu only (the same renderer as the old start screen; it renders only while visible)
-  const g = $('menuGlobe'); if (tab === 'profile'){ if (g.parentNode !== $('lbGlobe')) $('lbGlobe').appendChild(g); } else if (g.parentNode !== $('modal')) $('modal').prepend(g);
+  const g = $('menuGlobe'); if (g.parentNode !== $('modal')) $('modal').prepend(g);
+  lbHolo(tab === 'profile');
   if (tab === 'profile' && LB.tips && LB.tip < 0) lbTipGo(0);
   lbMenuDeal();
 }
@@ -18224,8 +18355,9 @@ async function lbGamesHTML(st, games){
 
 // ---- the Shop (docs/LOBBY.md 6; like pictures 3, 4 and 5)
 async function lbShopHTML(st, wal){
-  const [C, deals] = await Promise.all([LOBBY.shopCatalogue(), LOBBY.deals('shop')]), tab = LB.shop;
-  const T = [['gold', 'Gold', lbGoldIco()], ['sub', 'War Cabinet', lbIco('sub')], ['pass', 'Command Pass', lbIco('pass')], ['looks', 'Looks', lbIco('looks')]];
+  // the shop's placeholder sections (Command Pass; looks, flags, frames and badges) are hidden until they are built (owner 2026-12-09 part 5: "they look like a checklist from notes"); their code stays
+  const SHOP_PH = new Set(['pass', 'looks']), [C, deals] = await Promise.all([LOBBY.shopCatalogue(), LOBBY.deals('shop')]), tab = SHOP_PH.has(LB.shop) ? 'gold' : LB.shop;
+  const T = [['gold', 'Gold', lbGoldIco()], ['sub', 'War Cabinet', lbIco('sub')], ['pass', 'Command Pass', lbIco('pass')], ['looks', 'Looks', lbIco('looks')]].filter(t => !SHOP_PH.has(t[0]));
   let h = `<div class="lb-sban">${lobbyArt('shop-header')}<h1>SHOP</h1></div><div class="lb-tabs" role="tablist">${T.map(([k, t, ic]) => `<button class="${tab === k ? 'on' : ''}" role="tab" aria-selected="${tab === k}" data-lb="stab" data-k="${k}" id="lbst-${k}">${ic.replace('class="lb-art', 'style="width:22px;height:22px;background:none" class="lb-art')}${t}</button>`).join('')}</div><div class="lb-in">`;
   if (deals.length) h += `<button class="lb-offers" data-lb="offers">Offers<i class="lb-badge">!</i></button>`;
   let pay = '';
@@ -18347,7 +18479,7 @@ async function dealShow(where, force){
   DEAL_VISIT = true; LB.dealAt = performance.now(); LOBBY.dealSeen(D.id, 'shown');
   const inMatch = where === 'match'; LB.dealSpeed = inMatch && S ? S.speed : null; if (inMatch && S) S.speed = 0;
   const el = $('deal'); el.dataset.where = where; el.dataset.id = D.id; el.dataset.ends = D.ends;
-  el.innerHTML = `<div class="dl-card" role="dialog" aria-modal="true" aria-label="${lbEsc(D.title)}">${lobbyArt(D.image)}<div class="dl-h">${lbEsc(D.title)}</div><div class="dl-l">${lbEsc(D.line)}</div><div class="dl-cd" id="dlCd">${lbDur(D.ends - Date.now())}</div>
+  el.innerHTML = `<div class="dl-card" role="dialog" aria-modal="true" aria-label="${lbEsc(D.title)}" data-lb="deal-shop" data-k="${D.id === 'deal-sub' ? 'sub' : 'gold'}">${lobbyArt(D.image)}<div class="dl-h">${lbEsc(D.title)}</div><div class="dl-l">${lbEsc(D.line)}</div><div class="dl-cd" id="dlCd">${lbDur(D.ends - Date.now())}</div>
     <div class="dl-hero">${lobbyArt(D.id === 'deal-sub' ? 'sub-badge' : 'gold-5')}</div><div class="dl-off">${lbEsc(D.offer)}</div><button class="dl-buy ${D.enabled ? '' : 'is-off'}" data-lb="${D.enabled ? 'buy' : 'why'}" data-id="${D.productId}" ${D.enabled ? '' : lbOff(D.why, D.text)}>${lbEsc(D.buy)}</button>${D.enabled ? '' : `<div class="dl-why">${lbEsc(D.text)}</div>`}<button class="dl-no" data-lb="deal-no">No thanks</button></div>`;
   el.hidden = false; clearInterval(LB.dealT); LB.dealT = setInterval(() => { const c = $('dlCd'); if (!c || el.hidden){ clearInterval(LB.dealT); return; } c.textContent = lbDur(+el.dataset.ends - Date.now()); }, 1000); }
 function dealClose(no){ const el = $('deal'); if (el.hidden) return; if (no) LOBBY.dealSeen(el.dataset.id, 'dismissed'); el.hidden = true; el.innerHTML = ''; clearInterval(LB.dealT);
@@ -18415,6 +18547,7 @@ function lbTap(e){
     case 'tip-next': lbTipGo(LB.tip + 1); break;
     case 'tip-skip': lbTipEnd(true); break;
     case 'deal-no': dealClose(true); break;
+    case 'deal-shop': dealClose(false); LB.shop = b.dataset.k || 'gold'; lbMenu('shop'); break;   // (a tap on the deal itself opens the shop; its own buttons keep their own taps)
     case 'why': lbToast(b.dataset.lbWhy || 'Not available yet.'); break;
   }
 }
@@ -18463,7 +18596,7 @@ async function lbReplay(id){ const r = await LOBBY.replay(id); if (!r.ok){ lbToa
   openModal(replayHTML(F, 0), 'replay'); setTimeout(replayStart, 30); }
 /*@TEST*/if (location.protocol === 'file:') window.__replay = {get R(){ return REPLAY; }, get F(){ return REPLAY_F; }, LB_RP};/*@ENDTEST*/
 /*@TEST*/if (location.protocol === 'file:') window.__wc = {selectArmy, selectProv, openModal, closeModal, armyHTML, mobHTML, cbldHTML, rallyXHTML, centerOn, setSpeed, wcSync, renderSide, redraw, get view(){ return view; }, get modalKind(){ return modalKind; }};/*@ENDTEST*/
-/*@TEST*/if (location.protocol === 'file:') window.__lobby = {LB, render:lbRender, show:lbShow, hide:lbHide, dealShow, dealClose, get DEAL_VISIT(){ return DEAL_VISIT; }, set DEAL_VISIT(v){ DEAL_VISIT = v; }, calm:dealCalm, LOBBY_ART, lobbyArt, save:() => save(), help:() => showHelp(), settings:() => openModal(settingsHTML(), 'settings'), setSpeed:v => setSpeed(v), closeModal:r => closeModal(r)};/*@ENDTEST*/
+/*@TEST*/if (location.protocol === 'file:') window.__lobby = {LB, LBH, render:lbRender, show:lbShow, hide:lbHide, dealShow, dealClose, get DEAL_VISIT(){ return DEAL_VISIT; }, set DEAL_VISIT(v){ DEAL_VISIT = v; }, calm:dealCalm, LOBBY_ART, lobbyArt, save:() => save(), help:() => showHelp(), settings:() => openModal(settingsHTML(), 'settings'), setSpeed:v => setSpeed(v), closeModal:r => closeModal(r)};/*@ENDTEST*/
 function start(data){
   const css = getComputedStyle(document.documentElement);
   MONO = css.getPropertyValue('--mono').trim() || MONO; BODY = css.getPropertyValue('--body').trim() || BODY; DISPLAY = css.getPropertyValue('--display').trim() || DISPLAY;
@@ -18486,7 +18619,7 @@ function start(data){
 /*@TEST*/
 // test hooks (test build only: tools/build.js strips every @TEST block from the public build). window.__im exists on file:// pages.
 const TGIFT = {g:null};   // (the coalition gift the trade tests send: window.__im.trade.setGift / sendGift)
-if (location.protocol === 'file:') window.__im = {ART, figShadow, ulImg, hexPx: () => view.s*HS0, clampView: () => clampView(), bn:{get dbg(){ return BNDBG; }, get hits(){ return BNHIT; }, at:(x, y) => bldAt(x, y), items:p => (bnHqScan(), bnItems(p)), layout:p => bnLayout(p, bnItems(p)), hqAt:p => (bnHqScan(), bnHqAt(p)), flagIdx:o => bnFlagIdx(o), get wave(){ return BNF_WAVE; }, get fcache(){ return BNFC; }, flagK:{k:BNFL_K, h0:BNFL_H0, h1:BNFL_H1}, shore:p => bnShore(p), src:() => [drawBuildings, bnRing, bnSite, bnCrane, bnPuff, bnBlit, bnBasinDraw, bnPic].map(f => f.toString()), hq:n => bnHqStyle(n), L:h => bnL(h), F:(k, l) => bnF(k, l), get meta(){ return BNMETA; }, get cache(){ return BNC; }, bands:{in0:BN_IN0, in1:BN_IN1, all0:BN_ALL0, all1:BN_ALL1}}, coastBleed: () => coastBleed(), get globe(){ return GLOBE; }, get layer(){ return layer; }, get dt(){ return DT; }, get FADE(){ return FADE; }, snow:{get c(){ return SNOWC; }, build:() => { SNOWC.m = -1; return snowCover(true); }}, renderRect: (x0, y0, x1, y1) => renderLayer(visibleSet(PLAYER), false, {x0, y0, x1, y1}), sunSinEl: p => sunSinEl(p), sunOffFor: n => sunOffFor(n), restore: d => restore(d), get SET(){ return SET; }, applySet: () => applySet(), capOver: (p, o) => capOver(p, o), modalKind: () => modalKind, yieldStr: y => yieldStr(y), pluN, artA, hdrSync: f => hdrSync(f), AFX, PART, PROJ, MUZZ, FXG, LTN, stormLight: (x, y) => stormLight(x, y), nightAtX: x => nightAtX(x), armyPos: a => armyPos(a), MOV, roads:{route:(k, f, t) => roadRoute(k, f, t), net:k => rnetBuild(k), get RL(){ return RLEG; }, left:a => { if (a.to === null || a.path.length || !S.speed) return null; const lh = legH(a), rem = (1 - a.t)*lh; return (Math.max(1, Math.ceil(rem - 1e-6)) - acc)/HOURS_PER_SEC[S.speed]; }}, TMFACE, dispPos: a => dispPos(a), dugIn: a => dugIn(a), goHas: id => GO.has(id), canProceed: a => canProceed(a), canEnter: (n, p) => canEnter(n, p), get zmax(){ return ZMAX; }, geoDirty: () => { geoDirty = true; }, get S(){ return S; }, get G(){ return G; }, get VW(){ return VW; }, get FXQ(){ return FXQ; }, view, toScreen: (x, y) => toScreen(x, y), tick: () => tick(), tickQ: () => tickQ(), selectFoe: id => selectFoe(id), intel:{have:n => haveIntelOn(n), knowA:a => knowA(a)}, abTick: () => abTickText(), findPath: (a, b, mt, owner) => findPath(a, b, null, mt, owner), renderLayer: R => renderLayer(visibleSet(PLAYER), false, R || null), links:{of:(a, b) => linkOf(a, b), build:(n, a, b, k) => buildLink(n, a, b, k), check:(n, a, b, k) => linkCheck(n, a, b, k), damage:(p, h) => damageLinks(p, h), hour:() => linkHour(), sync:() => linksSync(), mix:(a, path) => routeMix(a, path), mode:(a, u, v) => legMode(a, u, v), cost:(n, a, b, k, lv) => linkCost(n, a, b, k, lv), get v(){ return LINKV; }, get d(){ return LINKD; }}, pathFor:(a, f, t) => pathFor(a, f, t), etaHours:(a, path) => etaHours(a, path), computeSupply:() => computeSupply(), get SUP(){ return SUP; }, aiLinks:n => aiLinks(n), aiInterdict:(n, b, r) => aiInterdict(n, G.P[b], r), orderMove: (a, p) => orderMove(a, p), selectProv: p => selectProv(p), selectArmy: id => selectArmy(id), tutPick: () => tutPick(), satPos: st => satPos(st, S.hour + (S.speed && !S.over ? acc : 0)), income: n => income(n), amb: () => ({amb:!!AMB, mus:MUS ? MUS.step : -1, ac:AC ? AC.state : null}), tap: (x, y, sh, lg) => tap(x, y, sh, lg), orderAir: (a, t) => orderAir(a, t), air:{resolveStrike:(a, p) => resolveStrike(a, p), droneAD:(a, p, k) => droneAD(a, p, k), uavLv:n => uavLv(n), visibleSet:() => { visCache = null; return visibleSet(PLAYER); }, armyVisible:(a, v) => armyVisible(a, v), armyLocated:(a, v) => armyLocated(a, v), airTick:() => airTick(), aiAir:n => aiAir(n), aiPickUnit:(n, p) => aiPickUnit(n, p), enemyMix:n => enemyMix0(n), spawn:(n, p, t) => spawn(n, p, t), bdis:(p, k) => bdis(p, k), wingT:a => wingT(a), airCheck:(a, p) => airCheck(a, p, sel.surprise), capOver:(p, o) => capOver(p, o), aewCover:n => aewCover(n), guide:() => openModal(airGuideHTML(), 'airguide'), unkHits:() => hits.filter(h => h.unk).map(h => [h.x + h.w/2, h.y + h.h/2]), foeHits:() => hits.filter(h => !h.unk && h.ids.some(id => { const a = armyById(id); return a && a.owner > 0 && !a.air; })).map(h => [h.cx, h.cy]), ART:() => ({stand:ART.OPT.filter(n => ART.standIn(n)), ready:ART.OPT.filter(n => ART.ready(n))})}, addArmy: (o, p, u) => addArmy(o, p, u), provAt: (x, y) => provAt(x, y), hitAt: (x, y) => !!hitAt(x, y, true), sel, odds: (a, t, f) => odds(a, t, f, undefined, viaOf(a)), tutGo: i => { if (!TUT) tutStart(); TUT.i = i; tutRender(); }, setTarget: (id, p) => setTarget(armyById(id), p), build: (n, p, k) => build(n, p, k), buildCost: (n, k, l, p) => buildCost(n, k, l, p), recruit: (n, p, t) => recruit(n, p, t), buildMissile: (n, p, k) => buildMissile(n, p, k), wingRange: a => wingRange(a), cityDbg: {lots:(p, re) => { if (re) CLOTS.delete(p); return cityLots(p); }, miss: () => [...CITY_MISS.keys()].map(String), lay: () => layer ? {full:layer.full, strips:layer.strips, lite:layer.lite, q:layer.q ? layer.q.length : -1, key:layerKey} : null, lotQ: () => ({q:BNLQ.size, done:CLOTS.size, n:cityLotsPump.n, ms:Math.round(cityLotsPump.ms || 0), mv:cityLotsPump.mv, cap:capLotsNow.ms}), time(p, S0){ CITY_DL = Infinity; CINFO.delete(p); for (const k of [...CBAKE.keys()]) if (k.startsWith('d' + p + '|') || k.startsWith('n' + p + '|'))cbakeDrop(k, CBAKE.get(k)); if (CLOW.has(p)){ CLOW.delete(p); CLOW_PX -= CLOW_S*CLOW_S; } if (CLOWN.has(p)){ CLOWN.delete(p); CLOW_PX -= CLOW_S*CLOW_S; } for (const k of [...CJOB.keys()]) if (k === 'i' + p || k === 'l' + p || k.startsWith('d' + p + '|') || k.startsWith('n' + p + '|')) CJOB.delete(k); const t0 = performance.now(); const I = cityInfo(p); const t1 = performance.now(); const S = S0 || cityTier(I), n = Math.ceil(S/CCH); if (S > CCH){ for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (cityChunkNeed(p, S, i, j)) cityChunk(p, S, i, j); } else cityBake(p, S); const t2 = performance.now(); if (S > CCH){ for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (cityChunkNeed(p, S, i, j)) cityLightsChunk(p, S, i, j); } else cityLightsBake(p, S); const t3 = performance.now(); CITY_DL = 0; return {info:t1 - t0, bake:t2 - t1, night:t3 - t2, S, r:I.r/KM_W, E:I.E}; }, show(p, S, n, i){ CITY_DL = Infinity; const c = n ? cityLightsBake(p, S) : cityBake(p, S); CITY_DL = 0; const o = document.createElement('canvas'); o.width = o.height = S; o.style.cssText = `position:fixed;left:${i*S}px;top:0;z-index:99999;background:${n ? '#0a0d10' : '#4a5434'}`; o.getContext('2d').drawImage(c, 0, 0); document.body.appendChild(o); }, has(p){ const I = CGEO.get(p); if (!I) return {geo:false}; const S = cityTier(I), ks = S > CCH ? cityChunkKeys(p, I, S, -view.x/view.s, -view.y/view.s, (cw - view.x)/view.s, (ch - view.y)/view.s) : null; return {exact:ks ? ks.every(k => CBAKE.has(k[0])) : CBAKE.has('d' + p + '|' + S) || (S === CLOW_S && CLOW.has(p)), any:!!cityAnyBake(p, S, false), low:CLOW.has(p), S, chunks:ks ? ks.length : 0}; }, geo(p){ const I = CGEO.get(p); if (!I) return null; const S = cityTier(I), dev = 2*I.E*view.s*dpr, real = 2*I.E*view.s*(window.devicePixelRatio || 1); return {E:I.E, S, dev:Math.round(dev), tpp:S/dev, dpr, ddpr:window.devicePixelRatio || 1, tppReal:S/real}; }, jobs: () => [...CJOB.keys()], urban(x, y){ let v = 0; const W0 = this._ud || (this._ud = new WeakMap()); for (const G0 of CGEO.values()){ if (!G0.ms || Math.abs(x - G0.x) >= G0.E || Math.abs(y - G0.y) >= G0.E) continue; let d = W0.get(G0.ms); if (!d){ d = G0.ms.getContext('2d').getImageData(0, 0, 64, 64).data; W0.set(G0.ms, d); } const i = Math.min(63, Math.floor((x - G0.x + G0.E)/(2*G0.E)*64)), j = Math.min(63, Math.floor((y - G0.y + G0.E)/(2*G0.E)*64)); v = Math.max(v, d[(j*64 + i)*4]/255); } return v; }, night(p){ const I = CGEO.get(p); if (!I) return null; const S = cityNightTier(I), ks = S > CCH ? cityChunkKeys(p, I, S, -view.x/view.s, -view.y/view.s, (cw - view.x)/view.s, (ch - view.y)/view.s) : null; return {S, exact:ks ? ks.every(k => CBAKE.has('n' + k[0].slice(1))) : CBAKE.has('n' + p + '|' + S) || (S === CLOW_S && CLOWN.has(p)), tpp:S/(2*I.E*view.s*(window.devicePixelRatio || 1))}; }, stats: () => CBT, mem: () => cityMem(), gains: p => { const I = CINFO.get(p); return I && I.gain ? [...I.gain].map(([k, v]) => k + ':' + (+v).toFixed(3)) : null; }, lum(p, S, n, f, N = 96){ CITY_DL = Infinity; const I = cityInfo(p), r = I.r*f, X = I.x - I.E, Y = I.y - I.E, E2 = 2*I.E, u0 = (I.x - r - X)/E2, u1 = (I.x + r - X)/E2;
+if (location.protocol === 'file:') window.__im = {ART, figShadow, drawMs: () => { const t0 = performance.now(); draw(t0); return performance.now() - t0; }, ulImg, hexPx: () => view.s*HS0, clampView: () => clampView(), bn:{get dbg(){ return BNDBG; }, get hits(){ return BNHIT; }, at:(x, y) => bldAt(x, y), items:p => (bnHqScan(), bnItems(p)), layout:p => bnLayout(p, bnItems(p)), hqAt:p => (bnHqScan(), bnHqAt(p)), flagIdx:o => bnFlagIdx(o), get wave(){ return BNF_WAVE; }, get fcache(){ return BNFC; }, flagK:{k:BNFL_K, h0:BNFL_H0, h1:BNFL_H1}, shore:p => bnShore(p), src:() => [drawBuildings, bnRing, bnSite, bnCrane, bnPuff, bnBlit, bnBasinDraw, bnPic].map(f => f.toString()), hq:n => bnHqStyle(n), L:h => bnL(h), F:(k, l) => bnF(k, l), get meta(){ return BNMETA; }, get cache(){ return BNC; }, bands:{in0:BN_IN0, in1:BN_IN1, all0:BN_ALL0, all1:BN_ALL1}}, coastBleed: () => coastBleed(), get globe(){ return GLOBE; }, get layer(){ return layer; }, get dt(){ return DT; }, get FADE(){ return FADE; }, snow:{get c(){ return SNOWC; }, build:() => { SNOWC.m = -1; return snowCover(true); }}, renderRect: (x0, y0, x1, y1) => renderLayer(visibleSet(PLAYER), false, {x0, y0, x1, y1}), sunSinEl: p => sunSinEl(p), sunOffFor: n => sunOffFor(n), restore: d => restore(d), get SET(){ return SET; }, applySet: () => applySet(), capOver: (p, o) => capOver(p, o), modalKind: () => modalKind, yieldStr: y => yieldStr(y), pluN, artA, hdrSync: f => hdrSync(f), AFX, PART, PROJ, MUZZ, FXG, LTN, stormLight: (x, y) => stormLight(x, y), nightAtX: x => nightAtX(x), armyPos: a => armyPos(a), MOV, roads:{route:(k, f, t) => roadRoute(k, f, t), net:k => rnetBuild(k), get RL(){ return RLEG; }, left:a => { if (a.to === null || a.path.length || !S.speed) return null; const lh = legH(a), rem = (1 - a.t)*lh; return (Math.max(1, Math.ceil(rem - 1e-6)) - acc)/HOURS_PER_SEC[S.speed]; }}, TMFACE, dispPos: a => dispPos(a), dugIn: a => dugIn(a), goHas: id => GO.has(id), canProceed: a => canProceed(a), canEnter: (n, p) => canEnter(n, p), get zmax(){ return ZMAX; }, geoDirty: () => { geoDirty = true; }, get S(){ return S; }, get G(){ return G; }, get VW(){ return VW; }, get FXQ(){ return FXQ; }, view, toScreen: (x, y) => toScreen(x, y), tick: () => tick(), tickQ: () => tickQ(), selectFoe: id => selectFoe(id), intel:{have:n => haveIntelOn(n), knowA:a => knowA(a)}, abTick: () => abTickText(), findPath: (a, b, mt, owner) => findPath(a, b, null, mt, owner), renderLayer: R => renderLayer(visibleSet(PLAYER), false, R || null), links:{of:(a, b) => linkOf(a, b), build:(n, a, b, k) => buildLink(n, a, b, k), check:(n, a, b, k) => linkCheck(n, a, b, k), damage:(p, h) => damageLinks(p, h), hour:() => linkHour(), sync:() => linksSync(), mix:(a, path) => routeMix(a, path), mode:(a, u, v) => legMode(a, u, v), cost:(n, a, b, k, lv) => linkCost(n, a, b, k, lv), get v(){ return LINKV; }, get d(){ return LINKD; }}, pathFor:(a, f, t) => pathFor(a, f, t), etaHours:(a, path) => etaHours(a, path), computeSupply:() => computeSupply(), get SUP(){ return SUP; }, aiLinks:n => aiLinks(n), aiInterdict:(n, b, r) => aiInterdict(n, G.P[b], r), orderMove: (a, p) => orderMove(a, p), selectProv: p => selectProv(p), selectArmy: id => selectArmy(id), tutPick: () => tutPick(), satPos: st => satPos(st, S.hour + (S.speed && !S.over ? acc : 0)), income: n => income(n), amb: () => ({amb:!!AMB, mus:MUS ? MUS.step : -1, ac:AC ? AC.state : null}), tap: (x, y, sh, lg) => tap(x, y, sh, lg), orderAir: (a, t) => orderAir(a, t), air:{resolveStrike:(a, p) => resolveStrike(a, p), droneAD:(a, p, k) => droneAD(a, p, k), uavLv:n => uavLv(n), visibleSet:() => { visCache = null; return visibleSet(PLAYER); }, armyVisible:(a, v) => armyVisible(a, v), armyLocated:(a, v) => armyLocated(a, v), airTick:() => airTick(), aiAir:n => aiAir(n), aiPickUnit:(n, p) => aiPickUnit(n, p), enemyMix:n => enemyMix0(n), spawn:(n, p, t) => spawn(n, p, t), bdis:(p, k) => bdis(p, k), wingT:a => wingT(a), airCheck:(a, p) => airCheck(a, p, sel.surprise), capOver:(p, o) => capOver(p, o), aewCover:n => aewCover(n), guide:() => openModal(airGuideHTML(), 'airguide'), unkHits:() => hits.filter(h => h.unk).map(h => [h.x + h.w/2, h.y + h.h/2]), foeHits:() => hits.filter(h => !h.unk && h.ids.some(id => { const a = armyById(id); return a && a.owner > 0 && !a.air; })).map(h => [h.cx, h.cy]), ART:() => ({stand:ART.OPT.filter(n => ART.standIn(n)), ready:ART.OPT.filter(n => ART.ready(n))})}, addArmy: (o, p, u) => addArmy(o, p, u), provAt: (x, y) => provAt(x, y), hitAt: (x, y) => !!hitAt(x, y, true), sel, odds: (a, t, f) => odds(a, t, f, undefined, viaOf(a)), tutGo: i => { if (!TUT) tutStart(); TUT.i = i; tutRender(); }, setTarget: (id, p) => setTarget(armyById(id), p), build: (n, p, k) => build(n, p, k), buildCost: (n, k, l, p) => buildCost(n, k, l, p), recruit: (n, p, t) => recruit(n, p, t), buildMissile: (n, p, k) => buildMissile(n, p, k), wingRange: a => wingRange(a), cityDbg: {lots:(p, re) => { if (re) CLOTS.delete(p); return cityLots(p); }, miss: () => [...CITY_MISS.keys()].map(String), lay: () => layer ? {full:layer.full, strips:layer.strips, lite:layer.lite, q:layer.q ? layer.q.length : -1, key:layerKey} : null, lotQ: () => ({q:BNLQ.size, done:CLOTS.size, n:cityLotsPump.n, ms:Math.round(cityLotsPump.ms || 0), mv:cityLotsPump.mv, cap:capLotsNow.ms}), time(p, S0){ CITY_DL = Infinity; CINFO.delete(p); for (const k of [...CBAKE.keys()]) if (k.startsWith('d' + p + '|') || k.startsWith('n' + p + '|'))cbakeDrop(k, CBAKE.get(k)); if (CLOW.has(p)){ CLOW.delete(p); CLOW_PX -= CLOW_S*CLOW_S; } if (CLOWN.has(p)){ CLOWN.delete(p); CLOW_PX -= CLOW_S*CLOW_S; } for (const k of [...CJOB.keys()]) if (k === 'i' + p || k === 'l' + p || k.startsWith('d' + p + '|') || k.startsWith('n' + p + '|')) CJOB.delete(k); const t0 = performance.now(); const I = cityInfo(p); const t1 = performance.now(); const S = S0 || cityTier(I), n = Math.ceil(S/CCH); if (S > CCH){ for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (cityChunkNeed(p, S, i, j)) cityChunk(p, S, i, j); } else cityBake(p, S); const t2 = performance.now(); if (S > CCH){ for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (cityChunkNeed(p, S, i, j)) cityLightsChunk(p, S, i, j); } else cityLightsBake(p, S); const t3 = performance.now(); CITY_DL = 0; return {info:t1 - t0, bake:t2 - t1, night:t3 - t2, S, r:I.r/KM_W, E:I.E}; }, show(p, S, n, i){ CITY_DL = Infinity; const c = n ? cityLightsBake(p, S) : cityBake(p, S); CITY_DL = 0; const o = document.createElement('canvas'); o.width = o.height = S; o.style.cssText = `position:fixed;left:${i*S}px;top:0;z-index:99999;background:${n ? '#0a0d10' : '#4a5434'}`; o.getContext('2d').drawImage(c, 0, 0); document.body.appendChild(o); }, has(p){ const I = CGEO.get(p); if (!I) return {geo:false}; const S = cityTier(I), ks = S > CCH ? cityChunkKeys(p, I, S, -view.x/view.s, -view.y/view.s, (cw - view.x)/view.s, (ch - view.y)/view.s) : null; return {exact:ks ? ks.every(k => CBAKE.has(k[0])) : CBAKE.has('d' + p + '|' + S) || (S === CLOW_S && CLOW.has(p)), any:!!cityAnyBake(p, S, false), low:CLOW.has(p), S, chunks:ks ? ks.length : 0}; }, geo(p){ const I = CGEO.get(p); if (!I) return null; const S = cityTier(I), dev = 2*I.E*view.s*dpr, real = 2*I.E*view.s*(window.devicePixelRatio || 1); return {E:I.E, S, dev:Math.round(dev), tpp:S/dev, dpr, ddpr:window.devicePixelRatio || 1, tppReal:S/real}; }, jobs: () => [...CJOB.keys()], urban(x, y){ let v = 0; const W0 = this._ud || (this._ud = new WeakMap()); for (const G0 of CGEO.values()){ if (!G0.ms || Math.abs(x - G0.x) >= G0.E || Math.abs(y - G0.y) >= G0.E) continue; let d = W0.get(G0.ms); if (!d){ d = G0.ms.getContext('2d').getImageData(0, 0, 64, 64).data; W0.set(G0.ms, d); } const i = Math.min(63, Math.floor((x - G0.x + G0.E)/(2*G0.E)*64)), j = Math.min(63, Math.floor((y - G0.y + G0.E)/(2*G0.E)*64)); v = Math.max(v, d[(j*64 + i)*4]/255); } return v; }, night(p){ const I = CGEO.get(p); if (!I) return null; const S = cityNightTier(I), ks = S > CCH ? cityChunkKeys(p, I, S, -view.x/view.s, -view.y/view.s, (cw - view.x)/view.s, (ch - view.y)/view.s) : null; return {S, exact:ks ? ks.every(k => CBAKE.has('n' + k[0].slice(1))) : CBAKE.has('n' + p + '|' + S) || (S === CLOW_S && CLOWN.has(p)), tpp:S/(2*I.E*view.s*(window.devicePixelRatio || 1))}; }, stats: () => CBT, mem: () => cityMem(), gains: p => { const I = CINFO.get(p); return I && I.gain ? [...I.gain].map(([k, v]) => k + ':' + (+v).toFixed(3)) : null; }, lum(p, S, n, f, N = 96){ CITY_DL = Infinity; const I = cityInfo(p), r = I.r*f, X = I.x - I.E, Y = I.y - I.E, E2 = 2*I.E, u0 = (I.x - r - X)/E2, u1 = (I.x + r - X)/E2;
     if (S > CCH){ const m = Math.ceil(S/CCH); for (let j = 0; j < m; j++) for (let i = 0; i < m; i++){ if ((i + 1)*CCH/S < u0 || i*CCH/S > u1 || (j + 1)*CCH/S < u0 || j*CCH/S > u1) continue; if (n) cityLightsChunk(p, S, i, j); else cityChunk(p, S, i, j); } } else if (n) cityLightsBake(p, S); else cityBake(p, S);
     const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, N, N); g.imageSmoothingQuality = 'high'; g.setTransform(N/(2*r), 0, 0, N/(2*r), -(I.x - r)*N/(2*r), -(I.y - r)*N/(2*r));
     cityFill(g, p, I, n, [S], 0, u0, u0 + 0*u1, u1, u1, w => w, w => w); CITY_DL = 0; const d = g.getImageData(0, 0, N, N).data; let R = 0, G0 = 0, B = 0; for (let q = 0; q < d.length; q += 4){ R += d[q]; G0 += d[q + 1]; B += d[q + 2]; } const k = N*N;

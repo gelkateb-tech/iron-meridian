@@ -20,8 +20,9 @@ const SKIP_ASSETS = new Set(['art-src', 'maptex-src']);   // source art (tools/p
 //   ula-int-*, ri-u_int   pictures of a unit that left the game (the Interceptor, anti-air job 2)
 //   ri-*                  the research pictures one by one: the page draws them from the packed sheets assets/art/ria-*.webp (tools/riatlas.py; the check in main() fails the build when a file is not in the table)
 //   rk-NN, rk-NN@2x      the painted rank insignia: rank-insignia.js has ART = false and nothing turns it on (the Dev Build's switch says "not in this build"); the page never asks for them
+//   cb-<kind>            the city look's 36 building pictures one by one: the page draws them from the packed sheet cb-atlas.webp (tools/cb-atlas.py)
 //   res-<name>, @2x      the old resource icons (electronics iron manpower materials money oil rare-materials): the page's RES_PIC asks only for the .g2 ones, res-storage and res-gold-x.g2
-const SKIP_FILES = /^(ula-int-(pic|scene)|ri-.+|rk-\d\d(@2x)?|res-(electronics|iron|manpower|materials|money|oil|rare-materials)(@2x)?)\.webp$/;
+const SKIP_FILES = /^(ula-int-(pic|scene)|ri-.+|rk-\d\d(@2x)?|res-(electronics|iron|manpower|materials|money|oil|rare-materials)(@2x)?|cb-(?!atlas\.)[a-z0-9]+)\.webp$/;
 const FILE_LIMIT = 500;   // the most files one build folder may hold (the artifact host refuses more than 511)
 // names that exist only in developer mode or the test hooks: none of them may survive in the public build
 const DEV_NAMES = ['DEV', 'DEV_KEY', 'DEV_FILL', 'DEV_SPEEDS', 'DEV_TOG', 'DEVUI', 'devSave', 'devFill', 'devDone', 'devHour', 'devResearchAll', 'devSpawn', 'devSpawnOk',

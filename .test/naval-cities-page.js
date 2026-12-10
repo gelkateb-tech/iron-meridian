@@ -1,6 +1,6 @@
 // NAVAL CITIES on the page (owner 2026-11-19, with a Conflict of Nations screenshot of Karachi and Hyderabad): the anchor in a small square frame
 // beside every naval city's name (index.html ncPlace / ncMark), never over the name, a counter, its position dot or another name; none beside a
-// city that is not a naval city; shown with the city names, not zoomed far out; its tooltip and the city sheet's line; boarding refused away from a
+// city that is not a naval city; shown with the city names, only close in (fading in over hex 40-55, owner 2026-12-09 12:32); its tooltip and the city sheet's line; boarding refused away from a
 // naval city with the reason shown; an assault landing into an enemy naval city (planned, then under way); Marines landing on an open coast; the Marines card in the research
 // tree. A Pakistan game in the nations world, desktop 1440x900.
 //   node .test/naval-cities-page.js [out-dir]   (bash tools/mkpage.sh first; with out-dir: the owner's sheets there, deviceScaleFactor 2, JPG 88)
@@ -59,8 +59,11 @@ const OUT = process.argv[2] || null, W = 1440, H = 900;
   // zoomed far out: no anchors (no city names either)
   await look(C.kxy[0], C.kxy[1], 6); await settle(); st = await state(); ok('zoomed far out (hexPx 6): no anchors', !st.nc.length, st.nc.length);
 
-  // 2. a coast with naval and other cities (India's west coast and Gujarat): an anchor at each naval city, none inland
-  await look(C.muxy[0] + 10, C.muxy[1] - 25, 40); await settle(); await clear(); await settle(); st = await state();
+  // the anchors come in only close in (owner 2026-12-09 12:32: "Naval port anchors: they show far too early"; NC_BAND, hex 40-55): none at the play zoom's near end (hex 40)
+  await look(C.muxy[0] + 10, C.muxy[1] - 25, 40); await settle(); st = await state(); ok('at play zoom (hexPx 40): no anchors yet', !st.nc.length, st.nc.length);
+
+  // 2. a coast with naval and other cities (India's west coast and Gujarat): an anchor at each naval city, none inland (hex 56, where the anchors are fully in; was hex 40)
+  await look(C.muxy[0] + 10, C.muxy[1] - 25, 56); await settle(); await clear(); await settle(); st = await state();
   const kinds = await p.evaluate(ids => ids.map(id => navalCity(id)), st.names.map(n => n.p));
   { const navalNamed = st.names.filter((n, i) => kinds[i]), otherNamed = st.names.filter((n, i) => !kinds[i]), anc = new Set(st.nc.map(q => q[4]));
     ok(`a coast with several naval cities and other cities named (${navalNamed.length} naval, ${otherNamed.length} other)`, navalNamed.length >= 3 && otherNamed.length >= 3, { navalNamed: navalNamed.length, otherNamed: otherNamed.length });

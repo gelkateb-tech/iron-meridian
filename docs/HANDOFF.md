@@ -1,9 +1,33 @@
-# Handoff: 2026-12-10 11:15 UTC (Step 1b/2 session, branch claude/compassionate-cray-r5zl80)
+# Handoff: 2026-12-10 12:45 UTC (Step 1b/2 session, branch claude/compassionate-cray-r5zl80)
 
 Read first: docs/STANDING-RULES.md, then this section, then docs/OWNER-NOTES-2026-12-10.md (owner 01:41, verbatim: map pick, city look, Tripo HD), docs/OWNER-NOTES-2026-12-09.md (22:25, 23:45), docs/MAP-ZOOM-1209.md ("Texture tests, 10 December"), docs/QUEUE.md Step 1b/1c lines dated 2026-12-10.
 
 ## Where things stand (10 December)
 
+- **10 Dec ~14:00 UTC (overnight rules still on).** Since 12:45, merged into this branch and pushed:
+  - icons-1210 (64aef27d): shield side buttons, jet tag, dug-in shield, profile hologram (real 360° turn), shop tabs hidden. docs/ICONS-1210.md (7 owner questions).
+  - map-bubbles-1210 (4ee642b3): one bubble kind on every city and countryside province, name declutter, anchors from hex 40-55 (DECISIONS MAP-18; 8 owner questions in the agent's report, sheets shots/2026-12-10/bubbles/).
+  - Day/night line fixed (89ed2204): the far light's copies met at the sun's meridian; now one repeating fill. Owner checks on the Dev Build (not reproducible in the software renderer).
+  - Golden same after each; build 479 files.
+- **Running:** roads round two (worktree agent, Opus high, branch roads2-1210: dead-end dots, stubs, crossings with no junction, spur triangles; movement unchanged). World texture cloud session (render ~13:30 → ~00:30 UTC, mountain add-on after). Tripo session (credits 30 left; waits for top-up).
+- **Waits for the world texture:** clouds (realistic, on the globe, fade sooner), snow detail, preload/keep zoom levels.
+- **Morning:** Dev Build from this branch + ONE reply (finished, Dev Build, every question), merged with the Tripo session's list.
+- **Dev Build v86** published 14:00 UTC (version 1796911204-3dcf, 478 files; RELEASES.md). Byte ranges can't be tested from here; the world session was told to probe at runtime (Range bytes=0-0 → 206 or whole-pack fallback).
+- **Morning reply draft:** docs/MORNING-REPLY-1211-DRAFT.md (fill the TODO lines, then send once).
+
+- **10 Dec 12:45 UTC (overnight, owner rules verbatim in docs/OWNER-NOTES-2026-12-10.md "overnight rules").** Done since 11:15 and on this branch (60405d74 + later):
+  - All helper jobs merged: quick fixes, the plane landing rule (AIR-7), the Nuclear Submarine and globe proposals, the 30 city buildings (36 in CB_META).
+  - City levels look: the 7 levels side by side desktop + phone (shots/2026-12-10/city-look/city-levels-1-7-*.jpg). Istanbul fixed: cityLandK grows a town's radius by the sea inside its circle (Istanbul 973 buildings, Ankara 662; levels 15/47/143/299/437/662/973). Istanbul has fewer high-rises than Ankara on desktop (narrow land: tall towers must lean onto land) — owner question.
+  - The city look is now on EVERY town by default (owner 04:55 part 4); ?cb=ankara = the old Ankara-only test, ?cb=0 = boxes. Phone speed: tools/city-speed.js.
+  - docs/WIN-LIMITS-TESTS-1210.md (test results; AI can't stand in for a strong player; 3 options; no limit chosen, WIN_VP null).
+  - docs/HOSTING-PROPOSAL-1210.md (claude.ai Dev Build can't load outside pictures; Cloudflare Pages recommended, free; measured phone load times).
+- **Running:**
+  - Gemini icon pass (Step 1 h) in a worktree agent (Sonnet, medium), branch icons-1210: plane icon in the unit marker, 4 side buttons as shields with advisor portraits, dug-in icon, profile hologram loop, shop placeholders hidden. Cost estimate written first; stops over $3. Deal/shop art skipped (waits for gold prices).
+  - Full world texture: cloud session session_01KVGBc2EDqiyTsMtTTwQMvv on env iron-meridian (Opus, high), branch maptex-world; reports by send_message. Merge after review.
+  - Tripo session session_01KVGBc1ap4jrvH7QKg7RrWZ (no top-up tonight; ~1,870 credits; asked for its morning list).
+- **Next here:** after the world texture, the rest of Step 1b (owner 04:55 part 6: bubbles, names fading, port anchors, clouds, soft day/night, preload, roads round two). Morning: Dev Build from this branch + ONE reply (finished, Dev Build, every question) merged with the Tripo session's list.
+
+### Earlier on 10 December
 - **10 Dec ~11:15 UTC: OVERNIGHT (owner rules, verbatim in docs/OWNER-NOTES-2026-12-10.md "overnight rules"): keep working; questions go in one list; morning: one reply (finished, which Dev Build, every open question).** Running now:
   - Win-limit test games (tools/win-limits.js: AI-only 45-60 day games, hawks stand in for a strong player, set coalitions; outputs in the scratchpad wl-*.json). The owner decides the limits; until then the win stays the land rule.
   - Helpers in worktrees (merge into this branch after review): Step 1 quick fixes (Sonnet, medium), the plane landing rule (Opus, high), Nuclear Submarine + globe proposals (Opus, high, docs only), the 30 city buildings (Sonnet, medium; gen-art.py + cutout-city.py, CB_META for 36).

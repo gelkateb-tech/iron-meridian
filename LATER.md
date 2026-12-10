@@ -119,7 +119,7 @@ docs/DECISIONS.md. If one of these looks wrong, the session writes it in docs/IM
 - **The 24-hour delay before a war starts.** Source: docs/QUEUE.md Done.
 - **A starting Army Base in any city.** Source: owner, START-RULES 2026-11-15 (Dev Build v51).
 - **Computer nations starting wars** (`AI_STARTS_WARS = false`). Source: owner's rule (URGENT Dev Build fix A).
-- **City markers, city levels, hatching, free neighbouring-province vision and city radar.** Source: docs/QUEUE.md Done (v3.12, v50, fog of war).
+- **City markers, city levels, hatching, free neighbouring-province vision and city radar.** Source: docs/QUEUE.md Done (v3.12, v50, fog of war). (City markers came back as the one map bubble on every city and province, owner 2026-12-09 12:32, DECISIONS MAP-18; the rest stays removed.)
 - **Wheel and parachute icons on infantry badges** (every infantry type shows the owner's helmet). Source: owner OK 2026-11-18 (ICON-FIX).
 - **The old doctrine picker** (Precision, Mass, Defence in Depth stay switched off; the five nation groups replace them when built).
   Source: owner's answer 3, 2026-11-18 (docs/DOCTRINES.md 10).

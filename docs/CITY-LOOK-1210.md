@@ -48,3 +48,18 @@ Which level uses which (each level adds to the one below; the share of tall ones
 - Level 7, packed capital: + 35, 40, 55 and 70-storey towers in a dense core
 
 Cost of the 30: about $1.05-1.35 of Gemini (one batch, the same pictures as one at a time); the 36 in all about $1.40, inside the $2.10.
+
+## On every town: phone speed (10 December, tools/city-speed.js)
+
+Emulated iPhone 14 Pro, processor slowed 4x, over western Germany (many towns), as Germany. "Settled" = every town in view baked and the
+ground's jobs done after a zoom jump; "pan" = frame times while the map is dragged (nothing rebaked); JS memory after.
+
+| | hex 146.8 settled | pan median / 95% | JS memory | hex 240 settled | pan median / 95% | JS memory |
+|---|---|---|---|---|---|---|
+| every town (now the default) | 38.1 s | 40 / 79 ms | 243 MB | 99.1 s | 37 / 87 ms | 292 MB |
+| Ankara only (?cb=ankara, the test before) | 43.1 s | 46 / 105 ms | 267 MB | 109.7 s | 50 / 127 ms | 231 MB |
+| none (?cb=0, the drawn boxes) | 33.6 s | 45 / 108 ms | 257 MB | 79.7 s | 40 / 95 ms | 244 MB |
+
+The city look on every town costs about the same as before: panning is no slower, memory within about 50 MB, and the towns finish
+baking a few seconds to about 20 s later than with drawn boxes. The settle times are long in all three because this machine was also
+running three other jobs during the test, so they are slower than a real phone would be.
