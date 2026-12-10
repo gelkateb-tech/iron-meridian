@@ -432,8 +432,23 @@
     "art-export-hd": {
       "task_id": "5a30a6eb-951f-4423-8d29-85ad5cb38063",
       "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-10T11:15:13.885Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/art-export-hd.glb",
+      "render": "glb/art-export-hd-render.img",
+      "balance_after": 1470
+    },
+    "mlrs-nato-hd": {
+      "task_id": "0fd859b6-7152-45e1-8fc8-429c65993faf",
+      "expected_cost": 40,
       "status": "running",
-      "created": "2026-12-10T11:15:13.885Z"
+      "created": "2026-12-10T11:16:42.773Z"
     }
   },
   "balance_checks": [
