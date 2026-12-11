@@ -44,7 +44,7 @@ const AIRT = process.env.AIRR || 'jet', AP = process.env.AIRR ? 'air-' + AIRT : 
 if (process.env.AIRR) JETS = [[1109, 'nato'], [1161, 'china'], [1213, 'export'], [1215, 'east'], [1048, 'europe']];
 const SHIPS = [{ at: SEA, u: { frig: 1 }, tri: true, label: 'Tripo frigate' }, { at: 3450, u: { frig: 1 }, tri: false, label: "Today's frigate" }];   // (two zones: two frigates in one zone show as one counter)
 // (round 7, SEAR=<type> (frig, sub): that type for each doctrine in its own sea zone near Turkey, today's in a sixth; each shot in turn; files sea-<type>-...)
-const ST = process.env.SEAR, SNAME = { frig: 'frigate', sub: 'submarine' }[ST] || ST;
+const ST = process.env.SEAR, SNAME = { frig: 'frigate', sub: 'submarine', crui: 'cruiser', carr: 'carrier' }[ST] || ST;
 if (ST) SHIPS.splice(0, SHIPS.length, ...[[3303, 'nato', 'NATO'], [3325, 'east', 'East'], [3450, 'china', 'China'], [3158, 'europe', 'Europe'], [3294, 'export', 'Export']].map(([at, doc, l]) => ({ at, u: { [ST]: 1 }, tri: true, doc, label: `${l} ${SNAME}` })),
   { at: 3382, u: { [ST]: 1 }, tri: false, label: `Today's ${SNAME}` });
 const DEV = { desk: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, isMobile: false, hasTouch: false },
