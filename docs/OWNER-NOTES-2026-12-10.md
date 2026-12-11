@@ -259,3 +259,9 @@ OVERNIGHT RULES (main session, pass the Tripo parts on). Don't stop working whil
 > - Check it fully: the Tripo units, the full world texture and v88's fixes all working, desktop and phone, load times on phone, no page errors.
 > - From now on, Dev Builds go there. Tell me if the claude.ai Dev Build should stay for anything.
 > - Send me the link once it's checked.
+
+## 11 Dec 06:06 UTC (owner 01:06 local): CITIES DECISION (verbatim on shots messages/2026-12-11/06-06-owner-cities-decision.md)
+Queued after hosting is live and locked: back to the v85 code-built city shapes; Gemini textures on those same buildings (cost first, balance ~$9);
+rules (levels, VP by level, growth, AI by level) stay; list anything else tied to the picture cities and ask first; park picture cities and
+rounds 3/4 on their branches; point 10 construction options (crane in code + Gemini picture) to match; three-way sheets
+(v88 / v85 plain / v85 + Gemini) at Ankara, Istanbul, Brussels, desktop and phone; owner picks before the Dev Build.
