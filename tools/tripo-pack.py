@@ -102,13 +102,15 @@ for _t, (_L, _sh) in R7G.items():
     for _d in DOCS: LADDERS[f'{_t}-{_d}'] = (f'tri-{_t}-{_d}', [round(_p * f, 2) for f in (1, 0.7, 0.25, 0.1767)])
 # the contract vehicles (as the game's 'hmv', 5.2 m, 0.62 of a tank), the aircraft (the fighter's ladder scaled) and the ships (the frigate's)
 for _t in ('mgrd', 'mmad', 'mdrn'): LADDERS[f'{_t}-merc'] = (f'tri-{_t}-merc', [round(30 * 0.62 * 9.8 / 5.2 * f, 2) for f in (1, 0.7, 0.25, 0.1767)])
-R7A = {'jet': (16.5, 0.86), 'asf': (19.5, 0.98), 'heli': (17, 0.82)}; R7S = {'frig': (7.4, 1.25), 'sub': (8.6, 1.15)}
+R7A = {'jet': (16.5, 0.86), 'asf': (19.5, 0.98), 'heli': (17, 0.82), 'drone': (10.6, 0.66), 'sdrone': (10, 0.68), 'swarm': (8, 0.62)}; R7S = {'frig': (7.4, 1.25), 'sub': (8.6, 1.15), 'crui': (8.8, 1.4), 'carr': (11, 1.7)}   # (part B1: the drones, the cruiser and the carrier)
 for _d in DOCS:
     for _t, (_L, _sh) in R7A.items():
         if (_t, _d) != ('jet', 'europe'): LADDERS[f'{_t}-{_d}'] = (f'tri-{_t}-{_d}', [round(22 * _sh * 16.5 / (0.86 * _L) * f, 2) for f in (1, 15.5 / 22, 5.5 / 22, 3.9 / 22)])
     for _t, (_L, _sh) in R7S.items():
         if (_t, _d) != ('frig', 'europe'): LADDERS[f'{_t}-{_d}'] = (f'tri-{_t}-{_d}', [round(54.4 * _sh * 7.4 / (1.25 * _L) * f, 2) for f in (1, 38.5 / 54.4, 13.6 / 54.4, 9.6 / 54.4)])
-AIR_JOBS = {j for j in LADDERS if j.split('-')[0] in ('jet', 'asf', 'heli')}; SEA_JOBS = {j for j in LADDERS if j.split('-')[0] in ('frig', 'sub')}
+# (part B2: the pose-B soldiers, one sheet for every nation, on the soldiers' ladder: the Contract Riflemen, the game's 'mcr')
+LADDERS['mcr-merc'] = ('tri-mcr-merc', [64, 45, 16, 11.3])
+AIR_JOBS = {j for j in LADDERS if j.split('-')[0] in R7A}; SEA_JOBS = {j for j in LADDERS if j.split('-')[0] in R7S}
 def sharpen(im, amt):
     a = im.getchannel('A'); rgb = im.convert('RGB').filter(ImageFilter.UnsharpMask(radius=0.8, percent=amt, threshold=1)); out = rgb.convert('RGBA'); out.putalpha(a); return out
 def ladder_sheet(name, job, ppm, air, sea):

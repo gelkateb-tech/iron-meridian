@@ -8590,6 +8590,8 @@ function tripoType(t, c){ if (!TRIPO_ON || TRIPO_AIR.has(t)) return null;   // (
   // (round 7, the roster in HD: any type with its doctrine's sheet, tri-<type>-<doctrine>; the Europe frigate of round 5 is still 'tri-frig')
   // (the contract vehicles are drawn by the game as its shared 'hmv'; a force holding one of them shows that vehicle's own sheet, the same for every nation)
   if (t === 'hmv'){ const k = ['mgrd', 'mmad', 'mdrn'].find(x => c.list.some(a => a.u && a.u[x] > 0)); const n = k && 'tri-' + k + '-merc'; return n && U3D.mapMeta(n) && tripoReady(n) ? n : null; }
+  // (the pose-B soldiers, owner 2026-12-10 16:48 B2: one sheet for every nation; the Contract Riflemen are the game's 'mcr')
+  if (t === 'mcr'){ const n = 'tri-mcr-merc'; return U3D.mapMeta(n) && tripoReady(n) ? n : null; }
   const n = t === 'sol' || t === 'mot' ? 'tri-sol-' + d : t === 'frig' && d === 'europe' ? 'tri-frig' : 'tri-' + t + '-' + d; return U3D.mapMeta(n) && tripoReady(n) ? n : null; }
 // INFANTRY WITH ITS TRANSPORT (owner 2026-12-09: "the 3 soldiers ride in it while moving, get out when stopped or fighting, and the vehicle stays
 // parked behind them"): a rifle force ('mot') whose doctrine has a Tripo transport sheet (tri-apc-<doctrine>). On the move only the vehicle shows
@@ -8636,7 +8638,8 @@ function tripoFig(t, ci, x, y, s, lut, now, alpha, rot){ const R = tripoRung(t, 
     if (Math.abs(rot) > 1e-4){ ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.drawImage(E.c, -E.L.ox*k, -E.L.oy*k, w, h); ctx.restore(); } else ctx.drawImage(E.c, x - E.L.ox*k, y - E.L.oy*k, w, h);
     ctx.globalAlpha = ga; ctx.imageSmoothingQuality = q0; }
   const b = E.L.bb[ci] || E.L.bb[0]; return {box:[x + (b[0] - E.L.ox)*k, y + (b[1] - E.L.oy)*k, x + (b[2] - E.L.ox)*k, y + (b[3] - E.L.oy)*k], lvl:E.L.lvl}; }
-function tripoJet(a){ const wt = wingT(a); if (!TRIPO_ON || (wt !== 'jet' && wt !== 'asf' && wt !== 'heli') || (window.TRIPO_IDS && !TRIPO_IDS.has(a.id)) || (window.TRIPO_GEM && TRIPO_GEM[a.id])) return null;   // (test hooks: TRIPO_JET {wing id: sheet}, e.g. 'tri-jet-hd'; TRIPO_GEM {wing id: doctrine}: that wing shows the doctrine's Gemini picture instead)
+const TRIPO_FLY = new Set(['jet', 'asf', 'heli', 'drone', 'sdrone', 'swarm']);   // (the wing types with Tripo flying sheets; part B1 added the three drones)
+function tripoJet(a){ const wt = wingT(a); if (!TRIPO_ON || !TRIPO_FLY.has(wt) || (window.TRIPO_IDS && !TRIPO_IDS.has(a.id)) || (window.TRIPO_GEM && TRIPO_GEM[a.id])) return null;   // (test hooks: TRIPO_JET {wing id: sheet}, e.g. 'tri-jet-hd'; TRIPO_GEM {wing id: doctrine}: that wing shows the doctrine's Gemini picture instead)
   // (round 7: each doctrine's own sheet, tri-<type>-<doctrine>; the Europe fighter of round 5 is 'tri-jet'. The helicopter's sheet has a spinning-rotor disc.)
   const d = tripoDoc(a.id, a.owner), t = (window.TRIPO_JET && TRIPO_JET[a.id]) || (wt === 'jet' && d === 'europe' ? 'tri-jet' : 'tri-' + wt + '-' + d); return U3D.mapMeta(t) && tripoReady(t) ? t : null; }
 function tripoAirDraw(t, a, x, y, Dp, ang, alt, bank, now, hexPx){ const M = U3D.mapMeta(t); if (!M) return null; const lut = tmLut(viewLight());

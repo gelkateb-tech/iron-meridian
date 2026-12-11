@@ -32,6 +32,9 @@ const RT = process.env.ROSTER, RNAME = { ifv: 'IFV', art: 'artillery', mlrs: 'ro
 if (RT === 'merc') GROUND.splice(0, GROUND.length, { at: 1110, u: { mgrd: 1 }, tri: true, label: 'Contract Guards' }, { at: 1160, u: { mgrd: 1 }, tri: false, label: "Today's Guards" },
   { at: 1161, u: { mmad: 1 }, tri: true, label: 'Contract Air Defence' }, { at: 1215, u: { mmad: 1 }, tri: false, label: "Today's Air Defence" },
   { at: 1048, u: { mdrn: 1 }, tri: true, label: 'Contract Drone Team' }, { at: 1213, u: { mdrn: 1 }, tri: false, label: "Today's Drone Team" });
+// (ROSTER=mrif, part B2: the first pose-B soldier, the Contract Riflemen (the same for every nation), next to today's, walking and firing)
+else if (RT === 'mrif') GROUND.splice(0, GROUND.length, { at: 1110, u: { mrif: 1 }, tri: true, label: 'Contract Riflemen' }, { at: 1160, u: { mrif: 1 }, tri: false, label: "Today's Contract Riflemen" },
+  { at: 1161, u: { mrif: 1 }, tri: true, label: 'Contract Riflemen' });
 else if (RT) GROUND.splice(0, GROUND.length, { at: 1160, u: { [RT]: 1 }, tri: false, label: `Today's ${RNAME}` },
   ...[[1110, 'nato', 'NATO'], [1048, 'europe', 'Europe'], [1161, 'china', 'China'], [1215, 'east', 'East'], [1213, 'export', 'Export']].map(([at, doc, l]) => ({ at, u: { [RT]: 1 }, tri: true, doc, label: `${l} ${RNAME}` })));
 // (AIR3=1: the owner's three-way of 2026-12-10: the Gemini picture, normal-sharp and HD)

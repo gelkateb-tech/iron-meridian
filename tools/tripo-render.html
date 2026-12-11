@@ -191,6 +191,10 @@ function rigidGun(ga, opt) { if (ga.rigid) return ga.rigid; const info = { dropp
           for (const j of l) if (!gun[j] && Math.hypot(wp[i * 3] - wp[j * 3], wp[i * 3 + 1] - wp[j * 3 + 1], wp[i * 3 + 2] - wp[j * 3 + 2]) < e) { gun[j] = 1; q.push(j); } } }
     } else for (let i = 0; i < pos.count; i++) gun[i] = dark[i] && (kneeY === null || wp[i * 3 + 1] >= kneeY) && (topY === null || wp[i * 3 + 1] <= topY) ? 1 : 0;
     for (let i = 0; i < pos.count; i++) if (gun[i]) { si.setXYZW(i, hand, 0, 0, 0); sw.setXYZW(i, 1, 0, 0, 0); info.gun++; }
+    // the muzzle (for the firing flash): the gun's point farthest from the hand, kept in the hand bone's own frame so it follows the hand
+    { const hb = m.skeleton.bones[hand], hp = hb.getWorldPosition(new T.Vector3()); let best = -1, bd = 0;
+      for (let i = 0; i < pos.count; i++) if (gun[i]) { const d = Math.hypot(wp[i * 3] - hp.x, wp[i * 3 + 1] - hp.y, wp[i * 3 + 2] - hp.z); if (d > bd) { bd = d; best = i; } }
+      if (best >= 0) { const w = new T.Vector3(wp[best * 3], wp[best * 3 + 1], wp[best * 3 + 2]); hb.updateMatrixWorld(true); info.muzzle = hb.worldToLocal(w).toArray(); info.handName = hb.name; } }
     si.needsUpdate = sw.needsUpdate = true; });
   console.log('rigid gun', JSON.stringify(info)); return (ga.rigid = info); }
 window.bones = async url => { const ga = await load(url); const n = []; ga.scene.traverse(o => { if (o.isBone) n.push(o.name); }); return n; };
@@ -208,7 +212,7 @@ window.render = async job => {
       if (job.tones) root.traverse(o => { if (o.isMesh && o.material.map) { o.material = o.material.clone(); o.material.map = recolour(o.material.map, job.tones, job.srcTones); } });
       const g = prep(root, { size: job.size * (m.k || 1), axis: 'y', yaw: job.yaw }); g.position.set(m.x, 0, m.z); g.userData.turn = m.turn || 0;
       let mixer = null, action = null; if (ga.animations && ga.animations.length) { mixer = new T.AnimationMixer(root); action = mixer.clipAction(ga.animations[0]); action.play(); }
-      let hand = null; root.traverse(o => { if (!hand && o.isBone && o.name === (job.handBone || "R_Hand")) hand = o; });
+      let hand = null; root.traverse(o => { if (!hand && o.isBone && o.name === (job.handBone || (job.rigidInfo && job.rigidInfo.handName) || "R_Hand")) hand = o; });
       const fx = job.squadFlash ? flash() : null; if (fx) { fx.visible = false; S.add(fx); }
       items.push({ g, mixer, action, clip: ga.animations && ga.animations[0], phase: m.phase || 0, hand, fx }); }
   } else items.push({ g: prep(gl.scene.clone(true), { size: job.size, axis: job.axis || 'xz', yaw: job.yaw, tint: job.tint, sink: job.sink, rotor: job.rotor }) });
@@ -226,12 +230,14 @@ window.render = async job => {
     holder.rotation.y = Math.PI / 2 - f.d * Math.PI * 2 / f.dirs;
     for (const it of items) {
       if (it.mixer && it.clip) { const dur = it.clip.duration, w = job.clipWin || [0, 1], u = (f.t + it.phase) % 1; it.mixer.setTime((w[0] + u * (w[1] - w[0])) * dur); it.u = u; }
+      else if (job.kind === 'squad') it.u = ((f.t || 0) + it.phase) % 1;   // (a squad without a clip, e.g. the rigid-gun soldiers' firing frames: the flash still runs on the frame's time)
       it.g.position.y = f.bob || 0; it.g.rotation.x = f.pitch || 0; it.g.rotation.y = it.g.userData.turn || 0; it.g.rotation.z = f.bank || 0;
       if (job.kind === 'tank') it.g.position.z = -(f.recoil || 0);
     }
     holder.updateMatrixWorld(true);
     if (job.debug) for (const it of items) { const hb = it.g.getObjectByName('Hip'), w = new T.Vector3(); if (hb) hb.getWorldPosition(w); console.log('dbg', f.t.toFixed(2), 'hip', w.toArray().map(v => v.toFixed(2)).join(','), 'hand', !!it.hand, 'u', (it.u||0).toFixed(2)); }
-    for (const it of items) if (it.fx) { const on = it.u < 0.16 && it.hand; it.fx.visible = !!on; if (on) { const hp = new T.Vector3(); it.hand.getWorldPosition(hp);
+    for (const it of items) if (it.fx && job.rigidInfo && job.rigidInfo.muzzle) { const on = it.u < 0.16 && it.hand; it.fx.visible = !!on; if (on) { it.fx.position.copy(it.hand.localToWorld(new T.Vector3(...job.rigidInfo.muzzle))); it.fx.scale.setScalar(job.squadFlash * (1 - it.u / 0.16 * 0.5)); } }
+    else     for (const it of items) if (it.fx) { const on = it.u < 0.16 && it.hand; it.fx.visible = !!on; if (on) { const hp = new T.Vector3(); it.hand.getWorldPosition(hp);
       const fw = new T.Vector3(0, 0, 1).applyQuaternion(it.g.getWorldQuaternion(new T.Quaternion())).multiplyScalar(-0.55 * Math.sign(Math.cos(job.yaw || 0)) );
       it.fx.position.copy(hp).add(fw); it.fx.position.y += 0.05; it.fx.scale.setScalar(job.squadFlash * (1 - it.u / 0.16 * 0.5)); } }
     if (f.flash && job.muzzle) { const p = new T.Vector3(...job.muzzle); holder.localToWorld(p); fl.position.copy(p); fl.scale.setScalar(f.flash * job.flashSize); fl.visible = true; flL.position.copy(p); flL.intensity = 2.5 * f.flash; }

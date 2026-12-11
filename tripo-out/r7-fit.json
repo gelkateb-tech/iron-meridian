@@ -27,6 +27,54 @@
   "tint": 0.45,
   "yaw": 4.712389
  },
+ "carr-china": {
+  "tint": 0.64
+ },
+ "carr-east": {
+  "tint": 1.01
+ },
+ "carr-europe": {
+  "tint": 1.05
+ },
+ "carr-export": {
+  "tint": 0.49
+ },
+ "carr-nato": {
+  "tint": 0.57,
+  "yaw": 3.141593
+ },
+ "crui-china": {
+  "tint": 0.92
+ },
+ "crui-east": {
+  "tint": 1.9,
+  "yaw": 3.141593
+ },
+ "crui-europe": {
+  "tint": 2.14
+ },
+ "crui-export": {
+  "tint": 1.39
+ },
+ "crui-nato": {
+  "tint": 1.67
+ },
+ "drone-china": {
+  "tint": 0.52
+ },
+ "drone-east": {
+  "tint": 0.74
+ },
+ "drone-europe": {
+  "tint": 0.4
+ },
+ "drone-export": {
+  "tint": 0.73
+ },
+ "drone-nato": {
+  "tint": 0.57,
+  "yaw": 0.0
+ },
  "frig-china": {
   "tint": 0.73,
   "yaw": 3.141593
@@ -93,6 +141,23 @@
  "mmad-merc": {
   "tint": 0.86
  },
+ "sdrone-china": {
+  "tint": 0.55
+ },
+ "sdrone-east": {
+  "tint": 0.44
+ },
+ "sdrone-europe": {
+  "tint": 1.05,
+  "yaw": 4.712389
+ },
+ "sdrone-export": {
+  "tint": 0.59
+ },
+ "sdrone-nato": {
+  "tint": 0.36,
+  "yaw": 4.712389
+ },
  "sub-china": {
   "tint": 0.53,
   "yaw": 3.141593
@@ -108,5 +173,25 @@
  },
  "sub-nato": {
   "tint": 0.83
+ },
+ "swarm-china": {
+  "tint": 0.57,
+  "yaw": 4.712389
+ },
+ "swarm-east": {
+  "tint": 0.8,
+  "yaw": 4.712389
+ },
+ "swarm-europe": {
+  "tint": 0.93,
+  "yaw": 4.712389
+ },
+ "swarm-export": {
+  "tint": 0.87,
+  "yaw": 4.712389
+ },
+ "swarm-nato": {
+  "tint": 0.39,
+  "yaw": 4.712389
  }
 }

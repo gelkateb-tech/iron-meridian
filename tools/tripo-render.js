@@ -83,25 +83,33 @@ for (const [t, [L, sh, gun, gh]] of Object.entries(R7G)) for (const doc of DOCS)
 for (const t of ['mgrd', 'mmad', 'mdrn']) r7Ground(`${t}-merc`, `/tripo-out/glb/${t}-merc-hd.glb`, 5.2, 0.62, false, null);   // (no muzzle flash: the Guards' roof gun points sideways in its model, so a flash could not sit at its muzzle; a small rock, the game draws the shot)
 // AIRCRAFT as the fighter (32 headings x level / banking left / banking right), each sized from TMG at the fighter's sharpness (the helicopter banks
 // less). The helicopter's still blades are replaced by a spinning-rotor disc (tripo-render.html addRotorDisc; rotorCut in r7-fit.json if 'auto' misjudges).
-const R7A = { jet: [16.5, 0.86], asf: [19.5, 0.98], heli: [17, 0.82] };
+const R7A = { jet: [16.5, 0.86], asf: [19.5, 0.98], heli: [17, 0.82], drone: [10.6, 0.66], sdrone: [10, 0.68], swarm: [8, 0.62] };   // (part B1, 2026-12-11: the three drones, sizes from the game's TMG)
+const R7BANK = { heli: 0.4, drone: 0.7, sdrone: 0.7, swarm: 0.7 };   // (a bank's share of the fighter's: the helicopter and the drones lean less)
 const airPpm = (L, sh) => +(JET.ppm * sh * JET.size / (0.86 * L)).toFixed(2);
 for (const [t, [L, sh]] of Object.entries(R7A)) for (const doc of DOCS) {
   if (t === 'jet' && doc === 'europe') continue;   // (the Europe fighter: round 5, JOBS.jet)
   const id = `${t}-${doc}`, base = { ...JET, glb: `/tripo-out/glb/${id}-hd.glb`, size: L, ppm: airPpm(L, sh), half: JET.half * L / JET.size, yaw: fit(id, 'yaw', JET.yaw), tint: fit(id, 'tint', 0),
     ...(t === 'heli' ? { rotor: { cut: fit(id, 'rotorCut', 'auto') } } : {}) };
-  JOBS[id] = { ...base, frames: range(32, d => [0, -0.42, 0.42].map(bank => ({ d, dirs: 32, bank: t === 'heli' ? bank * 0.4 : bank }))).flat(), groups: { level: [0, 1], left: [1, 1], right: [2, 1] }, dirs: 32 };
+  JOBS[id] = { ...base, frames: range(32, d => [0, -0.42, 0.42].map(bank => ({ d, dirs: 32, bank: bank * (R7BANK[t] || 1) }))).flat(), groups: { level: [0, 1], left: [1, 1], right: [2, 1] }, dirs: 32 };
   JOBS[id + '-peek'] = { ...peekOf(base, 12), kind: 'tank' };   // (on the ground, so the shadow shows which way is up and forward)
 }
 // SHIPS as the frigate (16 headings x 2 under way + 4 firing), the hull under the waterline cut away; the surfaced submarine rides deeper
-const R7S = { frig: [7.4, 1.25, 0.14], sub: [8.6, 1.15, 0.4] };
+const R7S = { frig: [7.4, 1.25, 0.14], sub: [8.6, 1.15, 0.4], crui: [8.8, 1.4, 0.14], carr: [11, 1.7, 0.14] };   // (part B1: the cruiser and the carrier, sizes from TMG)
 for (const [t, [L, sh, sink]] of Object.entries(R7S)) for (const doc of DOCS) {
   if (t === 'frig' && doc === 'europe') continue;   // (the Europe frigate: round 5, JOBS.frig)
   const id = `${t}-${doc}`, base = { ...FRIG, glb: `/tripo-out/glb/${id}-hd.glb`, size: L, ppm: +(FRIG.ppm * sh * FRIG.size / (1.25 * L)).toFixed(2), half: FRIG.half * L / FRIG.size,
     flashSize: FRIG.flashSize * L / FRIG.size, sink: fit(id, 'sink', sink), yaw: fit(id, 'yaw', FRIG.yaw), tint: fit(id, 'tint', 0) };
-  JOBS[id] = { ...base, frames: range(16, d => [...range(2, f => ({ d, dirs: 16, ...frigSail(f) })), ...range(4, f => ({ d, dirs: 16, ...(t === 'sub' ? { pitch: [-0.006, -0.003, 0, 0][f] } : frigFire(f)) }))]).flat(), groups: { drive: [0, 2], fire: [2, 4] }, dirs: 16 };
+  JOBS[id] = { ...base, frames: range(16, d => [...range(2, f => ({ d, dirs: 16, ...frigSail(f) })), ...range(4, f => ({ d, dirs: 16, ...(t === 'sub' || t === 'carr' ? { pitch: [-0.006, -0.003, 0, 0][f] } : frigFire(f)) }))]).flat(), groups: { drive: [0, 2], fire: [2, 4] }, dirs: 16 };
   JOBS[id + '-peek'] = peekOf(base, 20);
 }
 
+// THE POSE-B SOLDIERS (owner 2026-12-10 16:48 B2: "a little movement in the hands and the feet walking ... The gun has to move with the hands and never
+// bend"): walking frames from the walk clip with the rigid gun (tripo-render.html rigidGun); firing frames from the rig's own standing pose (the low
+// ready) with the flash at the muzzle. One sheet for every nation for the Contract Riflemen (the game's 'mcr'). (yaw 1.5 pi: this rig faces a quarter
+// turn from soldier C's, checked round all 8 directions)
+const SOLB = { 'mcr-merc': 'mrif' };
+for (const [job, k] of Object.entries(SOLB)) JOBS[job] = { kind: 'squad', ...SOL, yaw: 1.5 * Math.PI, members: SQUAD, rigidGun: {}, glb: `/tripo-out/glb/solb-${k}-walk.glb`,
+  parts: [['walk', `/tripo-out/glb/solb-${k}-walk.glb`], ['fire', `/tripo-out/glb/solb-${k}-rig.glb`]], frames: solFrames, groups: { walk: [0, 8], fire: [8, 6] }, dirs: 8 };
 // the rigid-gun walk (owner 2026-12-10 16:48 B2), tried on a rigged walk clip: one soldier, 8 walking frames, side-on (d 2 of 8) and three-quarter (d 1)
 for (const [nm, rg] of [['solrig-test', {}], ['solrig-base', null]]) JOBS[nm] = { kind: 'squad', ...SOL, ppm: 110, half: 1.6, glb: process.env.SOLRIG || SOLGLB.walk, glbAnim: process.env.SOLRIG || SOLGLB.walk,
   yaw: +(process.env.SOLYAW || 0), members: [{ x: 0, z: 0, phase: 0, turn: 0, k: 1 }], rigidGun: rg && (process.env.SOLDARK ? { dark: +process.env.SOLDARK } : rg),
@@ -121,7 +129,7 @@ JOBS.peek = { kind: 'tank', glb: process.env.PEEK || '/tripo-out/glb/jet-model.g
       if (job.kind === 'ship') { const [b0, b1] = pr.box, L = b1[2] - b0[2]; job.muzzle = [0, (b1[1] - b0[1]) * 0.3, b1[2] - 0.2 * L]; } }   // (a ship: its bow gun, a fifth of its length back from the bow, at deck height)
     let i = 0, meta = null;
     // the squad: walking frames from the walk clip, firing frames from the fire clip (each its own GLB, the same skeleton and mesh)
-    const parts = job.split ? [['walk', SOLGLB.walk], ['fire', SOLGLB.fire]] : [[null, null]];
+    const parts = job.parts || (job.split ? [['walk', SOLGLB.walk], ['fire', SOLGLB.fire]] : [[null, null]]);
     for (const [anim, glb] of parts) {
       const fr = job.frames.filter(f => !anim || f.anim === anim), idx = job.frames.map((f, k) => (!anim || f.anim === anim) ? k : -1).filter(k => k >= 0);
       const j2 = { ...job, frames: fr }; if (glb) { j2.glb = glb; j2.glbAnim = glb; }
