@@ -119,6 +119,7 @@ Start here in a fresh session. Read in this order:
 - Clouds point 9 (rain storms are rules: they ground aircraft and slow forces): a keep them shown another way / b draw rain like the blizzards / c remove rain storms from the rules.
 - Tripo: all nations' units; the old look flashing before a sheet loads; mixed looks.
 - Tripo picks (shots/2026-12-10/tripo-redo/, reply messages/2026-12-10/22-43-reply-tripo.md): sheets 01-09 old or new per unit; sheet 10 soldier pictures (SF, Paratroopers; Marines new or old); Rocket Artillery or SAM option 1 (11) or 2 (12). Tripo still 30 credits; nothing built.
+- Cities v85 (cities-v85-1211): keep v85 fixed sizes, or v85 buildings that grow with the level (?citylv=1)?
 - City size table (docs/CITY-*.md, the cities test report). Growth 1%/day. Supertall.
 - Cities: denser plans inside the smaller towns, or bigger towns (round 3 sheets; round 4 shows the denser option).
 - Dug-in icon zoom: 122 now (fade to 136), or 90, or 60 (shots/2026-12-10/fixes-a4a5/).
