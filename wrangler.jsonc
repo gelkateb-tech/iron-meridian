@@ -1,6 +1,7 @@
 // The Cloudflare Dev Build (owner 2026-12-10 20:10: hosting on Cloudflare, behind a Cloudflare Access login).
-// A Worker with static assets only: no script runs, Cloudflare serves the files of dist/test (the test build: developer mode and test hooks,
-// as on the claude.ai Dev Build). Workers Builds (the Git connection in the dashboard) runs:
+// A Worker with static assets: Cloudflare serves the files of dist/test (the test build: developer mode and test hooks, as on the claude.ai
+// Dev Build). tools/cf-worker.js runs first on every request so the Access login always applies (an assets-only Worker stayed open with
+// Access on, 11 Dec), and refuses any request without Access's login token. Workers Builds (the Git connection in the dashboard) runs:
 //   build command   node tools/build.js --cloudflare --quiet
 //   deploy command  npx wrangler deploy
 // The Worker's name in the dashboard must be the name below. Only the production branch deploys; non-production branch builds stay off
@@ -8,8 +9,11 @@
 {
   "name": "iron-meridian",
   "compatibility_date": "2026-12-01",
+  "main": "tools/cf-worker.js",
   "assets": {
-    "directory": "./dist/test"
+    "directory": "./dist/test",
+    "binding": "ASSETS",
+    "run_worker_first": true
   },
   "workers_dev": true,
   "preview_urls": false
