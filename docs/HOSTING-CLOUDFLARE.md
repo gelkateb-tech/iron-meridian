@@ -69,3 +69,5 @@ With Access turned on for workers.dev, the assets-only Worker still answered 200
 the workflow's probe). Fix: `tools/cf-worker.js` runs first on every request (`assets.run_worker_first`), so Access applies; it also refuses
 (403 "Locked") any request without Access's login token header. After the deploy the probe gets 302 to the Access login. Each request now
 counts against the Workers Free 100,000 requests a day (a game load is about 150-250 requests).
+Owner's finding (11 Dec): the Access application's scope was "Previews only"; switching it to "All traffic" made the login apply. The owner
+kept the rule "Cloudflare account" (members of his Cloudflare account). Login confirmed by the owner in a fresh private window.
