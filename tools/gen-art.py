@@ -994,6 +994,57 @@ LOBBY_PICS['lb-pe-flag'] = _lb('cut', '1:1', '1K', LB_SB_REF, SB_FRAME_PE + "The
     "truce on a slim brown wooden pole, the pole standing slightly slanted, the pure white cloth waving to the right with two soft folds and "
     "light grey-blue shading, no emblem or marking at all on it. The panel behind it is a calm mid-blue so the white cloth stands out strongly." + SB_TAIL_PE)
 for _n in ('lb-pe-dove', 'lb-pe-hand', 'lb-pe-flag'): LOBBY_PICS[_n]['flat'] = True
+# ---- ICONS 1211 (owner, 11 December 02:02, points 6 and 7): doctrine emblem options and the diplomacy relation icons. Candidates only, nothing wired.
+# Emblems: lb-em-<nato|east|china|europe|export>-<a|b|c> (the shield button, its panel in the group's colour). Diplomacy: lb-dp-<rel>-f (framed, as lb-pe-dove)
+# and lb-dp-<rel>-b (bold, no frame, for the small list size); the framed peace icon is lb-pe-dove (the owner's pick), lb-dp-peace-b its bold twin.
+# tools/prep-icons-1211.py makes the candidates in assets/art-src/cand-icons-1211/ (not assets/art: the build is at its file limit).
+_SB_BASE = SB_FRAME_PE.split(" It must read as ")[0].replace("Only the painted picture inside the panel differs.", "Only the picture inside the panel (and the panel's colour) differs.")
+SB_TAIL_G = " No text, no letters, no numbers, no real flags, no real emblems or insignia, no stars, no crosses. No outer glow or shadow plate outside the frame: the frame itself is the outline."
+EM_COL = {'nato': 'a calm strong blue', 'east': 'a deep crimson', 'china': 'a warm gold-yellow', 'europe': 'a deep teal', 'export': 'a warm sand-tan'}
+EM_DESIGN = {
+  'nato-a': "two bold white-silver chevrons stacked and pointing up, like a rising double rank mark, filling the panel",
+  'nato-b': "one big faceted cut gem, a white-cyan diamond seen from the front with bright facets, filling the panel (quality)",
+  'nato-c': "one big upright silver spearhead pointing up, with a bright centre ridge, filling the panel (precision)",
+  'east-a': "one big white six-sided shield with a smaller crimson shield inside it, filling the panel",
+  'east-b': "a tight three-by-three grid of nine identical small white-silver round shields, big and evenly spaced (massed numbers)",
+  'east-c': "a steel tank-trap hedgehog: three thick gunmetal beams crossed in the middle like a star of six points, bold and heavy",
+  'china-a': "one big dark-red triangle with a round gold dot in its middle, on the gold panel, filling the panel",
+  'china-b': "one big gunmetal cogwheel with eight thick teeth and a round hub hole, filling the panel (production)",
+  'china-c': "one big dark steel blacksmith's anvil seen from the side with two bright orange sparks above it (production)",
+  'europe-a': "a white open ring (a gap at the top right) crossed by one thick horizontal white bar through its middle, filling the panel",
+  'europe-b': "a white hexagonal microchip node: a bold hexagon with a glowing core and three short thick circuit lines running out of its sides (technology)",
+  'europe-c': "a white satellite dish seen from the side, tilted, with a short mast and three bold radio arcs coming out of it (technology)",
+  'export-a': "a white globe: a bold circle with two curved meridian lines and one equator line, filling the panel",
+  'export-b': "one stout round stone watchtower with battlements at the top and a small arched door, white-cream stone (home guard)",
+  'export-c': "a bold arched fortress gateway seen from the front, cream stone, with a dark open door and a small flag-less tower on each side (home guard)",
+}
+for _k, _d in EM_DESIGN.items():
+    _g = _k.split('-')[0]
+    LOBBY_PICS[f'lb-em-{_k}'] = _lb('cut', '1:1', '1K', LB_SB_REF, _SB_BASE + f" It is a doctrine emblem: very bold, very simple, one big shape that fills most of the panel, high contrast, no fine detail, readable at 24 pixels. The painted picture inside: {_d}. The panel behind it is {EM_COL[_g]}, a rich but not neon colour, so the picture stands out strongly." + SB_TAIL_G)
+    LOBBY_PICS[f'lb-em-{_k}']['flat'] = True
+DP_REF = ['assets/art-src/lb-pe-dove.png']   # the framed dove the owner picked: picture 1 of every framed relation icon
+DP_THING = {
+  'war': "a bold glossy fiery orange-red explosion burst with a yellow-white core and sharp pointed rays, like a blast star",
+  'truce': "a plain white flag of truce on a slim brown wooden pole, the pole slightly slanted, the pure white cloth waving to the right with two soft folds, no marking on it",
+  'peace': "a glossy painted white dove in flight, wings raised and spread, seen from the side, holding a small green olive branch with a few leaves in its beak",
+  'nap': "a rolled parchment treaty scroll tied with a red ribbon and sealed with a big round gold wax seal, no writing on it, tilted a little",
+  'pass': "a red-and-white striped road barrier boom raised up into the open position beside its post, with a bold green arrow passing under it to the right",
+  'ally': "one big open eye in white and light blue with a dark round pupil, with a bold bright cyan signal arc on each side (shared eyes, shared intelligence)",
+}
+for _r, _t in DP_THING.items():
+    if _r != 'peace':
+        LOBBY_PICS[f'lb-dp-{_r}-f'] = _lb('cut', '1:1', '1K', DP_REF, "Picture 1 is a finished button of a set, with a painted white dove inside. " + _SB_BASE.replace("Picture 1 is a finished button of a set: draw ONE more button of the same set, with exactly", "Draw ONE more button of the same set, with exactly") + f" It is the icon of a diplomatic relation: very bold, very simple, one big shape that fills most of the panel, high contrast, no fine detail, readable at 24 pixels, painted in exactly the same glossy style, outline weight and shading as the dove. The painted picture inside: {_t}. The panel behind it is a calm mid-blue like the dove's." + SB_TAIL_G)
+        LOBBY_PICS[f'lb-dp-{_r}-f']['flat'] = True
+DP_BOLD = ("Draw ONLY the painted picture, with NO frame, NO shield, NO panel and NO background shape: just the object itself on the flat grey. It is the bold small-size "
+    "version of the picture in the attached button(s): the same painted subject and the same colours and glossy painted style, but simpler, chunkier and heavier: one "
+    "chunky silhouette, much thicker dark navy outline (about 4 percent of the picture's width), far fewer details, larger shapes, strong contrast, filling about 85 "
+    "percent of the frame. It must still read clearly at 16 pixels on a dark background. ")
+for _r, _t in DP_THING.items():
+    _f = 'assets/art-src/lb-pe-dove.png' if _r == 'peace' else f'assets/art-src/lb-dp-{_r}-f.png'
+    LOBBY_PICS[f'lb-dp-{_r}-b'] = _lb('cut', '1:1', '1K', [_f] + ([] if _r == 'peace' else ['assets/art-src/lb-dp-peace-b.png']),
+        ("Picture 1 is a finished button of a set with its painted picture. " + ("" if _r == 'peace' else "Picture 2 is the bold unframed dove of the same set: the new picture must match its weight, outline and style. ")) + DP_BOLD +
+        f"The subject: {_t}." + SB_TAIL_G.split(" No outer glow")[0] + " No glow, shadow plate or frame around it: the outline of the object itself is its edge.")
+    LOBBY_PICS[f'lb-dp-{_r}-b']['flat'] = True
 LB_OUT = {'21:9': (1680, 560), '1:1': (512, 512), '2:3': (480, 720), '16:9': (800, 450)}   # --prep-lobby sizes (a 21:9 picture: its middle 3:1 strip)
 LB_REVIEW = (
     "You are the quality checker for the menu and shop pictures of a strategy game. Picture 1 is the NEW picture to check. {refs}\n\n"
