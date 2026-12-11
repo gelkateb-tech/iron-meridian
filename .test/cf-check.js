@@ -9,7 +9,7 @@ const BASE = process.argv[2] || 'http://127.0.0.1:8788/', OUT = process.argv[3] 
 const DEVS = { desktop: { viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 }, phone: { ...devices['iPhone 13'] } };
 (async () => {
   const b = await chromium.launch(), report = {};
-  for (const [tag, dev] of Object.entries(DEVS)){
+  for (const [tag, dev] of Object.entries(DEVS).filter(([t]) => !process.env.CF_ONLY || process.env.CF_ONLY === t)){
     const ctx = await b.newContext(dev), p = await ctx.newPage(), R = report[tag] = {errors:[], failed:[], maptex:{ok:0, bytes:0}, tri:{ok:0, bytes:0}, all:{n:0, bytes:0}};
     p.on('pageerror', e => R.errors.push('pageerror: ' + e.message));
     p.on('console', m => { if (m.type() === 'error') R.errors.push('console: ' + m.text().slice(0, 200)); });
@@ -21,7 +21,7 @@ const DEVS = { desktop: { viewport: { width: 1600, height: 900 }, deviceScaleFac
     p.on('requestfailed', r => R.failed.push('failed ' + r.url().replace(BASE, '') + ' ' + (r.failure() || {}).errorText));
     // three.js (the globe) comes from cdnjs on the real host; this container cannot reach it, so a local run serves the repo's copy of the same file
     if (process.env.CF_LOCAL_THREE) await p.route('https://cdnjs.cloudflare.com/**', r => r.fulfill({ path: __dirname + '/../tools/vendor/three.min.js', contentType: 'application/javascript' }));
-    if (tag === 'phone'){ const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); }
+    const cdp = await ctx.newCDPSession(p); if (tag === 'phone') await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     const t0 = Date.now(); await p.goto(BASE, { waitUntil: 'load', timeout: 120000 }); R.loadMs = Date.now() - t0;
     await pickNation.toPicker(p); R.lobbyMs = Date.now() - t0;
     await pickNation(p, 'Germany'); await p.click('[data-act="begin"]'); await p.click('[data-act="start"]');
@@ -31,9 +31,13 @@ const DEVS = { desktop: { viewport: { width: 1600, height: 900 }, deviceScaleFac
     R.tripoOn = await p.evaluate(() => typeof TRIPO !== 'undefined' ? !!TRIPO : null);
     // zoom in with the map's own + button (the camera is inside the page's closure, out of reach over http), after a tap on the player's first
     // force in the Command panel's list (the camera goes to it); each step: wait for the ground pages and the unit sheets, then a shot
-    const row = p.locator('text=1st Infantry Division').first(); if (await row.count()){ await row.click().catch(() => {}); await p.waitForTimeout(2500); }
+    const W = dev.viewport.width, H = dev.viewport.height;
+    const row = p.locator('text=1st Infantry Division').first(); if (await row.isVisible().catch(() => false)){ await row.click().catch(() => {}); await p.waitForTimeout(2500); }
+    else { const B = await p.evaluate(() => { const e = [...document.querySelectorAll('*')].find(n => n.children.length === 0 && n.textContent.trim() === 'Berlin'); if (!e) return null; const r = e.getBoundingClientRect(), x = r.x + r.width/2, y = r.y + r.height/2; return x > 10 && y > 60 && x < innerWidth - 10 && y < innerHeight - 80 ? [x, y] : null; }) || [W/2, H/2];
+      if (B){ await cdp.send('Input.synthesizePinchGesture', { x: B[0], y: B[1], scaleFactor: 2.2, relativeSpeed: 600, gestureSourceType: 'touch' }); await p.waitForTimeout(1500); } }   // (a phone: pinch out on Berlin's name)
     for (const [i, presses] of [[2, 2], [3, 2], [4, 2], [5, 2]]){
-      const m0 = R.maptex.ok, t0 = R.tri.ok; for (let k = 0; k < presses; k++){ await p.click('#zin').catch(() => {}); await p.waitForTimeout(700); }
+      const m0 = R.maptex.ok, t0 = R.tri.ok; for (let k = 0; k < presses; k++){ if (await p.locator('#zin').isVisible().catch(() => false)) await p.click('#zin');   // (the + button; a phone has none: a two-finger pinch out)
+        else await cdp.send('Input.synthesizePinchGesture', { x: W/2, y: H/2, scaleFactor: 1.8, relativeSpeed: 600, gestureSourceType: 'touch' }); await p.waitForTimeout(700); }
       await p.waitForTimeout(9000); await p.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove()));
       await p.screenshot({ path: `${OUT}/${tag}-${i}-zoom.jpg`, quality: 80 }); (R.zooms || (R.zooms = [])).push({step:i, newPages:R.maptex.ok - m0, newTri:R.tri.ok - t0}); }
     R.mb = +(R.all.bytes/1048576).toFixed(1); R.maptex.mb = +(R.maptex.bytes/1048576).toFixed(2); R.tri.mb = +(R.tri.bytes/1048576).toFixed(2); delete R.all.bytes; delete R.maptex.bytes; delete R.tri.bytes;
