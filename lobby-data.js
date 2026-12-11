@@ -44,7 +44,7 @@ function rankOf(profile){
 }
 
 // ---- one game's figures, from a save object (the live state or a parsed save: both have the same fields; docs/LOBBY.md 4.4).
-// VP = land provinces held (D20 changes only this function); rank from the last daily history row; unread = the in-game Diplomacy badge's count.
+// VP: see below (D20 changes only this function); rank from the last daily history row; unread = the in-game Diplomacy badge's count.
 // (vpNow: the seat's VP as the rules count them, rules/state.js winHeld, when the game is open. From a save alone: the nations world counts
 // victory points, a city its level (the save's clv) and any other land province 1; the classic world its land provinces)
 function gameMeta(s, vpNeed, vpNow){
