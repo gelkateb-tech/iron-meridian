@@ -34,7 +34,10 @@ Gemini: log every batch with the running total since the top-up; stop and ask if
 4. World texture: smoother finish at the closest phone zoom (5).
 5. Doctrine emblems (6) and diplomacy icons (7) (Gemini; Sonnet medium; options, owner picks).
 6. Explosions (1) (Opus high; examples in the game first). 7. Missiles CoN style (2) (Opus high; plan first, owner OK before building).
-8. Hospital growth number (11, proposal). 9. Unit pictures from the 3D models (8) once all Tripo models are done.
+8. Answers PART 1 (owner 03:45, written 01:25): hospitals + field hospital (Opus high; uses the existing Gemini pictures; growth boost = part 2 point 11; show before a Dev Build);
+   win limits by proportion (Opus high; 25% of the day 25-30 world VP, coalitions per COAL_VP_F); weather (Sonnet medium: no rain storms, blizzards look-only,
+   snow clouds over the far north, globe keeps clouds); Tripo loading (background download from the menu on, progress bar, player's area first,
+   cached on the device, soft fade-in). City growth 1%/day OK. 9. Unit pictures from the 3D models (8) once all Tripo models are done.
 Kept as they are: side buttons (9), today's research header (6). Branches: quick-fixes-1130, qf-badges, xp-ranks are fully in master (all their commits are ancestors of master).
 
 **2026-12-09 12:40 status: Dev Build v85 published (master 2796c2b): Step 1a (deselect, phone long-press fix, old red), art-gold-g2's tool settings, proposals-1202's docs. No job is running. Next: Step 1b (with the owner's part 3 additions) in a fresh session (docs/HANDOFF.md).**
