@@ -10357,6 +10357,113 @@ function bnCrane(q, e, w, h, T, q0, now, ga){ const M = BNMETA['bn-crane'], hc =
   const wc = hc*M.w/M.h, fx = q.x + (q.mir ? -1 : 1)*w*0.2, fy = q.y - h*0.16; ctx.globalAlpha = ga*q.a; ctx.drawImage(c, fx - M.ax*wc, fy - M.ay*hc, wc, hc); ctx.globalAlpha = ga;
   const pf = bnProg(e), r = bnStageAt(q.p + ':' + e.k, pf < 1/3 ? 0 : pf < 2/3 ? 1 : 2, now);
   if (!saverOn() && !afxReduced() && now - r.t < BN_PUFF){ bnPuff(q.x, q.y, w*0.3, (now - r.t)/BN_PUFF, ga*q.a, q.p % 7); animFast(); } }
+/* ---- CONSTRUCTION, the new options (owner 10 Dec 17:10 point 10; to match the v85 code-built towns, owner 11 Dec 01:06 point 5). Behind
+   ?cons=1|2|3|g, off by default (today's three construction pictures and the progress ring stay until the owner picks). With it on: no yellow
+   progress ring (the time left stays in the building's panel), and a new building's site is built in code, in the towns' own light (from the
+   upper left, lit faces lighter): the dug plot, a concrete frame going up floor by floor with the progress (its lower floors walled, the top
+   ones open), scaffolding with green netting round its working floors, rising with it, one or two trucks (a tipper going to and fro, a mixer
+   with its drum turning), puffs of dust, and a crane:
+     1: a tower crane, yellow lattice, its jib slewing slowly and its trolley running in and out, a load on the hook
+     2: a luffing-jib crane, red and white, its jib rising and falling as it slews
+     3: a mobile crane truck at the plot's edge, its boom lifting
+     g: the Gemini crane picture (assets/art/c85-atlas.webp, c85crane-tower, mirrored by the site), the hook's cable and load in code
+   A level going up: the same crane behind the building (in place of today's picture crane). Everything stands still with the Battery saver or
+   reduced motion (and asks for no frames); while moving it asks only for ambient frames (animAmb: 10 fps with the saver's rules, rests when idle).
+   A Naval Yard's site stays today's (its pictures stand half on the water). */
+const CONS = {v:(typeof location !== 'undefined' && (location.search.match(/[?&]cons=([123g])\b/) || [])[1]) || '', pic:null};
+function consPicLoad(){ if (CONS.pic !== null) return CONS.pic; CONS.pic = false; const im = new Image();
+  im.onload = () => { const r = C85_ATLAS['crane-tower']; if (!r) return; const c = document.createElement('canvas'); c.width = r[2]; c.height = r[3]; c.getContext('2d').drawImage(im, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+    let bx = 0, by = 0; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;   // (the mast's foot: the lowest opaque row's middle)
+    for (let y = c.height - 1; y >= 0 && !by; y--){ let n = 0, s = 0; for (let x = 0; x < c.width; x++) if (d[(y*c.width + x)*4 + 3] > 128){ n++; s += x; } if (n > 3){ by = y; bx = s/n; } }
+    CONS.pic = {c, fx:bx/c.width, fy:by/c.height}; redraw(); };
+  im.src = 'assets/art/c85-atlas.webp'; return false; }
+const consMoving = () => !saverOn() && !afxReduced();
+// iso on the map at (x, y), a unit of U px: ground (u, v), height z px
+const consIso = (x, y, U) => (u, v, z = 0) => [x + (u - v)*U, y + (u + v)*U*0.5 - z];
+function consPoly(P, col){ ctx.fillStyle = col; ctx.beginPath(); P.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); }
+// a crane of kind k ('1' tower, '2' luffing, '3' mobile, 'g' picture) with its foot at (fx, fy), unit U px, mast Hc px, the hook down to hz px
+// above the foot; t: the animation clock (ms); C: colour maker
+function consCrane(k, fx, fy, U, Hc, hz, t, C, mir){ const I = consIso(fx, fy, U), lw = Math.max(0.6, U*0.035), sl = (mir ? Math.PI : 0) + 2.4 + 0.55*Math.sin(t/7300);
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const lat = (a, b, n, col, w) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    if (n){ ctx.lineWidth = w*0.5; ctx.beginPath(); for (let i = 0; i < n; i++){ const f0 = i/n, f1 = (i + 0.5)/n; ctx.moveTo(a[0] + (b[0] - a[0])*f0 - w*1.2, a[1] + (b[1] - a[1])*f0); ctx.lineTo(a[0] + (b[0] - a[0])*f1 + w*1.2, a[1] + (b[1] - a[1])*f1); } ctx.stroke(); } };
+  const hook = (tip, len, load) => { const sw = Math.sin(t/1300)*U*0.04, e = [tip[0] + sw, tip[1] + len]; ctx.strokeStyle = C(40, 40, 40); ctx.lineWidth = Math.max(0.5, lw*0.45); ctx.beginPath(); ctx.moveTo(tip[0], tip[1]); ctx.lineTo(e[0], e[1]); ctx.stroke();
+    consPoly([[e[0] - U*0.05, e[1]], [e[0] + U*0.05, e[1]], [e[0] + U*0.04, e[1] + U*0.07], [e[0] - U*0.04, e[1] + U*0.07]], C(60, 60, 60));
+    if (load){ const lx = e[0], ly = e[1] + U*0.07; consPoly([[lx - U*0.3, ly + U*0.02], [lx + U*0.3, ly + U*0.02], [lx + U*0.3, ly + U*0.09], [lx - U*0.3, ly + U*0.09]], C(150, 120, 80)); consPoly([[lx - U*0.3, ly + U*0.02], [lx + U*0.3, ly + U*0.02], [lx + U*0.26, ly - U*0.01], [lx - U*0.26, ly - U*0.01]], C(190, 160, 110)); } };
+  if (k === 'g'){ const P = consPicLoad(); if (P){ const h = Hc*1.05, w = h*P.c.width/P.c.height; ctx.translate(fx, fy); if (mir) ctx.scale(-1, 1); ctx.drawImage(P.c, -P.fx*w, -P.fy*h, w, h); ctx.restore(); return; }
+    k = '1'; }   // (until the picture is here: the code crane)
+  if (k === '3'){   // a mobile crane truck: its body along u, the boom from its back rising toward the plot
+    const b = (u0, v0, u1, v1, z0, z1, top, side, front) => { consPoly([I(u0, v1, z0), I(u1, v1, z0), I(u1, v1, z1), I(u0, v1, z1)], side); consPoly([I(u1, v0, z0), I(u1, v1, z0), I(u1, v1, z1), I(u1, v0, z1)], front); consPoly([I(u0, v0, z1), I(u1, v0, z1), I(u1, v1, z1), I(u0, v1, z1)], top); };
+    const zH = U*0.22; b(-0.7, -0.18, 0.5, 0.18, U*0.05, zH, C(232, 186, 52), C(205, 158, 38), C(170, 130, 30)); b(0.5, -0.18, 0.85, 0.18, U*0.05, zH*1.55, C(236, 192, 60), C(208, 162, 42), C(120, 140, 150));
+    for (const u of [-0.55, -0.2, 0.62]){ const p = I(u, 0.19, U*0.05); ctx.fillStyle = C(30, 30, 30); ctx.beginPath(); ctx.ellipse(p[0], p[1], U*0.09, U*0.07, 0, 0, Math.PI*2); ctx.fill(); }
+    const el = 0.75 + 0.18*Math.sin(t/5200), L0 = 1.7, base = I(-0.45, 0, zH*1.1), az = (mir ? -1 : 1)*0.6, tip = [base[0] + Math.cos(el)*L0*U*Math.cos(az)*(mir ? -1 : 1), base[1] - Math.sin(el)*L0*U*1.25 + Math.cos(el)*L0*U*0.3];
+    lat(base, tip, 0, C(226, 180, 48), lw*3.2); lat(base, [base[0] + (tip[0] - base[0])*0.55, base[1] + (tip[1] - base[1])*0.55], 0, C(250, 214, 90), lw*1.6);
+    hook(tip, Math.max(U*0.3, tip[1] < fy - hz ? fy - hz - tip[1] : U*0.3), true); ctx.restore(); return; }
+  // the mast: a lattice, from the foot to Hc
+  const top = [fx, fy - Hc], mw = Math.max(1.2, U*0.07);
+  consPoly([[fx - U*0.2, fy], [fx, fy - U*0.1], [fx + U*0.2, fy], [fx, fy + U*0.1]], C(150, 148, 140));   // (its concrete base)
+  const mc = k === '2' ? C(214, 66, 52) : C(236, 190, 46), mc2 = k === '2' ? C(238, 236, 230) : C(196, 152, 30);
+  ctx.fillStyle = mc2; ctx.fillRect(fx - mw/2, fy - Hc, mw, Hc); ctx.fillStyle = mc; ctx.fillRect(fx - mw/2, fy - Hc, mw*0.55, Hc);
+  if (k === '2') for (let i = 0; i < 7; i += 2){ ctx.fillStyle = C(238, 236, 230); ctx.fillRect(fx - mw/2, fy - Hc*(i + 1)/7, mw, Hc/7); }
+  ctx.strokeStyle = C(120, 96, 30); ctx.lineWidth = Math.max(0.4, lw*0.45); ctx.beginPath(); const nz = Math.max(4, Math.round(Hc/(mw*1.6))); for (let i = 0; i < nz; i++){ const y0 = fy - Hc*i/nz, y1 = fy - Hc*(i + 1)/nz; ctx.moveTo(fx - mw/2, y0); ctx.lineTo(fx + mw/2, y1); } ctx.stroke();
+  const dir = [Math.cos(sl), Math.sin(sl)*0.5], cab = [fx, fy - Hc];
+  if (k === '1'){ const Lj = 2.6*U, Lc = 0.85*U, tip = [cab[0] + dir[0]*Lj, cab[1] + dir[1]*Lj], cj = [cab[0] - dir[0]*Lc, cab[1] - dir[1]*Lc];
+    lat([cab[0], cab[1] - U*0.35], tip, 0, C(110, 110, 110), Math.max(0.4, lw*0.4)); lat([cab[0], cab[1] - U*0.35], cj, 0, C(110, 110, 110), Math.max(0.4, lw*0.4));   // (the pendant lines from the top)
+    lat(cab, tip, Math.max(3, Math.round(Lj/(mw*2))), C(236, 190, 46), lw*1.5); lat(cab, cj, 2, C(236, 190, 46), lw*1.5);
+    consPoly([[cj[0] - U*0.13, cj[1] - U*0.02], [cj[0] + U*0.13, cj[1] - U*0.02], [cj[0] + U*0.13, cj[1] + U*0.14], [cj[0] - U*0.13, cj[1] + U*0.14]], C(140, 138, 132));   // (the counterweight)
+    consPoly([[cab[0] - mw*0.9, cab[1] - mw*0.2], [cab[0] + mw*0.9, cab[1] - mw*0.2], [cab[0] + mw*0.9, cab[1] + mw*1.3], [cab[0] - mw*0.9, cab[1] + mw*1.3]], C(225, 226, 222));   // (the cab)
+    const r = 0.45 + 0.33*Math.sin(t/4300), tr = [cab[0] + dir[0]*Lj*r, cab[1] + dir[1]*Lj*r]; hook(tr, Math.max(U*0.2, fy - hz - tr[1] - U*0.3 + U*0.25*Math.sin(t/3100)), true); }
+  else { const el = 0.95 + 0.22*Math.sin(t/6100), Lj = 2.5*U, tip = [cab[0] + Math.cos(el)*dir[0]/Math.hypot(dir[0], dir[1] || 1e-9)*Lj*Math.hypot(dir[0], dir[1]), cab[1] + dir[1]*Lj*Math.cos(el) - Math.sin(el)*Lj];
+    const back = [cab[0] - dir[0]*U*0.5, cab[1] - dir[1]*U*0.5]; consPoly([[back[0] - U*0.18, back[1] - U*0.05], [cab[0] + U*0.12, cab[1] - U*0.05], [cab[0] + U*0.12, cab[1] + U*0.16], [back[0] - U*0.18, back[1] + U*0.16]], C(150, 150, 146));
+    lat([cab[0], cab[1] - U*0.55], tip, 0, C(110, 110, 110), Math.max(0.4, lw*0.4)); lat(cab, [cab[0], cab[1] - U*0.55], 0, C(214, 66, 52), lw*1.4);
+    lat(cab, tip, Math.max(3, Math.round(Lj/(mw*2))), C(214, 66, 52), lw*1.5); hook(tip, Math.max(U*0.2, fy - hz - tip[1] - U*0.3), true); }
+  ctx.restore(); }
+// a truck at ground (u, v), facing along u (s: +1 / -1), kind 0 a tipper, 1 a mixer (its drum turning with t)
+function consTruck(I, U, u, v, s, kind, t, C){ const z0 = U*0.04, box = (u0, u1, w, z1, top, side, end) => { const a = u + s*u0, b = u + s*u1, lo = Math.min(a, b), hi = Math.max(a, b);
+    consPoly([I(lo, v + w, z0), I(hi, v + w, z0), I(hi, v + w, z1), I(lo, v + w, z1)], side); consPoly([I(hi, v - w, z0), I(hi, v + w, z0), I(hi, v + w, z1), I(hi, v - w, z1)], end); consPoly([I(lo, v - w, z1), I(hi, v - w, z1), I(hi, v + w, z1), I(lo, v + w, z1)], top); };
+  for (const du of [-0.18, 0.12, 0.3]){ const p = I(u + s*du, v + 0.13, z0); ctx.fillStyle = C(28, 28, 28); ctx.beginPath(); ctx.ellipse(p[0], p[1], U*0.055, U*0.045, 0, 0, Math.PI*2); ctx.fill(); }
+  if (kind){ box(-0.32, 0.18, 0.11, U*0.08, C(120, 120, 118), C(96, 96, 94), C(80, 80, 78)); const c = I(u + s*-0.07, v, U*0.2), ph = (t/600) % 1;
+    ctx.fillStyle = C(214, 216, 212); ctx.beginPath(); ctx.ellipse(c[0], c[1], U*0.24, U*0.12, s > 0 ? 0.42 : -0.42, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = C(210, 120, 40); ctx.lineWidth = Math.max(0.6, U*0.035); ctx.beginPath(); for (let i = 0; i < 3; i++){ const f = ((i/3 + ph) % 1) - 0.5; ctx.moveTo(c[0] + f*U*0.4 - U*0.03, c[1] - U*0.1 + f*U*0.16*s); ctx.lineTo(c[0] + f*U*0.4 + U*0.03, c[1] + U*0.1 + f*U*0.16*s); } ctx.stroke(); }
+  else box(-0.32, 0.18, 0.12, U*0.16, C(190, 150, 70), C(214, 128, 40), C(180, 104, 30));
+  box(0.2, 0.4, 0.12, U*0.2, C(236, 236, 230), C(222, 140, 44), C(150, 170, 180)); }
+// a new building's site in code (CONS on): as bnSite returns ({pf, b, c, M, nm}); q the drawn item, e its building
+function consSite(q, e, T, q0, now, ga){ const pf = bnProg(e), x = q.x, y = q.y, L = q.L, U = L*0.3, I = consIso(x, y, U), C = (r, g, b) => bnToneRGB(T, r, g, b), mv = consMoving(), t = mv ? now : 0, sd = q.p % 7;
+  bnSiteGround(x, y, L, T, ga*q.a); ctx.save(); ctx.globalAlpha = ga*q.a;
+  const s = 0.6, Hm = L*0.36, nF = 5, fh = Hm/nF, ez = pf < 0.12 ? 0 : (pf - 0.12)/0.88, H = Math.max(U*0.06, Hm*ez), wallTo = Math.max(0, H - 2*fh);
+  consPoly([I(-s - 0.08, -s - 0.08, 0), I(s + 0.08, -s - 0.08, 0), I(s + 0.08, s + 0.08, 0), I(-s - 0.08, s + 0.08, 0)], C(176, 172, 162));   // (the foundation slab)
+  // the crane behind the building (its foot at the back corner), drawn first
+  const k = CONS.v, back = k === '3' ? null : I(-0.95, -0.55, 0); if (back) consCrane(k, back[0], back[1], U, Hm*2.1, H + fh, t, C, !!(sd & 1));
+  // the frame: two faces toward the eye (v = s: lit, u = s: shaded), walled up to wallTo, open above (dark inside, columns, slabs)
+  const face = (A, B, lit) => { const pz = (p, z) => [p[0], p[1] - z]; const shade = lit ? [198, 194, 184] : [150, 147, 140];
+    if (wallTo > 0) consPoly([pz(A, 0), pz(B, 0), pz(B, wallTo), pz(A, wallTo)], C(...shade));
+    if (H > wallTo) consPoly([pz(A, wallTo), pz(B, wallTo), pz(B, H), pz(A, H)], C(70, 72, 74));
+    ctx.strokeStyle = C(...shade.map(v => v + 18)); ctx.lineWidth = Math.max(0.6, U*0.05); ctx.beginPath();
+    for (let z = 0; z <= H + 0.1; z += fh){ ctx.moveTo(A[0], A[1] - z); ctx.lineTo(B[0], B[1] - z); }
+    for (let i = 0; i <= 4; i++){ const f = i/4, p = [A[0] + (B[0] - A[0])*f, A[1] + (B[1] - A[1])*f]; ctx.moveTo(p[0], p[1] - wallTo); ctx.lineTo(p[0], p[1] - H); } ctx.stroke();
+    if (wallTo > 0){ ctx.fillStyle = C(92, 100, 110); for (let z = fh*0.3; z < wallTo - fh*0.2; z += fh) for (let i = 0; i < 4; i++){ const f0 = (i + 0.25)/4, f1 = (i + 0.75)/4, p0 = [A[0] + (B[0] - A[0])*f0, A[1] + (B[1] - A[1])*f0], p1 = [A[0] + (B[0] - A[0])*f1, A[1] + (B[1] - A[1])*f1];
+        consPoly([[p0[0], p0[1] - z], [p1[0], p1[1] - z], [p1[0], p1[1] - z - fh*0.45], [p0[0], p0[1] - z - fh*0.45]], C(92, 100, 110)); } } };
+  face(I(-s, s), I(s, s), true); face(I(s, s), I(s, -s), false);
+  consPoly([I(-s, -s, H), I(s, -s, H), I(s, s, H), I(-s, s, H)], C(206, 202, 194));   // (the top slab)
+  // scaffolding with green netting on the two front faces, round the working floors (from two floors under the top to one over it)
+  if (pf > 0.08 && pf < 0.97){ const o = s + 0.1, z0 = Math.max(0, H - 2.2*fh), z1 = H + fh*0.7, net = (A, B) => consPoly([[A[0], A[1] - z0], [B[0], B[1] - z0], [B[0], B[1] - z1], [A[0], A[1] - z1]], 'rgba(70,128,74,.42)');
+    const A1 = I(-o, o), B1 = I(o, o), B2 = I(o, -o); net(A1, B1); net(B1, B2);
+    ctx.strokeStyle = C(170, 160, 140); ctx.lineWidth = Math.max(0.5, U*0.025); ctx.beginPath();
+    for (const [A, B] of [[A1, B1], [B1, B2]]){ for (let i = 0; i <= 5; i++){ const f = i/5, p = [A[0] + (B[0] - A[0])*f, A[1] + (B[1] - A[1])*f]; ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0], p[1] - z1); }
+      for (let z = fh*0.5; z <= z1; z += fh*0.5){ ctx.moveTo(A[0], A[1] - z); ctx.lineTo(B[0], B[1] - z); } } ctx.stroke(); }
+  // trucks: a tipper to and fro along the front, a mixer by the side
+  { const ph = (t/9000 + sd*0.13) % 2, f = ph < 1 ? ph : 2 - ph, sgn = ph < 1 ? 1 : -1; consTruck(I, U, -1 + 2*f, s + 0.55, sgn, 0, t, C); }
+  if (pf < 0.85) consTruck(I, U, s + 0.6, -0.2, -1, 1, t, C);
+  if (k === '3'){ const p = I(s + 0.75, s - 0.2, 0); consCrane('3', p[0], p[1], U, Hm*2, H + fh, t, C, false); }
+  ctx.restore();
+  // dust: a puff now and then at the foot of the work
+  if (mv){ const P = 2600, f = (now % P)/P, n = Math.floor(now/P), r = (n*0.618 + sd*0.31) % 1, p = I(-s + 2*s*r, s + 0.1, 0); bnPuff(p[0], p[1], U*1.2, f, ga*q.a*0.8, n % 7); animAmb(); }
+  const b = [x - 1.15*U - (s + 0.2)*U, y - Hm*2.1 - U, x + (s + 1.6)*U, y + (s + 0.9)*U];
+  return {pf, b, c:{width:0}, M:null, nm:'bn-build-1'}; }
+// a level going up (CONS on): the crane behind the building as it is, and dust
+function consLevel(q, e, w, h, T, q0, now, ga){ const C = (r, g, b) => bnToneRGB(T, r, g, b), mv = consMoving(), t = mv ? now : 0, U = w*0.16, fx = q.x + (q.mir ? -1 : 1)*w*0.22, fy = q.y - h*0.18;
+  ctx.save(); ctx.globalAlpha = ga*q.a; consCrane(CONS.v, fx, fy, U, h*1.05, h*0.5, t, C, !!q.mir); ctx.restore();
+  if (mv) animAmb(); }
 // the small progress ring of a construction (amber arc on a dark disc) at (x, y)
 function bnRing(x, y, R, pf, a){ ctx.save(); ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x, y, R + 1.4, 0, Math.PI*2); ctx.fillStyle = 'rgba(8,12,14,.85)'; ctx.fill();
   ctx.lineWidth = Math.max(1.6, R*0.36); ctx.strokeStyle = 'rgba(241,233,210,.25)'; ctx.beginPath(); ctx.arc(x, y, R - 0.4, 0, Math.PI*2); ctx.stroke();
@@ -10496,7 +10603,7 @@ function bnFrontMake(I, q, nm, M, mir, wx0, wy0, Ww, Hw, pkW, N, ki, kf){ const 
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), sx = W/(bx1 - bx0), sy = H/(by1 - by0), px = v => v/sx;
   g.setTransform(sx, 0, 0, sy, -bx0*sx, -by0*sy); g.lineJoin = 'miter';
   const kR = Math.max(0, Math.min(1, (pkc - 1.1)/0.6)), kW = Math.max(0, Math.min(1, (pkc - 1.8)/0.8)), kD = Math.max(0, Math.min(1, (pkc - 2.2)/0.6)), kO = Math.max(0, Math.min(1, (1.3 - pkc)/0.5)), OL = kO > 0 && pkc >= 0.5 ? new Path2D() : null, C = cityPal(I);
-  C.cb = cbFor(I); C.lv = cbLvOf(I); C.tx = CTEX.on; C.sty = I.sty || cityStyle(G.P[I.p]);
+  C.cb = cbFor(I); C.lv = cbLvOf(I); C.tx = CTEX.on && CTEX.ready; C.sty = I.sty || cityStyle(G.P[I.p]);
   if (TF.length){ const TR = [new Path2D(), new Path2D(), new Path2D()], TH = new Path2D(); for (const t of TF){ const [x, y, r] = t; TR[t[5] || 0].moveTo(x + r, y); TR[t[5] || 0].arc(x, y, r, 0, Math.PI*2); const r2 = r*0.62, hx = x - r*0.28, hy = y - r*0.3; TH.moveTo(hx + r2, hy); TH.arc(hx, hy, r2, 0, Math.PI*2); }
     for (let k = 0; k < 3; k++){ g.fillStyle = C.tree[k]; g.fill(TR[k]); } g.fillStyle = C.treeHi; g.globalAlpha = 0.8; g.fill(TH); g.globalAlpha = 1; }   // (as cityPlanDraw draws them, under the buildings)
   for (const b of B) c3Bld(g, b, C, kR, kW, kD, px, OL);
@@ -10540,7 +10647,7 @@ function drawMercMarks(hexPx, now){ if (!S || !S.mc) return; const a = bnA(hexPx
     const T = lk ? bnTone(p, hexPx) : null, pic = M ? bnPic(nm, L*dpr*q0, T) : null;
     if (pic){ const Lm = Math.max(M.w, M.h), w = L*M.w/Lm, h = L*M.h/Lm, X = x - M.ax*w, Y = y - h - MERC_LIFT, b = [X, Y + M.top*h, X + w, Y + h];   // (it stands just above the province's name, which is drawn on the point, as the countryside's other buildings do: bnLayout)
       ctx.globalAlpha = ga*a*(site ? 0.45 : 1); bnBlit(pic, X, Y, w, h, false); ctx.globalAlpha = ga;
-      if (c0){ const Rr = Math.max(5, Math.min(9, w*0.09)); bnRing(b[0] + Rr*1.4, b[1] + Rr*1.4, Rr, bnProg({c:c0}), a); ctx.globalAlpha = ga; }
+      if (c0 && !CONS.v){ const Rr = Math.max(5, Math.min(9, w*0.09)); bnRing(b[0] + Rr*1.4, b[1] + Rr*1.4, Rr, bnProg({c:c0}), a); ctx.globalAlpha = ga; }
       if (a > 0.3) BNHIT.push({p, b, hq:false});
       /*@TEST*/BNDBG.push({p, k:'merc', nm, lv, site:site ? 1 : 0, cons:c0 ? 1 : 0, x:+x.toFixed(3), y:+y.toFixed(3), a:+a.toFixed(3), box:b.map(v => +v.toFixed(1)), L:+L.toFixed(2), px:pic.width, pic:nm});/*@ENDTEST*/
       continue; }
@@ -10577,15 +10684,15 @@ function drawBuildings(hexPx, now, kl, boxes0){ BNHIT = []; /*@TEST*/BNDBG.lengt
   for (const q of list) q.T = lk ? bnTone(q.p, hexPx) : null;   // (each picture's night tone: its town's blocks')
   for (const q of list) if (q.basin) bnBasinDraw(q, q.T, ga0);   // (the river ports' harbour basins, under every picture)
   for (const q of list){ const {e, p} = q; let c = null, M = null, b = null, pf = -1, w = 0;
-    if (e.site){ const r = bnSite(q, e, q.T, q0, now, ga0); if (!r) continue; ({pf, b, c, M} = r); w = b[2] - b[0]; q.pic = r.nm; if (fr && (q.lot || q.town) && e.k !== 'yard'){ const hh = w*M.h/M.w; bnFront(q, r.nm, M, b[0], b[3] - hh, w, hh, false, lk, hexPx); ctx.globalAlpha = ga0; } }   // a new building: its construction picture (and the town's buildings in front of it)
+    if (e.site){ const r = CONS.v && e.k !== 'yard' ? consSite(q, e, q.T, q0, now, ga0) : bnSite(q, e, q.T, q0, now, ga0); if (!r) continue; ({pf, b, c, M} = r); w = b[2] - b[0]; q.pic = r.nm; if (fr && (q.lot || q.town) && e.k !== 'yard' && M){ const hh = w*M.h/M.w; bnFront(q, r.nm, M, b[0], b[3] - hh, w, hh, false, lk, hexPx); ctx.globalAlpha = ga0; } }   // a new building: its construction picture (and the town's buildings in front of it)
     else { M = BNMETA[q.nm]; c = bnPic(q.nm, q.L*dpr*q0, q.T); if (!c || !M) continue; if (q.nm !== e.nm) q.pic = q.nm;   // (q0: the battery saver's smaller size; q.nm: the turned Naval Yard's picture where it is drawn)
       const Lm = Math.max(M.w, M.h), h = q.L*M.h/Lm, ax = q.mir ? 1 - M.ax : M.ax; w = q.L*M.w/Lm; let X = q.x - ax*w, Y = q.y - M.ay*h;
       b = [X, Y + M.top*h, X + w, Y + h];
-      if (e.c){ bnCrane(q, e, w, h, q.T, q0, now, ga0); pf = bnProg(e); }   // a level going up: the crane behind it
+      if (e.c){ if (CONS.v) consLevel(q, e, w, h, q.T, q0, now, ga0); else bnCrane(q, e, w, h, q.T, q0, now, ga0); pf = bnProg(e); }   // a level going up: the crane behind it
       ctx.globalAlpha = ga0*q.a; bnBlit(c, X, Y, w, h, q.mir); ctx.globalAlpha = ga0;
       if (e.k === 'hq' && M.flags){ bnFlags(q, M, X, Y, w, h, q.T, now, ga0); ctx.globalAlpha = ga0; }   // the holder's flags on its flagpoles
       if (fr && (q.lot || q.town)){ bnFront(q, q.nm, M, X, Y, w, h, q.mir, lk, hexPx); ctx.globalAlpha = ga0; } }   // the town's buildings in front of it
-    if (e.c){ const R = Math.max(5, Math.min(9, w*0.09)); bnRing(b[0] + R*1.4, b[1] + R*1.4, R, pf, q.a); }   // its progress ring at the upper left corner (a little bigger against the picture since the pictures are 17% smaller: owner 2026-11-18, "a building under construction" must show)
+    if (e.c && !CONS.v){ const R = Math.max(5, Math.min(9, w*0.09)); bnRing(b[0] + R*1.4, b[1] + R*1.4, R, pf, q.a); }   // its progress ring at the upper left corner (a little bigger against the picture since the pictures are 17% smaller: owner 2026-11-18, "a building under construction" must show)
     { const lr = bLevel(p + ':bn:' + e.k, e.lv, now); let f = lr.t0 ? (now - lr.t0)/TRAY_ANIM : -1; if (f >= 1){ lr.t0 = 0; f = -1; }
       if (f >= 0 && !saverOn()){ animFast(); const cx = (b[0] + b[2])/2, cy = (b[1] + b[3])/2, R0 = Math.max(10, w*0.5), E0 = easeOut(f); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = q.a*0.7*(1 - f); ctx.drawImage(GLOW(), cx - R0*1.3, cy - R0*1.3, R0*2.6, R0*2.6);
         ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = q.a*(1 - f)*(1 - f); ctx.lineWidth = 1.2 + 1.6*(1 - f); ctx.strokeStyle = '#ffe6a6'; ctx.beginPath(); ctx.arc(cx, cy, R0*(0.5 + 0.8*E0), 0, Math.PI*2); ctx.stroke(); ctx.restore(); } }
@@ -11488,7 +11595,7 @@ const C3_WARM = ['#ffd9a0', '#ffc77e', '#ffe4bc', '#ffcf94'];
 function* cityPlanDraw(g, I, S, X0, Y0, night){ const P = yield* cityPlanWait(I); if (!P) return;
   const Ek = I.E/KM_W, pk = S/(2*Ek), pkc = pk/cityOver(), W = g.canvas.width, H = g.canvas.height, C = cityPal(I), px = v => v/pk;
   C.cb = cbFor(I); C.lv = cbLvOf(I); if (!CB.ready) cbLoad();   // (the city look's pictures: cbDraw)
-  C.tx = CTEX.on; C.sty = I.sty || cityStyle(G.P[I.p]);   // (the surfaces' textures: CTEX)
+  C.tx = CTEX.on && CTEX.ready; C.sty = I.sty || cityStyle(G.P[I.p]);   // (the surfaces' textures: CTEX)
   const x0 = X0/pk - Ek, y0 = Y0/pk - Ek, x1 = (X0 + W)/pk - Ek, y1 = (Y0 + H)/pk - Ek, m = 4/pk;   // the canvas in city km (and a few px round it)
   const T0 = () => g.setTransform(pk, 0, 0, pk, Ek*pk - X0, Ek*pk - Y0);
   const inB = bb => bb[0] < x1 + m && bb[2] > x0 - m && bb[1] < y1 + m && bb[3] > y0 - m;
@@ -11707,16 +11814,69 @@ const CLV_LOOK = [0.2, 0.2, 0.55, 1.2, 2.7, 5.2, 9, 16];
 const lookPop = P => CITY_LVSIZE && P.city && S && S.owner && typeof cityLv === 'function' ? CLV_LOOK[cityLv(P.id)] : (P.pop0 || 0.3);
 // a level changed: the towns are planned again (rarely: a few a game day), at most once every 2 seconds
 let CLV_T = 0; IM.on('clv', () => { if (CLV_T || !CITY_LVSIZE) return; CLV_T = setTimeout(() => { CLV_T = 0; cityLotsRedo(); CNR.r = null; redraw(); }, 2000); });
-// CITY TEXTURES (owner 11 Dec 01:06, point 2: Gemini textures on the v85 buildings, walls, roofs and windows; docs/CITIES-V85-1211.md). The
-// shapes, sizes and layout stay v85's; only the surfaces change. Each wall takes a tile of its family (4 storeys by 4 bays; house and shop 2 by
-// 2) repeated by its storeys (1.7 of height each) and bays (1.5 of length), as the drawn windows are; each roof a roof tile (6 of length a
-// tile; a pitched roof's rows along its eaves). A tile is laid with 'multiply' over the wall's own colour and light, so a town keeps its
-// colours, its grade and the sun; from the zoom the roof rims show (kR), and in place of the drawn windows. Families by the building: its
-// roof kind (b.t), height, lot kind and the town's style (CTEX_FAM). ?ctex=mock: tiles drawn here in code, a MOCK standing in for the Gemini
-// set (not Gemini); the Gemini tiles drop in as CTEX.tile[name] (one packed sheet) once the owner has OK'd their cost. Off by default.
-const CTEX = {on:/[?&]ctex=mock\b/.test(CITYQ), tile:{}, pat:new WeakMap(), T:64};
+// CITY TEXTURES (owner 11 Dec 01:06, point 2: Gemini textures on the v85 buildings, walls, roofs and windows; docs/CITY-TEXTURES-V85.md). The
+// shapes, sizes and layout stay v85's; only the surfaces change. Each wall takes a wall tile of its town's region and its kind (house, shop,
+// low, mid, high; the shared glass, office, industrial ones), repeated by its storeys (1.7 of height each) and bays (1.5 of length), as the drawn
+// windows were; each roof a roof tile (6 of length a tile; a pitched roof's rows along its eaves). A tile is laid with 'multiply' over the
+// wall's own colour and light, so a town keeps its colours, its grade and the sun (each tile brought to one brightness first, its own hue
+// kept); from the zoom the roof rims show (kR), and in place of the drawn windows. The Gemini sheet (assets/art/c85-atlas.webp, fetched at
+// start) is used whole where a tile repeats as it is; where it does not (a ground floor, a door, a shop front, a cut balcony), only its clean
+// part: whole storeys between its rows (C85_CUT), the ground floor drawn once at the foot of a wall (tools/c85-tile-cuts.py's sheet shows
+// each). Default on the v85 look; ?ctex=0 off (the plain v85 boxes), ?ctex=mock: the earlier code-drawn tiles (a mock, not Gemini).
+// Not with ?city=v88 (today's picture cities stay as they are).
+const CTEX = {mock:/[?&]ctex=mock\b/.test(CITYQ), on:!CITY_V88 && !/[?&]ctex=0\b/.test(CITYQ), ready:false, tile:{}, pat:new WeakMap(), T:64, G:{}};
+CTEX.ready = CTEX.mock;
+// the Gemini sheet's pictures (assets/art/c85-atlas.json): name -> [x, y, w, h]
+const C85_ATLAS = {"crane-luff":[117,1792,277,512],"crane-mobile":[512,1798,512,499],"crane-tower":[1100,1792,360,512],"f-africa-high":[0,0,256,256],"f-africa-house":[256,0,256,256],"f-africa-low":[512,0,256,256],"f-africa-mid":[768,0,256,256],"f-africa-shop":[1024,0,256,256],"f-all-glass":[1280,0,256,256],"f-all-glass2":[0,256,256,256],"f-all-metal":[256,256,256,256],"f-all-oldbrick":[512,256,256,256],"f-all-ribbon":[768,256,256,256],"f-all-stone":[1024,256,256,256],"f-asia-high":[1280,256,256,256],"f-asia-house":[0,512,256,256],"f-asia-low":[256,512,256,256],"f-asia-mid":[512,512,256,256],"f-asia-shop":[768,512,256,256],"f-east-high":[1024,512,256,256],"f-east-house":[1280,512,256,256],"f-east-low":[0,768,256,256],"f-east-mid":[256,768,256,256],"f-east-shop":[512,768,256,256],"f-mena-high":[768,768,256,256],"f-mena-house":[1024,768,256,256],"f-mena-low":[1280,768,256,256],"f-mena-mid":[0,1024,256,256],"f-mena-shop":[256,1024,256,256],"f-warm-high":[512,1024,256,256],"f-warm-house":[768,1024,256,256],"f-warm-low":[1024,1024,256,256],"f-warm-mid":[1280,1024,256,256],"f-warm-shop":[0,1280,256,256],"f-west-high":[256,1280,256,256],"f-west-house":[512,1280,256,256],"f-west-low":[768,1280,256,256],"f-west-mid":[1024,1280,256,256],"f-west-shop":[1280,1280,256,256],"r-africa-flat":[0,1536,128,128],"r-africa-pitched":[128,1536,128,128],"r-all-metalroof":[256,1536,128,128],"r-all-plant":[384,1536,128,128],"r-all-skylight":[512,1536,128,128],"r-asia-flat":[640,1536,128,128],"r-asia-pitched":[768,1536,128,128],"r-east-flat":[896,1536,128,128],"r-east-pitched":[1024,1536,128,128],"r-mena-flat":[1152,1536,128,128],"r-mena-pitched":[1280,1536,128,128],"r-warm-flat":[1408,1536,128,128],"r-warm-pitched":[0,1664,128,128],"r-west-flat":[128,1664,128,128],"r-west-pitched":[256,1664,128,128]};
+// the town styles (C3_STY) in the textures' six regions
+const C85_REG = {euro:'west', na:'west', aus:'west', soviet:'east', plan:'east', old:'mena', gulf:'mena', asia:'asia', latin:'warm', tropic:'warm', africa:'africa'};
+// each wall tile's repeating part (tile px of 256): [bays across, band top, band bottom, storeys in the band, ground floor's top (0: none;
+// the ground floor runs from there to the tile's foot, drawn once as a wall's bottom storey)]; read off each picture (owner may redo the weak ones)
+const C85_CUT = {'f-africa-high':[4, 0, 256, 4, 0], 'f-africa-house':[2, 0, 128, 1, 128], 'f-africa-low':[4, 0, 256, 4, 0], 'f-africa-mid':[4, 0, 256, 4, 0], 'f-africa-shop':[4, 0, 128, 1, 128],
+  'f-all-glass':[4, 0, 256, 4, 0], 'f-all-glass2':[4, 0, 256, 4, 0], 'f-all-metal':[4, 0, 256, 2, 0], 'f-all-oldbrick':[4, 0, 256, 4, 0], 'f-all-ribbon':[4, 0, 256, 4, 0], 'f-all-stone':[4, 0, 256, 4, 0],
+  'f-asia-high':[4, 0, 256, 8, 0], 'f-asia-house':[2, 0, 124, 1, 124], 'f-asia-low':[4, 0, 256, 4, 0], 'f-asia-mid':[4, 0, 256, 6, 0], 'f-asia-shop':[4, 0, 125, 1, 125],
+  'f-east-high':[4, 0, 256, 4, 0], 'f-east-house':[2, 0, 128, 1, 128], 'f-east-low':[4, 0, 256, 4, 0], 'f-east-mid':[4, 0, 256, 6, 0], 'f-east-shop':[4, 0, 170, 2, 170],
+  'f-mena-high':[4, 0, 256, 4, 0], 'f-mena-house':[2, 0, 128, 1, 128], 'f-mena-low':[4, 0, 256, 4, 0], 'f-mena-mid':[4, 0, 256, 4, 0], 'f-mena-shop':[4, 0, 120, 1, 120],
+  'f-warm-high':[4, 0, 256, 4, 0], 'f-warm-house':[2, 0, 128, 1, 128], 'f-warm-low':[4, 0, 256, 4, 0], 'f-warm-mid':[4, 0, 256, 6, 0], 'f-warm-shop':[4, 0, 130, 2, 130],
+  'f-west-high':[4, 0, 256, 4, 0], 'f-west-house':[2, 0, 128, 1, 128], 'f-west-low':[4, 0, 256, 4, 0], 'f-west-mid':[4, 0, 256, 4, 0], 'f-west-shop':[4, 0, 120, 2, 125]};
+// a building's [wall, roof] tiles (Gemini): its roof kind, height, lot kind, seed and its town's region
+function ctexFamG(b, st){ const h = b.h, sd = (b.sd || ((b.c + 7)*131 + Math.round(b.h*10))) >>> 0, k = b.sp && b.sp.k, R = C85_REG[st] || 'west';
+  if (b.t === 3) return [(sd & 6) === 0 ? 'f-all-oldbrick' : 'f-all-metal', 'r-all-metalroof'];
+  if (b.t === 2) return [h >= 15 && (sd & 2) ? 'f-all-glass2' : 'f-all-glass', 'r-all-plant'];
+  if (b.t === 1 || k === 'h') return [h < 2.2 ? 'f-' + R + '-house' : 'f-' + R + '-low', b.t === 1 ? 'r-' + R + '-pitched' : 'r-' + R + '-flat'];
+  if (h < 2.2) return ['f-' + R + '-shop', 'r-' + R + '-flat'];
+  if (h < 5.5) return ['f-' + R + '-low', (sd & 4) ? 'r-all-plant' : 'r-' + R + '-flat'];
+  if (h < 9) return [sd % 5 === 0 ? 'f-all-ribbon' : 'f-' + R + '-mid', 'r-' + R + '-flat'];
+  return [(sd & 3) === 0 ? 'f-all-stone' : 'f-' + R + '-high', 'r-all-plant']; }
+// the sheet, cut into its parts once it has loaded: each wall's band and ground floor, each roof, brought to one brightness (the brightest
+// channel of its middle colour to 248 of 255: its hue kept, nothing clipped there), with smaller copies (halved, each its own canvas) for the far tiers: no shimmer where a tile is small
+function ctexLoad(){ if (CTEX.started) return; CTEX.started = true; const im = new Image();
+  im.onload = () => { try { const part = (x, y, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, x, y, w, h, 0, 0, w, h); return c; };
+      for (const [nm, r] of Object.entries(C85_ATLAS)){ if (nm[0] !== 'f' && nm[0] !== 'r') continue; const t = part(r[0], r[1], r[2], r[3]), g = t.getContext('2d'), d = g.getImageData(0, 0, t.width, t.height), a = d.data, L = [[], [], []];
+        for (let i = 0; i < a.length; i += 16) for (let j = 0; j < 3; j++) L[j].push(a[i + j]); const md = L.map(l => l.sort((u, v) => u - v)[l.length >> 1]), k = 248/Math.max(40, ...md);
+        for (let i = 0; i < a.length; i += 4){ a[i] = Math.min(255, a[i]*k); a[i + 1] = Math.min(255, a[i + 1]*k); a[i + 2] = Math.min(255, a[i + 2]*k); } g.putImageData(d, 0, 0);
+        const cu = C85_CUT[nm], s = t.width/256; if (cu){ CTEX.G[nm] = {b:[part0(t, 0, cu[1]*s, t.width, (cu[2] - cu[1])*s)], gr:cu[4] ? [part0(t, 0, cu[4]*s, t.width, t.height - cu[4]*s)] : null, cu}; }
+        else CTEX.G[nm] = {b:[t], gr:null, cu:null}; }
+      CTEX.ready = true; try { if (CBAKE.size || CLOW.size) cityLotsRedo(); } catch (e) {} redraw(); } catch (e) { console.warn('city textures', e); CTEX.on = false; } };
+  im.onerror = () => { CTEX.on = false; }; im.src = 'assets/art/c85-atlas.webp'; }
+function part0(t, x, y, w, h){ const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); c.getContext('2d').drawImage(t, x, y, w, h, 0, 0, c.width, c.height); return c; }
+// copy n of a list of halvings (L[0] the full part): made when first asked for
+function ctexMip(L, n){ while (L.length <= n){ const s = L[L.length - 1]; if (s.width <= 4 || s.height <= 4) return s; const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(s.width/2)); c.height = Math.max(1, Math.round(s.height/2));
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(s, 0, 0, c.width, c.height); L.push(c); } return L[n]; }
+// fill parallelogram (ox, oy) + u*(ux, uy) + v*(vx, vy), u and v in 0..1, with part list L laid nu by nv times over it (v up: the part's foot at
+// v = 0, for walls; down, for roofs), at alpha a; the copy whose size is nearest above its size here (pk: bake px a km)
+function ctexQuad(g, L, key, ox, oy, ux, uy, vx, vy, nu, nv, a, up, pk){ if (nu <= 0 || nv <= 0) return; const want = Math.hypot(ux, uy)/nu*pk; let n = 0;
+  while (n < 5 && L[0].width/(1 << (n + 1)) >= want) n++; const c = ctexMip(L, n), K = key + '|' + n;
+  let M = CTEX.pat.get(g); if (!M) CTEX.pat.set(g, M = new Map()); let p = M.get(K); if (!p){ p = g.createPattern(c, 'repeat'); M.set(K, p); }
+  p.setTransform(new DOMMatrix([ux, uy, vx, vy, ox, oy]).multiply(new DOMMatrix([1/(nu*c.width), 0, 0, (up ? -1 : 1)/(nv*c.height), 0, 0])));
+  g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ux, oy + uy); g.lineTo(ox + ux + vx, oy + uy + vy); g.lineTo(ox + vx, oy + vy); g.closePath();
+  const op = g.globalCompositeOperation, ga = g.globalAlpha; g.globalCompositeOperation = 'multiply'; g.globalAlpha = ga*a; g.fillStyle = p; g.fill(); g.globalCompositeOperation = op; g.globalAlpha = ga; }
+// a wall (its foot from (ox, oy) along (ux, uy), up (vx, vy)) of nb bays and ns storeys in tile nm: its ground floor once, the band above it
+function ctexWall(g, nm, ox, oy, ux, uy, vx, vy, nb, ns, a, pk){ const T = CTEX.G[nm]; if (!T) return; const cu = T.cu || [4, 0, 256, 4, 0], nu = nb/cu[0];
+  if (T.gr){ const f = 1/ns; ctexQuad(g, T.gr, nm + 'g', ox, oy, ux, uy, vx*f, vy*f, nu, 1, a, true, pk); if (ns > 1) ctexQuad(g, T.b, nm, ox + vx*f, oy + vy*f, ux, uy, vx*(1 - f), vy*(1 - f), nu, (ns - 1)/cu[3], a, true, pk); }
+  else ctexQuad(g, T.b, nm, ox, oy, ux, uy, vx, vy, nu, ns/cu[3], a, true, pk); }
 const CTEX_SB = {house:[2, 2], shop:[2, 2]};   // a wall tile's storeys and bays (others 4 by 4)
-function ctexFam(b, st){ const h = b.h, sd = (b.sd || ((b.c + 7)*131 + Math.round(b.h*10))) >>> 0, k = b.sp && b.sp.k, cold = st === 'soviet' || st === 'na' || st === 'asia' || (st === 'euro' && (sd & 8)), panel = st === 'soviet' || st === 'plan';
+function ctexFam(b, st){ if (!CTEX.mock) return ctexFamG(b, st); const h = b.h, sd = (b.sd || ((b.c + 7)*131 + Math.round(b.h*10))) >>> 0, k = b.sp && b.sp.k, cold = st === 'soviet' || st === 'na' || st === 'asia' || (st === 'euro' && (sd & 8)), panel = st === 'soviet' || st === 'plan';
   if (b.t === 3) return [(sd & 6) === 0 ? 'oldbrick' : 'metal', 'r-metal'];
   if (b.t === 2) return [h >= 15 && (sd & 2) ? 'glass2' : 'glass', 'r-plant'];
   if (b.t === 1 || k === 'h') return [h < 2.2 ? 'house' : 'brick', b.t === 1 ? (cold ? 'r-slate' : 'r-tiles') : 'r-gravel'];
@@ -11754,6 +11914,10 @@ function ctexPat(g, nm){ let M = CTEX.pat.get(g); if (!M) CTEX.pat.set(g, M = ne
 function ctexFill(g, nm, ox, oy, ux, uy, vx, vy, nu, nv, a, up){ const p = ctexPat(g, nm), T = ctexTile(nm).width;
   p.setTransform(new DOMMatrix([ux, uy, vx, vy, ox, oy]).multiply(new DOMMatrix([1/(nu*T), 0, 0, (up ? -1 : 1)/(nv*T), 0, 0])));
   const op = g.globalCompositeOperation, ga = g.globalAlpha; g.globalCompositeOperation = 'multiply'; g.globalAlpha = ga*a; g.fillStyle = p; g.fill(); g.globalCompositeOperation = op; g.globalAlpha = ga; }
+// a roof part: the mock's tile, or the Gemini roof (its path built here)
+function ctexRoof(g, nm, ox, oy, ux, uy, vx, vy, nu, nv, a, pk){ if (CTEX.mock){ g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ux, oy + uy); g.lineTo(ox + ux + vx, oy + uy + vy); g.lineTo(ox + vx, oy + vy); g.closePath(); ctexFill(g, nm, ox, oy, ux, uy, vx, vy, nu, nv, a, false); return; }
+  const T = CTEX.G[nm]; if (T) ctexQuad(g, T.b, nm, ox, oy, ux, uy, vx, vy, nu, nv, a, false, pk); }
+if (typeof document !== 'undefined' && CTEX.on && !CTEX.mock) ctexLoad();   // (fetched at start: ready before the first town is drawn)
 // a building of the plan drawn in g (city km): its walls that face the eye shaded by how they face the light, then its lit roof, close in its
 // windows and roof plant (cityPlanDraw; bnFront draws the same buildings over a picture standing behind them); OL: the outline gathered
 // for the smallest tiers
@@ -11768,7 +11932,9 @@ function c3Bld(g, b, C, kR, kW, kD, px, OL){ if (C.cb && cbDraw(g, b, px, C.lv))
     for (let k = 0; k < 4; k++){ const ax = q[2*k], ay = q[2*k + 1], cx = q[(2*k + 2) % 8], cy = q[(2*k + 3) % 8], n = c3Wall(cx - ax, cy - ay, o); if (n[1] - C3_LEAN*n[0] <= 0) continue;
       const a8 = ((Math.round(Math.atan2(n[1], n[0])/(Math.PI/4)) % 8) + 8) % 8; g.fillStyle = pal.w[a8];
       g.beginPath(); g.moveTo(ax + bx, ay + byy); g.lineTo(cx + bx, cy + byy); g.lineTo(cx + tx, cy + ty); g.lineTo(ax + tx, ay + ty); g.fill();
-      if (fam){ const sb = CTEX_SB[fam[0]] || [4, 4]; ctexFill(g, fam[0], ax + bx, ay + byy, cx - ax, cy - ay, C3_LEAN*b.h, -b.h, Math.max(1, Math.round(Math.hypot(cx - ax, cy - ay)/1.5))/sb[1], Math.max(1, Math.round(b.h/1.7))/sb[0], kR, true); }
+      if (fam){ const nb = Math.max(1, Math.round(Math.hypot(cx - ax, cy - ay)/1.5)), ns = Math.max(1, Math.round(b.h/1.7));
+        if (CTEX.mock){ const sb = CTEX_SB[fam[0]] || [4, 4]; ctexFill(g, fam[0], ax + bx, ay + byy, cx - ax, cy - ay, C3_LEAN*b.h, -b.h, nb/sb[1], ns/sb[0], kR, true); }
+        else ctexWall(g, fam[0], ax + bx, ay + byy, cx - ax, cy - ay, C3_LEAN*b.h, -b.h, nb, ns, kR, 1/px(1)); }
       else if (kW > 0 && b.h >= 2.2 && b.t !== 3){ const L = Math.hypot(cx - ax, cy - ay), nf = Math.max(1, Math.min(22, Math.floor(b.h/1.7))), nb = Math.max(1, Math.min(18, Math.floor(L/1.5))), sd0 = b.sd | 0;   // the windows: dark glass in rows (a band now and then left plain)
         g.save(); g.transform(cx - ax, cy - ay, C3_LEAN*b.h, -b.h, ax + bx, ay + byy); g.beginPath(); if (b.t === 2) for (let f = 0; f < nf; f++) g.rect(0.04, (f + 0.25)/nf, 0.92, 0.45/nf); else for (let f = 0; f < nf; f++){ if (c3H(sd0, f, k) < 0.1) continue; for (let c = 0; c < nb; c++) g.rect((c + 0.3)/nb, (f + 0.3)/nf, 0.4/nb, 0.42/nf); }
         g.fillStyle = pal.win; g.globalAlpha = 0.55*kW; g.fill(); g.restore(); g.globalAlpha = 1; } }
@@ -11782,13 +11948,13 @@ function c3Bld(g, b, C, kR, kW, kD, px, OL){ if (C.cb && cbDraw(g, b, px, C.lv))
       const hA = lg ? [rq[0], rq[1], rq[2], rq[3]] : [rq[0], rq[1], rq[6], rq[7]], hB = lg ? [rq[6], rq[7], rq[4], rq[5]] : [rq[2], rq[3], rq[4], rq[5]];
       const lA = (hA[0] + hA[2])/2 - m1[0]*0.5 - m2[0]*0.5, lAy = (hA[1] + hA[3])/2 - m1[1]*0.5 - m2[1]*0.5, litA = lA*C3_LIGHT[0] + lAy*C3_LIGHT[1] < 0;
       g.fillStyle = litA ? pal.hi : pal.rd; g.beginPath(); g.moveTo(hA[0], hA[1]); g.lineTo(hA[2], hA[3]); g.lineTo(m2[0], m2[1]); g.lineTo(m1[0], m1[1]); g.fill();
-      if (fam) ctexFill(g, fam[1], hA[0], hA[1], hA[2] - hA[0], hA[3] - hA[1], m1[0] - hA[0], m1[1] - hA[1], Math.max(1, Math.hypot(hA[2] - hA[0], hA[3] - hA[1])/4), Math.max(0.5, Math.hypot(m1[0] - hA[0], m1[1] - hA[1])/1.5), kR, false);
+      if (fam) ctexRoof(g, fam[1], hA[0], hA[1], hA[2] - hA[0], hA[3] - hA[1], m1[0] - hA[0], m1[1] - hA[1], Math.max(1, Math.hypot(hA[2] - hA[0], hA[3] - hA[1])/4), Math.max(0.5, Math.hypot(m1[0] - hA[0], m1[1] - hA[1])/1.5), kR, 1/px(1));
       g.fillStyle = litA ? pal.rd : pal.hi; g.beginPath(); g.moveTo(hB[0], hB[1]); g.lineTo(hB[2], hB[3]); g.lineTo(m2[0], m2[1]); g.lineTo(m1[0], m1[1]); g.fill();
-      if (fam) ctexFill(g, fam[1], hB[0], hB[1], hB[2] - hB[0], hB[3] - hB[1], m1[0] - hB[0], m1[1] - hB[1], Math.max(1, Math.hypot(hB[2] - hB[0], hB[3] - hB[1])/4), Math.max(0.5, Math.hypot(m1[0] - hB[0], m1[1] - hB[1])/1.5), kR, false);
+      if (fam) ctexRoof(g, fam[1], hB[0], hB[1], hB[2] - hB[0], hB[3] - hB[1], m1[0] - hB[0], m1[1] - hB[1], Math.max(1, Math.hypot(hB[2] - hB[0], hB[3] - hB[1])/4), Math.max(0.5, Math.hypot(m1[0] - hB[0], m1[1] - hB[1])/1.5), kR, 1/px(1));
       if (kR > 0){ g.strokeStyle = pal.w[0]; g.globalAlpha = 0.6*kR; g.lineWidth = Math.max(0.12, px(0.6)); g.beginPath(); g.moveTo(m1[0], m1[1]); g.lineTo(m2[0], m2[1]); g.stroke(); g.globalAlpha = 1; }
       return; }
     g.fillStyle = pal.r; g.beginPath(); for (let k = 0; k < 4; k++) k ? g.lineTo(rq[2*k], rq[2*k + 1]) : g.moveTo(rq[0], rq[1]); g.closePath(); g.fill();
-    if (fam) ctexFill(g, fam[1], rq[0], rq[1], rq[2] - rq[0], rq[3] - rq[1], rq[6] - rq[0], rq[7] - rq[1], Math.max(0.5, Math.hypot(q[2] - q[0], q[3] - q[1])/6), Math.max(0.5, Math.hypot(q[6] - q[0], q[7] - q[1])/6), kR, false);
+    if (fam) ctexRoof(g, fam[1], rq[0], rq[1], rq[2] - rq[0], rq[3] - rq[1], rq[6] - rq[0], rq[7] - rq[1], Math.max(0.5, Math.hypot(q[2] - q[0], q[3] - q[1])/6), Math.max(0.5, Math.hypot(q[6] - q[0], q[7] - q[1])/6), kR, 1/px(1));
     if (b.cy){ const yq = c3Sub(rq, 0.3, 0.3, 0.7, 0.7); g.fillStyle = pal.cy; g.beginPath(); for (let k = 0; k < 4; k++) k ? g.lineTo(yq[2*k], yq[2*k + 1]) : g.moveTo(yq[0], yq[1]); g.fill(); }   // a courtyard house: its yard, in the shade of its walls
     if (kR > 0){ g.strokeStyle = pal.hi; g.globalAlpha = kR; g.lineWidth = Math.max(0.15, px(0.8)); g.beginPath();   // a light rim on the roof's edges that face the light
       for (let k = 0; k < 4; k++){ const ax = rq[2*k], ay = rq[2*k + 1], cx = rq[(2*k + 2) % 8], cy = rq[(2*k + 3) % 8], n = c3Wall(cx - ax, cy - ay, o); if (n[0]*C3_LIGHT[0] + n[1]*C3_LIGHT[1] > 0.2){ g.moveTo(ax, ay); g.lineTo(cx, cy); } }

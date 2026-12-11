@@ -228,3 +228,62 @@ Cranes: `c85crane-mobile` has three axles, not four, and is framed looser than t
 and `c85crane-luff` passed.
 
 No picture has visible text, a watermark or a drawn outline.
+
+## Wiring (11 December: the tiles in the game)
+
+The Gemini tiles are the default for the v85 look. No picture was redone or retouched: the code only picks which part of a tile repeats.
+
+- **Flags.** Default (no flag): v85 buildings with the Gemini tiles. `?ctex=0`: plain v85 (the drawn window rows, as on master v85).
+  `?ctex=mock`: the code mock (no picture). `?city=v88` (or `?cb=all`): today's picture cities, never textured. `?citylv=1`: v85 buildings
+  with sizes by level (parked: the owner chose v85 fixed sizes). If the sheet fails to load, the towns stay plain v85.
+- **Loading.** `assets/art/c85-atlas.webp` (about 484 KB) is fetched once at start; its map is inlined in index.html (`C85_ATLAS`, the
+  `c85` prefix dropped), so `c85-atlas.json` is not fetched (it stays for the tools). Until the sheet is in, towns draw plain; when it
+  arrives the towns already baked are baked again once.
+- **Brightness.** Each tile is scaled so the brightest channel of its middle colour is 248 of 255 (hue kept, no clipping in the middle
+  tones): the tiles came back at different brightness, and as a 'multiply' layer a darker tile would darken its walls. Textured walls still
+  read a little darker than the plain ones (the windows and frames are darker than a plain wall).
+- **Region and family.** `C85_REG` maps the 11 town styles to the 6 regions (table above); `ctexFamG` picks the wall and roof as the
+  table "Families per building" says, with these details: industrial sheds `all-oldbrick` about 1 in 4 (else `all-metal`); glass towers
+  15 and over `all-glass2` about half the time; offices `all-ribbon` 1 in 5 of the mid blocks, `all-stone` 1 in 4 of the high blocks;
+  `r-all-plant` on half the low blocks, all glass towers and the high blocks. Domed halls and stadiums: no tile.
+- **Not used:** `c85r-all-skylight` (it reads as a window wall) and `c85crane-mobile` (flagged; the tower crane is the one in the
+  construction option `?cons=g`; the luffing crane is not used either).
+- **Zoom.** As the mock: the tiles come in with the roof rims (kR) and fade in with them; each tile has halved copies so a small wall
+  never shimmers.
+
+### How each wall tile is laid (`C85_CUT`, read by hand from each picture)
+
+`C85_CUT[name] = [bays across, band top, band bottom, storeys in the band, ground-floor top (0: none)]`, in the tile's 256 px.
+A wall of ns storeys and nb bays: with a ground floor, the ground floor is drawn once at the foot (one storey high) and the band repeats
+over the other ns-1 storeys; without one, the whole tile repeats over all ns storeys. The band's storey count is the picture's own, so a
+tile with 6 or 8 storeys (not the asked 4) still lays one picture storey per building storey; nothing is stretched.
+
+| Tiles | Laid as |
+|---|---|
+| all 6 `*-house` | 2 bays; ground floor (door) once at the foot, the upper storey (y 0-128) repeated: the door row no longer repeats |
+| `africa-shop`, `mena-shop`, `asia-shop` | 4 bays; shop front once, the one storey above it repeated |
+| `east-shop`, `warm-shop` | 4 bays; shop front once (from y 170 and 130), the two storeys above repeated |
+| `west-shop` | 4 bays; shop front once (from y 125), the two storeys above (y 0-120) repeated |
+| `asia-high` | 8 storeys x 4 bays, repeated whole |
+| `asia-mid`, `east-mid`, `warm-mid` | 6 storeys x 4 bays, repeated whole |
+| `all-metal` | 2 storeys x 4 bays, repeated whole |
+| every other wall (`*-low`, `*-mid`, `*-high`, `all-glass`, `all-glass2`, `all-oldbrick`, `all-ribbon`, `all-stone`) | 4 storeys x 4 bays, repeated whole |
+| roofs (all 15 but skylight) | repeated whole (flat: one tile per 6 length units; pitched: rows along the eaves) |
+
+Left as Gemini drew them (the owner decides on redos): the seams and cut parapets or plinths of the "do not tile well vertically" list on
+the `*-low`, `*-mid` and `*-high` tiles (taking a band out of these would change their storey rhythm), the cast shadows, `all-glass2`'s bay
+count and `all-ribbon`'s uneven bands. The sheet `python3 -I tools/c85-tile-cuts.py <out.jpg>` shows each tile with its band and ground
+floor marked and a wall of 6 storeys by 8 bays built from it as the game does.
+
+## Point 10: construction options (`?cons=1|2|3|g`; default off: today's look)
+
+Behind a flag, default off (today's Gemini site pictures, crane and yellow progress ring stay). With `?cons=`:
+- the yellow progress circle is gone; the progress shows in the build itself: a dug plot and slab, a concrete frame rising storey by
+  storey with the progress, scaffolding with green netting around it (from 8 to 97 percent), the top storeys open;
+- a crane behind it: `1` a yellow tower crane slewing slowly with its trolley, hook and load; `2` a red and white luffing crane whose jib
+  rises and falls; `3` a mobile crane truck with its boom lifting; `g` the Gemini tower crane picture (from this batch; code crane 1 until
+  it has loaded);
+- a tipper driving to and fro and a mixer with its drum turning (until 85 percent), dust puffs now and then;
+- a level going up on a finished building gets the same code crane behind it (in place of the picture crane);
+- in Battery saver (and with reduced motion) nothing moves: the crane, trucks and drum stand still and no dust is drawn.
+The crane picture cost nothing extra (in the $2.41 above). Shots: `node tools/cons-shots.js <out> [--modes none,1,2,3,g] [--pf ...]`.
