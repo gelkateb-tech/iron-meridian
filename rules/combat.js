@@ -506,11 +506,12 @@ function hurt(a, d, f){
   // missile hits, convoy raids and their escorts. A force over its limit takes size ÷ limit of it in that domain: army efficiency, stackTakes)
   if (a.air && a.air.wear) f *= 1 + 0.4*a.air.wear;   // worn airframes
   const tk = stackTakes(a);
-  for (const t of UT){ const n = a.u[t]; if (!n) continue; const dv = d[UK[t]];
+  for (const t of UT){ const n = a.u[t]; if (!n) continue; const dv = d[UK[t]], w0 = a.w[t];
     // (health from research, a newer generation, is taken as less damage: wounds stay in the unit's base health, so nothing else changes)
     a.w[t] += (dv !== undefined ? dv : d[UNITS[t].cls])*f*tk[DOM_T[t]]*(n*UNITS[t].hp)*4/(4 + st(a.owner, t, 'def'))*UNITS[t].hp/st(a.owner, t, 'hp');
     while (a.w[t] >= UNITS[t].hp && a.u[t] > 0){ a.w[t] -= UNITS[t].hp; a.u[t]--; }
     if (!a.u[t]) a.w[t] = 0;
+    if (CAS.on) mcasStep(a, t, n, w0, KBY, KHOW);   // (the casualties: bookkeeping only, rules/casualties.js)
     if (KBY !== null && n > a.u[t]) IM.emit('kill', KBY, a, t, n - a.u[t], KHOW); }
 }
 function capture(p, O){

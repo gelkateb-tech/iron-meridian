@@ -656,7 +656,7 @@ function armyUpkeep(prevBattles){
     else if (a.air || supplied(a) || cmdF(a, 'supply')){ const r = healPerDay(a);   // (healPerDay, rules/combat.js: slow in the field, faster in an own city; the hook for a future Hospital)
       if (!hazHeal(a)) healW(a, r);   // (no healing in a gas or radiation zone: rules/air.js)
       a.m += 2; if (here && prevBattles.has(a.at)) a.m += 10; }
-    else { for (const t of UT){ if (!a.u[t]) continue; a.w[t] += a.u[t]*UNITS[t].hp*0.04/24; while (a.w[t] >= UNITS[t].hp && a.u[t] > 0){ a.w[t] -= UNITS[t].hp; a.u[t]--; } if (!a.u[t]) a.w[t] = 0; }
+    else { for (const t of UT){ if (!a.u[t]) continue; const n = a.u[t], w0 = a.w[t]; a.w[t] += a.u[t]*UNITS[t].hp*0.04/24; while (a.w[t] >= UNITS[t].hp && a.u[t] > 0){ a.w[t] -= UNITS[t].hp; a.u[t]--; } if (!a.u[t]) a.w[t] = 0; if (CAS.on && CAS.count.attrition) mcasStep(a, t, n, w0, null, 'attrition'); }
       if (a.m > 30) a.m = Math.max(30, a.m - 1); }
     a.m = Math.max(0, Math.min(100, a.m));
     // broken morale: retreat to the nearest supplied own province, or surrender
@@ -681,7 +681,7 @@ function armyUpkeep(prevBattles){
       if (with_ && merge(with_, a) !== false) continue;
       if (dest >= 0){ a.path = rp; if (a.dest) a.dest = null; if (a.wp) delete a.wp; a.forced = true; a.retreating = true;
         if (isSeat(a.owner)) tell(a.owner, `${armyName(a)} broke at ${G.P[a.at].cityName || G.P[a.at].name} and is retreating to ${G.P[dest].cityName || G.P[dest].name}.`, 'bad', a.at); }
-      else if (!supplied(a) && a.m < 10 && (() => { const mine = S.armies.filter(b => b.at === a.at && b.to === null && b.owner === a.owner).reduce((s0, b) => s0 + effHP(b), 0), foe = S.armies.filter(b => b.at === a.at && b.to === null && atWar(a.owner, b.owner)).reduce((s0, b) => s0 + effHP(b), 0); return mine < foe*0.5; })()){ if (isSeat(a.owner)) tell(a.owner, `Your encircled force at ${G.P[a.at].cityName || G.P[a.at].name} surrendered.`, 'bad', a.at); for (const t of UT) a.u[t] = 0; }
+      else if (!supplied(a) && a.m < 10 && (() => { const mine = S.armies.filter(b => b.at === a.at && b.to === null && b.owner === a.owner).reduce((s0, b) => s0 + effHP(b), 0), foe = S.armies.filter(b => b.at === a.at && b.to === null && atWar(a.owner, b.owner)).reduce((s0, b) => s0 + effHP(b), 0); return mine < foe*0.5; })()){ if (isSeat(a.owner)) tell(a.owner, `Your encircled force at ${G.P[a.at].cityName || G.P[a.at].name} surrendered.`, 'bad', a.at); if (CAS.on) mcasGone(a, mcasTakers(a), 'surrender'); for (const t of UT) a.u[t] = 0; }
     }
     if (!inBattle && a.retreating && a.m >= 40) a.retreating = false;
   }

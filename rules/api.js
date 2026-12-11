@@ -37,5 +37,8 @@ IM.api = {
   terrOffer, terrAnswer, provValue, terrMin, terrFloor, terrWhyNot, capturedFrom,
   // occupation, morale and rebels (rules/economy.js): Annex City (the nation, the city) and why it may not now ('' when it may), its price; a
   // province's morale factors (the city panel), its status, the rebel chance tonight; the routes a nation lost to war (rules/trade.js)
-  annexCity, annexWhy, annexCost, morFactors, occSt, rebelOdds, lostRoutesOf
+  annexCity, annexWhy, annexCost, morFactors, occSt, rebelOdds, lostRoutesOf,
+  // casualties (rules/casualties.js, counted while CAS.on): a nation's (today, yesterday, total, by kind), every nation's, the wars of a pair, a
+  // coalition war (side against side)
+  mcasNation, mcasAll, mcasWars, mcasSides
 };

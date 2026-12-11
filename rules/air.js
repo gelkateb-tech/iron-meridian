@@ -230,7 +230,8 @@ function dropTick(){ for (const a of S.armies){ const f = a.fly; if (!f || f.kin
     { const o = S.owner[f.tgt]; if (o >= 0 && o !== a.owner && !atWar(a.owner, o)){ a.fly = null; if (a.spl){ delete a.spl; limitSplit(a, onWater(a), true); } if (isSeat(a.owner)) tell(a.owner, `Drop on ${G.P[f.tgt].cityName || G.P[f.tgt].name} called off: no longer at war with ${nationName(o)}. The paratroopers stay at ${G.P[a.at].cityName || G.P[a.at].name}.`, 'info', a.at); continue; } }
     // (the air defence below: each Mobile SAM takes 15% of the drop, each Mobile Anti-Air gun 8%, together at most 60%)
     const p = f.tgt, lossF = Math.min(0.6, stationaryAt(p).filter(b => atWar(a.owner, b.owner)).reduce((s0, b) => s0 + ((b.u.sam || 0)*0.15 + (b.u.mmad || 0)*MERC_AD*0.15 + (b.u.maa || 0)*0.08)*(b.u.sam || b.u.maa || b.u.mmad ? stackEffs(b).land : 0), 0));   // (Contract Air Defence: MERC_AD of a Mobile SAM; army efficiency as every ground unit)
-    if (lossF > 0) for (const t of UT) if (a.u[t]){ const k = Math.round(a.u[t]*lossF); a.u[t] -= k; if (!a.u[t]) a.w[t] = 0; else a.w[t] = Math.min(a.w[t], a.u[t]*UNITS[t].hp*0.9); }   // (the wounds go with the units lost, as on every other loss)
+    const dby = CAS.on && lossF > 0 ? byShare(stationaryAt(p).filter(b => mcasFoe(a.owner, b.owner)), b => ((b.u.sam || 0)*0.15 + (b.u.mmad || 0)*MERC_AD*0.15 + (b.u.maa || 0)*0.08)*stackEffs(b).land) : null;   // (the casualties: who shot the drop down)
+    if (lossF > 0) for (const t of UT) if (a.u[t]){ const n = a.u[t], w0 = a.w[t], k = Math.round(a.u[t]*lossF); a.u[t] -= k; if (!a.u[t]) a.w[t] = 0; else a.w[t] = Math.min(a.w[t], a.u[t]*UNITS[t].hp*0.9); if (CAS.on) mcasStep(a, t, n, w0, dby, 'drop'); }   // (the wounds go with the units lost, as on every other loss)
     a.fly = null; a.from = f.from; a.froms = [f.from]; atMove(a, p); a.to = null; a.t = 0; a.path = []; a.legFrom = null; a.dest = null; a.pos = null; if (a.wp) delete a.wp; delete a.sail; a.m = Math.max(0, (a.m ?? 80) - 10); a.lastAt = null;
     if (a.spl){ delete a.spl; limitSplit(a, false, true); }   // (an old save's drop over 10 paratroopers, marked by rules/state.js noBigMigrate: split now they are down)
     IM.emit('fxDrop', a, p);
@@ -268,7 +269,8 @@ function droneAD(a, p, k = 1){ const o = a.owner, ad = adAround(p, o), N = count
     // E: kills the air defence scores on a small raid. A swarm loses more drones the bigger it is, but a falling share (the defence saturates):
     // n·(1 − e^(−E/max(6, 2.5√n))), so a swarm three times the size loses about 1.7× as many, not the same number. UAVs and strike drones: E itself.
     E *= stl*sh*k*tk; const kills = Math.min(n*0.95, (c === 'swarm' ? n*(1 - Math.exp(-E/Math.max(6, 2.5*Math.sqrt(n)))) : E)*(0.8 + rng()*0.4)); let whole = Math.floor(kills); if (rng() < kills - whole) whole++; whole = Math.min(n, whole);
-    a.u[t] -= whole; lost += whole; if (!a.u[t]) a.w[t] = 0; else a.w[t] = Math.min(a.w[t], a.u[t]*UNITS[t].hp*0.9);
+    const w0 = a.w[t]; a.u[t] -= whole; lost += whole; if (!a.u[t]) a.w[t] = 0; else a.w[t] = Math.min(a.w[t], a.u[t]*UNITS[t].hp*0.9);
+    if (CAS.on && whole > 0) mcasStep(a, t, n, w0, byShare(ad.armies, count), 'ad');   // (the casualties, rules/casualties.js)
     if (whole > 0){ const by = byShare(ad.armies, count); if (by !== null) IM.emit('kill', by, a, t, whole, 'ad'); } }   // (the XP: rules/combat.js hitBy)
   return {lost, jam:ad.jam, ad}; }
 function saturate(ad, n){ if (n <= 0) return; for (const b of ad.armies){ const u = (b.u.sam || 0) + (b.u.jam || 0) + (b.u.maa || 0) + (b.u.mmad || 0); if (!u) continue; b.sat = Math.min(0.75, (b.sat || 0) + 0.12*n/Math.max(1, u)); } }
@@ -402,13 +404,13 @@ function airTick(){
   for (const a of S.armies){ if (!a.air || !count(a)) continue;
     if (a.air.car != null){ const cv = armyById(a.air.car); if (cv && cv.u.carr > 0){ if (!a.fly){ a.air.base = cv.at; atMove(a, cv.at); } else a.air.base = cv.to ?? cv.at; }   // (then on: rearm and deck repairs, or the flight)
       else {
-      a.air.car = null; if (rehome(a, a.at)){ const nb = a.air.base; if (isSeat(a.owner)) tell(a.owner, `${armyName(a)} lost its carrier and diverted to ${a.air.car != null ? armyName(armyById(a.air.car)) : placeNm(nb)}.`, 'bad', nb); } else for (const t of UT) a.u[t] = 0; } }   // (AIR LANDING: to an airbase or another carrier, rehome)
+      a.air.car = null; if (rehome(a, a.at)){ const nb = a.air.base; if (isSeat(a.owner)) tell(a.owner, `${armyName(a)} lost its carrier and diverted to ${a.air.car != null ? armyName(armyById(a.air.car)) : placeNm(nb)}.`, 'bad', nb); } else { mcasGone(a, null, 'nobase'); for (const t of UT) a.u[t] = 0; } } }   // (AIR LANDING: to an airbase or another carrier, rehome; mcasGone: the casualties)
     if (!a.fly){ if (a.air.cd > 0) a.air.cd--; else if (a.air.wear){ a.air.wear = Math.max(0, a.air.wear - maintRate(a)/24); if (a.air.wear < 1e-4) delete a.air.wear; }
       // AIR LANDING: its base no longer an airfield it may use. Land not its nation's or a friend's (or the sea): to the nearest airbase or carrier, else
       // lost, as before. Its own city with the Airbase wrecked to nothing: the same move, told; with nowhere to go it waits there, able only to rebase
       if (a.air.car == null && !baseOk(a)){ const from = a.air.base, o0 = S.owner[from], lost = G.P[from].sea || (o0 !== a.owner && !(o0 >= 0 && friendly(a.owner, o0)));
         if (rehome(a, from)){ if (!lost && isSeat(a.owner)) tell(a.owner, `${armyName(a)} moved from ${placeNm(from)} to ${a.air.car != null ? armyName(armyById(a.air.car)) : placeNm(a.air.base)}: no Airbase is left at ${placeNm(from)}.`, 'bad', a.air.base); }
-        else if (lost){ for (const t of UT) a.u[t] = 0; continue; } }
+        else if (lost){ mcasGone(a, null, 'nobase'); for (const t of UT) a.u[t] = 0; continue; } }
       if (a.air.car == null && a.at !== a.air.base) atMove(a, a.air.base);
       continue; }
     if (a.fly.ph === 'out' && a.fly.foe != null) asfHome(a);   // (an ASF Attack on a force follows it while it flies out: HARASSMENT)
@@ -439,7 +441,7 @@ function airTick(){
     else if (f.ph === 'back'){ f.t += dt; if (f.t >= 1){ a.fly = null; a.air.cd = 6; if (a.air.pend){ for (const t in a.air.pend) a.u[t] += a.air.pend[t]; a.air.pend = null; }  if (a.air.car != null){ atMove(a, a.air.base); }
         else if (!baseOk(a)){ const from = a.air.base, own = !G.P[from].sea && G.P[from].city && S.owner[from] === a.owner;   // (AIR LANDING: no airfield to land at there: the nearest airbase or carrier; none: its own city, else lost)
           if (rehome(a, from)){ if (own && isSeat(a.owner)) tell(a.owner, `${armyName(a)} landed at ${a.air.car != null ? armyName(armyById(a.air.car)) : placeNm(a.air.base)}: no Airbase is left at ${placeNm(from)}.`, 'bad', a.air.base); }
-          else if (own){ if (a.at !== from) atMove(a, from); } else for (const t of UT) a.u[t] = 0; }
+          else if (own){ if (a.at !== from) atMove(a, from); } else { mcasGone(a, null, 'nobase'); for (const t of UT) a.u[t] = 0; } }
         else if (a.at !== a.air.base) atMove(a, a.air.base); if (a.air.spl && count(a)) wingSplit(a); } }   // (the last: a carrier wing whose carrier sank while it flew lands at the base it was given; air.spl: an old save's wing over its limit, split now it is down)
   }
   removeEmpty();
@@ -598,8 +600,9 @@ function wmdCivil(p, v, share, bk = 1){ if (!G.P[p] || G.P[p].sea) return; const
   S.pop[p] = Math.max(0.02, pop0*(1 - share*rCbrnPop(S.owner[p])*(1 - bunkerRed(bunkerLv(p))*bk))); cityLvUpd(p); }
 // the share frac of force a's present health (armour and ships hard), Bunker protection bk of its own province's Bunker; returns the damage and units lost
 function wmdShare(a, soft, hard, bk = 1){ const f = a.owner >= 0 && a.owner === S.owner[a.at] ? 1 - bunkerRed(bunkerLv(a.at))*bk : 1; let dmg = 0, lost = 0;
-  for (const t of UT){ const n = a.u[t]; if (!n) continue; const c = UNITS[t].cls, d = (n*UNITS[t].hp - a.w[t])*(c === 'armored' || c === 'naval' ? hard : soft)*f; a.w[t] += d; dmg += d;
+  for (const t of UT){ const n = a.u[t]; if (!n) continue; const c = UNITS[t].cls, w0 = a.w[t], d = (n*UNITS[t].hp - a.w[t])*(c === 'armored' || c === 'naval' ? hard : soft)*f; a.w[t] += d; dmg += d;
     while (a.w[t] >= UNITS[t].hp - 1e-9 && a.u[t] > 0){ a.w[t] = Math.max(0, a.w[t] - UNITS[t].hp); a.u[t]--; lost++; } if (!a.u[t]) a.w[t] = 0;
+    if (CAS.on) mcasStep(a, t, n, w0, KBY, KHOW);   // (the casualties, rules/casualties.js)
     if (KBY !== null && n > a.u[t]) IM.emit('kill', KBY, a, t, n - a.u[t], KHOW); }   // (the XP: rules/combat.js hitBy)
   return {dmg, lost}; }
 // a gas or radiation zone at p for hrs hours (one a province: radiation outranks gas, the longer of two of one kind wins; it does not stack)
@@ -620,8 +623,9 @@ const hazRate = z => z.k === 'gas' ? MSL_WMD.chem.rate : MSL_WMD.nuc.rate*Math.m
 // one hour of a zone on force a (ground units only: aircraft and ships untouched; armour half; CBRN Defence; the Bunker as on any hit)
 function hazHurt(a, z){ const W = MSL_WMD[z.k === 'gas' ? 'chem' : 'nuc'], f = hazRate(z)*rCbrn(a.owner)*bunkerF(a, a.at); let dmg = 0, lost = 0;
   for (const t of UT){ const n = a.u[t]; if (!n) continue; const c = UNITS[t].cls; if (c === 'air' || c === 'naval') continue;
-    const d = (n*UNITS[t].hp - a.w[t])*f*(c === 'armored' ? W.armF : 1); a.w[t] += d; dmg += d;
+    const w0 = a.w[t], d = (n*UNITS[t].hp - a.w[t])*f*(c === 'armored' ? W.armF : 1); a.w[t] += d; dmg += d;
     while (a.w[t] >= UNITS[t].hp - 1e-9 && a.u[t] > 0){ a.w[t] = Math.max(0, a.w[t] - UNITS[t].hp); a.u[t]--; lost++; } if (!a.u[t]) a.w[t] = 0;
+    if (CAS.on) mcasStep(a, t, n, w0, z.by ?? null, 'zone');   // (the casualties, rules/casualties.js: the side that fired, for the zone's whole life)
     if (KBY !== null && n > a.u[t]) IM.emit('kill', KBY, a, t, n - a.u[t], KHOW); }
   return {dmg, lost}; }
 // the hourly step of the zones (rules/tick.js, after the missiles): every ground force in a zone takes its share, a zone ends at its hour; a chemical
