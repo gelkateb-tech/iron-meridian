@@ -983,6 +983,12 @@
       "file": "glb/mdrn-merc-hd.glb",
       "render": "glb/mdrn-merc-hd-render.img",
       "balance_after": 30
+    },
+    "crui-nato-hd": {
+      "task_id": "cb457545-8736-4376-a44d-e791da808490",
+      "expected_cost": 40,
+      "status": "running",
+      "created": "2026-12-11T06:35:01.943Z"
     }
   },
   "balance_checks": [
@@ -1117,6 +1123,14 @@
     {
       "at": "2026-12-11T04:33:27.906Z",
       "balance": 30
+    },
+    {
+      "at": "2026-12-11T06:34:32.522Z",
+      "balance": 3230
+    },
+    {
+      "at": "2026-12-11T06:34:59.341Z",
+      "balance": 3230
     }
   ],
   "first_balance": 500,
