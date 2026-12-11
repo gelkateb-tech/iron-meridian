@@ -79,13 +79,19 @@ const r7Ground = (id, glb, L, sh, gun, camo, gunHigh = 0.45) => {
   JOBS[id + '-peek'] = peekOf(base, 26);
   if (gun) JOBS[id + '-gun'] = { ...base, ppm: 40, frames: [{ d: 14, dirs: 16, ...tankFire(1) }, { d: 6, dirs: 16, ...tankFire(1) }], groups: { all: [0, 2] }, dirs: 1 };   // (the flash check)
 };
-for (const [t, [L, sh, gun, gh]] of Object.entries(R7G)) for (const doc of DOCS) r7Ground(`${t}-${doc}`, `/tripo-out/glb/${t}-${doc}-hd.glb`, L, sh, gun, PAINT[doc].camo, gh);
+for (const [t, [L, sh, gun, gh]] of Object.entries(R7G)) for (const doc of DOCS) r7Ground(`${t}-${doc}`, `/tripo-out/glb/${t === 'sam' && doc === 'export' ? 'sam2' : t}-${doc}-hd.glb`, L, sh, gun, PAINT[doc].camo, gh);   // (part C: the Export SAM from its new picture, owner 2026-12-11 16:48)
+// part C (owner 2026-12-11 16:48, redo sheets 01-09): the transports of the other four doctrines (at the Europe transport's top 45 px a metre), the anti-air
+// guns (drawn by the game at the SAM's size) and the jammers (at the 4x4's, as today); each in its doctrine's camouflage. No muzzle flash (a small rock:
+// the game draws the shot), as the SAM
+const RCG = { apc: [6.2, 0.95], maa: [9.6, 0.92], jam: [5.2, 0.62] };
+for (const [t, [L, sh]] of Object.entries(RCG)) for (const doc of DOCS) if (!(t === 'apc' && doc === 'europe')) r7Ground(`${t}-${doc}`, `/tripo-out/glb/${t}-${doc}-hd.glb`, L, sh, false, PAINT[doc].camo);
 // the three contract vehicles (the same for every nation, their picture's own paint: no doctrine camouflage), sized as the game's 'hmv' (5.2 m, 0.62)
 for (const t of ['mgrd', 'mmad', 'mdrn']) r7Ground(`${t}-merc`, `/tripo-out/glb/${t}-merc-hd.glb`, 5.2, 0.62, false, null);   // (no muzzle flash: the Guards' roof gun points sideways in its model, so a flash could not sit at its muzzle; a small rock, the game draws the shot)
 // AIRCRAFT as the fighter (32 headings x level / banking left / banking right), each sized from TMG at the fighter's sharpness (the helicopter banks
 // less). The helicopter's still blades are replaced by a spinning-rotor disc (tripo-render.html addRotorDisc; rotorCut in r7-fit.json if 'auto' misjudges).
-const R7A = { jet: [16.5, 0.86], asf: [19.5, 0.98], heli: [17, 0.82], drone: [10.6, 0.66], sdrone: [10, 0.68], swarm: [8, 0.62] };   // (part B1, 2026-12-11: the three drones, sizes from the game's TMG)
-const R7BANK = { heli: 0.4, drone: 0.7, sdrone: 0.7, swarm: 0.7 };   // (a bank's share of the fighter's: the helicopter and the drones lean less)
+const R7A = { jet: [16.5, 0.86], asf: [19.5, 0.98], heli: [17, 0.82], drone: [10.6, 0.66], sdrone: [10, 0.68], swarm: [8, 0.62],
+  bomb: [46, 1.45], awacs: [46, 1.4], mpa: [36, 1.2], stealth: [21, 0.62] };   // (part C: the heavies, sizes from TMG)   // (part B1, 2026-12-11: the three drones, sizes from the game's TMG)
+const R7BANK = { heli: 0.4, drone: 0.7, sdrone: 0.7, swarm: 0.7, bomb: 0.5, awacs: 0.5, mpa: 0.6, stealth: 0.6 };   // (a bank's share of the fighter's: the helicopter and the drones lean less)
 const airPpm = (L, sh) => +(JET.ppm * sh * JET.size / (0.86 * L)).toFixed(2);
 for (const [t, [L, sh]] of Object.entries(R7A)) for (const doc of DOCS) {
   if (t === 'jet' && doc === 'europe') continue;   // (the Europe fighter: round 5, JOBS.jet)

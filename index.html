@@ -6942,7 +6942,7 @@ function drawConvoys(now, vis){ if (!S.convoys || !S.convoys.length || view.s*HS
     const g = cvGeo(c), sg = tt*g.L, al = Math.min(1, tt/0.06, (1 - tt)/0.06)*trDryFade(g, sg); if (al <= 0.02) continue;
     const [wx, wy, ang] = trAt(g, sg), hexPx = view.s*HS0, Lh = trLen(hexPx)/view.s*0.5, hx = Math.cos(ang)*Lh, hy = Math.sin(ang)*Lh;
     if (!isWet(wx, wy, 96) || !isWet(wx + hx, wy + hy) || !isWet(wx - hx, wy - hy)) continue; const [x, y] = toScreen(wx, wy); if (S.speed && !gOver()) animAmb();
-    if (x < -80 || y < -80 || x > cw + 80 || y > ch + 80) continue; if (tradeOn()) tradeShip(x, y, ang, mapCol(c.owner), al, hexPx, trKind(c.t0*7 + c.owner*3 + c.route[0])); } }
+    if (x < -80 || y < -80 || x > cw + 80 || y > ch + 80) continue; if (tradeOn()) tradeShip(x, y, ang, mapCol(c.owner), al, hexPx, trKind(c.t0*7 + c.owner*3 + c.route[0]), c.t0*7 + c.owner*3 + c.route[0]); } }
 /* ---- drawing: dashed lanes over the sea (along the roads for land routes) and cargo convoys moving on them ---- */
 var TRD = {ver:-1, S:null, sea:null, mine:null, cut:null, land:null, geo:new Map()};
 function trGeo(r){ const D = r.kind === 'sea' && r.bs0 === 'det' ? trDetour(r) : null, dt = D && D.det ? D.track : null;
@@ -7068,8 +7068,18 @@ const trLen = hexPx => Math.max(Math.min(30, Math.max(14, hexPx*1.6)), hexPx*0.4
 const TRKIND = [['big', 1], ['big', 1], ['big', 1], ['big', 1], ['mid', 0.68], ['mid', 0.68], ['small', 0.55], ['small', 0.55], ['coaster', 0.6], ['tanker', 0.82]];
 const trKind = n => TRKIND[(Math.imul((n | 0) + 1, 2654435761) >>> 16) % 10];
 const TRSH = {n:0, kinds:{}}, TRSHCAP = 36;
-function tradeShip(x, y, ang, col, al, hexPx, kd){ if (TRSH.n >= TRSHCAP) return 0; kd = kd || TRKIND[0]; const L = trLen(hexPx)*kd[1], fa = Math.min(1, (hexPx - 5.5)/3.5)*al; if (fa <= 0.02) return 0; TRSH.n++; TRSH.kinds[kd[0]] = (TRSH.kinds[kd[0]] || 0) + 1;
-  ctx.save(); ctx.globalAlpha *= fa; const drawn = kd[0] === 'coaster' || kd[0] === 'tanker';
+// the civil ships (part C, owner 2026-12-11 16:48: "build ALL FOUR from sheet 13 ... Mix them on the trade lanes so they look real"): close in, where the
+// troop models show (tmFade), a convoy is its Tripo ship: the big ones the container ship, the mid-size, the small ones and the coasters the general cargo
+// ship, the tankers the oil or the gas tanker (by the convoy's own number); at the convoy's own length, with the ships' close-zoom boost (seaK); it
+// cross-fades with the flat ship. (Which lanes carry oil or gas is the owner's to say: until then the tankers keep today's share of the convoys.)
+const TRCIV = {big:['tri-cargo-a'], mid:['tri-cargo-b'], small:['tri-cargo-b'], coaster:['tri-cargo-b'], tanker:['tri-tanker-a', 'tri-tanker-b']};
+function tradeShip3D(x, y, ang, L, kd, sd, hexPx){ const f = TRIPO_ON && tmOn() ? tmFade(hexPx) : 0; if (f <= 0) return 0; const ls = TRCIV[kd[0]] || TRCIV.big, t = ls[(sd >>> 0) % ls.length], MT = U3D.mapMeta(t);
+  if (!MT || !tripoReady(t)) return 0; const s = L*seaK(hexPx)/12, R = tripoRung(t, s*dpr); if (!R) return 0;   // (s: css px a metre of the 12 m model)
+  const [tt, M] = R, [d, rr] = figCell(tt, ang), g = (MT.groups && MT.groups.drive) || [0, 1], now = performance.now(), fr = g[0] + (Math.floor(now/700) + (sd | 0)) % g[1], E = tmCell(tt, M, d*M.frames + fr, tmLut(viewLight()), now), k = s/E.L.ppm;
+  const ga = ctx.globalAlpha, q0 = ctx.imageSmoothingQuality; ctx.globalAlpha = ga*f; ctx.imageSmoothingQuality = 'high';
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rr); ctx.drawImage(E.c, -E.L.ox*k, -E.L.oy*k, E.c.width*k, E.c.height*k); ctx.restore(); ctx.globalAlpha = ga; ctx.imageSmoothingQuality = q0; return f; }
+function tradeShip(x, y, ang, col, al, hexPx, kd, sd = 0){ if (TRSH.n >= TRSHCAP) return 0; kd = kd || TRKIND[0]; const L = trLen(hexPx)*kd[1], fa = Math.min(1, (hexPx - 5.5)/3.5)*al; if (fa <= 0.02) return 0; TRSH.n++; TRSH.kinds[kd[0]] = (TRSH.kinds[kd[0]] || 0) + 1;
+  ctx.save(); ctx.globalAlpha *= fa; const m3 = tradeShip3D(x, y, ang, L, kd, sd, hexPx); if (m3 >= 0.999){ ctx.restore(); return L; } if (m3 > 0) ctx.globalAlpha *= 1 - m3; const drawn = kd[0] === 'coaster' || kd[0] === 'tanker';
   if (drawn || !airPic('cargo', x, y, L/1.536, ang, [L*0.05, L*0.09])){ const ic = trShipIcon(col, drawn ? kd[0] : 'cargo'), L2 = L*0.8, w2 = L2*(kd[0] === 'tanker' ? 0.36 : kd[0] === 'coaster' ? 0.44 : 0.4); ctx.translate(x, y); ctx.rotate(ang + Math.PI/2); ctx.drawImage(ic, -w2/2, -L2/2, w2, L2); }
   else { ctx.translate(x, y); ctx.rotate(ang + Math.PI/2); ctx.fillStyle = col; ctx.strokeStyle = 'rgba(8,12,14,.8)'; ctx.lineWidth = 0.8; const w = Math.max(2.4, L*0.07), h = Math.max(1.8, L*0.05); ctx.fillRect(-w/2, L*0.38, w, h); ctx.strokeRect(-w/2, L*0.38, w, h); }
   ctx.restore(); return L; }
@@ -7220,7 +7230,7 @@ function drawTrade(now, vis){ if (!S.trade || !S.trade.routes.length) return; co
       const own = back ? r.b : r.a, col = own >= 0 ? mapCol(own) : '#b8b4a6';
       if (!mid){ ctx.fillStyle = r.kind === 'land' ? 'rgba(214,190,120,.8)' : `rgba(220,232,236,${0.75*al})`; ctx.fillRect(x - 1.2, y - 1.2, 2.4, 2.4); continue; }
       if (r.kind === 'land'){ ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.fillStyle = '#5e5a4e'; ctx.strokeStyle = '#0d1214'; ctx.lineWidth = 1; ctx.fillRect(-5*k, -2*k, 10*k, 4*k); ctx.strokeRect(-5*k, -2*k, 10*k, 4*k); ctx.fillStyle = col; ctx.fillRect(2.5*k, -2*k, 2.5*k, 4*k); ctx.restore(); continue; }
-      tradeShip(x, y, ang, col, al, hexPx, trKind(r.id*7 + i*13 + (back ? 5 : 0))); } } }
+      tradeShip(x, y, ang, col, al, hexPx, trKind(r.id*7 + i*13 + (back ? 5 : 0)), r.id*7 + i*13 + (back ? 5 : 0)); } } }
 function escortRowHTML(a){ const rs = routesOf(PLAYER).filter(r => r.kind === 'sea'); const r0 = a.escort != null ? routeById(a.escort) : null;
   return `<div class="row" style="align-items:center"><span class="small muted" title="The fleet sails to the route's most threatened sea zone (else its middle) and guards the convoys: raids there are less likely to succeed and the raiders take damage. On station it is resupplied at sea by the convoys, so it does not suffer supply attrition even far from port.">Escort route</span>
     <select data-act="escort-set" style="max-width:240px"><option value="">${rs.length ? '— none —' : 'No sea trade routes'}</option>${rs.map(r => `<option value="${r.id}" ${a.escort === r.id ? 'selected' : ''}>${trName(r, PLAYER)} · ${pName(r.a === PLAYER ? r.pa : r.pb)} → ${pName(r.a === PLAYER ? r.pb : r.pa)}${r.f < 1 ? ' (under threat)' : ''}</option>`).join('')}</select>${r0 ? (escortSup(a) || supplied(a) ? `<span class="small" style="color:var(--ok-t)" title="Resupplied at sea by the convoys while on (or next to) the route">escorting · resupplied by its convoys</span>` : `<span class="small" style="color:var(--danger-t)" title="Out of supply until it reaches the route; on the route the convoys resupply it">escorting · no supply until it reaches the route</span>`) : ''}</div>${(fs => fs.length ? `<div class="row" style="align-items:center"><span class="small muted" title="The fleet sails to the nearest point of that route's lane and attacks its convoys">Raid route</span><select data-act="raid-set" style="max-width:240px"><option value="">— none —</option>${fs.map(({r, d}) => `<option value="${r.id}" ${a.raid && a.raid.r === r.id ? 'selected' : ''}>${S.nations[r.a].name}–${trName(r, r.a)} · ${fmt(Math.round(d/10)*10)} km away</option>`).join('')}</select></div>` : '')(raidTargets(a))}`; }
@@ -8594,7 +8604,11 @@ function tripoType(t, c){ if (!TRIPO_ON || TRIPO_AIR.has(t)) return null;   // (
   const id = c.list[0].id; if (window.TRIPO_IDS && !TRIPO_IDS.has(id)) return null; const d = tripoDoc(id, c.owner);
   // (round 7, the roster in HD: any type with its doctrine's sheet, tri-<type>-<doctrine>; the Europe frigate of round 5 is still 'tri-frig')
   // (the contract vehicles are drawn by the game as its shared 'hmv'; a force holding one of them shows that vehicle's own sheet, the same for every nation)
-  if (t === 'hmv'){ const k = ['mgrd', 'mmad', 'mdrn'].find(x => c.list.some(a => a.u && a.u[x] > 0)); const n = k && 'tri-' + k + '-merc'; return n && U3D.mapMeta(n) && tripoReady(n) ? n : null; }
+  if (t === 'hmv'){ const k = ['mgrd', 'mmad', 'mdrn'].find(x => c.list.some(a => a.u && a.u[x] > 0)); const n = k ? 'tri-' + k + '-merc' : c.list.some(a => a.u && a.u.jam > 0) ? 'tri-jam-' + d : null; return n && U3D.mapMeta(n) && tripoReady(n) ? n : null; }   // (part C: a jammer force, its doctrine's jammer at the 4x4's size, as today)
+  // (part C, owner 2026-12-11 16:48: the anti-air gun is drawn by the game as the SAM, and Paratroopers, Marines (as the rifle squad) and Special Forces
+  // have their own pose-B squads: a force led by one of them shows its sheet, at the same size)
+  if (t === 'sam' || t === 'sol' || t === 'ssf'){ const lt = leadT(c.list[0]), k = t === 'sam' ? (lt === 'maa' ? 'maa' : null) : t === 'ssf' ? 'spec' : lt === 'para' || lt === 'mar' ? lt : null;
+    const n = k && 'tri-' + k + '-' + d; if (n && U3D.mapMeta(n) && tripoReady(n)) return n; }
   // (the pose-B soldiers, owner 2026-12-10 16:48 B2: one sheet for every nation; the Contract Riflemen are the game's 'mcr')
   if (t === 'mcr'){ const n = 'tri-mcr-merc'; return U3D.mapMeta(n) && tripoReady(n) ? n : null; }
   const n = t === 'sol' || t === 'mot' ? 'tri-sol-' + d : t === 'frig' && d === 'europe' ? 'tri-frig' : 'tri-' + t + '-' + d; return U3D.mapMeta(n) && tripoReady(n) ? n : null; }
@@ -8645,15 +8659,16 @@ function tripoFig(t, ci, x, y, s, lut, now, alpha, rot){ const R = tripoRung(t, 
   const b = E.L.bb[ci] || E.L.bb[0]; return {box:[x + (b[0] - E.L.ox)*k, y + (b[1] - E.L.oy)*k, x + (b[2] - E.L.ox)*k, y + (b[3] - E.L.oy)*k], lvl:E.L.lvl}; }
 // the Swarm Drones as a group of three (owner 2026-12-11 16:48, to the Tripo session: "show a group of 3: one bigger lead drone in the middle and two
 // small ones on its sides, so it reads as one clean unit, not busy"): with its Tripo sheet, the lead at full size and two at SWARM3_SMALL a little behind it
-// on either side (offsets in lead spacings: back, across); one badge and one contrail set each, as for any wing
-const SWARM3_OFF = [[0, 0], [-0.42, 0.62], [-0.42, -0.62]], SWARM3_SMALL = 0.62;
+// on either side (back, across); one badge for the group, a thin contrail each
+const SWARM3_OFF = [[0, 0], [-0.35, 0.95], [-0.35, -0.95]], SWARM3_SMALL = 0.62;   // (offsets in the lead drone's drawn length: the two just clear of it)
 const SWARM3 = (a, hexPx) => hexPx >= 14 && wingT(a) === 'swarm' && !!tripoJet(a);
-const TRIPO_FLY = new Set(['jet', 'asf', 'heli', 'drone', 'sdrone', 'swarm']);   // (the wing types with Tripo flying sheets; part B1 added the three drones)
+const TRIPO_FLY = new Set(['jet', 'asf', 'heli', 'drone', 'sdrone', 'swarm', 'bomb', 'stealth', 'mpa', 'awacs']);   // (part C added the heavies)   // (the wing types with Tripo flying sheets; part B1 added the three drones)
+const TRIPO_HEAVY = {bomb:[46, 1.45], awacs:[46, 1.4], mpa:[36, 1.2], stealth:[21, 0.62]};   // (TMG's [length m, share of a tank]: the heavies' flying size, part C)
 function tripoJet(a){ const wt = wingT(a); if (!TRIPO_ON || !TRIPO_FLY.has(wt) || (window.TRIPO_IDS && !TRIPO_IDS.has(a.id)) || (window.TRIPO_GEM && TRIPO_GEM[a.id])) return null;   // (test hooks: TRIPO_JET {wing id: sheet}, e.g. 'tri-jet-hd'; TRIPO_GEM {wing id: doctrine}: that wing shows the doctrine's Gemini picture instead)
   // (round 7: each doctrine's own sheet, tri-<type>-<doctrine>; the Europe fighter of round 5 is 'tri-jet'. The helicopter's sheet has a spinning-rotor disc.)
   const d = tripoDoc(a.id, a.owner), t = (window.TRIPO_JET && TRIPO_JET[a.id]) || (wt === 'jet' && d === 'europe' ? 'tri-jet' : 'tri-' + wt + '-' + d); return U3D.mapMeta(t) && tripoReady(t) ? t : null; }
 function tripoAirDraw(t, a, x, y, Dp, ang, alt, bank, now, hexPx, szf = 1){ const M = U3D.mapMeta(t); if (!M) return null; const lut = tmLut(viewLight());   // (szf: a size factor, the Swarm Drones' two small wing drones)
-  const sPark = tmScale('jet', hexPx), Lcss = Math.min(Math.max(16.5*sPark, Dp*1.6), Dp*1.6*2.4)*szf, s = Lcss/16.5, dp = s*dpr;
+  const sPark = tmScale('jet', hexPx), Lcss = Math.min(Math.max(16.5*sPark, Dp*1.6), Dp*1.6*2.4)*szf, hv = TRIPO_HEAVY[wingT(a)], s = hv ? Lcss*hv[1]/0.86/hv[0] : Lcss/16.5, dp = s*dpr;   // (the heavies: their length to the fighter's as in TMG, a bomber about half as long again)
   // the sheet: the smallest whose px a metre is at least this size on screen (so it is only ever shrunk a little), else the biggest there is
   const pick = tripoRung(t, dp); if (!pick) return null;
   const [tt, L] = pick, fr = bank > 0.35 ? 2 : bank < -0.35 ? 1 : 0, [d, rr] = figCell(tt, ang), ci = d*L.frames + fr, E = tmCell(tt, L, ci, lut, now), k = s/E.L.ppm, w = E.c.width*k, h = E.c.height*k;
@@ -14178,7 +14193,7 @@ function draw(now){ draw.now = now;
     const trS = []; if (v.tr && v.tr.length){ const tMin = hexPx < 40 ? now - 900 : -Infinity; for (const q of v.tr){ if (q[3] < tMin) continue; const [sx, sy] = toScreenFrom(v.x, x, q[0], q[1]); trS.push(sx, sy + bob, Math.cos(q[2]), Math.sin(q[2])); }
       trS.push(x, y + bob, ca0, sa0); }
     const nTr = trS.length/4, trA = hexPx < 40 ? 0.6 : 1;
-    let trB = null; for (let i = 0; i < nPl; i++){ const off = (nPl === 3 ? SWARM3_OFF : [[0, 0], [-0.55, 0.66], [-0.55, -0.66]])[i], szf = nPl === 3 && i ? SWARM3_SMALL : 1, Df = Math.max(16*sc, 26*sc*(UART[kind] ? UART[kind][2] : 0.7)*(0.85 + 0.15*alt)); const ox = (Math.cos(ang)*off[0] - Math.sin(ang)*off[1])*Df, oy = (Math.sin(ang)*off[0] + Math.cos(ang)*off[1])*Df;
+    let trB = null, trL0 = 0; for (let i = 0; i < nPl; i++){ const off = (nPl === 3 ? SWARM3_OFF : [[0, 0], [-0.55, 0.66], [-0.55, -0.66]])[i], szf = nPl === 3 && i ? SWARM3_SMALL : 1, Df = nPl === 3 && i && trL0 ? trL0 : Math.max(16*sc, 26*sc*(UART[kind] ? UART[kind][2] : 0.7)*(0.85 + 0.15*alt)); const ox = (Math.cos(ang)*off[0] - Math.sin(ang)*off[1])*Df, oy = (Math.sin(ang)*off[0] + Math.cos(ang)*off[1])*Df;
       const px0 = x + ox, py0 = y + oy + bob, L0 = 8*sc;
       // contrails: a tapered trail along this plane's own flight history, in three age buckets that widen and fade (3 strokes per plane);
       // multi-engine heavies leave two lines, and the Air Superiority Fighter two set wider (owner 2026-12-02, C10 C), drones a thin one, helicopters none (their rotor spins instead)
@@ -14200,7 +14215,7 @@ function draw(now){ draw.now = now;
       const bq = 1 - 0.2*Math.abs(bank), bsh = Math.max(3, 0.1*Dp)*bank, shx = -sa0*bsh, shy = ca0*bsh, banked = Math.abs(bank) > 0.02;
       if (banked){ ctx.save(); ctx.translate(px0, py0); ctx.rotate(ang); ctx.scale(1, bq); ctx.rotate(-ang); ctx.translate(-px0, -py0); }
       const TJ = hexPx >= 14 ? tripoJet(a) : null; if (TJ && banked){ ctx.restore(); }   // (the Tripo fighter shows its bank in its own frames: no squash)
-      const tr = TJ ? tripoAirDraw(TJ, a, px0, py0, Dp, ang, alt, bank, now, hexPx, szf) : null; if (tr){ trB = trB ? [Math.min(trB[0], tr.box[0]), Math.min(trB[1], tr.box[1]), Math.max(trB[2], tr.box[2]), Math.max(trB[3], tr.box[3])] : tr.box; TRIBOX.set(a.id, trB); }
+      const tr = TJ ? tripoAirDraw(TJ, a, px0, py0, Dp, ang, alt, bank, now, hexPx, szf) : null; if (tr && !i) trL0 = tr.L*TMG.swarm[0]/16.5; if (tr){ trB = trB ? [Math.min(trB[0], tr.box[0]), Math.min(trB[1], tr.box[1]), Math.max(trB[2], tr.box[2]), Math.max(trB[3], tr.box[3])] : tr.box; TRIBOX.set(a.id, trB); }
       if (!tr && !(hexPx >= 14 && (airLook(a, px0, py0, Dp, ang, alt, bank, TRIPO && window.TRIPO_GEM && TRIPO_GEM[a.id] ? 'ul-jet-' + TRIPO_GEM[a.id] + '-1-top' : undefined) || airPic(kind, px0, py0, Dp, ang, [shx + 2 + 7*alt, shy + 3 + 14*alt])))) flatAir(kind, px0, py0, Dp, ang, airTone(a.owner), [shx + 2 + 7*alt, shy + 3 + 14*alt]);
       if (banked && !TJ) ctx.restore(); }
     if (a.owner === PLAYER){ ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(226,162,61,.5)'; ctx.lineWidth = 1.2; const [tx, ty] = toScreenFrom(v.x, x, T.x, T.y); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(...(phB ? toScreenFrom(v.x, x, B.x, B.y) : [tx, ty])); ctx.stroke(); ctx.restore(); }   // (from the wing's own copy: the line keeps to its flight)

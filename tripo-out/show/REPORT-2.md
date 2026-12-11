@@ -215,3 +215,11 @@ Part B (owner 2026-12-10 16:48), status 22:45 UTC. Standing rule C, word for wor
 - B3: new pictures rd-*/rd2-* (assets/art-src); sheets in sheets8/ and on shots 2026-12-10/tripo-redo/. Nothing built until the owner picks.
 - B4: no drawn outlines on any of the 46 built models' pictures (a measurement, then by eye).
 - B5: option pictures opt1-sam-*, opt2-mlrs-*; owner picks.
+
+Part C (owner 2026-12-11 16:48 local, 21:48 UTC; saved on shots as messages/2026-12-11/21-48-owner-tripo-answers.md), then "I'm away for hours. Work through your whole queue in order ... Don't merge anything". Status 23:30 UTC, work in progress on tripo-test:
+- C1 builds (Tripo, HD): the other three pose-B soldiers (Special Forces, Paratroopers, Marines; 75 each), the four civil ships (Cargo A container, Cargo B general cargo, Tanker A oil, Tanker B gas), the Export SAM from its new picture, and the 34 vehicles and aircraft of redo sheets 01-09 (the new picture for the 39 red, the 10 green as they were; the soldiers' 15 card pictures there get no model). 1,785 credits in all from 2,155.
+- C2 swarm: a group of three (the lead and two at 0.62 just clear of it, behind on either side), Tripo sheet only; index.html SWARM3.
+- C3 rocket artillery: three new options per doctrine (ra1/ra2/ra3-mlrs-<doctrine>: honeycomb pods, no radar, jacks down), sheet 17; nothing built until the owner picks.
+- C4 ships: a bit bigger near the closest zoom (index.html seaK: 1x up to 170 hex px, 1.35x at the closest, the fleet layout keyed on it) and a sharper top rung for every ship (rendered at 1.5x px a metre, full size only; tripo-pack.py SEA_HI).
+- C5 ship tag symbol: three options (A long and low side-on, B from above, C side-on on a wave), sheet 16; nothing changes until the owner picks.
+- Trade lanes: the four civil ships close in, by the convoys' existing kinds (big: the container ship; mid, small, coaster: the general cargo ship; tanker: the oil or the gas tanker). Parked for the owner: which lanes count as oil and gas routes (the routes carry no goods in the rules), so the tankers keep today's share until then.

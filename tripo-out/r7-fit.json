@@ -206,5 +206,98 @@
  },
  "tanker-b": {
   "tint": 0.94
+ },
+ "maa-nato": {
+  "yaw": 4.712389
+ },
+ "maa-east": {
+  "yaw": 4.712389
+ },
+ "maa-china": {
+  "yaw": 4.712389
+ },
+ "maa-europe": {
+  "yaw": 4.712389
+ },
+ "maa-export": {
+  "yaw": 4.712389
+ },
+ "jam-nato": {
+  "yaw": 0.0
+ },
+ "bomb-east": {
+  "yaw": 0.0,
+  "tint": 0.89
+ },
+ "bomb-china": {
+  "yaw": 4.712389,
+  "tint": 0.42
+ },
+ "bomb-europe": {
+  "yaw": 4.712389,
+  "tint": 0.49
+ },
+ "jam-china": {
+  "yaw": 4.712389
+ },
+ "bomb-nato": {
+  "tint": 0.38
+ },
+ "bomb-export": {
+  "tint": 0.7
+ },
+ "mpa-nato": {
+  "yaw": 0.0,
+  "tint": 0.53
+ },
+ "mpa-east": {
+  "yaw": 4.712389,
+  "tint": 0.79
+ },
+ "mpa-china": {
+  "yaw": 4.712389,
+  "tint": 0.56
+ },
+ "mpa-export": {
+  "yaw": 4.712389,
+  "tint": 0.64
+ },
+ "awacs-nato": {
+  "yaw": 4.712389,
+  "tint": 0.41
+ },
+ "awacs-china": {
+  "yaw": 4.712389,
+  "tint": 0.51
+ },
+ "awacs-europe": {
+  "yaw": 4.712389,
+  "tint": 0.47
+ },
+ "awacs-export": {
+  "yaw": 0.0,
+  "tint": 0.7
+ },
+ "stealth-east": {
+  "yaw": 3.926991,
+  "tint": 0.37
+ },
+ "mpa-europe": {
+  "tint": 0.64
+ },
+ "awacs-east": {
+  "tint": 0.84
+ },
+ "stealth-nato": {
+  "tint": 0.35
+ },
+ "stealth-china": {
+  "tint": 1.04
+ },
+ "stealth-europe": {
+  "tint": 0.9
+ },
+ "stealth-export": {
+  "tint": 0.47
  }
 }
