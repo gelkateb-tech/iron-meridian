@@ -1,0 +1,3 @@
+FLAG
+- 1. SAME UNIT: The truck has three axles instead of the requested four axles.
+- 4. FRAMING: The subject is framed too loosely, filling around 70 percent of the frame instead of 90 percent.

@@ -1,0 +1,3 @@
+FLAG
+- Point 2: Bottom edge truncates the window sills unevenly, disrupting seamless vertical tiling.
+- Point 3: Directional cast shadows are clearly visible beneath the ledges.

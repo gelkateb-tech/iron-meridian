@@ -1,0 +1,2 @@
+FLAG
+- Point 1: The wall shows six storeys high instead of the requested four storeys.

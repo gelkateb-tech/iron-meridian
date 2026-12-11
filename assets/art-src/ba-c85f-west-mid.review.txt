@@ -1,0 +1,2 @@
+FLAG
+- Point 2: Edge margins are much narrower than internal spacing, causing noticeable seams when tiled.

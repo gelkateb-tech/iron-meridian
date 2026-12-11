@@ -1,0 +1,3 @@
+FLAG
+- Point 1: Shows three storeys instead of the requested exactly two storeys.
+- Point 3: Noticeable cast shadows beneath the fabric awnings.

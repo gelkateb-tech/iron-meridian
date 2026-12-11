@@ -1,0 +1,3 @@
+FLAG
+- Point 1: Top-left window has a shutter closed over the glass instead of folded open.
+- Point 2: Door cuts off at the bottom edge, preventing a seamless vertical repeating tile.

@@ -1,0 +1,2 @@
+FLAG
+- Point 2: Door cuts off at bottom edge, causing an obvious vertical tiling seam against top plaster wall.

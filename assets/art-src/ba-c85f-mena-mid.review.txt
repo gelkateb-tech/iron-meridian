@@ -1,0 +1,2 @@
+FLAG
+- Point 3: Visible cast shadows to the right and beneath window hoods and fins.

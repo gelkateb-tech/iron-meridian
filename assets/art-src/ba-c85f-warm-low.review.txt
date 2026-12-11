@@ -1,0 +1,2 @@
+FLAG
+- Point 2: Top and bottom margins are too narrow to tile vertically without creating an obvious seam.

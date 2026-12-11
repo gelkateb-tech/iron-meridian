@@ -1,0 +1,3 @@
+FLAG
+- Point 2: Vertical repeating creates an obvious seam between the cut-off bottom shopfronts and top tiled wall.
+- Point 3: Noticeable cast drop shadows are present beneath the canopies and window frames.

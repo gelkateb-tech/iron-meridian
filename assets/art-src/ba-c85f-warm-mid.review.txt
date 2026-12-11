@@ -1,0 +1,3 @@
+FLAG
+- Point 1: Shows six storeys instead of the requested four storeys.
+- Point 3: Contains noticeable directional cast shadows inside the balcony recesses.

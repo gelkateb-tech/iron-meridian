@@ -1,0 +1,2 @@
+FLAG
+- Point 2: Cut-off conduits and rooftop elements along the left and right edges do not match for seamless tiling.

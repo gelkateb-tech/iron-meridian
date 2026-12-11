@@ -1,0 +1,2 @@
+FLAG
+- Point 3: Visible cast shadows appear under and beside the sunshades and window frames.

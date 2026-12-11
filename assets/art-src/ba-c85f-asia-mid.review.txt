@@ -1,0 +1,2 @@
+FLAG
+- Point 1: Shows six storeys instead of the requested four storeys.

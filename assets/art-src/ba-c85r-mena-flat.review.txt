@@ -1,0 +1,2 @@
+FLAG
+- Point 3: Visible directional cast shadows next to water tanks and pipes violate the no-cast-shadows requirement.

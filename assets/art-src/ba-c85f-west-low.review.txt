@@ -1,0 +1,2 @@
+FLAG
+- Point 2: Vertical margins are uneven and miss the horizontal band, preventing seamless vertical tiling.

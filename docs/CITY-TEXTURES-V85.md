@@ -3,7 +3,7 @@
 Owner, 11 Dec 01:06 point 2: "put Gemini textures on those same v85 buildings (walls, roofs, windows), so they look richer. Same shapes, same
 sizes and layout as v85, only the surfaces get the Gemini textures." Owner, 11 Dec (later): "Don't stop to ask me about cost, just go ahead."
 
-This file is the list for ONE batch job (tools/gen-art.py, `--batch --review`, 1K square, no automatic redo). Nothing here has been sent yet.
+This file is the list for ONE batch job (tools/gen-art.py, `--batch --review`, 1K square, no automatic redo). The batch was sent and collected on 11 December (see "Result" at the end).
 
 ## How the tiles are used (index.html, CTEX: already in the code, drawn today by a code mock with ?ctex=mock)
 
@@ -181,3 +181,50 @@ inside the $12 per-job stop. gen-art.py's own guard runs before the batch.
 
 - Damage stages (burning, stage 1, stage 2, rubble): the one later job after the owner OKs the restored v85 cities (owner 02:02).
 - Night window tiles: the plan's own night lights stay.
+
+## Result (11 December: the batch was run)
+
+54 of 54 pictures came back (51 tiles in one batch, 3 cranes in a second batch with `--ref ba-construction-2.png`), 1K square, one try each,
+none redone. Sources: `assets/art-src/ba-c85*.png`, each with its `.review.txt` (the check's PASS or FLAG and reasons). The check for the
+tiles is its own checklist in gen-art.py (C85_REVIEW: subject and counts, tileable, even light, no markings, original); the cranes use the
+building check. Cost from `assets/art-src/gen-art-log.jsonl`: 54 pictures about $2.27 and 54 checks about $0.14, **about $2.41 in all**
+(estimate in this file: $2.40). Check verdicts: 18 PASS, 36 FLAG. A FLAG is a note for the owner, not a failure; see the weak list below.
+
+### The sheet: `assets/art/c85-atlas.webp` (+ `assets/art/c85-atlas.json`)
+
+Built by `python3 -I tools/build-c85-atlas.py` (no API call), 1536 x 2304 px, lossy webp q90 with alpha, about 484 KB. The tiles are only shrunk
+(Lanczos); no seam was repaired (blending would ghost the regular window grids), so any seam Gemini left stays.
+
+| Block | Tiles | Size each | Position (x, y) |
+|---|---|---|---|
+| walls `c85f-*` | 36 (6 regions x 5, plus 6 shared), names sorted | 256 x 256 | 6 per row, row r at y = 256 r, rows 0-5 (y 0-1535) |
+| roofs `c85r-*` | 15 (6 regions x 2, plus 3 shared), names sorted | 128 x 128 | 12 per row, y = 1536 and 1664 |
+| cranes `c85crane-*` | 3 (luff, mobile, tower) | cut out, long side 512, centred in a 512 x 512 cell | y = 1792, x = 0, 512, 1024 |
+
+`c85-atlas.json` is `{"sheet": "c85-atlas.webp", "w": 1536, "h": 2304, "tiles": {"<name>": [x, y, w, h], ...}}` with the full picture names
+(`c85f-west-house` ...). The crane rectangles are the cut-out's own size inside its cell. The crane cut-out is `tools/c85-cutout.py` (background
+and shadow cleared, pockets inside the jib cleared; the luffing crane's long cast shadow is removed by position; the mobile crane keeps a
+soft translucent shadow under it). Walls are viewed 4 storeys by 4 bays unless the name says house or shop (2 by 2) or `all-metal` (2 by 4).
+
+### Weak pictures (not redone: the owner decides)
+
+Wrong storey or bay count (the tile repeat would not match the code's 4 x 4 or 2 x 2):
+- `c85f-asia-high` (eight storeys, a mixed pattern), `c85f-asia-mid` (six), `c85f-east-mid` (six), `c85f-warm-mid` (six)
+- `c85f-east-shop`, `c85f-warm-shop`, `c85f-west-shop` (three storeys, not two)
+- `c85f-all-glass2` (not four bays across), `c85f-all-ribbon` (uneven bands between the window rows)
+
+Do not tile well vertically (a door, plinth, parapet, awning or balcony cut at the top or bottom edge; the 2 x 2 houses and shops all have a
+ground floor, so the door row repeats): `c85f-africa-house`, `c85f-asia-house`, `c85f-east-house`, `c85f-mena-house`, `c85f-warm-house`
+(also one shutter closed), `c85f-west-house`, `c85f-africa-shop`, `c85f-asia-shop`, `c85f-mena-shop`, `c85f-africa-low`, `c85f-warm-low`,
+`c85f-west-low`, `c85f-west-mid`, `c85f-africa-high`, `c85f-mena-high`.
+
+Visible cast shadows (the multiply layer would darken them twice): `c85f-africa-mid`, `c85f-mena-mid`, `c85f-warm-high`, `c85f-all-oldbrick`
+(and lightly the balconies and awnings of several of the above), `c85r-mena-flat`.
+
+Roofs: `c85r-all-skylight` reads as a window wall rather than skylights on a roof; `c85r-all-plant`, `c85r-east-flat` (cut-off items at the
+edges), `c85r-warm-flat` and `c85r-west-pitched` (faint internal seam lines) are flagged; `c85r-asia-flat` is busy.
+
+Cranes: `c85crane-mobile` has three axles, not four, and is framed looser than the others (about 70 percent of the frame); `c85crane-tower`
+and `c85crane-luff` passed.
+
+No picture has visible text, a watermark or a drawn outline.
