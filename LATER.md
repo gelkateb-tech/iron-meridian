@@ -168,3 +168,9 @@ docs/DECISIONS.md. If one of these looks wrong, the session writes it in docs/IM
   the $12 stop-and-ask line; this session redoes no art. Source: docs/ART-BIBLE.md; owner 2026-11-15, 2026-11-18, 2026-11-21.
 - Release: dev build first; public only on the owner's "move to public"; the golden fingerprint and old saves must hold. Source: RELEASES.md, BUILD.md.
 - Everything planned above in this file is a plan only: not built in the playtest session.
+
+## Added 11 Dec 2026 (owner, answers part 2; verbatim in docs/OWNER-NOTES-2026-12-10.md)
+- Naval mines (after the CoN-style missiles/warheads change).
+- Achievements screen and Command Pass tab: hidden for now; build after the store.
+- Coalition flags, idea for later: a coalition's flag built from its founder's colours and an emblem the leader picks.
+- Parked: logos and app icons (until the owner picks the name), the gold-bar stamp (branch art-g-h7-1211 candidates).
