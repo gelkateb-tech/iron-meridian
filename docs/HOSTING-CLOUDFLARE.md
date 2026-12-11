@@ -63,3 +63,9 @@ address and any email are masked. After the deploy it checks the live site (cf-c
 numbers as annotations on the run, screenshots on branch shots in cf-checks/<date>-<commit>/. Once Cloudflare
 Access locks the site, the check sees the login and skips. Public repo: Actions minutes on GitHub's standard
 runners are free.
+
+## Access fix (11 Dec 12:20 UTC)
+With Access turned on for workers.dev, the assets-only Worker still answered 200 with no login (seen from the owner's private window and from
+the workflow's probe). Fix: `tools/cf-worker.js` runs first on every request (`assets.run_worker_first`), so Access applies; it also refuses
+(403 "Locked") any request without Access's login token header. After the deploy the probe gets 302 to the Access login. Each request now
+counts against the Workers Free 100,000 requests a day (a game load is about 150-250 requests).
