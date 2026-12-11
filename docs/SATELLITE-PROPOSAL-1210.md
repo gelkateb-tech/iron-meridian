@@ -42,7 +42,7 @@ Why a second kind and not a change to the first: the sweeping satellites are the
 
 **Bought in the shop:** **9,000 gold** (about $6.40 on the 18,000-for-$12.99 pack). It goes into your wallet as "1 Watch Satellite" and can be launched in any match where you meet the needs above: launched at once, no resources, no build time. The needs still apply, so gold never skips the Airbase, the Silo or the research.
 
-What 9,000 gold stands for: the in-game cost is about $700M at base Market prices (money plus goods), and 12 gold per $1M (the healing rate, GOLD-PRICES H1) makes about 8,500; plus 96 hours saved. Options: 6,000 or 12,000 (decision 4).
+What 9,000 gold stands for: about $6.40, for a unit that costs about $700M at base Market prices (money plus goods) and 96 hours to build. For scale: fully healing one unit is 8,000 gold (your healing price, 11 December). Options: 6,000 or 12,000 (decision 4).
 
 ## 4. What it shows (the card the owner asked for)
 

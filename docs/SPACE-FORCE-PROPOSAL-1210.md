@@ -120,6 +120,8 @@ Everything of today's Reconnaissance Satellites stays (research, numbers, launch
 
 No spaceport, no orbital strike, no new jamming unit (the existing Mobile Jammer keeps its job against drones), no other space extras.
 
+**No gold speed-up for the jamming cooldown** (owner, 11 December). The 12 hours always run in full.
+
 ## 9. Computer nations, old saves, the golden run
 
 - **Computer nations:** my default is that they build Radar Stations (one or two, near their capital and front), but do not jam and do not fire Anti-Satellite Missiles at first. If they never build any of it, the golden run stays the same; if they build radar stations, it changes once, with your OK (decision 12).

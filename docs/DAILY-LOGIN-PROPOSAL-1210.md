@@ -48,15 +48,15 @@ Line numbers are at the main session's branch (claude/compassionate-cray-r5zl80,
 | In dollars (1,400 a $1) | $0.50 | **$5.00** | $9.05 |
 | A 30-day month | 3,000 | **30,000** | 54,300 |
 
-### What each buys (prices from docs/STORE-1210.md, decisions 7-9)
+### What each buys (prices from docs/STORE-1210.md, decisions 7-9; healing as you set it on 11 December)
 
 | A week of free gold buys | A (700) | **B (7,000)** | C (12,700) |
 |---|---|---|---|
 | 12-hour speed-ups (950 each) | 0.7 | **7.4** (about one a day) | 13.4 |
 | 1-hour speed-ups (130 each) | 5 | 53 | 97 |
-| Heal taps, typical army (760 each) | 0.9 | **9.2** | 16.7 |
+| Heal taps on a one-unit force (800 each, 10%) | 0.9 | **8.8** | 15.9 |
 | State Supplier (45-115 gold per 1,000) | 100 a day buys 2,200 materials or 870 rare a day | 1,000 a day covers the biggest daily order (at most 300 gold) | same, with more left |
-| Share of the daily spending caps (about 4,480 a game day: 2 speed-ups 1,900 + 3 heals 2,280 + supplier 300) | 2% | **22%** | 40% |
+| Share of the daily spending caps (about 4,600 a game day: 2 speed-ups 1,900 + 3 heals on a one-unit force 2,400 + supplier 300; bigger forces cost more a tap) | 2% | **22%** | 39% |
 
 ### What I see in each
 

@@ -32,7 +32,7 @@ ECO-15 (owner, 3 December): the **gold test build**, to be built after the new p
 - a dev wallet (test builds only), a gold block in the match's top bar with a + that opens the shop;
 - **speed-ups** (stopwatch) on research, training, construction and the Mercenary Outpost queue: one tap skips up to 12 h, 24 h a game day; never missiles or Annex City;
 - the **State Supplier** (oil, materials, iron, electronics, rare; one order a game day; dearer under sanctions);
-- **healing** in 10% steps (3 taps a nation a game day, 2 a force; never in battle, cut off, in gas or in flight);
+- **healing** in 10% steps (3 taps a nation a game day, 2 a force; never in battle, cut off, in gas or in flight); price set 11 December: 800 gold per unit per 10% (decision 8);
 - a confirm sheet before every gold tap, and a "no-gold game" switch.
 The rules never hold gold; the computer never uses any of it, so the golden run stays the same.
 
@@ -69,7 +69,7 @@ No other branch has shop, gold, deal or payment work (every remote branch checke
 
 ### What gold buys
 7. **Speed-ups:** gold = 130 x hours^0.8, nearest 5, at least 50 (1 h 130, 4 h 395, 8 h 685, 12 h 950). Only one CoN number was found (950 for 12 h, an old forum post). **Recommend yes**, unless you can send a picture of CoN's speed-up price.
-8. **Healing:** 12 gold per $1M of the force's value per 10% (a typical army: 760 a tap). **Recommend yes** (old price x 11.67; CoN's price unknown).
+8. **Healing: DECIDED (owner, 11 December):** "800 gold per unit for each 10% of its health healed, like CoN (one unit fully healed is about $5.70). No healing with gold while a unit is in combat, like CoN." A tap on a force of three units costs 2,400. This replaces the 12 gold per $1M I proposed. ECO-15's limits (3 taps a nation a game day, 2 a force; never cut off, in gas or in flight) stay as approved.
 9. **State Supplier:** oil 60, materials 45, iron 45, electronics 80, rare 115 gold per 1,000 (one order a day). **Recommend yes** (old x 11.67).
 10. **Order of the work:** prices first in one job, then everything else gold. **Recommend yes**, as you said.
 
