@@ -169,11 +169,28 @@ function rigidGun(ga, opt) { if (ga.rigid) return ga.rigid; const info = { dropp
     const img = m.material.map && m.material.map.image; if (!img) return; const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
     const x = c.getContext('2d'); x.drawImage(img, 0, 0); const px = x.getImageData(0, 0, c.width, c.height).data;
     const pos = m.geometry.attributes.position, uv = m.geometry.attributes.uv, si = m.geometry.attributes.skinIndex, sw = m.geometry.attributes.skinWeight, v = new T.Vector3();
+    // the gun: the dark part of the mesh that touches a hand, followed along the mesh's triangles (so a low-held muzzle below the knees is
+    // included, and dark boots or knee pads that do not touch it are not); without triangle indices, the dark part between knees and shoulders
+    const dark = new Uint8Array(pos.count), wp = new Float32Array(pos.count * 3);
     for (let i = 0; i < pos.count; i++) { info.verts++;
       const u = uv.getX(i), w = uv.getY(i), X = Math.min(c.width - 1, Math.max(0, Math.floor((u % 1 + 1) % 1 * c.width))), Y = Math.min(c.height - 1, Math.max(0, Math.floor((w % 1 + 1) % 1 * c.height)));
-      const k = (Y * c.width + X) * 4, L = (px[k] + px[k + 1] + px[k + 2]) / 3; if (L >= (opt.dark || 32)) continue;
-      v.fromBufferAttribute(pos, i); m.boneTransform(i, v); v.applyMatrix4(m.matrixWorld); if (kneeY !== null && v.y < kneeY) continue; if (topY !== null && v.y > topY) continue;
-      si.setXYZW(i, hand, 0, 0, 0); sw.setXYZW(i, 1, 0, 0, 0); info.gun++; }
+      const k = (Y * c.width + X) * 4, L = (px[k] + px[k + 1] + px[k + 2]) / 3; dark[i] = L < (opt.dark || 32) ? 1 : 0;
+      v.fromBufferAttribute(pos, i); m.boneTransform(i, v); v.applyMatrix4(m.matrixWorld); wp[i * 3] = v.x; wp[i * 3 + 1] = v.y; wp[i * 3 + 2] = v.z; }
+    const idx = m.geometry.index, gun = new Uint8Array(pos.count);
+    if (idx) { const nb = Array.from({ length: pos.count }, () => []);
+      for (let t = 0; t < idx.count; t += 3) { const a = idx.getX(t), b = idx.getX(t + 1), d = idx.getX(t + 2);
+        if (dark[a] && dark[b]) { nb[a].push(b); nb[b].push(a); } if (dark[b] && dark[d]) { nb[b].push(d); nb[d].push(b); } if (dark[a] && dark[d]) { nb[a].push(d); nb[d].push(a); } }
+      const hands = m.skeleton.bones.filter(b => /(Hand$)/i.test(b.name)).map(b => b.getWorldPosition(new T.Vector3())), R = opt.reach || 0.09, q = [];
+      for (let i = 0; i < pos.count; i++) if (dark[i] && hands.some(h => Math.hypot(wp[i * 3] - h.x, wp[i * 3 + 1] - h.y, wp[i * 3 + 2] - h.z) < R)) { gun[i] = 1; q.push(i); }
+      // (and across the mesh's seams: a dark vertex within a hair of one already in the gun joins it, through a grid of cells that size)
+      const e = opt.link || 0.012, cell = new Map(), key = (x, y, z) => x + ',' + y + ',' + z;
+      for (let i = 0; i < pos.count; i++) if (dark[i]) { const k = key(Math.floor(wp[i * 3] / e), Math.floor(wp[i * 3 + 1] / e), Math.floor(wp[i * 3 + 2] / e)); let l = cell.get(k); if (!l) cell.set(k, l = []); l.push(i); }
+      info.seeds = q.length; while (q.length) { const i = q.pop(); for (const j of nb[i]) if (!gun[j]) { gun[j] = 1; q.push(j); }
+        const cx = Math.floor(wp[i * 3] / e), cy = Math.floor(wp[i * 3 + 1] / e), cz = Math.floor(wp[i * 3 + 2] / e);
+        for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) { const l = cell.get(key(cx + dx, cy + dy, cz + dz)); if (!l) continue;
+          for (const j of l) if (!gun[j] && Math.hypot(wp[i * 3] - wp[j * 3], wp[i * 3 + 1] - wp[j * 3 + 1], wp[i * 3 + 2] - wp[j * 3 + 2]) < e) { gun[j] = 1; q.push(j); } } }
+    } else for (let i = 0; i < pos.count; i++) gun[i] = dark[i] && (kneeY === null || wp[i * 3 + 1] >= kneeY) && (topY === null || wp[i * 3 + 1] <= topY) ? 1 : 0;
+    for (let i = 0; i < pos.count; i++) if (gun[i]) { si.setXYZW(i, hand, 0, 0, 0); sw.setXYZW(i, 1, 0, 0, 0); info.gun++; }
     si.needsUpdate = sw.needsUpdate = true; });
   console.log('rigid gun', JSON.stringify(info)); return (ga.rigid = info); }
 window.bones = async url => { const ga = await load(url); const n = []; ga.scene.traverse(o => { if (o.isBone) n.push(o.name); }); return n; };

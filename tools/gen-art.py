@@ -3800,6 +3800,37 @@ UNIT_LOOKS['rd2-spec-china'] = {**UNIT_LOOKS['ul-spec-china-1-side'], 'subject':
 RD2 = [n for n in UNIT_LOOKS if n.startswith('rd2-') or (n.startswith('tc-') and n.endswith('-b3'))]
 
 
+# ---- THE CARGO SHIP AND THE TANKER (owner 2026-12-11 02:02, to the Tripo session: "CARGO SHIP AND TANKER (Opus, high): make a Gemini picture of each
+# first and show me. After my OK, build both as HD models, the same way as the warships, so they sail the trade lanes on the map."). Civilian ships:
+# one design for every nation (no doctrine paint). Two options each for the owner to pick from; drawn fresh like the warships' look-1 side views
+# (the two style buildings attached, the warships' camera and framing in words), and no drawn outlines.
+_SHIP_FRAME = ("A single {u}, seen from a front three-quarter side view from slightly above (about 30 degrees down), its bow turned toward the lower right "
+    "of the picture so that the viewer sees its bow and one long side, drawn as a studio model sitting on the plain grey background with its whole hull "
+    "down to the waterline visible: no water, no waves, no wake. The whole ship is centred left to right and top to bottom, and its full length spans "
+    "about 85 percent of the picture's width; everything, masts and bow included, is inside the frame with a margin all round. Only the {u}: no crew "
+    "visible, no other ship, no aircraft, no ground, only a faint, tight soft shadow under the hull. ")
+_SHIP_TAIL = (" A civilian merchant ship, unarmed: no guns, no missiles, no military equipment. Original generic design made for this game: it must not be a "
+    "line-for-line copy of any real ship or shipping line. Plain unmarked paint: no text, names, numbers, flags, company logos or markings of any kind. "
+    "Rendered as a clean 3D model with NO drawn outlines: every edge comes only from the light and shading, exactly like the attached style references.")
+_SHIPS = {
+    'tc-cargo-a': ('container ship', "The ship: a long container ship with a straight, slab-sided hull, a raked bow and a flat transom stern, its deck stacked "
+        "from bow to stern with rows of shipping containers in a few muted colours (rust red, blue, grey, green, white) four or five high, a tall white "
+        "accommodation block with the bridge and a wide bridge wing standing near the stern, one squat funnel behind it. Hull paint: dark blue above a "
+        "dull red bottom along the waterline."),
+    'tc-cargo-b': ('general cargo ship', "The ship: a mid-size general cargo freighter with a sturdy hull, a raised forecastle at the bow, a long main deck with "
+        "four large square cargo hatches, three tall deck cranes with their booms lowered along the deck, a white superstructure with the bridge at the "
+        "stern and one funnel. Hull paint: dark green-grey above a dull red bottom along the waterline."),
+    'tc-tanker-a': ('oil tanker', "The ship: a long, low, broad oil tanker with a nearly flat deck covered by a central walkway, a web of pipes and valves "
+        "and a cargo-manifold crane amidships, a white accommodation block with the bridge at the very stern and one funnel. Hull paint: black above a "
+        "dull red bottom along the waterline, the deck a muted green."),
+    'tc-tanker-b': ('gas tanker', "The ship: a gas tanker with a long hull and four large round white cargo tanks in a row along the deck, each half sunk "
+        "into the hull like a dome, a walkway and pipes running along the tops, a white superstructure with the bridge at the stern and one funnel. Hull "
+        "paint: dark grey above a dull red bottom along the waterline.")}
+for _n, (_u, _body) in _SHIPS.items():
+    UNIT_LOOKS[_n] = {**UNIT_LOOKS['ul-frig-europe-1-side'], 'unit': _u, 'unit_key': 'ship', 'group': 'civil', 'fresh': True,
+        'subject': _SHIP_FRAME.format(u=_u) + _body + _SHIP_TAIL, 'refs': list(UNIT_ANCHORS)}
+
+
 def ul_path(r):
     """a reference picture's file in assets/art-src (a full file name, or a stem: .png then .webp), or None"""
     for q in (r, r + '.png', r + '.webp'):

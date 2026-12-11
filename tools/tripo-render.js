@@ -104,7 +104,8 @@ for (const [t, [L, sh, sink]] of Object.entries(R7S)) for (const doc of DOCS) {
 
 // the rigid-gun walk (owner 2026-12-10 16:48 B2), tried on a rigged walk clip: one soldier, 8 walking frames, side-on (d 2 of 8) and three-quarter (d 1)
 for (const [nm, rg] of [['solrig-test', {}], ['solrig-base', null]]) JOBS[nm] = { kind: 'squad', ...SOL, ppm: 110, half: 1.6, glb: process.env.SOLRIG || SOLGLB.walk, glbAnim: process.env.SOLRIG || SOLGLB.walk,
-  members: [{ x: 0, z: 0, phase: 0, turn: 0, k: 1 }], rigidGun: rg, frames: [...range(8, f => ({ d: 2, dirs: 8, t: f / 8 })), ...range(8, f => ({ d: 1, dirs: 8, t: f / 8 }))], groups: { side: [0, 8], tq: [8, 8] }, dirs: 1 };
+  yaw: +(process.env.SOLYAW || 0), members: [{ x: 0, z: 0, phase: 0, turn: 0, k: 1 }], rigidGun: rg && (process.env.SOLDARK ? { dark: +process.env.SOLDARK } : rg),
+  frames: process.env.SOLAROUND ? range(8, d => ({ d, dirs: 8, t: 0 })) : [...range(8, f => ({ d: 2, dirs: 8, t: f / 8 })), ...range(8, f => ({ d: 1, dirs: 8, t: f / 8 }))], groups: { side: [0, 8], tq: [8, 8] }, dirs: 1 };
 // a quick look at a model (orientation, waterline): 4 headings, big
 JOBS.peek = { kind: 'tank', glb: process.env.PEEK || '/tripo-out/glb/jet-model.glb', size: 10, axis: 'xz', yaw: 0, look: 0.8, ppm: 40, half: 6.5, frames: range(4, d => ({ d, dirs: 4 })), groups: { all: [0, 4] }, dirs: 1, sink: +(process.env.SINK || 0) };
 
