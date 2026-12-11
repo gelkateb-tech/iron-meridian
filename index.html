@@ -4104,6 +4104,7 @@ html:not(.reduced) .fp-rel{outline:2px solid rgba(214,250,253,.95); outline-offs
 <script src="rules/diplomacy.js"></script>
 <script src="rules/territory.js"></script>
 <script src="rules/dealings.js"></script>
+<script src="rules/casualties.js"></script>
 <script src="rules/combat.js"></script>
 <script src="rules/air.js"></script>
 <script src="rules/vision.js"></script>
@@ -18790,6 +18791,7 @@ if (location.protocol === 'file:' && window.__im) Object.assign(window.__im, {cp
 if (location.protocol === 'file:' && window.__im) Object.defineProperties(window.__im, {BV:{get:() => BV}, GEO:{get:() => GEO}, lodBand:{value:h => lodBand(h)}, provAtV:{value:(x, y) => provAt(x, y)}, provAtW:{value:(x, y, b) => provAtW(x, y, b)}, provAtCell:{value:(x, y) => { const c = worldToCell(...screenToWorld(x, y)); return c >= 0 ? G.prov[c] : -1; }}, PLAY:{get:() => PLAY}, provFill:{value:(p, b) => provFill(p, b)}, bvWantHi:{value:() => bvWantHi()}, bvHiWanted:{value:() => !GEO || !GEO.bv || view.s*HS0 < 36 || !!BV.f2}, coastSets:{value:() => ({L:COASTR, B0:COASTR_B0, H1:COASTR_HI1, H2:COASTR_HI, MID:COASTR_MID})}});   // real borders (.test/borders-real.js)
 if (location.protocol === 'file:' && window.__im) window.__im.rally = {route:(c, p) => rallyRoute(c, p), get mode(){ return rallyFor; }, get pick(){ return rallyPick; }, spawn:(n, p, t) => spawn(n, p, t), why:(c, p) => rallyWhy(c, p)};
 if (location.protocol === 'file:' && window.__im) window.__im.dp = {dm:(st, sz) => dpDm(st, sz, 'Your'), open:() => openDiplo(), nation:n => openNationPage(n), go:(v, n) => dpGo(v, n), trade:(n, o) => dpTradeOpen(n, o), html:() => diploHTML(), render:() => dpRender(), side:() => renderSide(true), get DV(){ return DV; }, NET, modalKind:() => modalKind, toast:(t, k) => toastShow(t, k || 'info', null)};   // (Diplomacy tests: .test/diplo-screens.js)
+if (location.protocol === 'file:' && window.__im) window.__im.cas = {get on(){ return CAS.on; }, set on(v){ CAS.on = !!v; }, nation:n => mcasNation(n), all:() => mcasAll(), wars:(a, b) => mcasWars(a, b), sides:(A, B) => mcasSides(A, B), get raw(){ return S.mcas || null; }, MEN:CAS_MEN};   // the casualty counters (rules/casualties.js, .test/casualties.js): read them; a test may turn the counting on
 /*@ENDTEST*/
 document.addEventListener('visibilitychange', () => { if (document.hidden){ if (S) save(); bgPause(); } else bgResume(); });
 window.addEventListener('pagehide', () => { if (S) save(); bgPause(); });

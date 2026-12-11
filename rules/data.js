@@ -144,6 +144,19 @@ for (const b in BASE_LV) for (const t in BASE_LV[b]){ const U = UNITS[t]; if (!U
 // Office (10% faster a level, 50% at level V) stays the main way to speed up training. Option B, closer to the old top levels: 0.85 and 0.7
 const BASE_SPD = {fac:[1, 1, 1, 1, 0.9, 0.8], air:[1, 1, 1, 1, 0.9, 0.8], yard:[1, 1, 1, 1, 0.9, 0.8], merc:[1, 1, 1, 0.8]};   // (merc: the Mercenary Outpost, levels I-III; III hires 20% faster, MERCENARIES 2.2)
 const UNIT_NICK = {inf:'Infantry', at:'Anti-tank', art:'Artillery', sam:'SAM', maa:'AA gun', ifv:'IFV', tank:'Tank', jet:'Strike', frig:'Frigate', sub:'Submarine', crui:'Cruiser', mlrs:'MLRS', spec:'SOF', mar:'Marines', carr:'Carrier', heli:'Helicopter', drone:'UAV', para:'Paras', swarm:'Swarm', sdrone:'Strike drone', jam:'Jammer', bomb:'Bomber', mpa:'MPA', awacs:'AWACS', asf:'ASF', stealth:'Stealth bomber', mrif:'Contract rifles', mgrd:'Contract guards', mmad:'Contract AD', mdrn:'Drone team'};
+/* CASUALTIES (owner 2026-12-09, newspaper item H1, Step 1f; docs/CASUALTIES-PROPOSAL-1211.md, waiting for the owner's answers). The counting is
+   rules/casualties.js; this is its data, in one place. CAS_MEN: the men (soldiers or crew) one unit stands for at full strength, as proposed: a
+   hit counts its share of them at once, a unit destroyed counts the rest, so a unit lost counts all of them. Aircraft count their aircrew only
+   (one air unit read as a squadron); drones and missiles have no one aboard. A key with no unit is a planned one (BASE_LV's marked slots), ready
+   for when it is built. CAS.on: the switch. Off, nothing is counted or saved (the golden stays the same); on, the record S.mcas is kept and saved.
+   CAS.count: the losses that are not a hit, each counted or not (owner questions 6 to 9 of the proposal; on = the suggested answer) */
+const CAS_MEN = {
+  inf:800, mar:900, para:600, spec:150, ifv:140, tank:120, art:100, mlrs:80, sam:90, maa:60, jam:30,   // ground (Army Base)
+  jet:18, asf:12, heli:16, bomb:48, stealth:16, mpa:54, awacs:64, drone:0, sdrone:0, swarm:0,          // air: aircrew only
+  frig:180, sub:80, crui:350, carr:2000,                                                                 // sea: the ship's company
+  mrif:600, mgrd:200, mmad:30, mdrn:30,                                                                  // mercenaries
+  rcn:40, mdef:100, corv:90, dest:280, ssbn:140};                                                        // planned, not in the game yet
+const CAS = {on:false, count:{attrition:true, surrender:true, collapse:true, ground:true, nobase:true}};
 // MISSILES PLAN 2 (owner 2026-11-28; docs/MISSILES-PLAN2.md, defaults on 1-4 and 6-8): seven missiles in the plan, six built now (the Nuclear
 // ICBM is later, section D). One missile body, one range: car is the body (cm cruise, bm ballistic; icbm later), which sets the range, the speed
 // and its research, the HP in flight and who can shoot at it (MSL_CAR, MSL_DEF below); wmd is the warhead (chemical or nuclear: the diplomacy and the

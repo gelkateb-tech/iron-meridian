@@ -519,7 +519,7 @@ function rebelsDisband(p, why){ let k = 0; for (const a of S.armies) if (a.rebel
 // airHome), or are destroyed on the ground (a capture, a revolt)
 function wingsFlee(p, O){ for (const w of S.armies){ if (!w.air || w.fly || w.air.base !== p || w.owner === O || w.air.car != null) continue; const h = airHome(w, p), nb = h ? h.p : -1;
     if (nb >= 0 && nb !== p){ w.air.base = nb; w.air.car = h.car; atMove(w, nb); w.air.cd = 4; if (isSeat(w.owner)) tell(w.owner, `Your air wing escaped from ${placeNm(p)} to ${h.car != null ? armyName(armyById(h.car)) : placeNm(nb)}.`, 'info', nb); }
-    else { for (const t of UT) w.u[t] = 0; if (isSeat(w.owner)) tell(w.owner, `Your air wing was destroyed on the ground at ${placeNm(p)}.`, 'bad', p); } } }
+    else { mcasGone(w, mcasFoe(w.owner, O) ? O : null, 'ground'); for (const t of UT) w.u[t] = 0; if (isSeat(w.owner)) tell(w.owner, `Your air wing was destroyed on the ground at ${placeNm(p)}.`, 'bad', p); } } }
 // a province changes hands by force (a capture, the land of a fallen nation passed on): its holder's homeland taken back is liberated (55), any
 // other land is occupied (25); an annexed status goes with the old holder
 function morCaptured(p, O){ if (S.anx) delete S.anx[p]; setMor(p, S.home[p] === O ? MOR.lib : MOR.occ); }

@@ -617,7 +617,7 @@ function checkNation(n, by = NEUTRAL){
     // (the annexer's own home land among it comes back unoccupied, as on a capture)
     for (let p = 0; p < G.P.length; p++) if (S.owner[p] === n){ mercWreck(p, n); S.queue[p] = []; S.cons[p] = null;
       if (annex){ S.owner[p] = by; ownChanged(); S.occ[p] = S.home[p] === by ? null : S.hour; morCaptured(p, by); } else { S.owner[p] = NEUTRAL; ownChanged(); if (S.anx) delete S.anx[p]; addArmy(NEUTRAL, p, {inf:2}); } }
-    for (const a of S.armies) if (a.owner === n) for (const t of UT) a.u[t] = 0;
+    for (const a of S.armies) if (a.owner === n){ mcasGone(a, by >= 0 && mcasFoe(n, by) ? by : null, 'collapse'); for (const t of UT) a.u[t] = 0; }   // (mcasGone: the casualties, rules/casualties.js)
     removeEmpty(); geoChanged();
     tellAll(me => n === me ? `${N.name} has fallen.` : annex ? `${N.name} has collapsed. ${S.nations[by].name} annexes its remaining land.` : `${N.name} has collapsed. Its land is now independent.`, me => n === me ? 'bad' : by === me ? 'good' : 'info');
   } else if (S.owner[N.capital] !== n){
