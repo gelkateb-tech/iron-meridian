@@ -1,0 +1,2 @@
+FLAG
+- 1. The rear door is modeled open, conflicting with the requirement for all doors and hatches to be shut.

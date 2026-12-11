@@ -1,0 +1,224 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Tripo render</title>
+<!-- Renders the Tripo test models the way the game bakes its map models (units3d.js mapBuild): the same three.js release (r128),
+     an orthographic camera 0.82 rad above the ground, the north-west sun with soft sky shadows, ACES tone mapping, a transparent
+     background. Driven by tools/tripo-render.js (Playwright); every frame comes back as a PNG data URL. -->
+<body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js"}}</script>
+<script type="module">
+import * as T from '/three/build/three.module.js';
+import { GLTFLoader } from '/three/examples/jsm/loaders/GLTFLoader.js';
+import { SkeletonUtils as SU } from '/three/examples/jsm/utils/SkeletonUtils.js';
+
+const R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+R.localClippingEnabled = true; R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 0.96; R.setClearColor(0x000000, 0);
+document.body.appendChild(R.domElement);
+
+// the game's map lights (units3d.js: MS, MSUN, MSKY, fill)
+const S = new T.Scene();
+S.add(new T.HemisphereLight(0xdde7ee, 0x4b4a38, 0.42));
+const SUN = new T.DirectionalLight(0xfff0da, 1.75); SUN.position.set(-8, 17, -7); SUN.castShadow = true;
+SUN.shadow.mapSize.set(4096, 4096); SUN.shadow.radius = 3; SUN.shadow.bias = -0.0003; SUN.shadow.normalBias = 0.012; S.add(SUN);
+const SKY = [];
+for (let i = 0; i < 9; i++) { const a = i * 2.4, r = i ? 2.6 : 0.3; const l = new T.DirectionalLight(0xd8e4ee, 0.075); l.position.set(Math.cos(a) * r, 19, Math.sin(a) * r);
+  l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.radius = 9; l.shadow.bias = -0.0006; l.shadow.normalBias = 0.02; S.add(l); SKY.push(l); }
+{ const f = new T.DirectionalLight(0xb8c8d6, 0.3); f.position.set(6, 6, 12); S.add(f); }
+const GND = new T.Mesh(new T.PlaneGeometry(80, 80), new T.ShadowMaterial({ opacity: 0.5 })); GND.rotation.x = -Math.PI / 2; GND.receiveShadow = true; S.add(GND);
+const CAM = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+
+const loader = new GLTFLoader();
+const cache = {};
+const load = url => cache[url] || (cache[url] = new Promise((res, rej) => loader.load(url, res, undefined, rej)));
+
+// a model scaled to its real size (size m along 'axis'), standing on the ground, centred; yaw turns its nose to +z (the game's model front)
+function prep(root, { size, axis, yaw = 0, tint = 0, sink = 0, rotor = null }) {
+  const g = new T.Group(), inner = new T.Group(); inner.add(root); inner.rotation.y = yaw; g.add(inner);
+  root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+    const m = o.material; if (m && m.isMeshStandardMaterial) { m.envMapIntensity = 0; for (const t of [m.map, m.normalMap, m.roughnessMap, m.metalnessMap]) if (t) { t.anisotropy = R.capabilities.getMaxAnisotropy(); t.needsUpdate = true; }   /* (sharp textures at grazing angles) */ if (tint && !m.userData.tinted) { m.userData.tinted = true; m.color.multiplyScalar(tint); } } } });   // (tint once: the clones share their materials)
+  g.updateMatrixWorld(true); let b = new T.Box3().setFromObject(g);
+  const ext = axis === 'y' ? b.max.y - b.min.y : Math.max(b.max.x - b.min.x, b.max.z - b.min.z), k = size / ext;
+  inner.scale.setScalar(k); g.updateMatrixWorld(true); b = new T.Box3().setFromObject(g);
+  inner.position.set(-(b.max.x + b.min.x) / 2, -b.min.y - sink * (b.max.y - b.min.y), -(b.max.z + b.min.z) / 2); g.updateMatrixWorld(true);
+  if (sink) { const cp = [new T.Plane(new T.Vector3(0, 1, 0), 0)]; root.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.clippingPlanes = cp; o.material.clipShadows = true; } }); }   // (a ship: the hull below the waterline is cut away, the map's sea is its water)
+  if (rotor) addRotorDisc(g, root, rotor);
+  return g;
+}
+
+/* (round 7, the helicopter: a still rotor must not be what the game shows. The blades (every triangle above the cut height) are dropped from the
+   model's own geometry, so the cut turns and banks with it, and a translucent spinning-rotor disc is put in their place, a child of the model.
+   rotor: {cut}: the cut as a share of the model's height; 'auto': just under the lowest point that reaches far out sideways above mid-height
+   (a blade tip; stub wings are shorter and lower), else 0.8) */
+function addRotorDisc(g, root, rotor) {
+  g.updateMatrixWorld(true); const b = new T.Box3().setFromObject(g), H = b.max.y - b.min.y, L = Math.max(b.max.x - b.min.x, b.max.z - b.min.z), v = new T.Vector3();
+  const cx0 = (b.max.x + b.min.x) / 2, cz0 = (b.max.z + b.min.z) / 2, meshes = []; root.traverse(o => { if (o.isMesh) meshes.push(o); });
+  let cut = rotor.cut;
+  if (cut === 'auto' || cut == null) { let lo = Infinity; for (const o of meshes) { const pa = o.geometry.attributes.position; for (let i = 0; i < pa.count; i += 2) { v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld);
+      if (v.y > b.min.y + 0.5 * H && Math.abs(v.x - cx0) > 0.3 * L) lo = Math.min(lo, v.y); } }
+    cut = lo < Infinity ? (lo - b.min.y) / H - 0.02 : 0.8; }
+  const yCut = b.min.y + cut * H, top = [];
+  for (const o of meshes) {
+    const geo = o.geometry.index ? o.geometry.clone() : o.geometry.clone(), pa = geo.attributes.position, wp = i => v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld).clone();
+    const idx = geo.index ? Array.from(geo.index.array) : Array.from({ length: pa.count }, (_, i) => i), keep = [];
+    for (let t = 0; t < idx.length; t += 3) { const a = wp(idx[t]), c = wp(idx[t + 1]), d = wp(idx[t + 2]);
+      if ((a.y + c.y + d.y) / 3 > yCut) { top.push(a, c, d); continue; } keep.push(idx[t], idx[t + 1], idx[t + 2]); }
+    geo.setIndex(keep); o.geometry = geo; }
+  if (!top.length) return;
+  // the disc: centred on the dropped parts (the hub), at their mean height, as wide as the blades reached
+  const hub = top.reduce((a, p) => a.add(p), new T.Vector3()).multiplyScalar(1 / top.length), rs = top.map(p => Math.hypot(p.x - hub.x, p.z - hub.z)).sort((x, y) => x - y);
+  const Rr = rs[Math.floor(rs.length * 0.98)] || L * 0.45;
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), gr = x.createRadialGradient(128, 128, 4, 128, 128, 127);
+  gr.addColorStop(0, 'rgba(40,42,40,0.6)'); gr.addColorStop(0.08, 'rgba(40,42,40,0.24)'); gr.addColorStop(0.6, 'rgba(40,42,40,0.2)'); gr.addColorStop(0.9, 'rgba(40,42,40,0.32)'); gr.addColorStop(1, 'rgba(40,42,40,0)');
+  x.fillStyle = gr; x.beginPath(); x.arc(128, 128, 127, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = 'rgba(30,30,30,0.04)'; x.lineWidth = 6; for (const r of [60, 100]) { x.beginPath(); x.arc(128, 128, r, 0, Math.PI * 2); x.stroke(); }   // (faint rings: the blades' sweep)
+  const tex = new T.CanvasTexture(c), disc = new T.Mesh(new T.CircleGeometry(Rr, 64), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: T.DoubleSide }));
+  disc.rotation.x = -Math.PI / 2; disc.castShadow = false; disc.renderOrder = 2;
+  const hubCap = new T.Mesh(new T.CylinderGeometry(Rr * 0.05, Rr * 0.06, Rr * 0.05, 16), new T.MeshStandardMaterial({ color: 0x2b2d2b, roughness: 0.7 }));
+  const local = g.worldToLocal(hub.clone()); disc.position.copy(local); hubCap.position.copy(local); hubCap.castShadow = true; g.add(disc); g.add(hubCap);
+  g.userData.rotor = { cut, R: Rr, n: top.length / 3 };
+}
+
+// recolour a base-colour texture to a doctrine's three camo tones: the cloth's own light/dark pattern is kept (by luminance), its colour
+// becomes the doctrine's; skin (warm, saturated) and very dark parts (rifle, boots) are left alone
+const RC = new Map();
+function recolour(tex, tones, src) { const key = tex.uuid + tones.join(); if (RC.has(key)) return RC.get(key);
+  const im = tex.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+  const id = x.getImageData(0, 0, c.width, c.height), p = id.data, hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const D = tones.map(hex), Sx = src.map(hex), L = a => 0.299 * a[0] + 0.587 * a[1] + 0.114 * a[2], sl = Sx.map(L);
+  for (let i = 0; i < p.length; i += 4) { const r = p[i], g = p[i + 1], b = p[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = (mx - mn) / Math.max(mx, 1), l = L([r, g, b]);
+    if (r > g + 18 && g > b + 6 && sat > 0.22 && l > 90) continue;   // skin
+    if (l < 30) continue;   // rifle, boots, deep shade
+    let t; if (l <= sl[1]) { t = (l - sl[0]) / Math.max(1, sl[1] - sl[0]); t = Math.max(-0.5, t); for (let k = 0; k < 3; k++) p[i + k] = D[0][k] + (D[1][k] - D[0][k]) * t; }
+    else { t = (l - sl[1]) / Math.max(1, sl[2] - sl[1]); t = Math.min(1.6, t); for (let k = 0; k < 3; k++) p[i + k] = D[1][k] + (D[2][k] - D[1][k]) * t; } }
+  x.putImageData(id, 0, 0); const t2 = new T.CanvasTexture(c); t2.flipY = tex.flipY; t2.encoding = tex.encoding; t2.wrapS = tex.wrapS; t2.wrapT = tex.wrapT; RC.set(key, t2); return t2;
+}
+
+
+// CAMOUFLAGE PER DOCTRINE (owner 2026-12-09, answer 5: "Tank camouflage per doctrine, painted on our side"): the model's own texture keeps its
+// light and dark (panel lines, shade, wheels), its colour becomes the doctrine's paint in a pattern fixed to the model (its own metres, so the
+// pattern never slides when it turns). Dark parts (tracks, wheels, gun bore) keep their own colour. Patterns: blotch (soft-edged patches),
+// splinter (angular cells), digital (square pixels).
+const lin = h => new T.Color(h).convertSRGBToLinear();
+function texLref(tex) { const im = tex.image, c = document.createElement('canvas'), W = 128; c.width = c.height = W; const x = c.getContext('2d'); x.drawImage(im, 0, 0, W, W);
+  const p = x.getImageData(0, 0, W, W).data, f = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; let s = 0, n = 0;
+  for (let i = 0; i < p.length; i += 4) { const l = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]; if (p[i + 3] > 128 && l > 70) { s += 0.299 * f(p[i]) + 0.587 * f(p[i + 1]) + 0.114 * f(p[i + 2]); n++; } }
+  return n ? s / n : 0.2; }
+function applyCamo(root, holder, camo) {
+  holder.updateMatrixWorld(true); const inv = new T.Matrix4().copy(holder.matrixWorld).invert();
+  root.traverse(o => { if (!o.isMesh || !o.material.map) return; const m = o.material = o.material.clone(), M = new T.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+    const U = { uC0: { value: lin(camo.tones[0]) }, uC1: { value: lin(camo.tones[1]) }, uC2: { value: lin(camo.tones[2]) }, uM: { value: M }, uLref: { value: texLref(m.map) },
+      uKind: { value: { blotch: 0, splinter: 1, digital: 2 }[camo.pattern] }, uS: { value: camo.scale || 0.45 }, uTh: { value: new T.Vector2(...(camo.th || [0.52, 0.62])) }, uSeed: { value: camo.seed || 0 }, uGain: { value: camo.gain || 0.6 } };   // (gain: the paint under the map's bright sun, as the plain grey tank needed 0.62)
+    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
+      sh.vertexShader = 'uniform mat4 uM; varying vec3 vMP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vMP = (uM * vec4(position, 1.0)).xyz;');
+      sh.fragmentShader = `uniform vec3 uC0, uC1, uC2; uniform float uLref, uKind, uS, uSeed, uGain; uniform vec2 uTh; varying vec3 vMP;
+float h3(vec3 p){ p = fract(p*0.3183099 + 0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x + p.y + p.z)); }
+float vn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.0 - 2.0*f);
+  return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float fbm(vec3 p){ return 0.55*vn(p) + 0.3*vn(p*2.03 + 3.1) + 0.15*vn(p*4.01 + 7.7); }
+` + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  { vec3 p = vMP*uS + uSeed; float a, b;
+    if (uKind < 0.5){ a = fbm(p); b = fbm(p*1.3 + 17.0); a = smoothstep(uTh.x - 0.015, uTh.x + 0.015, a); b = smoothstep(uTh.y - 0.015, uTh.y + 0.015, b); }
+    else if (uKind < 1.5){ vec3 q = vec3(p.x + 0.6*p.z, p.y*1.4, p.z - 0.35*p.x)*1.6; vec3 i = floor(q); float best = 9.0, id = 0.0;
+      for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++){ vec3 c = i + vec3(x, y, z); vec3 o = c + vec3(h3(c), h3(c + 5.1), h3(c + 9.7)); float d = dot(q - o, q - o); if (d < best){ best = d; id = h3(c + 2.3); } }
+      a = step(1.0 - uTh.x, id); b = step(1.0 - uTh.y*0.5, h3(vec3(id*91.0))) * a; }
+    else { vec3 q = floor(vMP/0.45)*0.45*uS + uSeed; a = step(uTh.x, fbm(q)); b = step(uTh.y, fbm(q*1.3 + 17.0)); }
+    vec3 paint = mix(mix(uC0, uC1, a), uC2, b);
+    float L = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)), r = clamp(L/uLref, 0.35, 1.45);
+    diffuseColor.rgb = mix(diffuseColor.rgb, paint*r*uGain, smoothstep(0.03, 0.075, L)); }`);
+    }; m.customProgramCacheKey = () => 'camo' + JSON.stringify(camo); m.needsUpdate = true; });
+}
+
+// a muzzle flash: a small bright star of additive quads, plus a short-lived glow light
+function flash() {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,230,1)'); gr.addColorStop(0.25, 'rgba(255,210,110,.9)'); gr.addColorStop(0.6, 'rgba(255,140,40,.35)'); gr.addColorStop(1, 'rgba(255,120,20,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64); const tex = new T.CanvasTexture(c);
+  const s = new T.Sprite(new T.SpriteMaterial({ map: tex, blending: T.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); return s;
+}
+
+// root motion off: the skeleton's root bone keeps its bind-pose place on the ground (x, z); only its height moves (the walk's bob, a crouch)
+function pinRoot(ga) { if (ga.pinned) return; ga.pinned = true; const info = [];
+  // the moving root: the position track that travels furthest along the ground (Tripo's retargeted clips carry it on the hips)
+  for (const clip of ga.animations || []) { let best = null, br = 0;
+    for (const tr of clip.tracks) { if (!tr.name.endsWith('.position')) continue; const v = tr.values; let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      for (let i = 0; i < v.length; i += 3) { x0 = Math.min(x0, v[i]); x1 = Math.max(x1, v[i]); z0 = Math.min(z0, v[i + 2]); z1 = Math.max(z1, v[i + 2]); }
+      const r = Math.hypot(x1 - x0, z1 - z0); if (r > br) { br = r; best = tr; } }
+    if (!best) continue; const bone = ga.scene.getObjectByName(best.name.slice(0, -9)), v = best.values, p0 = bone ? bone.position : { x: v[0], y: v[1], z: v[2] };
+    // (the bone's own up axis: the largest part of its bind offset; Tripo's skeleton stands along z under a turned root)
+    const P = [p0.x, p0.y, p0.z], up = P.map(Math.abs).indexOf(Math.max(...P.map(Math.abs))), u0 = v[up];
+    for (let i = 0; i < v.length; i += 3) for (let k = 0; k < 3; k++) v[i + k] = k === up ? P[k] + (v[i + k] - u0) : P[k];
+    // every other bone keeps its bind-pose offset (bone lengths never change)
+    for (const tr of clip.tracks) { if (tr === best || !tr.name.endsWith('.position')) continue; const bn = ga.scene.getObjectByName(tr.name.slice(0, -9)); if (!bn) continue;
+      for (let i = 0; i < tr.values.length; i += 3) { tr.values[i] = bn.position.x; tr.values[i + 1] = bn.position.y; tr.values[i + 2] = bn.position.z; } }
+    info.push(clip.name + ':' + best.name + ':' + br.toFixed(3)); }
+  console.log('pinned', info.join(' ')); }
+window.bones = async url => { const ga = await load(url); const n = []; ga.scene.traverse(o => { if (o.isBone) n.push(o.name); }); return n; };
+window.prepTypes = {};
+// job: {kind:'tank'|'squad', glb, glbAnim?, size, axis, yaw, tones?, srcTones?, ppm, half, look, frames:[{d, dirs, t, recoil, flash, bob, pitch}], members?}
+window.render = async job => {
+  const out = [];
+  const gl = await load(job.glb);
+  const items = [];   // {g, mixer, action, phase}
+  if (job.kind === 'squad') {
+    const ga = job.glbAnim ? await load(job.glbAnim) : gl; pinRoot(ga);
+    for (const m of job.members) {
+      const root = SU.clone(ga.scene);
+      if (job.tones) root.traverse(o => { if (o.isMesh && o.material.map) { o.material = o.material.clone(); o.material.map = recolour(o.material.map, job.tones, job.srcTones); } });
+      const g = prep(root, { size: job.size * (m.k || 1), axis: 'y', yaw: job.yaw }); g.position.set(m.x, 0, m.z); g.userData.turn = m.turn || 0;
+      let mixer = null, action = null; if (ga.animations && ga.animations.length) { mixer = new T.AnimationMixer(root); action = mixer.clipAction(ga.animations[0]); action.play(); }
+      let hand = null; root.traverse(o => { if (!hand && o.isBone && o.name === (job.handBone || "R_Hand")) hand = o; });
+      const fx = job.squadFlash ? flash() : null; if (fx) { fx.visible = false; S.add(fx); }
+      items.push({ g, mixer, action, clip: ga.animations && ga.animations[0], phase: m.phase || 0, hand, fx }); }
+  } else items.push({ g: prep(gl.scene.clone(true), { size: job.size, axis: job.axis || 'xz', yaw: job.yaw, tint: job.tint, sink: job.sink, rotor: job.rotor }) });
+  const holder = new T.Group(); for (const it of items) holder.add(it.g); S.add(holder);
+  if (job.camo) for (const it of items) applyCamo(it.g, holder, job.camo);
+  GND.visible = job.kind !== 'air';   // (an aircraft in flight casts no shadow under itself: the game draws its shadow on the ground far below)
+  const fl = flash(); fl.visible = false; S.add(fl); const flL = new T.PointLight(0xffc070, 0, 6); S.add(flL);
+  const half = job.half, ppm = job.ppm, SS = job.ss || 2, Z = Math.ceil(half * ppm) * 2;   // (ss: supersampling, rendered ss times larger and shrunk)
+  R.setSize(Z * SS, Z * SS);
+  for (const l of [SUN, ...SKY]) { const c = l.shadow.camera; c.left = c.bottom = -half - 2; c.right = c.top = half + 2; c.near = 0.5; c.far = 80; c.updateProjectionMatrix(); }
+  CAM.left = -half; CAM.right = half; CAM.top = half; CAM.bottom = -half; CAM.updateProjectionMatrix();
+  const el = job.el ?? 0.82, ly = job.look ?? 0.9;   /* (el: the camera's height angle; the map's is 0.82 rad, a studio view like the unit pictures' about 0.52) */ CAM.position.set(0, Math.sin(el) * 60 + ly, Math.cos(el) * 60); CAM.lookAt(0, ly, 0); CAM.updateMatrixWorld();
+  const cv = document.createElement('canvas'); cv.width = cv.height = Z; const cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high';
+  for (const f of job.frames) {
+    holder.rotation.y = Math.PI / 2 - f.d * Math.PI * 2 / f.dirs;
+    for (const it of items) {
+      if (it.mixer && it.clip) { const dur = it.clip.duration, w = job.clipWin || [0, 1], u = (f.t + it.phase) % 1; it.mixer.setTime((w[0] + u * (w[1] - w[0])) * dur); it.u = u; }
+      it.g.position.y = f.bob || 0; it.g.rotation.x = f.pitch || 0; it.g.rotation.y = it.g.userData.turn || 0; it.g.rotation.z = f.bank || 0;
+      if (job.kind === 'tank') it.g.position.z = -(f.recoil || 0);
+    }
+    holder.updateMatrixWorld(true);
+    if (job.debug) for (const it of items) { const hb = it.g.getObjectByName('Hip'), w = new T.Vector3(); if (hb) hb.getWorldPosition(w); console.log('dbg', f.t.toFixed(2), 'hip', w.toArray().map(v => v.toFixed(2)).join(','), 'hand', !!it.hand, 'u', (it.u||0).toFixed(2)); }
+    for (const it of items) if (it.fx) { const on = it.u < 0.16 && it.hand; it.fx.visible = !!on; if (on) { const hp = new T.Vector3(); it.hand.getWorldPosition(hp);
+      const fw = new T.Vector3(0, 0, 1).applyQuaternion(it.g.getWorldQuaternion(new T.Quaternion())).multiplyScalar(-0.55 * Math.sign(Math.cos(job.yaw || 0)) );
+      it.fx.position.copy(hp).add(fw); it.fx.position.y += 0.05; it.fx.scale.setScalar(job.squadFlash * (1 - it.u / 0.16 * 0.5)); } }
+    if (f.flash && job.muzzle) { const p = new T.Vector3(...job.muzzle); holder.localToWorld(p); fl.position.copy(p); fl.scale.setScalar(f.flash * job.flashSize); fl.visible = true; flL.position.copy(p); flL.intensity = 2.5 * f.flash; }
+    else { fl.visible = false; flL.intensity = 0; }
+    R.shadowMap.needsUpdate = true; R.render(S, CAM);
+    cx.clearRect(0, 0, Z, Z); cx.drawImage(R.domElement, 0, 0, Z * SS, Z * SS, 0, 0, Z, Z);
+    out.push(cv.toDataURL('image/png'));
+  }
+  const v = new T.Vector3(0, 0, 0).project(CAM);
+  S.remove(holder); S.remove(fl); S.remove(flL); GND.visible = true; for (const it of items) if (it.fx) S.remove(it.fx);
+  return { frames: out, Z, ox: (v.x + 1) / 2 * Z, oy: (1 - v.y) / 2 * Z };
+};
+
+// the model's nose: the far tip along +z after prep (the barrel), at the height of the points there
+window.probe = async job => {
+  const gl = await load(job.glb), g = prep(gl.scene.clone(true), { size: job.size, axis: job.axis || 'xz', yaw: job.yaw, sink: job.sink });
+  const b = new T.Box3().setFromObject(g), pts = []; const v = new T.Vector3();
+  /* (round 7, gunHigh: a short gun on a turret does not reach past the hull's nose, so its muzzle is the frontmost point ABOVE that share of the
+     height, not the frontmost point of all: the IFV's cannon, not its bow) */
+  /* (gunAbove: 'bow': the gun is looked for only above the bow, i.e. above the highest point of the front fifth of the length, plus a little:
+     a turret cannon that ends behind the bow is then the frontmost thing left) */
+  const H = b.max.y - b.min.y, L = b.max.z - b.min.z, verts = [];
+  g.traverse(o => { if (o.isMesh) { const pa = o.geometry.attributes.position; for (let i = 0; i < pa.count; i += 3) { v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld); verts.push(v.clone()); } } });
+  const bowTop = verts.reduce((a, p) => p.z > b.max.z - 0.2 * L ? Math.max(a, p.y) : a, -Infinity);
+  const y0 = job.gunAbove === 'bow' ? bowTop + 0.03 * H : job.gunHigh ? b.min.y + job.gunHigh * H : -Infinity, all = verts.filter(p => p.y > y0);
+  const zMax = all.reduce((a, p) => Math.max(a, p.z), -Infinity); for (const p of all) if (p.z > zMax - 0.25) pts.push(p);
+  const m = pts.reduce((a, p) => a.add(p), new T.Vector3()).multiplyScalar(1 / Math.max(1, pts.length));
+  return { box: [b.min.toArray(), b.max.toArray()], muzzle: [m.x, m.y, zMax], n: pts.length };
+};
+window.ready = true;
+</script>

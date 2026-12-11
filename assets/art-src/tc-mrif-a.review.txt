@@ -1,0 +1,2 @@
+FLAG
+- 1. Pose does not match: rifle is held against chest rather than extended forward at arm's length.

@@ -1,0 +1,2 @@
+FLAG
+- 2. STYLE: rendered with 2D drawn outlines and illustrative shading rather than matching the 3D model style.

@@ -1,0 +1,112 @@
+{
+ "art-china": {
+  "yaw": 4.712389
+ },
+ "art-east": {
+  "yaw": 4.712389
+ },
+ "art-nato": {
+  "yaw": 4.712389
+ },
+ "asf-china": {
+  "tint": 0.41,
+  "yaw": 4.712389
+ },
+ "asf-east": {
+  "tint": 0.55,
+  "yaw": 4.712389
+ },
+ "asf-europe": {
+  "tint": 0.45
+ },
+ "asf-export": {
+  "tint": 1.51,
+  "yaw": 4.712389
+ },
+ "asf-nato": {
+  "tint": 0.45,
+  "yaw": 4.712389
+ },
+ "frig-china": {
+  "tint": 0.73,
+  "yaw": 3.141593
+ },
+ "frig-east": {
+  "tint": 1.14,
+  "yaw": 3.141593
+ },
+ "frig-export": {
+  "tint": 1.48
+ },
+ "frig-nato": {
+  "tint": 1.79,
+  "yaw": 3.141593
+ },
+ "heli-china": {
+  "tint": 0.79,
+  "yaw": 4.712389
+ },
+ "heli-east": {
+  "tint": 0.8,
+  "yaw": 4.712389
+ },
+ "heli-europe": {
+  "tint": 0.68,
+  "yaw": 4.712389
+ },
+ "heli-export": {
+  "tint": 1.33,
+  "yaw": 4.712389
+ },
+ "heli-nato": {
+  "tint": 1.29,
+  "yaw": 4.712389
+ },
+ "ifv-europe": {
+  "gunAbove": "height",
+  "gunHigh": 0.45,
+  "yaw": 4.712389
+ },
+ "ifv-export": {
+  "gunAbove": "height",
+  "gunHigh": 0.7
+ },
+ "jet-china": {
+  "tint": 0.42,
+  "yaw": 4.712389
+ },
+ "jet-east": {
+  "tint": 0.79,
+  "yaw": 4.712389
+ },
+ "jet-nato": {
+  "tint": 0.41,
+  "yaw": 4.712389
+ },
+ "mgrd-merc": {
+  "gunAbove": "bow",
+  "tint": 0.51
+ },
+ "mlrs-europe": {
+  "yaw": 4.712389
+ },
+ "mmad-merc": {
+  "tint": 0.86
+ },
+ "sub-china": {
+  "tint": 0.53,
+  "yaw": 3.141593
+ },
+ "sub-east": {
+  "tint": 0.85
+ },
+ "sub-europe": {
+  "tint": 0.89
+ },
+ "sub-export": {
+  "sink": 0.3
+ },
+ "sub-nato": {
+  "tint": 0.83
+ }
+}

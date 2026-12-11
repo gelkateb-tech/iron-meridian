@@ -3762,6 +3762,165 @@ PRINT_ONLY = False   # --print / --dry-run: prompts are built without needing th
 REVIEW = False       # --review: the Gemini check after each picture
 REF_USED = {}        # name: the reference picture files its request attached (for the check)
 
+# ---- TRIPO CONCEPTS (Step 1c, 2026-12-09; owner's rule 12:32: "Every new unit gets a Gemini concept picture first, in its doctrine's style.
+# I OK it. Then Tripo makes the 3D model from it."). Two options each, Europe look 1, the unit-art side view on plain grey, for the owner to pick:
+#   tc-inf-europe-a / -b: the Europe rifleman again, same kit, posed so the rifle is held AWAY from the body (owner answer 2: "Remake the soldier
+#     from a picture with the rifle held away from his body"), so Tripo's rig cannot bend the rifle with the arm. a: low ready; b: A-pose, rifle in one hand.
+#   tc-apc-europe-a / -b: the infantry transport (owner: "the 3 soldiers ride in it while moving, get out when stopped or fighting, and the vehicle
+#     stays parked behind them"): a: four-wheeled, b: six-wheeled armoured personnel carrier.
+_TC_SOL_PREFIX = ("The first two attached pictures are two buildings from the same game. They are style references only: copy their rendering style, "
+    "materials, colours, soft studio light from the upper left, level of detail and finish, and their plain flat light grey background; do NOT copy "
+    "anything in them. The third attached picture is this game's Europe motorized infantry rifleman. Draw the SAME soldier: the same helmet, uniform, "
+    "grey-green and brown splinter camouflage, webbing, pouches, canteens, pack, boots and the same rifle with its bipod, at the same size, camera angle, "
+    "lighting and plain grey background. Change ONLY his pose, as described below.")
+_TC_SOL_FRAME = ("A single motorized infantry rifleman, seen from a front three-quarter side view from slightly above (about 30 degrees down), turned toward the "
+    "lower right of the picture so that the viewer sees his front and one side. The whole soldier, from the boots to the top of the helmet and the whole rifle, "
+    "is centred and fills about 85 percent of the picture's height, inside the frame with a margin all round. Only this one soldier: no other person, no "
+    "vehicle, no ground, only a faint, tight soft shadow under the boots. ")
+_TC_SOL_TAIL = (" The rifle is one clean, straight, rigid piece and is clearly separate from his body: plain background is visible between the rifle and his "
+    "chest, belly and legs along its whole length; it touches him only where his hands grip it. No rifle sling crosses his body. His arms do not touch his "
+    "torso: a little plain background shows between each upper arm and his sides. Plain unmarked kit, no text, numbers, flags or badges of any kind.")
+_TC_APC_PREFIX = ("The first two attached pictures are two buildings from the same game. They are style references only: copy their rendering style, "
+    "materials, colours, soft studio light from the upper left, level of detail and finish, and their plain flat light grey background; do NOT copy "
+    "anything in them. The third attached picture is this game's Europe main battle tank, generation 1. Use it only as the reference for the camera "
+    "angle, the size in the frame, the lighting, the rendering style, the dark grey-green paint and the Europe family look (sleek, low, smoothly sloped "
+    "shapes, a clean silhouette). Do NOT copy the tank: draw the new vehicle described below.")
+_TC_APC_FRAME = UL_CLS['gnd']['side'].format(u='armoured personnel carrier') + " "
+_TC_APC_TAIL = (" It carries a squad of infantry inside, so it has a rear door and roof hatches, all shut; no people are visible. Paint: dark grey-green, "
+    "plain and even. Generation 1 of 3, the oldest, a Cold War era design of the same age and finish as the attached tank. Original generic design made "
+    "for this game: it must not be a line-for-line copy of any real armoured vehicle; only the family look described here. Plain unmarked paint, no text, "
+    "numbers, flags, stars, roundels or markings of any kind. One rigid vehicle: no open doors, no loose parts, no antenna wires sticking far out.")
+for _k, _pose in (('a', "His pose: he stands upright, feet a little apart, holding the rifle in both hands at the low ready, the rifle angled forward and down in "
+                        "front of his hips, both arms reaching forward and away from his body so the rifle is held well out in front of him, about a forearm's "
+                        "length from his belly and thighs, its muzzle pointing to the ground ahead of his feet."),
+                  ('b', "His pose: he stands upright in a relaxed A-pose, feet about shoulder-width apart, both arms hanging out and down at about 35 degrees from "
+                        "his body. His right hand holds the rifle by its grip, the rifle level and pointing forward, held out to the side clear of his right leg; "
+                        "his left hand is open and empty, held away from his thigh.")):
+    UNIT_LOOKS[f'tc-inf-europe-{_k}'] = {'unit': 'motorized infantry rifleman', 'unit_key': 'inf', 'cls': 'man', 'kind': 'side', 'group': 'europe', 'look': 1,
+        'fresh': False, 'aspect': '1:1', 'prefix': _TC_SOL_PREFIX, 'subject': _TC_SOL_FRAME + _pose + _TC_SOL_TAIL, 'style': STYLE_V2_SIDE,
+        'refs': UNIT_ANCHORS + ['ul-inf-europe-1-side']}
+for _k, _body in (('a', "The vehicle: a compact four-wheeled armoured personnel carrier, a sleek, smoothly sloped armoured body with a long sloping nose plate and "
+                        "angled sides, two big off-road wheels per side under neat wheel arches, a small round cupola with a short machine gun on the roof, a few "
+                        "vision blocks, a spare wheel on the rear, a low and clean silhouette."),
+                  ('b', "The vehicle: a six-wheeled armoured personnel carrier, a long, low, smoothly sloped hull with a sharp wedge-shaped nose, three large evenly "
+                        "spaced off-road wheels per side, a small one-man rounded roof turret with a short machine gun set just behind the driver, stowage boxes "
+                        "along the upper sides, a large rear door, a low and clean silhouette.")):
+    UNIT_LOOKS[f'tc-apc-europe-{_k}'] = {'unit': 'armoured personnel carrier', 'unit_key': 'apc', 'cls': 'gnd', 'kind': 'side', 'group': 'europe', 'look': 1,
+        'fresh': False, 'aspect': '1:1', 'prefix': _TC_APC_PREFIX, 'subject': _TC_APC_FRAME + _body + _TC_APC_TAIL, 'style': STYLE_V2_SIDE,
+        'refs': UNIT_ANCHORS + ['ul-tank-europe-1-side']}
+
+# (first try, 2026-12-09 21:00: with the old rifleman attached, Gemini kept his pose (a: a copy; b: the rifle still across his chest). The retry,
+# made only after the owner's OK: the same kit described in words, NO soldier picture attached (only the two style buildings), so the pose is new)
+_TC_SOL_PREFIX2 = ("The attached pictures are two buildings from the same game. They are style references only: copy their rendering style, materials, "
+    "colours, soft studio light from the upper left, level of detail and finish, and their plain flat light grey background. Do NOT copy anything in them: "
+    "no buildings, vehicles or ground in the new picture.")
+_TC_SOL_KIT = (" The soldier (Europe, generation 1, Cold War era kit): a practical, slim rifleman in a rounded steel-style helmet, a uniform in a grey-green "
+    "and brown splinter camouflage, a simple webbing harness with ammunition pouches and two canteens, a canvas pack on his back, boots with gaiters, and a "
+    "plain rifle with a dark plastic-look stock and a folded bipod under the barrel.")
+for _k, _pose in (('c', "His pose: he stands upright facing the lower right, feet a little apart. He holds the rifle in both hands, level and pointing straight "
+                        "ahead, with both arms stretched forward so the rifle is held out at arm's length in front of his belly, well away from his body: "
+                        "a wide gap of plain background shows between the rifle and his chest, belly and legs. Elbows slightly away from his sides."),
+                  ('d', "His pose: a neutral A-pose for a 3D model: he stands upright facing the lower right, feet about shoulder-width apart, both arms "
+                        "straight and held out from his body at about 40 degrees, palms toward his legs. His right hand grips the rifle by its pistol grip, "
+                        "the rifle level and pointing forward, held out to the side so it is clear of his right leg and hip; his left hand is empty and open.")):
+    UNIT_LOOKS[f'tc-inf-europe-{_k}'] = {'unit': 'motorized infantry rifleman', 'unit_key': 'inf', 'cls': 'man', 'kind': 'side', 'group': 'europe', 'look': 1,
+        'fresh': True, 'aspect': '1:1', 'prefix': _TC_SOL_PREFIX2, 'subject': _TC_SOL_FRAME + _TC_SOL_KIT + ' ' + _pose + _TC_SOL_TAIL, 'style': STYLE_V2_SIDE,
+        'refs': list(UNIT_ANCHORS)}
+
+# ---- ROSTER CONCEPTS (Step 1c, owner 2026-12-09 22:25: "You may make the roster's concept pictures (about $1) and show me the sheets";
+# "Transport: B, the 6-wheel one"; "Every doctrine keeps its own tank shape ... If a doctrine has no tank picture of its own, make a Gemini concept
+# first"). One picture each, look 1 (generation 1), the unit-art side view on plain grey, each doctrine's own tank-1 side view attached as its style,
+# paint and family reference:
+#   tc-apc-<doctrine>-b: the six-wheeled troop carrier (Europe's is tc-apc-europe-b, picked), in the other four doctrines' family looks
+#   tc-maa-<doctrine>:   the Mobile Anti-Air Gun (no approved picture yet), all five doctrines
+_TC_DOC_PREFIX = ("The first two attached pictures are two buildings from the same game. They are style references only: copy their rendering style, "
+    "materials, colours, soft studio light from the upper left, level of detail and finish, and their plain flat light grey background; do NOT copy "
+    "anything in them. The third attached picture is this game's {doc} main battle tank, generation 1. Use it only as the reference for the camera angle, "
+    "the size in the frame, the lighting, the rendering style, the paint colour and the {doc} family look. Do NOT copy the tank: draw the new vehicle "
+    "described below.")
+_TC_DOC_NAME = {'nato': 'US/NATO', 'east': 'Eastern', 'china': 'Chinese', 'europe': 'European', 'export': 'Export'}
+_TC_GEN1 = (" Generation 1 of 3, the oldest, a Cold War era design of the same age and finish as the attached tank. Original generic design made for this "
+    "game: it must not be a line-for-line copy of any real {kind}; only the family look described here. Plain unmarked paint, no text, numbers, flags, "
+    "stars, roundels or markings of any kind. One rigid vehicle: no open doors, no loose parts, no crew visible.")
+_TC_APC_B = {
+    'nato': "The vehicle: a six-wheeled armoured personnel carrier in the US/NATO family look: a tall, boxy, slab-sided hull of flat armour plates with sharp edges, a flat sloped nose plate, three large evenly spaced off-road wheels per side, a small remote machine-gun mount on the roof, bolt-on stowage boxes, a large rear ramp door. Paint: matte sand-tan.",
+    'east': "The vehicle: a six-wheeled armoured personnel carrier in the Eastern family look: a long, low, boat-shaped hull with sharply sloped sides and a pointed nose, three large evenly spaced off-road wheels per side, a small conical one-man turret with a short machine gun, smoke-grenade tubes, two small side doors between the wheels and a rear door. Paint: dark olive-green.",
+    'china': "The vehicle: a six-wheeled armoured personnel carrier in the Chinese family look: a clean, smooth, boxy hull with a long sharply sloped front plate, three large evenly spaced off-road wheels per side, a small low rounded turret with a short machine gun set behind the driver, tidy flush hatches, a large rear door. Paint: plain mid-green.",
+    'export': "The vehicle: a six-wheeled armoured personnel carrier in the Export family look (a widely exported older-pattern design): a practical boxy hull with a sloped nose, bolt-on extra armour plates and stowage racks, three large evenly spaced off-road wheels per side, an open-topped machine-gun mount with a small shield on the roof, a large rear door. Paint: faded ochre-sand with a few patches of darker touch-up paint."}
+_TC_MAA = {
+    'nato': "The vehicle: a mobile anti-aircraft gun in the US/NATO family look: a wide tracked hull of flat armour plates, a tall, boxy, slab-sided turret carrying two rapid-fire cannons, one on each side of the turret, and a flat rectangular search radar on a short mast on the turret roof. Paint: matte sand-tan.",
+    'east': "The vehicle: a mobile anti-aircraft gun in the Eastern family look: a low, compact tracked hull, a wide flat turret carrying four short rapid-fire cannons side by side at the front, and a round dish radar folded on a frame at the rear of the turret. Paint: dark olive-green.",
+    'china': "The vehicle: a mobile anti-aircraft gun in the Chinese family look: a clean, smooth tracked hull with a long sloped front plate, a rounded angular turret carrying two rapid-fire cannons side by side, and a flat-panel search radar on a short mast on the turret roof. Paint: plain mid-green.",
+    'europe': "The vehicle: a mobile anti-aircraft gun in the European family look: a long, low, smoothly sloped tracked hull, a sleek rounded turret carrying two long rapid-fire cannons, one on each side of the turret, and a rounded search radar dish on a short mast behind them. Paint: dark grey-green.",
+    'export': "The vehicle: a mobile anti-aircraft gun in the Export family look (a widely exported older-pattern design): a six-wheeled military truck with an armoured cab, and on its open cargo bed a turntable mount carrying two rapid-fire cannons behind a small gun shield, ammunition boxes beside it. Paint: faded ochre-sand with a few patches of darker touch-up paint."}
+for _g, _body in _TC_APC_B.items():
+    UNIT_LOOKS[f'tc-apc-{_g}-b'] = {'unit': 'armoured personnel carrier', 'unit_key': 'apc', 'cls': 'gnd', 'kind': 'side', 'group': _g, 'look': 1, 'fresh': False,
+        'aspect': '1:1', 'prefix': _TC_DOC_PREFIX.format(doc=_TC_DOC_NAME[_g]), 'subject': UL_CLS['gnd']['side'].format(u='armoured personnel carrier') + ' ' + _body
+        + ' It carries a squad of infantry inside; its doors and hatches are shut.' + _TC_GEN1.format(kind='armoured vehicle'), 'style': STYLE_V2_SIDE,
+        'refs': UNIT_ANCHORS + [f'ul-tank-{_g}-1-side']}
+for _g, _body in _TC_MAA.items():
+    UNIT_LOOKS[f'tc-maa-{_g}'] = {'unit': 'mobile anti-aircraft gun', 'unit_key': 'maa', 'cls': 'gnd', 'kind': 'side', 'group': _g, 'look': 1, 'fresh': False,
+        'aspect': '1:1', 'prefix': _TC_DOC_PREFIX.format(doc=_TC_DOC_NAME[_g]), 'subject': UL_CLS['gnd']['side'].format(u='mobile anti-aircraft gun') + ' ' + _body
+        + _TC_GEN1.format(kind='anti-aircraft vehicle'), 'style': STYLE_V2_SIDE, 'refs': UNIT_ANCHORS + [f'ul-tank-{_g}-1-side']}
+
+# (redos, owner 2026-12-09 23:45: "China's transport: make it clearly different from East's, not the same vehicle in another green"; "NATO's transport:
+# no open rear door"; "NATO's and Europe's Mobile Anti-Air Guns: they read as tanks. Make them clearly anti-air guns.")
+_TC_APC_B2 = {
+    'china': "The vehicle: a six-wheeled armoured personnel carrier in the Chinese family look, clearly NOT a low boat-shaped carrier: a tall, slab-sided body with a high flat roof that runs straight back to a vertical rear, a short, steep wedge nose with three small square vision windows for the driver and commander set high at the front, the first pair of wheels well forward and the other two pairs close together at the rear with a clear gap in between, NO turret: a small flat-topped remote machine-gun station on the rear of the roof, flush square side hatches, a big square rear door. Paint: plain mid-green.",
+    'nato': "The vehicle: a six-wheeled armoured personnel carrier in the US/NATO family look: a tall, boxy, slab-sided hull of flat armour plates with sharp edges, a flat sloped nose plate, three large evenly spaced off-road wheels per side, a small remote machine-gun mount on the roof, bolt-on stowage boxes, a rear ramp door that is FULLY CLOSED, flush with the rear of the hull. Paint: matte sand-tan."}
+_TC_MAA2_FRAME = (" It must read at once as an ANTI-AIRCRAFT gun, never as a tank: there is NO long main gun. The guns are short, thick automatic cannons "
+    "with ammunition feed boxes, mounted HIGH on the outside of the turret and raised to point up at the sky at about 35 degrees. The vehicle's front "
+    "faces the lower right of the picture.")
+_TC_MAA2 = {
+    'nato': "The vehicle: a mobile anti-aircraft gun in the US/NATO family look: a wide tracked hull of flat armour plates, a tall, boxy, slab-sided turret like an armoured box, with one short, thick rapid-fire cannon on the outside of each side of the turret (two in all), both raised toward the sky, a large flat rectangular search radar standing upright on a mast on the turret roof, and a small round tracking radar on the turret front between the cannons. Paint: matte sand-tan.",
+    'europe': "The vehicle: a mobile anti-aircraft gun in the European family look: a long, low, smoothly sloped tracked hull, a tall rounded turret with one short, thick rapid-fire cannon on the outside of each side of the turret (two in all), both raised toward the sky, a large dish search radar on a mast at the back of the turret roof, and a small round tracking radar on the turret front between the cannons. Paint: dark grey-green."}
+for _g, _body in _TC_APC_B2.items():
+    UNIT_LOOKS[f'tc-apc-{_g}-b2'] = {**UNIT_LOOKS[f'tc-apc-{_g}-b'], 'subject': UL_CLS['gnd']['side'].format(u='armoured personnel carrier') + ' ' + _body
+        + ' It carries a squad of infantry inside; every door, ramp and hatch is shut.' + _TC_GEN1.format(kind='armoured vehicle')}
+for _g, _body in _TC_MAA2.items():
+    UNIT_LOOKS[f'tc-maa-{_g}-2'] = {**UNIT_LOOKS[f'tc-maa-{_g}'], 'subject': UL_CLS['gnd']['side'].format(u='mobile anti-aircraft gun') + ' ' + _body + _TC_MAA2_FRAME
+        + _TC_GEN1.format(kind='anti-aircraft vehicle')}
+
+# ---- THE FOUR SOLDIERS' POSE PICTURES (Step 1c, owner 2026-12-10 05:55: "The 4 soldier pose pictures (about $0.40, 2 options each, weapon held
+# clear of the body like soldier C): yes. Show me."). Made like soldier C: the kit in words, taken from each soldier's own picture (Special Forces,
+# Paratroopers and Marines from the Europe look 1 pictures on unit-art-3; Contract Riflemen from ul-mrif-merc-1 on master), NO soldier picture
+# attached (an attached soldier's pose gets copied), only the two style buildings. One figure each (the model is recoloured per doctrine).
+#   tc-<k>-a: the weapon held level at arm's length in front of him (soldier C's pose, the one the owner picked)
+#   tc-<k>-b: the low ready, arms forward, the weapon angled down well out in front of his hips
+_TC_SOLX_FRAME = ("A single {u}, seen from a front three-quarter side view from slightly above (about 30 degrees down), turned toward the lower right of the "
+    "picture so that the viewer sees his front and one side. The whole soldier, from the boots to the top of his head and the whole weapon, is centred and "
+    "fills about 85 percent of the picture's height, inside the frame with a margin all round. Only this one soldier: no other person, no vehicle, no "
+    "ground, only a faint, tight soft shadow under the boots. ")
+_TC_SOLX_KIT = {
+    'spec': ('special forces soldier', "The soldier (Europe special forces, generation 1, Cold War era kit): a lean, fit commando in a dark, almost black "
+             "beret, a camouflage smock and trousers in a grey-green and brown splinter pattern, a chest rig with several magazine pouches, a compact "
+             "backpack with a short radio antenna, boots, and a compact carbine with a long, thick suppressor on its barrel."),
+    'para': ('paratrooper', "The soldier (Europe paratrooper, generation 1, Cold War era kit): a rounded steel-style helmet covered with a camouflage "
+             "net, a uniform in a grey-green and brown splinter camouflage, parachute harness straps over his chest and shoulders, a webbing belt with "
+             "ammunition pouches, a pack with a rolled bedroll strapped on top, jump boots, and a compact carbine with a folding metal stock."),
+    'mar': ('marine', "The soldier (Europe marine, generation 1, Cold War era kit): a rounded steel-style helmet covered with a camouflage net, a "
+            "hooded smock and trousers in a grey-green and brown splinter camouflage, a padded olive load-bearing vest with pouches on the chest, a "
+            "large rucksack on his back, boots with gaiters, and a plain rifle with a dark stock."),
+    'mrif': ('armed private military contractor', "The soldier (a contract rifleman, a modern private military contractor, the same for every "
+             "nation): a light tan ballistic helmet with ear protectors, sunglasses, a short beard, a tan plate carrier with a few pouches over a plain "
+             "grey long-sleeved shirt, plain tan trousers with knee pads, a small assault pack, and a compact modern carbine of this game's own design "
+             "with a short optic sight on top.")}
+_TC_SOLX_POSE = {
+    'a': "His pose: he stands upright facing the lower right, feet a little apart. He holds the weapon in both hands, level and pointing straight ahead, "
+         "with both arms stretched forward so the weapon is held out at arm's length in front of his belly, well away from his body: a wide gap of plain "
+         "background shows between the weapon and his chest, belly and legs. Elbows slightly away from his sides.",
+    'b': "His pose: he stands upright facing the lower right, feet a little apart, holding the weapon in both hands at the low ready: both arms reach "
+         "forward and away from his body, the weapon angled forward and down well out in front of his hips, about a forearm's length from his belly "
+         "and thighs, its muzzle pointing at the ground ahead of his feet. Elbows slightly away from his sides."}
+_TC_SOLX_TAIL = (" The weapon is one clean, straight, rigid piece and is clearly separate from his body: plain background is visible between the weapon "
+    "and his chest, belly and legs along its whole length; it touches him only where his hands grip it. No sling crosses his body. His arms do not touch "
+    "his torso: a little plain background shows between each upper arm and his sides. Plain unmarked kit, no text, numbers, flags or badges of any kind.")
+for _s, (_u, _kit) in _TC_SOLX_KIT.items():
+    for _k, _pose in _TC_SOLX_POSE.items():
+        UNIT_LOOKS[f'tc-{_s}-{_k}'] = {'unit': _u, 'unit_key': 'inf', 'cls': 'man', 'kind': 'side', 'group': 'merc' if _s == 'mrif' else 'europe', 'look': 1,
+            'fresh': True, 'aspect': '1:1', 'prefix': _TC_SOL_PREFIX2, 'subject': _TC_SOLX_FRAME.format(u=_u) + _kit + ' ' + _pose + _TC_SOLX_TAIL,
+            'style': STYLE_V2_SIDE, 'refs': list(UNIT_ANCHORS)}
+
 def ul_path(r):
     """a reference picture's file in assets/art-src (a full file name, or a stem: .png then .webp), or None"""
     for q in (r, r + '.png', r + '.webp'):

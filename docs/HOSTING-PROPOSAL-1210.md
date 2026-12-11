@@ -11,10 +11,38 @@ you can add to the home screen). Free, no size problem, and fast on phones. The 
 The roster cannot go into the claude.ai Dev Build, and a claude.ai Dev Build cannot borrow the sheets from a second host either (below).
 So whichever host takes the roster has to serve the game too.
 
+## The real totals (measured 10 December, branch tripo-merge-1210: the Tripo units merged and made the default)
+
+The Tripo units built so far are 59 models (15 unit types: tank, transport, IFV, artillery, rocket artillery, SAM, Strike Fighter,
+Air Superiority Fighter, helicopter, frigate, submarine, the rifle squad and the 3 contract vehicles; per doctrine where made). Each model
+is 8 sheets (4 sizes, each at half and full resolution), so **472 sheets + their table (tri.js) = 473 files, 234.1 MB** (223.2 MiB),
+in assets/units-tri. A model is 1.0 to 6.7 MB (middle 3.7 MB); the biggest single file is 2.5 MB (the NATO helicopter's full sheet).
+
+What a Dev Build would publish (tools/build.js, dist/public without play.html):
+
+| | Files | Size | Fits claude.ai (500 files, 256 MB a version)? |
+|---|---|---|---|
+| Today's Dev Build (v85, master) | 453 | 84.6 MB | yes |
+| With the Tripo units | **926** | **318.7 MB** (304.0 MiB) | **no: over on files (926) and on size (318.7 MB)** |
+| With the Tripo units and the full world texture (about 110 MB, about 30 files more) | about 956 | about 429 MB | no |
+| (the world texture as it is on its branch today: 8 files, 68.0 MB) | 934 | 386.7 MB | no |
+| Today's Dev Build with the full world texture only | about 483 | about 195 MB | yes |
+
+Packing the sheets into fewer files without changing a pixel (the same WebP bytes joined into one file with a table of where each
+starts; the page cuts them out again) fixes the file count but not the size: one file per model = 60 files (build 513, still over
+511); one file per unit type = 16 files (build 469, fits the count, but a phone would then download a whole type, 1-32 MB, to show one
+doctrine at one size). The size, 318.7 MB, stays over 256 MB whatever the packing, so the Tripo units can't go into a claude.ai Dev Build
+at full quality. Not built.
+
+Two of the loading rules below are now in the game (this merge): "only what's on screen, smallest first" and the stand-in. The start
+downloads only the sheets' table (0.38 MB); a sheet is fetched the first time a unit of that type, doctrine and size is drawn, the
+smallest size first, and until a type's first sheet arrives its units show the earlier look. ("Fetched ahead" and the offline cache are
+not built yet: they belong with the host.) Measured on an emulated iPhone 14 Pro: 24 forces round Ankara, near zoom then close zoom, fetched 7 files, 2.9 MB.
+
 ## Why the claude.ai Dev Build can't take the roster
 
-- **Size:** one version holds at most 256 MB. The full roster is about 450 MB (every frame, every size, every doctrine: about
-  3.7-4.2 MB a vehicle model, measured on the Tripo session's sheets).
+- **Size:** one version holds at most 256 MB. The units made so far are already 234 MB on their own (the build with them 318.7 MB,
+  above); the full roster is about 450 MB (every frame, every size, every doctrine: about 3.7-4.2 MB a vehicle model).
 - **No second host:** a claude.ai page runs under a strict security policy. It loads pictures only from its own files (and data:/blob:
   pictures made inside the page), and it may not fetch from any other site. A picture on R2, a CDN or anywhere else simply does
   not load, with no error. Splitting the roster over several Dev Build versions doesn't work either: a page reads only its own files.
@@ -27,7 +55,7 @@ So whichever host takes the roster has to serve the game too.
 |---|---|---|---|
 | Works with the full roster | yes | yes | **no** (the page can't load outside pictures) |
 | Cost | **$0**: static files and bandwidth are unlimited on the free plan | $0 up to 300 credits a month; bandwidth is 20 credits a GB, so about 15 GB a month in all, then the site pauses until the next month, or $9 a month for 1,000 credits (about 50 GB) | storage would be about $0.01 a month on R2 (free under 10 GB), but it can't be used |
-| Limits that matter | 20,000 files a site, 25 MiB a file (the biggest sheet is 2.3 MB; the roster is about 1,000 files) | none that bite at our size | n/a |
+| Limits that matter | 20,000 files a site, 25 MiB a file (the biggest sheet is 2.5 MB; today 926 files in all, the full roster about 1,000 sheets) | none that bite at our size | n/a |
 | Phone speed | Cloudflare's CDN, HTTP/2, files cached by name for a year, plus an offline cache in the page | Netlify's CDN, the same caching | n/a |
 | Private | the link is unlisted; to lock it, Cloudflare Access in front (free for up to 50 people, login by email code) | the link is unlisted; a password is a paid feature | n/a |
 | Setup for you | a free Cloudflare account and one API token (5 minutes, steps below) | a Netlify account and a token | n/a |
