@@ -51,3 +51,15 @@ KB each) and sets `MTX_SPLIT` in the page, and the loader asks for one page file
 - `npx wrangler dev` (the same asset server, locally) and `node .test/cf-check.js http://127.0.0.1:8788/ <out>` with `CF_LOCAL_THREE=1` in this
   container (cdnjs is not reachable here): desktop and phone, page errors, failed files, texture pages and Tripo sheets fetched, load times.
 - The deployed address sits behind Access, which this container can't pass: the owner checks it on his phone.
+
+## Deploy from GitHub Actions (11 Dec; replaces the dashboard's Git link)
+
+Cloudflare's own GitHub link didn't work for this repo (its GitHub login is another account), so
+`.github/workflows/devbuild-deploy.yml` deploys instead: on a push to `devbuild` (and from the "Run workflow"
+button, once the file is also on the default branch) it builds with `node tools/build.js --cloudflare --quiet`
+and runs `wrangler deploy`, using the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
+(set by the owner; never in the repo or a chat). The repo is public, so its Actions logs are public: the site's
+address and any email are masked. After the deploy it checks the live site (cf-check.js, desktop and phone):
+numbers as annotations on the run, screenshots on branch shots in cf-checks/<date>-<commit>/. Once Cloudflare
+Access locks the site, the check sees the login and skips. Public repo: Actions minutes on GitHub's standard
+runners are free.

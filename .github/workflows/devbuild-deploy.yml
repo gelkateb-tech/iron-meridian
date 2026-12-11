@@ -1,0 +1,90 @@
+# Dev Build: on every push to branch devbuild (or the "Run workflow" button), build the game for Cloudflare and deploy it as
+# the Worker "iron-meridian" (static assets, see wrangler.jsonc and docs/HOSTING-CLOUDFLARE.md), then check the live site on
+# desktop and a phone. Secrets (set by the owner in GitHub, never in the repo): CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
+# This repository is public, so its logs are public: the site's address and any email address are masked in every log line.
+# The check's numbers come back as annotations on the run; its screenshots go to branch shots under cf-checks/<commit>/.
+name: Dev Build (Cloudflare)
+on:
+  push:
+    branches: [devbuild]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: devbuild-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build
+        run: node tools/build.js --cloudflare --quiet
+      - name: Deploy
+        id: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          set +e
+          npx --yes wrangler@4.173.1 deploy > "$RUNNER_TEMP/deploy.log" 2>&1
+          rc=$?
+          mask() { sed -E -e 's#https://[A-Za-z0-9.-]+\.workers\.dev#https://<site>#g' -e 's#[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]+#<email>#g'; }
+          mask < "$RUNNER_TEMP/deploy.log"
+          url=$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -1)
+          if [ $rc -ne 0 ] || [ -z "$url" ]; then
+            tail -n 25 "$RUNNER_TEMP/deploy.log" | mask | tr '\n' ' ' | cut -c1-3000 | sed 's/^/::error title=Deploy failed::/'
+            echo; exit 1
+          fi
+          echo "::add-mask::$url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "::notice title=Deploy::deployed ($(grep -c . "$RUNNER_TEMP/deploy.log") log lines)"
+      - name: Check the live site (desktop and phone)
+        if: steps.deploy.outcome == 'success'
+        continue-on-error: true
+        env:
+          SITE: ${{ steps.deploy.outputs.url }}
+        run: |
+          set +e
+          sleep 20
+          hdr=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$SITE/")
+          case "$hdr" in *cloudflareaccess.com*) echo "::notice title=Check::the site is locked behind Cloudflare Access, so the check cannot log in; skipped"; exit 0;; esac
+          npm i --no-save playwright@1.63.0 > /dev/null 2>&1 && npx playwright install --with-deps chromium > /dev/null 2>&1
+          node .test/cf-check.js "$SITE/" "$RUNNER_TEMP/cf" > "$RUNNER_TEMP/cf.log" 2>&1
+          rc=$?
+          sed -E -e "s#${SITE}/?#<site>/#g" -e 's#[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]+#<email>#g' "$RUNNER_TEMP/cf.log" | tail -n 120
+          node -e '
+            const fs = require("fs"), site = process.env.SITE, R = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            for (const [tag, r] of Object.entries(R)){
+              const clean = a => a.map(s => s.split(site).join("<site>").slice(0, 160));
+              console.log(`::notice title=Check ${tag}::errors ${r.errors.length}, failed files ${r.failed.length}, world texture pages ${r.maptex.ok} (${(r.maptex.bytes/1e6).toFixed(2)} MB), Tripo sheets ${r.tri.ok} (${(r.tri.bytes/1e6).toFixed(2)} MB), Tripo on ${r.tripoOn}, load ${r.loadMs} ms, lobby ${r.lobbyMs} ms, game ${r.gameMs} ms`);
+              if (r.errors.length) console.log(`::warning title=Check ${tag} errors::${clean(r.errors).slice(0, 8).join(" | ")}`);
+              if (r.failed.length) console.log(`::warning title=Check ${tag} failed files::${clean(r.failed).slice(0, 8).join(" | ")}`);
+            }' "$RUNNER_TEMP/cf/report.json" || echo "::error title=Check failed::cf-check exit $rc; $(tail -n 5 "$RUNNER_TEMP/cf.log" | sed -E "s#${SITE}/?#<site>/#g" | tr '\n' ' ' | cut -c1-1500)"
+          node -e '
+            const fs = require("fs"), p = process.argv[1], site = process.env.SITE;
+            if (fs.existsSync(p)) fs.writeFileSync(p, fs.readFileSync(p, "utf8").split(site).join("<site>"));' "$RUNNER_TEMP/cf/report.json"
+          exit 0
+      - name: Put the check's screenshots on branch shots
+        if: steps.deploy.outcome == 'success'
+        continue-on-error: true
+        run: |
+          [ -d "$RUNNER_TEMP/cf" ] && ls "$RUNNER_TEMP/cf" | grep -q . || exit 0
+          git config user.name "devbuild-check"; git config user.email "devbuild-check@users.noreply.github.com"
+          d="cf-checks/$(date -u +%Y-%m-%d)-${GITHUB_SHA::8}"
+          for i in 1 2 3 4; do
+            git fetch -q --depth 1 --filter=blob:none origin shots || exit 0
+            export GIT_INDEX_FILE="$RUNNER_TEMP/shots-index-$i"; git read-tree FETCH_HEAD
+            for f in "$RUNNER_TEMP"/cf/*; do git update-index --add --cacheinfo "100644,$(git hash-object -w "$f"),$d/$(basename "$f")"; done
+            c=$(git commit-tree "$(git write-tree)" -p FETCH_HEAD -m "Dev Build check ${GITHUB_SHA::8} (desktop and phone)")
+            unset GIT_INDEX_FILE
+            git push -q origin "$c:refs/heads/shots" && exit 0
+            sleep $((i*5))
+          done
