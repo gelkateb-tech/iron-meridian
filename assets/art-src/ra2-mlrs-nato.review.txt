@@ -1,0 +1,2 @@
+FLAG
+- 4. Vehicle faces toward the lower left rather than the specified lower right orientation.

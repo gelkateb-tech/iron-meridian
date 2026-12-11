@@ -1,0 +1,2 @@
+FLAG
+- Point 4: Vehicle front faces toward the lower left instead of the required lower right.

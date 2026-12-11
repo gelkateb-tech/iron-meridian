@@ -3831,6 +3831,39 @@ for _n, (_u, _body) in _SHIPS.items():
         'subject': _SHIP_FRAME.format(u=_u) + _body + _SHIP_TAIL, 'refs': list(UNIT_ANCHORS)}
 
 
+# ---- ROCKET ARTILLERY, new options (owner 2026-12-11 16:48, to the Tripo session: "Rocket artillery: the new sheet-12 pictures are ugly. Throw them
+# out. Draw 2-3 new options for each doctrine, clearly different from the SAMs. For example: a long truck with a big square rocket pod raised at an
+# angle, its face a honeycomb of many small tubes. Show me before and after. Build nothing for rocket artillery until I pick." and "SAMs: keep today's
+# SAMs as they are (closed tubes, like the originals)"). Today's SAMs carry a few big closed canisters raised up, with a radar; so every option shows
+# MANY SMALL OPEN tube ends (a honeycomb face toward the viewer), no radar, and stabiliser jacks. Drawn fresh from text (the old picture not attached,
+# which made near-copies before), each doctrine's paint kept.
+#   ra1-mlrs-<doctrine>: the owner's example: a long truck, one big square honeycomb pod raised at an angle
+#   ra2-mlrs-<doctrine>: a tracked armoured hull with a low turret carrying one wide honeycomb pod
+#   ra3-mlrs-<doctrine>: an armoured six-wheeler with two honeycomb pods stacked one above the other
+_RA_TAIL = (" The pod faces forward over the cab, so its whole front face is turned toward the viewer: a tight honeycomb of many small, round, OPEN tube "
+    "ends, each a dark hole, in neat rows. No radar dish, no antenna mast, no long closed missile canisters and no missiles visible: at a glance it must "
+    "read as rocket artillery, never as an air-defence missile vehicle.")
+_RA_REAL = 'an M270, a HIMARS, a BM-21 Grad, a BM-27 Uragan, a BM-30 Smerch, a PHL-03, a LARS or an Astros rocket launcher'
+_RA_TRUCK = {'nato': 'a long eight-wheeled heavy military truck (four axles) with a wide, square armoured cab', 'east': 'a long eight-wheeled military truck (four axles) with a flat-fronted cab and a short bonnet',
+             'china': 'a long eight-wheeled military truck (four axles) with a smooth, angular forward-control cab', 'europe': 'a long eight-wheeled military truck (four axles) with a low, square, armoured cab',
+             'export': 'a long, older six-wheeled military truck (three axles) with a boxy bonneted cab and a canvas cab roof'}
+_RA = {
+    'ra1': lambda g: (f"a multiple rocket launcher on {_RA_TRUCK[g]}. On its long flat rear bed, on a low turntable, ONE big square rocket pod, as wide as the "
+                      "truck, raised at about 30 degrees, its face holding about forty small tubes in a square grid. Two stabiliser jacks are lowered to the "
+                      "ground behind the rear wheels."),
+    'ra2': lambda g: ("a multiple rocket launcher on a tracked armoured hull with six road wheels per side and side skirts, a sloped front plate and a small "
+                      "armoured driver's cab at the front left. At the rear, a low, flat, wide turret carrying ONE broad, flat rectangular rocket pod, wider "
+                      "than it is tall, raised at about 20 degrees, its face holding about thirty small tubes in three long rows. A spade-shaped stabiliser "
+                      "is lowered at the rear."),
+    'ra3': lambda g: ("a multiple rocket launcher on an armoured six-wheeled truck with an armoured, angular cab and slab-sided armoured rear body. On the rear "
+                      "body, TWO square rocket pods stacked one directly above the other in a single tall cradle, raised at about 25 degrees, each face holding "
+                      "about twenty small tubes in a square grid. Four stabiliser jacks are lowered at the corners of the rear body.")}
+for _k, _fn in _RA.items():
+    for _g in ('nato', 'east', 'china', 'europe', 'export'):
+        UNIT_LOOKS[f'{_k}-mlrs-{_g}'] = _rd2_fresh(f'ul-mlrs-{_g}-1-side', _fn(_g) + _RA_TAIL, _RA_REAL, 'rocket launcher vehicle')
+RA = [f'{k}-mlrs-{g}' for k in _RA for g in ('nato', 'east', 'china', 'europe', 'export')]
+
+
 def ul_path(r):
     """a reference picture's file in assets/art-src (a full file name, or a stem: .png then .webp), or None"""
     for q in (r, r + '.png', r + '.webp'):

@@ -1,0 +1,2 @@
+FLAG
+- 4: Unit faces toward the lower left instead of the specified lower right direction.

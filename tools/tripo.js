@@ -44,6 +44,35 @@ function R7() {
   return out;
 }
 
+// part C: the other three pose-B soldiers (model, rig check, skeleton, walk: 75 each), from their no-outline pictures
+const SOLB_C = { spec: 'Special Forces', para: 'Paratroopers', mar: 'Marines' };
+function SOLB() {
+  const out = [];
+  for (const [s, nm] of Object.entries(SOLB_C)) out.push(
+    { id: `solb-${s}-model`, type: 'image_to_model', input: `../assets/art-src/tc-${s}-b3.webp`, cost: 40, note: `${nm}, pose B, HD`, hd: true },
+    { id: `solb-${s}-check`, type: 'animate_prerigcheck', from: `solb-${s}-model`, cost: 0, note: 'can it be rigged?' },
+    { id: `solb-${s}-rig`, type: 'animate_rig', from: `solb-${s}-model`, cost: 25, note: 'biped skeleton' },
+    { id: `solb-${s}-walk`, type: 'animate_retarget', from: `solb-${s}-rig`, anim: 'preset:walk', cost: 10, note: 'walk loop' });
+  return out;
+}
+// part C: the four civil ships of sheet 13, for the trade lanes
+const CIVIL_C = { 'cargo-a': 'Cargo Ship A, container ship', 'cargo-b': 'Cargo Ship B, general cargo', 'tanker-a': 'Tanker A, oil tanker', 'tanker-b': 'Tanker B, gas tanker' };
+const CIVIL = () => Object.entries(CIVIL_C).map(([k, nm]) => ({ id: `${k}-hd`, type: 'image_to_model', input: `../assets/art-src/tc-${k}.webp`, cost: 40, note: `${nm}, HD`, hd: true }));
+// part C: the 34 vehicles and aircraft of redo sheets 01-09 (the soldiers' card pictures there get no model). Red: the new picture (the second
+// try, rd2-, where one was made); green: the picture as it was. Europe's transport is apc-hd (round 5).
+const RC_RED = { apc: ['east'], maa: R7_DOCS, jam: R7_DOCS, bomb: R7_DOCS, mpa: R7_DOCS, awacs: ['nato', 'east', 'china', 'europe'], stealth: ['nato', 'europe', 'export'] };
+const RC_GREEN = { 'apc-nato': 'tc-apc-nato-b2', 'apc-china': 'tc-apc-china-b2', 'apc-export': 'tc-apc-export-b', 'awacs-export': 'ul-awacs-export-1-side',
+  'stealth-east': 'ul-stealth-east-1-side', 'stealth-china': 'ul-stealth-china-1-side' };
+const RC_NAME = { apc: 'Transport', maa: 'Mobile Anti-Air Gun', jam: 'Mobile Jammer', bomb: 'Heavy Bomber', mpa: 'Maritime Patrol Aircraft', awacs: 'AWACS', stealth: 'Stealth Bomber' };
+function RC() {
+  const pic = {};
+  for (const [t, gs] of Object.entries(RC_RED)) for (const g of gs)
+    pic[`${t}-${g}`] = fs.existsSync(path.join(OUT, `../assets/art-src/rd2-${t}-${g}.webp`)) ? `rd2-${t}-${g}` : `rd-${t}-${g}`;
+  Object.assign(pic, RC_GREEN);
+  return Object.keys(RC_NAME).flatMap(t => R7_DOCS.filter(g => pic[`${t}-${g}`]).map(g => ({ id: `${t}-${g}-hd`, type: 'image_to_model',
+    input: `../assets/art-src/${pic[`${t}-${g}`]}.webp`, cost: 40, note: `${RC_NAME[t]}, ${g}, HD`, hd: true })));
+}
+
 // Soldier first (the real test), the tank last.
 // Expected credit cost per task, from Tripo's public API price list (estimates; check
 // the price page before a real run). The script refuses to start unless the balance covers the sum.
@@ -85,6 +114,11 @@ const PLAN = [
   { id: 'solb-mrif-check', type: 'animate_prerigcheck', from: 'solb-mrif-model', cost: 0,  note: 'can it be rigged?' },
   { id: 'solb-mrif-rig',   type: 'animate_rig',         from: 'solb-mrif-model', cost: 25, note: 'biped skeleton' },
   { id: 'solb-mrif-walk',  type: 'animate_retarget',    from: 'solb-mrif-rig', anim: 'preset:walk', cost: 10, note: 'walk loop' },
+  // part C (owner 2026-12-11 16:48): "THE OTHER THREE SOLDIERS, pose B: Special Forces and Paratroopers from their new no-outline pictures, and
+  // Marines from the NEW picture, without the lines. Build all three now."; "build ALL FOUR from sheet 13, HD"; "REDO SHEETS 01-09: the NEW
+  // picture for all 39 redrawn units ... The 10 green ones as they are. Build them all."; "SAMs: keep today's ... except Export: use its NEW SAM".
+  ...SOLB(), ...CIVIL(), { id: 'sam2-export-hd', type: 'image_to_model', input: '../assets/art-src/opt1-sam-export.webp', cost: 40, note: 'Mobile SAM, export, new picture, HD', hd: true },
+  ...RC(),
 ];
 
 

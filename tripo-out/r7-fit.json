@@ -193,5 +193,18 @@
  "swarm-nato": {
   "tint": 0.39,
   "yaw": 4.712389
+ },
+ "tanker-a": {
+  "yaw": 3.141593,
+  "tint": 1.1
+ },
+ "cargo-a": {
+  "tint": 1.22
+ },
+ "cargo-b": {
+  "tint": 1.3
+ },
+ "tanker-b": {
+  "tint": 0.94
  }
 }

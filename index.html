@@ -8435,7 +8435,12 @@ const tmFade = hexPx => smooth01((hexPx - TM_F0)/TM_F1);
 // half, the flag tag in over its second (pure functions of the zoom: nothing pops, nothing flickers)
 const tmU = hexPx => Math.max(0, Math.min(1, (hexPx - TM_F0)/TM_F1)), ucDiaA = u => 1 - smooth01(Math.min(1, u*2)), ucTagA = u => smooth01(Math.max(0, u*2 - 1));
 const tmRW = () => 4.2;   // a tank's length in world px: the same on every screen (a resize never changes the layout), about a city block at the closest zoom
-const tmWpm = t => { const g = TMG[t] || [8, 0.8]; return tmRW()*g[1]/g[0]; };   // world px per metre of a model type
+// ships a bit bigger near the closest zoom, so their detail shows (owner 2026-12-11 16:48, to the Tripo session: "Make ships a bit bigger at the closest
+// zoom, so the detail shows"; "All ships"): 1x up to SEA_Z0 hexPx, SEA_KMAX at the closest zoom (ZMAX*HS0), smoothly, in steps of 0.05 (SEA_Q, set once a
+// frame by tmForms; the layout caches key on it, so a fleet spaces out for its bigger ships and its counter stays clear of them)
+const SEA_T = new Set(['frig', 'lst', 'sub', 'crui', 'carr', 'unks']), SEA_Z0 = 170, SEA_KMAX = 1.35; let SEA_Q = 1;
+const seaK = hexPx => Math.round((1 + (SEA_KMAX - 1)*smooth01((hexPx - SEA_Z0)/(ZMAX*HS0 - SEA_Z0)))*20)/20;
+const tmWpm = t => { const g = TMG[t] || [8, 0.8]; return tmRW()*g[1]/g[0]*(SEA_Q !== 1 && SEA_T.has(t) ? SEA_Q : 1); };   // world px per metre of a model type
 // css px per metre of a model type at a zoom
 const tmScale = (t, hexPx) => hexPx/HS0*tmWpm(t);
 // the sheet level for dp device px per metre: hi, the half sheet, or a quarter / eighth made from it (null while the type's sheet loads)
@@ -8507,7 +8512,7 @@ function tmExt(t){ const key = t + '|' + tmRW(); let e = TMEX.get(key); if (e) r
 const TM_GAP = 0;   // world px: the group's top on its anchor (the counter is pinned PLATE_GAP css px above it)
 // a model type's tight box in each of its 16 views, round its ground origin (world px); '*g', '*s', '*a': the union over a kind's types (for the layout)
 const TMVB = new Map(), TMFORM = new Map();
-function tmVB(t){ const key = t + '|' + tmRW() + '|' + TMAS; let e = TMVB.get(key); if (e) return e;
+function tmVB(t){ const key = t + '|' + tmRW() + '|' + TMAS + '|' + SEA_Q; let e = TMVB.get(key); if (e) return e;
   const A = t[0] !== '*' && TMAS ? tmArtDef(t) : null; if (A){ e = Array.from({length:16}, (_, d) => { const [hx, hy] = tmArtHalf(A, d*Math.PI/8); return [-hx, -hy, hx, hy]; }); TMVB.set(key, e); return e; }   // (a picture: its footprint turned to each of the 16 headings)
   if (t[0] === '*'){ const vs = TM_CT[t[1]].map(tmVB); e = vs[0].map((_, d) => [Math.min(...vs.map(v => v[d][0])), Math.min(...vs.map(v => v[d][1])), Math.max(...vs.map(v => v[d][2])), Math.max(...vs.map(v => v[d][3]))]); }
   else { const m = window.U3D && U3D.mapMeta ? U3D.mapMeta(t) : null; if (!m){ const x = tmExt(t); return Array.from({length:16}, () => x); }
@@ -8517,7 +8522,7 @@ function tmVB(t){ const key = t + '|' + tmRW() + '|' + TMAS; let e = TMVB.get(ke
 // relative to the force's anchor (world px), and the ground the group covers. Each model stands as near the lead as it can without its box
 // overlapping another's (with a little ground between them) by more than 3% in any of the 16 views (all of a group face one way), so the group stays compact and rigid as it turns;
 // the whole group is centred under the counter and its back row's tallest view clears it. Worked out once per set of types (kept while it stays).
-function tmForm(sl){ const key = sl.map(t => t || '-').join('.') + '|' + tmRW() + '|' + TMAS; let F = TMFORM.get(key); if (F) return F;
+function tmForm(sl){ const key = sl.map(t => t || '-').join('.') + '|' + tmRW() + '|' + TMAS + '|' + SEA_Q; let F = TMFORM.get(key); if (F) return F;
   const V = sl.map(t => t ? tmVB(t) : null), ar = q => (q[2] - q[0])*(q[3] - q[1]), rel = [[0, 0]], mg = 0.05*tmRW();   // (mg: a little ground between two models)
   const okAt = (i, dx, dy) => { for (let j = 0; j < i; j++){ if (!V[j]) continue; for (let d = 0; d < 16; d++){ const A = V[j][d], B = V[i][d], ax = rel[j][0], ay = rel[j][1];
       const ox = Math.min(A[2] + ax, B[2] + dx) - Math.max(A[0] + ax, B[0] + dx) + mg, oy = Math.min(A[3] + ay, B[3] + dy) - Math.max(A[1] + ay, B[1] + dy) + mg;
@@ -8534,7 +8539,7 @@ function tmForm(sl){ const key = sl.map(t => t || '-').join('.') + '|' + tmRW() 
 const tmSlot = (i, sl) => tmForm(sl).slots[i] || [0, 0];
 // the ground a force of a kind may cover (the layout reserves it for any of the kind's formations: a spot never changes with the make-up)
 // (for any order of its model types: the slots go by count, which may change while the set stays)
-function tmFoot(ts){ const key = ts.join('.') + '|' + tmRW() + '|' + TMAS; let E = TMFORM.get('F|' + key); if (E) return E;
+function tmFoot(ts){ const key = ts.join('.') + '|' + tmRW() + '|' + TMAS + '|' + SEA_Q; let E = TMFORM.get('F|' + key); if (E) return E;
   const pm = a => a.length <= 1 ? [a] : a.flatMap((x, i) => pm(a.slice(0, i).concat(a.slice(i + 1))).map(r => [x].concat(r))), perms = pm(ts.slice(0, 4));
   const b = [Infinity, Infinity, -Infinity, -Infinity], feet = [];
   for (const o of perms){ const F = tmForm(o); b[0] = Math.min(b[0], F.b[0]); b[1] = Math.min(b[1], F.b[1]); b[2] = Math.max(b[2], F.b[2]); b[3] = Math.max(b[3], F.b[3]); for (const f of F.feet) feet.push([f[0], f[1], f[2]/perms.length]); }
@@ -8638,12 +8643,17 @@ function tripoFig(t, ci, x, y, s, lut, now, alpha, rot){ const R = tripoRung(t, 
     if (Math.abs(rot) > 1e-4){ ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.drawImage(E.c, -E.L.ox*k, -E.L.oy*k, w, h); ctx.restore(); } else ctx.drawImage(E.c, x - E.L.ox*k, y - E.L.oy*k, w, h);
     ctx.globalAlpha = ga; ctx.imageSmoothingQuality = q0; }
   const b = E.L.bb[ci] || E.L.bb[0]; return {box:[x + (b[0] - E.L.ox)*k, y + (b[1] - E.L.oy)*k, x + (b[2] - E.L.ox)*k, y + (b[3] - E.L.oy)*k], lvl:E.L.lvl}; }
+// the Swarm Drones as a group of three (owner 2026-12-11 16:48, to the Tripo session: "show a group of 3: one bigger lead drone in the middle and two
+// small ones on its sides, so it reads as one clean unit, not busy"): with its Tripo sheet, the lead at full size and two at SWARM3_SMALL a little behind it
+// on either side (offsets in lead spacings: back, across); one badge and one contrail set each, as for any wing
+const SWARM3_OFF = [[0, 0], [-0.42, 0.62], [-0.42, -0.62]], SWARM3_SMALL = 0.62;
+const SWARM3 = (a, hexPx) => hexPx >= 14 && wingT(a) === 'swarm' && !!tripoJet(a);
 const TRIPO_FLY = new Set(['jet', 'asf', 'heli', 'drone', 'sdrone', 'swarm']);   // (the wing types with Tripo flying sheets; part B1 added the three drones)
 function tripoJet(a){ const wt = wingT(a); if (!TRIPO_ON || !TRIPO_FLY.has(wt) || (window.TRIPO_IDS && !TRIPO_IDS.has(a.id)) || (window.TRIPO_GEM && TRIPO_GEM[a.id])) return null;   // (test hooks: TRIPO_JET {wing id: sheet}, e.g. 'tri-jet-hd'; TRIPO_GEM {wing id: doctrine}: that wing shows the doctrine's Gemini picture instead)
   // (round 7: each doctrine's own sheet, tri-<type>-<doctrine>; the Europe fighter of round 5 is 'tri-jet'. The helicopter's sheet has a spinning-rotor disc.)
   const d = tripoDoc(a.id, a.owner), t = (window.TRIPO_JET && TRIPO_JET[a.id]) || (wt === 'jet' && d === 'europe' ? 'tri-jet' : 'tri-' + wt + '-' + d); return U3D.mapMeta(t) && tripoReady(t) ? t : null; }
-function tripoAirDraw(t, a, x, y, Dp, ang, alt, bank, now, hexPx){ const M = U3D.mapMeta(t); if (!M) return null; const lut = tmLut(viewLight());
-  const sPark = tmScale('jet', hexPx), Lcss = Math.min(Math.max(16.5*sPark, Dp*1.6), Dp*1.6*2.4), s = Lcss/16.5, dp = s*dpr;
+function tripoAirDraw(t, a, x, y, Dp, ang, alt, bank, now, hexPx, szf = 1){ const M = U3D.mapMeta(t); if (!M) return null; const lut = tmLut(viewLight());   // (szf: a size factor, the Swarm Drones' two small wing drones)
+  const sPark = tmScale('jet', hexPx), Lcss = Math.min(Math.max(16.5*sPark, Dp*1.6), Dp*1.6*2.4)*szf, s = Lcss/16.5, dp = s*dpr;
   // the sheet: the smallest whose px a metre is at least this size on screen (so it is only ever shrunk a little), else the biggest there is
   const pick = tripoRung(t, dp); if (!pick) return null;
   const [tt, L] = pick, fr = bank > 0.35 ? 2 : bank < -0.35 ? 1 : 0, [d, rr] = figCell(tt, ang), ci = d*L.frames + fr, E = tmCell(tt, L, ci, lut, now), k = s/E.L.ppm, w = E.c.width*k, h = E.c.height*k;
@@ -9003,7 +9013,7 @@ function heartRole(p, roles){ if (!heartCity(p)) return null; const P = G.P[p], 
   const on = HRL.get(p); if (on && C.includes(on)) return on;
   const n = r => { const e = ent(r); return e ? e.list.reduce((s, a) => s + count(a), 0) : 0; };
   return C.find(r => roleOwner(r) === PLAYER) || C.find(r => roleOwner(r) === S.owner[p]) || C.reduce((b, r) => n(r) > n(b) ? r : b, C[0]); }
-const layoutKey = (p, roles) => { const h = heartRole(p, roles), L = h ? BNL.get(p) : null; return roleSort(roles).join(',') + '|' + (hqBoxPx(p) ? 1 : 0) + '|' + tmRW() + '|' + (S.battles.includes(p) ? 1 : 0) + '|' + TMAS + '|' + (h || '') + (L ? '|' + L.sig : ''); };   // (and which role stands on the heart: a force landing, or setting off, lays the city out anew)
+const layoutKey = (p, roles) => { const h = heartRole(p, roles), L = h ? BNL.get(p) : null; return roleSort(roles).join(',') + '|' + (hqBoxPx(p) ? 1 : 0) + '|' + tmRW() + '|' + (S.battles.includes(p) ? 1 : 0) + '|' + TMAS + '|' + SEA_Q + '|' + (h || '') + (L ? '|' + L.sig : ''); };   // (and which role stands on the heart: a force landing, or setting off, lays the city out anew)
 // the provinces with forces near p (within 90 world px) with a lower id: p is laid out after them and round them (kept per frame)
 const LDEP = new Map(); let LDEP_R = null, PLAY_V = 0;
 function nearDeps(p){ if (LDEP_R !== LAY_R){ LDEP.clear(); LDEP_R = LAY_R; } let L = LDEP.get(p); if (L) return L; L = []; const P = G.P[p];
@@ -9173,7 +9183,7 @@ function tmFaceTurn(id, want, now){ let E = TMFACE.get(id);
 // {sl (the model types, most numerous first, up to four), d (each one's view of 16), F (tmForm), top (world px below the anchor, eased when
 // the facing or the make-up changes), id, ang}
 const TMTOP = new Map(), TMGA = new Map(), TMCEN = new Map(), TMCEN_V = 0.006; /*@TEST*/const PATHDBG = {};/*@ENDTEST*/   // (TMCEN_V: world units a ms the centring shift moves; PATHDBG: the selected force's drawn route, stops and ETA chip, for .test/controls.js)
-function tmForms(clusters, now){ const on = !!(window.U3D && U3D.mapMeta);
+function tmForms(clusters, now){ const on = !!(window.U3D && U3D.mapMeta); SEA_Q = seaK(view.s*HS0);
   for (const c of clusters){ c.form = null; c.pinY = c.wy; if (!on || c.wx == null || (c.air && c.moving)) continue;
     const cls = c.cls || (c.air ? 'a' : 'g'), want = FIG1 ? figWant(figPick(c.list[0].id, tmUnits(c.list), cls, now), cls, now) : tmRank(tmUnits(c.list), cls, c.moving ? Math.min(3, tmNMax(-1)) : tmNMax(c.at), !c.moving && tmPrimO(c.at, c.owner)); if (!want.length) continue;   // (FIG1: one figure, the main unit)
     const lead = c.list[0], mS = c.air ? null : movOwn(lead.id);   // (the group goes by its oldest force, which stays while others come and go)
@@ -14162,13 +14172,13 @@ function draw(now){ draw.now = now;
     if (!knowA(a, vis)){ /*@TEST*/(window.__airSeen || (window.__airSeen = {}))[a.id] = 'unk';/*@ENDTEST*/ const [x, y] = toScreen(v.x, v.y); if (x > -40 && y > -40 && x < cw + 40 && y < ch + 40){ const r = unkPlate(x, y, k*0.8, now); hits.push({...r, ids:[a.id], cx:x, cy:y, px:x, py:y, spread:false, unk:true}); } continue; }   // a wing spotted, not identified: a '?' plate where it flies
     /*@TEST*/(window.__airSeen || (window.__airSeen = {}))[a.id] = 'drawn';/*@ENDTEST*/
     const [x, y] = toScreen(v.x, v.y), T = G.P[v.tgt], B = G.P[a.air.base], ang = v.hd ?? 0, phB = v.stage === 'back', alt = v.alt ?? 1, bank = v.bank || 0, ca0 = Math.cos(ang), sa0 = Math.sin(ang);
-    const col = mapCol(a.owner), kind = artT(wingT(a), a.owner), nPl = 1, sc = Math.max(0.9, Math.min(k, 2.2*zx(hexPx)))*1.1, bob = kind === 'heli' && fxLv() ? Math.sin(now/260 + a.id)*1.6*sc : 0;   // one flat aircraft icon per wing (the pill gives the count); a helicopter bobs slightly
+    const col = mapCol(a.owner), kind = artT(wingT(a), a.owner), nPl = SWARM3(a, hexPx) ? 3 : 1, sc = Math.max(0.9, Math.min(k, 2.2*zx(hexPx)))*1.1, bob = kind === 'heli' && fxLv() ? Math.sin(now/260 + a.id)*1.6*sc : 0;   // one flat aircraft icon per wing (the pill gives the count); a helicopter bobs slightly
     const Lf = (22 + 8*smooth01((hexPx - 20)/100))*(/bomb|stealth|awacs|mpa/.test(kind) ? 1.2 : /drone|swarm/.test(kind) ? 0.9 : 1)*(0.9 + 0.1*alt);
     // contrail history on screen (world-anchored, so it curves through turns and stays put while panning); far out only the last 0.9 s
     const trS = []; if (v.tr && v.tr.length){ const tMin = hexPx < 40 ? now - 900 : -Infinity; for (const q of v.tr){ if (q[3] < tMin) continue; const [sx, sy] = toScreenFrom(v.x, x, q[0], q[1]); trS.push(sx, sy + bob, Math.cos(q[2]), Math.sin(q[2])); }
       trS.push(x, y + bob, ca0, sa0); }
     const nTr = trS.length/4, trA = hexPx < 40 ? 0.6 : 1;
-    for (let i = 0; i < nPl; i++){ const off = [[0, 0], [-0.55, 0.66], [-0.55, -0.66]][i], Df = Math.max(16*sc, 26*sc*(UART[kind] ? UART[kind][2] : 0.7)*(0.85 + 0.15*alt)); const ox = (Math.cos(ang)*off[0] - Math.sin(ang)*off[1])*Df, oy = (Math.sin(ang)*off[0] + Math.cos(ang)*off[1])*Df;
+    let trB = null; for (let i = 0; i < nPl; i++){ const off = (nPl === 3 ? SWARM3_OFF : [[0, 0], [-0.55, 0.66], [-0.55, -0.66]])[i], szf = nPl === 3 && i ? SWARM3_SMALL : 1, Df = Math.max(16*sc, 26*sc*(UART[kind] ? UART[kind][2] : 0.7)*(0.85 + 0.15*alt)); const ox = (Math.cos(ang)*off[0] - Math.sin(ang)*off[1])*Df, oy = (Math.sin(ang)*off[0] + Math.cos(ang)*off[1])*Df;
       const px0 = x + ox, py0 = y + oy + bob, L0 = 8*sc;
       // contrails: a tapered trail along this plane's own flight history, in three age buckets that widen and fade (3 strokes per plane);
       // multi-engine heavies leave two lines, and the Air Superiority Fighter two set wider (owner 2026-12-02, C10 C), drones a thin one, helicopters none (their rotor spins instead)
@@ -14190,7 +14200,7 @@ function draw(now){ draw.now = now;
       const bq = 1 - 0.2*Math.abs(bank), bsh = Math.max(3, 0.1*Dp)*bank, shx = -sa0*bsh, shy = ca0*bsh, banked = Math.abs(bank) > 0.02;
       if (banked){ ctx.save(); ctx.translate(px0, py0); ctx.rotate(ang); ctx.scale(1, bq); ctx.rotate(-ang); ctx.translate(-px0, -py0); }
       const TJ = hexPx >= 14 ? tripoJet(a) : null; if (TJ && banked){ ctx.restore(); }   // (the Tripo fighter shows its bank in its own frames: no squash)
-      const tr = TJ ? tripoAirDraw(TJ, a, px0, py0, Dp, ang, alt, bank, now, hexPx) : null; if (tr) TRIBOX.set(a.id, tr.box);
+      const tr = TJ ? tripoAirDraw(TJ, a, px0, py0, Dp, ang, alt, bank, now, hexPx, szf) : null; if (tr){ trB = trB ? [Math.min(trB[0], tr.box[0]), Math.min(trB[1], tr.box[1]), Math.max(trB[2], tr.box[2]), Math.max(trB[3], tr.box[3])] : tr.box; TRIBOX.set(a.id, trB); }
       if (!tr && !(hexPx >= 14 && (airLook(a, px0, py0, Dp, ang, alt, bank, TRIPO && window.TRIPO_GEM && TRIPO_GEM[a.id] ? 'ul-jet-' + TRIPO_GEM[a.id] + '-1-top' : undefined) || airPic(kind, px0, py0, Dp, ang, [shx + 2 + 7*alt, shy + 3 + 14*alt])))) flatAir(kind, px0, py0, Dp, ang, airTone(a.owner), [shx + 2 + 7*alt, shy + 3 + 14*alt]);
       if (banked && !TJ) ctx.restore(); }
     if (a.owner === PLAYER){ ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(226,162,61,.5)'; ctx.lineWidth = 1.2; const [tx, ty] = toScreenFrom(v.x, x, T.x, T.y); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(...(phB ? toScreenFrom(v.x, x, B.x, B.y) : [tx, ty])); ctx.stroke(); ctx.restore(); }   // (from the wing's own copy: the line keeps to its flight)
