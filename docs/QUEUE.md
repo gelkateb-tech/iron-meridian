@@ -24,13 +24,15 @@ Gemini: log every batch with the running total since the top-up; stop and ask if
 
 ## Running
 
+**11 Dec (owner): the Tripo session's 25 new models (cruiser, carrier, 3 drones x 5 doctrines; tripo-test c16b185a+) are OK for master: merge when the Tripo session says they are ready. Main session builds nothing from Tripo blocks and spends no Tripo credits.**
+
 **2026-12-11 07:10 UTC, the order now (owner 01:06 cities decision + 02:02 answers part 2, verbatim in docs/OWNER-NOTES-2026-12-10.md):**
 0. Hosting: live on Cloudflare via GitHub Actions (devbuild); waiting for the owner to turn on Access (login steps).
 1. Cities: back to the v85 code-built shapes + Gemini textures on them (Opus high; Sonnet medium for the Gemini batches; cost first);
    construction options (crane in code and as a Gemini picture) to match; three-way sheets (v88 / v85 / v85+Gemini), owner picks.
    Then ONE job: city burning, damage stage 1, stage 2, rubble (after the owner OKs the restored v85 cities).
 2. Quick decided items (Sonnet medium): casualty counting ON (13); hide Achievements + Command Pass (10); fx-video closed (14; the owner deletes branches on GitHub).
-3. Map markers (3) then cargo ships (4) (Sonnet medium; same map drawing, one after the other).
+3. Map markers (3; SKIP the ship tag symbol: the Tripo session redoes it, owner 11 Dec) then cargo ships (4) (Sonnet medium; same map drawing, one after the other).
 4. World texture: smoother finish at the closest phone zoom (5).
 5. Doctrine emblems (6) and diplomacy icons (7) (Gemini; Sonnet medium; options, owner picks).
 6. Explosions (1) (Opus high; examples in the game first). 7. Missiles CoN style (2) (Opus high; plan first, owner OK before building).
