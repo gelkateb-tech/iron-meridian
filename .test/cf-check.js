@@ -14,7 +14,7 @@ const DEVS = { desktop: { viewport: { width: 1600, height: 900 }, deviceScaleFac
     p.on('pageerror', e => R.errors.push('pageerror: ' + e.message));
     p.on('console', m => { if (m.type() === 'error') R.errors.push('console: ' + m.text().slice(0, 200)); });
     p.on('response', async r => { const u = r.url(), st = r.status(); if (st >= 400) R.failed.push(st + ' ' + u.replace(BASE, ''));
-      let n = 0; try { n = Number(r.headers()['content-length'] || 0); } catch (e) {}
+      let n = 0; try { n = Number(r.headers()['content-length'] || 0) || ((await r.request().sizes().catch(() => null)) || {}).responseBodySize || 0; } catch (e) {}   // (Cloudflare sends compressed files without a length)
       R.all.n++; R.all.bytes += n;
       if (/assets\/maptex\//.test(u) && st < 400){ R.maptex.ok++; R.maptex.bytes += n; }
       if (/assets\/units-tri\//.test(u) && st < 400){ R.tri.ok++; R.tri.bytes += n; } });

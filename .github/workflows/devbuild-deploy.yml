@@ -54,8 +54,10 @@ jobs:
         run: |
           set +e
           sleep 20
-          hdr=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$SITE/")
-          case "$hdr" in *cloudflareaccess.com*) echo "::notice title=Check::the site is locked behind Cloudflare Access, so the check cannot log in; skipped"; exit 0;; esac
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/"); to=$(curl -s -o /dev/null -w '%{redirect_url}' "$SITE/" | sed -E 's#^https?://([^/]+).*#\1#; s#^[^.]*\.cloudflareaccess\.com$#<team>.cloudflareaccess.com#')
+          for pth in "" "index.html" "lines.js"; do echo "probe /$pth: $(curl -s -o /dev/null -w '%{http_code}' "$SITE/$pth")"; done
+          case "$to" in *cloudflareaccess.com*) echo "::notice title=Access::LOCKED: the site answers $code and sends visitors to the Cloudflare Access login; the check cannot log in, so it is skipped"; exit 0;; esac
+          echo "::warning title=Access::OPEN: the site answers $code with no login (redirect: ${to:-none})"
           npm i --no-save playwright@1.63.0 > /dev/null 2>&1 && npx playwright install --with-deps chromium > /dev/null 2>&1
           node .test/cf-check.js "$SITE/" "$RUNNER_TEMP/cf" > "$RUNNER_TEMP/cf.log" 2>&1
           rc=$?
