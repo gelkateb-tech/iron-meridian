@@ -45,10 +45,13 @@ function rankOf(profile){
 
 // ---- one game's figures, from a save object (the live state or a parsed save: both have the same fields; docs/LOBBY.md 4.4).
 // VP = land provinces held (D20 changes only this function); rank from the last daily history row; unread = the in-game Diplomacy badge's count.
-function gameMeta(s, vpNeed){
+// (vpNow: the seat's VP as the rules count them, rules/state.js winHeld, when the game is open. From a save alone: the nations world counts
+// victory points, a city its level (the save's clv) and any other land province 1; the classic world its land provinces)
+function gameMeta(s, vpNeed, vpNow){
   if (!s || !Array.isArray(s.nations) || !s.nations[0]) return null;
-  const me = s.nations[0], own = Array.isArray(s.owner) ? s.owner : [];
-  let vp = 0; for (const o of own) if (o === 0) vp++;
+  const me = s.nations[0], own = Array.isArray(s.owner) ? s.owner : [], clv = s.scn === 'world64' && Array.isArray(s.clv) ? s.clv : null;
+  let vp = 0; for (let p = 0; p < own.length; p++) if (own[p] === 0) vp += clv && clv[p] > 0 ? clv[p] : 1;
+  if (typeof vpNow === 'number') vp = vpNow;
   let place = null, of = null; const H = Array.isArray(s.hist) && s.hist.length ? s.hist[s.hist.length - 1] : null;
   if (H && Array.isArray(H.n)){ const alive = H.n.filter(Boolean); of = alive.length; const mine = H.n[0]; if (mine && me.alive !== false) place = 1 + alive.filter(r => r[0] > mine[0]).length; }
   const mute = s.mute || {}, muted = n => !!mute[n];
@@ -78,7 +81,7 @@ const sortGames = L => L.sort((a, b) => b.need.level - a.need.level || b.need.co
 const winKind = r => !r ? null : r.result === 'won' ? (r.win || (r.coalition || r.reason === 'coalition' ? 'coalition' : 'solo')) : r.result === 'left' ? 'left' : r.result ? 'defeat' : null;
 // ---- the archive record of a finished (or left) game, from a save object (docs/LOBBY.md 10.5). extra: {vpNeed, keptSave, result, now}
 function recordOf(s, id, extra = {}){
-  const m = gameMeta(s, extra.vpNeed); if (!m) return null;
+  const m = gameMeta(s, extra.vpNeed, extra.vp); if (!m) return null;
   const st = s.stats || {}, me = s.nations[0], H = Array.isArray(s.hist) ? s.hist : [];
   const sc = H.map(r => r && r.n && r.n[0] ? r.n[0][0] : 0), step = Math.max(1, Math.ceil(sc.length/100)), chart = sc.filter((v, i) => i % step === 0 || i === sc.length - 1);
   const last = H.length ? H[H.length - 1].n : null, rows = last ? last.map((r, i) => ({i, r})).filter(x => x.r).sort((a, b) => b.r[0] - a.r[0]) : [];
