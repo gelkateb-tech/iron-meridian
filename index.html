@@ -3727,7 +3727,7 @@ html.lb-phtag .lb-art.ph::after{content:"placeholder"; position:absolute; right:
 .lb-ban > .lb-art{position:absolute; inset:0}
 .lb-sem{position:relative; z-index:1; width:13%; min-width:52px; max-width:84px; margin:6px 0 6px 8px; border:0; background:none; padding:0}
 .lb-sem .lb-art{width:100%; height:100%; background:none}
-.lb-wal{position:relative; z-index:1; width:27%; min-width:112px; max-width:220px; display:flex; flex-direction:column; gap:4px; padding:6px 8px 6px 0}
+.lb-wal{margin-left:auto; position:relative; z-index:1; width:27%; min-width:112px; max-width:220px; display:flex; flex-direction:column; gap:4px; padding:6px 8px 6px 0}
 .lb-gold{flex:1.35; display:flex; align-items:center; justify-content:center; gap:6px; border:0; border-radius:3px; background:linear-gradient(180deg, #ffd860, #e5a92a 60%, #c88b19); box-shadow:inset 0 1px 0 rgba(255,255,255,.6), 0 2px 6px rgba(0,0,0,.5)}
 .lb-gold b{font:800 22px/1 var(--display); color:#fff; letter-spacing:.03em; -webkit-text-stroke:1px rgba(60,35,0,.75); text-shadow:0 1px 0 rgba(60,35,0,.8)}
 .lb-gold svg{width:26px; height:20px; flex:none}
@@ -3788,7 +3788,7 @@ html.lb-phtag .lb-art.ph::after{content:"placeholder"; position:absolute; right:
   background:linear-gradient(180deg, #f2554b 0%, #c9322a 48%, #9b1f19 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1px rgba(255,190,180,.25), 0 0 22px rgba(224,60,50,.35), 0 4px 10px rgba(0,0,0,.6);
   font:800 clamp(22px, 6.4vw, 30px)/1 var(--display)!important; letter-spacing:.06em; text-transform:uppercase; color:#fff; text-shadow:0 2px 0 rgba(90,10,6,.6)}
 /* ---- the bottom bar (and the left rail on a sideways phone) */
-.lb-bar{flex:none; display:grid; grid-template-columns:repeat(5, 1fr); height:calc(var(--lbbar) + env(safe-area-inset-bottom, 0px)); padding-bottom:env(safe-area-inset-bottom, 0px); background:linear-gradient(180deg, #2c3d44, #1e2b31); box-shadow:0 -1px 0 rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.07)}
+.lb-bar{flex:none; display:grid; grid-template-columns:repeat(var(--n, 5), 1fr); height:calc(var(--lbbar) + env(safe-area-inset-bottom, 0px)); padding-bottom:env(safe-area-inset-bottom, 0px); background:linear-gradient(180deg, #2c3d44, #1e2b31); box-shadow:0 -1px 0 rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.07)}
 .lb-tab{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:0; border-left:1px solid rgba(0,0,0,.4); background:none; padding:0 2px; font:600 11px/1 var(--body)!important; color:#cdd8db; min-width:0}
 .lb-tab:first-child{border-left:0}
 .lb-tab svg{width:24px; height:24px}
@@ -3980,7 +3980,7 @@ html.lb-phtag .lb-art.ph::after{content:"placeholder"; position:absolute; right:
   .lb-findcols{display:grid; grid-template-columns:220px 1fr; gap:0 20px; align-items:start}
   .lb-findcols .lb-filt{position:sticky; top:60px}
   .lb-findcols .lb-filt .fr > span{width:100%; margin-top:6px}
-  .lb-bar{grid-template-columns:repeat(5, minmax(0, 150px)); justify-content:center}
+  .lb-bar{grid-template-columns:repeat(var(--n, 5), minmax(0, 150px)); justify-content:center}
   .lb-pay{margin:0 var(--lbpad) 12px; border-radius:6px}
   .lb-sheet{align-items:center} .lb-sheet .sh{border-radius:10px; max-height:86%}
   .lb-top{padding-left:var(--lbpad)}
@@ -18314,6 +18314,8 @@ let DEAL_VISIT = false;   // a visit is one page load: set the moment a deal car
 // every placeholder picture carries a small "placeholder" tag)
 /*@TEST*/if (navigator.webdriver && !/[?&]deals=1/.test(location.search)) DEAL_VISIT = true; document.documentElement.classList.add('lb-phtag');/*@ENDTEST*/
 const LB_BUILD = 'Dev Build v79 · lobby preview';
+// owner 2026-12-11 (quick-1211): the Achievements screen and the Command Pass tab are hidden until after the store (LATER.md). Their code stays: set a flag to false to bring one back.
+const LB_HIDE = {ach:true, pass:true};
 const lbEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
 const LB_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const lbDate = t => { if (!t) return '—'; const d = new Date(t); return `${d.getDate()} ${LB_MON[d.getMonth()]} ${d.getFullYear()}`; };
@@ -18439,13 +18441,13 @@ function lbHolo(on){ LBH.want = on; if (!LBH.cv) LBH.cv = $('lbHolo');
 window.addEventListener('resize', () => { if (LBH.want && LBH.st === 2) lbHoloPlace(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && LBH.want) lbHolo(true); });
 async function lbRender(){
-  const id = ++LB.rid, tab = LB.tab;
+  const id = ++LB.rid, tab = LB_HIDE[LB.tab] ? 'profile' : LB.tab;
   const [st, prof, wal, games] = await Promise.all([LOBBY.status(), LOBBY.profile(), LOBBY.wallet(), LOBBY.myGames()]);
   let body = '', after = '';
   if (tab === 'profile') body = await lbProfileHTML(st, prof, wal, games);
   else if (tab === 'games') body = await lbGamesHTML(st, games);
   else if (tab === 'shop'){ const r = await lbShopHTML(st, wal); body = r.body; after = r.pay; }
-  else if (tab === 'pass') body = lbPassHTML();
+  else if (tab === 'pass' && !LB_HIDE.pass) body = lbPassHTML();
   else body = lbMoreHTML(st, wal);
   if (id !== LB.rid || !LB.on) return;
   const unread = games.reduce((s0, g) => s0 + (g.unread || 0), 0);
@@ -18466,8 +18468,8 @@ function lbTopHTML(prof, wal){ const r = prof.rank;
     <button class="lb-chip" data-lb="shop" data-k="gold" aria-label="Gold: ${wal.gold}"><span class="g">${lbGoldIco()}${fmt(wal.gold)}</span><small>${wal.sub && wal.sub.active ? 'Ends ' + lbDate(wal.sub.ends) : 'War Cabinet'}</small></button>
     <button class="lb-ico" data-lb="settings" aria-label="Settings">${lbIco('gear')}</button><button class="lb-ico" data-lb="tab" data-k="profile" aria-label="Profile">${lbIco('profile')}</button></div>`; }
 function lbBarHTML(unread){
-  const T = [['profile', 'Profile', 'profile'], ['games', 'Games', 'games'], ['shop', 'Shop', 'shop'], ['pass', 'Command Pass', 'pass'], ['more', 'More', 'more']];
-  return `<div class="lb-bar" role="tablist" aria-label="Main menu">${T.map(([k, t, ic]) => `<button class="lb-tab ${k === 'shop' ? 'shop' : ''} ${LB.tab === k ? 'on' : ''}" role="tab" aria-selected="${LB.tab === k}" data-lb="tab" data-k="${k}" id="lbt-${k}">${lbIco(ic)}<span>${t}</span>${k === 'games' && unread ? `<i class="lb-badge">${unread}</i>` : ''}</button>`).join('')}</div>`; }
+  const T = [['profile', 'Profile', 'profile'], ['games', 'Games', 'games'], ['shop', 'Shop', 'shop'], ['pass', 'Command Pass', 'pass'], ['more', 'More', 'more']].filter(t => !LB_HIDE[t[0]]);
+  return `<div class="lb-bar" role="tablist" aria-label="Main menu" style="--n:${T.length}">${T.map(([k, t, ic]) => `<button class="lb-tab ${k === 'shop' ? 'shop' : ''} ${LB.tab === k ? 'on' : ''}" role="tab" aria-selected="${LB.tab === k}" data-lb="tab" data-k="${k}" id="lbt-${k}">${lbIco(ic)}<span>${t}</span>${k === 'games' && unread ? `<i class="lb-badge">${unread}</i>` : ''}</button>`).join('')}</div>`; }
 
 // ---- the main menu / Profile (docs/LOBBY.md 2; like picture 1)
 const lbNextDay = g => { const h = g.hour || 0, min = Math.ceil((24 - h % 24)*15/60); return `Next day in ${min} min of play`; };
@@ -18479,16 +18481,16 @@ async function lbProfileHTML(st, prof, wal, games){
       <span class="ln"><span>${lbIco('people')}${g.seats.taken} / ${g.seats.total}</span><span>${lbIco('cal')}Day ${g.day}</span></span><span class="ln"><span>${lbIco('clock')}${g.local ? lbNextDay(g) : lbDur(g.nextDay || 0)}</span></span>${g.saveFailed != null ? '<span class="ln bad">Not saved: storage full or blocked</span>' : ''}</div>
       <button class="lb-btn teal" data-lb="enter" data-id="${g.id}">${g.over && !g.endSeen ? 'Result' : 'Play'} ${lbIco('play')}</button></section>`
     : `<section class="lb-card" id="lbCard"><div class="th">${lobbyArt('map-world64')}</div><div class="tx"><b>No game yet</b><span class="ln">Your games show here.</span></div><button class="lb-btn teal" data-lb="find">Start a game</button></section>`;
-  return `<section class="lb-ban">${lobbyArt('menu-banner')}<button class="lb-sem ${sea.active ? '' : 'is-off'}" data-lb="why" ${sea.active ? '' : lbOff('server', sea.text)} aria-label="Season">${lobbyArt('season-emblem')}</button>
+  return `<section class="lb-ban">${lobbyArt('menu-banner')}${LB_HIDE.pass ? '' : `<button class="lb-sem ${sea.active ? '' : 'is-off'}" data-lb="why" ${sea.active ? '' : lbOff('server', sea.text)} aria-label="Season">${lobbyArt('season-emblem')}</button>`}
       <div class="lb-wal"><button class="lb-gold" data-lb="shop" data-k="gold" aria-label="Gold: ${wal.gold}">${lbGoldIco()}<b>${fmt(wal.gold)}</b></button>
       <button class="lb-subt ${wal.sub && wal.sub.active ? '' : 'none'}" data-lb="shop" data-k="sub">${lobbyArt('sub-badge')}${wal.sub && wal.sub.active ? `<i class="on"></i><span>Ends ${lbDate(wal.sub.ends).replace(' ' + new Date().getFullYear(), '')}</span>` : '<span>War Cabinet</span>'}</button></div></section>
     <div class="lb-cols"><div class="lb-left">
     <section class="lb-prof">${r.insignia(32)}<button class="lb-pn" data-lb="rename" aria-label="Your name: ${lbEsc(prof.name)} (tap to change)"><b>${lbEsc(prof.name)}</b><span>${lbEsc(r.name)} · Level ${r.level}</span></button><span class="lb-xpn">${fmt(r.xp)}${r.xpNext ? ' / ' + fmt(r.xpNext) : ''} XP</span>
       <button class="lb-ico" data-lb="settings" aria-label="Settings">${lbIco('gear')}</button><div class="lb-xp" title="${r.xpNext ? `${fmt(r.xpNext - r.xp)} XP to level ${r.level + 1}` : 'The top level'}"><i style="width:${lbXpW(r)}%"></i></div></section>
     <section class="lb-feat" aria-label="Features">${ft.map(([k, t, why]) => `<button class="lb-ft ${why ? 'is-off' : ''}" data-lb="${why ? 'why' : k}" ${why ? lbOff(why) : ''} id="lbf-${k}"><span class="sq">${lbIco(k)}</span>${t}${why ? `<span class="lock">${lbIco('lock')}</span>` : ''}</button>`).join('')}</section>
-    <section class="lb-season ${sea.active ? '' : 'is-off'}"><div class="l1">[ ${lbEsc(sea.name)}${sea.chapter ? ' · ' + lbEsc(sea.chapter) : ''} ]</div><div class="l2">${sea.ends ? lbDur(sea.ends - Date.now()) + ' remaining' : '—'}</div>
+    ${LB_HIDE.pass ? '' : `<section class="lb-season ${sea.active ? '' : 'is-off'}"><div class="l1">[ ${lbEsc(sea.name)}${sea.chapter ? ' · ' + lbEsc(sea.chapter) : ''} ]</div><div class="l2">${sea.ends ? lbDur(sea.ends - Date.now()) + ' remaining' : '—'}</div>
       <div class="row"><svg class="med" viewBox="0 0 32 32"><path d="M16 2l12 7v14l-12 7-12-7V9z" fill="#3b4b52" stroke="#8fc8d4" stroke-width="1.5"/><path d="M16 9l2.2 4.5 5 .7-3.6 3.5.9 4.9-4.5-2.4-4.5 2.4.9-4.9-3.6-3.5 5-.7z" fill="#cfe3e8"/></svg><div class="bar"><span>${sea.points} / ${sea.need}</span></div>▶<span class="tier">[ ${sea.tier} ]</span></div>
-      ${sea.active ? '' : `<button class="over" data-lb="why" ${lbOff('server', sea.text)}><span>${lbEsc(sea.text)}</span></button>`}</section>
+      ${sea.active ? '' : `<button class="over" data-lb="why" ${lbOff('server', sea.text)}><span>${lbEsc(sea.text)}</span></button>`}</section>`}
     ${card}
     <button class="lb-find" data-lb="find" id="lbFind">Find New Games</button>
     </div><div class="lb-right">
@@ -18566,7 +18568,7 @@ function lbMoreHTML(st, wal){ let dev = '';
     dev += `<button data-lb="dev-flag" data-k="goldreel" id="lbDevGold" aria-pressed="${gold}">${lbIco('sub')}<span>Victory gold reel (Dev Build): <b>${gold ? 'On' : 'Off'}</b><br><small>Shows the gold reels on Victory with a placeholder amount (1,250). No gold is given.</small></span></button>`; } /*@ENDDEV*/
   const L = [['settings', 'gear', 'Settings', ''], ['help', 'help', 'Help and controls', ''], ['tutorial', 'tut', 'Replay the tutorial', 'Starts a new game with the step tutorial'], ['ach', 'ach', 'Achievements', ''],
     ['signin', 'key', 'Sign in', 'Accounts come with multiplayer', 'accounts'], ['export', 'out', 'Export or import profile', 'Comes with the XP and ranks plan', 'server'], ['terms', 'doc', 'Privacy and terms', ''], ['credits', 'doc', 'Credits', '']];
-  return `<div class="lb-in"><h2>More</h2><div class="lb-more" id="lbMore">${dev}${L.map(([k, ic, t, sub, off]) => `<button class="${off ? 'is-off' : ''}" data-lb="${off ? 'why' : 'm-' + k}" ${off ? lbOff(off) : ''}>${lbIco(ic)}<span>${t}${sub ? `<br><small>${sub}</small>` : ''}</span>${off ? `<span class="lock">${lbIco('lock')}</span>` : ''}</button>`).join('')}</div><p class="lb-build">${LB_BUILD}</p></div>`; }
+  return `<div class="lb-in"><h2>More</h2><div class="lb-more" id="lbMore">${dev}${L.filter(x => !LB_HIDE[x[0]]).map(([k, ic, t, sub, off]) => `<button class="${off ? 'is-off' : ''}" data-lb="${off ? 'why' : 'm-' + k}" ${off ? lbOff(off) : ''}>${lbIco(ic)}<span>${t}${sub ? `<br><small>${sub}</small>` : ''}</span>${off ? `<span class="lock">${lbIco('lock')}</span>` : ''}</button>`).join('')}</div><p class="lb-build">${LB_BUILD}</p></div>`; }
 
 // ---- the sheets inside the lobby
 function lbSheet(html){ const el = $('lbSheet'); if (!el) return; if (!html){ el.hidden = true; el.innerHTML = ''; return; } el.innerHTML = `<div class="sh" role="dialog">${html}<button class="x" data-lb="sheet-x" aria-label="Close">×</button></div>`; el.hidden = false; clearTimeout(LB.menuT); LB.menuT = 0; }
@@ -18772,7 +18774,7 @@ async function lbReplay(id){ const r = await LOBBY.replay(id); if (!r.ok){ lbToa
   openModal(replayHTML(F, 0), 'replay'); setTimeout(replayStart, 30); }
 /*@TEST*/if (location.protocol === 'file:') window.__replay = {get R(){ return REPLAY; }, get F(){ return REPLAY_F; }, LB_RP};/*@ENDTEST*/
 /*@TEST*/if (location.protocol === 'file:') window.__wc = {selectArmy, selectProv, openModal, closeModal, armyHTML, mobHTML, cbldHTML, rallyXHTML, centerOn, setSpeed, wcSync, renderSide, redraw, get view(){ return view; }, get modalKind(){ return modalKind; }};/*@ENDTEST*/
-/*@TEST*/if (location.protocol === 'file:') window.__lobby = {LB, LBH, render:lbRender, show:lbShow, hide:lbHide, dealShow, dealClose, get DEAL_VISIT(){ return DEAL_VISIT; }, set DEAL_VISIT(v){ DEAL_VISIT = v; }, calm:dealCalm, LOBBY_ART, lobbyArt, save:() => save(), help:() => showHelp(), settings:() => openModal(settingsHTML(), 'settings'), setSpeed:v => setSpeed(v), closeModal:r => closeModal(r)};/*@ENDTEST*/
+/*@TEST*/if (location.protocol === 'file:') window.__lobby = {LB, LB_HIDE, LBH, render:lbRender, show:lbShow, hide:lbHide, dealShow, dealClose, get DEAL_VISIT(){ return DEAL_VISIT; }, set DEAL_VISIT(v){ DEAL_VISIT = v; }, calm:dealCalm, LOBBY_ART, lobbyArt, save:() => save(), help:() => showHelp(), settings:() => openModal(settingsHTML(), 'settings'), setSpeed:v => setSpeed(v), closeModal:r => closeModal(r)};/*@ENDTEST*/
 function start(data){
   const css = getComputedStyle(document.documentElement);
   MONO = css.getPropertyValue('--mono').trim() || MONO; BODY = css.getPropertyValue('--body').trim() || BODY; DISPLAY = css.getPropertyValue('--display').trim() || DISPLAY;

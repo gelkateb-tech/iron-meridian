@@ -156,7 +156,7 @@ const CAS_MEN = {
   frig:180, sub:80, crui:350, carr:2000,                                                                 // sea: the ship's company
   mrif:600, mgrd:200, mmad:30, mdrn:30,                                                                  // mercenaries
   rcn:40, mdef:100, corv:90, dest:280, ssbn:140};                                                        // planned, not in the game yet
-const CAS = {on:false, count:{attrition:true, surrender:true, collapse:true, ground:true, nobase:true}};
+const CAS = {on:true, count:{attrition:true, surrender:true, collapse:true, ground:true, nobase:true}};
 // MISSILES PLAN 2 (owner 2026-11-28; docs/MISSILES-PLAN2.md, defaults on 1-4 and 6-8): seven missiles in the plan, six built now (the Nuclear
 // ICBM is later, section D). One missile body, one range: car is the body (cm cruise, bm ballistic; icbm later), which sets the range, the speed
 // and its research, the HP in flight and who can shoot at it (MSL_CAR, MSL_DEF below); wmd is the warhead (chemical or nuclear: the diplomacy and the
