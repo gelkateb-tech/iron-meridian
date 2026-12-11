@@ -215,15 +215,8 @@ function season0(p){ const P = G.P[p]; if (P.sea) return null; const lat = P.lat
   if (al > 44 && al < 62 && (mm === 2 || mm === 3) && P.terrain !== 'mountain' && P.terrain !== 'desert' && P.terrain !== 'snow') return 'mud';
   return null; }
 const SEASON_FX = {snow:{name:'Winter snow', spd:0.7, atk:0.85, tip:'−30% speed, attackers −15%'}, mud:{name:'Spring thaw (mud)', spd:0.75, atk:0.95, tip:'−25% speed, attackers −5%'}};
-// storm systems drift across the map: they ground aircraft and slow movement
-function stormAt(p){ const P = G.P[p]; for (const w of (S.storms || [])){ if ((P.x - w.x)**2 + ((P.y - w.y)*1.6)**2 < w.r*w.r) return w; } return null; }
-function weatherSpd(p){ const sz = season(p), w = stormAt(p); return (sz ? SEASON_FX[sz].spd : 1)*(w ? 0.8 : 1); }
-function weatherHour(){ S.storms = S.storms || [];
-  for (const w of S.storms){ w.x += w.vx; w.y += w.vy; w.life--; if (w.x > WORLD_W + 40) w.x -= WORLD_W; if (w.x < -40) w.x += WORLD_W; }
-  S.storms = S.storms.filter(w => w.life > 0 && w.y > -30 && w.y < WORLD_H + 30);
-  while (S.storms.length < 7){ const y = OY + rng()*(WORLD_H - 2*OY), lat = Math.abs(cellLat(Math.max(0, Math.min(W*H - 1, Math.round((y - OY)/(HS*1.5))*W)))), west = lat > 30;
-    const sz = season(G.P.find(P => !P.sea && Math.abs(P.y - y) < 20)?.id ?? 0);
-    S.storms.push({id:S.nid++, x:rng()*WORLD_W, y, r:40 + rng()*55, vx:(west ? 1 : -1)*(1.6 + rng()*1.8), vy:(rng() - 0.5)*0.6, life:48 + Math.floor(rng()*96), kind:lat > 45 && sz === 'snow' ? 'blizzard' : 'storm', seed:rng()*1000}); } }
+// weather has no rules effect: the rain storms are gone and the snow clouds over the far north are looks only (index.html drawWeather); only the seasons (SEASON_FX) slow movement
+function weatherSpd(p){ const sz = season(p); return sz ? SEASON_FX[sz].spd : 1; }
 // provinces whose centre lies within r old hexes of p's centre (always including direct neighbours), cached
 const NEARC = new Map();
 function nearList(p, r){ const key = p*1024 + Math.round(r*4); let l = NEARC.get(key); if (l) return l; const P0 = G.P[p], R = r*HS0*SQ3, seen = new Set([p]), q = [p];

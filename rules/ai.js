@@ -59,7 +59,7 @@ function aiDroneTarget(n, B, r, T){ const plan = S.plans && S.plans[n]; let best
   if (T === 'sdrone'){ for (const P of G.P){ const o = S.owner[P.id]; if (o < 0 || o === n || !atWar(n, o) || !P.city || hexDist(B.cc, P.cc) > r) continue; const k = bestBld(P.id); if (!k) continue; const sc = BLD_VAL[k]*4*(1 + 0.3*S.bld[P.id][k]); if (sc > bs){ bs = sc; best = P.id; } } }
   return bs >= (T === 'swarm' ? 5 : 8) ? best : -1; }
 function aiBombTarget(n, B, r){ let best = -1, bs = 0;
-  for (const P of G.P){ const o = S.owner[P.id]; if (o < 0 || o === n || !atWar(n, o) || !P.city || hexDist(B.cc, P.cc) > r || stormAt(P.id)) continue;   // a storm over the city would ground the raid: pick another
+  for (const P of G.P){ const o = S.owner[P.id]; if (o < 0 || o === n || !atWar(n, o) || !P.city || hexDist(B.cc, P.cc) > r) continue;
     let sc = BK.reduce((s0, k) => s0 + BLD_VAL[k]*S.bld[P.id][k], 0) + (isCapital(P.id) ? 6 : 0); const foes = stationaryAt(P.id).filter(b => atWar(n, b.owner)); sc += foes.reduce((s0, b) => s0 + power(b), 0)*0.15;
     const sam = foes.reduce((s0, b) => s0 + (b.u.sam || 0) + 0.5*(b.u.maa || 0), 0), cap = capOver(P.id, n).reduce((s0, b) => s0 + count(b), 0); sc /= 1 + 0.35*sam + 1.5*cap;   // (a Mobile Anti-Air gun counts half a SAM: x2.0 on bombers, a SAM x4.0)
     if (sc > bs){ bs = sc; best = P.id; } }
