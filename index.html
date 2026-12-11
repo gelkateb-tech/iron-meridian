@@ -6167,6 +6167,9 @@ const MTX = {drawn:[], deep:0.5, grey:0.85, pend:0, n:0, tick:0, got:0, L:null, 
     // (deep: the strength of the tint's deepening coat over the new ground; grey: how much of the grey tint is taken out there; see the political tint in renderPart)
   cap:typeof window !== 'undefined' && 'ontouchstart' in window ? 72 : 160,   // (decoded pages kept: 1 MB each)
   on:typeof location === 'undefined' || !/[?&]tex=0\b/.test(location.search)};
+// MTX_SPLIT: the Cloudflare build (tools/build.js --cloudflare) cuts every pack into one file a page, assets/maptex/<pack>/<offset>.webp,
+// because that host answers a byte-range request with the whole file; elsewhere (claude.ai, file://) the packs are read by range
+const MTX_SPLIT = /*MTXSPLIT*/false/*MTXSPLIT*/;
 function mtxInit(){ if (MTX.L || !MTX_W) return MTX.L;
   MTX.L = MTX_W.L.map(([r, packs, idx]) => { const L = {r, S:MTX_W.PX/r, pg:new Map(), packs:packs.map(f => ({f, buf:null, range:undefined, busy:false, wait:[], bad:0}))};
     idx.forEach((a, k) => { let off = 0; for (let n = 0; n < a.length; n += 3){ L.pg.set(a[n]*4096 + a[n + 1], {k, off, len:a[n + 2], im:null, st:0, t:0}); off += a[n + 2]; } L.packs[k].size = off; }); return L; });
@@ -6175,6 +6178,8 @@ function mtxLoad(L, e){ e.st = 1; MTX.pend++; const P = L.packs[e.k], blob = b =
   const fail = () => { e.st = 3; MTX.pend--; if (!MTX.pend && MTX.kt) mtxKick(); }, decode = bl => { const fin = im => { e.im = im; e.st = 2; MTX.pend--; MTX.n++; mtxKick(); };
     if (window.createImageBitmap) createImageBitmap(bl).then(fin, fail); else { const im = new Image(), u = URL.createObjectURL(bl); im.onload = () => { URL.revokeObjectURL(u); fin(im); }; im.onerror = () => { URL.revokeObjectURL(u); fail(); }; im.src = u; } };
   if (P.buf) return decode(blob(new Uint8Array(P.buf, e.off, e.len)));
+  if (MTX_SPLIT){ const x = new XMLHttpRequest(); x.open('GET', 'assets/maptex/' + P.f.replace(/\.webp$/, '') + '/' + e.off + '.webp'); x.responseType = 'arraybuffer';   // (one page, one file)
+    x.onload = () => { const b = x.response; if ((x.status === 200 || x.status === 0) && b && b.byteLength === e.len){ MTX.got += e.len; decode(blob(b)); } else fail(); }; x.onerror = fail; x.send(); return; }
   if (P.busy && P.range !== true){ P.wait.push(e); return; }   // (the pack's first request finds out whether the host serves byte ranges; the rest wait for it)
   P.busy = true; const x = new XMLHttpRequest(); x.open('GET', 'assets/maptex/' + P.f); x.responseType = 'arraybuffer';
   if (P.range !== false) x.setRequestHeader('Range', 'bytes=' + e.off + '-' + (e.off + e.len - 1));
@@ -18816,7 +18821,7 @@ if (location.protocol === 'file:' && window.__im) window.__im.wx = {   // test o
   at:(lon, lat) => { let row = 0, bd = 1e9; for (let r = 0; r < H; r++){ const d = Math.abs(cellLat(r*W) - lat); if (d < bd){ bd = d; row = r; } } return [OX + ((((lon - WORLD.lon0) % 360 + 360) % 360)/360*W - 0.5)*HS*SQ3, OY + row*HS*1.5]; },
   put:(kind, lon, lat, r = 70, seed = 321.5) => { const [x, y] = window.__im.wx.at(lon, lat); S.storms = [{id:S.nid++, x, y, r, vx:0, vy:0, life:9999, kind, seed}]; return [x, y]; },
   clear:() => { S.storms = []; } };
-if (location.protocol === 'file:' && window.__im) window.__im.xbg = list => FXW.xbGlobe($('globe'), (lon, lat, alt) => GLOBE.xbProj(lon, lat, alt), list); window.__im.xbgz = f => GLOBE.zoom(f);   // (explosion examples: the globe mock-up)
+if (location.protocol === 'file:' && window.__im){ window.__im.xbg = list => FXW.xbGlobe($('globe'), (lon, lat, alt) => GLOBE.xbProj(lon, lat, alt), list); window.__im.xbgz = f => GLOBE.zoom(f); }   // (explosion examples: the globe mock-up)
 if (location.protocol === 'file:' && window.__im) window.__im.wfx = {W:WFX, FXW, cover:(x, y, w) => wfxCover(x, y, w), start:(k, x, y, o) => wfxStart(k, x, y, o), strike:(k, x, y, o) => wfxStrike(k, x, y, o), dev:k => devFx(k), cap:h => wfxCap(h), freeze:t => { WFX.fz = t || 0; redraw(); }, dbg:on => { WFX.dbg = on ? [] : null; }, spr:(k, a, b, c) => k === 'fire' ? wfxFire(a, b) : k === 'ring' ? wfxRing(a) : k === 'scorch' ? wfxScorch() : wfxSmoke(a, b, c), get pos(){ return WFX.dbg; }, AFX, PART, WRECKS, mark:(p, h) => afxMark(p, h), explode:(x, y, b) => explode(x, y, b), puff:(x, y, o) => afxPuff(x, y, o)};
 if (location.protocol === 'file:' && window.__im) Object.defineProperties(window.__im, {BFX:{get:() => BFX}, BSM:{get:() => BSM}, hits:{get:() => hits}, hitx:{get:() => HITX}, season:{value:p => season(p)}, geo:{get:() => GEO}, tintOf:{value:(o, c) => tintOf(o, c)}, isWet:{value:(x, y) => isWet(x, y)}});   // the battle fire hook (figures' firing points) and the battle smoke
 if (location.protocol === 'file:' && window.__im) window.__im.mtx = MTX;   // (tools/map-tex-speed.js: the test areas' ground on and off)

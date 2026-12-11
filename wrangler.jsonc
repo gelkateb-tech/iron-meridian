@@ -1,0 +1,16 @@
+// The Cloudflare Dev Build (owner 2026-12-10 20:10: hosting on Cloudflare, behind a Cloudflare Access login).
+// A Worker with static assets only: no script runs, Cloudflare serves the files of dist/test (the test build: developer mode and test hooks,
+// as on the claude.ai Dev Build). Workers Builds (the Git connection in the dashboard) runs:
+//   build command   node tools/build.js --cloudflare --quiet
+//   deploy command  npx wrangler deploy
+// The Worker's name in the dashboard must be the name below. Only the production branch deploys; non-production branch builds stay off
+// and so do preview URLs (each would be another address to lock). See docs/HOSTING-CLOUDFLARE.md.
+{
+  "name": "iron-meridian",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/test"
+  },
+  "workers_dev": true,
+  "preview_urls": false
+}

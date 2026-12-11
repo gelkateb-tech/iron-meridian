@@ -7,14 +7,17 @@
 // Markers (see BUILD.md):  JS / CSS  /*@DEV*/ ... /*@ENDDEV*/   /*@TEST*/ ... /*@ENDTEST*/
 //                          HTML      <!--@DEV--> ... <!--@ENDDEV-->   <!--@TEST--> ... <!--@ENDTEST-->
 // Then it verifies the public build and exits non-zero on any failure.
-// Usage: node tools/build.js [--quiet]
+// Usage: node tools/build.js [--quiet] [--cloudflare]
+//   --cloudflare  the build for the Cloudflare Dev Build (Workers static assets, wrangler.jsonc): index.html is a whole document (no host
+//                 adds the skeleton there), the world texture packs are cut into one file a page (that host answers a byte range with the
+//                 whole file; MTX_SPLIT in index.html), and the limits are that host's: 20,000 files a version, 25 MiB a file (Free plan)
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 
 const ROOT = path.join(__dirname, '..'), DIST = path.join(ROOT, 'dist');
 const BASE_SCRIPTS = ['world.js', 'nations.js', 'lines.js', 'coast.js', 'coast-hi.js', 'borders.js', 'borders-hi.js', 'units3d.js', 'fx.js', 'lobby-data.js', 'rank-insignia.js', 'xp.js'];
 let SCRIPTS = BASE_SCRIPTS;   // main() adds the rules files the page loads (<script src="rules/x.js">)
-const QUIET = process.argv.includes('--quiet');
+const QUIET = process.argv.includes('--quiet'), CF = process.argv.includes('--cloudflare');
 const SKIP_ASSETS = new Set(['art-src', 'maptex-src']);   // source art (tools/prep-art.py; maptex-src: the ground swatches of tools/map-tex-test.py): never loaded by the game, so left out of both builds
 // Files kept in the repository but left out of both builds (the artifact host holds at most 511 files per version, so FILE_LIMIT below stops a build with more than 500):
 //   ula-int-*, ri-u_int   pictures of a unit that left the game (the Interceptor, anti-air job 2)
@@ -23,7 +26,8 @@ const SKIP_ASSETS = new Set(['art-src', 'maptex-src']);   // source art (tools/p
 //   cb-<kind>            the city look's 36 building pictures one by one: the page draws them from the packed sheet cb-atlas.webp (tools/cb-atlas.py)
 //   res-<name>, @2x      the old resource icons (electronics iron manpower materials money oil rare-materials): the page's RES_PIC asks only for the .g2 ones, res-storage and res-gold-x.g2
 const SKIP_FILES = /^(ula-int-(pic|scene)|ri-.+|rk-\d\d(@2x)?|res-(electronics|iron|manpower|materials|money|oil|rare-materials)(@2x)?|cb-(?!atlas\.)[a-z0-9]+)\.webp$/;
-const FILE_LIMIT = 500;   // the most files one build folder may hold (the artifact host refuses more than 511)
+const FILE_LIMIT = CF ? 20000 : 500;   // the most files one build folder may hold (the artifact host refuses more than 511; Cloudflare Workers Free 20,000)
+const FILE_MAX = CF ? 25*1048576 : Infinity;   // the largest one file may be (Cloudflare Workers static assets: 25 MiB)
 // names that exist only in developer mode or the test hooks: none of them may survive in the public build
 const DEV_NAMES = ['DEV', 'DEV_KEY', 'DEV_FILL', 'DEV_SPEEDS', 'DEV_TOG', 'DEVUI', 'devSave', 'devFill', 'devDone', 'devHour', 'devResearchAll', 'devSpawn', 'devSpawnOk',
   'devPanel', 'devPanelHTML', 'devRender', 'devSync', 'devTap', 'devKey', 'devbadge', 'devpanel', 'devsp', 'devpick', 'devb', 'devp', 'iron-meridian-dev', 'sp5', 'sp6', 'sp7',
@@ -79,13 +83,23 @@ function linkTree(from, to, top = true){ let n = 0, bytes = 0; fs.mkdirSync(to, 
     n++; bytes += fs.statSync(b).size; }
   return {n, bytes}; }
 function writeBuild(name, html, js){ const dir = path.join(DIST, name); fs.rmSync(dir, {recursive:true, force:true}); fs.mkdirSync(dir, {recursive:true});
-  fs.writeFileSync(path.join(dir, 'index.html'), html);   // the page as published (a fragment: the Artifact host adds the document skeleton)
+  fs.writeFileSync(path.join(dir, 'index.html'), CF ? SKELETON[0] + html + SKELETON[1] : html);   // the page as published (a fragment: the Artifact host adds the document skeleton; Cloudflare serves it as it is, so a whole document there)
   fs.writeFileSync(path.join(dir, 'play.html'), SKELETON[0] + html + SKELETON[1]);   // the same page as a whole document, for opening locally (not for publishing)
   for (const f of SCRIPTS){ const a = path.join(ROOT, f), b = path.join(dir, f); fs.mkdirSync(path.dirname(b), {recursive:true});
     if (js[f] !== undefined){ fs.writeFileSync(b, js[f]); continue; }   // a script with markers: its stripped text
     try { fs.linkSync(a, b); } catch (e) { fs.copyFileSync(a, b); } }
   const as = fs.existsSync(path.join(ROOT, 'assets')) ? linkTree(path.join(ROOT, 'assets'), path.join(dir, 'assets')) : {n:0, bytes:0};
+  if (CF) splitMaptex(html, path.join(dir, 'assets', 'maptex'));
   return {dir, assets:as}; }
+// the Cloudflare build: each world texture pack (MTX_W in the page: per level its pack files and, per pack, every page's byte length in order)
+// becomes a folder of one file a page, named by the page's offset in the pack, and the pack itself is left out
+function splitMaptex(html, dir){ const m = /\/\*MTXW\*\/([\s\S]*?)\/\*MTXW\*\//.exec(html); if (!m || !fs.existsSync(dir)) return;
+  const W = JSON.parse(m[1]);
+  for (const [, packs, idx] of W.L) packs.forEach((f, k) => { const a = path.join(dir, f); if (!fs.existsSync(a)) return; const buf = fs.readFileSync(a), out = path.join(dir, f.replace(/\.webp$/, ''));
+    fs.mkdirSync(out, {recursive:true}); let off = 0; const L = idx[k];
+    for (let n = 0; n < L.length; n += 3){ fs.writeFileSync(path.join(out, off + '.webp'), buf.subarray(off, off + L[n + 2])); off += L[n + 2]; }
+    if (off !== buf.length) throw new Error(`assets/maptex/${f}: the page table covers ${off} bytes, the pack holds ${buf.length}`);
+    fs.unlinkSync(a); }); }
 // the document skeleton the Artifact host adds at publish time (the same one tools/mkpage.sh adds for the tests)
 const SKELETON = ['<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>\n', '\n</body></html>\n'];
 const kb = n => (n/1024).toFixed(1) + ' KB';
@@ -98,7 +112,9 @@ const ulFiles = src => require('./ul-manifest').inject(src, ROOT);
 
 function main(){
   const src = ulFiles(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'));
-  const test = strip(src, () => true), pub = strip(src, () => false);
+  const src1 = CF ? src.replace('/*MTXSPLIT*/false/*MTXSPLIT*/', '/*MTXSPLIT*/true/*MTXSPLIT*/') : src;
+  if (CF && src1 === src) throw new Error('index.html has no /*MTXSPLIT*/false/*MTXSPLIT*/ marker');
+  const test = strip(src1, () => true), pub = strip(src1, () => false);
   const fails = [];
   // the rules files: every <script src="rules/x.js"> of the page, in load order; a file in rules/ that the page does not load is an error
   const RULES = [...src.matchAll(/<script\s[^>]*\bsrc\s*=\s*"(rules\/[^"]+\.js)"/g)].map(m => m[1]);
@@ -135,7 +151,9 @@ function main(){
     for (const f of fs.existsSync(art) ? fs.readdirSync(art) : []){ const m = /^ri-(.+)\.webp$/.exec(f); if (m && m[1] !== 'u_int' && !have.has(m[1])) fails.push(`assets/art/${f} is not in the research sheets' table (run python3 -I tools/riatlas.py)`); } }
   const T = writeBuild('test', test.html, jsT), P = writeBuild('public', pub.html, jsP);
   const nT = countFiles(T.dir), nP = countFiles(P.dir);
-  const filesLine = `  files      dist/test ${nT}, dist/public ${nP} (limit ${FILE_LIMIT}; the artifact host refuses more than 511 a version)`;
+  const big = d => fs.readdirSync(d, {withFileTypes:true}).flatMap(e => e.isDirectory() ? big(path.join(d, e.name)) : fs.statSync(path.join(d, e.name)).size > FILE_MAX ? [path.relative(DIST, path.join(d, e.name))] : []);
+  for (const f of [...big(T.dir), ...big(P.dir)]) fails.push(`${f} is over ${FILE_MAX/1048576} MiB, the largest file Cloudflare serves`);
+  const filesLine = `  files      dist/test ${nT}, dist/public ${nP} (limit ${FILE_LIMIT}; ${CF ? 'Cloudflare Workers Free: 20,000 a version, 25 MiB a file' : 'the artifact host refuses more than 511 a version'})`;
   for (const [nm, c] of [['dist/test', nT], ['dist/public', nP]]) if (c > FILE_LIMIT) fails.push(`${nm} holds ${c} files, over the limit of ${FILE_LIMIT} (the artifact host refuses more than 511 a version): leave more files out of the build (SKIP_FILES) or pack them`);
   const n = k => test.B.filter(b => b.kind === k).length, nl = k => test.B.filter(b => b.kind === k).reduce((s, b) => s + b.lines, 0);
   if (!QUIET || fails.length){
