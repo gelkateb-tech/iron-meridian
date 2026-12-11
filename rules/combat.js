@@ -69,18 +69,21 @@ const stackStr = (a, wet = onWater(a)) => { const d = stackDmg(a, wet), t = stac
    old hourly damage, so the damage per hour is the old one times BATTLE_PACE. BATTLE_PACE is THE slowdown knob: 1 = today's pace; docs/COMBAT-PACE.md proposes a
    lower value (fights last several hours; big ones a day or more). Air strikes, missiles, artillery shelling and buildings do not use it. */
 const BATTLE_Q = 4, BATTLE_PACE = 0.5, BATTLE_DMG = BATTLE_PACE/BATTLE_Q;
-// healing: a hospital building (planned, LATER.md) will multiply the healing in its city: the one place to hook it in
-const hospitalF = p => 1;
-// units' healing per day, as a share of their health: 25% in an own city (ships 40% and more in an own shipyard city), 10% in the field, aircraft by maintenance; the Logistician commander +50% per rank
+// healing: the hospitals multiply the ground forces' healing in their province (owner 11 Dec 2026, rules/data.js HOSP_LV, FHOSP_LV): a city's
+// Hospital its own-city rate (level V x2.4: 60% a day), a countryside Field Hospital its field rate (level III x3.1: 31% a day); 1 elsewhere
+const hospitalF = p => { if (!G.P[p].city){ const l = fhospLv(p); return l ? FHOSP_LV[l].heal : 1; } const l = hospLv(p); return l ? HOSP_LV[l].heal : 1; };
+// units' healing per day, as a share of their health: 25% in an own city (ships 40% and more in an own shipyard city), 10% in the field, aircraft by
+// maintenance; ground forces standing in their own province times its hospital (hospitalF); the Logistician commander +50% per rank
 function healPerDay(a){ const own = a.to === null && S.owner[a.at] === a.owner;
-  return (a.air ? maintRate(a)*1.2 : (own && S.bld[a.at].yard && shipsN(a) ? 0.4*(1 + 0.2*Math.max(0, S.bld[a.at].yard - 2)) : own && G.P[a.at].city ? 0.25 : 0.10)*(1 + 0.5*cmdF(a, 'supply')))*(own ? hospitalF(a.at) : 1); }
+  return (a.air ? maintRate(a)*1.2 : own && S.bld[a.at].yard && shipsN(a) ? 0.4*(1 + 0.2*Math.max(0, S.bld[a.at].yard - 2)) : (own && G.P[a.at].city ? 0.25 : 0.10)*(own && !shipsOnly(a) ? hospitalF(a.at) : 1))*(1 + 0.5*cmdF(a, 'supply')); }
 // what a force's wounds are doing now, for the army bar: {kind:'fight'|'cut'|'heal'|'full'|'move', rate (share of health a day), city}
 function healInfo(a){ const hurtN = UT.some(t => a.w[t] > 0.01);
   if (a.to === null && S.battles.includes(a.at)) return {kind:'fight', rate:0, city:false};
   if (!a.air && !supplied(a) && !cmdF(a, 'supply')) return {kind:'cut', rate:0.04, city:false};
   if (!hurtN) return {kind:'full', rate:0, city:false};
   if (hazHeal(a)) return {kind:'haz', rate:0, city:false, z:hazAt(a.at).k};   // no healing in a gas or radiation zone (rules/air.js, armyUpkeep)
-  const own = a.to === null && S.owner[a.at] === a.owner && !!G.P[a.at].city; return {kind:'heal', rate:healPerDay(a), city:own}; }
+  const here = a.to === null && S.owner[a.at] === a.owner, own = here && !!G.P[a.at].city, k = own ? 'hosp' : 'fhosp', l = !here || a.air || shipsOnly(a) || (own && S.bld[a.at].yard && shipsN(a)) ? 0 : own ? hospLv(a.at) : fhospLv(a.at);
+  return {kind:'heal', rate:healPerDay(a), city:own, hosp:l ? {k, l} : null}; }   // (hosp: the hospital speeding it up, for the army bar)
 // damage factors of the missiles against each class of unit (a missile's strength times these)
 const MSL_VS = {soft:1.2, armored:1, air:0.4, naval:0.9};
 /* ---------------- Army Info: the Strength table ----------------
