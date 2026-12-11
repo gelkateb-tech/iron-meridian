@@ -4180,11 +4180,62 @@ def balance_guard(planned_usd):
     if left - planned_usd < BALANCE_FLOOR:
         raise SystemExit(f'stopped: the estimated balance is about ${left:.2f} and this run may cost about ${planned_usd:.2f}, which would take it below ${BALANCE_FLOOR:.2f}. Tell the owner.')
 
+
+# ---- OPTIONS FOR THE OWNER (job art-g-h7-1211, 11 December 2026): logos, app icons, gold-bar stamp, coalition flags. Candidates only: nothing is wired
+# into the game until the owner picks. Names opt-*. kind 'cut': glossy object on grey, saved <name>.grey.png + transparent <name>.png (like ICONS);
+# NOTE: the build is at its 500-file limit, so the webp candidates (--prep-opt) are NOT kept in assets/art for now; sources stay in assets/art-src.
+# 'full': the whole square is the picture (app icons); 'stamp': flat one-colour artwork on white. --prep-opt makes assets/art/opt-*.webp.
+OPT_REFS = ['assets/art-src/lb-ref-money.webp', 'assets/art-src/lb-ref-iron.webp']
+OPT_STYLE = ("Style: the same glossy military game-art render as the attached reference icons: bold simple shapes, smooth shine, bright highlights, "
+             "a light rim along the edges, a thin dark navy outline, soft studio light from the upper left. Palette: dark steel blue, gunmetal, "
+             "brushed silver and warm gold. It must stay clear when shown very small. Original design only: no real-world emblems, no national "
+             "flags or colours schemes copied from a country, no religious or political symbols (no crosses, crescents, stars, hammers), no "
+             "logos or trademarks, no watermark. ")
+OPT_CUT = ("Background: a plain, flat, uniform light grey (#D9D9D9) with no cast shadow and no ground. The object is centred, fills about 80 percent "
+           "of the frame, nothing cut off. Square 1:1 image.")
+def _opt(kind, text, refs=True): return {'kind': kind, 'text': text, 'refs': OPT_REFS if refs else []}
+LOGO_TXT = ("A logo lockup for a modern military strategy game named IRON MERIDIAN. The only text in the picture is the two words IRON MERIDIAN, "
+            "in capital letters, spelled exactly I-R-O-N M-E-R-I-D-I-A-N, bold angular letters of light brushed steel with gold edge highlights "
+            "and a thin dark navy outline (so they read on both dark and light backgrounds), perfectly legible, no other words or letters. ")
+OPT_FLAGS = [
+ ("a rectangular cloth banner with a gentle ripple", "crimson red and charcoal black", "a bold diagonal split from corner to corner with one gold chevron on the dividing line"),
+ ("a rectangular cloth banner with a gentle ripple", "teal and sand yellow", "three thick concentric rings centred on the banner"),
+ ("a rectangular cloth banner with a gentle ripple", "royal blue and bright orange", "one large orange diamond (rhombus) in the middle of a blue field"),
+ ("a rectangular cloth banner with a gentle ripple", "forest green and cream", "three bold wedges pointing to the right, stacked one above the other"),
+ ("a rectangular cloth banner with a gentle ripple", "violet purple and lemon yellow", "two large interlocking triangles like mountain peaks along the lower half"),
+ ("a rectangular cloth banner with a gentle ripple", "black and lime green", "a stack of three thick upward arrow chevrons"),
+ ("a rectangular cloth banner with a gentle ripple", "orange and deep navy", "three thick flowing curved stripes running across the field"),
+ ("a rectangular cloth banner with a gentle ripple", "magenta pink and slate grey", "one large hexagon in the middle"),
+ ("a swallowtail banner (the fly edge cut in a deep V notch)", "cyan and dark navy", "bold diagonal bars running from lower left to upper right"),
+ ("a swallowtail banner (the fly edge cut in a deep V notch)", "olive green and gold", "one big ring with a gap on its right side"),
+ ("a swallowtail banner (the fly edge cut in a deep V notch)", "maroon and silver", "three nested chevrons pointing left"),
+ ("a triangular pennant pointing to the right", "bright yellow and black", "one bold zigzag band across the cloth"),
+ ("a triangular pennant pointing to the right", "ice blue and rust orange", "the cloth split in four quarters in alternating colours"),
+ ("a triangular pennant pointing to the right", "scarlet and teal green", "one thick vertical bar near the hoist with a large dot beside it"),
+ ("a tall vertical hanging banner with a pointed bottom edge", "purple and silver", "three stacked diamonds"),
+ ("a tall vertical hanging banner with a pointed bottom edge", "copper brown and sky blue", "a comb of vertical stripes of different widths"),
+ ("a tall vertical hanging banner with a pointed bottom edge", "emerald green and gold", "one bold spiral"),
+ ("a shield-shaped banner", "navy blue and orange", "one large upward-pointing triangle with a smaller triangle inside"),
+ ("a shield-shaped banner", "light grey and crimson", "the field split vertically in two colours with a large downward-pointing triangle sitting on the dividing line"),
+ ("a shield-shaped banner", "lavender and dark green", "a stack of three half-circle arches"),
+]
+OPT = {
+ 'opt-logo-a': _opt('cut', LOGO_TXT + "Layout A: a horizontal lockup. At the left a shield-shaped metal badge holding a gold meridian line (a single curved vertical arc) over a dark globe grid; to its right the two words IRON MERIDIAN on one line. " + OPT_STYLE + OPT_CUT.replace('Square 1:1 image.', 'Wide lockup centred in a 3:2 image.')),
+ 'opt-logo-b': _opt('cut', LOGO_TXT + "Layout B: a stacked lockup. Above the words, a round steel medallion ring with a gold meridian arc crossing a bold angular anvil-like shape; the word IRON on the first line and MERIDIAN on the second line below the medallion, both lines the same width. " + OPT_STYLE + OPT_CUT.replace('Square 1:1 image.', 'Stacked lockup centred in a 3:2 image.')),
+ 'opt-logo-c': _opt('cut', LOGO_TXT + "Layout C: a wide wordmark on one line in which the two arms of the letter M of MERIDIAN are drawn as a gold chevron pair, with a thin gold meridian arc crossing behind the whole word and a small armoured plate shape at the left end. " + OPT_STYLE + OPT_CUT.replace('Square 1:1 image.', 'Wide wordmark centred in a 3:2 image.')),
+ 'opt-icon-a': _opt('full', "A square mobile app icon for a military strategy game. Design A: a bold, simple monogram of the single large capital letter M built from two thick gunmetal chevrons, with a gold meridian arc passing behind it, on a deep navy background with a soft teal glow. " + OPT_STYLE + "Full-bleed square artwork: the background fills the whole square edge to edge (the phone rounds the corners later), the mark fills about 65 percent of the width and is centred with generous margin. No other text."),
+ 'opt-icon-b': _opt('full', "A square mobile app icon for a military strategy game. Design B, no letters at all: a dark globe seen from above with a single bright gold meridian line running through it vertically and a thick silver ring around the globe, on a deep steel-blue background. " + OPT_STYLE + "Full-bleed square artwork: the background fills the whole square edge to edge (the phone rounds the corners later), the mark fills about 65 percent of the width and is centred with generous margin. No text."),
+ 'opt-icon-c': _opt('full', "A square mobile app icon for a military strategy game. Design C, no letters at all: a bold angular shield of brushed steel holding one gleaming gold bar set diagonally, on a dark charcoal-teal background. " + OPT_STYLE + "Full-bleed square artwork: the background fills the whole square edge to edge (the phone rounds the corners later), the mark fills about 65 percent of the width and is centred with generous margin. No text."),
+ 'opt-goldstamp': _opt('stamp', "A stamp mark to be pressed into a gold bar, as flat one-colour artwork: solid black shapes on a pure white background, no grey, no gradient, no shading, no outline effects. A round seal: a thick outer ring, inside it a globe drawn with one vertical meridian arc and two horizontal latitude arcs, and a bold angular chevron across the lower half. Heavy simple shapes with thick strokes and clear gaps so it still reads when pressed small. No text, no letters, no numbers, no real-world emblems, no crosses, crescents or stars. Centred, filling about 80 percent of the frame, nothing cut off. Square 1:1 image.", refs=False),
+}
+for _i, (_shape, _col, _dev) in enumerate(OPT_FLAGS, 1):
+    OPT[f'opt-flag-{_i:02d}'] = _opt('cut', f"A coalition flag for a strategy game: {_shape}, drawn as one single flag seen almost flat from the front (a slight cloth ripple only), with no pole. Colours: {_col}. Design: {_dev}. Only flat bold colours and one bold device with clear edges, so it reads at 28 pixels and is easy to tell apart from nineteen other flags. Original abstract design: no text, no letters, no numbers, no stars, no crescents, no crosses, no animals, no real-world national flag, emblem or insignia. " + OPT_STYLE.replace('Palette: dark steel blue, gunmetal, brushed silver and warm gold. ', 'Use only the colours named above. ') + OPT_CUT)
+
 def building(name): return name.rsplit('-', 1)[0]   # naval-yard-3 -> naval-yard
 
 def prompt(name): return SUBJECTS[name] + '\n\n' + STYLES.get(building(name), STYLE_V2 if name.startswith('v2-') else STYLE)
 
-def stem(name): return name if name in LOBBY_PICS or name in ICONS or name in RES_ICONS or name in R_BANNERS or name in R_ICONS or name in UNIT_LOOKS or name in MOMENTS else f'ba-{name}'
+def stem(name): return name if name in LOBBY_PICS or name in ICONS or name in RES_ICONS or name in R_BANNERS or name in R_ICONS or name in UNIT_LOOKS or name in MOMENTS or name in OPT else f'ba-{name}'
 
 def free_path(name, force):
     p = os.path.join(OUT, f'{stem(name)}.png')
@@ -4269,6 +4320,10 @@ def request(name, refs, change=None):
         REF_USED[name] = list(P['refs'])
         return {'contents': [{'parts': [{'text': lb_text(name)}] + [image_part(q) for q in paths if os.path.exists(q)]}],
                 'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': P['aspect'], 'imageSize': P['size']}}}
+    elif name in OPT:   # candidates for the owner (logos, app icons, gold stamp, coalition flags)
+        P = OPT[name]; paths = [os.path.join(ROOT, r) for r in P['refs']]; REF_USED[name] = list(P['refs'])
+        return {'contents': [{'parts': [{'text': ('Match only the glossy rendering style of the attached reference icons, not their subject.\n\n' if paths else '') + P['text']}] + [image_part(q) for q in paths]}],
+                'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': '3:2' if name.startswith('opt-logo') else '1:1', 'imageSize': '1K'}}}
     elif name in ICON_EDITS:
         before, text = ICON_EDITS[name]; src = os.path.join(OUT, f'{before}.grey.png')
         if not os.path.exists(src): raise SystemExit(f'{name} is made from {os.path.relpath(src, ROOT)}, which is not there yet')
@@ -4326,7 +4381,10 @@ def save(name, reply, force, batch):
         from PIL import Image   # saved as a true PNG whatever format the API returns
         p = free_path(name, force); im = Image.open(io.BytesIO(data))
         print(f'  {name}: reply picture {im.size[0]}x{im.size[1]}')
-        if name in ICONS or (name in LOBBY_PICS and LOBBY_PICS[name]['kind'] == 'cut'): im.save(p[:-4] + '.grey.png'); cutout(im).save(p)
+        if name in OPT:
+            if OPT[name]['kind'] == 'cut': im.save(p[:-4] + '.grey.png'); cutout(im).save(p)
+            else: im.save(p)
+        elif name in ICONS or (name in LOBBY_PICS and LOBBY_PICS[name]['kind'] == 'cut'): im.save(p[:-4] + '.grey.png'); cutout(im).save(p)
         elif name in LOBBY_PICS: p = p[:-4] + '.webp'; im.convert('RGB').save(p, 'WEBP', quality=92, method=6)
         elif name in R_BANNERS or name in R_ICONS or name in UNIT_LOOKS or name in MOMENTS: p = p[:-4] + '.webp'; im.convert('RGB').save(p, 'WEBP', quality=95 if name in UNIT_LOOKS else 92, method=6)   # research sources: webp q92, not big PNGs
         else: im.save(p)
@@ -4410,12 +4468,26 @@ def doc_shared():
         o += [f"- {nm}: " + '; '.join(f"{g}: {T[g]}" for g in UNIT_GROUPS)]
     print('\n'.join(o) + '\n')
 
+def prep_opt(names):
+    """the option candidates as webp into assets/art/opt-*.webp: flags 192 px with alpha, icons 512 px, stamp 256 px, logos 768 px wide (no API call)"""
+    from PIL import Image
+    for n in names or list(OPT):
+        k = OPT[n]['kind']; src = os.path.join(OUT, f'{n}.png')
+        if not os.path.exists(src): print(f'{n}: not made'); continue
+        im = Image.open(src); dst = os.path.join(ROOT, 'assets', 'art', f'{n}.webp')
+        if n.startswith('opt-flag'): im.convert('RGBA').resize((192, 192), Image.LANCZOS).save(dst, 'WEBP', quality=88, method=6)
+        elif n.startswith('opt-icon'): im.convert('RGB').resize((512, 512), Image.LANCZOS).save(dst, 'WEBP', quality=90, method=6)
+        elif k == 'stamp': im.convert('L').resize((256, 256), Image.LANCZOS).save(dst, 'WEBP', quality=90, method=6)
+        else:
+            im = im.convert('RGBA'); a = im.getchannel('A').getbbox(); im = im.crop(a); im = im.resize((768, round(768 * im.height / im.width)), Image.LANCZOS); im.save(dst, 'WEBP', quality=90, method=6)
+        print(f'{os.path.relpath(dst, ROOT)}  {os.path.getsize(dst) // 1024} KB')
+
 def main(a):
     if not a or a[0] in ('-h', '--help'): print(__doc__); return
     if a[0] == '--doc-shared': doc_shared(); return
     if a[0] == '--doc': doc_unit(a[1]); return
     if a[0] == '--list':
-        for n in list(SUBJECTS) + list(AB_GROWS) + list(UNIT_LOOKS) + list(GROWS) + list(ICONS) + list(REDRAWS) + list(RES_ICONS) + list(R_BANNERS) + list(R_ICONS) + list(MOMENTS) + list(LOBBY_PICS):
+        for n in list(SUBJECTS) + list(AB_GROWS) + list(UNIT_LOOKS) + list(GROWS) + list(ICONS) + list(REDRAWS) + list(RES_ICONS) + list(R_BANNERS) + list(R_ICONS) + list(MOMENTS) + list(LOBBY_PICS) + list(OPT):
             print(('done ' if any(os.path.exists(os.path.join(OUT, f'{stem(n)}.{x}')) for x in ('png', 'webp')) else '     ') + n + (f'  (grows from {GROWS[n][0]})' if n in GROWS else ''))
         return
     if a[0] == '--cost':
@@ -4446,6 +4518,7 @@ def main(a):
             print(cost_line()); return
         elif a[i] == '--prep-research': prep_research(a[i + 1:]); return
         elif a[i] == '--prep-moments': prep_moments(a[i + 1:]); return
+        elif a[i] == '--prep-opt': prep_opt(a[i + 1:]); return
         elif a[i] == '--prep-lobby': prep_lobby(a[i + 1:]); return
         elif a[i] == '--edit': edits.append((a[i + 2], [a[i + 1]], a[i + 3])); i += 3
         elif a[i] == '--redo':   # one of the three redos of step 1: --redo <the step 1 picture (a copy)> <name>
@@ -4455,7 +4528,7 @@ def main(a):
         elif a[i] in PROV_EDITS: edits.append((a[i], [grow_src(PROV_EDITS[a[i]][0])], PROV_EDITS[a[i]][1]))   # (a province level: an edit of level 1)
         elif a[i] in HQ_EDITS: edits.append((a[i], [os.path.join(OUT, f'ba-{HQ_EDITS[a[i]][0]}.png')], HQ_EDITS[a[i]][1]))
         elif a[i] in AB_HELD: raise SystemExit(f'{a[i]} is held by the owner: not made')
-        elif a[i] in AB_GROWS or a[i] in SUBJECTS or a[i] in UNIT_LOOKS or a[i] in GROWS or a[i] in ICONS or a[i] in REDRAWS or a[i] in RES_ICONS or a[i] in R_BANNERS or a[i] in R_ICONS or a[i] in MOMENTS or a[i] in LOBBY_PICS: names.append(a[i])   # repeat a name for more tries
+        elif a[i] in AB_GROWS or a[i] in SUBJECTS or a[i] in UNIT_LOOKS or a[i] in GROWS or a[i] in ICONS or a[i] in REDRAWS or a[i] in RES_ICONS or a[i] in R_BANNERS or a[i] in R_ICONS or a[i] in MOMENTS or a[i] in LOBBY_PICS or a[i] in OPT: names.append(a[i])   # repeat a name for more tries
         else: raise SystemExit(f'unknown name or option: {a[i]} (see --list)')
         i += 1
     if any(n in AB_GROWS and AB_GROWS[n][0] in names for n in names):
