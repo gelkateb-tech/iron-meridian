@@ -3493,3 +3493,32 @@
 {"name": "lb-pe-hand", "file": "assets/art-src/lb-pe-hand.png", "batch": false, "usd_est": 0.0489, "tokens": {"promptTokenCount": 2673, "candidatesTokenCount": 1587, "thoughtsTokenCount": null}, "review": "PASS", "review_reasons": []}
 {"name": "lb-pe-flag (check)", "file": "assets/art-src/lb-pe-flag.grey.review.txt", "batch": false, "usd_est": 0.0022, "review": "PASS", "tokens": {"promptTokenCount": 3905, "candidatesTokenCount": 19, "thoughtsTokenCount": 382}}
 {"name": "lb-pe-flag", "file": "assets/art-src/lb-pe-flag.png", "batch": false, "usd_est": 0.0554, "tokens": {"promptTokenCount": 2668, "candidatesTokenCount": 1549, "thoughtsTokenCount": 253}, "review": "PASS", "review_reasons": []}
+{"name": "opt-logo-a", "file": "assets/art-src/opt-logo-a.png", "batch": true, "usd_est": 0.0278, "tokens": {"promptTokenCount": 2576, "candidatesTokenCount": 1531, "thoughtsTokenCount": 282}}
+{"name": "opt-logo-b", "file": "assets/art-src/opt-logo-b.png", "batch": true, "usd_est": 0.0412, "tokens": {"promptTokenCount": 2584, "candidatesTokenCount": 1896, "thoughtsTokenCount": 809}}
+{"name": "opt-logo-c", "file": "assets/art-src/opt-logo-c.png", "batch": true, "usd_est": 0.0292, "tokens": {"promptTokenCount": 2580, "candidatesTokenCount": 1482, "thoughtsTokenCount": 423}}
+{"name": "opt-icon-a", "file": "assets/art-src/opt-icon-a.png", "batch": true, "usd_est": 0.0338, "tokens": {"promptTokenCount": 2474, "candidatesTokenCount": 1479, "thoughtsTokenCount": 736}}
+{"name": "opt-icon-b", "file": "assets/art-src/opt-icon-b.png", "batch": true, "usd_est": 0.0357, "tokens": {"promptTokenCount": 2470, "candidatesTokenCount": 1489, "thoughtsTokenCount": 849}}
+{"name": "opt-icon-c", "file": "assets/art-src/opt-icon-c.png", "batch": true, "usd_est": 0.0309, "tokens": {"promptTokenCount": 2459, "candidatesTokenCount": 1457, "thoughtsTokenCount": 563}}
+{"name": "opt-goldstamp", "file": "assets/art-src/opt-goldstamp.png", "batch": true, "usd_est": 0.0421, "tokens": {"promptTokenCount": 139, "candidatesTokenCount": 1949, "thoughtsTokenCount": 854}}
+{"name": "opt-flag-01", "file": "assets/art-src/opt-flag-01.png", "batch": true, "usd_est": 0.0352, "tokens": {"promptTokenCount": 2551, "candidatesTokenCount": 1466, "thoughtsTokenCount": 837}}
+{"name": "opt-flag-02", "file": "assets/art-src/opt-flag-02.png", "batch": true, "usd_est": 0.0413, "tokens": {"promptTokenCount": 2542, "candidatesTokenCount": 1493, "thoughtsTokenCount": 1220}}
+{"name": "opt-flag-03", "file": "assets/art-src/opt-flag-03.png", "batch": true, "usd_est": 0.0235, "tokens": {"promptTokenCount": 2551, "candidatesTokenCount": 1523, "thoughtsTokenCount": null}}
+{"name": "opt-flag-04", "file": "assets/art-src/opt-flag-04.png", "batch": true, "usd_est": 0.0231, "tokens": {"promptTokenCount": 2547, "candidatesTokenCount": 1496, "thoughtsTokenCount": null}}
+{"name": "opt-flag-05", "file": "assets/art-src/opt-flag-05.png", "batch": true, "usd_est": 0.0392, "tokens": {"promptTokenCount": 2546, "candidatesTokenCount": 1461, "thoughtsTokenCount": 1110}}
+{"name": "opt-flag-06", "file": "assets/art-src/opt-flag-06.png", "batch": true, "usd_est": 0.0214, "tokens": {"promptTokenCount": 2544, "candidatesTokenCount": 1386, "thoughtsTokenCount": null}}
+{"name": "opt-flag-07", "file": null, "batch": true, "usd_est": 0.0006, "tokens": {"promptTokenCount": 2539, "candidatesTokenCount": null, "thoughtsTokenCount": null}}
+{"name": "opt-flag-08", "file": "assets/art-src/opt-flag-08.png", "batch": true, "usd_est": 0.034, "tokens": {"promptTokenCount": 2541, "candidatesTokenCount": 1532, "thoughtsTokenCount": 689}}
+{"name": "opt-flag-09", "file": "assets/art-src/opt-flag-09.png", "batch": true, "usd_est": 0.0239, "tokens": {"promptTokenCount": 2550, "candidatesTokenCount": 1553, "thoughtsTokenCount": null}}
+{"name": "opt-flag-10", "file": "assets/art-src/opt-flag-10.png", "batch": true, "usd_est": 0.0415, "tokens": {"promptTokenCount": 2550, "candidatesTokenCount": 1477, "thoughtsTokenCount": 1246}}
+{"name": "opt-flag-11", "file": "assets/art-src/opt-flag-11.png", "batch": true, "usd_est": 0.0378, "tokens": {"promptTokenCount": 2546, "candidatesTokenCount": 1453, "thoughtsTokenCount": 1025}}
+{"name": "opt-flag-12", "file": "assets/art-src/opt-flag-12.png", "batch": true, "usd_est": 0.0261, "tokens": {"promptTokenCount": 2541, "candidatesTokenCount": 1460, "thoughtsTokenCount": 237}}
+{"name": "opt-flag-13", "file": "assets/art-src/opt-flag-13.png", "batch": true, "usd_est": 0.0428, "tokens": {"promptTokenCount": 2544, "candidatesTokenCount": 1514, "thoughtsTokenCount": 1300}}
+{"name": "opt-flag-14", "file": "assets/art-src/opt-flag-14.png", "batch": true, "usd_est": 0.0369, "tokens": {"promptTokenCount": 2547, "candidatesTokenCount": 1432, "thoughtsTokenCount": 988}}
+{"name": "opt-flag-15", "file": "assets/art-src/opt-flag-15.png", "batch": true, "usd_est": 0.0266, "tokens": {"promptTokenCount": 2538, "candidatesTokenCount": 1515, "thoughtsTokenCount": 219}}
+{"name": "opt-flag-16", "file": "assets/art-src/opt-flag-16.png", "batch": true, "usd_est": 0.0351, "tokens": {"promptTokenCount": 2545, "candidatesTokenCount": 1532, "thoughtsTokenCount": 767}}
+{"name": "opt-flag-17", "file": "assets/art-src/opt-flag-17.png", "batch": true, "usd_est": 0.0442, "tokens": {"promptTokenCount": 2539, "candidatesTokenCount": 1795, "thoughtsTokenCount": 1111}}
+{"name": "opt-flag-18", "file": "assets/art-src/opt-flag-18.png", "batch": true, "usd_est": 0.0365, "tokens": {"promptTokenCount": 2542, "candidatesTokenCount": 1485, "thoughtsTokenCount": 908}}
+{"name": "opt-flag-19", "file": "assets/art-src/opt-flag-19.png", "batch": true, "usd_est": 0.0409, "tokens": {"promptTokenCount": 2547, "candidatesTokenCount": 1482, "thoughtsTokenCount": 1199}}
+{"name": "opt-flag-20", "file": "assets/art-src/opt-flag-20.png", "batch": true, "usd_est": 0.0269, "tokens": {"promptTokenCount": 2539, "candidatesTokenCount": 1475, "thoughtsTokenCount": 273}}
+{"name": "opt-flag-07", "file": "assets/art-src/opt-flag-07.png", "batch": true, "usd_est": 0.0388, "tokens": {"promptTokenCount": 2543, "candidatesTokenCount": 1491, "thoughtsTokenCount": 1054}}
+{"name": "opt-flag-19", "file": "assets/art-src/opt-flag-19.png", "batch": true, "usd_est": 0.031, "tokens": {"promptTokenCount": 2550, "candidatesTokenCount": 1779, "thoughtsTokenCount": 248}}
