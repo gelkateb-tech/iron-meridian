@@ -8,3 +8,6 @@ __pycache__/
 # Tripo downloads (untrusted, full size): kept on the tripo-originals branch, never here
 tripo-out/glb/
 tripo-out/orig/
+
+# wrangler dev (the local Cloudflare server) keeps its state here
+.wrangler/
