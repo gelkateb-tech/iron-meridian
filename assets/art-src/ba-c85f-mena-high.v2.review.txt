@@ -1,0 +1,3 @@
+FLAG
+- Point 2: Top row sunshades are split into two sections, unlike the lower continuous ledges.
+- Point 3: Prominent cast shadows appear beneath sunshades and window sills.

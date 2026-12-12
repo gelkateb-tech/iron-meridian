@@ -1,0 +1,3 @@
+FLAG
+- 1. Shows only one upper window per shop instead of two above each shop.
+- 3. Features visible cast shadows inside the window frames.

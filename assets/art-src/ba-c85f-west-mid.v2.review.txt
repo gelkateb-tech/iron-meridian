@@ -1,0 +1,4 @@
+FLAG
+- Point 1: Windows are vertically rectangular rather than square.
+- Point 2: Non-seamless vertical repeat due to missing floor band at the bottom edge.
+- Point 3: Visible cast shadows inside the window recesses and under the sills.
