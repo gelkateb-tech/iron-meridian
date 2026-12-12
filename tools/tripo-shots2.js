@@ -42,6 +42,7 @@ const AIR3 = !!process.env.AIR3; let JETS = AIR3 ? [[1213, 'gem'], [1109, 'tripo
 // (round 7, AIRR=<type> (jet, asf, heli): five wings of that type, one per doctrine, each drawn with its doctrine's own Tripo sheet; files air-<type>-...)
 const AIRT = process.env.AIRR || 'jet', AP = process.env.AIRR ? 'air-' + AIRT : 'air';
 if (process.env.AIRR) JETS = [[1109, 'nato'], [1161, 'china'], [1213, 'export'], [1215, 'east'], [1048, 'europe'], ...(process.env.AIRTODAY ? [[1131, 'today']] : [])];   // (AIRTODAY=1, part C: a sixth wing in today's look, for old next to new)
+if (process.env.PERFORCE && !process.env.AIRR) JETS = [];   // (the per-force ground shots: no patrol wings, one passed over the China force and hid it)
 const SHIPS = [{ at: SEA, u: { frig: 1 }, tri: true, label: 'Tripo frigate' }, { at: 3450, u: { frig: 1 }, tri: false, label: "Today's frigate" }];   // (two zones: two frigates in one zone show as one counter)
 // (round 7, SEAR=<type> (frig, sub): that type for each doctrine in its own sea zone near Turkey, today's in a sixth; each shot in turn; files sea-<type>-...)
 const ST = process.env.SEAR, SNAME = { frig: 'frigate', sub: 'submarine', crui: 'cruiser', carr: 'carrier' }[ST] || ST;
