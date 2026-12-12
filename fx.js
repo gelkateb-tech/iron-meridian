@@ -508,11 +508,11 @@ function xtLoad(){ if (XT.im || typeof Image === 'undefined') return; const im =
     const pre = [['fire'], ['smoke', 'dark'], ['smoke', 'dust'], ['gas', 'gasv'], ['cap']]; let i = 0;   // the most used tones made ahead, one at a time between frames (no hitch on the first blast)
     const next = () => { if (i >= pre.length) return; const [k, t] = pre[i++]; xtRows(k, t, false, false); xtRows(k, t, false, true); setTimeout(next, 60); }; setTimeout(next, 200); };
   im.onerror = () => {}; im.src = 'assets/art/fxb-sheet.webp'; }
-XT.mem = () => { let n = 0; for (const c of XT.C.values()) n += c.width*c.height*4; return n; };   // (the tinted copies' memory, bytes: the speed check reports it)
+XT.mem = () => { let n = 0; for (const F of XT.C.values()) for (const c of F) n += c.width*c.height*4; return n; };   // (the tinted copies' memory, bytes: the speed check reports it)
 if (FXB) xtLoad();
-// the two rows of one flipbook (kind) in a tone (smoke only; null: as rendered), night or day, full (256 px frames) or small (64 px)
+// one flipbook (kind) in a tone (smoke only; null: as rendered), night or day, full (256 px frames) or small (64 px): its 16 frames
 function xtRows(kind, tone, night, small){ const key = kind + ':' + (tone || '') + (night ? 'n' : '') + (small ? 's' : ''); let c = XT.C.get(key); if (c) return c;
-  const P = XT.px, s = small ? 0.25 : 1, w = P*8*s, h = P*2*s; c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  const P = XT.px, s = small ? 0.25 : 1, w = P*8*s, h = P*2*s; c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', {willReadFrequently:true});   // (CPU-side: read once to tint, then drawn from many times)
   g.imageSmoothingQuality = 'high'; g.drawImage(XT.im, 0, XT.row[kind]*P, P*8, P*2, 0, 0, w, h);
   if (tone || night) try { const im = g.getImageData(0, 0, w, h), d = im.data;   // (tone: the render's shading graded into the tone's shadow-to-lit colours; else darkened for the night)
     if (tone){ const T = WFX_TONE[tone] || WFX_TONE.dark; let lo = 255, hi = 0; for (let i = 1; i < d.length; i += 4) if (d[i + 2] > 160){ lo = Math.min(lo, d[i]); hi = Math.max(hi, d[i]); }   // (its shading: the green channel)
@@ -523,13 +523,15 @@ function xtRows(kind, tone, night, small){ const key = kind + ':' + (tone || '')
   catch (er){ const T = tone && (WFX_TONE[tone] || WFX_TONE.dark), c = T ? wfxTone(T, 0.85, night) : [128, 128, 140];   // (pixels not readable: a plain multiply by the tone's lit colour, the alpha kept)
     g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${c.map(v => Math.round(v)).join(',')})`; g.fillRect(0, 0, w, h);
     g.globalCompositeOperation = 'destination-in'; g.drawImage(XT.im, 0, XT.row[kind]*P, P*8, P*2, 0, 0, w, h); g.globalCompositeOperation = 'source-over'; }
-  XT.C.set(key, c); return c; }
+  const cs = P*s, F = [];   // (cut into its 16 frames: each draw then resamples one 256 px frame, not the whole strip; much faster on phones)
+  for (let i = 0; i < 16; i++){ const f = document.createElement('canvas'); f.width = f.height = cs; f.getContext('2d').drawImage(c, (i & 7)*cs, (i >> 3)*cs, cs, cs, 0, 0, cs, cs); F.push(f); }
+  XT.C.set(key, F); return F; }
 // one textured sprite: frame fr (0..15, fractional: cross-faded when xf), else as wfxSpr. Returns false without the sheet (the caller falls back)
 function xtSpr(kind, tone, night, fr, x, y, rx, ry, a, op, budget, xf){ if (!XT.ok) return false;
   const k = XT.fill[kind]; rx *= k; ry *= k; if (a < 0.004 || rx < 0.3 || x + rx < 0 || x - rx > PG.cw || y + ry < 0 || y - ry > PG.ch) return true;
   if (budget){ if (WFX.area > WFX.bud) return true; WFX.area += Math.min(2*rx, PG.cw)*Math.min(2*ry, PG.ch); }
-  const small = rx*PG.dpr < 40, C = xtRows(kind, tone, night, small), cs = XT.px*(small ? 0.25 : 1), g = PG.ctx; g.globalCompositeOperation = op || 'source-over';
-  const f = Math.max(0, Math.min(15, fr)), f0 = Math.floor(f), w = xf ? f - f0 : 0, one = (i, al) => { if (al < 0.004) return; g.globalAlpha = Math.min(1, al); g.drawImage(C, (i & 7)*cs, (i >> 3)*cs, cs, cs, x - rx, y - ry, 2*rx, 2*ry); };
+  const small = rx*PG.dpr < 40, C = xtRows(kind, tone, night, small), g = PG.ctx; g.globalCompositeOperation = op || 'source-over';
+  const f = Math.max(0, Math.min(15, fr)), f0 = Math.floor(f), w = xf ? f - f0 : 0, one = (i, al) => { if (al < 0.004) return; g.globalAlpha = Math.min(1, al); g.drawImage(C[i], x - rx, y - ry, 2*rx, 2*ry); };
   if (w > 0.02 && f0 < 15){ one(f0, a); one(f0 + 1, a*w); } else one(Math.round(f), a); return true; }
 // the shockwave dome (256 x 176 px): the hemisphere of air the blast pushes out, seen from above at a slant: thin and clear in the middle,
 // bright at its rim (where the eye looks through most of it), and its foot on the ground; the ground line at 64% of its height

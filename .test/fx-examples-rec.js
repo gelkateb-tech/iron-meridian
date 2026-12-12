@@ -1,7 +1,8 @@
 // EXPLOSION EXAMPLES, round 2 (docs/EXPLOSIONS-EXAMPLES-1211.md): stills of each example over time in a real nations game, frame by frame on
 // a virtual clock (every step is one page frame of 1/30 s, however slow the machine), and the phone frame times before and after.
 //   node .test/fx-examples-rec.js <page.html> <out dir> [desktop|phone|both] [--only a,b] [--fxb 0|1]     stills (<out>/st/...)
-//   node .test/fx-examples-rec.js <page.html> <out dir> phone --speed                                       frame times, fxb 0 and 1
+//   node .test/fx-examples-rec.js <page.html> <out dir> phone --speed [--only nuclear|battle] [--fxb 0|1] [--notex]   frame times
+//   (--notex: the examples' parts with the code-drawn sprites, to split the textures' cost from the parts')
 // The stills are put together into one sheet per example by tools/fx-sheets.py. Visual only: nothing here touches the rules' dice; the
 // strikes and blasts are started through the test hooks (window.__im.wfx), the infantry battle is a real one (its red ember shows).
 'use strict';
@@ -10,7 +11,7 @@ let PW; try { PW = require('playwright'); } catch (e) { PW = require('/opt/node2
 const { chromium, devices } = PW;
 const A = process.argv.slice(2), PAGE = A[0], OUT = A[1], DEVS = (A[2] && !A[2].startsWith('--') ? A[2] : 'both');
 if (!PAGE || !OUT) throw new Error('usage: node .test/fx-examples-rec.js <page.html> <out dir> [desktop|phone|both] [--only a,b] [--fxb 0|1] [--speed]');
-const ONLY = A.includes('--only') ? A[A.indexOf('--only') + 1].split(',') : null, FXB0 = A.includes('--fxb') ? A[A.indexOf('--fxb') + 1] : '1', SPEED = A.includes('--speed');
+const ONLY = A.includes('--only') ? A[A.indexOf('--only') + 1].split(',') : null, FXB0 = A.includes('--fxb') ? A[A.indexOf('--fxb') + 1] : '1', SPEED = A.includes('--speed'), NOTEX = A.includes('--notex');
 fs.mkdirSync(path.join(OUT, 'st'), { recursive: true });
 const FPS = 30, STEP = 1000/FPS;
 
@@ -27,6 +28,7 @@ const VF = () => { const raf0 = window.requestAnimationFrame.bind(window), pn0 =
   const timers = () => { for (let k = 0; k < 50; k++){ let b = null, bi = 0; for (const [i, t] of tq) if (t.at <= V && (!b || t.at < b.at)){ b = t; bi = i; } if (!b) break;
       if (b.ev) b.at += b.ev; else tq.delete(bi); try { b.fn(...b.a); } catch (e){ st0(() => { throw e; }); } } };
   const loop = t => { if (man) return; run(pn0()); raf0(loop); }; raf0(loop);
+  window.__pn0 = pn0;   // the real clock, for frame times
   window.__vman = () => { if (man) return; V = V0 = pn0(); R = pn0(); D0 = dn0(); man = true; };
   window.__vstep = ms => { V += ms; R = pn0(); timers(); return run(V); }; };
 
@@ -93,17 +95,18 @@ async function scene(E, S){ const p = E.p, info = await frame(E, S); await settl
   fs.writeFileSync(path.join(OUT, 'st', `${E.dev}-${S.name}.json`), JSON.stringify({ name: S.name, dev: E.dev, cap: S.cap, at: S.at, sx: info.sx, sy: info.sy, vp: p.viewportSize(), dsf: E.dev === 'phone' ? 3 : 1, stills }));
   console.log(E.dev, S.name, stills.length, 'stills', E.errs.length ? 'PAGE ERRORS ' + JSON.stringify(E.errs.slice(0, 3)) : 'no page errors'); E.errs.length = 0; }
 
-// frame times on the phone: a whole map frame (draw) each virtual frame for the first seconds of the nuclear strike, and of a battle with
+// frame times on the phone: a whole map frame (draw, and a 1-pixel read so it finishes rasterizing) each virtual frame for the first seconds of the nuclear strike, and of a battle with
 // blasts (six of the battle kinds a second apart, plus a real battle in the province), before (today's looks) and after (the examples)
 async function speed(b){ const res = [];
-  for (const fxb of ['0', '1']){ const E = await openPage(b, 'phone', fxb), p = E.p;
-    for (const what of ['nuclear', 'battle']){ const S = { city: 'Dresden', hex: what === 'nuclear' ? 70 : 150 }, info = await frame(E, S); await settle(E);
+  for (const fxb of NOTEX ? ['1'] : A.includes('--fxb') ? [FXB0] : ['0', '1']){ const E = await openPage(b, 'phone', fxb), p = E.p;
+    if (NOTEX) await p.evaluate(() => { const X = window.__im.wfx.FXW.xt; X.ok = false; X.px = 1e6; });   // (--notex: the examples' parts with the code-drawn sprites, to split the cost)
+    for (const what of ['nuclear', 'battle'].filter(w => !ONLY || ONLY.includes(w))){ const S = { city: 'Dresden', hex: what === 'nuclear' ? 70 : 150 }, info = await frame(E, S); await settle(E);
       if (what === 'battle') await battle(E, info);
       const ms = [], N = 6*FPS;
       for (let i = 0; i < N; i++){
         if (what === 'nuclear' && i === 0) await p.evaluate(({ info }) => window.__fxbScene([0, 'strike', 'nuc'], info), { info });
         if (what === 'battle' && i % 15 === 0 && i < 4*FPS){ const k = ['T', 'I', 'A', 'I', 'T', 'A', 'I', 'A'][i/15 | 0]; await p.evaluate(({ k, info, j }) => window.__fxbScene([0, 'blast', k, ((j*37) % 9) - 4, ((j*53) % 5) - 2], info), { k, info, j: i/15 | 0 }); }
-        await p.evaluate(m => window.__vstep(m), STEP); ms.push(await p.evaluate(() => window.__im.drawMs()));
+        await p.evaluate(m => window.__vstep(m), STEP); ms.push(await p.evaluate(() => { const cv = [...document.querySelectorAll('canvas')].sort((a, c) => c.width*c.height - a.width*a.height)[0], t0 = window.__pn0(); window.__im.drawMs(); cv.getContext('2d').getImageData(0, 0, 1, 1); return window.__pn0() - t0; }));   // (the 1-pixel read makes the frame finish rasterizing, so the time is the whole frame's)
         if (i === 0 && fxb === '1') await p.waitForTimeout(50); }
       const s = ms.slice().sort((a, c) => a - c), q = f => s[Math.min(s.length - 1, Math.floor(f*s.length))];
       const mem = await p.evaluate(() => { const X = window.__im.wfx.FXW.xt; return X && X.mem ? +(X.mem()/1048576).toFixed(1) : 0; });
