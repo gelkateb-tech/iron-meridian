@@ -8,11 +8,11 @@ const fs = require('fs'), path = require('path'), { execFileSync } = require('ch
 const pickNation = require('./pick-nation.js'); const { chromium } = require('playwright');
 const log = [], errors = []; let bad = 0; const ok = (k, v, info) => { if (!v) bad++; log.push(`${v ? 'PASS' : 'FAIL'}  ${k}${v ? '' : '  ' + JSON.stringify(info ?? null)}`); };
 (async () => {
-  // the public build: no Dev toggle, no placeholder amount, no test hooks
+  // the public build: no Dev toggle, no dev gold amount, no test hooks
   const ROOT = path.join(__dirname, '..'); execFileSync('node', [path.join(ROOT, 'tools/build.js')], { cwd: ROOT, stdio: 'ignore' });
   const pub = fs.readFileSync(path.join(ROOT, 'dist/public/index.html'), 'utf8'), tst = fs.readFileSync(path.join(ROOT, 'dist/test/index.html'), 'utf8');
-  ok('the public build has no gold-reel or insignia Dev toggle, no placeholder amount', !/dev-flag|im-dev-goldreel|im-dev-rkart|Victory gold reel|Rank insignia, new art|g = 1250/.test(pub), (pub.match(/dev-flag|im-dev-goldreel|im-dev-rkart|Victory gold reel|g = 1250/g) || []).slice(0, 4));
-  ok('the test build has them', /im-dev-goldreel/.test(tst) && /dev-flag/.test(tst) && /g = 1250/.test(tst));
+  ok('the public build has no gold-reel or insignia Dev toggle, no placeholder amount', !/dev-flag|im-dev-goldreel|im-dev-rkart|Victory gold reel|Rank insignia, new art|g = 14600/.test(pub), (pub.match(/dev-flag|im-dev-goldreel|im-dev-rkart|Victory gold reel|g = 14600/g) || []).slice(0, 4));
+  ok('the test build has them', /im-dev-goldreel/.test(tst) && /dev-flag/.test(tst) && /g = 14600/.test(tst));
   ok('the public build still has the celebration (the reel switch reads 0 there)', /function rwStart/.test(pub) && /function rwGold\(win\)\{ let g = 0;\s*return g; \}/.test(pub), (pub.match(/function rwGold[^}]*\}/) || [''])[0]);
   const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await ctx.newPage();
@@ -75,7 +75,7 @@ const log = [], errors = []; let bad = 0; const ok = (k, v, info) => { if (!v) b
   await win({ saver: true }); const tLight = await doneAt(); const L = await st();
   ok('Battery saver: the light version (no confetti, done in well under the time of the full one, the same figures)', L.light === '1' && L.fx === 0 && tLight < tFull*0.6 && L.num === L.want && L.stamp, [L, tLight, tFull]);
   await win({ gold: true }); await p.waitForTimeout(400); const GR = await st(); const gtxt = await p.evaluate(() => document.querySelector('.rw-reels') && document.querySelector('.rw-reels').getAttribute('aria-label'));
-  ok('the Dev Build switch shows the gold reel with its placeholder amount', GR.gold && gtxt === '1,250 gold', [GR, gtxt]);
+  ok('the Dev Build switch shows the gold reel with its dev amount', GR.gold && gtxt === '14,600 gold', [GR, gtxt]);
   await p.mouse.click(720, 400); await p.waitForTimeout(100);
   await stale(); await win({ lose: true }); await doneAt(); const D = await st();
   { const F2 = await foc(); ok('Defeat: the same (the end screen holds the focus, no ring)', F2.on === 'sheet' && F2.fv.every(x => x === 'sheet') && F2.ring === 'none', F2); }
