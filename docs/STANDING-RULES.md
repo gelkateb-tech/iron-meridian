@@ -54,6 +54,11 @@ How to keep it: a session never ends its turn idle while decided work is queued,
 ## The owner's rule of 12 December 2026 (verbatim; for every session)
 "NEW STANDING RULE (add it to STANDING-RULES and tell the Tripo and store sessions): nothing in my game may look retro or low budget. Every screen, panel, icon and effect must look modern, premium and polished, like a top mobile strategy game (Conflict of Nations is the bar). Judge every job against this before you show it to me."
 
+## The owner's rule of 12 December 2026, 07:02 (verbatim; for every session)
+"NEW STANDING RULE (add it to STANDING-RULES and tell the Tripo and store sessions): no more Blender in the cloud. All Blender work moves to a new Claude Code session on my Mac, which uses my own Blender with its GPU, at maximum quality. If a job needs Blender (the smoke options, splitting models for moving parts, anything rendered), park it with a note for the Mac session, and keep working on everything else."
+
+How to keep it: no cloud session or agent runs Blender (the pip `bpy` module included). A job that needs a render is parked as an entry in docs/MAC-BLENDER-QUEUE.md (what to render, sizes, frame counts, file names, where the code loads them); the code works without the files and picks them up once they exist.
+
 ## Older standing rules that still hold
 
 **Messages and pictures (shots branch)**
