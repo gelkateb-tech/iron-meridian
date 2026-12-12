@@ -4030,7 +4030,7 @@ html.lb-phtag .lb-pay .it .lb-art.ph::after{display:none}   /* (the test builds'
   .lb-list{grid-template-columns:1fr 1fr}
   .lb-grid{grid-template-columns:repeat(3, 1fr)}   /* (the gold packs: 2 rows of 3. The four War Cabinet lengths: the same card size, 3 on the first row and the 4th centred on the second: a 6-column grid, each card spans 2 columns, the 4th starts at column 3) */
   #lbSub{grid-template-columns:repeat(6, 1fr)} #lbSub .lb-pack{grid-column:span 2} #lbSub .lb-pack:nth-child(4){grid-column:3 / span 2}
-  .lb-pack .pic{width:auto; height:clamp(110px, 17vh, 170px); max-width:88%} #lbSub .lb-pack .pic{width:auto} #lbGold .lb-pack .pic{height:clamp(130px, 21vh, 190px); max-width:92%}
+  .lb-pack .pic{width:74%; height:auto} #lbSub .lb-pack .pic{width:66%}   /* (bigger boxes, bigger pictures: bigger than today's on desktop) */
   .lb-findcols{display:grid; grid-template-columns:220px 1fr; gap:0 20px; align-items:start}
   .lb-findcols .lb-filt{position:sticky; top:60px}
   .lb-findcols .lb-filt .fr > span{width:100%; margin-top:6px}
