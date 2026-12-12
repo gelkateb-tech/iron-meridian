@@ -3956,6 +3956,7 @@ html.lb-phtag .lb-art.ph::after{content:"placeholder"; position:absolute; right:
 .lb-pay .it{flex:none; display:flex; align-items:center; gap:8px; max-width:42%; min-width:0; font:900 clamp(14px, 3.8vw, 18px)/1.1 var(--display); letter-spacing:.06em; text-transform:uppercase; color:#ffe08a; text-shadow:0 1px 1px rgba(0,0,0,.7)}
 .lb-pay .it > span{min-width:0; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.1}
 .lb-pay .it .lb-art{flex:none; width:clamp(40px, 11vw, 52px); height:clamp(40px, 11vw, 52px); background:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+html.lb-phtag .lb-pay .it .lb-art.ph::after{display:none}   /* (the test builds' "placeholder" tag: too big for the small picture by the price; the card above shows it) */
 .lb-pay .pb{flex:1; min-width:0; display:flex; flex-direction:column; align-items:stretch; gap:4px}
 .lb-pay .pb .lb-btn{width:100%}
 .lb-pay .pb small{text-align:center; font-size:11px; color:#c2ced2}
