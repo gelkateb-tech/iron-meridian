@@ -344,3 +344,16 @@ houses `[2, 0, 128, 1, 128]`, shops `[4, 0, 128, 1, 128]`, warehouse `[4, 0, 256
   (`CTEX_RMIN`), so windows and roof rows stay a few px instead of greying out. Flat roofs keep their size and no extra contrast (calm).
 - Unchanged: shapes, sizes, layout, levels, the families per building (`ctexFamG`), the fade-in with the roof rims (kR), `?ctex=0` (plain v85),
   `?ctex=mock`, `?city=v88`.
+
+### Measured (12 December)
+
+- **Brightness, textured against plain v85 (`?ctex=0`), same views** (mean luminance 0-255 of the pixels the textures change; local noon;
+  desktop 1600x900 at 2x / phone): Ankara hex 100, 146.8, 240: +11.0, +12.4, +13.6 / +12.5, +12.7, +13.9; Istanbul +11.2, +12.2, +14.5 /
+  +12.4, +13.6, +15.7; Brussels +12.5, +12.5, +14.1 / +13.0, +13.5, +14.8; Seoul +12.1, +12.6, +13.5 / +14.2, +10.4, +15.8; Lagos +4.0, +3.3,
+  +13.0 / +9.1, +14.1, +15.7. Never darker; the whole-screen mean is also at or above plain in every view. The first round's textures were 5 to
+  10 darker than plain in the same views. At the opening zoom the textures are not drawn yet (as before), so that view is unchanged.
+- **Phone frame time** (emulated iPhone 14 Pro, CPU slowed 4x, Istanbul at hex 146.8, pan + redraw + 1-pixel read, 3 runs x 85 frames, run
+  twice each, alternating, on a busy machine): first round 51.6 and 42.6 ms median (95%: 135 and 119 ms); round 2 45.7 and 51.0 ms (95%: 139
+  and 151 ms). The same within the noise of the machine: the tiles are laid once into the town bakes, and a hard-light copy costs what a
+  multiply copy did.
+- Checks: golden `node tools/split-golden.js 10 12345` the same; the browser shots with no page errors; `node tools/build.js --cloudflare` passes.
