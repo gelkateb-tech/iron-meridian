@@ -8,6 +8,10 @@ Owner, 10 December 17:10, point 7 (verbatim):
 
 Status: **examples built behind a test switch, waiting for the owner's pick.** Nothing changes in the game by default. Branch `fx-blasts-1210`.
 
+**11 December: the owner answered (docs/EXPLOSIONS-EXAMPLES-1211.md, round 2): code-built shapes with Blender-rendered textures, no arrival
+streaks, every chemical missile an airburst with bomblets, battle blasts by unit kind, city hits a later job. The round 2 examples replace
+these under the same switch.**
+
 ## 1. Where things stand
 
 ### fx-video (14 November, never merged, about 540 commits behind master)
