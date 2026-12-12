@@ -360,3 +360,19 @@ houses `[2, 0, 128, 1, 128]`, shops `[4, 0, 128, 1, 128]`, warehouse `[4, 0, 256
   and 151 ms). The same within the noise of the machine: the tiles are laid once into the town bakes, and a hard-light copy costs what a
   multiply copy did.
 - Checks: golden `node tools/split-golden.js 10 12345` the same; the browser shots with no page errors; `node tools/build.js --cloudflare` passes.
+
+## Round 1 is back; round 2 behind `?ctex=r2` (12 December, 07:10)
+
+Owner, 12 Dec 07:10: "The round 2 city textures (ctex2-1212, live since last night) look ugly. Switch the game back to the round 1 textures: the
+"before" column on shots/2026-12-12/ctex2/ctex2-istanbul-desk.jpg. Keep round 2 behind a switch; delete nothing."
+
+- **Default = round 1:** `assets/art/c85-atlas.webp` is the round 1 sheet again, its tiles laid with 'multiply' as before (cuts `C85_CUT_R1`, roof
+  rows 1.5 of length). Its map is unchanged and inlined (`C85_ATLAS`).
+- **Round 2 = `?ctex=r2`:** its sheet is `assets/art/c85-atlas-r2.webp` (map `c85-atlas-r2.json`, the same layout), its cuts `C85_CUT_R2`, the
+  hard-light blend (`ctexTone`, `CTEX_OP`, `CTEX_SMIN`, `CTEX_RMIN`) and its roof rows; all of it is used only with the switch.
+  `?ctex=0` (plain v85), `?ctex=mock` and `?city=v88` work as before.
+- Kept: the shorter shore buildings, the sharper construction without the yellow ring and the Hospital lot (cityfix), and everything else
+  merged since. Deleted: nothing (prep PNGs, tools and gen-art entries stay).
+- No more spending on city textures. The real fix is parked for the Mac Blender session: the city buildings as real 3D buildings with proper
+  light and shadows (docs/MAC-BLENDER-QUEUE.md, row 14).
+
