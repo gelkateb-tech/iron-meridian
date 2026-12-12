@@ -51,7 +51,7 @@ The game rules live in plain scripts in `rules/`, not in `index.html` (owner tas
 | `rules/movement.js` `rules/diplomacy.js` | speeds, roads and rail, paths, orders, split and merge, supply; relations, wars, peace, coalitions, spies |
 | `rules/territory.js` | territory sales: a province's value, what may be sold, the price floors, the resale lock, offers and answers, the AI as a buyer |
 | `rules/dealings.js` | the Diplomacy screens' rules: invented leaders, the person playing a seat (name, motto, friends, mute), threads and unread counts, trade deals (money, goods, land, treaties) with their checks and the computer's answers and counter-offers, and the screens' pure readers |
-| `rules/casualties.js` | the casualty counters (H1): men lost per nation, per war and per day, pure bookkeeping, off until `CAS.on` (its data, `CAS_MEN` and `CAS`, in `rules/data.js`; docs/CASUALTIES-PROPOSAL-1211.md) |
+| `rules/casualties.js` | the casualty counters (H1): men lost per nation, per war and per day, pure bookkeeping, on by default since 2026-12-11 (`CAS.on`) (its data, `CAS_MEN` and `CAS`, in `rules/data.js`; docs/CASUALTIES-PROPOSAL-1211.md) |
 | `rules/combat.js` `rules/air.js` `rules/vision.js` | battles and captures; air wings, drops, missiles, satellites; fog of war |
 | `rules/ai.js` `rules/tick.js` | the computer players; the hourly step `tick()` |
 | `rules/api.js` | `IM.api`: the names a host calls (`newGame` `restore` `saveJSON` `tick` `S` `G` and the order functions). Names only, no logic |
