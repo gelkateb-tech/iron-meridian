@@ -2175,8 +2175,77 @@
     "mlrs3-nato-hd": {
       "task_id": "e42bfe68-1337-41a3-8c99-56fb1dddcbc2",
       "expected_cost": 40,
-      "status": "running",
-      "created": "2026-12-12T06:35:14.809Z"
+      "status": "success",
+      "created": "2026-12-12T06:35:14.809Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/mlrs3-nato-hd.glb",
+      "render": "glb/mlrs3-nato-hd-render.img",
+      "balance_after": 330
+    },
+    "mlrs3-east-hd": {
+      "task_id": "45d22771-3979-496c-a7cb-f6b23ea02bc0",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-12T06:37:24.355Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/mlrs3-east-hd.glb",
+      "render": "glb/mlrs3-east-hd-render.img",
+      "balance_after": 290
+    },
+    "mlrs3-china-hd": {
+      "task_id": "660250ec-c49d-4f52-ab46-c47b0641c1d5",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-12T06:38:48.839Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/mlrs3-china-hd.glb",
+      "render": "glb/mlrs3-china-hd-render.img",
+      "balance_after": 250
+    },
+    "mlrs3-europe-hd": {
+      "task_id": "fa71d71b-c80b-45de-93ec-4e04aa089a82",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-12T06:40:03.979Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/mlrs3-europe-hd.glb",
+      "render": "glb/mlrs3-europe-hd-render.img",
+      "balance_after": 210
+    },
+    "mlrs3-export-hd": {
+      "task_id": "4a76d796-0c0f-480d-8c1b-340e9e58a449",
+      "expected_cost": 40,
+      "status": "success",
+      "created": "2026-12-12T06:41:17.031Z",
+      "consumed_credit": 40,
+      "output_keys": [
+        "pbr_model",
+        "rendered_image"
+      ],
+      "download_host": "tripo-data.rg1.data.tripo3d.com",
+      "file": "glb/mlrs3-export-hd.glb",
+      "render": "glb/mlrs3-export-hd-render.img",
+      "balance_after": 170
     }
   },
   "balance_checks": [

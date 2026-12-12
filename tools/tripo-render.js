@@ -79,7 +79,7 @@ const r7Ground = (id, glb, L, sh, gun, camo, gunHigh = 0.45) => {
   JOBS[id + '-peek'] = peekOf(base, 26);
   if (gun) JOBS[id + '-gun'] = { ...base, ppm: 40, frames: [{ d: 14, dirs: 16, ...tankFire(1) }, { d: 6, dirs: 16, ...tankFire(1) }], groups: { all: [0, 2] }, dirs: 1 };   // (the flash check)
 };
-for (const [t, [L, sh, gun, gh]] of Object.entries(R7G)) for (const doc of DOCS) r7Ground(`${t}-${doc}`, `/tripo-out/glb/${t === 'sam' && doc === 'export' ? 'sam2' : t}-${doc}-hd.glb`, L, sh, gun, PAINT[doc].camo, gh);   // (part C: the Export SAM from its new picture, owner 2026-12-11 16:48)
+for (const [t, [L, sh, gun, gh]] of Object.entries(R7G)) for (const doc of DOCS) r7Ground(`${t}-${doc}`, `/tripo-out/glb/${t === 'sam' && doc === 'export' ? 'sam2' : t === 'mlrs' ? 'mlrs3' : t}-${doc}-hd.glb`, L, sh, gun, PAINT[doc].camo, gh);   // (part C: the Export SAM from its new picture, owner 2026-12-11 16:48; the rocket artillery option 3, owner 2026-12-12 01:02)
 // part C (owner 2026-12-11 16:48, redo sheets 01-09): the transports of the other four doctrines (at the Europe transport's top 45 px a metre), the anti-air
 // guns (drawn by the game at the SAM's size) and the jammers (at the 4x4's, as today); each in its doctrine's camouflage. No muzzle flash (a small rock:
 // the game draws the shot), as the SAM
