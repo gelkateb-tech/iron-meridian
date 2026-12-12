@@ -32,7 +32,7 @@ from scipy import ndimage as ndi
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 ONLY = [a for a in sys.argv[3:] if not a.startswith('--')]
-MAP_PX = 256          # long side of the cut-out (map at 2x screens, city panel cards)
+MAP_PX = int(next((a[5:] for a in sys.argv if a.startswith('--px=')), 256))   # long side of the cut-out (map at 2x screens, city panel cards); --px=768 for the three construction pictures (12 Dec: sharper)
 SHADOW_MAX = 0.5      # darkest a kept cast shadow gets (alpha of its dark layer)
 SHADOW_RGB = np.array([14, 18, 28], np.float32)   # the shadows' colour (the renders' shadows are slightly blue)
 # file name -> (key, level) of the game: keys as in the game's BUILD (air, rec, yard, fort, hq) plus hospital (not a game building yet)
