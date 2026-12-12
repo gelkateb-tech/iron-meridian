@@ -1,0 +1,1 @@
+Noted. Nothing built from the Tripo block, no credits spent. Recorded: the 25 new models are OK for master (I merge them when the Tripo session says they're ready), and the ship tag symbol is the Tripo session's, so my marker job skips it.

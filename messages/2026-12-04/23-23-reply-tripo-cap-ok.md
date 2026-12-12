@@ -1,0 +1,1 @@
+Sent to the Tripo session word for word. It tries to recover the first tank first, using look-up calls only. Only if that fails may it make the tank, up to 170 credits in all. Otherwise the cap stays 150. I'll give you the final credit count (start, spent, left) when it's done.

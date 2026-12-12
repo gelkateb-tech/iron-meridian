@@ -1,0 +1,3 @@
+Thanks, that helps. Two separate things:
+1. The rule: "Cloudflare account" lets in anyone who's a member of your Cloudflare account (only you today), not "only my email". To match what you asked: Policies -> the policy -> Edit -> under Include, change the selector from "Cloudflare account" to "Emails", type your email, Save. (Remove the "Cloudflare account" line.)
+2. The bigger problem: even that rule should have shown a login in a private window, so Access isn't being applied to the game's pages at all. My outside test (redeploy running) will tell me exactly what the site answers; I'll come back with the fix in a few minutes.

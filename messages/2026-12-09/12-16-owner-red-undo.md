@@ -1,0 +1,1 @@
+Enemy red: go back to the OLD red, the one I picked when you showed me the before and after. Undo the darker red, including the "darker red" item in the Step 1 phone fix. Small change: Haiku, low effort.

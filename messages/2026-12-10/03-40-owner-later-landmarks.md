@@ -1,0 +1,1 @@
+Add to LATER.md (undecided, not now): a famous landmark on top of iconic cities only (Eiffel Tower, Big Ben, the Kremlin, the Statue of Liberty and so on), in the same Gemini style as the 30 shared buildings, about $0.07 each. Decide after the city look is done.

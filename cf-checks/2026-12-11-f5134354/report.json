@@ -1,0 +1,86 @@
+{
+ "desktop": {
+  "errors": [],
+  "failed": [],
+  "maptex": {
+   "ok": 91,
+   "mb": 1.16
+  },
+  "tri": {
+   "ok": 10,
+   "mb": 1
+  },
+  "all": {
+   "n": 321
+  },
+  "loadMs": 3757,
+  "lobbyMs": 4808,
+  "gameMs": 11172,
+  "tripoOn": null,
+  "zooms": [
+   {
+    "step": 2,
+    "newPages": 12,
+    "newTri": 0
+   },
+   {
+    "step": 3,
+    "newPages": 8,
+    "newTri": 0
+   },
+   {
+    "step": 4,
+    "newPages": 0,
+    "newTri": 8
+   },
+   {
+    "step": 5,
+    "newPages": 0,
+    "newTri": 1
+   }
+  ],
+  "mb": 16.8
+ },
+ "phone": {
+  "errors": [],
+  "failed": [],
+  "maptex": {
+   "ok": 57,
+   "mb": 0.76
+  },
+  "tri": {
+   "ok": 1,
+   "mb": 0.08
+  },
+  "all": {
+   "n": 269
+  },
+  "loadMs": 1613,
+  "lobbyMs": 14361,
+  "gameMs": 28821,
+  "tripoOn": null,
+  "zooms": [
+   {
+    "step": 2,
+    "newPages": 0,
+    "newTri": 0
+   },
+   {
+    "step": 3,
+    "newPages": 0,
+    "newTri": 0
+   },
+   {
+    "step": 4,
+    "newPages": 0,
+    "newTri": 0
+   },
+   {
+    "step": 5,
+    "newPages": 0,
+    "newTri": 0
+   }
+  ],
+  "mb": 13.5
+ }
+}
