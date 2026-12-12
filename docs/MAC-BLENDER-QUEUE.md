@@ -6,6 +6,8 @@ Owner rule, 12 December 2026, 07:02 (verbatim in docs/STANDING-RULES.md): no Ble
 
 How the Mac session uses this file: take the entries top to bottom, render, put the files where the entry says, run the entry's check, commit on its own branch (`mac-blender-<topic>`), and mark the entry done here with the commit.
 
+Source models for every render: the full-quality Tripo models (HD .glb, three 4096 px textures each; units in all five doctrines, contract vehicles, civil ships, rigged soldiers with walk/fire) are on branch **tripo-test**, folder **models-hd/** (commit 97d3eee0, 143 files, 2.28 GB; index models-hd/INDEX.md). Fetch that branch on the Mac. **Never merge models-hd/ into master or the Cloudflare build** (tripo-test is merged only up to 51a3afb7).
+
 | # | Job | Parked by | Specs and where the files go | Status |
 |---|---|---|---|---|
 | 1 | City damage: fire, smoke, rubble and crater renders for burning and damaged cities | citydmg-1212 | docs/CITY-DAMAGE-1212.md, section "Parked for the Mac Blender session" (being written now) | parked |
