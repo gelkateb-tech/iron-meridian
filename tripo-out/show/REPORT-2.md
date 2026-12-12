@@ -230,3 +230,15 @@ Marines' rig came out turned and were set in r7-fit.json / tools/tripo-render.js
 (messages/2026-12-12/03-38-reply-tripo.md, pictures 16-23: ship tags, rocket artillery options, swarm, ships before/after, civil ships on the lanes).
 Batches 2 (soldiers, transports, anti-air guns, jammers, Export SAM) and 3 (heavy aircraft): shots running into shots9/.
 Parked for the owner: ship tag A/B/C; rocket artillery option per doctrine; swarm OK; ships' 1.35x; which routes are oil and gas routes.
+
+Part D, the owner's batch-1 picks (2026-12-12 01:02), status 2026-12-12 09:00 UTC:
+- Ship tags: option A for every ship tag (Frigate, Cruiser, Aircraft Carrier and the troop convoy: the carrier symbol; submarines: the attack submarine),
+  index.html UICON_SHIP after the generated icon table; sheet 39.
+- Rocket artillery: option 3 for all five doctrines, built in HD (mlrs3-<doctrine>-hd, 200 credits; balance 170), East and Europe turned a quarter
+  (r7-fit.json), rendered and packed over tri-mlrs-<doctrine>; originals on tripo-originals; sheets 41 (before) and 42 (now).
+- Swarm: the two small drones closer (SWARM3_OFF 0.95 -> 0.75 to the side); sheet 40; waits for the owner's OK.
+- Ships 1.35x: kept. Trade lanes: the four ships an even random mix on every lane with the Tripo ships on (index.html TRMIX, trCargoKind); sheet 34.
+- Card pictures: the 34 redrawn level-1 side views in the card atlases (tools/ulswap.py); sheets 24-26.
+- Batches 2 and 3 in the game, old next to new, desktop and phone: sheets 27-33 (soldiers, transports, anti-air guns, jammers, SAMs) and 35-38
+  (heavy aircraft). Per-force ground shots leave the patrol wings out (one hid the China force).
+- Parked for the owner: the card scenes (redraw to match the new designs?), the heavy aircraft's flying sizes, the swarm's OK.

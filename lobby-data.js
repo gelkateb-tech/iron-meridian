@@ -130,7 +130,7 @@ const SAMPLE_GAMES = [[41, 68, 3, 4, 2*DAY_MS + 5*36e5], [12, 68, 1, 1, 6*DAY_MS
 const NEWS = [
   {id:'n3', date:'2026-12-04', title:'Lobby preview', text:'The new screens outside the game: the main menu, My Games, Find New Games, Archives and the Shop. Multiplayer, accounts and payments come later.', image:'news-1'},
   {id:'n2', date:'2026-12-03', title:'Dev Build v79: polish', text:'Light, battles, big moments and screens: the polish round is in the Dev Build.', image:'news-2'},
-  {id:'n1', date:'2026-12-01', title:'Seasons are coming', text:'The Command Pass arrives with seasons: rewards for playing, a free track and a paid one.', image:'news-3'},
+  {id:'n1', date:'2026-12-01', title:'Seasons are coming', text:'The Command Pass arrives with seasons: rewards for playing, a free track and a paid one.', image:'news-3', pass:true},   // (pass: hidden while the Command Pass is: index.html lbNews)
 ];
 // deal-gold is +30% on the $12.99 pack (23,400 gold); deal-sub is the War Cabinet deal (proposal 1.5, the owner's "suggested answers"): the
 // first 30 days for $3.99, for 48 hours, once, to a player who never had the War Cabinet, after the first finished game. (The starter offer

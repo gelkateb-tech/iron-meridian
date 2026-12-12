@@ -401,7 +401,7 @@ function wfxBuild(e){ const k = e.k, R = e.R, r = mulberry(e.seed), L = e.low, r
     E.push({k:hot ? 'K' : 'D', t0:40*r(), d:life*(0.6 + 0.6*r())*tl, vx:Math.cos(th)*v, vy:Math.sin(th)*v*0.55 - up, g}); } };
   const core = (d, r0, r1, rise, a = 1) => E.push({k:'F', t0:0, d:d*tl, x:0, y:0, dx:0, dy:-rise, r0, r1, a, v:r()*4 | 0});   // the fireball's main body
   const mush = (d, H, Rc, nc, ns) => E.push({k:'M', t0:0, d:d*tl, H, Rc, nc:n(nc), ns:n(ns), sd:r()*1e6 | 0});
-  /*@TEST*/if (XB_K[k]) xbParts(e, {light, ring, fire, smoke, sparks, core, mush, r, n, j, ang, E, R, L, red, tl}); else/*@ENDTEST*/
+  if (XB_K[k]) xbParts(e, {light, ring, fire, smoke, sparks, core, mush, r, n, j, ang, E, R, L, red, tl}); else
   if (k === 'cm'){ light(0, 140, R*0.9, R*2.4, 1); light(0, 800, R*2, R*3.2, 0.5, true); ring('dust', 30, 1000, R*1.7, 0.32);
     core(560, R*0.5, R*1.0, R*0.3); fire(8, R*0.2, 0, 70, 700, R*0.4, R*0.42, R*0.36, R*0.8);
     smoke(6, 'dark', R*0.28, 140, 420, 4000, R*1.5, R*0.45, R*0.4, R*0.95, 0.86, {fi:0.06, fo:0.36, sf:[0.06, 0.45]});   // a small dark puff, rising and thinning, soft within a second or two
@@ -430,6 +430,7 @@ function wfxBuild(e){ const k = e.k, R = e.R, r = mulberry(e.seed), L = e.low, r
     sparks(big ? 14 : med ? 10 : 7, R*6, R*15, big ? 650 : 480); if (big || med) sparks(big ? 8 : 5, R*4, R*12, 800, false);
     if (e.sea) smoke(big ? 7 : 4, 'spray', R*0.25, 0, 120, 1500, R*1.7, R*0.45, R*0.3, R*0.8, 0.7, {w:0.2, p:2.2, fo:0.35});   // a white water plume
     smoke(big ? 5 : med ? 3 : 2, 'dark', R*0.3, 100, 320, big ? 3900 : med ? 2700 : 1900, R*(big ? 1.9 : 1.3), R*0.45, R*0.32, R*(big ? 1.15 : 0.95), big || med ? 0.6 : 0.72, {sf:[0.1, 0.6]}); }
+  if (FXB && k[0] === 'e' && !XB_K[k]) for (const o of E){ if (o.k === 'S'){ o.k = 'xS'; o.rk = o.sq !== 1 ? 2 : 3; } else if (o.k === 'F'){ o.k = 'xF'; o.rk = 4; } }   // (the other combat blasts: their shapes, the Blender fire and smoke)
   const rk = {G:0, R:1, S:2, M:3, F:4, K:5, D:5, L:6}; E.forEach((o, i) => { o.i = i; o.rk = o.rk ?? (o.kind === 'rip' ? -1 : rk[o.k] + (o.k === 'S' && o.sq === 1 ? 1 : 0)); });   // (the ripple first: it bends the map only, not the blast's own light)
   E.sort((a, b) => a.rk - b.rk || a.i - b.i);   // ground light, rings, ground smoke and gas, then smoke and the cloud, fire over them, sparks, the flash on top
   let d = 0, ext = R*2, top = R; for (const o of E){ d = Math.max(d, o.t0 + o.d);
@@ -437,7 +438,7 @@ function wfxBuild(e){ const k = e.k, R = e.R, r = mulberry(e.seed), L = e.low, r
     else if (o.k === 'R' || o.k === 'L' || o.k === 'G') ext = Math.max(ext, o.r1 || 0, o.r1 || o.r0 || 0);
     else if (o.k === 'M'){ ext = Math.max(ext, o.Rc*1.8); top = Math.max(top, o.H + o.Rc*1.4); }
     else top = Math.max(top, R*4); }
-  e.d = d; e.ext = ext*1.15; e.top = top*1.2; /*@TEST*/if (e.xext){ e.ext = Math.max(e.ext, e.xext); e.top = Math.max(e.top, e.xtop || 0); }/*@ENDTEST*/ }
+  e.d = d; e.ext = ext*1.15; e.top = top*1.2; if (e.xext){ e.ext = Math.max(e.ext, e.xext); e.top = Math.max(e.top, e.xtop || 0); } }
 // the hard limit on the list (24): past it the entries already fading out go first (the ones soonest gone), then the oldest combat blasts; a
 // live heavy effect (a strike, a mushroom cloud) is never cut (the caps keep at most 6 of them live, so the limit never reaches one)
 function wfxTrim(keep){ const L = WFX.list; let over = L.length - 24; if (over <= 0) return;
@@ -450,8 +451,8 @@ function wfxStart(k, wx, wy, o = {}){ if (!PG.booted || !S || !WFX_R[k] || !fxLv
   const live = WFX.list.filter(e => wfxHeavy(e.k) === heavy && e.die == null), cap = wfxCap(heavy);
   for (let i = 0; i <= live.length - cap; i++) live[i].die = now + 350;   // over the cap: the oldest fade out over 0.35 s
   const c = worldToCell(wx, wy), p = c >= 0 ? G.prov[c] : -1, e = {k, wx, wy, R, t0:now, id:++WFX.id, seed:(Math.random()*2**31) | 0, low:PG.SET.fx !== 'high', red:PG.afxReduced(), sea:o.sea ?? (p >= 0 && G.P[p].sea), night:fxNight(wx, wy), els:[]};
-  /*@TEST*/if (o.dir != null) e.dir = o.dir;/*@ENDTEST*/
-  wfxBuild(e); WFX.list.push(e); wfxTrim(e); /*@TEST*/if (FXB) xtWarm(k);/*@ENDTEST*/
+  if (o.dir != null) e.dir = o.dir;
+  wfxBuild(e); WFX.list.push(e); wfxTrim(e); if (FXB) xtWarm(k);
   if (k === 'icbm' || k === 'nuc' || k === 'ncm'){ const a = (k === 'icbm' ? 1 : k === 'ncm' ? 0.3 : 0.42)*(e.red ? 0.3 : 1);   // the flash: the whole map whitens (an ICBM) or a strong white veil (nuclear)
     if (!WFX.flash || a > WFX.flash.a*(1 - (now - WFX.flash.t0)/WFX.flash.d)){ WFX.flash = {t0:now, d:k === 'icbm' ? (e.low ? 650 : 950) : 450, a}; wfxVeil(k === 'icbm' ? a*0.85 : 0, WFX.flash.d*0.8); } }
   if ((k === 'icbm' || k === 'nuc' || k === 'ncm') && !e.sea){ WFX.burn.push({wx, wy, r:R*(k === 'icbm' ? 1.5 : 1.1), h0:S.hour + (S.speed && !PG.gOver() ? PG.acc : 0), life:10, seed:e.seed}); if (WFX.burn.length > 6) WFX.burn.shift(); }   // burning ground: ten game hours (an ICBM's, a nuclear missile's: docs/MISSILES.md 11)
@@ -463,9 +464,8 @@ function wfxStrike(k, wx, wy, o = {}){ const e = wfxStart(k, wx, wy, o), p = o.p
   if (e) bigShake(wx, wy, k); PG.sfx('boom'); return e; }   // (the shake: only for a big blast near the middle of the view, see bigShake)
 const FXW = {cruise:(x, y, o) => wfxStrike('cm', x, y, o), ballistic:(x, y, o) => wfxStrike('bm', x, y, o), chemical:(x, y, o) => wfxStrike('chem', x, y, o),
   nuclear:(x, y, o) => wfxStrike('nuc', x, y, o), nuclearCruise:(x, y, o) => wfxStrike('ncm', x, y, o), icbm:(x, y, o) => wfxStrike('icbm', x, y, o), blast:(size, x, y, o) => wfxStart('ex' + size, x, y, o)};
-/*@TEST*/
-/* ---- EXPLOSION EXAMPLES, round 2 (docs/EXPLOSIONS-EXAMPLES-1211.md; test build only, off unless the page is opened with ?fxb=1 or the
-   developer panel's 'Explosion examples' switch is on: nothing changes by default, and the public build has none of this).
+/* ---- THE GAME'S EXPLOSIONS (docs/EXPLOSIONS-EXAMPLES-1211.md; the examples of 11 December, built into the game on 12 December: every real
+   missile strike and battle uses them. Open the page with ?fxb=0 (or switch them off in the developer panel) to see the earlier looks).
    The owner's direction (11 December): code builds the shape and the movement, high-quality fire and smoke textures rendered in Blender go
    on top (assets/art/fxb-sheet.webp, tools/fx-blender.py: four flipbooks of 16 frames, fire, smoke, gas and the mushroom's cap). No arrival
    streaks (the missiles already look different in flight): the blast starts where the missile lands.
@@ -475,18 +475,28 @@ const FXW = {cruise:(x, y, o) => wfxStrike('cm', x, y, o), ballistic:(x, y, o) =
      yellow-green gas that rolls out and joins the others into one low cloud drifting with the wind.
    - Nuclear: a flash, a shockwave dome racing out, the mushroom cloud (a fireball rising into a rolling cap on a dusty stem), the base surge,
      then fallout drifting away downwind, and burning ground.
-   - Battle blasts by the firing unit's kind: tanks' cannon (muzzle blast, the shell's streak, the hit), infantry gunfire (muzzle flicker,
-     tracers, pale dust kicked up, so it reads on the battle's red), artillery shell bursts (earth thrown up, a dust skirt), ships' naval fire
-     (muzzle blast and cordite smoke, tall white shell splashes at sea, bursts on land).
-   Without the texture sheet (not loaded yet, or missing) every part falls back to the code-drawn sprites. Same caps, culling and Battery
-   saver as every strike effect (WFX). */
-let FXB = false; try { FXB = /[?&]fxb=1/.test(location.search) || sessionStorage.getItem('imFxb') === '1'; } catch (e) {}
+   - Battle blasts by the FIRING unit's weapon (xbBlastK): tanks' cannon (muzzle blast, the shell's streak, the hit), infantry gunfire (muzzle
+     flicker, tracers, pale dust kicked up, so it reads on the battle's red), artillery shell bursts (earth thrown up, a dust skirt), rocket
+     salvoes (a ripple of streaks and bursts), helicopters' rockets and guns (from the air), bombs (a stick of them along the run), ships' naval
+     fire (muzzle blast and cordite smoke, tall white shell splashes at sea, bursts on land).
+   - The other combat blasts (a destroyed force, a building hit, a raid) keep their shapes with the Blender fire and smoke on them.
+   Without the texture sheet (not loaded yet, or missing) every part falls back to the code-drawn sprites. Same caps, culling, Effects
+   High / Low / Off, Battery saver and reduced motion as every strike effect (WFX). */
+let FXB = true; try { const q = location.search.match(/[?&]fxb=([01])/); FXB = q ? q[1] === '1' : sessionStorage.getItem('imFxb') !== '0'; } catch (e) {}
 // the example kinds: k -> [body (c cruise, b ballistic, i ICBM, '' none), warhead (conv chem nuc; T I A N F battle; cty a burning city)]
 const XB_K = {xcm:['c', 'conv'], xbm:['b', 'conv'], xccm:['c', 'chem'], xchem:['b', 'chem'], xncm:['c', 'nuc'], xnuc:['b', 'nuc'], xicbm:['i', 'nuc'],
-  exT:['', 'T'], exI:['', 'I'], exA:['', 'A'], exN:['', 'N'], exF:['', 'F'], ecty:['', 'cty']};
-Object.assign(WFX_R, {xcm:2.6, xbm:4.2, xccm:2.4, xchem:3.0, xncm:3.2, xnuc:4.5, xicbm:12, exT:2.5, exI:2.2, exA:2.8, exN:2.8, exF:2.2, ecty:3});
-Object.assign(WFX_MP, {xcm:18, xbm:28, xccm:14, xchem:16, xncm:16, xnuc:20, xicbm:26, exT:15, exI:15, exA:17, exN:17, exF:14, ecty:16});
-const XB_MK = {cm:'xcm', bm:'xbm', ccm:'xccm', chem:'xchem', ncm:'xncm', nuc:'xnuc', icbm:'xicbm'};   // the rules' missile kinds -> the examples
+  exT:['', 'T'], exI:['', 'I'], exA:['', 'A'], exR:['', 'R'], exH:['', 'H'], exB:['', 'B'], exN:['', 'N'], exF:['', 'F'], ecty:['', 'cty']};
+Object.assign(WFX_R, {xcm:2.6, xbm:4.2, xccm:2.4, xchem:3.0, xncm:3.2, xnuc:4.5, xicbm:12, exT:2.5, exI:2.2, exA:2.8, exR:2.6, exH:2.4, exB:3.0, exN:2.8, exF:2.2, ecty:3});
+Object.assign(WFX_MP, {xcm:18, xbm:28, xccm:14, xchem:16, xncm:16, xnuc:20, xicbm:26, exT:15, exI:15, exA:17, exR:16, exH:15, exB:17, exN:17, exF:14, ecty:16});
+// ---- the warhead of a strike: ONE function. s: a missile (in flight or landing; {k: the rules' missile kind}) or a warhead event ({k}). It answers
+// 'conv' | 'chem' | 'nuke' from what the game has today: the missile type's warhead (MISSILES[k].wmd; the ICBM, which the rules do not have yet,
+// is nuclear). The warhead job (warhead types on missiles) changes only this function; the body (cruise, ballistic, ICBM) is the missile's own.
+function fxWarheadOf(s){ const M = s && MISSILES[s.k]; return s && s.k === 'icbm' ? 'nuke' : M && M.wmd === 'nuc' ? 'nuke' : M && M.wmd === 'chem' ? 'chem' : 'conv'; }
+const fxBodyOf = s => s && s.k === 'icbm' ? 'icbm' : s && MISSILES[s.k] ? MISSILES[s.k].car : 'bm';   // cm | bm | icbm
+// the strike effect of a body and warhead: the new looks (x...) and the earlier ones (?fxb=0)
+const XB_BW = {cm:{conv:'xcm', chem:'xccm', nuke:'xncm'}, bm:{conv:'xbm', chem:'xchem', nuke:'xnuc'}, icbm:{conv:'xbm', chem:'xchem', nuke:'xicbm'}};
+const OLD_BW = {cm:{conv:'cm', chem:'chem', nuke:'ncm'}, bm:{conv:'bm', chem:'chem', nuke:'nuc'}, icbm:{conv:'bm', chem:'chem', nuke:'icbm'}};
+const xbKindOf = s => (XB_BW[fxBodyOf(s)] || XB_BW.bm)[fxWarheadOf(s)], oldKindOf = s => (OLD_BW[fxBodyOf(s)] || OLD_BW.bm)[fxWarheadOf(s)];
 const XB_BASE = {xcm:'cm', xbm:'bm', xccm:'ccm', xchem:'chem', xncm:'ncm', xnuc:'nuc', xicbm:'icbm'};
 Object.assign(WFX_TONE, {gasb:[[86, 108, 22], [222, 236, 104]], ash:[[92, 86, 78], [196, 190, 180]], dirt:[[58, 42, 28], [156, 124, 88]],
   dustp:[[128, 112, 88], [246, 236, 212]], cord:[[118, 116, 112], [236, 234, 228]], gasv:[[92, 122, 12], [226, 246, 96]]});   // (dustp: pale dust that reads on a battle's red; cord: gun smoke, cordite)
@@ -499,11 +509,11 @@ function xbGasV(v, night, small){ const key = 'xg' + v + (night ? 'n' : '') + (s
     return [c[0]*k, c[1]*k, c[2]*k, 255*0.9*Math.pow(de, 0.45)*wfxSm(1, 0.78, r)]; }; }); }
 const XWD = () => softSprite('xwd', 'rgba(255,255,255,.96)', 'rgba(246,248,250,.7)', 'rgba(240,244,248,0)');
 const XGL = () => softSprite('xgl', 'rgba(244,255,200,1)', 'rgba(200,236,90,.45)', 'rgba(160,210,40,0)');
-// ---- the Blender textures: one sheet, rows of 8 frames of 256 px; each flipbook two rows (16 frames). Fetched once, the first time the
-// examples are on. Smoke is rendered neutral grey and tinted here per tone (each tone's two rows baked once: a full copy and a quarter one
+// ---- the Blender textures: one sheet, rows of 8 frames of 256 px; each flipbook two rows (16 frames). Fetched once, when the page loads (at
+// low priority; 0.95 MiB). Smoke is rendered neutral grey and tinted here per tone (each tone's two rows baked once: a full copy and a quarter one
 // for small draws); fire and gas keep their rendered colours (darkened at night, as the map is)
 const XT = {im:null, ok:false, C:new Map(), T:new Map(), prof:{}, lh:{}, le:new Uint8Array(new Uint32Array([1]).buffer)[0] === 1, cur:null, tm:0, ttl:25000, peak:0, lum:null, px:256, row:{fire:0, smoke:2, gas:4, cap:6}, fill:{fire:1.3, smoke:1.25, gas:1.25, cap:1.2}};
-function xtLoad(){ if (XT.im || typeof Image === 'undefined') return; const im = XT.im = new Image(); im.decoding = 'async';
+function xtLoad(){ if (XT.im || typeof Image === 'undefined') return; const im = XT.im = new Image(); im.decoding = 'async'; try { im.fetchPriority = 'low'; } catch (e) {}
   im.onload = () => { XT.ok = im.naturalWidth >= XT.px*8; if (!XT.ok) return; PG.redraw();
     const pre = [['fire'], ['smoke', 'dark'], ['smoke', 'dust'], ['gas', 'gasv'], ['cap']]; let i = 0;   // the most used tones made ahead, one at a time between frames (no hitch on the first blast)
     const next = () => { if (i >= pre.length) return; const [k, t] = pre[i++]; xtRows(k, t, false, false); xtRows(k, t, false, true); setTimeout(next, 60); }; setTimeout(next, 200); };
@@ -526,7 +536,6 @@ function xtWarm(k, lead){ const L = XT.prof[k]; if (!XT.ok || !L) return; const 
   const step = () => { if (!XT.ok){ XT.wq = []; XT.wb = false; return; } while (Q.length){ const key = Q.shift(); if (XT.C.has(key)) continue; const [kind, tone, night, small] = key.split('|'); xtRows(kind, tone || null, night === '1', small === '1'); setTimeout(step, 16); return; } XT.wb = false; };
   if (lead) setTimeout(step, 0); else step(); }   // (the tinted copies' memory, bytes: the speed check reports it)
 function xtFree(){ XT.free(); XT.ok = false; const im = XT.im; XT.im = null; if (im){ im.onload = im.onerror = null; im.src = ''; } }   // (switched off: the copies and the decoded sheet let go; switching on loads it again)
-if (FXB) xtLoad();
 // one flipbook (kind) in a tone (smoke only; null: as rendered), night or day, full (256 px frames) or small (64 px): its 16 frames
 function xtRows(kind, tone, night, small){ const key = kind + '|' + (tone || '') + '|' + (night ? 1 : 0) + '|' + (small ? 1 : 0), now = performance.now(); let c = XT.C.get(key);
   if (XT.cur){ const L = XT.prof[XT.cur] || (XT.prof[XT.cur] = []); if (!L.includes(key)) L.push(key); }   // (what this kind of effect draws, in the order it first needs it)
@@ -568,6 +577,13 @@ function xbParts(e, H){ const [body, wh] = XB_K[e.k], {light, ring, fire, smoke,
   const muzzle = (x, y, t0, n0, gap, s, a) => E.push({k:'xZ', t0, d:n0*gap + 120, x, y, n:n0, gap, s, a, dir, sd:r()*1e6 | 0, rk:6});   // a gun's flashes: n0 of them, gap ms apart
   const tracer = (x0, y0, x1, y1, t0, d, w, c) => E.push({k:'xR', t0, d, x0, y0, x1, y1, w, c, rk:5.5});
   e.xext = R*10; e.xtop = R*(wh === 'nuc' ? (body === 'i' ? 7 : 6) : 5);
+  // ---- a shell, rocket or bomb landing at (x, y) at t0, s its size: a flash, a small fireball, earth thrown up high and a dust skirt (at sea a
+  // tall white column of water and its foam)
+  const burst = (x, y, t0, s, sea) => { lightAt(x, y, t0, 110, R*0.2*s, R*1.3*s, 0.95, 'w');
+    at(x, y, () => { core(380*Math.sqrt(s), R*0.2*s, R*0.5*s, R*0.15*s, 0.9); E[E.length - 1].t0 = t0;
+      if (sea){ smoke(n(6), 'spray', R*0.1*s, t0, t0 + 60, 1900, R*2.4*s, R*0.3*s, R*0.16*s, R*0.5*s, 0.92, {w:0.2, p:2.4, fi:0.03, fo:0.45}); smoke(3, 'spray', R*0.3*s, t0 + 80, t0 + 200, 1600, R*0.1, R*0.7*s, R*0.2*s, R*0.6*s, 0.6, {w:0.3, sq:0.5}); return; }
+      smoke(n(6), 'dirt', R*0.1*s, t0, t0 + 60, 2000, R*2.6*s, R*0.45*s, R*0.16*s, R*0.6*s, 0.92, {w:0.15, p:2.6, fi:0.03, fo:0.42});
+      smoke(4, 'dust', R*0.4*s, t0 + 140, t0 + 400, 3000, R*0.3*s, R*1.1*s, R*0.3*s, R*0.9*s, 0.55, {w:0.45, sq:0.6}); }); };
   // ---- conventional: the fireball, fire thrown out, sparks and debris, black smoke; a ballistic missile's heavier, with a leaning column
   if (wh === 'conv'){ const bm = body === 'b';
     light(0, bm ? 220 : 150, R*1.0, R*(bm ? 3.4 : 2.6), 1); light(0, bm ? 1500 : 900, R*2.2, R*(bm ? 4 : 3), 0.6, true);
@@ -621,12 +637,27 @@ function xbParts(e, H){ const [body, wh] = XB_K[e.k], {light, ring, fire, smoke,
         at(hx, hy, () => { smoke(1, 'dustp', R*0.05, tk + 120, tk + 160, 1600 + 500*r(), R*0.6, R*0.25, R*0.16, R*0.6, 0.9, {w:0.5, p:2.2, fo:0.4}); smoke(1, 'dirt', R*0.03, tk + 120, tk + 140, 700, R*0.8, R*0.08, R*0.07, R*0.22, 0.75, {w:0.2, p:2.6, fo:0.3}); }); }
       at(mx, my, () => smoke(1, 'cord', R*0.05, t0 + 60, t0 + 120, 1600, R*0.35, R*0.3, R*0.12, R*0.4, 0.35, {w:0.9, fo:0.3})); } }
   // ---- artillery: two or three shells land one after another; each a flash, earth thrown up high, a dust skirt, clods falling
-  else if (wh === 'A'){ for (let i = 0, N = 2 + (r() < 0.6); i < N; i++){ const x = j(R*1.1), y = j(R*0.55), t0 = i*(260 + 160*r());
-      lightAt(x, y, t0, 110, R*0.2, R*1.3, 0.95, 'w');
-      at(x, y, () => { core(380, R*0.2, R*0.5, R*0.15, 0.9); E[E.length - 1].t0 = t0;
-        smoke(n(6), 'dirt', R*0.1, t0, t0 + 60, 2000, R*2.6, R*0.45, R*0.16, R*0.6, 0.92, {w:0.15, p:2.6, fi:0.03, fo:0.42});
-        smoke(4, 'dust', R*0.4, t0 + 140, t0 + 400, 3000, R*0.3, R*1.1, R*0.3, R*0.9, 0.55, {w:0.45, sq:0.6}); }); }
-    sparks(14, R*3.8, R*13, 950, false); sparks(5, R*5, R*15, 320); }
+  else if (wh === 'A'){ for (let i = 0, N = 2 + (r() < 0.6); i < N; i++) burst(j(R*1.1), j(R*0.55), i*(260 + 160*r()), 1, e.sea);
+    if (!e.sea) sparks(14, R*3.8, R*13, 950, false); sparks(5, R*5, R*15, 320); }
+  // ---- rocket artillery (and air defence missiles fired at the ground): a ripple of rockets streaking in from the launchers' side, a row of
+  // smaller bursts walking across the target
+  else if (wh === 'R'){ const nr = n(6), sx0 = -ux*R*3.4, sy0 = -uy*R*3.4 - R*0.9;
+    for (let i = 0; i < nr; i++){ const x = j(R*1.3) + ux*R*0.25*(i - nr/2), y = j(R*0.6), t0 = 140 + i*(85 + 40*r());
+      tracer(sx0 + j(R*0.4), sy0 + j(R*0.3), x, y, t0 - 160, 160, 1.4, 'h'); burst(x, y, t0, 0.72, e.sea); }
+    if (!e.sea) sparks(10, R*3.5, R*12, 850, false); sparks(6, R*5, R*15, 320); }
+  // ---- attack helicopters: rockets and the chin gun from the air, behind and above the target
+  else if (wh === 'H'){ const hx = -ux*R*2.4, hy = -uy*R*2.4 - R*2.2, nr = n(4);
+    for (let i = 0; i < nr; i++){ const x = j(R*0.9), y = j(R*0.45), t0 = 120 + i*(110 + 50*r()); tracer(hx + j(R*0.2), hy + j(R*0.2), x, y, t0 - 140, 140, 1.3, 'h'); burst(x, y, t0, 0.65, e.sea); }
+    muzzle(hx, hy, 0, 5, 70, R*0.3, 0.9);
+    for (let k = 0; k < 5; k++){ const tk = k*70, gx = j(R*1.0), gy = j(R*0.5); if (k % 2 === 0) tracer(hx, hy, gx, gy, tk, 130, 1, 'y');
+      at(gx, gy, () => smoke(1, e.sea ? 'spray' : 'dustp', R*0.05, tk + 110, tk + 150, 1400, R*0.6, R*0.25, R*0.16, R*0.55, 0.85, {w:0.5, p:2.2, fo:0.4})); }
+    sparks(6, R*5, R*15, 320); }
+  // ---- bombs (aircraft and drones): a stick of them falling along the run, each a bigger fireball and earth (water at sea)
+  else if (wh === 'B'){ const nb = 2 + (r() < 0.6);
+    for (let i = 0; i < nb; i++){ const f = i - (nb - 1)/2, x = ux*R*0.95*f + j(R*0.2), y = uy*R*0.95*f + j(R*0.15), t0 = 380 + i*(150 + 60*r());
+      E.push({k:'xB', t0:t0 - 380, d:380, x0:x - ux*R*0.8, y0:y - R*3, x1:x, y1:y, rk:5}); burst(x, y, t0, 1.15, e.sea);
+      if (!e.sea) at(x, y, () => { const f0 = E.length; fire(3, R*0.15, 0, 60, 620, R*0.4, R*0.35, R*0.25, R*0.6); for (let q = f0; q < E.length; q++) E[q].t0 += t0; }); }
+    smoke(3, 'dark', R*0.4, 700, 1100, 3600, R*1.6, R*0.5, R*0.35, R*0.95, 0.7); sparks(12, R*5, R*14, 600); if (!e.sea) sparks(8, R*3.8, R*12, 900, false); }
   // ---- ships' naval fire: the guns' blast and cordite smoke back at the ship, the shells' streaks, then tall white splashes at sea (or bursts
   // of earth on a coast), one of them a hit
   else if (wh === 'N'){ const mx = -ux*R*3 + j(R*0.3), my = -uy*R*3 + j(R*0.2), sea = e.sea;
@@ -718,22 +749,30 @@ function xbMush(e, o, t, bx, by, ks, kr, fd, nt){ const T = o.d, u = t/T, s = t/
   if (heat > 0.03){ const fr = 15*(1 - heat); if (!xtSpr('fire', null, false, fr*0.7, cx, cy, rc*kr*0.95, rc*kr*0.85, fade*Math.min(1, heat*1.6), 'source-over', false, true))
       wfxSpr(wfxFire(o.sd & 3), wfxFire(o.sd & 3, true), cx, cy, rc*kr*1.05, rc*kr*0.95, fade*Math.min(1, heat*1.6), 'source-over');
     wfxSpr(WGLOW(), null, cx, cy, rc*kr*0.7, rc*kr*0.65, fade*heat*0.8, 'lighter'); } }
-// a strike in the example looks: the rules' missile kind mk (cm bm ccm chem ncm nuc icbm). It starts where the missile lands (no arrival
-// streak); o.from (world x, y of the launch) sets a cruise missile's heading. The crater, the burning-city marker the game has today, the
-// flash, the shake and the boom
-function xbStrike(mk, wx, wy, o = {}){ const k = XB_MK[mk]; if (!k) return null; const [body, wh] = XB_K[k], base = XB_BASE[k]; xtLoad();
+// a strike in the new looks: s the missile ({k}: the rules' missile kind; its body and warhead from fxBodyOf / fxWarheadOf). It starts where the
+// missile lands (no arrival streak); o.from (world x, y of the launch) sets a cruise missile's heading. The crater, the burning-city marker the
+// game has today, the flash, the shake and the boom
+function xbStrike(s, wx, wy, o = {}){ const k = xbKindOf(s); if (!k) return null; const [body, wh] = XB_K[k], base = XB_BASE[k]; xtLoad();
   const p = o.p ?? (() => { const c = worldToCell(wx, wy); return c >= 0 ? G.prov[c] : -1; })(), land = p >= 0 && !G.P[p].sea;
   const dir = o.dir ?? (o.from ? Math.atan2(wy - o.from[1], PG.wdx ? PG.wdx(o.from[0], wx) : wx - o.from[0]) : 0.3);
   const e = wfxStart(k, wx, wy, {...o, dir}), now = performance.now();
-  if (wh === 'nuc'){ const a = (body === 'i' ? 1 : body === 'c' ? 0.3 : 0.42)*(PG.afxReduced() ? 0.3 : 1);
-    if (!WFX.flash || a > WFX.flash.a*(1 - (now - WFX.flash.t0)/WFX.flash.d)){ WFX.flash = {t0:now, d:body === 'i' ? 950 : 450, a}; wfxVeil(body === 'i' ? a*0.85 : 0, WFX.flash.d*0.8); }
+  if (wh === 'nuc' && fxLv()){ const a = (body === 'i' ? 1 : body === 'c' ? 0.3 : 0.42)*(PG.afxReduced() ? 0.3 : 1);
+    if (!WFX.flash || a > WFX.flash.a*(1 - (now - WFX.flash.t0)/WFX.flash.d)){ WFX.flash = {t0:now, d:body === 'i' ? (PG.SET.fx !== 'high' ? 650 : 950) : 450, a}; wfxVeil(body === 'i' ? a*0.85 : 0, WFX.flash.d*0.8); }
     if (land){ WFX.burn.push({wx, wy, r:WFX_R[k]*(body === 'i' ? 1.5 : 1.1), h0:S.hour + (S.speed && !PG.gOver() ? PG.acc : 0), life:10, seed:(Math.random()*2**31) | 0}); if (WFX.burn.length > 6) WFX.burn.shift(); } }
-  if (land && wh !== 'chem') afxCrater(wx, wy, body === 'c' ? 3 : 3.5, {a:0.95, life:wh === 'nuc' ? 120 : 96, cap:3.5, keep:wh === 'nuc'});
+  if (land && wh !== 'chem') afxCrater(wx, wy, body === 'c' ? 3 : 3.5, {a:0.95, life:body === 'i' ? 160 : wh === 'nuc' ? 120 : 96, cap:3.5, keep:wh === 'nuc'});
   if (land && wh !== 'chem') afxMark(p, {xcm:30, xbm:48, xncm:56, xnuc:72, xicbm:120}[k] || 24);
   if (e || o.force) bigShake(wx, wy, base); PG.sfx('boom'); return e; }
-// the battle blast kind of a unit type (the examples show the weapon of the side firing): T tanks and other armour, I infantry and other soft
-// units, A guns and rockets, N ships, F aircraft and drones
-const xbBlastK = (t, U) => !U ? 'I' : U.cls === 'naval' ? 'N' : U.cls === 'air' || U.dr ? 'F' : t === 'art' || t === 'mlrs' ? 'A' : U.cls === 'armored' || t === 'sam' || t === 'maa' || t === 'jam' ? 'T' : 'I';
+// a strike the page shows (index.html fxMissile, fxWarhead): the new looks, or with ?fxb=0 the earlier ones (wfxStrike), both chosen through
+// fxWarheadOf
+const fxStrikeOf = (s, wx, wy, o = {}) => FXB ? xbStrike(s, wx, wy, o) : wfxStrike(oldKindOf(s), wx, wy, o);
+// the battle blast of the FIRING unit's weapon (docs/EXPLOSIONS-EXAMPLES-1211.md, choices): T tank cannon (tanks, IFVs and other armour),
+// I gunfire (infantry, special forces, paratroopers, marines, contract riflemen and guards, jammers' escorts, and the anti-air guns' rapid
+// tracer fire), A artillery shells, R rocket salvoes (rocket artillery; the SAMs' and contract air defence's missiles fired at the ground),
+// H helicopter rockets and gun, B bombs (strike fighters, air superiority fighters, bombers, stealth bombers, patrol aircraft, strike and
+// swarm drones, contract drone teams), N naval guns (every warship)
+const XB_WPN = {tank:'T', ifv:'T', art:'A', mlrs:'R', sam:'R', mmad:'R', heli:'H', maa:'I', mdrn:'B'};
+const xbBlastK = (t, U) => XB_WPN[t] || (!U ? 'I' : U.cls === 'naval' ? 'N' : U.cls === 'air' || U.dr ? 'B' : U.cls === 'armored' ? 'T' : 'I');
+/*@TEST*/
 // ---- the globe mock-up: the same three warheads drawn over the 3D globe on a flat overlay canvas (camera-facing sprites, placed and squashed on
 // the globe's surface by the page's projection proj(lon, lat, alt) -> [x, y, facing]). Test only: it shows how the blasts would read there
 function xbGlobe(host, proj, list){ let cv = host.querySelector('canvas.xbg'); if (!cv){ cv = document.createElement('canvas'); cv.className = 'xbg'; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5'; host.appendChild(cv); }
@@ -768,8 +807,10 @@ function xbGlobe(host, proj, list){ let cv = host.querySelector('canvas.xbg'); i
         spr(g, wfxFire(1), x + U[0]*H, y + U[1]*H, cap*0.9, cap*0.8, fade*heat, 'source-over'); spr(g, GLOW(), x + U[0]*H, y + U[1]*H, cap*1.6, cap*1.6, fade*heat*0.8, 'lighter'); } }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; if (live) requestAnimationFrame(frame); else cv.remove(); };
   requestAnimationFrame(frame); }
-Object.assign(FXW, {xbOn:() => FXB, xbSet:on => { FXB = !!on; if (FXB) xtLoad(); else xtFree(); try { sessionStorage.setItem('imFxb', FXB ? '1' : '0'); } catch (e) {} }, xbStrike, xbBlastK, xbGlobe, xbStart:(k, x, y, o) => { xtLoad(); return wfxStart(k, x, y, o); }, xt:XT});
+FXW.xbGlobe = xbGlobe;
 /*@ENDTEST*/
+if (FXB) xtLoad();
+Object.assign(FXW, {xbOn:() => FXB, xbSet:on => { FXB = !!on; if (FXB) xtLoad(); else xtFree(); try { sessionStorage.setItem('imFxb', FXB ? '1' : '0'); } catch (e) {} }, strikeOf:fxStrikeOf, warheadOf:fxWarheadOf, xbStrike, xbBlastK, xbStart:(k, x, y, o) => { xtLoad(); return wfxStart(k, x, y, o); }, xt:XT});
 // ---- drawing (under the counters, after the small particles); the flash over everything at the end of the frame
 // one sprite at (x, y) css px, radii rx, ry, alpha a, blend op; culled off screen; smoke (budget) is charged to the frame's fill budget
 function wfxSpr(big, small, x, y, rx, ry, a, op, budget){ if (a < 0.004 || rx < 0.3 || x + rx < 0 || x - rx > PG.cw || y + ry < 0 || y - ry > PG.ch) return;
@@ -794,10 +835,10 @@ function wfxDrawOne(e, tau, now){ const ks = PG.view.s, kr = wfxKr(e), [bx, by] 
   const kg = Math.max(ks, 5.5), sx = (s, k = kr) => bx + s*k, sy = (s, k = kr) => by + s*k; /*@TEST*/const dbg = WFX.dbg, dk = k => dbg && k === ks;/*@ENDTEST*/
   const og = WFX.og = {b:[Infinity, Infinity, -Infinity, -Infinity], o:[]};
   for (const o of e.els){ const t = tau - o.t0; if (t < 0 || t >= o.d) continue; const u = t/o.d, ts = t/1000;
-    /*@TEST*/if (o.k[0] === 'x'){ xbDraw(e, o, t, u, bx, by, ks, kr, fd, nt, sx, sy); continue; }/*@ENDTEST*/
-    if (o.k === 'S'){ const gas = o.tone === 'gas'/*@TEST*/ || o.tone === 'gasv'/*@ENDTEST*/, m = 1 - Math.pow(1 - u, o.p), dw = (o.w || 0)*e.R*0.12*ts, kk = gas ? kg : kr, x = sx(o.x + o.dx*m + WD.wx*dw, kk), y = sy(o.y + o.dy*m + WD.wy*dw, kk), rr = (o.r0 + (o.r1 - o.r0)*(1 - (1 - u)*(1 - u)))*kk;
+    if (o.k[0] === 'x'){ xbDraw(e, o, t, u, bx, by, ks, kr, fd, nt, sx, sy); continue; }
+    if (o.k === 'S'){ const gas = o.tone === 'gas' || o.tone === 'gasv', m = 1 - Math.pow(1 - u, o.p), dw = (o.w || 0)*e.R*0.12*ts, kk = gas ? kg : kr, x = sx(o.x + o.dx*m + WD.wx*dw, kk), y = sy(o.y + o.dy*m + WD.wy*dw, kk), rr = (o.r0 + (o.r1 - o.r0)*(1 - (1 - u)*(1 - u)))*kk;
       const a = fd*o.a*Math.min(1, u/o.fi)*(u > o.fo ? Math.pow((1 - u)/(1 - o.fo), 1.2) : 1);
-      /*@TEST*/if (o.tone === 'gasv') wfxSpr(xbGasV(o.v, nt), xbGasV(o.v, nt, true), x, y, rr, rr*o.sq, a, 'source-over', true); else/*@ENDTEST*/
+      if (o.tone === 'gasv') wfxSpr(xbGasV(o.v, nt), xbGasV(o.v, nt, true), x, y, rr, rr*o.sq, a, 'source-over', true); else
       if (gas) wfxSpr(wfxGas(o.v, nt), wfxGas(o.v, nt, true), x, y, rr, rr*o.sq, a, 'source-over', true);
       else { const sv = o.sf ? wfxSm(o.sf[0], o.sf[1], u) : 0, c = a*(1 - sv);   // spreading smoke loses its edges: cross-faded into its blurred copy as it ages (the pair as dense as the one)
         if (c > 0.004) wfxSpr(wfxSmoke(o.tone, o.v, nt), wfxSmoke(o.tone, o.v, nt, true), x, y, rr, rr*o.sq, c, 'source-over', true);
@@ -890,7 +931,7 @@ function drawWFX(now){ wfxSync(); if (!WFX.list.length && !WFX.burn.length) retu
   const burn = WFX.burn.length ? wfxDrawBurn() : false, occ = []; let run = false;
   for (let i = 0; i < WFX.list.length; i++){ const e = WFX.list[i], tau = Math.max(0, t0 - e.t0); if (tau >= e.d || (e.die != null && now >= e.die)){ WFX.list.splice(i--, 1); continue; }
     const [x, y] = PG.toScreen(e.wx, e.wy), kr = wfxKr(e), ex = e.ext*kr, up = e.top*kr; if (x + ex < 0 || x - ex > PG.cw || y + ex*0.6 < 0 || y - up > PG.ch) continue;   // off screen: not drawn (its clock runs on)
-    run = true; /*@TEST*/XT.cur = e.k;/*@ENDTEST*/ wfxDrawOne(e, tau, now); /*@TEST*/XT.cur = null;/*@ENDTEST*/ if (WFX.og.o.length) occ.push(WFX.og); }
+    run = true; XT.cur = e.k; wfxDrawOne(e, tau, now); XT.cur = null; if (WFX.og.o.length) occ.push(WFX.og); }
   WFX.occ = occ; WFX.og = null;   // (what this frame's effects hide: the next frame's names fade under it)
   PG.ctx.restore(); if (run) PG.animFast(); else if (burn && S.speed && !PG.gOver()) PG.animAmb(); }
 // (the veil fades on its own clock, so it can never stay up when the map stops drawing: a menu, the globe, the tab hidden)
@@ -938,7 +979,8 @@ function drawParticlesUnder(now){
   PG.ctx.globalAlpha = 1;
   drawArtFx(/*@TEST*/WFX.fz ||/*@ENDTEST*/ now, kz);
   // muzzle stars (45 ms): under the counters, so a star on a plate's rim is never cut into a bar by the plate clip of the pass over them
-  for (let i = MUZZ.length - 1; i >= 0; i--){ const m0 = MUZZ[i], age = now - m0.t0; if (age > 45 && m0.dr){ MUZZ.splice(i, 1); continue; } m0.dr = 1;   // (each star is drawn at least once, also on a slow frame)
+  for (let i = MUZZ.length - 1; i >= 0; i--){ const m0 = MUZZ[i], age = now - m0.t0; if (age > (m0.d || 45) && m0.dr){ MUZZ.splice(i, 1); continue; } m0.dr = 1;   // (each star is drawn at least once, also on a slow frame)
+    if (m0.d){ gunFlashDraw(m0, Math.max(0, age)); continue; }   // (a gun figure's own flash, gunFx)
     { const [x, y] = PG.toScreen(m0.wx, m0.wy), L0 = m0.wl ? Math.max(2, m0.wl*PG.view.s*0.6) : 9*m0.big*kz, k3 = Math.max(0.35, 1 - age/45)*(m0.a ?? 1), Lg = L0; PG.ctx.save(); PG.ctx.globalCompositeOperation = 'lighter'; PG.ctx.globalAlpha = k3; PG.ctx.drawImage(GLOW(), x - Lg, y - Lg, Lg*2, Lg*2);
       PG.ctx.translate(x, y); PG.ctx.rotate(m0.ang); PG.ctx.fillStyle = 'rgba(255,214,140,.9)'; PG.ctx.beginPath(); PG.ctx.moveTo(0, -1.2); PG.ctx.lineTo(L0*1.4, 0); PG.ctx.lineTo(0, 1.2); PG.ctx.closePath(); PG.ctx.fill(); PG.ctx.restore(); continue; }
     const [x, y] = PG.toScreen(m0.wx, m0.wy), L0 = 10*m0.big*kz; PG.ctx.save(); PG.ctx.globalCompositeOperation = 'lighter'; PG.ctx.translate(x, y); PG.ctx.rotate(m0.ang); PG.ctx.fillStyle = 'rgba(255,226,150,.95)';
@@ -1033,6 +1075,30 @@ function bfxFigure(c, t, x, y, ang, a, o = {}){ const G0 = BFX_GUN[t]; if (!G0 |
   const ca = Math.cos(ang), sa = Math.sin(ang), mx = gx + ca*G0[0]*wpm, my = gy + sa*G0[0]*wpm*sq - G0[1]*wpm*up;
   let M = BFX.pts.get(c.at); if (!M) BFX.pts.set(c.at, M = new Map()); let L = M.get(c.owner); if (!L) M.set(c.owner, L = []);
   L.push({wx:gx, wy:gy, mx, my, ang, t, k:G0[2], fl:G0[3]*wpm, r:(o.len || PG.tmRW()*((PG.TMG[t] || [0, 1])[1]))*0.5, a, c, one:o.one ? 1 : 0, man:o.man ? 1 : 0}); }
+/* ---- a gun figure's own shot (job recoil-1212, docs/SMALL-MOVEMENTS-1212.md): the page (index.html figQ, GUNR) kicks the figure back and
+   eases it forward, and calls gunFx once, on the first frame drawn after the shot, at its barrel tip: a short, soft flash thrown forward (a
+   howitzer's muzzle brake also throws two small side jets), the light on the ground, a small puff of gun smoke drifting off the muzzle and
+   (High) a little dust blown off the ground under it. A rocket or missile launcher (st 'back'): a dim backblast glow and its smoke behind the
+   rails. (wx, wy) the barrel tip and (gx, gy) the ground under it (world), ang the barrel's way on screen, fl the flash length (world px),
+   brake 1 for a muzzle brake. Effects Off: nothing; Low or the Battery saver: no ground dust, a smaller puff; reduced motion: the flash only. */
+function gunFx(wx, wy, gx, gy, ang, fl, o = {}){ const lv = fxLv(); if (!lv) return; const lo = lv < 2, now = performance.now(), back = o.st === 'back', ca = Math.cos(ang), sa = Math.sin(ang), a0 = o.a ?? 1;
+  MUZZ.push({wx, wy, ang:back ? ang + Math.PI : ang, wl:fl*(back ? 0.6 : 1), big:1, t0:now, a:a0*(back ? 0.55 : 1), d:back ? 160 : 115, brake:o.brake ? 1 : 0});
+  emit('flash', wx, wy, {ws:1, s0:fl*(back ? 0.35 : 0.5), s1:fl*0.2, life:back ? 160 : 110, vx:0, vy:0});
+  const k = back ? -1 : 1, sm = lo ? 0.75 : 1;
+  bsmPuff(wx + ca*fl*0.25*k, wy + sa*fl*0.15*k, {r0:0.18*fl*sm, r1:(back ? 1.1 : 0.85)*fl*sm, dur:back ? 2600 : 2400, vx:ca*0.5*k, vy:-0.55, tone:'grey', a:(lo ? 0.5 : 0.62)*a0});
+  if (!lo && !back) bsmPuff(gx + ca*fl*0.35, gy + sa*fl*0.2, {r0:0.25*fl, r1:1.05*fl, dur:1700, vx:ca*0.7, vy:-0.12, tone:'dust', a:0.38*a0, sq:0.5}); }
+// its flash (drawn with the muzzle stars, under the counters): fast in (20 ms), out by d ms; a white-hot core, a warm flame thrown forward,
+// the side jets of a muzzle brake. All additive, soft-edged, sized by the gun's flash length on screen (never under 3 px)
+function gunFlashDraw(m0, age){ const g = PG.ctx, [x, y] = PG.toScreen(m0.wx, m0.wy), L0 = Math.max(3, m0.wl*PG.view.s*0.55), u = age/m0.d, k = (u < 0.18 ? 0.55 + 0.45*u/0.18 : Math.pow(Math.max(0, 1 - (u - 0.18)/0.82), 1.6))*(m0.a ?? 1);
+  if (k < 0.01) return; g.save(); g.globalCompositeOperation = 'lighter'; const G0 = GLOW(), W0 = WGLOW(), gr = 1 + 0.35*u;
+  g.globalAlpha = 0.55*k; g.drawImage(G0, x - L0*1.5*gr, y - L0*1.5*gr, L0*3*gr, L0*3*gr);   // the warm light round it
+  g.translate(x, y); g.rotate(m0.ang);
+  g.globalAlpha = 0.95*k; g.drawImage(G0, -L0*0.25, -L0*0.42, L0*2.1*gr, L0*0.84);   // the flame thrown forward
+  g.globalAlpha = k; g.drawImage(W0, -L0*0.18, -L0*0.24, L0*1.0, L0*0.48);   // its white-hot core at the muzzle
+  if (m0.brake) for (const s of [-1, 1]){ g.save(); g.rotate(s*1.25); g.globalAlpha = 0.7*k; g.drawImage(G0, -L0*0.08, -L0*0.16, L0*0.85*gr, L0*0.32); g.restore(); }   // the muzzle brake's side jets
+  g.restore(); }
+// a shell from a gun figure that lands where a battle blast starts (index.html artCue): its own end is the blast, so it ends without one
+function gunShell(from, to, dur, a = 1){ const dist = Math.hypot(to[0] - from[0], to[1] - from[1]), pr = shot2('shell', from, to, {dur, arc:Math.max(4, Math.min(40, dist*0.45)), size:0.8, end:() => {}}); if (pr){ pr.a = a; pr.ws = true; } return pr; }
 // a side's own figures and the figures of everyone it is at war with in that battle
 const bfxOwn = c => { const M = BFX.pts.get(c.at); return M && M.get(c.owner) || null; };
 function bfxFoes(c){ const M = BFX.pts.get(c.at); if (!M) return null; let T = null; for (const [o, L] of M) if (o !== c.owner && atWar(o, c.owner)) T = T ? T.concat(L) : L; return T; }
@@ -1055,18 +1121,18 @@ function figVolley(c, main, now, F, T){
   VOLA = A0; const sh = (kind, to, o) => shoot(kind, [f.mx, f.my], to, Object.assign(o, {ws:true})), sh2 = (kind, to, o) => { const pr = shot2(kind, [f.mx, f.my], to, o); if (pr){ pr.a = A0; pr.ws = true; } return pr; };   // (ws: a figure's shot)
   const fsea = (() => { const q = tgt(); return seaAt(q[0], q[1]); })();
   if (!PG.muted && PG.AC && now - (PG.shotAt.last || 0) > 70){ PG.shotAt.last = now; PG.shotAt(sx, k === 'gun' || k === 'rocket' || k === 'ship' ? 'art' : k === 'barrel' || k === 'sam' ? 'tank' : 'inf'); }
-  const heavy = k === 'barrel' || k === 'gun' || k === 'ship' || k === 'rocket';
-  MUZZ.push({wx:f.mx, wy:f.my, ang:an, wl:f.fl, big:heavy ? 0.9 : 0.45, t0:now, a:A0});
-  emit('flash', f.mx, f.my, {ws:1, s0:f.fl*(heavy ? 0.9 : 0.7)*(1 + 0.5*nt0), s1:f.fl*0.3, life:heavy ? 110 : 70, vx:0, vy:0});
-  const fid = a.id;   // (in a battle the force already faces the enemy: tmForms)
+  const heavy = k === 'barrel' || k === 'gun' || k === 'ship' || k === 'rocket', fid = a.id;   // (in a battle the force already faces the enemy: tmForms)
+  const own = PG.gunFire && (k === 'gun' || k === 'barrel' || k === 'rocket' || k === 'sam') ? PG.gunFire(f.c.list[0].id, an, f.t) : null;   // (a gun figure that kicks and flashes itself, index.html GUNR: no star, recoil or muzzle puff here)
+  if (!own){ MUZZ.push({wx:f.mx, wy:f.my, ang:an, wl:f.fl, big:heavy ? 0.9 : 0.45, t0:now, a:A0});
+    emit('flash', f.mx, f.my, {ws:1, s0:f.fl*(heavy ? 0.9 : 0.7)*(1 + 0.5*nt0), s1:f.fl*0.3, life:heavy ? 110 : 70, vx:0, vy:0}); }
   if (k === 'rifle' || k === 'cannon'){ const n = k === 'cannon' ? 3 : 3 + (Math.random() < 0.5 ? 1 : 0);   // short bursts of tracer dots, dust kicked up round the enemy
     for (let i = 0; i < n; i++){ const to = tgt(Math.random() < 0.7 ? tq : T[Math.floor(Math.random()*T.length)]); sh('tracer', to, {dur:(130 + Math.random()*90)*(1 + dist/40), delay:i*(k === 'cannon' ? 110 : 60) + Math.random()*25, hit:k === 'cannon' && i === n - 1 ? 'small' : 'kick', dots:k === 'rifle'}); }
     if (main === 'at') sh('missile', tgt(), {dur:520 + dist*8, arc:0.6, hit:'small'}); snd('fire', k === 'cannon' ? 'tank' : 'gun', f.mx, f.my); }
-  else if (k === 'barrel'){ unitRecoil(fid, an, 3); emit('dust', f.wx - Math.cos(an)*0.4, f.wy - Math.sin(an)*0.3, {ws:1, s0:0.3*f.fl, s1:1*f.fl, life:700, vx:-Math.cos(an)*0.5, vy:-0.25});   // recoil, the muzzle flash on the side facing the enemy, a dust puff, a fast flat tracer
-    sh2('trc', tgt(), {dur:Math.min(500, 100 + dist*8), z:'M', sea:fsea, size:0.8}); if (!lo) bsmPuff(f.mx, f.my, {r0:0.35*f.fl, r1:1.1*f.fl, dur:2200, vx:Math.cos(an)*0.6, vy:-0.5, tone:'grey', a:0.75}); snd('fire', 'tank', f.mx, f.my); }
-  else if (k === 'gun'){ unitRecoil(fid, an, 5); snd('fire', 'art', f.mx, f.my); sh2('shell', tgt(), {dur:Math.max(1000, Math.min(3000, 900 + dist*40)), arc:Math.max(4, Math.min(40, dist*0.45)), z:'M', sea:fsea, size:0.8});   /* strong recoil, a high arc (1-3 s by distance) */ if (!lo){ bsmPuff(f.mx, f.my, {r0:0.3*f.fl, r1:1*f.fl, dur:2800, vx:Math.cos(an)*0.5, vy:-0.9, tone:'grey', a:0.8}); bsmPuff(f.wx, f.wy, {r0:0.25*f.fl, r1:0.8*f.fl, dur:1600, vx:(Math.random() - 0.5)*1.2, vy:-0.1, tone:'dust', a:0.55, sq:0.55}); } }
-  else if (k === 'rocket'){ const n = lo ? 6 : 6 + Math.floor(Math.random()*7); unitRecoil(fid, an, 2); snd('fire', 'rocket', f.mx, f.my);   // a ripple salvo of 6-12 rockets, 80 ms apart, impacts spread round the enemy
-    for (let i = 0; i < n; i++) sh2('rkt', tgt(T[Math.floor(Math.random()*T.length)]), {delay:i*80, dur:Math.max(900, Math.min(2600, 800 + dist*30)), arc:Math.max(3, Math.min(25, dist*0.35)), z:'M', sea:fsea, size:0.8}); if (!lo) bsmPuff(f.mx, f.my, {r0:0.3*f.fl, r1:1.2*f.fl, dur:2600, vx:-Math.cos(an)*0.8, vy:-0.3, tone:'grey', a:0.7}); }
+  else if (k === 'barrel'){ if (!own) unitRecoil(fid, an, 3); emit('dust', f.wx - Math.cos(an)*0.4, f.wy - Math.sin(an)*0.3, {ws:1, s0:0.3*f.fl, s1:1*f.fl, life:700, vx:-Math.cos(an)*0.5, vy:-0.25});   // recoil, the muzzle flash on the side facing the enemy, a dust puff, a fast flat tracer
+    sh2('trc', tgt(), {dur:Math.min(500, 100 + dist*8), z:'M', sea:fsea, size:0.8}); if (!lo && !own) bsmPuff(f.mx, f.my, {r0:0.35*f.fl, r1:1.1*f.fl, dur:2200, vx:Math.cos(an)*0.6, vy:-0.5, tone:'grey', a:0.75}); snd('fire', 'tank', f.mx, f.my); }
+  else if (k === 'gun'){ if (!own) unitRecoil(fid, an, 5); snd('fire', 'art', f.mx, f.my); sh2('shell', tgt(), {dur:Math.max(1000, Math.min(3000, 900 + dist*40)), arc:Math.max(4, Math.min(40, dist*0.45)), z:'M', sea:fsea, size:0.8});   /* strong recoil, a high arc (1-3 s by distance) */ if (!lo && !own){ bsmPuff(f.mx, f.my, {r0:0.3*f.fl, r1:1*f.fl, dur:2800, vx:Math.cos(an)*0.5, vy:-0.9, tone:'grey', a:0.8}); bsmPuff(f.wx, f.wy, {r0:0.25*f.fl, r1:0.8*f.fl, dur:1600, vx:(Math.random() - 0.5)*1.2, vy:-0.1, tone:'dust', a:0.55, sq:0.55}); } }
+  else if (k === 'rocket'){ const n = lo ? 6 : 6 + Math.floor(Math.random()*7); if (!own) unitRecoil(fid, an, 2); snd('fire', 'rocket', f.mx, f.my);   // a ripple salvo of 6-12 rockets, 80 ms apart, impacts spread round the enemy
+    for (let i = 0; i < n; i++) sh2('rkt', tgt(T[Math.floor(Math.random()*T.length)]), {delay:i*80, dur:Math.max(900, Math.min(2600, 800 + dist*30)), arc:Math.max(3, Math.min(25, dist*0.35)), z:'M', sea:fsea, size:0.8}); if (!lo && !own) bsmPuff(f.mx, f.my, {r0:0.3*f.fl, r1:1.2*f.fl, dur:2600, vx:-Math.cos(an)*0.8, vy:-0.3, tone:'grey', a:0.7}); }
   else if (k === 'sam') sh('missile', tgt(), {dur:700 + dist*8, arc:Math.max(3, dist*0.4), hit:'tank'});
   else if (k === 'ship'){ snd('fire', 'art', f.mx, f.my); for (let i = 0; i < (lo ? 1 : 2); i++) sh2('shell', tgt(), {delay:i*140, dur:Math.max(900, Math.min(2600, 700 + dist*30)), arc:Math.max(2, Math.min(25, dist*0.3)), z:'M', sea:fsea, size:0.8});   /* the gun flash, the ship rocks, shells arc in (white water at sea) */ if (!lo) bsmPuff(f.mx, f.my, {r0:0.3*f.fl, r1:0.9*f.fl, dur:2000, vy:-0.6, tone:'grey', a:0.7}); }
   VOLA = 1; return true; }
@@ -1409,14 +1475,15 @@ function cfxFire(w, A, B, o = {}){ const lv = fxLv(); if (!lv || w === 'recon') 
   const far = fxFar();
   if (far){ cqAdd(turn, () => { if (vis) flashAt(A[0], A[1], 0.6); }); const tt = turn + Math.min(2500, 300 + dist*20); cqAdd(tt, () => { const z = w === 'icbm' ? 'XL' : w === 'cruise' || w === 'ballistic' ? 'L' : w === 'inf' || w === 'swarm' ? 'S' : 'M';
       if (w === 'cruise' || w === 'ballistic' || w === 'icbm') strikeAt(w === 'icbm' ? 'icbm' : w === 'ballistic' ? 'bm' : 'cm', B[0], B[1], {bid, sea}); else impact(z, ...spot(1), {sea, kill, bid}); }); return true; }
+  const own = t => vis && o.aid != null && PG.gunFire ? PG.gunFire(o.aid, ang, t) : null;   // (a gun figure drawn on the map kicks and flashes itself, index.html GUNR: its barrel tip, world)
   const muzzle = (big, wl) => { if (!vis) return; MUZZ.push({wx:A[0], wy:A[1], ang, wl, big, t0:performance.now(), a:1}); emit('flash', A[0], A[1], {ws:1, s0:wl*1.6*big, s1:wl*0.5, life:120, vx:0, vy:0}); };
   switch (w){
-    case 'tank': cqAdd(turn, () => { muzzle(1, 1.1); unitRecoil(o.aid, ang, 3); if (vis) emit('dust', A[0] - Math.cos(ang)*0.6, A[1] - Math.sin(ang)*0.4, {ws:1, s0:0.5, s1:1.5, life:800, vx:-Math.cos(ang)*0.6, vy:-0.3}); snd('fire', 'tank', A[0], A[1]);
-      shot2('trc', from, spot(0.8), {dur:Math.max(260, Math.min(600, 120 + dist*14)), z:'M', sea, kill, bid}); }); break;
-    case 'art': cqAdd(turn, () => { muzzle(1.5, 1.5); unitRecoil(o.aid, ang, 5); if (vis && !lo) bsmPuff(A[0], A[1], {r0:0.5, r1:1.8, dur:2800, vx:Math.cos(ang)*0.5, vy:-0.9, tone:'grey', a:0.8}); snd('fire', 'art', A[0], A[1]);
-      shot2('shell', from, spot(1.2), {dur:Math.max(1000, Math.min(3000, 900 + dist*40)), arc:Math.max(4, Math.min(45, dist*0.42)), z:'M', sea, kill, bid, snd:'shell'}); }); break;   // a long shot takes longer to land (1-3 s)
+    case 'tank': cqAdd(turn, () => { const m = own('tank'); if (!m){ muzzle(1, 1.1); unitRecoil(o.aid, ang, 3); } if (vis) emit('dust', A[0] - Math.cos(ang)*0.6, A[1] - Math.sin(ang)*0.4, {ws:1, s0:0.5, s1:1.5, life:800, vx:-Math.cos(ang)*0.6, vy:-0.3}); snd('fire', 'tank', A[0], A[1]);
+      shot2('trc', m || from, spot(0.8), {dur:Math.max(260, Math.min(600, 120 + dist*14)), z:'M', sea, kill, bid}); }); break;
+    case 'art': cqAdd(turn, () => { const m = own('art'); if (!m){ muzzle(1.5, 1.5); unitRecoil(o.aid, ang, 5); if (vis && !lo) bsmPuff(A[0], A[1], {r0:0.5, r1:1.8, dur:2800, vx:Math.cos(ang)*0.5, vy:-0.9, tone:'grey', a:0.8}); } snd('fire', 'art', A[0], A[1]);
+      shot2('shell', m || from, spot(1.2), {dur:Math.max(1000, Math.min(3000, 900 + dist*40)), arc:Math.max(4, Math.min(45, dist*0.42)), z:'M', sea, kill, bid, snd:'shell'}); }); break;   // a long shot takes longer to land (1-3 s)
     case 'mlrs': { const n = lo ? 6 : 6 + Math.floor(Math.random()*7), du = Math.max(900, Math.min(2600, 800 + dist*30)), sp = Math.max(1.5, dist*0.07);   // a ripple salvo, 80 ms apart
-      cqAdd(turn, () => { unitRecoil(o.aid, ang, 2); if (vis && !lo) bsmPuff(A[0], A[1], {r0:0.5, r1:2.2, dur:3000, vx:-Math.cos(ang)*0.8, vy:-0.3, tone:'grey', a:0.7}); snd('fire', 'rocket', A[0], A[1]); });
+      cqAdd(turn, () => { if (own('mlrs')) return; unitRecoil(o.aid, ang, 2); if (vis && !lo) bsmPuff(A[0], A[1], {r0:0.5, r1:2.2, dur:3000, vx:-Math.cos(ang)*0.8, vy:-0.3, tone:'grey', a:0.7}); snd('fire', 'rocket', A[0], A[1]); });
       for (let i = 0; i < n; i++){ const T = spot(sp); cqAdd(turn + i*80, () => { muzzle(0.6, 0.7); shot2('rkt', [from[0] + (Math.random() - 0.5)*0.6, from[1] + (Math.random() - 0.5)*0.4], T, {dur:du, arc:Math.max(2, Math.min(28, dist*0.3)), z:'M', sea, kill:kill && i === n - 1, bid:i === 0 ? bid : null}); }); } break; }
     case 'inf': { const nb = lo ? 2 : 3; for (let b = 0; b < nb; b++) for (let i = 0; i < 4; i++){ const T = spot(0.9), last = b === nb - 1 && i === 3;
         cqAdd(turn + b*360 + i*60, () => { if (i === 0){ muzzle(0.5, 0.45); snd('fire', 'gun', A[0], A[1]); } shot2('dots', from, T, {dur:Math.max(200, Math.min(420, 90 + dist*8)), end:(x, y) => { kick(x, y, sea); if (last && !miss) impact('S', x, y, {sea, kill, bid}); }}); }); } break; }
@@ -1475,7 +1542,7 @@ function mslHitFx(E){ const m = E.m; if (!m || !G.P[m.to]) return; MSL.hit.set(m
 const mslTapAt = (x, y) => { let best = null, bd = Infinity; for (const T of MSL.taps){ if (x < T.x - T.r || x > T.x + T.r || y < T.y - T.r || y > T.y + T.r) continue; const d = Math.hypot(x - T.x, y - T.y); if (d < bd){ bd = d; best = T.m; } } return best; };
 function drawMissiles(now, vis){ MSL.on = 0; MSL.taps = []; const L = S.inflight; if (!L || !L.length){ if (MSL.seen.size) MSL.seen.clear(); return; } const g = PG.ctx, s = PG.view.s, lv = fxLv();
   const phone = PG.cw <= 600, zoomed = s*HS0 >= 16;
-  for (const m of L){ /*@TEST*/if (FXB && XB_MK[m.k]) xtWarm(XB_MK[m.k], true);/*@ENDTEST*/ const B = G.P[m.to], mine = S.owner[m.to] === PG.PLAYER || stationaryAt(m.to).some(b => b.owner === PG.PLAYER), Lk = mslLook(m.k), M = MISSILES[m.k] || MISSILES.bm, cm = M.car === 'cm';
+  for (const m of L){ if (FXB) xtWarm(xbKindOf(m), true); const B = G.P[m.to], mine = S.owner[m.to] === PG.PLAYER || stationaryAt(m.to).some(b => b.owner === PG.PLAYER), Lk = mslLook(m.k), M = MISSILES[m.k] || MISSILES.bm, cm = M.car === 'cm';
     if (!(m.owner === PG.PLAYER || mine || m.all || vis.has(m.to) || vis.has(m.from))) continue;   // (m.all: a nuclear missile, seen by every nation)
     const q0 = PG.missilePos(m), A = q0.A, first = !MSL.seen.has(m.id); if (first){ MSL.seen.set(m.id, now); if (MSL.seen.size > 200) MSL.seen.delete(MSL.seen.keys().next().value);
       if (lv && q0.t < 0.15 && (m.owner === PG.PLAYER || m.all || vis.has(m.from))){ for (let i = 0; i < (lv < 2 ? Lk.n/2 : Lk.n); i++) bsmPuff(A.x + (Math.random() - 0.5)*0.8*(Lk.n/4), A.y, {delay:i*150, r0:0.6, r1:Lk.puff, dur:m.k === 'nuc' ? 5200 : 4000, vy:-(0.8 + i*0.5), tone:'grey', a:0.8}); snd('fire', Lk.sfx, A.x, A.y, M.wmd === 'nuc'); }
@@ -1611,6 +1678,8 @@ return {/*@TEST*/setReact:v => { RX.on = !!v; },/*@ENDTEST*/ gfxReset, turnTo, m
   afxPuff,
   battleBadge,
   bfxFigure,
+  gunFx,
+  gunShell,
   bfxFoes,
   bfxOwn,
   drawBattleSmoke,

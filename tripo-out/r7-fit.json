@@ -135,9 +135,6 @@
   "gunAbove": "bow",
   "tint": 0.51
  },
- "mlrs-europe": {
-  "yaw": 4.712389
- },
  "mmad-merc": {
   "tint": 0.86
  },
@@ -299,5 +296,11 @@
  },
  "stealth-export": {
   "tint": 0.47
+ },
+ "mlrs-east": {
+  "yaw": 4.712389
+ },
+ "mlrs-europe": {
+  "yaw": 4.712389
  }
 }

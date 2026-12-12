@@ -246,8 +246,8 @@ The Gemini tiles are the default for the v85 look. No picture was redone or reto
   table "Families per building" says, with these details: industrial sheds `all-oldbrick` about 1 in 4 (else `all-metal`); glass towers
   15 and over `all-glass2` about half the time; offices `all-ribbon` 1 in 5 of the mid blocks, `all-stone` 1 in 4 of the high blocks;
   `r-all-plant` on half the low blocks, all glass towers and the high blocks. Domed halls and stadiums: no tile.
-- **Not used:** `c85r-all-skylight` (it reads as a window wall) and `c85crane-mobile` (flagged; the tower crane is the one in the
-  construction option `?cons=g`; the luffing crane is not used either).
+- **Not used:** `c85r-all-skylight` (it reads as a window wall) and `c85crane-mobile` (flagged; the tower crane was the one in the
+  construction option `?cons=g`, removed 12 Dec; the luffing crane was not used either).
 - **Zoom.** As the mock: the tiles come in with the roof rims (kR) and fade in with them; each tile has halved copies so a small wall
   never shimmers.
 
@@ -275,15 +275,88 @@ the `*-low`, `*-mid` and `*-high` tiles (taking a band out of these would change
 count and `all-ribbon`'s uneven bands. The sheet `python3 -I tools/c85-tile-cuts.py <out.jpg>` shows each tile with its band and ground
 floor marked and a wall of 6 storeys by 8 bays built from it as the game does.
 
-## Point 10: construction options (`?cons=1|2|3|g`; default off: today's look)
+## Point 10: construction (decided 12 Dec; the options are gone)
 
-Behind a flag, default off (today's Gemini site pictures, crane and yellow progress ring stay). With `?cons=`:
-- the yellow progress circle is gone; the progress shows in the build itself: a dug plot and slab, a concrete frame rising storey by
-  storey with the progress, scaffolding with green netting around it (from 8 to 97 percent), the top storeys open;
-- a crane behind it: `1` a yellow tower crane slewing slowly with its trolley, hook and load; `2` a red and white luffing crane whose jib
-  rises and falls; `3` a mobile crane truck with its boom lifting; `g` the Gemini tower crane picture (from this batch; code crane 1 until
-  it has loaded);
-- a tipper driving to and fro and a mixer with its drum turning (until 85 percent), dust puffs now and then;
-- a level going up on a finished building gets the same code crane behind it (in place of the picture crane);
-- in Battery saver (and with reduced motion) nothing moves: the crane, trucks and drum stand still and no dust is drawn.
-The crane picture cost nothing extra (in the $2.41 above). Shots: `node tools/cons-shots.js <out> [--modes none,1,2,3,g] [--pf ...]`.
+The owner's words, 12 Dec: "C2, construction: keep today's stages (dirt pad, then the concrete frame going up, with today's crane), but
+sharper, with more pixels. Take out the yellow ring. Drop options 1, 2, 3 and g."
+- The `?cons=1|2|3|g` options and their code (the code-drawn site, the three code cranes, the Gemini crane picture's use, the trucks and
+  dust) are removed. The atlas's `c85crane-*` tiles stay in the atlas, unused.
+- Today's stages stay: the dug plot (bnSiteGround), then the three site pictures `bn-build-1..3` (the dug site with its crane, the frame in
+  scaffolding, the bare frame) with the cross-fade and the puff of dust, and the picture crane behind a level going up.
+- Sharper: the pictures are cut again from the 1024 px sources (assets/art-src/ba-construction-1..3.png) at 768 px on the long side (were
+  256) by `python3 -I tools/cutout-angled.py assets/art-src assets/art ba-construction-1 ba-construction-2 ba-construction-3 --px=768
+  --meta=tools/bn-meta.json --embed` (same cut, same anchors); the crane `bn-crane` at 400 px (was 160) by tools/crop-crane.py. The map's
+  picture cache (bnPic) makes them at the device-pixel size, up to the file's size, so a phone at 3x no longer stretches a 256 px picture.
+- The yellow progress ring is gone everywhere (the building sites, the Mercenary Outpost's and Field Hospital's sites, a level going up). The
+  progress shows in the building's panel row; no new UI.
+- Video of a build from dirt pad to finished: shots-cityfix-1212 (not committed).
+
+## Round 2 (12 December, job ctex2-1212): bolder tiles that read at the play zoom
+
+Owner, 12 Dec (C5 answer, verbatim): "C5: textured v85 wins. Make the textures stronger: bolder, more detailed walls and roofs, clearer windows,
+roof tiles and regional colours, so they show at normal zoom, not only zoomed right in. This covers C3 and C4: redo every weak tile, and don't let
+them come out darker than plain v85. The Gemini cost is fine, don't stop to ask."
+
+### The new pictures (all 50 tiles the game uses; one batch, no automatic redo)
+
+- Every wall and roof tile the game uses was drawn again (50: the 36 weak ones and the 14 that passed, which were as pale and fine-grained as
+  the weak ones and did not read at the play zoom either; `c85r-all-skylight` is not used, so not redrawn; the cranes are not part of this).
+  Words: tools/gen-art.py "ROUND 2" (`C85_FACADE`, `C85_FACADE_GF` for houses and shops, `C85_ROOF`, the subjects; the first round's words
+  are kept there as `*_V1` and in the tables above). What changed in the words: **bold and graphic, readable at 24 px** (16 px for roofs);
+  large windows (half a bay by half a storey) of very dark glass with thick light frames and sills; **one clear, medium-light regional wall
+  colour** (not white, not pale grey); every storey and bay identical; for houses and shops two storeys, each exactly half the square, the
+  ground floor below. Regional colours by region, for example: west warm cream, honey-buff brick, terracotta roofs in 8 rows; east ochre
+  Stalin-era render, light grey panel blocks with blue or red tile bands, green standing-seam metal roofs; mena sand and limestone with
+  turquoise shutters and wooden screens, roof terraces with water tanks; asia white tile cladding with air-conditioners, blue-grey glazed
+  roofs, rooftop solar heaters; warm coral, apricot and turquoise render with green shutters, orange barrel tiles; africa terracotta-orange
+  and pale yellow render with white grilles and blue doors, rust-and-grey corrugated roofs, black water tanks.
+- Made with `python3 -I tools/gen-art.py --batch --review <C85_NAMES2>`; the new pictures sit next to the first ones as
+  `assets/art-src/ba-c85*.v2.png`. **Cost: 50 pictures about $2.16 + 17 checks about $0.05 = about $2.22** (gen-art-log.jsonl). The batch was
+  sent while the tool's estimate was under the $5 floor (the owner's "the Gemini cost is fine"); the owner's real balance came in afterwards
+  ($25.96 after his top-up) and the guard was re-based on it, so the spend is inside it. The checks of the last 33 were not run (stopped to
+  spend nothing more at the time); every tile was looked at by eye instead.
+- Judged by eye (sheets in the job's shots): all 50 kept, none redrawn. The checker's flags were small stylised shadows under the sills
+  (harmless with the new blend), storey counts and edges that do not tile (both solved by the cut below), `west-shop` drawn with two storeys
+  over the shops (only the one above them is used).
+
+### Each tile cut to its exact repeat (tools/c85-prep.py, no API call)
+
+Gemini's walls are regular, but their edges rarely tile and the storey count drifts. `tools/c85-prep.py` measures each picture's own rhythm
+(autocorrelation of its rows' and columns' brightness) and cuts a block of exactly **2 storeys by 2 bays** from the middle, its edges in the light
+wall between window rows and between windows, so it repeats with no seam and a wall's foot is a floor line. Houses and shops: the line between
+the storeys is found near the middle; the upper storey (blended top to bottom over a few rows) is the band that repeats, the ground floor is drawn
+once at the foot (no repeated doors or shop fronts, as before); left and right edges blended over a narrow strip. The warehouse wall (two
+storeys in the picture, too tall to measure) is used whole, edges blended. Roofs: a whole number of their rows, sheets or joints is cut from the
+middle (a roof with no clear rhythm is made seamless by blending with itself shifted by half). Out: `assets/art-src/c85-prep/<name>.png` and the
+notes `assets/art-src/c85-prep.json`; `tools/build-c85-atlas.py` takes the cut tiles and prints the new `C85_CUT` (walls `[2, 0, 256, 2, 0]`,
+houses `[2, 0, 128, 1, 128]`, shops `[4, 0, 128, 1, 128]`, warehouse `[4, 0, 256, 2, 0]`). The sheet keeps its layout (same rectangles,
+`C85_ATLAS` unchanged), one webp, about 415 KB (was 484 KB).
+
+### How the tiles are laid now (index.html, CTEX)
+
+- **Blend: 'hard-light' instead of 'multiply'.** Multiply can only darken, which is why the first round read darker than plain v85. Each tile is
+  now a detail layer whose middle tone is brought to 0.5, where hard-light leaves the wall as it is: the town keeps its colours, its grade and
+  the sun on each face, the dark glass and joints darken, the frames, sills and slabs lighten, and the tile's regional hue tints the surface
+  (kept moderate: `CTEX_SAT` walls 0.6, roofs 0.5 of the picture's own colour; `CTEX_AMP` tones the lights down more than the darks, roofs
+  calmer than walls).
+- **Never darker than plain:** each copy of a tile is lifted (the same amount on every channel) until a mid-tone wall under it comes out
+  `CTEX_LIFT` = 1.015 times as light as without it (`ctexTone`).
+- **Readable at the play zoom:** the far copies (halvings) of a wall tile get more contrast the more they are shrunk (`CTEX_BOOST` 1 to 1.7:
+  what averaging takes out of a window grid); where a storey would be under 4.5 bake px the window rhythm is laid twice (four times) as big
+  (`CTEX_SMIN`), and a pitched roof's rows are laid at 4 of length a tile (was 1.5) and doubled where a tile would be under 22 bake px
+  (`CTEX_RMIN`), so windows and roof rows stay a few px instead of greying out. Flat roofs keep their size and no extra contrast (calm).
+- Unchanged: shapes, sizes, layout, levels, the families per building (`ctexFamG`), the fade-in with the roof rims (kR), `?ctex=0` (plain v85),
+  `?ctex=mock`, `?city=v88`.
+
+### Measured (12 December)
+
+- **Brightness, textured against plain v85 (`?ctex=0`), same views** (mean luminance 0-255 of the pixels the textures change; local noon;
+  desktop 1600x900 at 2x / phone): Ankara hex 100, 146.8, 240: +11.0, +12.4, +13.6 / +12.5, +12.7, +13.9; Istanbul +11.2, +12.2, +14.5 /
+  +12.4, +13.6, +15.7; Brussels +12.5, +12.5, +14.1 / +13.0, +13.5, +14.8; Seoul +12.1, +12.6, +13.5 / +14.2, +10.4, +15.8; Lagos +4.0, +3.3,
+  +13.0 / +9.1, +14.1, +15.7. Never darker; the whole-screen mean is also at or above plain in every view. The first round's textures were 5 to
+  10 darker than plain in the same views. At the opening zoom the textures are not drawn yet (as before), so that view is unchanged.
+- **Phone frame time** (emulated iPhone 14 Pro, CPU slowed 4x, Istanbul at hex 146.8, pan + redraw + 1-pixel read, 3 runs x 85 frames, run
+  twice each, alternating, on a busy machine): first round 51.6 and 42.6 ms median (95%: 135 and 119 ms); round 2 45.7 and 51.0 ms (95%: 139
+  and 151 ms). The same within the noise of the machine: the tiles are laid once into the town bakes, and a hard-light copy costs what a
+  multiply copy did.
+- Checks: golden `node tools/split-golden.js 10 12345` the same; the browser shots with no page errors; `node tools/build.js --cloudflare` passes.

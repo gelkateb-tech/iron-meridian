@@ -1,0 +1,3 @@
+FLAG
+- Point 2: Pattern does not tile seamlessly vertically; bottom balcony is truncated without matching the top edge.
+- Point 3: Visible directional cast shadows inside the window recesses and under the sills.

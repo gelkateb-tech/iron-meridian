@@ -1,0 +1,2 @@
+FLAG
+- 3. LIGHT: Stylized cast shadows appear beneath all window frames, moldings, and trim.

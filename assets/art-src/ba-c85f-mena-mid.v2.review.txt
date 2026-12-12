@@ -1,0 +1,3 @@
+FLAG
+- Point 2: Windows alternate mullion positions across bays rather than being completely identical.
+- Point 3: Visible directional cast shadows appear beneath frames and inside window recesses.

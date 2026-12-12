@@ -1,0 +1,2 @@
+FLAG
+- 1. SUBJECT: Shows two rows of upper windows instead of a single upper storey with two windows per shop.

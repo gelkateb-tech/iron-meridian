@@ -1,0 +1,2 @@
+FLAG
+- Point 2: Upper windows are not vertically centered in the top half, leaving uneven space above them.

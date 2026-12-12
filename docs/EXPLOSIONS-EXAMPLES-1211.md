@@ -14,7 +14,8 @@ Owner, 11 December 02:02, point 1 (verbatim):
 > - Tap a missile in flight like a unit: a card with its type, owner, warhead (enemy ones too), target, time to impact and HP.
 > - Show me examples in the game, desktop and phone, before you build them all.
 
-Status: **examples built behind the test switch, waiting for the owner's look.** Nothing changes in the game by default. Branch `fx-examples-1211`
+Status: **built into the game on 12 December (job fx-live-1212, section 10)**: every real missile strike and battle uses these looks by default;
+`?fxb=0` shows the earlier ones for comparison. (Round 2 itself was on branch `fx-examples-1211`
 (from `claude/compassionate-cray-r5zl80`, on top of the 10 December examples in docs/EXPLOSIONS-PLAN-1210.md, which this round replaces).
 
 ## 1. Blender in the cloud
@@ -38,8 +39,8 @@ The sheet: `assets/art/fxb-sheet.webp`, 2048 x 2048, four flipbooks of 16 frames
 | 5-6 | gas: a low rolling cloud | the chemical gas, graded to vivid acid yellow-green |
 | 7-8 | the mushroom's cap: a rolling ring of cloud with a domed top, glowing orange underneath at first, then brown-grey | the mushroom cloud |
 
-Size: 0.95 MiB (978 KB, WebP), far under the 25 MiB limit. It is fetched only when the examples are on (never in a normal game): **the phone
-load does not grow today.** Once the looks are built into the game it adds 0.95 MiB once (cached after). Memory: the decoded sheet (16 MiB)
+Size: 0.95 MiB (978 KB, WebP), far under the 25 MiB limit. It was fetched only when the examples were on (since 12 December every game loads it: section 10); it adds 0.95 MiB to the
+first load (cached after). Memory: the decoded sheet (16 MiB)
 plus the tinted copies made as tones are first used, 4.25 MiB each (measured on the phone: 34 MiB after a nuclear strike, 55 MiB after a
 nuclear strike and a battle). For the build-out: drop copies unused for a while and re-make them when needed (no change to the look).
 
@@ -125,7 +126,7 @@ never go into git):
 Not deleted from here (a session cannot delete branches on GitHub). The owner deletes it on github.com: the repository's **Branches** page,
 `fx-video`, the bin icon. Nothing from it is used (docs/EXPLOSIONS-PLAN-1210.md section 1).
 
-## 7. Questions for the owner (looks: his call, rule C)
+## 7. Questions for the owner (answered 12 December: see "Choices made" below)
 
 Each is a look I picked by the obvious reading of the owner's words; the examples show my pick. One at a time when they are asked:
 1. **Battle blasts: whose weapon?** The examples show the weapon of the side **firing** (tanks firing: cannon blasts on the enemy; infantry
@@ -145,10 +146,30 @@ Each is a look I picked by the obvious reading of the owner's words; the example
    phone default for these too?
 9. **Sounds**: how will you hand the files over (a private GitHub repository, as proposed in section 5, or another way)?
 
+### Choices made (12 December, job fx-live-1212)
+
+The owner, 12 December: no look questions; take the recommended option, and where there is no clear pick, the one closest to Conflict of Nations.
+1. **Whose weapon:** the side **firing**. The owner said so himself ("Battle blasts follow the shooter's weapon"). Aircraft and drones no longer
+   borrow the shell bursts: they drop a stick of bombs (the full list in section 10).
+2. **Textures:** kept as rendered (white-hot fireball, orange, deep red, black smoke; soft billowing smoke). Realistic and readable at map
+   scale, like CoN's strike art; dirtier would muddy on the dark map, cartoonish would clash with the realistic units and cities.
+3. **Chemical:** kept (acid yellow-green, 16 bomblets ballistic, 11 cruise, the cloud about 28 s, then the hazard outline). The green gas cloud is
+   what CoN players know a chemical strike by; the time matches the rules' zone taking over.
+4. **Nuclear:** kept (the dome about two provinces across, the mushroom as is, fallout about 17 s). Big enough to read as the game's biggest
+   weapon at play zoom without hiding the whole front; it fades into the radiation zone the rules show.
+5. **Cruise conventional:** kept thrown forward along its heading. It comes in flat, so the blast reads as the missile's own; a round one would
+   look like a ballistic hit.
+6. **Muzzle flashes:** kept about two and a half blast widths back towards the shooter. On the counter itself they would hide its number and
+   flag; there they read as fire coming from the shooter's side.
+7. **Infantry dust:** kept pale sand. It is the only dust colour that reads on the battle's red tint.
+8. **Phone:** Effects Low stays the phone default for these too (shorter blasts, no tall smoke column). The busy-war timing (section 10) shows
+   the new looks cost no more than the old ones on Low.
+9. **Sounds:** a private GitHub repository, as proposed in section 5: the licence forbids republishing the raw files and the game's
+   repository is public, so the raw files must never touch it; a private repository is the simplest safe hand-over from a Mac.
+
 ## 8. Next steps (not built here)
 
-1. **The owner's look** on these examples (section 7), then fold them into the normal path (no switch): look work across fx.js and
-   index.html, then the checks and shots.
+1. ~~The owner's look, then fold them into the normal path~~: done 12 December (section 10).
 2. **Sounds**: once the raw files are in the private repository, trim and mix the three booms, wire one to each warhead (the owner hears them
    in the game before anything is kept).
 3. **Tap a missile in flight like a unit** (plan): today a tap on a missile shows a small tip (`mslTip` in index.html: name, HP, from, to,
@@ -181,3 +202,62 @@ with the code-drawn sprites, a visible change. Phone memory (iPhone 13 emulation
 | Nuclear + battle: peak / end | 71.0 / 71.0 | 62.0 / 62.0 |
 | After 30 s idle / 60 s idle | 71.0 / 71.0 | 16.0 / 16.0 |
 `node .test/fx-examples-rec.js <page> <out> phone --mem`; frame times with `--speed --again --cpu 4`.
+
+## 10. In the game (job fx-live-1212, 12 December)
+
+Owner, 12 December (verbatim):
+> Explosions: turn them on in the real game, not only as examples, so I see them in play. Battle blasts follow the shooter's weapon.
+
+> VIDEOS, NOT FRAME-BY-FRAME: from now on, show me anything that moves as a short video (MP4), not as frame-by-frame sheets. Start with the explosions: one short clip each for the ballistic missile (conventional, chemical, nuclear), the cruise missile, the ICBM and the battle blasts (tank, infantry, artillery, naval), desktop and phone.
+
+What changed:
+- **On by default.** The examples' code is no longer test-only (fx.js, "THE GAME'S EXPLOSIONS"): real missile strikes (index.html `fxMissile`),
+  the warhead event (`fxWarhead`: the ICBM, which the rules do not have yet) and the hourly battle blasts (`battleBlasts`) use the new looks.
+  The other combat blasts (a destroyed force, a building hit, a raid) keep their shapes with the Blender fire and smoke textures on them.
+- **The earlier looks for comparison:** open the page with `?fxb=0` (or `?fxb=1` to force the new ones), or switch "New explosion looks" off
+  in the Developer panel's Explosions section (this browser tab only). The panel's buttons stay as test tools (new: Rockets, Helicopter, Bombs);
+  the globe mock-up stays test-only.
+- **The sheet** (assets/art/fxb-sheet.webp, 0.95 MiB) now loads with the page, at low priority; until it arrives the code-drawn sprites stand in.
+- Unchanged: Effects High / Low / Off (Off: no blasts; phones default to Low), the Battery saver (fewer parts, lower caps), reduced motion
+  (no sparks or ground ripple, a softer flash), the caps and off-screen culling, and the texture cache of section 9 (it works the same in play:
+  copies dropped after 25 s unused, re-made ahead of the next blast of that kind, and while a missile is in flight).
+- **The warhead in one place:** `fxWarheadOf(strike)` in fx.js returns `'conv' | 'chem' | 'nuke'` from what the game has today (the missile
+  type's warhead, MISSILES[k].wmd; the ICBM is nuclear). Both the new looks and `?fxb=0` pick the strike effect through it (with the missile's
+  body, cruise / ballistic / ICBM, from `fxBodyOf`), so the warhead job changes only that function.
+- No rule touched: the golden is the same.
+
+**Battle blasts follow the shooter's weapon.** Each blast on a side shows the weapon of a side firing at it, picked by firepower (count times
+attack), so a mixed force shows each of its weapons in proportion, fired from the enemy's side (fx.js `xbBlastK`):
+| Shooter | Blast |
+|---|---|
+| Main Battle Tank, Infantry Fighting Vehicle (any other armour) | Tank cannon: muzzle blast at the shooter, the shell's streak, a fireball, black smoke, sparks |
+| Motorized Infantry, Special Forces, Paratroopers, Marines, Contract Riflemen, Contract Guards, Mobile Jammer (any other soft unit) | Infantry gunfire: muzzles flickering along the line, tracers, pale dust kicked up |
+| Mobile Anti-Air Gun | Gunfire (its rapid tracer fire) |
+| Mobile Artillery | Artillery: two or three shells, earth thrown up, a dust skirt (white water columns at sea) |
+| Rocket Artillery; Mobile SAM, Contract Air Defence (their missiles fired at the ground) | Rocket salvo (new): a ripple of six streaks from the launchers' side, a row of smaller bursts |
+| Attack Helicopter | Helicopter (new): rockets and a gun burst from the air behind the target |
+| Strike Fighter, Air Superiority Fighter, Heavy Bomber, Stealth Bomber, Maritime Patrol Aircraft, Strike Drone, Swarm Drones, Contract Drone Team | Bombs (new): a stick of two or three falling along the run, each a bigger fireball and earth (water at sea), black smoke |
+| Frigate, Submarine, Cruiser, Aircraft Carrier (every warship) | Naval guns: two guns' blasts and cordite smoke, shell streaks, tall white splashes at sea (earth on land), one hit |
+| Recon UAV, AWACS (no attack) | none of their own: the side's other weapons |
+
+**Phone speed in a busy war** (iPhone 13 emulation, CPU slowed 4x, headless Chrome with software graphics: a rough guide only; draw plus a
+1-pixel read each frame, 8 s at game speed 3, four battles on screen round Dresden (tanks, infantry, artillery, a mixed force) and a cruise
+missile landing among them; Effects Low, the phone default). Two runs, the second in the reverse order; the shared machine is noisy:
+| | Earlier looks (?fxb=0) | New looks |
+|---|---|---|
+| Run 1: median / 95% / mean | 118.8 / 287.6 / 148.5 ms | 92.9 / 243.1 / 129.0 ms |
+| Run 2 (new first): median / 95% / mean | 119.6 / 214.0 / 138.0 ms | 108.4 / 218.1 / 136.8 ms |
+| Texture memory, peak | none | 42 MiB (the decoded sheet 16 MiB and the tinted copies) |
+
+The new looks cost no more than the old ones (within the noise; the single worst frame, about 2.1 to 2.5 s in both, is the first frame after
+the forces appear, not the effects), so nothing was cut. `node .test/fx-live-rec.js .test/page.html <out> phone --speed --cpu 4 [--rev]`.
+
+**Videos** (MP4, H.264, 30 frames a second, recorded from the real game on a fixed time step so they play at true speed; not committed):
+`shots-fx-live-1212/` in this job's worktree, `<clip>-desktop.mp4` (1600 x 900) and `<clip>-phone.mp4` (iPhone 13, 780 x 1688): ballistic-conventional,
+ballistic-chemical, ballistic-nuclear, cruise, icbm, battle-tank, battle-infantry, battle-artillery, battle-naval. Each is the game's own path:
+Poland and Germany at war, a real missile launched by the rules from a Polish silo at Dresden, flying its hours and landing near noon (the clip
+starts on its last stretch of flight); the ICBM through the warhead event; real battles between Polish and German forces of one kind each
+(naval: frigates and cruisers off Gdańsk), at game speed 3. `node .test/fx-live-rec.js .test/page.html <out> [desktop|phone|both] [--only a,b] [--fxb 0]`.
+The phone clips are framed at about half the desktop zoom (a battle a little left of centre, so both forces show beside the map buttons) and
+play at the phone's default Effects Low. All 18 clips: no page errors. The three new battle looks (rockets, helicopter, bombs, on land and at
+sea), which the clips do not show, were checked the same way through the developer entry (`--extra`): no page errors, desktop and phone.
