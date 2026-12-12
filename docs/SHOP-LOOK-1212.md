@@ -31,9 +31,9 @@ The owner's rule of 12 December 07:04: no new Gemini art. This branch:
 
 Today's War Cabinet picture (`lb-sub-badge.webp`, `lb-ic-sub*.webp`) is no longer shown (owner: too close to CoN's) but stays in the repo, unchanged. Every new picture the shop needs is a row in docs/MAC-BLENDER-QUEUE.md (10a-10d).
 
-## 3. Checks (on master e0c98ae5 + this branch)
+## 3. Checks (on master 1ff32176 + this branch, after the owner's OK changes)
 - `node tools/split-golden.js 10 12345`: GOLDEN same.
-- `.test/lobby-screens.js`: ALL PASS.
+- `.test/lobby-screens.js`: ALL PASS (219).
 - `node tools/build.js --cloudflare`: public build OK.
 - `.test/public-smoke.js`: OK.
 
