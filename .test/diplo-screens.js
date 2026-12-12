@@ -22,7 +22,7 @@ const W = +(process.argv[2] || 440), H = +(process.argv[3] || 900), PHONE = W <=
     for (const nm of ['Canada', 'Mexico', 'Japan', 'United Kingdom']) tradeOpen(me, I[nm]);
     setEmbargo(me, I.Cuba, true); setEmbargo(I.Canada, I.Argentina, true);
     const ven = G.P.filter(P => !P.sea && S.owner[P.id] === I.Venezuela && !isCapital(P.id)).sort((a, b) => (b.city ? 1 : 0) - (a.city ? 1 : 0) || a.id - b.id).slice(0, 2); for (const P of ven) S.owner[P.id] = me;
-    msgSend(me, I.France, 'Hello.'); offerSeat(me, I.Brazil, 'pass'); aiProposeTrade(I.Japan, me);
+    msgSend(me, I.France, 'Hello.'); offerSeat(me, I.Brazil, 'pass'); for (const k of MKT_K) S.nations[I.Japan][k] = Math.max(S.nations[I.Japan][k], 100*MKT_LOT); aiProposeTrade(I.Japan, me);   // (Japan must hold 2 lots of whatever it picks, or it proposes nothing: stock, not luck, decides)
     const col = G.P.filter(P => !P.sea && S.owner[P.id] === I.Colombia && !isCapital(P.id)).sort((a, b) => (b.city ? 1 : 0) - (a.city ? 1 : 0) || a.id - b.id)[0]; S.owner[col.id] = me; terrOffer(me, I.Colombia, col.id, Math.floor(S.nations[I.Colombia].cash/5)*5);
     devPerson(I.Germany, true); devWrite(I.Germany, me); devOffer(I.Germany, me); devPerson(I.Poland, true); devWrite(I.Poland, me); muteSet(me, I.Poland, true);
     declareWar(I.Iran, me);   // (a war declared on you: its red card pins the thread)
