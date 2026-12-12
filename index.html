@@ -6839,6 +6839,7 @@ const FXH = {get AC(){ return AC; }, get fireTick(){ return fireTick; }, gOver:(
   get TM_SIN_EL(){ return TM_SIN_EL; },
   get acc(){ return acc; },
   get afxReduced(){ return afxReduced; },
+  get gunFire(){ return gunFire; },
   get animAmb(){ return animAmb; },
   get animFast(){ return animFast; },
   get booted(){ return booted; },
@@ -6867,7 +6868,7 @@ const FXH = {get AC(){ return AC; }, get fireTick(){ return fireTick; }, gOver:(
   get wrapSX(){ return wrapSX; },
   get zx(){ return zx; }};
 const FXM = window.IMFX(FXH);
-const {AFX, BFX, BSM, CLPOS, FXG, FXW, GLOW, MUZZ, PART, PROJ, SCORCH, SPR, WFX, WRECKS, afxAmbient, drawCityFire, afxCrater, afxMark, afxPuff, battleBadge, bfxFigure, bfxFoes, bfxOwn, drawBattleSmoke, drawCraters, drawParticlesOver, drawParticlesUnder, drawTrailDust, drawWFX, drawWFXFlash, emit, explode, figVolley, fxOff, fxRetire, fxh, lastDust, plateBoxes, plateClipOn, shoot, softSprite, volley, wfxCap, wfxCover, wfxFire, wfxRing, wfxScorch, wfxSmoke, wfxStart, wfxStrike, fxLv, bigShake, flightStep, orderMark, drawMarks, tapCombat, fxStats, cfxFire, weaponOf, airImg, intercept, impact, destroyed, unitAnim, unitHitMark, unitFace, unitHit, drawMissiles, drawWarn, cqRun, wdx, turnTo, moveFig} = FXM;
+const {AFX, BFX, BSM, CLPOS, FXG, FXW, GLOW, MUZZ, PART, PROJ, SCORCH, SPR, WFX, WRECKS, afxAmbient, drawCityFire, afxCrater, afxMark, afxPuff, battleBadge, bfxFigure, bfxFoes, bfxOwn, gunFx, gunShell, drawBattleSmoke, drawCraters, drawParticlesOver, drawParticlesUnder, drawTrailDust, drawWFX, drawWFXFlash, emit, explode, figVolley, fxOff, fxRetire, fxh, lastDust, plateBoxes, plateClipOn, shoot, softSprite, volley, wfxCap, wfxCover, wfxFire, wfxRing, wfxScorch, wfxSmoke, wfxStart, wfxStrike, fxLv, bigShake, flightStep, orderMark, drawMarks, tapCombat, fxStats, cfxFire, weaponOf, airImg, intercept, impact, destroyed, unitAnim, unitHitMark, unitFace, unitHit, drawMissiles, drawWarn, cqRun, wdx, turnTo, moveFig} = FXM;
 // a city's glow at night: warm amber, never white; peaked at the city's point and fading out well inside its own radius (cityNightR)
 let CGLOWC = null; const CGLOW = () => CGLOWC || (CGLOWC = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   gr.addColorStop(0, 'rgba(255,204,138,1)'); gr.addColorStop(0.16, 'rgba(255,186,110,.6)'); gr.addColorStop(0.42, 'rgba(248,158,74,.2)'); gr.addColorStop(0.72, 'rgba(232,128,46,.05)'); gr.addColorStop(1, 'rgba(220,110,30,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c; })());
@@ -9138,6 +9139,30 @@ function figMan(ang, s, fight, id){ const P = FIG_MANP[fight ? 'fight' : 'rest']
   let bi = 0; for (let i = 1; i < P.length; i++) if (sc(i) > sc(bi)) bi = i;
   const E = FIGMN.get(key); if (E != null && E !== bi && sc(E) > sc(bi) - 0.3) bi = E; FIGMN.set(key, bi); if (FIGMN.size > 2000) FIGMN.clear();
   const [x, y] = at(P[bi]); return {dx:x*s, dy:y*s, s:s*FIG_MAN, back:y < 0}; }
+/* ---- GUN RECOIL (job recoil-1212, owner 2026-12-12 01:50 "ARTILLERY RECOIL plus muzzle flash in code"; docs/SMALL-MOVEMENTS-1212.md) ----
+   A gun figure fires when its shell actually leaves (the battle fire, fx.js figVolley; a ranged shot, cfxFire; the battle blasts of a side's
+   artillery, artCue), never on a loop: it kicks back along its facing and eases forward (kick in 40 ms, back in GUNR.back ms: 250-400 ms in
+   all), and on the first frame drawn after the shot its barrel tip throws a flash, the ground lights up and a small puff of gun smoke drifts off
+   (fx.js gunFx). The Tripo sheet's own firing frames (the gun's flash and a 0.32 m kick baked in, tools/tripo-render.js tankFire) show for the
+   first 170 ms and the drawn offset makes up the rest of the kick, so the motion is one smooth curve; between shots the figure stands in its
+   resting frame (until now the firing frames looped in every battle, flashing whether a shell left or not). Effects Off: none of it; reduced
+   motion: the flash only, no kick and the resting frame. ?recoil=0 shows the earlier look (the looping frames, the counter's kick), for comparisons.
+   ?mv=tank,rock: prototypes of the same for the tank's cannon and the rocket and SAM launchers' rock (off by default: shown only in the job's
+   videos until the owner says yes). GUNR per model type: kick (m), back (ms), the barrel tip [forward, height] (m, as fx.js BFX_GUN), the flash
+   length (m), the baked frames' kick (m) and their times (ms), the flash style */
+const RECOIL = !/[?&]recoil=0\b/.test(location.search), MV = new Set(((location.search.match(/[?&]mv=([\w,]+)/) || [])[1] || '').split(','));
+const GFT = [45, 100, 170, 260], GFR = [90, 200, 320, 440];   // (the firing frames' ends: a gun's, a launcher's slower rock)
+const GUNR = {art:{on:RECOIL, kick:0.42, back:330, mz:[5.3, 3.3], fl:4, bk:[0.32, 0.22, 0.12, 0.05], ft:GFT, brake:1},
+  tank:{on:MV.has('tank'), kick:0.24, back:250, mz:[5, 2.2], fl:3.2, bk:[0.32, 0.22, 0.12, 0.05], ft:GFT},
+  mlrs:{on:MV.has('rock'), kick:0, back:0, mz:[-1.6, 3], fl:2.6, bk:[0, 0, 0, 0], ft:GFR, st:'back'}, sam:{on:MV.has('rock'), kick:0, back:0, mz:[-0.6, 3.2], fl:2, bk:[0, 0, 0, 0], ft:GFR, st:'back'}};
+const GUNS = new Map();   // force id -> {t (its figure's type), seen (last drawn), t0 (its last shot), fx (its flash shown), mw (its barrel tip, world)}
+// a shot of a force's gun figure: true (its barrel tip, world) when a figure of that type was drawn in the last 300 ms and does its own kick and
+// flash (the caller then draws no star, recoil or muzzle puff of its own), else null (zoomed out, off screen, ?recoil=0: the caller's own look)
+function gunFire(fid, ang, t){ const E = GUNS.get(fid), now = performance.now(); if (!E || now - E.seen > 300 || (t && E.t !== t) || !GUNR[E.t].on || !fxLv()) return null;
+  if (now - E.t0 < 60) return E.mw;   // (two shots in one frame: one kick)
+  E.t0 = now; E.fx = 0; animFast(); return E.mw; }
+// the kick of a gun figure age ms after its shot (m): in fast, eased back out
+const gunKick = (R, age) => age < 0 ? 0 : age < 40 ? R.kick*(1 - (1 - age/40)**2) : age < 40 + R.back ? R.kick*(1 - smooth01((age - 40)/R.back)) : 0;
 // the per-figure motion state (walk phase, body pitch, the exhaust's next wisp)
 const FIGA = new Map();
 function figAnim(id, now){ let E = FIGA.get(id); if (!E){ E = {ph:0, pt:now, pv:0, pitch:0, wisp:now + 800 + ((parseInt(id, 10) || 0) % 7)*300}; FIGA.set(id, E); if (FIGA.size > 600) FIGA.delete(FIGA.keys().next().value); } return E; }
@@ -9175,8 +9200,20 @@ function figQ(q, lut, now, nightK, clBox){ const c = q.c, ua = unitAnim(c.list, 
   if (dy){ q.y += dy; q.box = [q.box[0], q.box[1] + dy, q.box[2], q.box[3] + dy]; }
   let r = null, man = null;
   const TR = tripoType(q.t, c, (q.t === 'sol' || q.t === 'mot' ? q.s*tmWpm('sol')/tmWpm(q.t) : q.s)*dpr), kT = TR ? tripoK(triLookKey(q.t, TR), now) : 1;
-  const tri = () => { const M = U3D.mapMeta(TR), G = TRIPO_META[TR].groups, id = c.list[0].id, fo = window.TRIPO_FORCE && TRIPO_FORCE[id], mode = fo || (fight ? 'fire' : mv ? (G.walk ? 'walk' : 'drive') : null), g = mode && G[mode] ? G[mode] : [0, 1];
-    const k = mode && !calm ? Math.floor(now/1000*(mode === 'fire' ? 9 : 8) + (id % 7)*0.37) % g[1] : 0, [d0, rr] = figCell(TR, window.TRIPO_ANG && TRIPO_ANG[id] != null ? TRIPO_ANG[id] : q.ang); if (mode && !calm) animFast();
+  // a gun figure's shot (GUNR): its barrel tip noted each frame (where the next shot leaves), the flash once, the kick as a drawn offset
+  const GR = TR && !mv && GUNR[q.t], gfid = c.list[0].id; let gk = -2;   // (gk: the firing frame to show, -1 the resting frame, -2 not a gun figure, or not a Tripo one: as before)
+  if (GR && GR.on){ let GE = GUNS.get(gfid); if (!GE){ GE = {t:q.t, seen:0, t0:-1e9, fx:1, mw:null}; GUNS.set(gfid, GE); if (GUNS.size > 400) GUNS.delete(GUNS.keys().next().value); }
+    const ca = Math.cos(q.ang), sa = Math.sin(q.ang), up = Math.cos(0.82), mx = q.x + ca*GR.mz[0]*q.s, my = q.y + sa*GR.mz[0]*q.s*TM_SIN_EL - GR.mz[1]*q.s*up;
+    GE.t = q.t; GE.seen = now; GE.mw = screenToWorld(mx, my); gk = -1;
+    const age = now - GE.t0;
+    if (age >= 0 && age < 600){ animFast();
+      if (!GE.fx){ GE.fx = 1; const [gx, gy] = screenToWorld(q.x + ca*GR.mz[0]*q.s, q.y + sa*GR.mz[0]*q.s*TM_SIN_EL); gunFx(GE.mw[0], GE.mw[1], gx, gy, Math.atan2(sa*TM_SIN_EL, ca), GR.fl*q.s/view.s, {brake:GR.brake, st:GR.st, a:q.a}); }
+      if (!calm){ let f = 0; while (f < 4 && age >= GR.ft[f]) f++; gk = f < 4 ? f : -1;
+        const off = (gunKick(GR, age) - (gk >= 0 ? GR.bk[gk] : 0))*q.s;   // (the sheet's own kick in this frame, made up to the curve)
+        if (off){ const ox = -ca*off, oy = -sa*off*TM_SIN_EL; q.x += ox; q.y += oy; q.box = [q.box[0] + ox, q.box[1] + oy, q.box[2] + ox, q.box[3] + oy]; } } } }
+  const tri = () => { let M = U3D.mapMeta(TR), G = TRIPO_META[TR].groups, id = c.list[0].id, fo = window.TRIPO_FORCE && TRIPO_FORCE[id], mode = fo || (fight ? 'fire' : mv ? (G.walk ? 'walk' : 'drive') : null), g = mode && G[mode] ? G[mode] : [0, 1];
+    let k = mode && !calm ? Math.floor(now/1000*(mode === 'fire' ? 9 : 8) + (id % 7)*0.37) % g[1] : 0; const [d0, rr] = figCell(TR, window.TRIPO_ANG && TRIPO_ANG[id] != null ? TRIPO_ANG[id] : q.ang); if (mode && !calm) animFast();
+    if (gk > -2 && G.fire && (!mode || mode === 'fire')){ if (gk >= 0){ g = G.fire; k = gk; } else { g = G.drive || [0, 1]; k = 0; } }   // (a gun figure (GUNR): its firing frames only as its shell leaves, else at rest)
     const rm = q.t === 'mot' && TR.startsWith('tri-sol-') ? tripoMount(q, c, TR, lut, now, mv, fight, calm, q.art ? 0 : rot) : undefined;   // (with its transport, when its doctrine has one)
     return rm !== undefined ? rm : (TRIPO_META[TR].ladder ? tripoFig : figDraw)(TR, d0*M.frames + g[0] + k, q.x, q.y, q.t === 'sol' || q.t === 'mot' ? q.s*tmWpm('sol')/tmWpm(q.t) : q.s, lut, now, q.a, rr + (q.art ? 0 : rot)); };   // (a rifle force standing as 'mot' is sized like the squads, 'sol')
   const old = () => { let r = null; if (q.art){ const a0 = q.ang; q.ang += rot; ctx.globalAlpha = q.a; if (tmArtDraw(q, nightK)) r = {box:q.box, lvl:'art'}; ctx.globalAlpha = 1; q.ang = a0; return r; }
@@ -9204,7 +9241,7 @@ function unkGroups(unkA, ROLES, now){ const grp = new Map(), out = new Map();
   return out; }
 // a force's key in its province's roles: an unidentified one by its province alone under the test (never its docked-fleet look)
 const fkeyU = (a, p) => FIG1 && !knowA(a) ? (a.air ? 'a' : 'x') : fkey(a, p);
-/*@TEST*/if (location.protocol === 'file:') window.__fig = {on:FIG1, legGeom:(a, f, t) => legGeom(a, f, t), main:figMain, model:figModel, ahead:figAhead, get FIGT(){ return FIGT; }, get FIGH(){ return FIGH; }, get UNKF(){ return UNKF; }, TMDBG};/*@ENDTEST*/
+/*@TEST*/if (location.protocol === 'file:') window.__fig = {on:FIG1, legGeom:(a, f, t) => legGeom(a, f, t), main:figMain, model:figModel, ahead:figAhead, get FIGT(){ return FIGT; }, get FIGH(){ return FIGH; }, get UNKF(){ return UNKF; }, get GUNS(){ return GUNS; }, TMDBG};/*@ENDTEST*/
 /* ---------------- World anchors: where each force stands ----------------
    The forces standing in a province (one per holder and kind: ground 'g', naval 's', parked air 'a'; a role 'g3:2' = ground force of power 3
    showing 2 models) get their spots once, in world units, by provLayout: yours first, then the others by power, each the cheapest spot of a grid
@@ -19533,11 +19570,17 @@ function battleBlasts(p, owners, sides, lostBy){ const B = S.bt && S.bt[p], P = 
     const c = CLPOS.get(key) || [P.x, P.y], fo = owners.find(q => q !== o && CLPOS.has(p + ':' + q)), f = fo != null ? CLPOS.get(p + ':' + fo) : null;
     const at = f ? [c[0] + (f[0] - c[0])*0.3, c[1] + (f[1] - c[1])*0.3] : c;   // (a third of the way towards the enemy's counter)
     sz.forEach(z => jobs.push([z, at, o, f ? Math.atan2(at[1] - f[1], wdx(f[0], at[0])) : null])); });
-  if (FXW.xbOn()) for (const J of jobs){ const foes = owners.filter(q => q !== J[2] && XBW.has(q)), XW = foes.length ? XBW.get(foes[Math.floor(Math.random()*foes.length)]) : null;   // (a side firing at this one; its weapon by firepower)
+  if (FXW.xbOn()) for (const J of jobs){ const foes = owners.filter(q => q !== J[2] && XBW.has(q)), fo = foes.length ? foes[Math.floor(Math.random()*foes.length)] : null, XW = fo != null ? XBW.get(fo) : null; J[4] = fo;   // (a side firing at this one; its weapon by firepower)
     let tot = 0; for (const z in XW || {}) tot += XW[z]; if (!(tot > 0)) continue; let u = Math.random()*tot; for (const z in XW){ u -= XW[z]; if (u <= 0){ J[0] = z; break; } } }
   XBW.clear();
   for (let i = jobs.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i + 1)); [jobs[i], jobs[j]] = [jobs[j], jobs[i]]; }   // (both sides' blasts mixed through the hour)
-  jobs.slice(0, cap).forEach(([z, at, , dir], i, J) => fxLater(i*span/J.length + Math.random()*span*0.25/J.length, () => FXW.blast(z, ...fxOff(at[0] + (Math.random() - 0.5)*5, at[1] + (Math.random() - 0.5)*3, 2), {sea:P.sea, dir:dir ?? undefined}))); }
+  jobs.slice(0, cap).forEach(([z, at, , dir, fo], i, J) => { const t = i*span/J.length + Math.random()*span*0.25/J.length, to = fxOff(at[0] + (Math.random() - 0.5)*5, at[1] + (Math.random() - 0.5)*3, 2);
+    if (z === 'A') artCue(p, fo, t, to); fxLater(t, () => FXW.blast(z, ...to, {sea:P.sea, dir:dir ?? undefined})); }); }
+// an artillery blast's shooter (GUNR): one of the firing side's guns drawn in this battle fires its shell that long before, so it lands as the
+// blast starts (the kick, the flash, the shell's arc); none drawn (zoomed out, off screen, ?recoil=0, ?fxb=0): the blast alone, as before
+function artCue(p, fo, t, to){ if (!GUNR.art.on || fo == null || !fxLv()) return; const M = BFX.pts.get(p), F = M && M.get(fo), guns = F ? F.filter(f => f.t === 'art') : []; if (!guns.length) return;
+  const f = guns[Math.floor(Math.random()*guns.length)], fid = f.c.list[0].id, d0 = Math.hypot(to[0] - f.mx, to[1] - f.my); let dur = Math.max(1000, Math.min(3000, 900 + d0*40)); if (dur > t) dur = Math.max(450, t);
+  fxLater(Math.max(0, t - dur), () => { const m = gunFire(fid, Math.atan2(to[1] - f.my, to[0] - f.mx), 'art'); if (m){ gunShell(m, to, dur, f.a); FXM.snd('fire', 'art', m[0], m[1]); } }); }
 IM.on('fxBattle', (p, owners, sides, list) => { const showFx = owners.includes(PLAYER) || visibleSet(PLAYER).has(p), lostBy = []; fpBattle(p, owners, sides, showFx);
   if (showFx) owners.forEach((o, i) => { lostBy[i] = sides.get(o).reduce((s0, a) => s0 + Math.max(0, (a._h || 0) - effHP(a)), 0); });   // (the round's losses: each side's own fight label shows them, fightPills; the floating "−N" by the counters is gone)
   if (showFx && booted){ battleBlasts(p, owners, sides, lostBy); for (const a of list) if ((a._h || 0) - effHP(a) > 0.2) unitHit(a.id); }   // (fx.js: a hit force flashes red; no shake)   // the hour's hits: a blast for each kind of unit lost, sized by its class (the only blasts of the hour: no drawn discs or sprite pops beside them)

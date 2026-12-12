@@ -979,7 +979,8 @@ function drawParticlesUnder(now){
   PG.ctx.globalAlpha = 1;
   drawArtFx(/*@TEST*/WFX.fz ||/*@ENDTEST*/ now, kz);
   // muzzle stars (45 ms): under the counters, so a star on a plate's rim is never cut into a bar by the plate clip of the pass over them
-  for (let i = MUZZ.length - 1; i >= 0; i--){ const m0 = MUZZ[i], age = now - m0.t0; if (age > 45 && m0.dr){ MUZZ.splice(i, 1); continue; } m0.dr = 1;   // (each star is drawn at least once, also on a slow frame)
+  for (let i = MUZZ.length - 1; i >= 0; i--){ const m0 = MUZZ[i], age = now - m0.t0; if (age > (m0.d || 45) && m0.dr){ MUZZ.splice(i, 1); continue; } m0.dr = 1;   // (each star is drawn at least once, also on a slow frame)
+    if (m0.d){ gunFlashDraw(m0, Math.max(0, age)); continue; }   // (a gun figure's own flash, gunFx)
     { const [x, y] = PG.toScreen(m0.wx, m0.wy), L0 = m0.wl ? Math.max(2, m0.wl*PG.view.s*0.6) : 9*m0.big*kz, k3 = Math.max(0.35, 1 - age/45)*(m0.a ?? 1), Lg = L0; PG.ctx.save(); PG.ctx.globalCompositeOperation = 'lighter'; PG.ctx.globalAlpha = k3; PG.ctx.drawImage(GLOW(), x - Lg, y - Lg, Lg*2, Lg*2);
       PG.ctx.translate(x, y); PG.ctx.rotate(m0.ang); PG.ctx.fillStyle = 'rgba(255,214,140,.9)'; PG.ctx.beginPath(); PG.ctx.moveTo(0, -1.2); PG.ctx.lineTo(L0*1.4, 0); PG.ctx.lineTo(0, 1.2); PG.ctx.closePath(); PG.ctx.fill(); PG.ctx.restore(); continue; }
     const [x, y] = PG.toScreen(m0.wx, m0.wy), L0 = 10*m0.big*kz; PG.ctx.save(); PG.ctx.globalCompositeOperation = 'lighter'; PG.ctx.translate(x, y); PG.ctx.rotate(m0.ang); PG.ctx.fillStyle = 'rgba(255,226,150,.95)';
@@ -1074,6 +1075,30 @@ function bfxFigure(c, t, x, y, ang, a, o = {}){ const G0 = BFX_GUN[t]; if (!G0 |
   const ca = Math.cos(ang), sa = Math.sin(ang), mx = gx + ca*G0[0]*wpm, my = gy + sa*G0[0]*wpm*sq - G0[1]*wpm*up;
   let M = BFX.pts.get(c.at); if (!M) BFX.pts.set(c.at, M = new Map()); let L = M.get(c.owner); if (!L) M.set(c.owner, L = []);
   L.push({wx:gx, wy:gy, mx, my, ang, t, k:G0[2], fl:G0[3]*wpm, r:(o.len || PG.tmRW()*((PG.TMG[t] || [0, 1])[1]))*0.5, a, c, one:o.one ? 1 : 0, man:o.man ? 1 : 0}); }
+/* ---- a gun figure's own shot (job recoil-1212, docs/SMALL-MOVEMENTS-1212.md): the page (index.html figQ, GUNR) kicks the figure back and
+   eases it forward, and calls gunFx once, on the first frame drawn after the shot, at its barrel tip: a short, soft flash thrown forward (a
+   howitzer's muzzle brake also throws two small side jets), the light on the ground, a small puff of gun smoke drifting off the muzzle and
+   (High) a little dust blown off the ground under it. A rocket or missile launcher (st 'back'): a dim backblast glow and its smoke behind the
+   rails. (wx, wy) the barrel tip and (gx, gy) the ground under it (world), ang the barrel's way on screen, fl the flash length (world px),
+   brake 1 for a muzzle brake. Effects Off: nothing; Low or the Battery saver: no ground dust, a smaller puff; reduced motion: the flash only. */
+function gunFx(wx, wy, gx, gy, ang, fl, o = {}){ const lv = fxLv(); if (!lv) return; const lo = lv < 2, now = performance.now(), back = o.st === 'back', ca = Math.cos(ang), sa = Math.sin(ang), a0 = o.a ?? 1;
+  MUZZ.push({wx, wy, ang:back ? ang + Math.PI : ang, wl:fl*(back ? 0.6 : 1), big:1, t0:now, a:a0*(back ? 0.55 : 1), d:back ? 160 : 115, brake:o.brake ? 1 : 0});
+  emit('flash', wx, wy, {ws:1, s0:fl*(back ? 0.35 : 0.5), s1:fl*0.2, life:back ? 160 : 110, vx:0, vy:0});
+  const k = back ? -1 : 1, sm = lo ? 0.75 : 1;
+  bsmPuff(wx + ca*fl*0.25*k, wy + sa*fl*0.15*k, {r0:0.18*fl*sm, r1:(back ? 1.1 : 0.85)*fl*sm, dur:back ? 2600 : 2400, vx:ca*0.5*k, vy:-0.55, tone:'grey', a:(lo ? 0.5 : 0.62)*a0});
+  if (!lo && !back) bsmPuff(gx + ca*fl*0.35, gy + sa*fl*0.2, {r0:0.25*fl, r1:1.05*fl, dur:1700, vx:ca*0.7, vy:-0.12, tone:'dust', a:0.38*a0, sq:0.5}); }
+// its flash (drawn with the muzzle stars, under the counters): fast in (20 ms), out by d ms; a white-hot core, a warm flame thrown forward,
+// the side jets of a muzzle brake. All additive, soft-edged, sized by the gun's flash length on screen (never under 3 px)
+function gunFlashDraw(m0, age){ const g = PG.ctx, [x, y] = PG.toScreen(m0.wx, m0.wy), L0 = Math.max(3, m0.wl*PG.view.s*0.55), u = age/m0.d, k = (u < 0.18 ? 0.55 + 0.45*u/0.18 : Math.pow(Math.max(0, 1 - (u - 0.18)/0.82), 1.6))*(m0.a ?? 1);
+  if (k < 0.01) return; g.save(); g.globalCompositeOperation = 'lighter'; const G0 = GLOW(), W0 = WGLOW(), gr = 1 + 0.35*u;
+  g.globalAlpha = 0.55*k; g.drawImage(G0, x - L0*1.5*gr, y - L0*1.5*gr, L0*3*gr, L0*3*gr);   // the warm light round it
+  g.translate(x, y); g.rotate(m0.ang);
+  g.globalAlpha = 0.95*k; g.drawImage(G0, -L0*0.25, -L0*0.42, L0*2.1*gr, L0*0.84);   // the flame thrown forward
+  g.globalAlpha = k; g.drawImage(W0, -L0*0.18, -L0*0.24, L0*1.0, L0*0.48);   // its white-hot core at the muzzle
+  if (m0.brake) for (const s of [-1, 1]){ g.save(); g.rotate(s*1.25); g.globalAlpha = 0.7*k; g.drawImage(G0, -L0*0.08, -L0*0.16, L0*0.85*gr, L0*0.32); g.restore(); }   // the muzzle brake's side jets
+  g.restore(); }
+// a shell from a gun figure that lands where a battle blast starts (index.html artCue): its own end is the blast, so it ends without one
+function gunShell(from, to, dur, a = 1){ const dist = Math.hypot(to[0] - from[0], to[1] - from[1]), pr = shot2('shell', from, to, {dur, arc:Math.max(4, Math.min(40, dist*0.45)), size:0.8, end:() => {}}); if (pr){ pr.a = a; pr.ws = true; } return pr; }
 // a side's own figures and the figures of everyone it is at war with in that battle
 const bfxOwn = c => { const M = BFX.pts.get(c.at); return M && M.get(c.owner) || null; };
 function bfxFoes(c){ const M = BFX.pts.get(c.at); if (!M) return null; let T = null; for (const [o, L] of M) if (o !== c.owner && atWar(o, c.owner)) T = T ? T.concat(L) : L; return T; }
@@ -1096,18 +1121,18 @@ function figVolley(c, main, now, F, T){
   VOLA = A0; const sh = (kind, to, o) => shoot(kind, [f.mx, f.my], to, Object.assign(o, {ws:true})), sh2 = (kind, to, o) => { const pr = shot2(kind, [f.mx, f.my], to, o); if (pr){ pr.a = A0; pr.ws = true; } return pr; };   // (ws: a figure's shot)
   const fsea = (() => { const q = tgt(); return seaAt(q[0], q[1]); })();
   if (!PG.muted && PG.AC && now - (PG.shotAt.last || 0) > 70){ PG.shotAt.last = now; PG.shotAt(sx, k === 'gun' || k === 'rocket' || k === 'ship' ? 'art' : k === 'barrel' || k === 'sam' ? 'tank' : 'inf'); }
-  const heavy = k === 'barrel' || k === 'gun' || k === 'ship' || k === 'rocket';
-  MUZZ.push({wx:f.mx, wy:f.my, ang:an, wl:f.fl, big:heavy ? 0.9 : 0.45, t0:now, a:A0});
-  emit('flash', f.mx, f.my, {ws:1, s0:f.fl*(heavy ? 0.9 : 0.7)*(1 + 0.5*nt0), s1:f.fl*0.3, life:heavy ? 110 : 70, vx:0, vy:0});
-  const fid = a.id;   // (in a battle the force already faces the enemy: tmForms)
+  const heavy = k === 'barrel' || k === 'gun' || k === 'ship' || k === 'rocket', fid = a.id;   // (in a battle the force already faces the enemy: tmForms)
+  const own = PG.gunFire && (k === 'gun' || k === 'barrel' || k === 'rocket' || k === 'sam') ? PG.gunFire(f.c.list[0].id, an, f.t) : null;   // (a gun figure that kicks and flashes itself, index.html GUNR: no star, recoil or muzzle puff here)
+  if (!own){ MUZZ.push({wx:f.mx, wy:f.my, ang:an, wl:f.fl, big:heavy ? 0.9 : 0.45, t0:now, a:A0});
+    emit('flash', f.mx, f.my, {ws:1, s0:f.fl*(heavy ? 0.9 : 0.7)*(1 + 0.5*nt0), s1:f.fl*0.3, life:heavy ? 110 : 70, vx:0, vy:0}); }
   if (k === 'rifle' || k === 'cannon'){ const n = k === 'cannon' ? 3 : 3 + (Math.random() < 0.5 ? 1 : 0);   // short bursts of tracer dots, dust kicked up round the enemy
     for (let i = 0; i < n; i++){ const to = tgt(Math.random() < 0.7 ? tq : T[Math.floor(Math.random()*T.length)]); sh('tracer', to, {dur:(130 + Math.random()*90)*(1 + dist/40), delay:i*(k === 'cannon' ? 110 : 60) + Math.random()*25, hit:k === 'cannon' && i === n - 1 ? 'small' : 'kick', dots:k === 'rifle'}); }
     if (main === 'at') sh('missile', tgt(), {dur:520 + dist*8, arc:0.6, hit:'small'}); snd('fire', k === 'cannon' ? 'tank' : 'gun', f.mx, f.my); }
-  else if (k === 'barrel'){ unitRecoil(fid, an, 3); emit('dust', f.wx - Math.cos(an)*0.4, f.wy - Math.sin(an)*0.3, {ws:1, s0:0.3*f.fl, s1:1*f.fl, life:700, vx:-Math.cos(an)*0.5, vy:-0.25});   // recoil, the muzzle flash on the side facing the enemy, a dust puff, a fast flat tracer
-    sh2('trc', tgt(), {dur:Math.min(500, 100 + dist*8), z:'M', sea:fsea, size:0.8}); if (!lo) bsmPuff(f.mx, f.my, {r0:0.35*f.fl, r1:1.1*f.fl, dur:2200, vx:Math.cos(an)*0.6, vy:-0.5, tone:'grey', a:0.75}); snd('fire', 'tank', f.mx, f.my); }
-  else if (k === 'gun'){ unitRecoil(fid, an, 5); snd('fire', 'art', f.mx, f.my); sh2('shell', tgt(), {dur:Math.max(1000, Math.min(3000, 900 + dist*40)), arc:Math.max(4, Math.min(40, dist*0.45)), z:'M', sea:fsea, size:0.8});   /* strong recoil, a high arc (1-3 s by distance) */ if (!lo){ bsmPuff(f.mx, f.my, {r0:0.3*f.fl, r1:1*f.fl, dur:2800, vx:Math.cos(an)*0.5, vy:-0.9, tone:'grey', a:0.8}); bsmPuff(f.wx, f.wy, {r0:0.25*f.fl, r1:0.8*f.fl, dur:1600, vx:(Math.random() - 0.5)*1.2, vy:-0.1, tone:'dust', a:0.55, sq:0.55}); } }
-  else if (k === 'rocket'){ const n = lo ? 6 : 6 + Math.floor(Math.random()*7); unitRecoil(fid, an, 2); snd('fire', 'rocket', f.mx, f.my);   // a ripple salvo of 6-12 rockets, 80 ms apart, impacts spread round the enemy
-    for (let i = 0; i < n; i++) sh2('rkt', tgt(T[Math.floor(Math.random()*T.length)]), {delay:i*80, dur:Math.max(900, Math.min(2600, 800 + dist*30)), arc:Math.max(3, Math.min(25, dist*0.35)), z:'M', sea:fsea, size:0.8}); if (!lo) bsmPuff(f.mx, f.my, {r0:0.3*f.fl, r1:1.2*f.fl, dur:2600, vx:-Math.cos(an)*0.8, vy:-0.3, tone:'grey', a:0.7}); }
+  else if (k === 'barrel'){ if (!own) unitRecoil(fid, an, 3); emit('dust', f.wx - Math.cos(an)*0.4, f.wy - Math.sin(an)*0.3, {ws:1, s0:0.3*f.fl, s1:1*f.fl, life:700, vx:-Math.cos(an)*0.5, vy:-0.25});   // recoil, the muzzle flash on the side facing the enemy, a dust puff, a fast flat tracer
+    sh2('trc', tgt(), {dur:Math.min(500, 100 + dist*8), z:'M', sea:fsea, size:0.8}); if (!lo && !own) bsmPuff(f.mx, f.my, {r0:0.35*f.fl, r1:1.1*f.fl, dur:2200, vx:Math.cos(an)*0.6, vy:-0.5, tone:'grey', a:0.75}); snd('fire', 'tank', f.mx, f.my); }
+  else if (k === 'gun'){ if (!own) unitRecoil(fid, an, 5); snd('fire', 'art', f.mx, f.my); sh2('shell', tgt(), {dur:Math.max(1000, Math.min(3000, 900 + dist*40)), arc:Math.max(4, Math.min(40, dist*0.45)), z:'M', sea:fsea, size:0.8});   /* strong recoil, a high arc (1-3 s by distance) */ if (!lo && !own){ bsmPuff(f.mx, f.my, {r0:0.3*f.fl, r1:1*f.fl, dur:2800, vx:Math.cos(an)*0.5, vy:-0.9, tone:'grey', a:0.8}); bsmPuff(f.wx, f.wy, {r0:0.25*f.fl, r1:0.8*f.fl, dur:1600, vx:(Math.random() - 0.5)*1.2, vy:-0.1, tone:'dust', a:0.55, sq:0.55}); } }
+  else if (k === 'rocket'){ const n = lo ? 6 : 6 + Math.floor(Math.random()*7); if (!own) unitRecoil(fid, an, 2); snd('fire', 'rocket', f.mx, f.my);   // a ripple salvo of 6-12 rockets, 80 ms apart, impacts spread round the enemy
+    for (let i = 0; i < n; i++) sh2('rkt', tgt(T[Math.floor(Math.random()*T.length)]), {delay:i*80, dur:Math.max(900, Math.min(2600, 800 + dist*30)), arc:Math.max(3, Math.min(25, dist*0.35)), z:'M', sea:fsea, size:0.8}); if (!lo && !own) bsmPuff(f.mx, f.my, {r0:0.3*f.fl, r1:1.2*f.fl, dur:2600, vx:-Math.cos(an)*0.8, vy:-0.3, tone:'grey', a:0.7}); }
   else if (k === 'sam') sh('missile', tgt(), {dur:700 + dist*8, arc:Math.max(3, dist*0.4), hit:'tank'});
   else if (k === 'ship'){ snd('fire', 'art', f.mx, f.my); for (let i = 0; i < (lo ? 1 : 2); i++) sh2('shell', tgt(), {delay:i*140, dur:Math.max(900, Math.min(2600, 700 + dist*30)), arc:Math.max(2, Math.min(25, dist*0.3)), z:'M', sea:fsea, size:0.8});   /* the gun flash, the ship rocks, shells arc in (white water at sea) */ if (!lo) bsmPuff(f.mx, f.my, {r0:0.3*f.fl, r1:0.9*f.fl, dur:2000, vy:-0.6, tone:'grey', a:0.7}); }
   VOLA = 1; return true; }
@@ -1450,14 +1475,15 @@ function cfxFire(w, A, B, o = {}){ const lv = fxLv(); if (!lv || w === 'recon') 
   const far = fxFar();
   if (far){ cqAdd(turn, () => { if (vis) flashAt(A[0], A[1], 0.6); }); const tt = turn + Math.min(2500, 300 + dist*20); cqAdd(tt, () => { const z = w === 'icbm' ? 'XL' : w === 'cruise' || w === 'ballistic' ? 'L' : w === 'inf' || w === 'swarm' ? 'S' : 'M';
       if (w === 'cruise' || w === 'ballistic' || w === 'icbm') strikeAt(w === 'icbm' ? 'icbm' : w === 'ballistic' ? 'bm' : 'cm', B[0], B[1], {bid, sea}); else impact(z, ...spot(1), {sea, kill, bid}); }); return true; }
+  const own = t => vis && o.aid != null && PG.gunFire ? PG.gunFire(o.aid, ang, t) : null;   // (a gun figure drawn on the map kicks and flashes itself, index.html GUNR: its barrel tip, world)
   const muzzle = (big, wl) => { if (!vis) return; MUZZ.push({wx:A[0], wy:A[1], ang, wl, big, t0:performance.now(), a:1}); emit('flash', A[0], A[1], {ws:1, s0:wl*1.6*big, s1:wl*0.5, life:120, vx:0, vy:0}); };
   switch (w){
-    case 'tank': cqAdd(turn, () => { muzzle(1, 1.1); unitRecoil(o.aid, ang, 3); if (vis) emit('dust', A[0] - Math.cos(ang)*0.6, A[1] - Math.sin(ang)*0.4, {ws:1, s0:0.5, s1:1.5, life:800, vx:-Math.cos(ang)*0.6, vy:-0.3}); snd('fire', 'tank', A[0], A[1]);
-      shot2('trc', from, spot(0.8), {dur:Math.max(260, Math.min(600, 120 + dist*14)), z:'M', sea, kill, bid}); }); break;
-    case 'art': cqAdd(turn, () => { muzzle(1.5, 1.5); unitRecoil(o.aid, ang, 5); if (vis && !lo) bsmPuff(A[0], A[1], {r0:0.5, r1:1.8, dur:2800, vx:Math.cos(ang)*0.5, vy:-0.9, tone:'grey', a:0.8}); snd('fire', 'art', A[0], A[1]);
-      shot2('shell', from, spot(1.2), {dur:Math.max(1000, Math.min(3000, 900 + dist*40)), arc:Math.max(4, Math.min(45, dist*0.42)), z:'M', sea, kill, bid, snd:'shell'}); }); break;   // a long shot takes longer to land (1-3 s)
+    case 'tank': cqAdd(turn, () => { const m = own('tank'); if (!m){ muzzle(1, 1.1); unitRecoil(o.aid, ang, 3); } if (vis) emit('dust', A[0] - Math.cos(ang)*0.6, A[1] - Math.sin(ang)*0.4, {ws:1, s0:0.5, s1:1.5, life:800, vx:-Math.cos(ang)*0.6, vy:-0.3}); snd('fire', 'tank', A[0], A[1]);
+      shot2('trc', m || from, spot(0.8), {dur:Math.max(260, Math.min(600, 120 + dist*14)), z:'M', sea, kill, bid}); }); break;
+    case 'art': cqAdd(turn, () => { const m = own('art'); if (!m){ muzzle(1.5, 1.5); unitRecoil(o.aid, ang, 5); if (vis && !lo) bsmPuff(A[0], A[1], {r0:0.5, r1:1.8, dur:2800, vx:Math.cos(ang)*0.5, vy:-0.9, tone:'grey', a:0.8}); } snd('fire', 'art', A[0], A[1]);
+      shot2('shell', m || from, spot(1.2), {dur:Math.max(1000, Math.min(3000, 900 + dist*40)), arc:Math.max(4, Math.min(45, dist*0.42)), z:'M', sea, kill, bid, snd:'shell'}); }); break;   // a long shot takes longer to land (1-3 s)
     case 'mlrs': { const n = lo ? 6 : 6 + Math.floor(Math.random()*7), du = Math.max(900, Math.min(2600, 800 + dist*30)), sp = Math.max(1.5, dist*0.07);   // a ripple salvo, 80 ms apart
-      cqAdd(turn, () => { unitRecoil(o.aid, ang, 2); if (vis && !lo) bsmPuff(A[0], A[1], {r0:0.5, r1:2.2, dur:3000, vx:-Math.cos(ang)*0.8, vy:-0.3, tone:'grey', a:0.7}); snd('fire', 'rocket', A[0], A[1]); });
+      cqAdd(turn, () => { if (own('mlrs')) return; unitRecoil(o.aid, ang, 2); if (vis && !lo) bsmPuff(A[0], A[1], {r0:0.5, r1:2.2, dur:3000, vx:-Math.cos(ang)*0.8, vy:-0.3, tone:'grey', a:0.7}); snd('fire', 'rocket', A[0], A[1]); });
       for (let i = 0; i < n; i++){ const T = spot(sp); cqAdd(turn + i*80, () => { muzzle(0.6, 0.7); shot2('rkt', [from[0] + (Math.random() - 0.5)*0.6, from[1] + (Math.random() - 0.5)*0.4], T, {dur:du, arc:Math.max(2, Math.min(28, dist*0.3)), z:'M', sea, kill:kill && i === n - 1, bid:i === 0 ? bid : null}); }); } break; }
     case 'inf': { const nb = lo ? 2 : 3; for (let b = 0; b < nb; b++) for (let i = 0; i < 4; i++){ const T = spot(0.9), last = b === nb - 1 && i === 3;
         cqAdd(turn + b*360 + i*60, () => { if (i === 0){ muzzle(0.5, 0.45); snd('fire', 'gun', A[0], A[1]); } shot2('dots', from, T, {dur:Math.max(200, Math.min(420, 90 + dist*8)), end:(x, y) => { kick(x, y, sea); if (last && !miss) impact('S', x, y, {sea, kill, bid}); }}); }); } break; }
@@ -1652,6 +1678,8 @@ return {/*@TEST*/setReact:v => { RX.on = !!v; },/*@ENDTEST*/ gfxReset, turnTo, m
   afxPuff,
   battleBadge,
   bfxFigure,
+  gunFx,
+  gunShell,
   bfxFoes,
   bfxOwn,
   drawBattleSmoke,
