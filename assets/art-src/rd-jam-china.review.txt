@@ -1,0 +1,2 @@
+FLAG
+- 4: Unit is noticeably off-center toward the upper right and fills well under 85 percent of frame width.

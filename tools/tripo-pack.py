@@ -91,27 +91,40 @@ for doc in ([] if ONLY else DOCS):
 # pairs (a big sheet and its half) made by Lanczos from the full render and lightly sharpened, so the game always draws it at 70-100% of a sheet's
 # own size. LADDERS: job -> (game name, the big sheets' px a metre); each pair is name, name-b, name-c, name-d. The game reads the ladder from the
 # base sheet's meta ('ladder': [[sheet, level, px a metre], ...], biggest first).
-LADDERS = {'jet': ('tri-jet', [22, 15.5, 5.5, 3.9]), 'jet-hd': ('tri-jet-hd', [22, 15.5, 5.5, 3.9]), 'frig': ('tri-frig', [54.4, 38.5, 13.6, 9.6])}
+# (part C, owner 2026-12-11 16:48: "Render the ships' in-game pictures at a higher resolution, so they stay sharp at the closest zoom"): every ship has a new top
+# rung at SEA_HI times the old top (rendered at that px a metre), with its half sheet as every rung (units3d.js loads a sheet's half size first, then its
+# full one); the old rungs stay
+SEA_HI = 1.5
+LADDERS = {'jet': ('tri-jet', [22, 15.5, 5.5, 3.9]), 'jet-hd': ('tri-jet-hd', [22, 15.5, 5.5, 3.9]), 'frig': ('tri-frig', [54.4 * SEA_HI, 54.4, 38.5, 13.6, 9.6])}
 # (round 5, 2026-12-10: every model on the ladder: the squads, each doctrine's tank, the transport)
 for _d in DOCS: LADDERS['sol-' + _d] = ('tri-sol-' + _d, [64, 45, 16, 11.3]); LADDERS['tank-' + _d] = ('tri-tank-' + _d, [30, 21, 7.5, 5.3])
 LADDERS['apc-europe'] = ('tri-apc-europe', [45, 32, 11.2, 8])
 # (round 7, the roster in HD: each ground type's ladder is the tank's, scaled to its own top px a metre (tripo-render.js r7ppm), so it draws as sharp)
-R7G = {'ifv': (8, 0.86), 'art': (10, 1), 'mlrs': (8, 0.86), 'sam': (9.6, 0.92)}
+R7G = {'ifv': (8, 0.86), 'art': (10, 1), 'mlrs': (8, 0.86), 'sam': (9.6, 0.92), 'maa': (9.6, 0.92), 'jam': (5.2, 0.62)}   # (part C: the anti-air guns, the jammers)
 for _t, (_L, _sh) in R7G.items():
     _p = 30 * _sh * 9.8 / _L
     for _d in DOCS: LADDERS[f'{_t}-{_d}'] = (f'tri-{_t}-{_d}', [round(_p * f, 2) for f in (1, 0.7, 0.25, 0.1767)])
 # the contract vehicles (as the game's 'hmv', 5.2 m, 0.62 of a tank), the aircraft (the fighter's ladder scaled) and the ships (the frigate's)
 for _t in ('mgrd', 'mmad', 'mdrn'): LADDERS[f'{_t}-merc'] = (f'tri-{_t}-merc', [round(30 * 0.62 * 9.8 / 5.2 * f, 2) for f in (1, 0.7, 0.25, 0.1767)])
-R7A = {'jet': (16.5, 0.86), 'asf': (19.5, 0.98), 'heli': (17, 0.82)}; R7S = {'frig': (7.4, 1.25), 'sub': (8.6, 1.15)}
+R7A = {'jet': (16.5, 0.86), 'asf': (19.5, 0.98), 'heli': (17, 0.82), 'drone': (10.6, 0.66), 'sdrone': (10, 0.68), 'swarm': (8, 0.62), 'bomb': (46, 1.45), 'awacs': (46, 1.4), 'mpa': (36, 1.2), 'stealth': (21, 0.62)}; R7S = {'frig': (7.4, 1.25), 'sub': (8.6, 1.15), 'crui': (8.8, 1.4), 'carr': (11, 1.7)}   # (part B1: the drones, the cruiser and the carrier)
 for _d in DOCS:
     for _t, (_L, _sh) in R7A.items():
         if (_t, _d) != ('jet', 'europe'): LADDERS[f'{_t}-{_d}'] = (f'tri-{_t}-{_d}', [round(22 * _sh * 16.5 / (0.86 * _L) * f, 2) for f in (1, 15.5 / 22, 5.5 / 22, 3.9 / 22)])
     for _t, (_L, _sh) in R7S.items():
-        if (_t, _d) != ('frig', 'europe'): LADDERS[f'{_t}-{_d}'] = (f'tri-{_t}-{_d}', [round(54.4 * _sh * 7.4 / (1.25 * _L) * f, 2) for f in (1, 38.5 / 54.4, 13.6 / 54.4, 9.6 / 54.4)])
-AIR_JOBS = {j for j in LADDERS if j.split('-')[0] in ('jet', 'asf', 'heli')}; SEA_JOBS = {j for j in LADDERS if j.split('-')[0] in ('frig', 'sub')}
+        if (_t, _d) != ('frig', 'europe'): LADDERS[f'{_t}-{_d}'] = (f'tri-{_t}-{_d}', [round(54.4 * _sh * 7.4 / (1.25 * _L) * f, 2) for f in (SEA_HI, 1, 38.5 / 54.4, 13.6 / 54.4, 9.6 / 54.4)])
+# (part B2: the pose-B soldiers, one sheet for every nation, on the soldiers' ladder: the Contract Riflemen, the game's 'mcr')
+LADDERS['mcr-merc'] = ('tri-mcr-merc', [64, 45, 16, 11.3])
+# (part C: the other three pose-B soldiers in the doctrines' colours, the other doctrines' transports, and the civil ships: a new top full-size rung as the
+# warships', 42 px a metre over a 12 m model (tripo-render.js CIV))
+for _k in ('spec', 'para', 'mar'):
+    for _d in DOCS: LADDERS[f'{_k}-{_d}'] = (f'tri-{_k}-{_d}', [64, 45, 16, 11.3])
+for _d in ('nato', 'east', 'china', 'export'): LADDERS[f'apc-{_d}'] = (f'tri-apc-{_d}', [45, 32, 11.2, 8])
+CIV = ('cargo-a', 'cargo-b', 'tanker-a', 'tanker-b')
+for _c in CIV: LADDERS[_c] = (f'tri-{_c}', [round(42 * f, 2) for f in (1, 1 / SEA_HI, 0.7075 / SEA_HI, 0.25 / SEA_HI, 0.1765 / SEA_HI)])
+AIR_JOBS = {j for j in LADDERS if j.split('-')[0] in R7A}; SEA_JOBS = {j for j in LADDERS if j.split('-')[0] in R7S or j in CIV}
 def sharpen(im, amt):
     a = im.getchannel('A'); rgb = im.convert('RGB').filter(ImageFilter.UnsharpMask(radius=0.8, percent=amt, threshold=1)); out = rgb.convert('RGBA'); out.putalpha(a); return out
-def ladder_sheet(name, job, ppm, air, sea):
+def ladder_sheet(name, job, ppm, air, sea, half=True):
     m, ims = frames(job); k = ppm / m['ppm']; x0, y0, w0, h0 = union_box(ims); n = len(ims)
     w, h = max(2, round(w0 * k)), max(2, round(h0 * k)); w += w % 2; h += h % 2; rows = -(-n // COLS)
     hi = Image.new('RGBA', (w * COLS, h * rows)); mid = Image.new('RGBA', (w // 2 * COLS, h // 2 * rows)); bb = []
@@ -119,14 +132,15 @@ def ladder_sheet(name, job, ppm, air, sea):
         src = im.crop((x0, y0, x0 + w0, y0 + h0)); c = sharpen(src.resize((w, h), Image.LANCZOS), 60); hi.paste(c, ((i % COLS) * w, (i // COLS) * h))
         mid.paste(sharpen(src.resize((w // 2, h // 2), Image.LANCZOS), 70), ((i % COLS) * (w // 2), (i // COLS) * (h // 2)))
         b = c.getchannel('A').point(lambda v: 255 if v > 170 else 0).getbbox() or (0, 0, w, h); bb.append(list(b))
-    hi.save(os.path.join(GAME, name + '-hi.webp'), quality=90, method=6); mid.save(os.path.join(GAME, name + '.webp'), quality=92, method=6)
+    hi.save(os.path.join(GAME, name + '-hi.webp'), quality=90, method=6)
+    if half: mid.save(os.path.join(GAME, name + '.webp'), quality=92, method=6)
     return {'w': w, 'h': h, 'ox': round((m['ox'] - x0) * k, 2), 'oy': round((m['oy'] - y0) * k, 2), 'ppm': ppm, 'air': air, 'sea': sea, 'bb': bb,
             'dirs': m['dirs'], 'frames': m['frames'], 'cols': COLS, 'groups': m['groups']}
 for job, (base, ppms) in LADDERS.items():
     if ONLY and job not in ONLY: continue
     if not os.path.exists(os.path.join(WORK, job, 'meta.json')): continue
-    names = [base] + [base + '-' + c for c in 'bcd'][:len(ppms) - 1]; rungs = []
-    for nm, ppm in zip(names, ppms):
+    names = [base] + [base + '-' + c for c in 'bcde'][:len(ppms) - 1]; rungs = []
+    for i, (nm, ppm) in enumerate(zip(names, ppms)):
         meta[nm] = ladder_sheet(nm, job, ppm, job in AIR_JOBS, job in SEA_JOBS); rungs += [[nm, 1, ppm], [nm, 0, ppm / 2]]
     meta[base]['ladder'] = sorted(rungs, key=lambda r: -r[2])
 for job, key, ms in (() if ONLY else (('jet-strips', 'jet', {'turn': 70, 'bank': 120}), ('frig-strips', 'frig', {'turn': 160, 'fire': 110}))):

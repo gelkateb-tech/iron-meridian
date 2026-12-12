@@ -1,0 +1,2 @@
+FLAG
+- 2. Lighting comes from the lower right rather than the required upper left.

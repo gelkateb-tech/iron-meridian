@@ -1,0 +1,2 @@
+FLAG
+- 1. Fails to show a new generation model; identical duplicate of the reference vehicle without requested launcher redesign.

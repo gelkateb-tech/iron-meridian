@@ -207,3 +207,26 @@ Sheets: 412 files, 209 MB for every Tripo model so far (8 files a model, about 1
 Originals: the 46 HD models and their full-size renders are on tripo-originals.
 
 Round 7 status (2026-12-10 16:30 UTC): all 46 models in game behind ?tripo=1; every type's shots and clips in shots7/ and clips7/ (desktop and phone). Balance 30, spending stopped until the owner's top-up. Clean speed run (idle machine, middle of 5): Tripo at or under today's on every type, except the contract vehicles on desktop at 59.8 against 57.4 ms (inside the run-to-run spread). Owner reply and morning list: shots messages/2026-12-10/15-24-reply-tripo.md and 16-28-reply-tripo.md. Open for the owner: top-up, soldier poses, picture sheet rows, and the 18 look-alikes in OK'd pictures.
+
+Part B (owner 2026-12-10 16:48), status 22:45 UTC. Standing rule C, word for word: "When you don't know what I want on anything I'd see or feel in the game (looks, sizes, what shows on the map, how something plays), don't pick it yourself. Put the question on my list, park that item, and keep going with other queued work that's already decided. Never stop working because of a question, and never guess either." "Nothing merges to master without my OK."
+- B1 (2026-12-11 11:45 UTC): done. Top-up read at 3,230; the 25 models (Cruiser, Aircraft Carrier, Recon UAV, Strike Drone, Swarm Drones, five doctrines each) built HD, rendered, packed and in the game on tripo-test; balance 2,155 after B1 and the Contract Riflemen (1,075 spent). Shots and clips in shots8/ and clips8/ (desktop and phone, 0 page errors); golden same. Originals on tripo-originals. Waits for the owner's look before master.
+  Open for the owner: the Swarm Drones show as one quadcopter (as in its OK'd picture), not a group; and the drone sizes on the map.
+- B2: rigid-gun walk in tools/tripo-render.html (rigidGun); Contract Riflemen pose B steps solb-mrif-* in tools/tripo.js (75 credits), first; the other three after the owner's OK.
+- B3: new pictures rd-*/rd2-* (assets/art-src); sheets in sheets8/ and on shots 2026-12-10/tripo-redo/. Nothing built until the owner picks.
+- B4: no drawn outlines on any of the 46 built models' pictures (a measurement, then by eye).
+- B5: option pictures opt1-sam-*, opt2-mlrs-*; owner picks.
+
+Part C (owner 2026-12-11 16:48 local, 21:48 UTC; saved on shots as messages/2026-12-11/21-48-owner-tripo-answers.md), then "I'm away for hours. Work through your whole queue in order ... Don't merge anything". Status 23:30 UTC, work in progress on tripo-test:
+- C1 builds (Tripo, HD): the other three pose-B soldiers (Special Forces, Paratroopers, Marines; 75 each), the four civil ships (Cargo A container, Cargo B general cargo, Tanker A oil, Tanker B gas), the Export SAM from its new picture, and the 34 vehicles and aircraft of redo sheets 01-09 (the new picture for the 39 red, the 10 green as they were; the soldiers' 15 card pictures there get no model). 1,785 credits in all from 2,155.
+- C2 swarm: a group of three (the lead and two at 0.62 just clear of it, behind on either side), Tripo sheet only; index.html SWARM3.
+- C3 rocket artillery: three new options per doctrine (ra1/ra2/ra3-mlrs-<doctrine>: honeycomb pods, no radar, jacks down), sheet 17; nothing built until the owner picks.
+- C4 ships: a bit bigger near the closest zoom (index.html seaK: 1x up to 170 hex px, 1.35x at the closest, the fleet layout keyed on it) and a sharper top rung for every ship (rendered at 1.5x px a metre, full size only; tripo-pack.py SEA_HI).
+- C5 ship tag symbol: three options (A long and low side-on, B from above, C side-on on a wave), sheet 16; nothing changes until the owner picks.
+- Trade lanes: the four civil ships close in, by the convoys' existing kinds (big: the container ship; mid, small, coaster: the general cargo ship; tanker: the oil or the gas tanker). Parked for the owner: which lanes count as oil and gas routes (the routes carry no goods in the rules), so the tankers keep today's share until then.
+
+Part C status, 2026-12-12 03:45 UTC: all 49 models built (balance 370), rendered (headings checked on each: the anti-air guns, several aircraft, a jammer and the
+Marines' rig came out turned and were set in r7-fit.json / tools/tripo-render.js; the Paratroopers' gun found at dark 24) and packed (576 sheets in tri.js, 1,153 files,
+621 MB, largest file 4.5 MB). Ships: a new top rung at 1.5x for every ship, with its half sheet (units3d.js loads the half before the full one). Batch 1 sent
+(messages/2026-12-12/03-38-reply-tripo.md, pictures 16-23: ship tags, rocket artillery options, swarm, ships before/after, civil ships on the lanes).
+Batches 2 (soldiers, transports, anti-air guns, jammers, Export SAM) and 3 (heavy aircraft): shots running into shots9/.
+Parked for the owner: ship tag A/B/C; rocket artillery option per doctrine; swarm OK; ships' 1.35x; which routes are oil and gas routes.

@@ -1,0 +1,3 @@
+FLAG
+- 1. Exact duplicate of the generation 1 reference image with no design updates or removed outlines.
+- 2. Features prominent drawn outlines rather than purely lighting-defined edges seen in the style anchors.

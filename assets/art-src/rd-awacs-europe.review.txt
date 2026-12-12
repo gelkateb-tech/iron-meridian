@@ -1,0 +1,2 @@
+FLAG
+- 4. Aircraft faces toward the lower-left rather than the required lower-right direction.
