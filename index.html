@@ -3297,6 +3297,17 @@ kbd{background:rgba(0,0,0,.28); border-color:rgba(143,163,170,.45); border-radiu
 .sheet .mo-win h1.rw-shine{background:linear-gradient(105deg, rgba(255,255,255,0) 42%, rgba(255,255,255,.95) 50%, rgba(255,255,255,0) 58%) 120% 0 / 260% 100% no-repeat, linear-gradient(180deg, #ffffff 28%, #fbe9b0 66%, #e2b33c); -webkit-background-clip:text; background-clip:text; animation:rwShine calc(1.4s * var(--rwk, 1)) ease-in-out 1 both}
 @keyframes rwShine{from{background-position:120% 0, 0 0} to{background-position:-20% 0, 0 0}}
 .rw-fx{position:fixed; inset:0; width:100vw; height:100vh; pointer-events:none; z-index:9999}
+/* the 3D units' download (triBar): a small pill, above the lobby's bottom bar, at the foot of the nation picker, in a match above the dock at the map's left */
+#triBar{position:fixed; z-index:26; display:flex; align-items:center; gap:7px; padding:4px 10px 4px 9px; border-radius:999px; background:rgba(6,11,14,.8); box-shadow:inset 0 0 0 1px rgba(79,208,222,.28), 0 2px 8px rgba(0,0,0,.35);
+  color:var(--muted); font:600 10px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; pointer-events:none; transition:opacity .6s}
+#triBar i{display:block; width:64px; height:4px; border-radius:2px; background:rgba(255,255,255,.13); overflow:hidden}
+#triBar b{display:block; height:100%; width:0; background:var(--accent); border-radius:2px; transition:width .4s}
+#triBar em{font-style:normal; color:#f2f6f7; min-width:4ch; text-align:right}
+#triBar.lb, #triBar.pk{left:50%; transform:translateX(-50%); bottom:calc(58px + 12px + env(safe-area-inset-bottom, 0px))}
+#triBar.pk{bottom:calc(3px + env(safe-area-inset-bottom, 0px))}
+#triBar.gm{bottom:calc(var(--dockb, 58px) + 10px)}
+#triBar.out{opacity:0}
+@media (min-width:700px) and (max-height:500px){ #triBar.lb{bottom:calc(12px + env(safe-area-inset-bottom, 0px))} }
 .rw[data-light="1"] .rw-reel.spin b{filter:none}
 /* the panel takes room from the picture, so the buttons still fit with nothing to scroll */
 .mo-end:has(~ .mo-body .rw){min-height:clamp(150px, calc(100dvh - 470px), 360px)}
@@ -4654,7 +4665,7 @@ if (!SET.fxPick){ let had = false; try { had = 'fx' in (JSON.parse(localStorage.
 // the map's own detail (terrain detail, coast, sea, weather, the figures' budget) is lightened only by an Effects setting chosen by hand: a phone's
 // default Low thins the effects, not the map
 const mapLite = () => SET.fx !== 'high' && !!SET.fxPick;   // (Effects never chosen by hand: the device's default, also over settings saved before there was one)   // first-time tips: which ones were shown (old settings: none yet)
-const saveSet = () => { try { localStorage.setItem('iron-meridian-settings', JSON.stringify(SET.fxPick ? SET : {...SET, fx:undefined})); } catch (e) {} applySet(); };   // (Effects kept only once chosen: the device default is not stored)
+const saveSet = () => { try { localStorage.setItem('iron-meridian-settings', JSON.stringify(SET.fxPick ? SET : {...SET, fx:undefined})); } catch (e) {} applySet(); setTimeout(() => triRecheck(), 0); };   // (triRecheck: the Battery saver changes the sizes the 3D units are drawn at)   // (Effects kept only once chosen: the device default is not stored)
 // colour-blind safe nation palette (distinct under protanopia, deuteranopia and tritanopia as far as 15 colours allow)
 const CB_PAL = ['#0072B2', '#E69F00', '#009E73', '#CC79A7', '#56B4E9', '#D55E00', '#F0E442', '#B8B8B8', '#882255', '#44AA99', '#117733', '#AA4499', '#DDCC77', '#6650C8', '#88CCEE'];
 // the drawable half of the world: river, road and railway paths by class (the rules half, the links between provinces, is loadWorld in rules/map.js)
@@ -8790,27 +8801,153 @@ const TRIPO = !/[?&]tripo=0\b/.test(location.search), TRIPO_D = (location.search
 if (TRIPO){ const sc = document.createElement('script'); sc.src = 'assets/units-tri/tri.js'; sc.onerror = () => console.warn('Tripo units: tri.js not found');
   sc.onload = function add(){ if (!window.U3D || !U3D.mapReg){ setTimeout(add, 200); return; }
     for (const [t, m] of Object.entries(window.TRIPO_META || {})) U3D.mapReg(t, m, 'assets/units-tri/' + t);
-    TRIPO_ON = true; redraw(); };
+    TRIPO_ON = true; redraw(); triStart(); };
   document.head.appendChild(sc); }
 let TRIPO_ON = false;   // (the table is read)
-// a Tripo type is ready when any size of its ladder is loaded; asking starts the smallest one's download (the right size follows: tripoRung)
-function tripoReady(t){ const Ld = TRIPO_META[t] && TRIPO_META[t].ladder; if (!Ld) return !!U3D.map(t);
-  for (const [tt, lv] of Ld) if (U3D.mapHas(tt, lv)) return true;
-  U3D.map(Ld[Ld.length - 1][0], 0); return false; }
+// THE TRIPO SHEETS KEPT ON THE DEVICE (owner 2026-12-11 01:25: "start downloading all the 3D units in the background as soon as the game opens
+// (menu, lobby, picking a nation), with a small progress bar. Units for the player's area come first. Keep them saved on the device, so it only
+// happens once. Don't ask on mobile data, it's part of the game. If one still isn't ready in a match, fade it in softly instead of popping from
+// the old look"). Every sheet is kept in the browser's Cache Storage (cache 'im-units-tri', this site only) under its address plus ?v=<a hash of
+// its entry in tri.js>: a sheet the Tripo pipeline makes again has a new entry, so only it is fetched again, and new batches add only their own
+// sheets; entries no longer in tri.js are deleted. The map's own loads (U3D.map, through U3D.mapLoader) read the store first, and what they
+// download is stored. From 3 s after the page's load, a queue fetches every sheet this device draws (triNeed: for each model, the sizes of its
+// ladder picked at any zoom at this screen's pixel ratios), two at a time at low priority, waiting while world texture pages or sheets the map
+// asked for are loading; the player's area first (triArea), re-sorted when the nation is picked or the match starts. Nothing is asked of the
+// player (no prompt on mobile data). No store (a file:// page, a host that refuses Cache Storage): nothing is preloaded and sheets load by address.
+const TRIC = {c:null, on:false, have:new Set(), fly:new Map(), own:0, q:null, need:null, ok:new Set(), wt:0, got:0, run:0, area:null, areaT:0, stop:false, busyT:0, bar:null, ver:{}, done:false};
+const TRI_DIR = 'assets/units-tri/', TRI_PAR = 2, TRI_CACHE = 'im-units-tri';
+const triHash = s => { let h = 0x811c9dc5, h2 = 0x1b873593; for (let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); h = Math.imul(h ^ c, 16777619); h2 = Math.imul(h2 + c, 0x85ebca6b) ^ (h2 >>> 13); } return (h >>> 0).toString(36) + (h2 >>> 0).toString(36); };
+const triVer = t => TRIC.ver[t] || (TRIC.ver[t] = triHash(JSON.stringify(TRIPO_META[t])));
+// a sheet's address in the store: url (assets/units-tri/<type>[-hi].webp) with its version, made absolute (the store's keys are)
+function triKey(url){ const m = /assets\/units-tri\/(.+?)(-hi)?\.webp$/.exec(url); if (!m || !window.TRIPO_META) return null; let t = m[1];
+  if (!TRIPO_META[t] && TRIPO_META[t + (m[2] || '')]) t += m[2]; if (!TRIPO_META[t]) return null;
+  try { return new URL(url + '?v=' + triVer(t), location.href).href; } catch (e) { return null; } }
+// U3D's loader and the queue's: a sheet as a Blob, from the store or downloaded (and stored), or null (the map then loads it by address). The
+// queue's own fetches (low) go straight into the store without being read here, and answer true
+const triRead = k => TRIC.c.match(k).then(r => r && r.ok ? r.blob() : null).catch(() => null);
+function triGet(url, low){ if (!TRIC.on) return null; const k = triKey(url); if (!k) return null; let p = TRIC.fly.get(k); if (p) return low ? p : p.then(v => v === true ? triRead(k) : v);
+  if (!low) TRIC.own++;
+  p = (async () => {
+    if (low){ if (TRIC.have.has(k)) return true; } else { const b = await triRead(k); if (b) return b; }
+    let r; try { r = await fetch(k, {credentials:'same-origin', priority:low ? 'low' : 'high'}); } catch (e) { return null; }
+    const ty = r.headers.get('content-type') || '';
+    if (!r.ok || r.redirected || !/^image\//.test(ty)) return null;   // (a login page, a refusal: never stored)
+    const quota = e => { if (e && e.name === 'QuotaExceededError') TRIC.stop = true; };
+    if (low){ try { await TRIC.c.put(k, r); TRIC.have.add(k); return true; } catch (e) { quota(e); return null; } }
+    const b = await r.blob().catch(() => null); if (!b) return null;
+    TRIC.c.put(k, new Response(b, {headers:{'content-type':ty}})).then(() => { TRIC.have.add(k); }, quota);
+    return b; })();
+  TRIC.fly.set(k, p); p.then(b => { TRIC.fly.delete(k); if (!low) TRIC.own--; if (b) triGot(k); });
+  return p; }
+function triGot(k){ const e = TRIC.need && TRIC.need.get(k); if (e && !TRIC.ok.has(k)){ TRIC.ok.add(k); TRIC.got += e.w; triBar(); } }
+// the ladder rung tripoRung picks for dp device px a metre: the smallest at least that big (else the biggest)
+const triRungAt = (Ld, dp) => { for (let i = Ld.length - 1; i >= 0; i--) if (Ld[i][2] >= dp*0.98 && U3D.mapMeta(Ld[i][0])) return i; return 0; };
+// css px a metre a model of this kind is drawn at, at hexPx (the ground models as troopModels sizes them; the aircraft as tripoAirDraw, either height)
+function triScales(ty, hp){ if (ty === 'jet' || ty === 'asf' || ty === 'heli'){ const sP = tmScale('jet', hp), Lf = 22 + 8*smooth01((hp - 20)/100);
+    return [0.9, 1].map(a => Math.min(Math.max(16.5*sP, Lf*a*1.6), Lf*a*1.6*2.4)/16.5); }
+  return [tmScale(ty === 'sol' ? 'sol' : ty === 'apc' ? 'mot' : /^m(grd|mad|drn)$/.test(ty) ? 'hmv' : ty, hp)]; }
+// the sheets this device draws: every model's smallest size (the stand-in while a bigger one loads) and each size its ladder picks at a zoom the
+// models show at (the ground ones from where they fade in, aircraft from 14 hexPx) at the pixel ratios the figures are drawn at on this screen
+// (the overlay's, up to 3 on a 3x phone, ovIn; the map's, mapDpr; and a layer made mid-zoom at ZRES of them). key -> {url, w (weight for the
+// progress: the sheet's pixels), doc (the doctrine: tri-jet and tri-frig are the Europe models; merc: the contract vehicles), small}
+function triNeed(){ const out = new Map(), d1 = mapDpr(), d2 = Math.max(d1, Math.min(window.devicePixelRatio || 1, saverOn() ? 2 : 3)), DP = [...new Set([d2, d1, d1*ZRES, d2*ZRES])], hp1 = ZMAX*HS0;
+  for (const [k, M] of Object.entries(TRIPO_META)){ const Ld = M.ladder; if (!Ld) continue; const pt = k.split('-'), ty = pt[1], doc = pt.slice(2).join('-') || 'europe', I = new Set([Ld.length - 1]);
+    for (let hp = TRIPO_AIR.has(ty) ? 14 : TM_F0; hp <= hp1 + 1; hp += 2) for (const s of triScales(ty, Math.min(hp, hp1))) for (const dp of DP) I.add(triRungAt(Ld, s*dp));
+    const one = (t, lv, small) => { const url = TRI_DIR + t + (lv ? '-hi' : '') + '.webp', key = triKey(url); if (!key || out.has(key)) return; const m = TRIPO_META[t];
+      out.set(key, {url, key, w:m.w*m.h*(m.dirs || 16)*(m.frames || 1)*(lv ? 1 : 0.25), doc, small}); };
+    for (const i of I){ const [t, lv] = Ld[i]; if (lv) one(t, 0, false); one(t, lv, i === Ld.length - 1); } }   // (a full sheet is loaded after its half one: U3D.map)
+  return out; }
+// the player's area: the doctrine of the player's nation (in a match; else the nation picked on the start screen), then the contract vehicles,
+// then the doctrines of its neighbours (in a match the nations it borders, else the nations of its region; the most common first), then the rest
+function triArea(){ let nm = null, near = [];
+  try { if (S && S.started && S.nations[PLAYER]){ nm = S.nations[PLAYER].name; const o = new Set(), own = S.owner;
+      for (let p = 0; p < own.length; p++) if (own[p] === PLAYER) for (const q of G.P[p].nbs){ const w = own[q]; if (w >= 0 && w !== PLAYER) o.add(w); }
+      near = [...o].map(n => ulGroup(n)); }
+    else { const m = $('modal'), L = SCENARIOS[pickScn] && SCENARIOS[pickScn].powers;
+      if (m && !m.hidden && document.querySelector('#sheet .pick') && L && L[pickSel]){ nm = L[pickSel].name; const rg = L[pickSel].region; if (rg) near = L.filter(P0 => P0.region === rg && P0.name !== nm).map(P0 => ngroupOf(P0.name)); } } } catch (e) {}
+  const c = {}; for (const g of near) c[g] = (c[g] || 0) + 1; const mine = nm ? ngroupOf(nm) : null, R = {};
+  if (mine){ R[mine] = 0; R.merc = 1; Object.keys(c).filter(g => g !== mine).sort((a, b) => c[b] - c[a]).forEach((g, i) => { R[g] = 2 + i; }); }
+  return {key:(nm || '') + '|' + Object.keys(R).join(','), R}; }
+function triSort(A){ const base = ['nato', 'europe', 'east', 'china', 'export', 'merc'], r = d => d in A.R ? A.R[d] : 10 + Math.max(0, base.indexOf(d));
+  TRIC.q.sort((a, b) => r(a.doc) - r(b.doc) || (a.small ? 0 : 1) - (b.small ? 0 : 1) || a.w - b.w || (a.key < b.key ? -1 : 1)); }
+async function triStart(){ if (TRIC.c || !window.TRIPO_META || !U3D.mapLoader || !/^https?:$/.test(location.protocol) || !window.caches) return;
+  try { TRIC.c = await caches.open(TRI_CACHE); } catch (e) { TRIC.c = null; return; }
+  TRIC.on = true; U3D.mapLoader(triGet);
+  // the queue waits for the page's own start (its load, then 3 s for the menu's first pictures)
+  if (document.readyState !== 'complete') await new Promise(r => addEventListener('load', r, {once:true}));
+  await new Promise(r => setTimeout(r, 3000));
+  let keys = []; try { keys = await TRIC.c.keys(); } catch (e) {}
+  const all = new Set(); for (const t in TRIPO_META) for (const lv of ['', '-hi']){ const k = triKey(TRI_DIR + t + lv + '.webp'); if (k) all.add(k); }
+  for (const r of keys){ if (all.has(r.url)) TRIC.have.add(r.url); else TRIC.c.delete(r).catch(() => {}); }   // (old versions and sheets gone from tri.js)
+  /*@TEST*/const tN = performance.now();/*@ENDTEST*/
+  TRIC.need = triNeed(); TRIC.q = [];
+  /*@TEST*/TRIC.msNeed = performance.now() - tN;/*@ENDTEST*/
+  for (const e of TRIC.need.values()){ TRIC.wt += e.w; if (TRIC.have.has(e.key) || TRIC.ok.has(e.key)){ if (!TRIC.ok.has(e.key)){ TRIC.ok.add(e.key); TRIC.got += e.w; } } else TRIC.q.push(e); }
+  /*@TEST*/window.__tric = TRIC;/*@ENDTEST*/
+  if (!TRIC.q.length){ TRIC.done = true; return; }
+  // keep the store when the browser runs short of space (no prompt where asking would show one: Firefox asks the player, so it is not asked there)
+  try { if (navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) navigator.storage.persist().catch(() => {}); } catch (e) {}
+  triBar(); triPump(); }
+// the settings or the screen changed (the Battery saver, a window moved to a screen of another pixel ratio): the sheets now drawn are added
+function triRecheck(){ if (!TRIC.need || !TRIC.c || !TRIPO_META) return; let add = 0;
+  for (const [k, e] of triNeed()) if (!TRIC.need.has(k)){ TRIC.need.set(k, e); TRIC.wt += e.w; if (TRIC.have.has(k)){ TRIC.ok.add(k); TRIC.got += e.w; } else { TRIC.q.push(e); add++; } }
+  if (add){ TRIC.done = false; TRIC.rm = 0; TRIC.area = null; TRIC.stop = false; triBar(); triPump(); } }
+addEventListener('resize', () => { clearTimeout(triRecheck.t); triRecheck.t = setTimeout(triRecheck, 1500); });
+function triPump(){ clearTimeout(TRIC.tm); if (TRIC.done) return;
+  const now = performance.now(); if (now - TRIC.areaT > 1500){ TRIC.areaT = now; const A = triArea(); if (!TRIC.area || A.key !== TRIC.area){ TRIC.area = A.key; triSort(A); } }
+  // the game's own loads first: none while the map waits for a sheet or a world texture page (at most 8 s at a time, then one at a time)
+  const busy = TRIC.own > 0 || (typeof MTX !== 'undefined' && MTX.pend > 0); if (!busy) TRIC.busyT = 0; else if (!TRIC.busyT) TRIC.busyT = now;
+  const par = !busy ? TRI_PAR : now - TRIC.busyT > 8000 ? 1 : 0;
+  while (!TRIC.stop && TRIC.run < par && TRIC.q.length){ const e = TRIC.q.shift(); if (TRIC.ok.has(e.key)) continue; TRIC.run++;
+    triGet(e.url, true).then(b => { TRIC.run--; if (!b && (e.fail = (e.fail || 0) + 1) < 3) TRIC.q.push(e); triPump(); }); }
+  if ((TRIC.stop || !TRIC.q.length) && !TRIC.run){ TRIC.done = true; triBar(); return; }
+  triBar(); TRIC.tm = setTimeout(triPump, busy ? 300 : 1000); }
+// the small progress bar: in the menu and the lobby above the bottom bar, on the nation picker at the foot of the screen, in a match in the map's
+// bottom-left corner above the dock (beside the zoom buttons); it fades out when every sheet is on the device
+function triBar(){ if (TRIC.barF) return; TRIC.barF = requestAnimationFrame(() => { TRIC.barF = 0; let B = TRIC.bar;
+  if (!B){ if (TRIC.done) return; B = TRIC.bar = document.createElement('div'); B.id = 'triBar'; B.setAttribute('role', 'progressbar'); B.setAttribute('aria-label', 'Downloading the 3D units');
+    B.innerHTML = '<span>3D units</span><i><b></b></i><em>0%</em>'; document.body.appendChild(B); }
+  const f = TRIC.wt ? Math.min(1, TRIC.got/TRIC.wt) : 1, pc = Math.floor(f*100); B.querySelector('b').style.width = (f*100).toFixed(1) + '%'; B.querySelector('em').textContent = pc + '%'; B.setAttribute('aria-valuenow', String(pc));
+  const lb = $('lobby'), md = $('modal'), inLb = lb && !lb.hidden, inPick = md && !md.hidden && !(S && S.started), z = $('zin');
+  B.className = (inPick ? 'pk' : inLb ? 'lb' : 'gm') + (B.classList.contains('out') ? ' out' : '');
+  if (!inPick && !inLb){ const zr = z && z.offsetParent ? z.getBoundingClientRect() : null; B.style.left = (zr && zr.bottom > innerHeight*0.5 ? Math.round(zr.right + 10) : 10) + 'px'; } else B.style.left = '';
+  if (TRIC.done && !TRIC.rm) TRIC.rm = setTimeout(() => { B.classList.add('out'); setTimeout(() => { B.remove(); if (TRIC.bar === B) TRIC.bar = null; }, 700); }, 800); }); }   // (100% for a moment, then it fades)
+// a Tripo type is ready when the size of its ladder it is drawn at (dp: device px a metre, tripoRung's pick) is loaded; once a type has shown in
+// 3D, any loaded size will do (another zoom's size stands in while the right one loads: tripoRung). Without dp: when any size is loaded, and asking
+// starts the smallest one's download (the right size follows). Until then its units keep their old look, and then fade in (TRIFD, tripoK).
+function tripoReady(t, dp){ const Ld = TRIPO_META[t] && TRIPO_META[t].ladder, F = TRIFD.get(t), shown = F && F.rdy !== 0; let ok = false;
+  if (!Ld) ok = !!U3D.map(t);
+  else if (dp && !shown){ const w = triRungAt(Ld, dp); ok = !!U3D.map(Ld[w][0], Ld[w][1]); }
+  else { for (const [tt, lv] of Ld) if (U3D.mapHas(tt, lv)){ ok = true; break; } if (!ok) U3D.map(Ld[Ld.length - 1][0], 0); }
+  return triFadeMark(t, ok); }
+// a look's fade state (TRIFD by key: a sheet's type, or a squad with its transport): first not ready (its old look drawn), then the time it became ready
+function triFadeMark(k, ok){ const F = TRIFD.get(k); if (!ok){ if (!F) TRIFD.set(k, {rdy:0}); } else if (!F) TRIFD.set(k, {rdy:-1}); else if (!F.rdy) F.rdy = performance.now();   // (ready at its first draw: no fade)
+  return ok; }
+// the transport a squad of this doctrine rides in (the Europe one for a doctrine without its own yet), or null
+const triMountV = d => U3D.mapMeta('tri-apc-' + d) ? 'tri-apc-' + d : U3D.mapMeta('tri-apc-europe') ? 'tri-apc-europe' : null;
+// the fade key of a force's look: a rifle force with a transport fades in squad and vehicle together, once both sheets are there
+const triLookKey = (t, TR) => { const V = t === 'mot' && TR.startsWith('tri-sol-') ? triMountV(TR.slice(8)) : null; return V ? TR + '+' + V : TR; };
+// THE FADE-IN (owner 2026-12-11 01:25: "If one still isn't ready in a match, fade it in softly instead of popping from the old look"): a type
+// whose sheet was not loaded when one of its units was drawn (that frame showed the old look) cross-fades from the old look to the 3D one over
+// TRI_FADE ms from the moment its sheet arrived (tripoK: 0 the old look, 1 the 3D one); a type ready before its first unit is drawn shows at once
+const TRI_FADE = 400, TRIFD = new Map();
+function tripoK(t, now){ const F = TRIFD.get(t); if (!F || F.rdy <= 0) return 1; const k = (now - F.rdy)/TRI_FADE; if (k >= 1){ F.rdy = -1; return 1; } animFast(); return smooth01(k); }
 const tripoDoc = (id, o) => (window.TRIPO_DOC && TRIPO_DOC[id]) || TRIPO_D || ulGroup(o);
 const TRIPO_AIR = new Set(['jet', 'asf', 'heli', 'drone', 'sdrone', 'swarm', 'bomb', 'stealth', 'mpa', 'awacs']);
-function tripoType(t, c){ if (!TRIPO_ON || TRIPO_AIR.has(t)) return null;   // (aircraft: their sheets are in flight, with no ground shadow: tripoJet)   // (a rifle force stands as 'mot' (rifleman and transport) or 'sol')
+function tripoType(t, c, dp){ if (!TRIPO_ON || TRIPO_AIR.has(t)) return null;   // (aircraft: their sheets are in flight, with no ground shadow: tripoJet)   // (a rifle force stands as 'mot' (rifleman and transport) or 'sol')
   const id = c.list[0].id; if (window.TRIPO_IDS && !TRIPO_IDS.has(id)) return null; const d = tripoDoc(id, c.owner);
   // (round 7, the roster in HD: any type with its doctrine's sheet, tri-<type>-<doctrine>; the Europe frigate of round 5 is still 'tri-frig')
   // (the contract vehicles are drawn by the game as its shared 'hmv'; a force holding one of them shows that vehicle's own sheet, the same for every nation)
-  if (t === 'hmv'){ const k = ['mgrd', 'mmad', 'mdrn'].find(x => c.list.some(a => a.u && a.u[x] > 0)); const n = k && 'tri-' + k + '-merc'; return n && U3D.mapMeta(n) && tripoReady(n) ? n : null; }
-  const n = t === 'sol' || t === 'mot' ? 'tri-sol-' + d : t === 'frig' && d === 'europe' ? 'tri-frig' : 'tri-' + t + '-' + d; return U3D.mapMeta(n) && tripoReady(n) ? n : null; }
+  if (t === 'hmv'){ const k = ['mgrd', 'mmad', 'mdrn'].find(x => c.list.some(a => a.u && a.u[x] > 0)); const n = k && 'tri-' + k + '-merc'; return n && U3D.mapMeta(n) && tripoReady(n, dp) ? n : null; }
+  const n = t === 'sol' || t === 'mot' ? 'tri-sol-' + d : t === 'frig' && d === 'europe' ? 'tri-frig' : 'tri-' + t + '-' + d; if (!U3D.mapMeta(n)) return null;   // (dp: device px a metre it is drawn at)
+  const K = triLookKey(t, n); if (K !== n){ const okS = tripoReady(n, dp), okV = tripoReady(K.slice(n.length + 1), dp && dp*tmWpm('mot')/tmWpm('sol')); return triFadeMark(K, okS && okV) ? n : null; }   // (the squad with its transport: both, or the old look)
+  return tripoReady(n, dp) ? n : null; }
 // INFANTRY WITH ITS TRANSPORT (owner 2026-12-09: "the 3 soldiers ride in it while moving, get out when stopped or fighting, and the vehicle stays
 // parked behind them"): a rifle force ('mot') whose doctrine has a Tripo transport sheet (tri-apc-<doctrine>). On the move only the vehicle shows
 // (the men are inside). When it stops or fights, the squad climbs out of the rear door, walks round the vehicle's near side and stands in front
 // of it (TRIPO_OUT s), the vehicle parked behind; when it moves off they walk back in first. Offsets in the transport's model metres (TMG.mot).
 const TRIPO_OUT = 1.6, TRIMNT = new Map();
-function tripoMount(q, c, TR, lut, now, mv, fight, calm, rot){ const d = TR.slice(8), V = U3D.mapMeta('tri-apc-' + d) ? 'tri-apc-' + d : 'tri-apc-europe', MV = U3D.mapMeta(V); if (!MV || !tripoReady(V)) return undefined;   // (the transport's sheet not loaded yet: the squad on foot)   // (the batch of 2026-12-10 has the Europe transport only: every doctrine rides in it until its own is made)
+function tripoMount(q, c, TR, lut, now, mv, fight, calm, rot){ const V = triMountV(TR.slice(8)), MV = V && U3D.mapMeta(V); if (!MV || !tripoReady(V, q.s*dpr)) return undefined;   // (the transport's sheet not loaded yet: the squad on foot)   // (the batch of 2026-12-10 has the Europe transport only: every doctrine rides in it until its own is made)
   const id = c.list[0].id, fo = window.TRIPO_FORCE && TRIPO_FORCE[id], move = fo ? fo === 'drive' || fo === 'walk' : mv, fire = fo ? fo === 'fire' : fight;
   let E = TRIMNT.get(id); if (!E){ E = {out:move ? 0 : 1, t:now}; TRIMNT.set(id, E); if (TRIMNT.size > 600) TRIMNT.delete(TRIMNT.keys().next().value); }
   const dt = Math.min(0.1, Math.max(0, (now - E.t)/1000)); E.t = now; const goal = move ? 0 : 1; if (E.out !== goal){ E.out = calm ? goal : goal ? Math.min(1, E.out + dt/TRIPO_OUT) : Math.max(0, E.out - dt/TRIPO_OUT); animFast(); }
@@ -8839,8 +8976,7 @@ const TRIBOX = new Map();   // (this frame's drawn box of each Tripo fighter, by
 // [[type, level, px a metre], ...] in its TRIPO_META entry; tripoRung picks the smallest at least as big as it is drawn (dp: device px a metre),
 // so a picture is only ever shrunk a little and never stretched; else the biggest loaded
 // Only the wanted size is fetched; while it loads, the nearest loaded bigger size stands in, else the biggest loaded smaller one (U3D.mapHas: no download)
-function tripoRung(t, dp){ const Ld = TRIPO_META[t] && TRIPO_META[t].ladder; if (!Ld) return null; let w = 0;
-  for (let i = Ld.length - 1; i >= 0; i--) if (Ld[i][2] >= dp*0.98 && U3D.mapMeta(Ld[i][0])){ w = i; break; }
+function tripoRung(t, dp){ const Ld = TRIPO_META[t] && TRIPO_META[t].ladder; if (!Ld) return null; const w = triRungAt(Ld, dp);
   const L0 = U3D.map(Ld[w][0], Ld[w][1]); if (L0) return [Ld[w][0], L0];
   for (let i = w - 1; i >= 0; i--){ const L1 = U3D.mapHas(Ld[i][0], Ld[i][1]); if (L1) return [Ld[i][0], L1]; }
   for (let i = w + 1; i < Ld.length; i++){ const L1 = U3D.mapHas(Ld[i][0], Ld[i][1]); if (L1) return [Ld[i][0], L1]; } return null; }
@@ -8850,11 +8986,13 @@ function tripoFig(t, ci, x, y, s, lut, now, alpha, rot){ const R = tripoRung(t, 
     if (Math.abs(rot) > 1e-4){ ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.drawImage(E.c, -E.L.ox*k, -E.L.oy*k, w, h); ctx.restore(); } else ctx.drawImage(E.c, x - E.L.ox*k, y - E.L.oy*k, w, h);
     ctx.globalAlpha = ga; ctx.imageSmoothingQuality = q0; }
   const b = E.L.bb[ci] || E.L.bb[0]; return {box:[x + (b[0] - E.L.ox)*k, y + (b[1] - E.L.oy)*k, x + (b[2] - E.L.ox)*k, y + (b[3] - E.L.oy)*k], lvl:E.L.lvl}; }
-function tripoJet(a){ const wt = wingT(a); if (!TRIPO_ON || (wt !== 'jet' && wt !== 'asf' && wt !== 'heli') || (window.TRIPO_IDS && !TRIPO_IDS.has(a.id)) || (window.TRIPO_GEM && TRIPO_GEM[a.id])) return null;   // (test hooks: TRIPO_JET {wing id: sheet}, e.g. 'tri-jet-hd'; TRIPO_GEM {wing id: doctrine}: that wing shows the doctrine's Gemini picture instead)
+function tripoJet(a, dp){ const wt = wingT(a); if (!TRIPO_ON || (wt !== 'jet' && wt !== 'asf' && wt !== 'heli') || (window.TRIPO_IDS && !TRIPO_IDS.has(a.id)) || (window.TRIPO_GEM && TRIPO_GEM[a.id])) return null;   // (test hooks: TRIPO_JET {wing id: sheet}, e.g. 'tri-jet-hd'; TRIPO_GEM {wing id: doctrine}: that wing shows the doctrine's Gemini picture instead)
   // (round 7: each doctrine's own sheet, tri-<type>-<doctrine>; the Europe fighter of round 5 is 'tri-jet'. The helicopter's sheet has a spinning-rotor disc.)
-  const d = tripoDoc(a.id, a.owner), t = (window.TRIPO_JET && TRIPO_JET[a.id]) || (wt === 'jet' && d === 'europe' ? 'tri-jet' : 'tri-' + wt + '-' + d); return U3D.mapMeta(t) && tripoReady(t) ? t : null; }
+  const d = tripoDoc(a.id, a.owner), t = (window.TRIPO_JET && TRIPO_JET[a.id]) || (wt === 'jet' && d === 'europe' ? 'tri-jet' : 'tri-' + wt + '-' + d); return U3D.mapMeta(t) && tripoReady(t, dp) ? t : null; }
+// css px a metre of a Tripo aircraft (Dp: the wing's picture size, from its badge): never smaller than parked, at most 2.4 times its picture
+const tripoAirS = (Dp, hexPx) => Math.min(Math.max(16.5*tmScale('jet', hexPx), Dp*1.6), Dp*1.6*2.4)/16.5;
 function tripoAirDraw(t, a, x, y, Dp, ang, alt, bank, now, hexPx){ const M = U3D.mapMeta(t); if (!M) return null; const lut = tmLut(viewLight());
-  const sPark = tmScale('jet', hexPx), Lcss = Math.min(Math.max(16.5*sPark, Dp*1.6), Dp*1.6*2.4), s = Lcss/16.5, dp = s*dpr;
+  const s = tripoAirS(Dp, hexPx), Lcss = s*16.5, dp = s*dpr;
   // the sheet: the smallest whose px a metre is at least this size on screen (so it is only ever shrunk a little), else the biggest there is
   const pick = tripoRung(t, dp); if (!pick) return null;
   const [tt, L] = pick, fr = bank > 0.35 ? 2 : bank < -0.35 ? 1 : 0, [d, rr] = figCell(tt, ang), ci = d*L.frames + fr, E = tmCell(tt, L, ci, lut, now), k = s/E.L.ppm, w = E.c.width*k, h = E.c.height*k;
@@ -8978,19 +9116,21 @@ function figQ(q, lut, now, nightK, clBox){ const c = q.c, ua = unitAnim(c.list, 
       animAmb(); } }
   if (dy){ q.y += dy; q.box = [q.box[0], q.box[1] + dy, q.box[2], q.box[3] + dy]; }
   let r = null, man = null;
-  const TR = tripoType(q.t, c);
-  if (TR){ const M = U3D.mapMeta(TR), G = TRIPO_META[TR].groups, id = c.list[0].id, fo = window.TRIPO_FORCE && TRIPO_FORCE[id], mode = fo || (fight ? 'fire' : mv ? (G.walk ? 'walk' : 'drive') : null), g = mode && G[mode] ? G[mode] : [0, 1];
+  const TR = tripoType(q.t, c, (q.t === 'sol' || q.t === 'mot' ? q.s*tmWpm('sol')/tmWpm(q.t) : q.s)*dpr), kT = TR ? tripoK(triLookKey(q.t, TR), now) : 1;
+  const tri = () => { const M = U3D.mapMeta(TR), G = TRIPO_META[TR].groups, id = c.list[0].id, fo = window.TRIPO_FORCE && TRIPO_FORCE[id], mode = fo || (fight ? 'fire' : mv ? (G.walk ? 'walk' : 'drive') : null), g = mode && G[mode] ? G[mode] : [0, 1];
     const k = mode && !calm ? Math.floor(now/1000*(mode === 'fire' ? 9 : 8) + (id % 7)*0.37) % g[1] : 0, [d0, rr] = figCell(TR, window.TRIPO_ANG && TRIPO_ANG[id] != null ? TRIPO_ANG[id] : q.ang); if (mode && !calm) animFast();
     const rm = q.t === 'mot' && TR.startsWith('tri-sol-') ? tripoMount(q, c, TR, lut, now, mv, fight, calm, q.art ? 0 : rot) : undefined;   // (with its transport, when its doctrine has one)
-    r = rm !== undefined ? rm : (TRIPO_META[TR].ladder ? tripoFig : figDraw)(TR, d0*M.frames + g[0] + k, q.x, q.y, q.t === 'sol' || q.t === 'mot' ? q.s*tmWpm('sol')/tmWpm(q.t) : q.s, lut, now, q.a, rr + (q.art ? 0 : rot)); }   // (a rifle force standing as 'mot' is sized like the squads, 'sol')
-  else if (q.art){ const a0 = q.ang; q.ang += rot; ctx.globalAlpha = q.a; if (tmArtDraw(q, nightK)) r = {box:q.box, lvl:'art'}; ctx.globalAlpha = 1; q.ang = a0; }
-  else { const t = q.t === 'mot' && mv ? 'motr' : q.t, [d0, rr, nf] = figCell(t, q.ang), ci = d0*nf + Math.min(nf - 1, fr);
+    return rm !== undefined ? rm : (TRIPO_META[TR].ladder ? tripoFig : figDraw)(TR, d0*M.frames + g[0] + k, q.x, q.y, q.t === 'sol' || q.t === 'mot' ? q.s*tmWpm('sol')/tmWpm(q.t) : q.s, lut, now, q.a, rr + (q.art ? 0 : rot)); };   // (a rifle force standing as 'mot' is sized like the squads, 'sol')
+  const old = () => { let r = null; if (q.art){ const a0 = q.ang; q.ang += rot; ctx.globalAlpha = q.a; if (tmArtDraw(q, nightK)) r = {box:q.box, lvl:'art'}; ctx.globalAlpha = 1; q.ang = a0; return r; }
+    const t = q.t === 'mot' && mv ? 'motr' : q.t, [d0, rr, nf] = figCell(t, q.ang), ci = d0*nf + Math.min(nf - 1, fr);
     if (q.t === 'mot' && !mv){ man = figMan(q.ang, q.s, fight, q.id); man.x = q.x + man.dx; man.y = q.y + man.dy; const [md, mr, mf] = figCell('mots', q.ang); man.ci = md*mf + (fight ? 5 : 0);
       man.rr = mr + (fight || calm ? 0 : 0.026*Math.sin((now/1000 + (q.id % 17)*0.37)*Math.PI*2/3.2)); }
     if (man && man.back) man.r = figDraw('mots', man.ci, man.x, man.y, man.s, lut, now, q.a, man.rr);
     r = figDraw(t, ci, q.x, q.y, q.s, lut, now, q.a, rr + rot);
     if (man && !man.back) man.r = figDraw('mots', man.ci, man.x, man.y, man.s, lut, now, q.a, man.rr);
-    if (r && man && man.r){ const b = man.r.box; r.box = [Math.min(r.box[0], b[0]), Math.min(r.box[1], b[1]), Math.max(r.box[2], b[2]), Math.max(r.box[3], b[3])]; } }
+    if (r && man && man.r){ const b = man.r.box; r.box = [Math.min(r.box[0], b[0]), Math.min(r.box[1], b[1]), Math.max(r.box[2], b[2]), Math.max(r.box[3], b[3])]; } return r; };
+  if (TR && kT < 1){ const a0 = q.a; q.a = a0*(1 - kT); const r0 = old(); q.a = a0*kT; r = tri() || r0; q.a = a0; }   // (its sheet just arrived: the old look fades out as the 3D one fades in)
+  else r = TR ? tri() : old();
   if (ua && ua.red > 0.02) unitHitMark(q.box[0], q.box[1], q.box[2] - q.box[0], q.box[3] - q.box[1], ua.red*q.a);
   const box = r ? r.box : q.box; if (r && TMBX.length < 200) TMBX.push(box);
   if (r){ bfxFigure(c, q.t, q.x, q.y, q.ang, q.a, q.art ? {top:true, len:q.art.Lw, one:1} : {one:1}); if (man) bfxFigure(c, 'mots', man.x, man.y, q.ang, q.a, {len:1.8*man.s/view.s, one:1, man:1}); }   // (the battle fire: the roof gun and the rifleman's rifle)
@@ -14833,10 +14973,15 @@ function draw(now){ draw.now = now;
       // bank: the plane narrows across its heading while it turns, and its shadow slips sideways
       const bq = 1 - 0.2*Math.abs(bank), bsh = Math.max(3, 0.1*Dp)*bank, shx = -sa0*bsh, shy = ca0*bsh, banked = Math.abs(bank) > 0.02;
       if (banked){ ctx.save(); ctx.translate(px0, py0); ctx.rotate(ang); ctx.scale(1, bq); ctx.rotate(-ang); ctx.translate(-px0, -py0); }
-      const TJ = hexPx >= 14 ? tripoJet(a) : null; if (TJ && banked){ ctx.restore(); }   // (the Tripo fighter shows its bank in its own frames: no squash)
+      const TJ = hexPx >= 14 ? tripoJet(a, tripoAirS(Dp, hexPx)*dpr) : null, kJ = TJ ? tripoK(TJ, now) : 1, ga0 = ctx.globalAlpha;
+      const oldAir = () => { const abx = (hexPx >= 14 && (airLook(a, px0, py0, Dp, ang, alt, bank, TRIPO && window.TRIPO_GEM && TRIPO_GEM[a.id] ? 'ul-jet-' + TRIPO_GEM[a.id] + '-1-top' : undefined) || airPic(kind, px0, py0, Dp, ang, [shx + 2 + 7*alt, shy + 3 + 14*alt]))) || flatAir(kind, px0, py0, Dp, ang, airTone(a.owner), [shx + 2 + 7*alt, shy + 3 + 14*alt]);
+        if (abx) airBoxes.set(a.id, abx); };   // (the box really drawn, Tripo or not: the badge goes above it)
+      if (TJ && kJ < 1){ ctx.globalAlpha = ga0*(1 - kJ); oldAir(); ctx.globalAlpha = ga0; }   // (its sheet just arrived: the old look fades out as the 3D one fades in, tripoK)
+      if (TJ && banked){ ctx.restore(); }   // (the Tripo fighter shows its bank in its own frames: no squash)
+      if (TJ && kJ < 1) ctx.globalAlpha = ga0*kJ;
       const tr = TJ ? tripoAirDraw(TJ, a, px0, py0, Dp, ang, alt, bank, now, hexPx) : null; if (tr){ TRIBOX.set(a.id, tr.box); airBoxes.set(a.id, tr.box); }
-      if (!tr){ const abx = (hexPx >= 14 && (airLook(a, px0, py0, Dp, ang, alt, bank, TRIPO && window.TRIPO_GEM && TRIPO_GEM[a.id] ? 'ul-jet-' + TRIPO_GEM[a.id] + '-1-top' : undefined) || airPic(kind, px0, py0, Dp, ang, [shx + 2 + 7*alt, shy + 3 + 14*alt]))) || flatAir(kind, px0, py0, Dp, ang, airTone(a.owner), [shx + 2 + 7*alt, shy + 3 + 14*alt]);
-        if (abx) airBoxes.set(a.id, abx); }   // (the box really drawn, Tripo or not: the badge goes above it)
+      ctx.globalAlpha = ga0;
+      if (!tr) oldAir();
       if (banked && !TJ) ctx.restore(); }
     if (a.owner === PLAYER){ ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(226,162,61,.5)'; ctx.lineWidth = 1.2; const [tx, ty] = toScreenFrom(v.x, x, T.x, T.y); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(...(phB ? toScreenFrom(v.x, x, B.x, B.y) : [tx, ty])); ctx.stroke(); ctx.restore(); }   // (from the wing's own copy: the line keeps to its flight)
     // the wing's badge (owner, 2026-11-30, item 6: "the same badge as every other unit: flag on top, then the count"): the flag at its real
