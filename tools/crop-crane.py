@@ -13,7 +13,7 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..')
 SRC = os.path.join(ROOT, 'assets/art-src/ba-construction-2.png'); OUT = os.path.join(ROOT, 'assets/art/bn-crane.webp')
-CRANE_PX = 160
+CRANE_PX = 400   # (12 Dec: was 160; the crop in the 1024 px source is about 440 px long, so no upscale)
 # the crane in the 1024 px source: the jib and cables above TOP_Y; the tower, its base and ballast right of TOWER_X (the scaffolding's
 # last poles and the hut are left of it); its left brace (yellow) between BRACE_X and TOWER_X, rows BRACE_Y
 TOP_Y, TOWER_X, BRACE_X, BRACE_Y = 232, 745, 722, (674, 712)
