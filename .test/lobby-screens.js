@@ -98,10 +98,10 @@ function oldBuild(){
       // ---- the shop tabs
       await tapSel(p, '#lbt-shop'); s = await lb(p);
       const shop = () => p.evaluate(() => ({ packs: [...document.querySelectorAll('#lobby .lb-pack')].map(e => ({ t: e.querySelector('.amt').textContent, best: !!e.querySelector('.lb-best'), price: e.querySelector('.lb-price').textContent })), pay: !!document.getElementById('lbPay'), payOff: document.getElementById('lbPayBtn') ? document.getElementById('lbPayBtn').getAttribute('aria-disabled') : null, payTxt: document.getElementById('lbPay') ? document.getElementById('lbPay').textContent : '' }));
-      let sh = await shop(); ok(`${TAG} Shop > Gold: six packs, $0.99 to $99.99, "Best offer" on $99.99`, s.tab === 'shop' && sh.packs.length === 6 && sh.packs[0].price === '$0.99' && sh.packs[5].price === '$99.99' && sh.packs[5].best && sh.packs.filter(x => x.best).length === 1, sh);
-      ok(`${TAG} the pay bar is greyed: "Payments are not connected yet."`, sh.pay && sh.payOff === 'true' && /Pay \$99\.99/.test(sh.payTxt) && /Payments are not connected yet/.test(sh.payTxt), sh);
+      let sh = await shop(); ok(`${TAG} Shop > Gold: six packs, $1.99 to $119.99, "Best offer" on $119.99`, s.tab === 'shop' && sh.packs.length === 6 && sh.packs[0].price === '$1.99' && sh.packs[5].price === '$119.99' && sh.packs[0].t === '2,750 GOLD' && sh.packs[5].t === '225,000 GOLD' && sh.packs[5].best && sh.packs.filter(x => x.best).length === 1, sh);
+      ok(`${TAG} the pay bar is greyed: "Payments are not connected yet."`, sh.pay && sh.payOff === 'true' && /Pay \$119\.99/.test(sh.payTxt) && /Payments are not connected yet/.test(sh.payTxt), sh);
       overflowAll.gold = await noOverflow(p); await shot(p, '05-shop-gold');
-      await tapSel(p, '#lobby .lb-pack:nth-child(3)'); sh = await shop(); ok(`${TAG} tapping a pack chooses it for the pay bar`, /Pay \$9\.99/.test(sh.payTxt) && /1,200 gold/i.test(sh.payTxt), sh.payTxt);
+      await tapSel(p, '#lobby .lb-pack:nth-child(3)'); sh = await shop(); ok(`${TAG} tapping a pack chooses it for the pay bar`, /Pay \$12\.99/.test(sh.payTxt) && /18,000 gold/i.test(sh.payTxt), sh.payTxt);
       const wal0 = await p.evaluate(() => JSON.stringify(localStorage));
       await tapSel(p, '#lbPayBtn'); ok(`${TAG} Pay says why and buys nothing`, /Payments are not connected yet/.test(await toastText(p)) && await p.evaluate(() => document.querySelector('.lb-chip .g').textContent.trim() === '0'));
       await tapSel(p, '[data-lb="qgold"]'); ok(`${TAG} the gold "?" text: what gold buys`, /Speed-ups/.test(await p.textContent('#lbSheet')) && /No random boxes/.test(await p.textContent('#lbSheet'))); await tapSel(p, '#lbSheet [data-lb="sheet-x"]');
@@ -219,9 +219,9 @@ function oldBuild(){
       await tapSel(p, '#lbt-shop'); await tapSel(p, '#lbst-gold'); ok(`${TAG} fake server: the pay button is live; the store's answer shows`, await p.evaluate(() => !document.getElementById('lbPayBtn').hasAttribute('aria-disabled')));
       await tapSel(p, '#lbPayBtn'); ok(`${TAG} fake server: Pay waits for the store`, /Waiting for the store/.test(await toastText(p)));
       // a purchase that completes: the store grants it, the server's wallet event redraws the open screen with the new gold (no screen change)
-      await p.evaluate(() => LOBBY.use({ pay: { name: 'fake', payments: true, startPurchase: () => { window.__g = 1234 + 14000; setTimeout(() => LOBBY.emit('wallet'), 30); return { ok: true, status: 'done' }; }, restorePurchases: () => ({ ok: true }), manageSubscription: () => ({ ok: true }) } }));
+      await p.evaluate(() => LOBBY.use({ pay: { name: 'fake', payments: true, startPurchase: () => { window.__g = 1234 + 18000; setTimeout(() => LOBBY.emit('wallet'), 30); return { ok: true, status: 'done' }; }, restorePurchases: () => ({ ok: true }), manageSubscription: () => ({ ok: true }) } }));
       await tapSel(p, '#lbPayBtn'); await settle(p, 400);
-      ok(`${TAG} fake store: a completed purchase shows the new gold at once (15,234)`, /Done/.test(await toastText(p)) && await p.evaluate(() => /15,234/.test(document.querySelector('.lb-top .lb-chip').textContent)));
+      ok(`${TAG} fake store: a completed purchase shows the new gold at once (19,234)`, /Done/.test(await toastText(p)) && await p.evaluate(() => /19,234/.test(document.querySelector('.lb-top .lb-chip').textContent)));
       await tapSel(p, '#lbst-sub'); ok(`${TAG} fake server: "[ Active, ends on 12 Feb 2027 · n days left ]"`, /\[ Active, ends on 12 Feb 2027 · \d+ days? left \]/.test(await p.textContent('#lbSubState')), await p.textContent('#lbSubState')); await shot(p, '18-fake-server-sub');
       await p.evaluate(() => LOBBY.use({ data: window.__lbPrev.d, pay: PAY_OFF })); await tapSel(p, '#lbt-profile');
       ok(`${TAG} back on the local adapter: gold 0 again`, await p.evaluate(() => document.querySelector('.lb-gold b').textContent === '0'));

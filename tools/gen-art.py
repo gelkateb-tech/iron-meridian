@@ -4423,8 +4423,8 @@ def match(look):
 # (The insignia samples on xp-insignia, about $0.39, are not in this log yet: the estimate is that much high until it merges.)
 # MERGED 2026-12-09 (art-gold-g2's tool settings): its 4 gold-shape rows of 2026-12-03 (about $0.085) are inside the owner's $12.09 too,
 # so they are added to the baseline.
-BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 68.050, 3147, 12.09, 10.0, 5.0
-BASELINE_NOTE = "the owner's $12.09 (2026-12-04)"
+BASELINE_USD, BASELINE_CALLS, BASELINE_BALANCE, BALANCE_TOPUPS_USD, BALANCE_FLOOR = 86.360, 3924, 25.96, 0.0, 5.0
+BASELINE_NOTE = "the owner's $25.96 after his $20 top-up (2026-12-12; the log then held 3,924 rows, $86.36 estimated); floor kept at $5"
 def spend_totals():
     rows = [json.loads(l) for l in open(LOG)] if os.path.exists(LOG) else []
     return sum(r.get('calls', 1) for r in rows), sum(r.get('usd_est', 0) for r in rows)

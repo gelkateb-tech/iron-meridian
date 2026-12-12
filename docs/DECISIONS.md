@@ -343,3 +343,9 @@ work of LATER.md is settled as a plan (build nothing of it in this session); see
 | WC-9 | Fire modes for SAMs and anti-air, fighter patrols, and the Offensive halt for forces without guns are built in a **later job**. Until then fire modes are for forces with guns only (artillery, rocket artillery, warships). | `rules/combat.js` (fire modes block); docs/SHOP-SUBSCRIPTION-PROPOSAL.md 4b | owner, 2026-12-04 22:51 ("Question 3: later") |
 | WC-10 | The Shoot on Sight warning shows **once per game** (saved with the game), not once per account. | `index.html` `sosAsk` | owner, 2026-12-04 22:51 ("Question 4: once per game") |
 | WC-11 | Return Fire answers only a force that fired on it in the last 2 hours; it does **not** fire at enemies in a battle in its own province (that battle is fought anyway). | `rules/combat.js` `rangedStep` (Return Fire) | owner, 2026-12-04 22:51 ("Question 5: no") |
+
+## 23. Name and brand
+
+| ID | Decision | Where | Source |
+|---|---|---|---|
+| BR-1 | The full name for the App Store and Google Play listings is **"Iron Meridian: World War 3"**. The logo itself says **Iron Meridian**. (The Victory/Defeat screens' small line, UI-12, still reads "Iron Meridian: World War III" until the logo job swaps the name in.) | store listings; the logo (lobby, loading screen, browser tab, Victory and Defeat screens) | owner, 2026-12-12: "\"Iron Meridian: World War 3\" is the full name for the App Store and Google Play listings. The logo itself says Iron Meridian. Record it in DECISIONS." |
