@@ -209,9 +209,10 @@ main{grid-column:2; grid-row:2; min-height:0; min-width:0; display:grid; grid-te
 /* the War Cabinet in a match: fire modes, fire control, queue slots, rally extras; a locked control shows a lock and "War Cabinet" */
 .wcrow{display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin:6px 0}
 .wcrow .btn{padding:3px 8px; font-size:12px}
-.wcrow .btn.lk{opacity:.62; border-style:dashed}
+.wcrow .btn.lk{opacity:.8; border-style:solid; border-color:rgba(243,198,74,.4); background:linear-gradient(180deg, rgba(40,58,92,.35), rgba(20,32,56,.35))}
 .wc-lk{display:inline-flex; align-items:center; gap:3px; font-size:10.5px; font-weight:700; letter-spacing:.02em; color:#e9c46a; margin-left:4px; white-space:nowrap}
-.wc-lk svg{width:11px; height:11px; fill:currentColor}
+.wc-lk svg{width:13px; height:13px; fill:currentColor; filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))} .wc-lk .wce{width:18px; height:18px; flex:none; filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
+.wc-lk{gap:4px; color:#f3c64a; text-shadow:0 1px 1px rgba(0,0,0,.6)}
 .wc-d{font-size:11.5px; color:var(--muted); margin:-2px 0 6px; line-height:1.35}
 .wc-d b{color:var(--ink, #e8eef0)}
 .wcrow select{font:inherit; font-size:12px; background:#1b2a31; color:#e8eef0; border:1px solid #3c5560; border-radius:5px; padding:3px 4px; max-width:150px}
@@ -222,7 +223,8 @@ main{grid-column:2; grid-row:2; min-height:0; min-width:0; display:grid; grid-te
 .wcslots i.l{border-style:dashed; border-color:#8a7a4a; opacity:.8}
 .wcq{display:flex; align-items:center; gap:6px; font-size:12px; margin:2px 0}
 .wcq .btn{padding:1px 7px; font-size:11px}
-.wcnote{display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:11.5px; color:var(--muted); margin:4px 0 6px; background:rgba(233,196,106,.07); border:1px dashed rgba(233,196,106,.35); border-radius:6px; padding:4px 7px; cursor:pointer}
+.wcnote{display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:11.5px; color:#cdd9dd; margin:4px 0 6px; background:linear-gradient(180deg, rgba(40,58,92,.55), rgba(20,32,56,.55)); border:1px solid rgba(243,198,74,.45); box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 2px 6px rgba(0,0,0,.35); border-radius:7px; padding:5px 9px; cursor:pointer}
+.wcnote .wc-lk{margin-left:0; font-size:11.5px; letter-spacing:.04em}
 .wcnote b{color:#e9c46a}
 @media (min-width:761px){ #mapwrap:has(#tut:not([hidden])) #hint{left:calc(68px + min(360px, 100% - 70px)); transform:none; max-width:calc(100% - 80px - min(360px, 100% - 70px))} }   /* the tutorial card sits bottom left: the hint moves beside it instead of under it */
 @media (max-width:760px){ #mapwrap:has(#tut:not([hidden])) #hint{top:auto !important; bottom:48px} }   /* phones: the card is at the top, the hint goes low */
@@ -3892,40 +3894,68 @@ html.lb-phtag .lb-art.ph::after{content:"placeholder"; position:absolute; right:
 .lb-create .lb-art{width:24px; height:24px; background:none}
 .lb-sub-why{margin:5px 0 0; text-align:center; font-size:11.5px; color:#b9c8cd}
 /* ---- the shop */
-.lb-sban{position:relative; flex:none; height:64px; display:flex; align-items:center; padding:0 var(--lbpad); overflow:hidden}
+/* ---- the shop (owner, 12 December: "modern, premium and polished, like a top mobile strategy game"): a tall banner, big tabs with 3D icons,
+   big framed cards with big glossy pictures, a steel price tag, a "Best offer" ribbon, a big gold buy bar for the chosen card */
+.lb-sban{position:relative; flex:none; height:clamp(84px, 13vh, 116px); display:flex; align-items:center; padding:0 var(--lbpad); overflow:hidden; box-shadow:inset 0 -1px 0 rgba(243,198,74,.35)}
 .lb-sban > .lb-art{position:absolute; inset:0}
-.lb-sban h1{position:relative; margin:0; font:800 24px/1 var(--display); letter-spacing:.06em; color:#fff; text-shadow:0 2px 6px rgba(0,0,0,.6)}
-.lb-offers{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:12px; min-height:44px; border:0; border-radius:4px; background:linear-gradient(180deg, #f6d56e, #d9a530); color:#2a1a02; font:800 15px/1 var(--display)!important; letter-spacing:.08em; text-transform:uppercase; position:relative}
-.lb-offers .lb-badge{top:-6px; right:-4px}
-.lb-qh{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:12px}
-.lb-qh .t{font:700 12px/1.3 var(--body); color:#cfd9dc}
-.lb-q{flex:none; width:36px; height:36px; border-radius:50%; border:0; background:rgba(79,208,222,.18); box-shadow:inset 0 0 0 1px rgba(79,208,222,.6); color:#bff3f9; font:800 17px/1 var(--display)!important}
-.lb-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px}
-.lb-pack{position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 8px 10px; border:0; border-radius:6px; background:radial-gradient(ellipse at 50% 40%, rgba(70,110,125,.55), rgba(20,32,38,.95) 70%); box-shadow:inset 0 0 0 1px rgba(143,200,220,.25); min-width:0}
-.lb-pack.on{box-shadow:inset 0 0 0 2px var(--accent), 0 0 16px rgba(79,208,222,.45)}
-.lb-pack .amt{font:800 clamp(16px, 4.6vw, 22px)/1 var(--display); letter-spacing:.04em; color:var(--lbg); text-transform:uppercase; text-shadow:0 1px 0 rgba(0,0,0,.6); white-space:nowrap}
-.lb-pack .amt small{display:block; font:700 10px/1.3 var(--body); color:#dfe8eb; letter-spacing:.1em; text-align:center}
-.lb-pack .pic{width:78%; aspect-ratio:4/3}
-.lb-pack .pic .lb-art{width:100%; height:100%; background:none}
-.lb-price{position:relative; display:inline-flex; align-items:center; gap:6px; padding:7px 12px 7px 10px; border-radius:3px; background:linear-gradient(180deg, #1c3550, #12253b); box-shadow:inset 0 0 0 1px #d6a93a, 0 2px 4px rgba(0,0,0,.5); font:800 15px/1 var(--display); letter-spacing:.04em; color:#fff}
-.lb-price::before{content:""; width:6px; height:6px; border-radius:50%; background:#0b1520; box-shadow:0 0 0 1.5px #d6a93a}
-.lb-best{position:absolute; top:-9px; left:50%; transform:translateX(-50%); padding:4px 8px; border-radius:3px; background:linear-gradient(180deg, #ffd860, #d9981c); color:#2a1a02; font:800 10.5px/1 var(--body); letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; box-shadow:0 2px 4px rgba(0,0,0,.5)}
-.lb-per{display:block; margin-top:5px; font:600 11.5px/1.2 var(--body); color:#cfe3ea; opacity:.85}
-.lb-ph{margin:10px 2px 4px; font:500 12.5px/1.4 var(--body); color:#cfe3ea; opacity:.8}
-.lb-perks{margin:8px 0 4px; padding:0 0 0 18px; font:500 13px/1.45 var(--body); color:#e8eef0} .lb-perks li{margin:3px 0} .lb-perks li.later{opacity:.6} .lb-perks em{font-style:normal; color:#ffd88a}
-.lb-ribbon{position:absolute; top:8px; right:-1px; padding:3px 6px; border-radius:2px 0 0 2px; background:#c9322a; font:800 11px/1 var(--body); color:#fff}
-.lb-subh{margin-top:12px; display:flex; align-items:center; gap:10px; padding:12px; border-radius:6px; background:linear-gradient(180deg, rgba(36,52,59,.95), rgba(24,36,42,.96)); box-shadow:inset 0 0 0 1px rgba(143,163,170,.3)}
-.lb-subh .lb-art{flex:none; width:52px; height:52px; background:none}
+.lb-sban::before{content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(4,9,12,.82) 0%, rgba(4,9,12,.45) 38%, rgba(4,9,12,0) 62%), linear-gradient(180deg, rgba(4,9,12,0) 55%, rgba(4,9,12,.55))}
+.lb-sban::after{content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:linear-gradient(90deg, transparent, #f3c64a 30%, #fff1b8 50%, #f3c64a 70%, transparent)}
+.lb-sban h1{position:relative; margin:0; font:900 clamp(34px, 6vw, 48px)/1 var(--display); letter-spacing:.12em; background:linear-gradient(180deg, #fffbe6 0%, #ffe08a 40%, #e0a52c 62%, #f7d26a 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; filter:drop-shadow(0 2px 0 rgba(0,0,0,.85)) drop-shadow(0 0 14px rgba(243,198,74,.35))}
+.lb-tabs.lb-stabs{grid-auto-columns:1fr; background:linear-gradient(180deg, #16232a, #0f181d); box-shadow:0 1px 0 rgba(0,0,0,.6), 0 8px 14px -8px rgba(0,0,0,.7)}
+.lb-tabs.lb-stabs button{flex-direction:row; gap:10px; min-height:clamp(58px, 8vh, 70px); padding:6px 10px; border-left:1px solid rgba(0,0,0,.55); box-shadow:inset 1px 0 0 rgba(255,255,255,.05); font:800 clamp(14px, 3.6vw, 18px)/1 var(--display)!important; letter-spacing:.1em; color:#9fb3ba; transition:background .15s, color .15s}
+.lb-tabs.lb-stabs button .ti{flex:none; width:clamp(34px, 9vw, 44px); height:clamp(34px, 9vw, 44px); object-fit:contain; filter:drop-shadow(0 2px 2px rgba(0,0,0,.6)) saturate(.75) brightness(.85); transition:filter .15s, transform .15s}
+.lb-tabs.lb-stabs button.on{background:linear-gradient(180deg, #5f8c9b 0%, #3f6a78 48%, #335966 52%, #2b4d59 100%); color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.6); box-shadow:inset 0 3px 0 #f3c64a, inset 0 1px 12px rgba(160,235,245,.18), inset 0 -1px 0 rgba(0,0,0,.5)}
+.lb-tabs.lb-stabs button.on .ti{filter:drop-shadow(0 2px 3px rgba(0,0,0,.6)); transform:scale(1.06)}
+.lb-offers{display:flex; align-items:center; gap:12px; width:100%; margin-top:14px; min-height:54px; padding:0 16px 0 12px; border:0; border-radius:8px; position:relative; overflow:visible; background:linear-gradient(100deg, #4b0f0c 0%, #9b2119 42%, #d1461d 100%); box-shadow:inset 0 1px 0 rgba(255,210,160,.45), inset 0 0 0 1px rgba(255,190,90,.55), 0 0 0 1px #1d0705, 0 4px 12px rgba(0,0,0,.55); color:#fff; font:900 clamp(17px, 4.6vw, 21px)/1 var(--display)!important; letter-spacing:.14em; text-transform:uppercase; text-shadow:0 2px 2px rgba(0,0,0,.55)}
+.lb-offers::before{content:""; flex:none; width:32px; height:32px; background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff6c8'/%3E%3Cstop offset='.5' stop-color='%23f3c64a'/%3E%3Cstop offset='1' stop-color='%23b97a12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 2l4.1 8.6 9.4 1.2-6.9 6.5 1.8 9.3L16 23l-8.4 4.6 1.8-9.3-6.9-6.5 9.4-1.2z' fill='url(%23g)' stroke='%233a1a02' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.lb-offers::after{content:""; margin-left:auto; width:12px; height:12px; border-top:3px solid #ffe3a0; border-right:3px solid #ffe3a0; transform:rotate(45deg); filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.lb-offers .lb-badge{top:-7px; right:-6px}
+.lb-qh{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:14px; padding:10px 10px 10px 14px; border-radius:8px; background:linear-gradient(180deg, rgba(36,54,63,.92), rgba(20,31,37,.95)); box-shadow:inset 0 0 0 1px rgba(143,200,220,.22), inset 0 1px 0 rgba(255,255,255,.06), 0 3px 10px rgba(0,0,0,.4)}
+.lb-qh .t{font:800 clamp(13px, 3.4vw, 15px)/1.2 var(--display); letter-spacing:.1em; text-transform:uppercase; color:#e6eff2}
+.lb-q{flex:none; width:38px; height:38px; border-radius:50%; border:0; background:radial-gradient(circle at 35% 30%, #3b6b7a, #183842 70%); box-shadow:inset 0 0 0 2px #d6a93a, inset 0 2px 0 rgba(255,255,255,.25), 0 2px 5px rgba(0,0,0,.55); color:#ffe08a; font:900 19px/1 var(--display)!important; text-shadow:0 1px 1px rgba(0,0,0,.7)}
+.lb-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(clamp(150px, 42vw, 168px), 1fr)); gap:14px 12px; margin-top:18px}
+.lb-pack{position:relative; isolation:isolate; display:flex; flex-direction:column; align-items:center; gap:6px; padding:22px 8px 12px; border:0; border-radius:10px; min-width:0; overflow:visible;
+  background:radial-gradient(90% 60% at 50% 48%, rgba(78,128,146,.55), rgba(78,128,146,0) 70%), linear-gradient(180deg, #213540 0%, #15222a 55%, #0f191f 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(160,215,230,.18), 0 0 0 1px #050a0d, 0 0 0 2px #3a525d, 0 0 0 3px #0a1216, 0 8px 18px rgba(0,0,0,.55); transition:box-shadow .15s, transform .15s}
+.lb-pack::after{content:""; position:absolute; inset:0; z-index:-1; border-radius:10px; background:linear-gradient(160deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,0) 32%); pointer-events:none}
+#lbGold .lb-pack{background:radial-gradient(85% 55% at 50% 50%, rgba(255,196,72,.30), rgba(255,196,72,0) 70%), linear-gradient(180deg, #213540 0%, #15222a 55%, #0f191f 100%)}
+.lb-pack.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 2px #7fe9f3, inset 0 0 26px rgba(79,208,222,.28), 0 0 0 1px #050a0d, 0 0 0 3px #4fd0de, 0 0 22px rgba(79,208,222,.7), 0 8px 18px rgba(0,0,0,.55); transform:translateY(-2px)}
+.lb-pack .amt{font:900 clamp(19px, 5.2vw, 25px)/1 var(--display); letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; background:linear-gradient(180deg, #fffbe6 0%, #ffe08a 42%, #e2a52a 60%, #f6cf62 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; filter:drop-shadow(0 2px 0 rgba(0,0,0,.8))}
+.lb-pack .amt small{display:block; margin-top:3px; font:700 10.5px/1.2 var(--body); letter-spacing:.14em; text-align:center; -webkit-text-fill-color:#d6e4e8}
+.lb-pack .pic{width:88%; aspect-ratio:1/1; margin:-2px 0}
+.lb-pack .pic .lb-art{width:100%; height:100%; background:none; filter:drop-shadow(0 6px 8px rgba(0,0,0,.55))}
+#lbSub .lb-pack .pic{width:80%} @media (min-width:761px){ #lbSub .lb-pack .pic{width:62%} }
+.lb-price{position:relative; display:inline-flex; align-items:center; justify-content:center; min-width:62%; padding:8px 14px 8px 26px; border-radius:9px; background:linear-gradient(180deg, #ffffff 0%, #dfe6e9 30%, #aebac0 52%, #c9d3d7 70%, #eef2f3 100%); color:#0d1a24; font:900 clamp(17px, 4.6vw, 21px)/1 var(--display); letter-spacing:.03em; text-shadow:0 1px 0 rgba(255,255,255,.7); box-shadow:inset 0 1px 0 #fff, inset 0 -2px 0 rgba(0,0,0,.22), inset 0 0 0 1px rgba(0,0,0,.18), 0 0 0 1.5px #0b151c, 0 3px 6px rgba(0,0,0,.6)}
+.lb-price::before{content:""; position:absolute; left:9px; top:50%; width:8px; height:8px; margin-top:-4px; border-radius:50%; background:radial-gradient(circle at 50% 35%, #05090c 55%, #33434b); box-shadow:0 0 0 1.5px #8d9aa1, 0 1px 0 1.5px rgba(255,255,255,.85)}
+.lb-best{position:absolute; z-index:2; top:-13px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:5px; padding:6px 12px; border-radius:3px; background:linear-gradient(180deg, #ffd36a 0%, #f39a23 45%, #d4610f 100%); color:#fff; font:900 12px/1 var(--display); letter-spacing:.12em; text-transform:uppercase; white-space:nowrap; text-shadow:0 1px 1px rgba(80,20,0,.8); box-shadow:inset 0 1px 0 rgba(255,255,255,.6), inset 0 0 0 1px rgba(120,40,0,.5), 0 3px 6px rgba(0,0,0,.6)}
+.lb-best::before{content:"\2605"; font-size:12px; color:#fff6c8}
+.lb-best::after{content:""; position:absolute; z-index:-1; left:-7px; right:-7px; top:7px; height:100%; background:linear-gradient(90deg, #7a2a05 0 8px, transparent 8px calc(100% - 8px), #7a2a05 calc(100% - 8px)); clip-path:polygon(0 0, 8px 0, 8px 100%, 0 70%, 100% 70%, calc(100% - 8px) 100%, calc(100% - 8px) 0, 100% 0)}
+.lb-ribbon{position:absolute; z-index:2; top:52px; right:6px; width:40px; padding:6px 2px 12px; text-align:center; background:linear-gradient(180deg, #ef5a45, #b52219 70%, #8f150f); clip-path:polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); font:900 13px/1.05 var(--display); letter-spacing:.02em; color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.6); filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+#lbSub .lb-ribbon{top:64px}
+.lb-per{display:block; margin-top:2px; font:600 12px/1.2 var(--body); color:#cfe3ea; opacity:.9}
+.lb-ph{margin:12px 2px 4px; font:500 12.5px/1.4 var(--body); color:#cfe3ea; opacity:.8}
+.lb-perks{list-style:none; margin:12px 0 4px; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap:8px; font:500 13px/1.4 var(--body); color:#e8eef0}
+.lb-perks li{position:relative; margin:0; padding:10px 12px 10px 42px; border-radius:8px; background:linear-gradient(180deg, rgba(36,54,63,.9), rgba(20,31,37,.92)); box-shadow:inset 0 0 0 1px rgba(143,200,220,.18)}
+.lb-perks li::before{content:""; position:absolute; left:11px; top:10px; width:20px; height:20px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff1b0, #f3c64a 45%, #b5800f); box-shadow:0 0 0 1.5px #3a2402, 0 2px 3px rgba(0,0,0,.5)}
+.lb-perks li::after{content:""; position:absolute; left:18px; top:14px; width:5px; height:9px; border-right:2.5px solid #2a1a02; border-bottom:2.5px solid #2a1a02; transform:rotate(45deg)}
+.lb-perks li b{color:#ffe08a; font-weight:700}
+.lb-perks li.later{opacity:.62} .lb-perks li.later::before{background:radial-gradient(circle at 35% 30%, #e6eef0, #9fb0b6 50%, #5f7178)} .lb-perks em{font-style:normal; color:#ffd88a}
+.lb-subh{margin-top:14px; display:flex; align-items:center; gap:14px; padding:12px 12px 12px 14px; border-radius:10px; background:radial-gradient(60% 120% at 10% 50%, rgba(79,140,200,.28), rgba(79,140,200,0) 70%), linear-gradient(180deg, rgba(36,54,63,.95), rgba(18,28,34,.97)); box-shadow:inset 0 1px 0 rgba(255,255,255,.08), inset 0 0 0 1px rgba(143,200,220,.22), 0 4px 12px rgba(0,0,0,.45)}
+.lb-subh .lb-art{flex:none; width:clamp(56px, 15vw, 72px); height:clamp(56px, 15vw, 72px); background:none; filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
 .lb-subh .t{flex:1; min-width:0}
-.lb-subh .t b{display:block; font:800 19px/1.1 var(--display); letter-spacing:.06em; text-transform:uppercase}
-.lb-subh .t .st{font:700 12px/1.4 var(--body); letter-spacing:.04em}
-.lb-subh .t .st.on{color:var(--ok-t)} .lb-subh .t .st.off{color:#a9b8bd}
+.lb-subh .t b{display:block; font:900 clamp(20px, 5.4vw, 26px)/1.05 var(--display); letter-spacing:.08em; text-transform:uppercase; background:linear-gradient(180deg, #fffbe6, #ffe08a 45%, #e2a52a 65%, #f6cf62); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; filter:drop-shadow(0 2px 0 rgba(0,0,0,.8))}
+.lb-subh .t .st{display:inline-block; margin-top:5px; padding:3px 9px; border-radius:20px; background:rgba(0,0,0,.4); box-shadow:inset 0 0 0 1px rgba(255,255,255,.14); font:700 12px/1.4 var(--body); letter-spacing:.06em}
+.lb-subh .t .st.on{color:var(--ok-t); box-shadow:inset 0 0 0 1px rgba(110,220,140,.5)} .lb-subh .t .st.off{color:#b9c7cc}
 .lb-subh .t .prop{font-size:11px; color:#ffd88a}
-.lb-pay{flex:none; display:flex; align-items:center; gap:10px; padding:8px var(--lbpad); background:linear-gradient(180deg, #1d2a30, #172227); box-shadow:0 -1px 0 rgba(0,0,0,.55)}
-.lb-pay .it{flex:none; max-width:42%; padding:6px 8px; border-radius:3px; background:rgba(0,0,0,.45); font:700 11px/1.2 var(--body); letter-spacing:.06em; text-transform:uppercase; color:#e8eef0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.lb-pay .pb{flex:1; min-width:0; display:flex; flex-direction:column; align-items:stretch; gap:3px}
+.lb-pay{flex:none; display:flex; align-items:center; gap:12px; padding:10px var(--lbpad) 10px; background:linear-gradient(180deg, #1c2b33, #0d151a); box-shadow:0 -1px 0 #3a525d, 0 -10px 22px rgba(0,0,0,.5)}
+.lb-pay .it{flex:none; display:flex; align-items:center; gap:8px; max-width:42%; min-width:0; font:900 clamp(14px, 3.8vw, 18px)/1.1 var(--display); letter-spacing:.06em; text-transform:uppercase; color:#ffe08a; text-shadow:0 1px 1px rgba(0,0,0,.7)}
+.lb-pay .it > span{min-width:0; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.1}
+.lb-pay .it .lb-art{flex:none; width:clamp(40px, 11vw, 52px); height:clamp(40px, 11vw, 52px); background:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.lb-pay .pb{flex:1; min-width:0; display:flex; flex-direction:column; align-items:stretch; gap:4px}
 .lb-pay .pb .lb-btn{width:100%}
-.lb-pay .pb small{text-align:center; font-size:10.5px; color:#c2ced2}
+.lb-pay .pb small{text-align:center; font-size:11px; color:#c2ced2}
+.lb-pay .lb-btn.gold, .dl-buy{min-height:clamp(50px, 7vh, 60px); border-radius:8px; font:900 clamp(19px, 5vw, 24px)/1 var(--display)!important; letter-spacing:.12em; color:#3a2200; text-shadow:0 1px 0 rgba(255,255,255,.5); background:linear-gradient(180deg, #fff3b4 0%, #ffd552 22%, #f0b02c 56%, #c98314 100%); box-shadow:inset 0 2px 0 rgba(255,255,255,.75), inset 0 -3px 0 rgba(110,55,0,.45), 0 0 0 1.5px #5c3504, 0 5px 12px rgba(0,0,0,.55)}
+#lobby .lb-pay .lb-btn.gold.is-off, #deal .dl-buy.is-off{opacity:.9; filter:saturate(.8) brightness(.92)}   /* (greyed only a little: the line under it says why) */
 .lb-later{margin-top:14px; padding:16px; border-radius:6px; background:rgba(12,18,22,.78); box-shadow:inset 0 0 0 1px rgba(143,163,170,.25)}
 .lb-later b{display:block; font:800 18px/1.1 var(--display); letter-spacing:.05em; text-transform:uppercase}
 .lb-later p{margin:6px 0 0; color:#cfd9dc; font-size:13px}
@@ -3933,7 +3963,7 @@ html.lb-phtag .lb-art.ph::after{content:"placeholder"; position:absolute; right:
 .lb-tiers div{aspect-ratio:1; border-radius:4px; display:flex; align-items:center; justify-content:center; background:rgba(79,208,222,.12); box-shadow:inset 0 0 0 1px rgba(79,208,222,.35); font:800 16px/1 var(--display); color:#bfeef4}
 .lb-pban{height:96px; margin-top:12px; border-radius:6px; overflow:hidden}
 .lb-pban .lb-art{width:100%; height:100%}
-.lb-restore{display:flex; gap:10px; margin-top:12px} .lb-restore .lb-btn{flex:1; font-size:12px!important}
+.lb-restore{display:flex; gap:10px; margin-top:14px} .lb-restore .lb-btn{flex:1; min-height:48px; border-radius:8px; font-size:13px!important; background:linear-gradient(180deg, #2b3f48, #1a272e); box-shadow:inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(143,200,220,.4), 0 3px 8px rgba(0,0,0,.45)}
 /* ---- More */
 .lb-more{display:flex; flex-direction:column; margin-top:12px; border-radius:6px; overflow:hidden; background:rgba(16,24,28,.85); box-shadow:inset 0 0 0 1px rgba(143,163,170,.22)}
 .lb-more button{display:flex; align-items:center; gap:12px; min-height:52px; padding:0 14px; border:0; border-top:1px solid rgba(255,255,255,.06); background:none; text-align:left; font:600 14px/1.2 var(--body)!important; color:#eef3f4}
@@ -3991,7 +4021,7 @@ html.lb-phtag .lb-art.ph::after{content:"placeholder"; position:absolute; right:
   .lb-right h2{margin-top:2px}
   #lobby .lb-globe{left:auto; right:max(20px, calc((100vw - 1120px)/2 + 40px)); bottom:calc(var(--lbbar) + 20px); width:min(40vw, 420px); transform:none}
   .lb-list{grid-template-columns:1fr 1fr}
-  .lb-grid{grid-template-columns:repeat(3, 1fr)} #lbSub{grid-template-columns:repeat(4, 1fr)}   /* (the four lengths on one row) */
+  .lb-grid{grid-template-columns:repeat(3, 1fr)} #lbGold{grid-template-columns:repeat(6, 1fr)} #lbSub{grid-template-columns:repeat(4, 1fr)}   /* (the six packs on one row, the four lengths on one row) */
   .lb-findcols{display:grid; grid-template-columns:220px 1fr; gap:0 20px; align-items:start}
   .lb-findcols .lb-filt{position:sticky; top:60px}
   .lb-findcols .lb-filt .fr > span{width:100%; margin-top:6px}
@@ -4018,16 +4048,16 @@ html.lb-phtag .lb-art.ph::after{content:"placeholder"; position:absolute; right:
 /* ---- the deal card (like picture 2): over the lobby or the map; "No thanks" is the clear way out */
 #deal{position:fixed; inset:0; z-index:35; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(0,0,0,.6)}
 #deal *{box-sizing:border-box}
-.dl-card{cursor:pointer; position:relative; width:min(62vw, 420px); min-width:250px; min-height:min(50vh, 520px); margin-top:-6vh; display:flex; flex-direction:column; align-items:center; gap:8px; padding:18px 14px 10px; border-radius:10px; overflow:hidden; color:#fff; text-align:center; box-shadow:0 0 0 1px rgba(243,198,74,.55), 0 20px 60px rgba(0,0,0,.8)}
+.dl-card{cursor:pointer; position:relative; width:min(62vw, 420px); min-width:250px; min-height:min(50vh, 520px); margin-top:-6vh; display:flex; flex-direction:column; align-items:center; gap:8px; padding:18px 14px 10px; border-radius:14px; overflow:hidden; color:#fff; text-align:center; box-shadow:inset 0 0 0 1px rgba(255,240,190,.35), 0 0 0 2px #e2b23c, 0 0 0 4px #2a1a04, 0 0 0 5px rgba(243,198,74,.45), 0 0 40px rgba(243,198,74,.28), 0 24px 70px rgba(0,0,0,.85)}
 .dl-card > .lb-art{position:absolute; inset:0; z-index:0}
 .dl-card::before{content:""; position:absolute; inset:0; z-index:0; background:linear-gradient(180deg, rgba(0,0,0,.6), rgba(0,0,0,.1) 45%, rgba(0,0,0,.55))}
 .dl-card > :not(.lb-art){position:relative; z-index:1}
-.dl-h{font:800 24px/1 var(--display); letter-spacing:.08em; text-transform:uppercase}
+.dl-h{font:900 clamp(28px, 7vw, 34px)/1 var(--display); letter-spacing:.1em; text-transform:uppercase; background:linear-gradient(180deg, #fffbe6, #ffe08a 45%, #e2a52a 65%, #f6cf62); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; filter:drop-shadow(0 2px 0 rgba(0,0,0,.85))}
 .dl-l{font:500 13.5px/1.35 var(--body); color:#eef3f4}
 .dl-cd{font:800 clamp(30px, 9vw, 44px)/1 var(--display); letter-spacing:.04em; font-variant-numeric:tabular-nums}
-.dl-hero{width:62%; aspect-ratio:4/3} .dl-hero .lb-art{width:100%; height:100%; background:none}
-.dl-off{margin-top:auto; padding:6px 22px; background:linear-gradient(180deg, #e0463c, #a5221b); clip-path:polygon(6% 0, 94% 0, 100% 50%, 94% 100%, 6% 100%, 0 50%); font:800 clamp(34px, 10vw, 48px)/1 var(--display)}
-.dl-buy{width:100%; min-height:48px; border:0; border-radius:4px; background:linear-gradient(180deg, #ffd860, #d9981c); color:#2a1a02; font:800 17px/1 var(--display); letter-spacing:.08em; text-transform:uppercase}
+.dl-hero{width:66%; aspect-ratio:1/1; max-height:34vh} .dl-hero .lb-art{width:100%; height:100%; background:none; filter:drop-shadow(0 10px 14px rgba(0,0,0,.6))}
+.dl-off{margin-top:auto; padding:6px 22px; background:linear-gradient(180deg, #ff6a52, #d22d20 55%, #9c160f); filter:drop-shadow(0 3px 4px rgba(0,0,0,.6)); text-shadow:0 2px 2px rgba(0,0,0,.45); clip-path:polygon(6% 0, 94% 0, 100% 50%, 94% 100%, 6% 100%, 0 50%); font:800 clamp(34px, 10vw, 48px)/1 var(--display)}
+.dl-buy{width:100%; border:0}
 .dl-why{font-size:11px; color:#e5ecee}
 .dl-no{min-height:44px; padding:0 18px; border:0; background:none; color:#fff; font:600 14px/1 var(--body); text-decoration:underline; text-underline-offset:3px}
 </style>
@@ -17336,8 +17366,10 @@ function armyInfoHTML(a){
 // ---- THE WAR CABINET IN A MATCH (owner, 2026-12-04; docs/SHOP-SUBSCRIPTION-PROPOSAL.md 4). The rules decide who may use what (fmWhy,
 // fcOf, queueMax, consMax, spawn's rally extras: the player's seat with N.member); the page sets the flag from the account's War Cabinet (wcSync)
 // and draws a locked control with a lock and "War Cabinet": a tap opens the Shop on its War Cabinet tab
-const WC_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
-const wcLock = (t = 'War Cabinet') => `<span class="wc-lk">${WC_LOCK}${t}</span>`;
+const WC_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true" class="wcl"><defs><linearGradient id="wclG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b4"/><stop offset=".5" stop-color="#f0b02c"/><stop offset="1" stop-color="#a8680c"/></linearGradient><linearGradient id="wclN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f5f9a"/><stop offset="1" stop-color="#14254a"/></linearGradient></defs><path d="M7.5 11V8a4.5 4.5 0 019 0v3" fill="none" stroke="#0b1320" stroke-width="4.6" stroke-linecap="round"/><path d="M7.5 11V8a4.5 4.5 0 019 0v3" fill="none" stroke="url(#wclG)" stroke-width="2.6" stroke-linecap="round"/><rect x="4.2" y="10.2" width="15.6" height="11.6" rx="2.6" fill="url(#wclN)" stroke="#0b1320" stroke-width="1.4"/><rect x="5.3" y="11.3" width="13.4" height="9.4" rx="1.8" fill="none" stroke="url(#wclG)" stroke-width="1.3"/><circle cx="12" cy="15.4" r="1.7" fill="#f3c64a"/><path d="M11.3 16.3h1.4l.4 2.6h-2.2z" fill="#f3c64a"/></svg>';
+// the War Cabinet emblem, small and sharp (tools/rk-shrink.py: 24 px and 48 px for 2x screens)
+const WC_EMB = '<img class="wce" src="assets/art/wc-emblem-24.webp" srcset="assets/art/wc-emblem-48.webp 2x" alt="" draggable="false">';
+const wcLock = (t = 'War Cabinet') => `<span class="wc-lk">${t ? WC_EMB : WC_LOCK}${t}</span>`;
 const wcHas = () => !!S && isMember(PLAYER);
 // queue slot boxes: used filled, the rest open, and the War Cabinet's extra slots locked (dashed) for a player without it
 const wcSlots = (used, max, wcMax) => `<span class="wcslots" aria-hidden="true">${Array.from({length:Math.max(max, wcMax)}, (_, i) => `<i class="${i < used ? 'f' : i >= max ? 'l' : ''}"></i>`).join('')}</span>`;
@@ -18897,7 +18929,7 @@ const LOBBY_ART = {
   'pass-banner':{file:'assets/art/lb-pass-banner.webp', fit:'cover', ph:() => ['bg', lbBgArt('center 60%', 'rgba(20,90,100,.45), rgba(8,30,36,.7)')]},
   'season-emblem':{file:'assets/art/lb-season-emblem.webp', fit:'contain', ph:() => ['svg', '<svg viewBox="0 0 64 64"><path d="M32 4l24 14v28L32 60 8 46V18z" fill="#3a1f2c" stroke="#c94f6a" stroke-width="3"/><text x="32" y="40" fill="#ffd1dc" font-family="Arial Narrow, Arial" font-weight="700" font-size="20" text-anchor="middle">S1</text></svg>']},
   'shop-header':{file:'assets/art/lb-shop-header.webp', fit:'cover', ph:() => ['bg', lbBgArt('center 45%', 'rgba(120,80,10,.35), rgba(20,14,4,.7)')]},
-  'deal-gold':{file:null, fit:'cover', ph:() => ['bg', 'background:radial-gradient(ellipse at 50% 58%, rgba(255,200,80,.55), rgba(90,50,10,.4) 35%, #0b1116 75%)']},
+  'deal-gold':{file:'assets/art/lb-deal-gold.webp', fit:'cover', ph:() => ['bg', 'background:radial-gradient(ellipse at 50% 58%, rgba(255,200,80,.55), rgba(90,50,10,.4) 35%, #0b1116 75%)']},
   'deal-starter':{file:null, fit:'cover', ph:() => ['bg', 'background:radial-gradient(ellipse at 50% 58%, rgba(255,200,80,.45), #0b1116 75%)']},
   'deal-sub':{file:'assets/art/lb-deal-sub.webp', fit:'cover', ph:() => ['bg', 'background:radial-gradient(ellipse at 50% 58%, rgba(79,208,222,.45), #0b1116 75%)']},
 };
@@ -18905,7 +18937,7 @@ const LOBBY_ART = {
 // the gold packs: one bar, two bars, a small stack, a big stack, a crate, two crates (the pictures grow with the amount)
 const LB_PACKS = [[[20, 30, 1]], [[12, 34, 1], [28, 26, 1]], [[8, 36, .8], [32, 36, .8], [20, 28, .8], [44, 28, .8]],
   [[2, 40, .7], [26, 40, .7], [50, 40, .7], [14, 32, .7], [38, 32, .7], [26, 24, .7], [8, 48, .7], [44, 48, .7], [26, 16, .7]]];
-for (let i = 1; i <= 6; i++) LOBBY_ART['gold-' + i] = {file:null, fit:'contain', ph:() => ['svg', `<svg viewBox="0 0 80 64">${i <= 4 ? LB_PACKS[i - 1].map(([x, y, s]) => LB_GOLD(x, y, s)).join('') : i === 5 ? LB_CRATE(12, 8, 1) : LB_CRATE(0, 10, 2) + LB_CRATE(24, 4, 2)}</svg>`]};
+for (let i = 1; i <= 6; i++) LOBBY_ART['gold-' + i] = {file:`assets/art/lb-gold-${i}.webp`, fit:'contain', ph:() => ['svg', `<svg viewBox="0 0 80 64">${i <= 4 ? LB_PACKS[i - 1].map(([x, y, s]) => LB_GOLD(x, y, s)).join('') : i === 5 ? LB_CRATE(12, 8, 1) : LB_CRATE(0, 10, 2) + LB_CRATE(24, 4, 2)}</svg>`]};
 function lobbyArt(id, cls = ''){
   const A = LOBBY_ART[id]; if (!A) return `<i class="lb-art ph ${cls}" data-art="${id}"></i>`;
   if (A.file) return `<i class="lb-art ${cls}" data-art="${id}"><img src="${A.file}" alt="" draggable="false" style="object-fit:${A.fit}"></i>`;
@@ -19054,24 +19086,26 @@ async function lbGamesHTML(st, games){
 }
 
 // ---- the Shop (docs/LOBBY.md 6; like pictures 3, 4 and 5)
+// the shop tabs' 3D icons (the gold pack picture shrunk sharp; the War Cabinet emblem)
+const SHOP_TI = {gold:'assets/art/lb-ic-gold.webp', sub:'assets/art/lb-sub-badge.webp'};
 async function lbShopHTML(st, wal){
   // the shop's placeholder sections (Command Pass; looks, flags, frames and badges) are hidden until they are built (owner 2026-12-09 part 5: "they look like a checklist from notes"); their code stays
   const SHOP_PH = new Set(['pass', 'looks']), [C, deals] = await Promise.all([LOBBY.shopCatalogue(), LOBBY.deals('shop')]), tab = SHOP_PH.has(LB.shop) ? 'gold' : LB.shop;
-  const T = [['gold', 'Gold', lbGoldIco()], ['sub', 'War Cabinet', lbIco('sub')], ['pass', 'Command Pass', lbIco('pass')], ['looks', 'Looks', lbIco('looks')]].filter(t => !SHOP_PH.has(t[0]));
-  let h = `<div class="lb-sban">${lobbyArt('shop-header')}<h1>SHOP</h1></div><div class="lb-tabs" role="tablist">${T.map(([k, t, ic]) => `<button class="${tab === k ? 'on' : ''}" role="tab" aria-selected="${tab === k}" data-lb="stab" data-k="${k}" id="lbst-${k}">${ic.replace('class="lb-art', 'style="width:22px;height:22px;background:none" class="lb-art')}${t}</button>`).join('')}</div><div class="lb-in">`;
+  const T = [['gold', 'Gold', SHOP_TI.gold], ['sub', 'War Cabinet', SHOP_TI.sub], ['pass', 'Command Pass', lbIco('pass')], ['looks', 'Looks', lbIco('looks')]].filter(t => !SHOP_PH.has(t[0]));
+  let h = `<div class="lb-sban">${lobbyArt('shop-header')}<h1>SHOP</h1></div><div class="lb-tabs lb-stabs" role="tablist">${T.map(([k, t, ic]) => `<button class="${tab === k ? 'on' : ''}" role="tab" aria-selected="${tab === k}" data-lb="stab" data-k="${k}" id="lbst-${k}">${/^assets\//.test(ic) ? `<img class="ti" src="${ic}" alt="" draggable="false">` : ic.replace('class="lb-art', 'style="width:22px;height:22px;background:none" class="lb-art')}<span>${t}</span></button>`).join('')}</div><div class="lb-in">`;
   if (deals.length) h += `<button class="lb-offers" data-lb="offers">Offers<i class="lb-badge">!</i></button>`;
   let pay = '';
-  const payBar = (it, label) => it ? `<div class="lb-pay" id="lbPay"><span class="it">${lbEsc(label)}</span><div class="pb"><button class="lb-btn gold ${it.enabled ? '' : 'is-off'}" data-lb="${it.enabled ? 'buy' : 'why'}" data-id="${it.id}" id="lbPayBtn" ${it.enabled ? '' : lbOff(it.why, it.text)}>Pay ${lbEsc(it.price.text)}</button>${it.enabled ? '' : `<small>${lbEsc(it.text || LOBBY.TEXT[it.why])}</small>`}</div></div>` : '';
+  const payBar = (it, label, art) => it ? `<div class="lb-pay" id="lbPay"><span class="it">${art ? lobbyArt(art) : ''}<span>${lbEsc(label)}</span></span><div class="pb"><button class="lb-btn gold ${it.enabled ? '' : 'is-off'}" data-lb="${it.enabled ? 'buy' : 'why'}" data-id="${it.id}" id="lbPayBtn" ${it.enabled ? '' : lbOff(it.why, it.text)}>Pay ${lbEsc(it.price.text)}</button>${it.enabled ? '' : `<small>${lbEsc(it.text || LOBBY.TEXT[it.why])}</small>`}</div></div>` : '';
   if (tab === 'gold'){ const sel = C.gold.find(x => x.id === LB.sel.gold) || C.gold[C.gold.length - 1];
     h += `<div class="lb-qh"><span class="t">What gold buys in a game</span><button class="lb-q" data-lb="qgold" aria-label="What gold buys">?</button></div><div class="lb-grid" id="lbGold">${C.gold.map(x => `<button class="lb-pack ${x.id === sel.id ? 'on' : ''}" data-lb="pick" data-k="gold" data-id="${x.id}" aria-pressed="${x.id === sel.id}">${x.best ? '<span class="lb-best">Best offer</span>' : ''}${x.bonus ? `<span class="lb-ribbon">+${x.bonus}%</span>` : ''}<span class="amt">${fmt(x.gold)} GOLD</span><span class="pic">${lobbyArt(x.image)}</span><span class="lb-price">${lbEsc(x.price.text)}</span></button>`).join('')}</div>${C.goldPlaceholder ? `<p class="lb-ph" id="lbGoldPh">${lbEsc(C.goldPlaceholder)}</p>` : ''}`;
-    pay = payBar(sel, fmt(sel.gold) + ' gold'); }
+    pay = payBar(sel, fmt(sel.gold) + ' gold', sel.image); }
   else if (tab === 'sub'){ const S0 = C.sub, sel = S0.list.find(x => x.id === LB.sel.sub) || S0.list[S0.list.length - 1], on = wal.sub && wal.sub.active;
     h += `<div class="lb-subh">${lobbyArt('sub-badge')}<div class="t"><b>${lbEsc(S0.name)}</b><div class="st ${on ? 'on' : 'off'}" id="lbSubState">[ ${on ? (L => `Active, ends on ${lbDate(wal.sub.ends)} · ${L} day${L === 1 ? '' : 's'} left${wal.sub.dev ? ' (Dev Build switch)' : ''}`)(wal.sub.left != null ? wal.sub.left : Math.max(0, Math.ceil((wal.sub.ends - Date.now())/864e5))) : wal.sub && wal.sub.ends ? 'Ended on ' + lbDate(wal.sub.ends) : 'Not active'} ]</div>${S0.proposal ? '<div class="prop">Name, prices and perks are proposals waiting for your OK.</div>' : ''}</div><button class="lb-q" data-lb="qsub" aria-label="What the ${lbEsc(S0.name)} gives">?</button></div>
       <div class="lb-grid" id="lbSub">${S0.list.map(x => `<button class="lb-pack ${x.id === sel.id ? 'on' : ''}" data-lb="pick" data-k="sub" data-id="${x.id}" aria-pressed="${x.id === sel.id}">${x.best ? '<span class="lb-best">Best offer</span>' : ''}${x.save ? `<span class="lb-ribbon">Save ${x.save}%</span>` : ''}<span class="amt">${x.days} DAYS<small>${lbEsc(S0.name)}</small></span><span class="pic">${lobbyArt(x.image)}</span><span class="lb-price">${lbEsc(x.price.text)}</span><small class="lb-per">${x.days === 30 ? 'Adds 30 days' : lbEsc(x.per30.text) + ' per 30 days'}</small></button>`).join('')}</div>
       <p class="lb-ph">One-off purchase: it adds its days to your end date. Nothing renews by itself.</p>
       <ul class="lb-perks" id="lbPerks">${S0.perks.map(q => `<li class="${q.when ? 'later' : ''}"><b>${lbEsc(q.title)}</b>${q.text ? ' · ' + lbEsc(q.text) : ''}${q.when ? ` <em>(${lbEsc(q.when)})</em>` : ''}</li>`).join('')}</ul>
       <div class="lb-restore"><button class="lb-btn line ${C.restore.enabled ? '' : 'is-off'}" data-lb="${C.restore.enabled ? 'restore' : 'why'}" ${C.restore.enabled ? '' : lbOff(C.restore.why)}>Restore purchases</button><button class="lb-btn line ${C.manage.enabled ? '' : 'is-off'}" data-lb="${C.manage.enabled ? 'manage' : 'why'}" ${C.manage.enabled ? '' : lbOff(C.manage.why)}>Manage War Cabinet</button></div>`;
-    pay = payBar(sel, sel.days + ' days ' + S0.name); }
+    pay = payBar(sel, sel.days + ' days ' + S0.name, sel.image); }
   else if (tab === 'pass') h += `<div class="lb-pban">${lobbyArt('pass-banner')}</div><div class="lb-later"><b>${lbEsc(C.pass.text)}</b><p>${lbEsc(C.pass.line)} Never bought with gold.</p><div class="lb-tiers is-off">${[1, 2, 3, 4, 5].map(i => `<div>${i}</div>`).join('')}</div></div>`;
   else h += `<div class="lb-later"><b>${lbEsc(C.looks.text)}</b><p>${lbEsc(C.looks.line)}</p></div>`;
   return {body:h + '</div>', pay};
