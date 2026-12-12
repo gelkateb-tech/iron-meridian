@@ -128,11 +128,11 @@ const SOLB = { 'mcr-merc': 'mrif' };
 for (const [job, k] of Object.entries(SOLB)) JOBS[job] = { kind: 'squad', ...SOL, yaw: 1.5 * Math.PI, members: SQUAD, rigidGun: {}, glb: `/tripo-out/glb/solb-${k}-walk.glb`,
   parts: [['walk', `/tripo-out/glb/solb-${k}-walk.glb`], ['fire', `/tripo-out/glb/solb-${k}-rig.glb`]], frames: solFrames, groups: { walk: [0, 8], fire: [8, 6] }, dirs: 8 };
 // part C (owner 2026-12-11 16:48: "THE OTHER THREE SOLDIERS, pose B ... Build all three now."): Special Forces, Paratroopers and Marines as the
-// Contract Riflemen (rigid gun, the same yaw: checked round all 8 directions), each in the five doctrines' colours as soldier C (their pictures' own
+// Contract Riflemen (rigid gun, the same yaw, but the Marines' rig an eighth of a turn round from it: each checked round all 8 directions), each in the five doctrines' colours as soldier C (their pictures' own
 // uniform tones are within a few levels of the Europe ones soldier C is recoloured from: COL.europe)
 // (the Paratroopers' darker kit: their gun found at the darkest tones only (dark 24 of 255; at the usual 32 the search ran into the kit and the flash
 // sat at a helmet); its muzzle then lies along the rifle as the others')
-for (const k of ['spec', 'para', 'mar']) for (const doc of DOCS) JOBS[`${k}-${doc}`] = { kind: 'squad', ...SOL, yaw: 1.5 * Math.PI, members: SQUAD, rigidGun: k === 'para' ? { dark: 24 } : {},
+for (const k of ['spec', 'para', 'mar']) for (const doc of DOCS) JOBS[`${k}-${doc}`] = { kind: 'squad', ...SOL, yaw: k === 'mar' ? 1.25 * Math.PI : 1.5 * Math.PI, members: SQUAD, rigidGun: k === 'para' ? { dark: 24 } : {},
   tones: TONES[doc], srcTones: COL.europe.tones, glb: `/tripo-out/glb/solb-${k}-walk.glb`, parts: [['walk', `/tripo-out/glb/solb-${k}-walk.glb`], ['fire', `/tripo-out/glb/solb-${k}-rig.glb`]],
   frames: solFrames, groups: { walk: [0, 8], fire: [8, 6] }, dirs: 8 };
 // the rigid-gun walk (owner 2026-12-10 16:48 B2), tried on a rigged walk clip: one soldier, 8 walking frames, side-on (d 2 of 8) and three-quarter (d 1)

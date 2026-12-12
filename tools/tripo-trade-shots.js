@@ -23,8 +23,15 @@ const DEV = { desk: { viewport: { width: 1440, height: 900 }, deviceScaleFactor:
     for (const [id, x, y] of cand) { const n = await p.evaluate(([x, y]) => new Promise(res => { const im = window.__im, v = im.view, r = document.getElementById('map').getBoundingClientRect(); v.s = 12; v.x = r.width/2 - x*12; v.y = r.height/2 - y*12; im.redraw();
         requestAnimationFrame(() => requestAnimationFrame(() => res(im.uicon.tradeDrawn))); }), [x, y]); if (!best || n > best.n) best = { n, x, y, id }; }
     console.log(dk, 'best sea zone', JSON.stringify(best));
+    // the convoys drawn there (tradeShip wrapped to note each one's spot), and the camera on one of them: a tanker if one is drawn, else the biggest
+    const ship = await p.evaluate(([x, y]) => new Promise(res => { const im = window.__im, v = im.view, r = document.getElementById('map').getBoundingClientRect(), seen = [];
+      window.__trPos = [];   // (the page's test hook: each convoy drawn, [screen x, y, kind])
+      v.s = 12; v.x = r.width/2 - x*12; v.y = r.height/2 - y*12; im.redraw();
+      requestAnimationFrame(() => requestAnimationFrame(() => { for (const [sx, sy, k] of window.__trPos) seen.push({ wx: (sx - v.x)/v.s, wy: (sy - v.y)/v.s, k }); window.__trPos = null; const pk = seen.find(q => q.k === 'tanker') || seen.find(q => q.k === 'big') || seen[0]; res({ pk, n: seen.length, kinds: seen.map(q => q.k) }); })); }), [best.x, best.y]);
+    console.log(dk, 'convoys', JSON.stringify(ship));
+    const tgt = ship.pk || { wx: best.x, wy: best.y }, cx = dk === 'phone' ? 0.5 : 0.4;
     for (const [zn, s] of [['near', 12], ['close', 20]]) {
-      await p.evaluate(([x, y, s]) => { const im = window.__im, v = im.view, r = document.getElementById('map').getBoundingClientRect(); v.s = s; v.x = r.width/2 - x*s; v.y = r.height/2 - y*s; im.redraw(); }, [best.x, best.y, s]);
+      await p.evaluate(([x, y, s, cx]) => { const im = window.__im, v = im.view, r = document.getElementById('map').getBoundingClientRect(); v.s = s; v.x = r.width*cx - x*s; v.y = r.height*0.5 - y*s; im.redraw(); }, [tgt.wx, tgt.wy, s, cx]);
       for (let i = 0, ok = 0; i < 200 && ok < 3; i++) { await p.waitForTimeout(150); ok = await p.evaluate(() => { window.__im.redraw(); return !window.__im.mapBusy(); }) ? ok + 1 : 0; }
       await p.waitForTimeout(600); const n = `trade-${TAG}-${dk}-${zn}.jpg`; await p.screenshot({ path: path.join(SH, n), type: 'jpeg', quality: 88 }); console.log(n, await p.evaluate(() => JSON.stringify(window.__im.uicon.tradeKinds)));
     }

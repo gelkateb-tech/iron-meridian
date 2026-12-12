@@ -58,7 +58,7 @@ async function open(b, dk, video) {
   if (await p.locator('[data-act="start"]').count()) await p.click('[data-act="start"]');
   await p.waitForFunction(() => window.__im && window.__im.S && !window.__im.camFly, null, { timeout: 90000 }); await p.waitForTimeout(1200);
   await p.click('[data-act="tip-skip"]', { timeout: 1500 }).catch(() => {});
-  await p.waitForFunction(() => window.TRIPO_META && ['tri-tank-nato', 'tri-jet', 'tri-frig'].every(t => window.U3D.mapMeta(t) && window.U3D.map(t)), null, { timeout: 90000 });
+  await p.waitForFunction(() => window.TRIPO_META && ['tri-tank-nato', 'tri-jet', 'tri-frig'].every(t => window.U3D.mapMeta(t) && (t === 'tri-frig' ? window.U3D.map(t, 1) : window.U3D.map(t)))   /* (part C: a ship's top rung is full size only) */, null, { timeout: 90000 });
   const ids = await p.evaluate(([F, SHIPS, SEA, JETS, AIR3, AIRT]) => { document.querySelectorAll('.toast').forEach(t => t.remove()); const im = window.__im, S = im.S, G = im.G; S.speed = 0; im.SET.tipsOff = true; im.SET.saver = false; DEV.reveal = true; S.sunOff = 0;
     S.hour = 227*24 + Math.round(((12 - 32.86/15) + 48) % 24);   // (local noon at Ankara)
     for (let i = S.armies.length - 1; i >= 0; i--) if (S.armies[i].owner === 0) S.armies.splice(i, 1);

@@ -7079,6 +7079,7 @@ function tradeShip3D(x, y, ang, L, kd, sd, hexPx){ const f = TRIPO_ON && tmOn() 
   const ga = ctx.globalAlpha, q0 = ctx.imageSmoothingQuality; ctx.globalAlpha = ga*f; ctx.imageSmoothingQuality = 'high';
   ctx.save(); ctx.translate(x, y); ctx.rotate(rr); ctx.drawImage(E.c, -E.L.ox*k, -E.L.oy*k, E.c.width*k, E.c.height*k); ctx.restore(); ctx.globalAlpha = ga; ctx.imageSmoothingQuality = q0; return f; }
 function tradeShip(x, y, ang, col, al, hexPx, kd, sd = 0){ if (TRSH.n >= TRSHCAP) return 0; kd = kd || TRKIND[0]; const L = trLen(hexPx)*kd[1], fa = Math.min(1, (hexPx - 5.5)/3.5)*al; if (fa <= 0.02) return 0; TRSH.n++; TRSH.kinds[kd[0]] = (TRSH.kinds[kd[0]] || 0) + 1;
+  /*@TEST*/if (window.__trPos) window.__trPos.push([x, y, kd[0]]);/*@ENDTEST*/
   ctx.save(); ctx.globalAlpha *= fa; const m3 = tradeShip3D(x, y, ang, L, kd, sd, hexPx); if (m3 >= 0.999){ ctx.restore(); return L; } if (m3 > 0) ctx.globalAlpha *= 1 - m3; const drawn = kd[0] === 'coaster' || kd[0] === 'tanker';
   if (drawn || !airPic('cargo', x, y, L/1.536, ang, [L*0.05, L*0.09])){ const ic = trShipIcon(col, drawn ? kd[0] : 'cargo'), L2 = L*0.8, w2 = L2*(kd[0] === 'tanker' ? 0.36 : kd[0] === 'coaster' ? 0.44 : 0.4); ctx.translate(x, y); ctx.rotate(ang + Math.PI/2); ctx.drawImage(ic, -w2/2, -L2/2, w2, L2); }
   else { ctx.translate(x, y); ctx.rotate(ang + Math.PI/2); ctx.fillStyle = col; ctx.strokeStyle = 'rgba(8,12,14,.8)'; ctx.lineWidth = 0.8; const w = Math.max(2.4, L*0.07), h = Math.max(1.8, L*0.05); ctx.fillRect(-w/2, L*0.38, w, h); ctx.strokeRect(-w/2, L*0.38, w, h); }

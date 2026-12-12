@@ -92,7 +92,8 @@ for doc in ([] if ONLY else DOCS):
 # own size. LADDERS: job -> (game name, the big sheets' px a metre); each pair is name, name-b, name-c, name-d. The game reads the ladder from the
 # base sheet's meta ('ladder': [[sheet, level, px a metre], ...], biggest first).
 # (part C, owner 2026-12-11 16:48: "Render the ships' in-game pictures at a higher resolution, so they stay sharp at the closest zoom"): every ship has a new top
-# rung at SEA_HI times the old top (rendered at that px a metre), full size only (SEA_FULL: no half sheet, the old top covers that size); the old rungs stay
+# rung at SEA_HI times the old top (rendered at that px a metre), with its half sheet as every rung (units3d.js loads a sheet's half size first, then its
+# full one); the old rungs stay
 SEA_HI = 1.5
 LADDERS = {'jet': ('tri-jet', [22, 15.5, 5.5, 3.9]), 'jet-hd': ('tri-jet-hd', [22, 15.5, 5.5, 3.9]), 'frig': ('tri-frig', [54.4 * SEA_HI, 54.4, 38.5, 13.6, 9.6])}
 # (round 5, 2026-12-10: every model on the ladder: the squads, each doctrine's tank, the transport)
@@ -140,8 +141,7 @@ for job, (base, ppms) in LADDERS.items():
     if not os.path.exists(os.path.join(WORK, job, 'meta.json')): continue
     names = [base] + [base + '-' + c for c in 'bcde'][:len(ppms) - 1]; rungs = []
     for i, (nm, ppm) in enumerate(zip(names, ppms)):
-        full = job in SEA_JOBS and i == 0 and len(ppms) == 5   # (a ship's new top rung: full size only)
-        meta[nm] = ladder_sheet(nm, job, ppm, job in AIR_JOBS, job in SEA_JOBS, not full); rungs += [[nm, 1, ppm]] + ([] if full else [[nm, 0, ppm / 2]])
+        meta[nm] = ladder_sheet(nm, job, ppm, job in AIR_JOBS, job in SEA_JOBS); rungs += [[nm, 1, ppm], [nm, 0, ppm / 2]]
     meta[base]['ladder'] = sorted(rungs, key=lambda r: -r[2])
 for job, key, ms in (() if ONLY else (('jet-strips', 'jet', {'turn': 70, 'bank': 120}), ('frig-strips', 'frig', {'turn': 160, 'fire': 110}))):
     if not os.path.exists(os.path.join(WORK, job, 'meta.json')): continue
