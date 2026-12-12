@@ -77,7 +77,7 @@ async function frame(E, C){ return E.p.evaluate(({ C }) => { const im = window._
     const P = G.P[c]; W.W.list.length = 0; W.W.burn.length = 0; W.W.flash = null; W.AFX.crater.length = 0; W.AFX.puff.length = 0; W.AFX.boom.length = 0; W.PART.length = 0; im.S.storms = [];
     if (im.clearSel) im.clearSel();
     const R = document.getElementById('map').getBoundingClientRect(), sd = document.getElementById('side'), sr = sd && sd.getBoundingClientRect(), vw = (sr && sr.width > 0 && sr.left > R.left + 200 && sr.top < R.top + R.height*0.5 ? sr.left : R.right) - R.left;
-    const HS0v = im.hexPx()/im.view.s, s = C.hex/HS0v, v = im.view; v.s = s; v.x = vw/2 - P.x*s; v.y = R.height*(C.icbm ? 0.66 : 0.62) - P.y*s;
+    const HS0v = im.hexPx()/im.view.s, s = C.hex*(innerWidth < 700 ? (C.units ? 0.4 : 0.55) : 1)/HS0v, v = im.view; v.s = s; v.x = vw*(C.units && innerWidth < 700 ? 0.36 : 0.5) - P.x*s; v.y = R.height*(C.icbm ? 0.66 : 0.62) - P.y*s;
     im.redraw(0); return { c, hex: Math.round(im.hexPx()) }; }, { C }); }
 async function settle(E){ for (let i = 0; i < 40; i++){ await E.p.evaluate(m => window.__vstep(m), STEP); if (i > 10 && !(await E.p.evaluate(() => window.__im.mapBusy && window.__im.mapBusy()))) break; await E.p.waitForTimeout(30); } }
 
@@ -104,7 +104,9 @@ async function clip(E, C){ const p = E.p, { c } = await frame(E, C); await settl
   let lead = 0, info = 'hex ' + (await frame(E, C)).hex + ' ';
   if (C.msl){ const r = await launch(E, C.msl, c); if (!r.ok) throw new Error(C.name + ': launch refused: ' + r.why); info += `from ${r.from}, ${r.hours} h, lands ${await p.evaluate(() => new Date(0).toISOString() && window.__im.S.hour % 24)}:00 game time`; await frame(E, C); }
   else if (C.icbm){ lead = 1; await p.evaluate(() => window.__waitNoon(0)); await frame(E, C); await settle(E); await p.evaluate(() => { acc = 0.05; window.__im.S.speed = 1; }); }
-  else { await battle(E, C, c); info += JSON.stringify(C.units); }
+  else { await battle(E, C, c); info += JSON.stringify(C.units);
+    await p.evaluate(() => { const im = window.__im, v = im.view, f = im.air.foeHits(), W = innerWidth; if (!f.length || W >= 700) return;   // (a phone: the camera moved so the enemy's counter shows too)
+      const fx = Math.max(...f.map(q => q[0])), dx = fx - W*0.8; if (dx > 0){ v.x -= dx; im.redraw(0); } }); }
   let i = 0, hit = -1; const N0 = Math.round((C.icbm ? lead : 0)*FPS);
   for (;;){
     if (C.icbm && i === N0){ await p.evaluate(c => { IM.emit('fxWarhead', { kind: 'icbm', p: c, by: window.__PL }); }, c); hit = i; }
@@ -141,9 +143,21 @@ async function speed(b){ const res = [];
     await E.ctx.close(); }
   fs.writeFileSync(path.join(OUT, `speed-phone-cpu${CPU}.json`), JSON.stringify(res, null, 1)); }
 
+// --extra: the three new blast kinds (rockets, helicopter, bombs) on land and at sea through the developer entry (FXW.xbStart, the blast the
+// battle step starts), 4 s each, one video each: a look and page-error check of kinds the real-battle clips above do not show
+async function extra(b, dev){ const E = await openPage(b, dev, '1'), p = E.p;
+  for (const [k, sea] of [['R', 0], ['H', 0], ['B', 0], ['R', 1], ['B', 1]]){ const C = { hex: sea ? 400 : 440, sea: !!sea }; await frame(E, C); await settle(E);
+    const vp = p.viewportSize(), phone = dev === 'phone', out = path.join(OUT, `extra-${k}${sea ? '-sea' : ''}-${dev}.mp4`), F = ffmpeg(out, phone ? 780 : vp.width, phone ? 1688 : vp.height);
+    for (let i = 0; i < 4*FPS; i++){
+      if (i % 36 === 0) await p.evaluate(({ k, sea }) => { const im = window.__im, G = im.G; let c; if (sea){ const g = G.P.find(P => /^(Gda[nń]sk|Danzig)$/.test(P.cityName || '')); let bd = 1e9; for (const P of G.P) if (P.sea){ const d = Math.hypot(P.x - g.x, P.y - g.y); if (d < bd){ bd = d; c = P.id; } } } else c = G.P.find(P => P.cityName === 'Dresden').id;
+        const P = G.P[c]; im.wfx.FXW.xbStart('ex' + k, P.x + (Math.random() - 0.5)*4, P.y + (Math.random() - 0.5)*2, { force: true, sea: !!sea, dir: Math.random()*6.28 }); }, { k, sea });
+      await F.put(await p.screenshot({ type: 'jpeg', quality: 90, scale: phone ? 'device' : 'css' })); await p.evaluate(m => window.__vstep(m), STEP); }
+    await F.end(); console.log(dev, 'extra', k, sea ? 'sea' : 'land', E.errs.length ? 'PAGE ERRORS ' + JSON.stringify(E.errs.slice(0, 3)) : 'no page errors'); E.errs.length = 0; }
+  await E.ctx.close(); }
+
 (async () => {
   const b = await chromium.launch({ args: ['--allow-file-access-from-files', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  try { if (SPEED){ await speed(b); return; }
+  try { if (SPEED){ await speed(b); return; } if (A.includes('--extra')){ for (const dev of DEVS === 'both' ? ['desktop', 'phone'] : [DEVS]) await extra(b, dev); return; }
     for (const dev of DEVS === 'both' ? ['desktop', 'phone'] : [DEVS]){
       for (const C of CLIPS) if (!ONLY || ONLY.includes(C.name)){ const E = await openPage(b, dev, FXB); try { await clip(E, C); } finally { if (E.bad.length) console.log('failed requests', E.bad.slice(0, 5)); await E.ctx.close(); } } } }
   finally { await b.close(); } })().catch(e => { console.error(e); process.exit(1); });
