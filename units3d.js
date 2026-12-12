@@ -1118,6 +1118,14 @@ float fbm(vec3 p){ return 0.5*n3(p) + 0.28*n3(p*2.07 + 7.1) + 0.14*n3(p*4.13 + 3
     return true;
   }
   const mapAt = {}; let mapDir = 'assets/units/';
+  // a sheet from outside goes through the page's loader when it has one (index.html U3D.mapLoader: the Tripo sheets kept on the device, TRIC):
+  // it answers a Blob (from the device's store, or downloaded and stored) or null (no store here: the file is loaded by its address as before)
+  let extLoad = null;
+  function extSrc(im, url, ext){ if (!ext || !extLoad){ im.src = url; return; }
+    let p; try { p = extLoad(url); } catch (e) { p = null; }
+    if (!p){ im.src = url; return; }
+    p.then(b => { if (!b){ im.src = url; return; } const o = URL.createObjectURL(b), ld = im.onload, er = im.onerror;
+      im.onload = e => { URL.revokeObjectURL(o); ld && ld(e); }; im.onerror = e => { URL.revokeObjectURL(o); im.onload = ld; im.onerror = er; im.src = url; }; im.src = o; }, () => { im.src = url; }); }
   const mapExt = {};   // sheets from outside (the Tripo units, assets/units-tri: index.html mapReg): type -> {m, raw, src}; fetched the first time wanted, as the baked ones
   function mapLevels(m, midCv, hiCv){ const dirs = m.dirs || 16, frames = m.frames || 1, H = {cols:m.cols || 4, w:m.w, h:m.h, ox:m.ox, oy:m.oy, ppm:m.ppm, bb:m.bb, air:!!m.air, sea:!!m.sea, dirs, frames, n:dirs*frames};   // (n cells: direction d, frame f at d*frames + f)
     const M = {cv:midCv, lvl:0, cols:m.cols || 4, w:m.w/2, h:m.h/2, ox:m.ox/2, oy:m.oy/2, ppm:m.ppm/2, bb:m.bb.map(q => q.map(v => v/2)), air:!!m.air, sea:!!m.sea, dirs, frames, n:dirs*frames};
@@ -1134,12 +1142,12 @@ float fbm(vec3 p){ return 0.5*n3(p) + 0.28*n3(p*2.07 + 7.1) + 0.14*n3(p*4.13 + 3
     map(type, lvl = 0){ let A = mapAt[type];
       if (A === undefined){ const X = mapExt[type]; let m = X ? X.raw : MAPMETA[type]; mapAt[type] = A = null;
         /*@TEST*/if (window.__BAKE && !X) m = null;/*@ENDTEST*/   // (the bake page renders every model here)
-        if (m){ const im = new Image(); im.decoding = 'async'; im.onload = () => { mapAt[type] = mapLevels(m, im, null); drawn(); }; im.onerror = () => {}; im.src = X ? X.src + '.webp' : mapDir + 'm-' + type + '.webp'; }
+        if (m){ const im = new Image(); im.decoding = 'async'; im.onload = () => { mapAt[type] = mapLevels(m, im, null); drawn(); }; im.onerror = () => {}; extSrc(im, X ? X.src + '.webp' : mapDir + 'm-' + type + '.webp', !!X); }
         else if (mapFn) try { const R = mapFn(type); mapAt[type] = A = mapLevels(R, R.mid, R.hi); } catch (e) {} }
       if (!A) return null;
       if (lvl > 0){ A.hiT = performance.now(); if (A.hi) return A.hi;
         /*@TEST*/if (window.__BAKE) return null;/*@ENDTEST*/
-        if (!A.hiLoad){ A.hiLoad = true; const X = mapExt[type], im = new Image(); im.decoding = 'async'; im.onload = () => { if (A.hiLoad) A.hi = Object.assign({cv:im, lvl:1}, A.m); hiTrim(type); drawn(); }; im.onerror = () => {}; im.src = X ? X.src + '-hi.webp' : mapDir + 'm-' + type + '-hi.webp'; }
+        if (!A.hiLoad){ A.hiLoad = true; const X = mapExt[type], im = new Image(); im.decoding = 'async'; im.onload = () => { if (A.hiLoad) A.hi = Object.assign({cv:im, lvl:1}, A.m); hiTrim(type); drawn(); }; im.onerror = () => {}; extSrc(im, X ? X.src + '-hi.webp' : mapDir + 'm-' + type + '-hi.webp', !!X); }
         return null; }
       return A.mid; },
     // drop the hi sheets not drawn for a while (memory: at most a few are decoded at once)
@@ -1150,6 +1158,8 @@ float fbm(vec3 p){ return 0.5*n3(p) + 0.28*n3(p*2.07 + 7.1) + 0.14*n3(p*4.13 + 3
     // a map atlas from outside (the Tripo units: sheets baked from the Tripo models): its meta and where its sheets are (src + '.webp', the half size,
     // and src + '-hi.webp', the full one); nothing is fetched until the type is first wanted (map), and its full sheet is dropped after 15 s unused (mapTrim)
     mapReg(type, m, src){ mapExt[type] = {m:mapLevels(m, null, null).m, raw:m, src}; },
+    // the loader for the sheets from outside (url -> Promise of a Blob or null; null instead of a promise: load by address)
+    mapLoader(fn){ extLoad = fn; },
     // a type's sheet of that level if it is already loaded, else null (never starts a download: the stand-in while another size loads)
     mapHas(type, lvl = 0){ const A = mapAt[type]; if (!A) return null; if (lvl > 0){ if (A.hi) A.hiT = performance.now(); return A.hi; } return A.mid; },
     // a type's baked sheet meta (hi level: ppm, ground origin, per-direction boxes) without loading the sheet
