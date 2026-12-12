@@ -1,0 +1,18 @@
+[
+ {
+  "look": "recoil on",
+  "median": 92.6,
+  "p95": 120.8,
+  "max": 184.8,
+  "mean": 93.8,
+  "artFigures": 3
+ },
+ {
+  "look": "recoil=0",
+  "median": 86.6,
+  "p95": 117.8,
+  "max": 218.8,
+  "mean": 88.2,
+  "artFigures": 3
+ }
+]
