@@ -1,0 +1,1 @@
+Change: start the logo and app icon options NOW, alongside the merges, don't wait for them. Send me the options as soon as they're ready; my profile pictures on Instagram, TikTok, YouTube and X are waiting on the pick.
