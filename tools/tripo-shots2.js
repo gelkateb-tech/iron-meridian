@@ -104,6 +104,11 @@ const shot = async (p, n, list) => { await p.screenshot({ path: path.join(SH, n)
         const sn = `${RT || 'ground'}-${dk}-${zn}${m ? '-' + m : ''}.jpg`; await shot(p, sn, list);
         { const L = await p.evaluate(() => { const v = window.__labs || []; window.__labs = []; return v; }), fj = path.join(SH, 'labels.json'), J = fs.existsSync(fj) ? JSON.parse(fs.readFileSync(fj, 'utf8')) : {}; J[sn] = L; fs.writeFileSync(fj, JSON.stringify(J)); } }   // (where each force's label was drawn, css px: for cropping round it)
       await mode(p, ids.ground, null); await nolab(p); }
+    // (PERFORCE=1, part C: each force in turn, centred, at hexPx 192, standing, moving and firing: <type>-<device>-f<i>[-move|-fire].jpg, i as in GROUND)
+    if (want('ground') && process.env.PERFORCE && !process.env.SPEED_ONLY) { for (let i = 0; i < GROUND.length; i++) { const [fx, fy] = await pos(p, ids.ground[i]);
+        for (const m of [null, 'move', 'fire']) { await cam(p, fx, fy - 2, 16, cxG, 0.55); await settle(p); await mode(p, ids.ground, m); await labels(p, GROUND, ids.ground, 16); await p.waitForTimeout(300);
+          await shot(p, `${RT || 'ground'}-${dk}-f${i}${m ? '-' + m : ''}.jpg`, list); } }
+      await mode(p, ids.ground, null); await nolab(p); }
     // THE TRANSPORT (owner 2026-12-09: "the 3 soldiers ride in it while moving, get out when stopped or fighting, and the vehicle stays parked behind
     // them"): the Tripo squad at Karabuk, close in: riding (inside), getting out, out and standing, firing
     if (want('mount')) { const sq = ids.ground[3], [qx, qy] = await pos(p, sq);

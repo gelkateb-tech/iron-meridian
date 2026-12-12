@@ -8608,7 +8608,7 @@ function tripoType(t, c){ if (!TRIPO_ON || TRIPO_AIR.has(t)) return null;   // (
   if (t === 'hmv'){ const k = ['mgrd', 'mmad', 'mdrn'].find(x => c.list.some(a => a.u && a.u[x] > 0)); const n = k ? 'tri-' + k + '-merc' : c.list.some(a => a.u && a.u.jam > 0) ? 'tri-jam-' + d : null; return n && U3D.mapMeta(n) && tripoReady(n) ? n : null; }   // (part C: a jammer force, its doctrine's jammer at the 4x4's size, as today)
   // (part C, owner 2026-12-11 16:48: the anti-air gun is drawn by the game as the SAM, and Paratroopers, Marines (as the rifle squad) and Special Forces
   // have their own pose-B squads: a force led by one of them shows its sheet, at the same size)
-  if (t === 'sam' || t === 'sol' || t === 'ssf'){ const lt = leadT(c.list[0]), k = t === 'sam' ? (lt === 'maa' ? 'maa' : null) : t === 'ssf' ? 'spec' : lt === 'para' || lt === 'mar' ? lt : null;
+  if (t === 'sam' || t === 'sol' || t === 'mots' || t === 'ssf'){ const lt = leadT(c.list[0]), k = t === 'sam' ? (lt === 'maa' ? 'maa' : null) : t === 'ssf' ? 'spec' : lt === 'para' || lt === 'mar' ? lt : null;   // (Paratroopers and Marines stand as the lone rifleman, 'mots' (FIGM), where the squad sheet takes his place)
     const n = k && 'tri-' + k + '-' + d; if (n && U3D.mapMeta(n) && tripoReady(n)) return n; }
   // (the pose-B soldiers, owner 2026-12-10 16:48 B2: one sheet for every nation; the Contract Riflemen are the game's 'mcr')
   if (t === 'mcr'){ const n = 'tri-mcr-merc'; return U3D.mapMeta(n) && tripoReady(n) ? n : null; }
