@@ -94,7 +94,7 @@ function trainF(p, t){ const b = trainBase(t); return (b ? baseSpd(b, S.bld[p][b
 const trainH = (p, t, n) => Math.max(1, Math.round(UNITS[t].build*trainEff(p, t, n)*(n >= 0 ? rTrainF(n, t) : 1)));
 const mslH = (p, k) => Math.max(1, Math.round(MISSILES[k].build*(1 - 0.1*Math.max(0, (S.bld[p].silo || 0) - 1))));
 // (the Missile Silo needs Conventional Warhead, msl2: owner point 12. A silo an old save built with Cruise Missiles only stays and works)
-function canBuildHere(p, k){ const B = BUILD[k], P = G.P[p]; if (k === 'silo' && !has(S.owner[p], 'msl2')) return false; return !P.sea && (B.where === 'any' || (B.where === 'city' && P.city) || (B.where === 'port' && navalCity(p)) || (B.where === 'rural' && !P.city && mercOn())); }   // (rural: the Mercenary Outpost, a countryside province of a game with mercenaries; the rest of its rule: mercSiteWhy)
+function canBuildHere(p, k){ const B = BUILD[k], P = G.P[p]; if (k === 'silo' && !has(S.owner[p], 'msl2')) return false; return !P.sea && (B.where === 'any' || (B.where === 'city' && P.city) || (B.where === 'port' && navalCity(p)) || (B.where === 'rural' && !P.city && mercOn()) || (B.where === 'front' && !P.city)); }   // (front: the Field Hospital, a countryside province; the rest of its rule: fhospSiteWhy)   // (rural: the Mercenary Outpost, a countryside province of a game with mercenaries; the rest of its rule: mercSiteWhy)
 function canAfford(n, t){ return unlocked(n, t) && hasC(S.nations[n], ucost(n, t)); }
 const canRecruit = (n, p, t) => !canMobilize(n, p, t) && !queueFull(n, p) && canAfford(n, t);
 function recruit(n, p, t){
@@ -142,7 +142,7 @@ function build(n, p, k){
     ((S.cq || (S.cq = {}))[p] || (S.cq[p] = [])).push({k, lvl, o:n, h:fh, c:paid}); return true; }
   const B = BUILD[k], N = S.nations[n], lvl = nextLvl(p, k), c = buildCost(n, k, lvl, p);
   if (S.owner[p] !== n || S.cons[p] || lvl > B.max || !canBuildHere(p, k)) return false;
-  if (k === 'merc' && mercSiteWhy(n, p)) return false;   // (homeland, one a nation, not next to another nation's land: MERCENARIES 2.1)
+  if (bldSiteWhy(n, p, k)) return false;   // (the Mercenary Outpost: homeland, one a nation, not next to another nation's land, MERCENARIES 2.1; the Field Hospital: near the front)
   if (!isSeat(n) && !hasC(N, c)) aiBuyFor(n, c, 1.3, 40);   // an AI short of materials, iron or electronics for it buys them (a materials-poor power can still fortify)
   if (!hasC(N, c)) return false;
   payC(N, c); const fh = k === 'fort' && docOf(n) && docOf(n).fort ? Math.max(1, Math.round(c.h*docOf(n).fort)) : c.h; S.cons[p] = {k, lvl, h:fh, h0:fh}; return true;
@@ -198,6 +198,28 @@ function spawn(n, p, t){
   const h0 = armyHP(a), m0 = UNITS[t].mrl0 || 80; a.m = h0 ? ((a.m ?? 80)*h0 + m0*UNITS[t].hp*k)/(h0 + UNITS[t].hp*k) : m0;   // (m0: the morale a new unit joins at; mercenaries 90, UNITS.mrl0)
   a.u[t] += k;
 }
+/* ---------------- Hospitals (owner 11 Dec 2026; HOSP_LV, FHOSP_LV, HOSP in rules/data.js; docs/HOSPITALS-1211.md) ----------------
+   The Hospital (cities) and the Field Hospital (countryside near the front) speed up the healing of their owner's ground forces there
+   (hospitalF, rules/combat.js); the Hospital also makes its city grow faster (hospGrow, rules/tick.js). Working levels: a knocked-out one counts 0 */
+const hospLv = p => !G.P[p].city || bdis(p, 'hosp') ? 0 : Math.max(0, Math.min(BUILD.hosp.max, (S.bld[p] && S.bld[p].hosp) || 0));
+const fhospLv = p => G.P[p].city || bdis(p, 'fhosp') ? 0 : Math.max(0, Math.min(BUILD.fhosp.max, (S.bld[p] && S.bld[p].fhosp) || 0));
+// what a Hospital adds to its city's growth a day (a share: 0.006 at level V), for the city's owner only while it works
+const hospGrow = p => { const l = hospLv(p); return l ? HOSP_LV[l].grow : 0; };
+// the province of nation n nearest land held by a nation it is at war with, in steps over land, up to `max` (Infinity: none that near)
+function frontDist(n, p, max){ const W = warsOf(n); if (!W.length) return Infinity; const d = new Map([[p, 0]]), q = [p];
+  for (let i = 0; i < q.length; i++){ const u = q[i], du = d.get(u), o = S.owner[u]; if (o >= 0 && W.includes(o)) return du; if (du >= max) continue;
+    for (const v of G.P[u].nbs) if (!G.P[v].sea && !d.has(v)){ d.set(v, du + 1); q.push(v); } }
+  return Infinity; }
+// why nation n may not build (or raise) a Field Hospital in province p ('' when it may), money and goods aside: the page's card and the computer
+function fhospSiteWhy(n, p){ const P = G.P[p];
+  if (!P || P.sea || S.owner[p] !== n) return 'Not your province';
+  if (P.city) return 'Countryside only: a city has the Hospital';
+  const l = (S.bld[p] && S.bld[p].fhosp) || 0; if (l > 0) return l >= BUILD.fhosp.max ? 'Highest level' : '';   // (built: it stays, and can be raised, when the front moves away)
+  if (!warsOf(n).length) return 'Near the front only: you are at war with nobody';
+  if (frontDist(n, p, HOSP.front) > HOSP.front) return `Near the front only: within ${HOSP.front} provinces of land held by a nation you are at war with`;
+  return ''; }
+// the one site rule the page and the computer ask for a building with one (money and goods aside): '' when nation n may build k in p
+const bldSiteWhy = (n, p, k) => k === 'merc' ? mercSiteWhy(n, p) : k === 'fhosp' ? fhospSiteWhy(n, p) : '';
 /* ---------------- Mercenaries (owner D2, approved 2026-12-03; docs/MERCENARIES.md) ----------------
    The Mercenary Outpost (BUILD.merc, MERC_LV in rules/data.js) stands in a countryside province of its nation's own homeland, one a nation, and
    hires the four contract units (MERC_T) in its own queue (the province's S.queue, the same queue limit as a city: queueMax). Only in a game made

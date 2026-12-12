@@ -325,7 +325,37 @@ const MERC_LV = [null,
 // (aiNet, aiCushion, aiShare: added at the build after the first headless runs, MERCENARIES "Built" E: money a day after upkeep that must stay above
 // aiNet for an outpost, a level or a hire; money kept above the reserve after a hire; the largest share of its units it hires as mercenaries.
 // Not in the approved section 5, so they wait for the owner's OK, as does aiMerc's 2 hires a turn: MERCENARIES "Built" H, question 17)
-const MERC = {aiDay:20, aiMp:250, aiCash:200, aiMp2:300, aiCash2:300, aiMp3:400, aiCash3:450, aiDay3:45, aiBack:3, aiFoeR:2, aiKeepMp:100, aiArm:0.3, aiAir:0.1, aiGrd:4,
+/* HOSPITALS (owner 11 Dec 01:25 and 02:02, docs/HOSPITALS-1211.md). CoN's Military Hospital: a city heals ground units 1 HP a day, each
+   Hospital level adds 1 more (level V: 6 HP a day); its Field Hospital adds 1 a level (1-3) where the countryside heals none.
+   The Hospital (BUILD.hosp, cities, levels I-V), one row a level:
+     heal: the ground-unit healing in its city, times today's own-city rate (25% a day): 1 + 0.28 a level, so equal steps as CoN's, each worth
+       0.7 health a day on a 10-health unit, and level V 60% a day: 6 health a day on Motorized Infantry, the owner's "level 5 heals 6 HP a day"
+     grow: what it adds to the city's growth a day (rules/tick.js: 1% a day; 3% while under its start): 0.12 points a level, 0.6 at level V
+       (the owner's "about 0.6"); the cap a city grows to stays as it is (cityPopCap)
+     cash, metal, iron, elec, days: the price of the level (no upkeep)
+   The Field Hospital (BUILD.fhosp, countryside near the front, levels I-III): heal times today's field rate (10% a day): 1 + 0.7 a level, the
+     same 0.7 health a day a level as the Hospital's (CoN: +1 a level for both): 17% / 24% / 31% a day, under the Hospital's level I (32%)
+   Both: ground units only (ships keep the Naval Yard, aircraft their maintenance), the owner's own forces standing still in the province,
+   supplied and out of battle as for all healing; a knocked-out hospital does nothing until it works again. */
+const HOSP_LV = [null,
+  {heal:1.28, grow:0.0012, cash:30,  metal:5,  days:2},
+  {heal:1.56, grow:0.0024, cash:50,  metal:8,  iron:4,  days:2},
+  {heal:1.84, grow:0.0036, cash:80,  metal:14, iron:8,  days:3},
+  {heal:2.12, grow:0.0048, cash:120, metal:20, iron:12, elec:4, days:3},
+  {heal:2.40, grow:0.0060, cash:170, metal:28, iron:16, elec:8, days:4}];
+const FHOSP_LV = [null,
+  {heal:1.7, cash:20, metal:4,  days:1},
+  {heal:2.4, cash:35, metal:6,  iron:3, days:1},
+  {heal:3.1, cash:55, metal:10, iron:5, days:1.5}];
+/* Where a Field Hospital may go up ("near the front"; owner question H2 in docs/HOSPITALS-1211.md, this is the proposal): a countryside province of
+   its builder, at war, with land of a nation it is at war with within front provinces (steps over land); one already built keeps working when
+   the front moves. The computer (rules/ai.js aiHosp, aiFhosp): a Hospital only at war in a city with an Army Base (or its capital) that is
+   near the front (aiFront provinces) or holds its wounded, at most aiMax (one per aiPer cities, at least 1), with aiCash money left over;
+   level II and up only while wounded forces are there (aiUpLv at most, aiUpCash left over); when rich at peace (aiRich) a Hospital in its
+   capital and biggest cities for the growth (aiRichMax at most). A Field Hospital only at war, where aiFhN of its ground forces stand wounded
+   (under aiFhHurt health) in the countryside, at most aiFhMax, never within 2 steps of another of its own, aiFhCash left over */
+const HOSP = {front:3, aiFront:3, aiPer:10, aiMaxCap:4, aiCash:200, aiUpLv:3, aiUpCash:300, aiRich:900, aiRichMax:2, aiFhN:2, aiFhHurt:0.85, aiFhMax:2, aiFhCash:120};
+const MERC = {aiDay:20,aiMp:250, aiCash:200, aiMp2:300, aiCash2:300, aiMp3:400, aiCash3:450, aiDay3:45, aiBack:3, aiFoeR:2, aiKeepMp:100, aiArm:0.3, aiAir:0.1, aiGrd:4,
   aiNet:0, aiCushion:100, aiShare:0.1};
 const BUILD = {
   fac:  {name:'Army Base',         max:5, cost:25, ecost:55, metal:12, iron:12, days:3, lv1:{cost:10, metal:2, iron:2, hours:0.5}, where:'city', desc:''},   // (desc: written from BASE_LV and BASE_SPD, baseDesc below the table)
@@ -333,8 +363,11 @@ const BUILD = {
   arms: {name:'Arms Industry',     max:5, cost:40, metal:12, iron:6, days:3, first:0.5, where:'city', desc:'Raises this city\u2019s main resource (money, oil, materials, iron, electronics or rare materials) by 25% per level. Level I is half price and pays for itself in about a week. Each Arms Industry you already own in another province makes the next one cost 40% more.'},   // first: level I at half price (levels II-V as before)
   rec:  {name:'Recruiting Office', max:5, cost:40, metal:0,  days:2, where:'any',  lv:REC_LV, desc:(INF_NEEDS.includes('rec') ? 'Needed, with an Army Base, to mobilize infantry in this city: Motorized Infantry, Special Forces and (with an Airbase) Paratroopers. ' : 'Unlocks no units (infantry comes from the Army Base). ') + 'Each level: every unit trained in this city trains 10% faster (50% at level V) and +1.5k manpower a day (+3k at level I, +9k at level V).'},
   fort: {name:'Bunker',            max:5, cost:36, metal:8, iron:8, days:2, where:'any',  lv:BUNKER_LV, desc:`Hidden from other nations. Your garrison here takes ${Math.round(BUNKER_LV[1].red*100)}% less damage at level I, up to ${Math.round(BUNKER_LV[5].red*100)}% at level V, and its morale counts ${Math.round(BUNKER_LV[1].mrl*100)}% to ${Math.round(BUNKER_LV[5].mrl*100)}% higher; the people here lose that much less to war, and the other buildings here take ${Math.round(BUNKER_LV[BUNKER_SHIELD_LV].red*100)}% less damage. Upkeep $${BUNKER_LV[1].upk.toFixed(1)}M to $${BUNKER_LV[5].upk.toFixed(1)}M a day.`},
-  silo: {name:'Missile Silo',      max:5, cost:140, metal:40, iron:15, elec:10, days:5, where:'city', desc:'Builds and stores missiles (needs Conventional Warhead). Level I: ballistic and chemical missiles, and the Nuclear Cruise Missile. Level II: Nuclear Ballistic Missiles. Level III: Nuclear ICBMs (later). Levels II\u2013V build missiles 10% faster per level. Cruise Missiles also come from any city with an Army Base, Airbase or Naval Yard.'},
+  hosp: {name:'Hospital',          max:5, cost:30, metal:5, days:2, where:'city', lv:HOSP_LV, desc:''},   // (desc: written from HOSP_LV below the table)
+  silo: {name:'Missile Silo',     max:5, cost:140, metal:40, iron:15, elec:10, days:5, where:'city', desc:'Builds and stores missiles (needs Conventional Warhead). Level I: ballistic and chemical missiles, and the Nuclear Cruise Missile. Level II: Nuclear Ballistic Missiles. Level III: Nuclear ICBMs (later). Levels II\u2013V build missiles 10% faster per level. Cruise Missiles also come from any city with an Army Base, Airbase or Naval Yard.'},
   yard: {name:'Naval Yard',        max:5, cost:75, metal:15, iron:15, days:4, where:'port', desc:''},   // (desc: written from BASE_LV and BASE_SPD, baseDesc below the table)
+  // the Field Hospital (FHOSP_LV above): where 'front', a countryside province near the front (fhospSiteWhy, rules/production.js)
+  fhosp:{name:'Field Hospital',    max:3, cost:20, metal:4, days:1, where:'front', lv:FHOSP_LV, desc:''},   // (desc: written from FHOSP_LV below the table)
   // the Mercenary Outpost (MERC_LV above): where 'rural', a countryside province (mercSiteWhy, rules/production.js); last in BK, so every list of
   // buildings shows it after the others
   merc: {name:'Mercenary Outpost', max:3, cost:120, metal:20, iron:10, days:2, where:'rural', lv:MERC_LV, desc:`Hires contract units for manpower: Contract Riflemen and Contract Guards at level I, Contract Air Defence at II, the Contract Drone Team at III (20% faster there). No research needed, none improves them. Contract cap ${MERC_LV[1].cap} / ${MERC_LV[2].cap} / ${MERC_LV[3].cap} alive at once. A countryside province of your homeland, one a nation, not next to any other nation’s land. Upkeep ${MERC_LV[1].upkMp}k / ${MERC_LV[2].upkMp}k / ${MERC_LV[3].upkMp}k manpower a day. Wrecked if the province changes hands.`},
@@ -396,6 +429,10 @@ BUILD.fac.desc = `Unlocks and trains ground units, infantry included. ${baseDesc
 BUILD.air.desc = `Unlocks and trains aircraft (with their research). ${baseDesc('air')} Levels I–III only unlock aircraft; the Recruiting Office is the main way to train faster. Wings based here reach 1 hex farther per level above I and repair faster.`;
 // (the Naval Yard's text in the table above is replaced here too, so all three bases read alike)
 BUILD.yard.desc = `Coastal cities only. ${baseDesc('yard')} Levels I–III only unlock ships; the Recruiting Office is the main way to train faster. Damaged ships repair fast here, 20% faster per level above II.`;
+// the two hospitals' descriptions (the build list's text and tooltips), written from HOSP_LV and FHOSP_LV so they always say what the rules do
+const hospPct = (L, l, base) => Math.round(base*L[l].heal*100);
+BUILD.hosp.desc = `Heals your ground forces in this city faster: ${[1, 2, 3, 4, 5].map(l => hospPct(HOSP_LV, l, 0.25) + '%').join(' / ')} of their health a day at levels I\u2013V (25% without it; 6 health a day for Motorized Infantry at level V). The city also grows faster: +${[1, 2, 3, 4, 5].map(l => (HOSP_LV[l].grow*100).toFixed(2).replace(/0$/, '')).join(' / ')} points a day on its 1%. Ships and aircraft are not helped.`;
+BUILD.fhosp.desc = `Countryside near the front only (land of a nation you are at war with within ${HOSP.front} provinces). Heals your ground forces in this province faster: ${[1, 2, 3].map(l => hospPct(FHOSP_LV, l, 0.10) + '%').join(' / ')} of their health a day at levels I\u2013III (10% without it), slower than a city Hospital. Keeps working if the front moves away.`;
 // ---------- the research tree (docs/RESEARCH.md): organised by unit. Ten categories; inside a category one column ("line") per unit type.
 // A node sits on a day (it cannot be started before that day) and has one or more levels, each with its own day, price and research time.
 // Node kinds: unlock (lets you build the unit; units known from day one are "standard issue"), eng (Firepower / Protection, three levels:
@@ -932,7 +969,7 @@ const WORLD_W = HS*SQ3*(W + 0.5) + 16, WORLD_H = HS*1.5*(H - 1) + 2*HS + 16;
 { const seen = new Set(), xK = o => { if (!o || seen.has(o)) return; seen.add(o); for (const k of GOODS) if (typeof o[k] === 'number') o[k] *= RES_K; };
   for (const t in UNITS){ xK(UNITS[t]); UNITS[t].fuel *= RES_K; MAINT[t].iron *= RES_K; MAINT[t].elec *= RES_K; }
   for (const k in MISSILES) xK(MISSILES[k]);
-  for (const k in BUILD){ xK(BUILD[k]); xK(BUILD[k].lv1); } for (const L of REC_LV) xK(L); for (const L of BUNKER_LV) xK(L); for (const L of MERC_LV) xK(L);
+  for (const k in BUILD){ xK(BUILD[k]); xK(BUILD[k].lv1); } for (const L of REC_LV) xK(L); for (const L of BUNKER_LV) xK(L); for (const L of MERC_LV) xK(L); for (const L of HOSP_LV) xK(L); for (const L of FHOSP_LV) xK(L);
   for (const k in ECO_OLD) xK(ECO_OLD[k]);
   for (const nd of RNODES) for (const l of nd.lv) xK(l.c);
   xK(ECO_Y); xK(ECO_CAPITAL); for (const k in ECO_RUR) ECO_RUR[k] *= RES_K; }

@@ -650,9 +650,11 @@ const landNeed = n => tiered() ? Math.max(Math.ceil(scnLand()*winShare()), (N0 =
   : Math.max(Math.ceil(scnLand()*0.4), (S.nations[n].prov0In ?? S.nations[n].prov0 ?? 0) + SCENARIOS[SCN].extra);
 const growth = n => score(n) - (S.nations[n].score0 || 0);
 // THE WIN IN VICTORY POINTS (owner 10 Dec 05:55, CoN's way): one fixed VP limit for every nation alone (WIN_VP), a coalition's that limit times
-// COAL_VP_F[its members] (2: 1.6 ... 5: 3.2; more count as 5). The numbers come from the test games (tools/win-limits.js) and the owner's OK;
-// until then (WIN_VP null) the land rule stands. Winning by holding starting capitals stays either way
-let WIN_VP = null; const COAL_VP_F = [1, 1, 1.6, 2.13, 2.67, 3.2];
+// COAL_VP_F[its members] (2: 1.6 ... 5: 3.2; more count as 5). The nations world only (tiered); the classic world keeps the land rule.
+// WIN_VP (owner 11 Dec 01:25, by proportion): 25% of the most the world's VP can grow to by day 25-30, every city growing at full morale (1% a
+// day to its next level's floor; no Hospitals): 4,880 on day 25 and 4,917 on day 30, about 4,900, so 1,225 (docs/WIN-LIMITS-1211.md).
+// A coalition: 1,960 with 2 members, 2,610 with 3, 3,271 with 4, 3,920 with 5 or more. Winning by holding starting capitals stays
+let WIN_VP = 1225; const COAL_VP_F = [1, 1, 1.6, 2.13, 2.67, 3.2];
 const vpWin = () => WIN_VP != null && tiered();
 const winHeld = n => vpWin() ? score(n) : landHeld(n), winNeed = n => vpWin() ? WIN_VP : landNeed(n);
 const coalNeed = (me, k) => vpWin() ? Math.ceil(WIN_VP*COAL_VP_F[Math.min(5, Math.max(2, k))]) : Math.ceil(landNeed(me)*1.8);

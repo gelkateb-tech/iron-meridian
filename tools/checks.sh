@@ -51,6 +51,7 @@ if [ ! -f "$ROOT/.test/baseda6/index.html" ]; then mkdir -p "$ROOT/.test/baseda6
 run merc node tools/merc-check.js --scenarios
 run merc-page node .test/merc-page.js
 run merc-wars bash tools/merc-wars.sh
+run hospitals node .test/hospitals.js   # (the Hospital and Field Hospital: healing per level, the growth boost, the Field Hospital's site, prices)
 run stacks node .test/stacks.js   # (army efficiency rules, old-save split, the computer's convoys, the duel on 3 seeds)
 run intmig node .test/int-migrate.js   # (anti-air job 2: the numbers, the old-save conversion of the Interceptor, the air duel, the old report)
 run stack-probe node tools/stack-probe.js --seeds 12345 --days 30 --check   # (no computer force over a limit)

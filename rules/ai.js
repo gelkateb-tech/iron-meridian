@@ -846,10 +846,47 @@ function aiMercGuard(n, idleBy){ if (!S.mc) return; const op = mercAt(n); if (op
   const q = a.u.mgrd, w = q > 1 ? (a.w.mgrd || 0)/q : a.w.mgrd || 0;
   if (count(a) === 1){ a.mg = 1; L.splice(L.indexOf(a), 1); if (AIT) AIT.gar.add(a); return; }
   const g = addArmy(n, op, {mgrd:1}); g.w.mgrd = w; g.m = a.m ?? 80; g.mg = 1; a.u.mgrd--; a.w.mgrd = a.u.mgrd ? Math.max(0, (a.w.mgrd || 0) - w) : 0; if (AIT) AIT.gar.add(g); }
+/* THE HOSPITALS (HOSP in rules/data.js; docs/HOSPITALS-1211.md). aiHosp: at war, a Hospital in a city with an Army Base (or the capital) near the
+   front or holding wounded forces, no enemy in it; levels II-III where wounded forces keep coming; rich at peace, the capital's and the biggest
+   growing cities' for the growth. aiFhosp: at war, a Field Hospital where its wounded ground forces stand in the countryside near the front.
+   Both a quarter of its turns at war (a tenth at peace), so a nation spends little on them and 68 nations cost little time */
+// how many of nation n's ground forces stand wounded (under HOSP.aiFhHurt of their health) in province p, and their units
+function aiHurtAt(n, p){ let k = 0, u = 0; for (const a of (byAt(p) || S.armies)){ if (a.at !== p || a.owner !== n || a.air || a.fly || a.to !== null || !count(a) || shipsOnly(a) || healthFrac(a) >= HOSP.aiFhHurt) continue; k++; u += count(a); } return {k, u}; }
+const hospHas = (p, k) => (S.bld[p][k] || 0) > 0 || !!(S.cons[p] && S.cons[p].k === k);
+function aiHosp(n, N){ const wars = warsOf(n), cash = N.cash - aiReserve(n), cities = ownedBy(n).filter(p => G.P[p].city), have = cities.filter(p => hospHas(p, 'hosp'));
+  if (!wars.length){ if (N.cash < HOSP.aiRich || have.length >= HOSP.aiRichMax || rng() > 0.1) return;
+    // rich at peace: the capital first, then its biggest city still growing (morale over 70, under its cap)
+    const c = buildCost(n, 'hosp', 1, -1); if (cash < c.cash + HOSP.aiRich*0.5) return;
+    const ok = p => !S.cons[p] && !S.bld[p].hosp && occSt(p) !== 'occ' && moraleOf(p) > 70 && popOf(p) < cityPopCap(p);
+    const p = ok(N.capital) && S.owner[N.capital] === n ? N.capital : cities.filter(ok).sort((x, y) => popOf(y) - popOf(x) || x - y)[0];
+    if (p != null) build(n, p, 'hosp'); return; }
+  if (rng() > 0.25) return;
+  for (const p of have){ const l = S.bld[p].hosp || 0; if (S.cons[p] || l < 1 || l >= HOSP.aiUpLv || !aiHurtAt(n, p).k) continue;
+    if (cash > buildCost(n, 'hosp', l + 1, p).cash + HOSP.aiUpCash && build(n, p, 'hosp')) return; }
+  if (have.length >= Math.min(HOSP.aiMaxCap, Math.max(1, Math.round(cities.length/HOSP.aiPer)))) return;
+  if (cash < buildCost(n, 'hosp', 1, -1).cash + HOSP.aiCash) return;
+  let best = -1, bv = -1;
+  for (const p of cities){ if (S.cons[p] || S.bld[p].hosp || !(S.bld[p].fac > 0 || p === N.capital) || S.battles.includes(p) || enemiesAt(p, n)) continue;
+    const w = aiHurtAt(n, p).k, d = frontDist(n, p, HOSP.aiFront); if (!w && d > HOSP.aiFront) continue;
+    const v = 2*w + HOSP.aiFront + 1 - Math.min(d, HOSP.aiFront + 1) + (p === N.capital ? 0.5 : 0); if (v > bv){ bv = v; best = p; } }
+  if (best >= 0) build(n, best, 'hosp'); }
+function aiFhosp(n, N){ if (!warsOf(n).length || rng() > 0.25) return; const cash = N.cash - aiReserve(n), mine = ownedBy(n).filter(p => !G.P[p].city && !G.P[p].sea), have = mine.filter(p => hospHas(p, 'fhosp'));
+  for (const p of have){ const l = S.bld[p].fhosp || 0; if (S.cons[p] || l < 1 || l >= BUILD.fhosp.max || aiHurtAt(n, p).u < HOSP.aiFhN) continue;
+    if (cash > buildCost(n, 'fhosp', l + 1, p).cash + HOSP.aiFhCash && build(n, p, 'fhosp')) return; }
+  if (have.length >= HOSP.aiFhMax || cash < buildCost(n, 'fhosp', 1, -1).cash + HOSP.aiFhCash) return;
+  const seen = new Set(); let best = -1, bu = 0;
+  for (const a of armiesOf(n)){ const p = a.at; if (seen.has(p) || a.air || a.fly || a.to !== null || G.P[p].city || G.P[p].sea || S.owner[p] !== n) continue; seen.add(p);
+    if (S.cons[p] || S.battles.includes(p) || fhospSiteWhy(n, p) || enemiesAt(p, n) || have.some(q => frontSteps(p, q, 2))) continue;
+    const u = aiHurtAt(n, p).u; if (u >= HOSP.aiFhN && u > bu){ bu = u; best = p; } }
+  if (best >= 0) build(n, best, 'fhosp'); }
+// p and q within k steps over land
+function frontSteps(p, q, k){ if (p === q) return true; const d = new Map([[p, 0]]), Q = [p]; for (let i = 0; i < Q.length; i++){ const u = Q[i], du = d.get(u); if (du >= k) continue;
+  for (const v of G.P[u].nbs){ if (G.P[v].sea || d.has(v)) continue; if (v === q) return true; d.set(v, du + 1); Q.push(v); } } return false; }
 function aiCapBase(n, N){ const c = N.capital; if (S.owner[c] === n && G.P[c].city && !S.bld[c].fac && !S.cons[c] && canBuildHere(c, 'fac')) build(n, c, 'fac'); }
 function aiTurn0(n, N){
   aiCapBase(n, N);
   aiMerc(n, N);   // (the Mercenary Outpost and its hires: only in a game with mercenaries, at war)
+  aiHosp(n, N); aiFhosp(n, N);   // (the Hospital and the Field Hospital: aiHosp, aiFhosp above)
   aiAnnex(n, N);   // (Annex City in its occupied cities: habit 2)
   aiResearch(n);
   const inc = income(n), provs = ownedBy(n).length;
@@ -1018,11 +1055,14 @@ function aiTurn0(n, N){
       for (const ca of list.filter(x => !x.air && !shipsOnly(x) && x.u.inf > 0).sort((x, y) => y.u.inf - x.u.inf || x.id - y.id)){ if (got >= keep) break; const g = Math.min(ca.u.inf, keep - got);
         if (count(ca) - g >= 4){ const [b] = splitPlan(ca, [aiTakePlan(ca, 'inf', g)]); if (b) got += b.u.inf; }   // the garrison is the new force (not in the idle lists)
         else { got += ca.u.inf; list.splice(list.indexOf(ca), 1); } } } }
-  // badly damaged units (the split panel's damaged rows, below 45%) leave idle field stacks for the nearest own city within 4 provinces, where they heal 2.5× faster
+  // badly damaged units (the split panel's damaged rows, below 45%) leave idle field stacks for the own city within 4 provinces where they heal
+  // fastest counting the trip (2.5x faster than the field; a Hospital more), or a Field Hospital's province (hospitalF): its rate over
+  // 1 + 0.25 a step, the nearest on a tie; none where the stack stands heals as fast already (its own Field Hospital)
   if (rng() < 0.5) for (const a of idleAll()){ if (count(a) < 4 || G.P[a.at].city || G.P[a.at].sea || S.battles.includes(a.at) || enemiesAt(a.at, n)) continue;
     const dr = splitRows(a).filter(r => r.dmg && r.hf < 0.45); if (!dr.length || dr.reduce((s0, r) => s0 + r.n, 0) >= count(a)) continue;
-    const seen = new Map([[a.at, 0]]), q = [a.at]; let city = -1;
-    for (let h = 0; h < q.length && city < 0; h++){ const u = q[h], du = seen.get(u); if (du >= 4) continue; for (const v of G.P[u].nbs){ if (seen.has(v) || G.P[v].sea || S.owner[v] !== n) continue; seen.set(v, du + 1); if (G.P[v].city && !S.battles.includes(v)){ city = v; break; } q.push(v); } }
+    const rateAt = v => (G.P[v].city ? 0.25 : 0.10)*hospitalF(v), seen = new Map([[a.at, 0]]), q = [a.at]; let city = -1, bv = S.owner[a.at] === n ? rateAt(a.at) : 0.10;
+    for (let h = 0; h < q.length; h++){ const u = q[h], du = seen.get(u); if (du >= 4) continue; for (const v of G.P[u].nbs){ if (seen.has(v) || G.P[v].sea || S.owner[v] !== n) continue; seen.set(v, du + 1);
+        if ((G.P[v].city || fhospLv(v)) && !S.battles.includes(v)){ const sc = rateAt(v)/(1 + 0.25*(du + 1)); if (sc > bv){ bv = sc; city = v; } if (G.P[v].city) continue; } q.push(v); } }
     if (city < 0) continue; const pth = pathFor(a, a.at, city); if (!pth.length || pth.length > 5) continue;
     const [b] = splitPlan(a, [Object.fromEntries(dr.map(r => [r.k, r.n]))]); if (b){ b.path = pth; b.forced = true; } }
   const targeted = new Set(armiesOf(n).filter(a => a.path.length).map(a => a.path[a.path.length - 1]));

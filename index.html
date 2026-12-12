@@ -95,6 +95,7 @@ img.ri.wide{width:auto !important}   /* a wide resource picture (electronics): a
 .bkt .bkr.on > *{background:rgba(79,208,222,.16); color:var(--ink, #e8eef0)} .bkt .bkr.had > *{opacity:.7}
 @media (max-width:440px){ .bkt{font-size:10px} .bkt .bkr > *{padding:3px 2px} }
 /* the Army Base, Airbase and Naval Yard levels in the Build list (baseLvHTML): level, what it unlocks (wraps), how much faster */
+.bkt.c5{grid-template-columns:repeat(5, auto)} .bkt.c4{grid-template-columns:repeat(4, auto)}
 .bkt.blv{grid-template-columns:auto 1fr auto} .bkt.blv .bkr > *:nth-child(2){white-space:normal}
 .bld .lv{font-family:var(--body); font-variant-numeric:tabular-nums; font-size:11px; color:var(--muted)}
 .bld .btn{font-size:11.5px; padding:5px 8px; white-space:normal; line-height:1.2; text-align:center; max-width:150px} .bld{grid-template-columns:minmax(0,1fr) auto}
@@ -3349,6 +3350,9 @@ html.reduced #speed.seg #sp0::after{animation:none!important}   /* (the Reduced 
 .devb{height:18px; padding:0 6px; border:1px solid rgba(232,200,96,.38); border-radius:9px; background:transparent; color:rgba(232,200,96,.62); font:700 9px/1 var(--body); letter-spacing:.16em; box-shadow:none}
 .devb:hover{background:rgba(232,200,96,.1); color:#e8c860; border-color:rgba(232,200,96,.7)} .devb[aria-expanded="true"]{background:rgba(232,200,96,.9); color:#1c1306; border-color:#e8c860}
 @media (max-width: 820px){ .devb{height:16px; padding:0 5px; font-size:8.5px; letter-spacing:.1em} }
+/* (on the narrowest phones the chip leaves the row and sits small under the middle group, so the score bar's four-digit VP, "1100/1225",
+   keeps clear of the speed buttons) */
+@media (max-width: 400px){ .hmid{position:relative} .devb{position:absolute; left:50%; bottom:-6px; transform:translateX(-50%); z-index:2; height:11px; padding:0 4px; margin:0; font-size:7px; letter-spacing:.08em; background:#2f434b} }
 /*@ENDDEV*/
 /* ---- the Command tab's home view: who you are, what to do next, your forces ---- */
 .cmd-home{display:flex; flex-direction:column; gap:9px; min-width:0}
@@ -7751,17 +7755,19 @@ function dpFilter(v){ DV.q = v; const q = dpNorm(v); let any = false; for (const
   const no = document.querySelector('#sheet .dp-none'); if (no){ no.hidden = any; no.textContent = `No nation matches “${v}”.`; } }
 
 /* ---- Coalitions tab ---- */
-function dpCoalHTML(){ const me = PLAYER, BL = blocsView(), ST = natStatsAll(), mine = BL.find(B => B.members.includes(me)) || null, needP = Math.ceil(landNeed(me)*1.8), needC = coalCaps();
-  const card = B => { const own = B === mine, prov = B.members.reduce((s0, m) => s0 + ST[m].provinces, 0), caps = B.members.reduce((s0, m) => s0 + ST[m].caps, 0), pct = Math.round(Math.min(1, Math.max(prov/needP, caps/needC))*100);
+// (the VP win, rules/state.js vpWin: a coalition's victory points against its limit for its number of members, coalNeed; the land rule otherwise)
+function dpCoalHTML(){ const me = PLAYER, BL = blocsView(), ST = natStatsAll(), mine = BL.find(B => B.members.includes(me)) || null, VPW = vpWin(), needC = coalCaps();
+  const needOf = B => VPW ? coalNeed(me, B ? B.members.length : 2) : Math.ceil(landNeed(me)*1.8), needP = needOf(mine), unit = VPW ? 'VP' : 'provinces';
+  const card = B => { const own = B === mine, nP = needOf(B), prov = B.members.reduce((s0, m) => s0 + ST[m].provinces, 0), vp = B.members.reduce((s0, m) => s0 + ST[m].vp, 0), caps = B.members.reduce((s0, m) => s0 + ST[m].caps, 0), pct = Math.round(Math.min(1, Math.max((VPW ? vp : prov)/nP, caps/needC))*100);
     return `<div class="dp-card${own ? ' mine' : ''}"><div class="dp-ch">${dpEmb(B, 44)}<div><b>${dpEsc(B.name)}</b><small>${own ? 'Your coalition · ' : ''}${B.members.length} members</small></div></div>
       <div class="dp-mem">${B.members.map(m => `<div class="dp-mr">${flagHTML(m, 18)}<span>${S.nations[m].name}${m === B.leader ? ' <b title="Leader">★</b>' : ''}${m === me ? ' <em class="dp-you">You</em>' : ''}</span>${own && m !== me ? `<button class="dp-btn sm" data-act="dp-give" data-id="${m}" title="Send ${S.nations[m].name} money, goods, manpower or provinces: free, at once">Give</button>` : ''}</div>`).join('')}</div>
-      <div class="dp-cs"><span>Common enemy: <b>${B.focus != null && S.nations[B.focus] ? flagHTML(B.focus, 12) + ' ' + S.nations[B.focus].name : 'none yet'}</b></span><span>${fmt(prov)} provinces · ${caps} capitals</span></div>
-      ${own ? `<div class="dp-pg sm"><i style="width:${pct}%"></i><b>${pct}%</b></div><small class="dp-pgl">Coalition victory: ${fmt(needP)} provinces or ${needC} starting capitals</small>
+      <div class="dp-cs"><span>Common enemy: <b>${B.focus != null && S.nations[B.focus] ? flagHTML(B.focus, 12) + ' ' + S.nations[B.focus].name : 'none yet'}</b></span><span>${VPW ? `${fmt(vp)} VP · ` : ''}${fmt(prov)} provinces · ${caps} capitals</span></div>
+      ${own ? `<div class="dp-pg sm"><i style="width:${pct}%"></i><b>${pct}%</b></div><small class="dp-pgl">Coalition victory: ${fmt(needP)} ${unit} or ${needC} starting capitals</small>
         <div class="dp-ren"><input id="blocname" class="rn2" maxlength="28" value="${dpEsc(B.name)}" aria-label="Coalition name"><button class="dp-btn" data-act="dp-bloc-rename">Rename</button></div>
         ${DV.leaveAsk ? `<div class="dp-warc"><p>Leave the ${dpEsc(B.name)}? Every alliance in it ends (peace), and each former ally thinks 10 less of you.</p><div class="dp-row2"><button class="dp-btn war" data-act="dp-bloc-leave" data-sure="1">Leave coalition</button><button class="dp-btn" data-act="dp-bloc-leave" data-v="no">Cancel</button></div></div>` : `<button class="dp-btn war dp-leave" data-act="dp-bloc-leave">Leave coalition</button>`}` : ''}</div>`; };
   return `${mine ? card(mine) : `<div class="dp-card none"><div class="dp-ch">${dpEmb(null, 44)}<div><b>No coalition</b><small>You are in none</small></div></div><p>An alliance founds a coalition: allied nations form one automatically, and more join by allying with a member. A coalition names a common enemy and its members defend each other.</p></div>`}
     ${BL.filter(B => B !== mine).map(card).join('') || (mine ? '' : '<p class="dp-foot">No coalitions yet.</p>')}
-    <p class="dp-foot">A coalition wins together by holding ${needC} starting capitals or ${fmt(needP)} provinces. Peace treaties hand every province a side occupies to it for good.</p>`; }
+    <p class="dp-foot">A coalition wins together by holding ${needC} starting capitals or ${VPW ? `its members' victory points together: ${coalNeedsTxt()}` : `${fmt(needP)} provinces`}. Peace treaties hand every province a side occupies to it for good.</p>`; }
 
 /* ---- Messages & Trades tab: the trade routes card, then every conversation, newest first ---- */
 function dpMsgHTML(){ const me = PLAYER, T = threads(me).filter(t => S.nations[t.n]);
@@ -9732,6 +9738,9 @@ const BGLYPH = {
   rec(g){ g.fill(new Path2D('M1.4 12.4L10.4 5.2L19.4 12.4H18V21.6H2.8V12.4Z M8.2 15.4H12.6V21.6H8.2Z M20.4 1.4H21.8V21.6H20.4Z M21.8 1.4L24 2.9L21.8 4.4Z'), 'evenodd'); },
   // the Mercenary Outpost: a field tent with its open door and a tall radio mast beside it (the build menu's small symbol, and the map
   // marker while the outpost's picture bn-merc-<level> has not loaded: docs/ART-BIBLE.md art table, MERCENARIES 7)
+  // the Hospital: a building with a cross on its front; the Field Hospital: a tent with a cross (the build menu's small symbols, while the pictures load)
+  hosp(g){ g.fill(new Path2D('M2 22V7.4L12 2.2L22 7.4V22Z M10.2 9.4H13.8V12.6H17V16.2H13.8V19.4H10.2V16.2H7V12.6H10.2Z'), 'evenodd'); },
+  fhosp(g){ g.fill(new Path2D('M0.8 21.8L12 3.6L23.2 21.8Z M10.6 10.6H13.4V13.2H16V16H13.4V18.6H10.6V16H8V13.2H10.6Z'), 'evenodd'); },
   merc(g){ g.fill(new Path2D('M1 21.8L10 6.2L19 21.8Z M7.6 21.8L10 15.4L12.4 21.8Z M0.6 21.8H23.4V23.2H0.6Z M20.6 2H21.8V21.8H20.6Z M17.4 5.2Q21.2 1.6 25 5.2L24 6Q21.2 3.4 18.4 6Z'), 'evenodd'); },   // a barracks with its door and a pennant (not a helmet: it must not read as a unit counter)
 };
 // a town's name at night: a wide soft dark halo under its outline, so it keeps its contrast over the warm glow of the lit core
@@ -9763,7 +9772,7 @@ function labNight(L, lx, ly){ if (!(L.city || L.cap) || !cityLightsOn() || view.
    the graphics, gfxReset). A tap on a picture opens its city (never over a unit badge: tap() asks hitAt and coreAt first). Fog: buildings are public, except the
    Bunker: another nation's is never drawn, built or going up, unless the rules let the player see it (bldSeen, consSeen: a revealed province). */
 const BN_K = ['silo', 'air', 'fac', 'yard', 'arms', 'rec', 'fort'];   // the buildings in order of importance (after the HQ)
-const BN_ART = {air:5, fac:5, rec:5, yard:5, silo:5, arms:5, fort:5};   // the buildings with angled pictures (game levels); the Bunker (fort) levels 1-5 use pictures 1-5: bn-fort-N on the map (its surface view), bn-fortcut-N in the panels (the cutaway)
+const BN_ART = {air:5, fac:5, rec:5, yard:5, silo:5, arms:5, fort:5, hosp:5, fhosp:3};   // the buildings with angled pictures (game levels); the Bunker (fort) levels 1-5 use pictures 1-5: bn-fort-N on the map (its surface view), bn-fortcut-N in the panels (the cutaway)
 const BN_IN0 = 20, BN_IN1 = 26, BN_ALL0 = 50, BN_ALL1 = 62, TRAY_ANIM = 1200;   // hexPx: the main picture fades in over IN0..IN1, the rest over ALL0..ALL1; a level pop (ms)
 const BN_HMIN = 72, BN_HMAX = 176, BN_K0 = 0.51*0.83;   // a picture's long side is BN_K0*hexPx css px (bnL; 0.51 was 18% smaller than the first 0.62, owner's #13; times 0.83, 17% smaller again: owner 2026-11-18, "15-20% smaller")
 const BN_WPX = BN_K0*HS0;   // ... which is BN_WPX world px (times the picture's own factor: bnF) wherever it grows with the map
@@ -9780,7 +9789,8 @@ const bnA = h => smooth01((h - BN_IN0)/(BN_IN1 - BN_IN0)), bnB = h => smooth01((
 // a soft floor (h^0.35) kept it bigger, above it stopped growing, so in a zoom it swelled and shrank against the map, a picture stuck on top
 const bnL = h => h*BN_K0;
 // a building's picture name at a game level (null: no angled picture); the HQ by style
-const bnName = (k, lv, cut) => k === 'hq' ? 'bn-hq-' + lv : BN_ART[k] ? `bn-${cut && k === 'fort' ? 'fortcut' : k}-${Math.max(1, Math.min(5, lv))}` : null;
+const BN_FILE = {hosp:'hospital'};   // (a key whose pictures have another name: the Hospital's bn-hospital-N, cut from ba-ab-hospital-N)
+const bnName = (k, lv, cut) => k === 'hq' ? 'bn-hq-' + lv : BN_ART[k] ? `bn-${cut && k === 'fort' ? 'fortcut' : BN_FILE[k] || k}-${Math.max(1, Math.min(BN_ART[k], lv))}` : null;
 // a picture's size factor: level I a little smaller than level V, the HQ a bit bigger; a single Recruiting Office building smaller than its compounds;
 // the Army Base (one headquarters building that grows, since 2026-12-03) by level, set from the building alone (its opaque width in the cut-out,
 // not the cast shadow, which is wider at the taller levels): the building is drawn about 5-7% wider at each level, and level V no
@@ -9815,7 +9825,7 @@ let BNL = new Map(), BNSH = new Map(), BNSC = new Map(), BNND = new Map(), BNL_G
 function bnItems(p){ const B = bldSeen(p, PLAYER), o = S.owner[p], c = o >= 0 ? consSeen(p, PLAYER) : null, out = [], hq = bnHqAt(p);   // (a foreign Bunker, or one going up, is hidden: rules/vision.js bunkerSeen)
   if (hq >= 0) out.push({k:'hq', lv:1, nm:bnName('hq', bnHqStyle(hq)), c:null, site:false});
   for (const k of BN_K){ const lv = Math.min(B[k] || 0, BUILD[k].max), cc = c && c.k === k ? c : null; if (lv > 0 && BN_ART[k]) out.push({k, lv, nm:bnName(k, lv), c:cc, site:false}); }
-  if (c && BN_ART[c.k] && !(B[c.k] > 0)) out.push({k:c.k, lv:1, nm:bnName(c.k, 1), c, site:true, lay:c.k === 'yard' ? null : BN_STG});   // a new building: its construction site, after the finished ones (lay: the pictures it is laid out with)
+  if (c && BN_ART[c.k] && BN_K.includes(c.k) && !(B[c.k] > 0)) out.push({k:c.k, lv:1, nm:bnName(c.k, 1), c, site:true, lay:c.k === 'yard' ? null : BN_STG});   // a new building: its construction site, after the finished ones (lay: the pictures it is laid out with)
   return out; }
 // where the headquarters stand: each living nation's capital while it holds it. A captured capital's HQ is destroyed (gone from the map with its
 // flags); the loser's new capital (rules: checkNation) has its own HQ. Province -> the nation whose HQ it is, worked out every frame
@@ -9824,7 +9834,7 @@ const BNHQ = new Map(); let BNHQ_S = null;
 function bnHqScan(){ BNHQ.clear(); BNHQ_S = S; if (!S) return BNHQ; for (const N of S.nations) if (N.alive && S.owner[N.capital] === N.id) BNHQ.set(N.capital, N.id);
   return BNHQ; }
 const bnHqAt = p => { if (BNHQ_S !== S) bnHqScan(); const n = BNHQ.get(p); return n == null ? -1 : n; };
-const bnHas = (p, caps) => { if (caps.has(p)) return true; const B = bldSeen(p, PLAYER), c = consSeen(p, PLAYER); if (c && BN_ART[c.k]) return true; for (const k in BN_ART) if (B[k] > 0) return true; return false; };
+const bnHas = (p, caps) => { if (caps.has(p)) return true; const B = bldSeen(p, PLAYER), c = consSeen(p, PLAYER); if (c && BN_ART[c.k] && BN_K.includes(c.k)) return true; for (const k of BN_K) if (BN_ART[k] && B[k] > 0) return true; return false; };   // (BN_K only: the Hospital waits for its lot in the town plan, the Field Hospital has its own drawing, drawFhospMarks)
 // world half-distance to the nearest other city or capital (a picture never reaches it), once per map
 function bnNear(p, cheap){ if (BNL_G !== G) bnReset(); let d = BNND.get(p); if (d != null) return d; if (cheap && BN_NEW-- <= 0) return null; const P = G.P[p]; d = 1e9;
   for (const Q of G.P){ if (Q === P || Q.sea || !Q.city) continue; const dx = Q.x - P.x, dy = Q.y - P.y; if (Math.abs(dx) < d*2 && Math.abs(dy) < d*2) d = Math.min(d, Math.hypot(dx, dy)/2); }
@@ -10288,7 +10298,7 @@ function* cityLotsGen(p, P){ const {r, E} = cityR(p), nd = bnNear(p), cw = nd*2.
 const bnNameBox = p => { const P = G.P[p]; if (!P.city && bnHqAt(p) < 0) return null; const k = HS0/BN_NAMEH, hw = (((P.cityName || P.name || '').length + (P.city ? 3 : 0))*6.2 + 6)/2*k; return [-hw, 21*k, hw, 37*k]; };
 const BN_NAMEH = 100, BN_DIRS = [180, 0, 150, 30, 120, 60, 90, 205, -25, 235, -55, -90].map(d => d*Math.PI/180);
 const bnGz = h => bnL(h)/(BN_K0*Math.min(h, BN_HMAX)), BN_GROW0 = bnGz(BN_IN0), BN_GROW1 = bnGz(BN_ALL0);   // (how much bigger than laid out a picture is drawn at hexPx h)
-function bnLayout(p, its, cheap){ if (BNL_G !== G) bnReset(); const mb = G.P[p].city ? null : mercLayBox(p), sig = its.map(e => e.nm + (e.site ? 's' : '')).join(',') + (mb ? '|m' + mb[0].toFixed(3) : ''); let L = BNL.get(p); if (L && L.sig === sig && !(L.prov && (!cheap || CLOTS.get(p) !== undefined))) return L;
+function bnLayout(p, its, cheap){ if (BNL_G !== G) bnReset(); const mb = G.P[p].city ? null : mercLayBox(p), fb = G.P[p].city ? null : fhospLayBox(p), sig = its.map(e => e.nm + (e.site ? 's' : '')).join(',') + (mb ? '|m' + mb[0].toFixed(3) : '') + (fb ? '|f' + fb[2].toFixed(3) : ''); let L = BNL.get(p); if (L && L.sig === sig && !(L.prov && (!cheap || CLOTS.get(p) !== undefined))) return L;
   if (cheap && (BN_NEW-- <= 0 || performance.now() > BN_TL)) return null;
   const P = G.P[p], n = its.length, pos = [], mirs = its.map(() => false), shr = its.map(() => 1), grow = its.map(() => 1), placed = [], yi = its.findIndex(e => e.k === 'yard'); let sh = null;
   const nms = e => e.lay || [e.nm], cw = bnNear(p)*2.2, tk = bnTk(p), sz = e => Math.min(BN_WPX*bnF(e.k, e.lv)*tk, cw);
@@ -10325,6 +10335,7 @@ function bnLayout(p, its, cheap){ if (BNL_G !== G) bnReset(); const mb = G.P[p].
   const cityish = P.city || its.some(e => e.k === 'hq'); let o0 = null;
   { const nb = bnNameBox(p); if (nb) placed.push(nb); }   // (the city's name below its point: no picture over it)
   if (mb) placed.push(mb.slice());   // (a Mercenary Outpost on the point, above the name: drawMercMarks)
+  if (fb) placed.push(fb.slice());   // (a Field Hospital on the point, above the name, beside an outpost: drawFhospMarks)
   for (let i = 0; i < n; i++){ if (pos[i]) continue; const e = its[i]; let r;
     if (!o0){ const o = [0, cityish ? 0 : -BN_WPX*0.5*tk]; r = put(i, o, true); o0 = r[0]; }   // (a province without a town: above its name, which stands on its point)
     else r = put(i, o0, false);
@@ -10715,6 +10726,30 @@ function drawMercMarks(hexPx, now){ if (!S || !S.mc) return; const a = bnA(hexPx
     ctx.lineWidth = Math.max(1.5, R*0.16); ctx.strokeStyle = o >= 0 && S.nations[o] ? S.nations[o].color : '#bbb'; if (site) ctx.setLineDash([R*0.4, R*0.3]); ctx.stroke(); ctx.setLineDash([]);
     ctx.translate(x - R*0.62, yy - R*0.66); ctx.scale(R*1.24/24, R*1.24/24); ctx.fillStyle = '#f2fbfc'; BGLYPH.merc(ctx); ctx.restore(); }
   ctx.globalAlpha = ga; }
+/* the Field Hospital on the map (owner 11 Dec 2026): its own picture at its level (bn-fhosp-1..3, cut by tools/cutout-angled.py from the Gemini
+   pictures ba-ab-field-hospital-1..3; docs/ART-BIBLE.md "Province buildings": countryside only, plainer than the city's), drawn as the Mercenary
+   Outpost is: on the province's point above its name from the zoom the building pictures fade in at, at the map's building scale times FHOSP_F
+   (smaller than a city's Army Base I), toned for the night; beside the outpost when the province has one. Going up: its level-I picture faded with
+   the progress ring (the province rule: never the city crane). Public, as every building but the Bunker. A tap opens its province (BNHIT) */
+let FHOSPM = null;
+const FHOSP_F = [0, 0.58, 0.62, 0.66];
+// its spot, in world px from the province's point, for bnLayout (null: none): right of an outpost's box when there is one
+const fhospLayBox = p => { if (!S) return null; const B = S.bld[p], c = S.cons[p], lv = B && B.fhosp > 0 ? Math.min(3, B.fhosp) : c && c.k === 'fhosp' ? 1 : 0; if (!lv) return null;
+  const M = BNMETA['bn-fhosp-' + lv]; if (!M) return null; const Lm = Math.max(M.w, M.h), L = BN_WPX*FHOSP_F[lv], w = L*M.w/Lm, h = L*M.h/Lm, up = MERC_LIFT*HS0/80, mb = mercLayBox(p), dx = mb ? mb[2] + M.ax*w + L*0.05 : 0;
+  return [dx - M.ax*w - L*0.05, -up - h*(1 - M.top), dx + (1 - M.ax)*w + L*0.05, -up]; };
+function drawFhospMarks(hexPx, now){ if (!S) return; const a = bnA(hexPx); if (a <= 0.003) return;
+  if (!FHOSPM || FHOSPM.S !== S || now - FHOSPM.t > 500 || now < FHOSPM.t){ const L = []; for (let p = 0; p < G.P.length; p++){ if (G.P[p].city || G.P[p].sea) continue; const B = S.bld[p], c = S.cons[p]; if (B && B.fhosp > 0) L.push([p, B.fhosp, false, c && c.k === 'fhosp' ? c : null]); else if (c && c.k === 'fhosp') L.push([p, 1, true, c]); } FHOSPM = {S, t:now, L}; }
+  if (!FHOSPM.L.length) return; const ga = ctx.globalAlpha, lk = Math.round((1 - viewLight().day)*8), q0 = saverOn() ? 0.75 : 1;
+  for (const [p, lv, site, c0] of FHOSPM.L){ const P = G.P[p], l = Math.max(1, Math.min(3, lv)), nm = 'bn-fhosp-' + l, M = BNMETA[nm]; if (!M) continue;
+    const s = bnL(hexPx)/BN_WPX, mb = mercLayBox(p), Lm = Math.max(M.w, M.h), L = bnL(hexPx)*FHOSP_F[l], w = L*M.w/Lm, h = L*M.h/Lm, dx = mb ? (mb[2] + M.ax*w/s + L/s*0.05)*s : 0;
+    const [x0, y] = toScreen(P.x, P.y), x = x0 + dx; if (x < -L*2 || y < -L*2 || x > cw + L*2 || y > ch + L*2) continue;
+    const T = lk ? bnTone(p, hexPx) : null, pic = bnPic(nm, L*dpr*q0, T); if (!pic) continue;
+    const X = x - M.ax*w, Y = y - h - MERC_LIFT, b = [X, Y + M.top*h, X + w, Y + h];
+    ctx.globalAlpha = ga*a*(site ? 0.45 : 1); bnBlit(pic, X, Y, w, h, false); ctx.globalAlpha = ga;
+    if (c0){ const Rr = Math.max(5, Math.min(9, w*0.09)); bnRing(b[0] + Rr*1.4, b[1] + Rr*1.4, Rr, bnProg({c:c0}), a); ctx.globalAlpha = ga; }
+    if (a > 0.3) BNHIT.push({p, b, hq:false});
+    /*@TEST*/BNDBG.push({p, k:'fhosp', nm, lv, site:site ? 1 : 0, cons:c0 ? 1 : 0, x:+x.toFixed(3), y:+y.toFixed(3), a:+a.toFixed(3), box:b.map(v => +v.toFixed(1)), L:+L.toFixed(2), px:pic.width, pic:nm});/*@ENDTEST*/ }
+  ctx.globalAlpha = ga; }
 function drawBuildings(hexPx, now, kl, boxes0){ BNHIT = []; /*@TEST*/BNDBG.length = 0; if (window.__bnOff) return;/*@ENDTEST*/
   if (!S) return; cityLotsPrefetch(now, BNHQ_S === S ? BNHQ : bnHqScan()); cityGrowWatch(now); const a1 = bnA(hexPx); if (a1 <= 0.003) return;   // (the growth's watch before the far zoom's return: a building finished while zoomed out is drawn right on the way back in)
   const a2 = a1*bnB(hexPx), L1 = bnL(hexPx), m = 40 + L1*1.2, list = [], day = viewLight().day, lk = Math.round((1 - day)*8), q0 = saverOn() ? 0.75 : 1; let more = false; BN_NEW = 16; BN_TL = performance.now() + 2.5; BN_MK = 6;   // (new layouts: up to 2.5 ms a frame, the first always)
@@ -10820,7 +10855,7 @@ const ART_PX = 46;   // close zoom: ground patterns on the map
 // HTML picture of a building (or the city plate) at a level; '' while the image is not loaded, so the text alone remains
 // (a picture not loaded yet is asked for, and an empty plate of the same size holds its place: no layout jump when it arrives)
 // (the angled cut-out where the building has one: bnName; the older picture while it fails)
-const bimg = (k, l, px = 22, dim = false) => { if (k !== 'city' && !BART[k]) return ''; const nb = k !== 'city' && BN_ART[k] ? bnName(k, Math.max(1, l), true) : null, ba = !!nb && !ART.failed(nb), n = ba ? nb : bartName(k, l); if (ART.failed(n)) return ''; if (!ART.ready(n)) ART.want(n);
+const bimg = (k, l, px = 22, dim = false) => { if (k !== 'city' && !BART[k] && !BN_ART[k]) return ''; const nb = k !== 'city' && BN_ART[k] ? bnName(k, Math.max(1, l), true) : null, ba = !!nb && !ART.failed(nb), n = ba ? nb : bartName(k, l); if (ART.failed(n)) return ''; if (!ART.ready(n)) ART.want(n);
   return `<i class="bi${ba ? ' ba' : ''}${dim ? ' dim' : ''}" style="--bi:${ART.ready(n) ? `url(${ART.url(n)})` : 'none'};--bs:${px}px" aria-hidden="true"></i>`; };
 // the capital's headquarters: one building with no levels, in its nation's regional style (bn-hq-<style>, bnHqStyle), the same picture as on the map.
 // (A city has no level of its own: the 'city level' the panels showed until BLD-RULES was a UI-only count of building levels, never a rule.)
@@ -11548,8 +11583,8 @@ function lotWays(P, I, ST, av){ const pts = [], Ek = I ? I.E/KM_W : 1e9, M = I &
    zoom never changes), and cityGrowWatch (every 0.4 s, the towns whose canvases were made with a signature) drops just that town's canvases
    when its signature changes, so only that town is made again, a slice at a time like any town; nothing per frame */
 const CGRW = new Map(); let CGRW_T = 0;
-const cityGrowSig = p => { if (!S) return ''; const B = bldSeen(p, PLAYER), c = S.owner[p] >= 0 ? consSeen(p, PLAYER) : null; let sg = ''; for (const k of BN_K){ const lv = Math.min(B[k] || 0, BUILD[k].max); if (lv > 0 && BN_ART[k]) sg += (sg ? ',' : '') + k + lv; }
-  if (c && BN_ART[c.k] && !(B[c.k] > 0)) sg += (sg ? ',' : '') + c.k + '0'; return sg; };   // (a building going up: its whole lot open for its site, "k0", no growth yet)
+const cityGrowSig = p => { if (!S) return ''; const B = bldSeen(p, PLAYER), c = S.owner[p] >= 0 ? consSeen(p, PLAYER) : null; let sg = ''; for (const k of BN_K){ if (!BN_LOTS.includes(k)) continue; const lv = Math.min(B[k] || 0, BUILD[k].max); if (lv > 0 && BN_ART[k]) sg += (sg ? ',' : '') + k + lv; }
+  if (c && BN_ART[c.k] && BN_LOTS.includes(c.k) && !(B[c.k] > 0)) sg += (sg ? ',' : '') + c.k + '0'; return sg; };   // (a building going up: its whole lot open for its site, "k0", no growth yet)
 function cityGrowWatch(now){ if (now - CGRW_T < 400 || !S || !CGRW.size) return; CGRW_T = now; for (const [p, sg] of [...CGRW]){ const c = G.P[p] ? cityCanSig(p) : ''; if (c !== null && c !== sg){ CGRW.delete(p); cityLotReset(p); } } }
 function* cityGrowPrep(I, P){ if (P.GR) return P.GR; const Ek = I.E/KM_W, GR = [], own = P.LT.filter(l => !(l.bit & BN_LOTNB) && l.st !== 'fc' && l.k !== 'hq' && !l.cr), hk = C3_STY[P.sty].hw, Y = C3_STY[P.sty];
   if (!own.length){ P.GR = GR; return GR; }
@@ -14463,7 +14498,8 @@ function draw(now){ draw.now = now;
   try { drawRally(now); } catch (e) { if (!drawRally.err){ drawRally.err = 1; console.warn('rally', e); } }
   BFX.pts.clear();   // this frame's figures in battles (filled as they are drawn)
   try { drawBuildings(hexPx, now, kl, boxes0); } catch (e) { if (!drawBuildings.err){ drawBuildings.err = 1; console.warn('building models', e); } }
-  try { drawMercMarks(hexPx, now); } catch (e) { if (!drawMercMarks.err){ drawMercMarks.err = 1; console.warn('mercenary outposts', e); } }   // (the Mercenary Outposts' pictures)   // the buildings at their cities, under the troop models, the names and the counters
+  try { drawMercMarks(hexPx, now); } catch (e) { if (!drawMercMarks.err){ drawMercMarks.err = 1; console.warn('mercenary outposts', e); } }
+  try { drawFhospMarks(hexPx, now); } catch (e) { if (!drawFhospMarks.err){ drawFhospMarks.err = 1; console.warn('field hospitals', e); } }   // (the Field Hospitals' pictures)   // (the Mercenary Outposts' pictures)   // the buildings at their cities, under the troop models, the names and the counters
   const UNKG = FIG1 && unkA.length ? unkGroups(unkA, ROLES, now) : null;   // (the one-figure test: the unidentified contacts' spots, read back by their plates below)
   ovIn(); try { troopModels(clusters, clBox, hexPx, now); if (FIG1) unkFigs(UNKG || new Map(), hexPx, now); } catch (e) { if (!troopModels.err){ troopModels.err = 1; console.warn('troop models', e); } } finally { ovOut(); }   // under the names, HQ, paths and counters drawn below
   // independent country names and sea names (after the counters and controls, so they keep clear of them)
@@ -15575,7 +15611,8 @@ const cpName = p => G.P[p].cityName || G.P[p].name;
 // why city p cannot take building k at its next level, resources aside ('' when it can)
 function buildWhy(p, k){ const B = BUILD[k], P = G.P[p], lv = S.bld[p][k] || 0, c = S.cons[p];
   if (k === 'silo' && !has(PLAYER, 'msl2')) return `Research required: ${RN.msl2.name}`;
-  if (!canBuildHere(p, k)) return B.where === 'port' && P.city && !P.coast ? `No coast: a ${B.name} needs a coastal city` : B.where === 'city' && !P.city ? `${B.name} needs a city` : `Cannot be built here`;
+  if (!canBuildHere(p, k)) return B.where === 'port' && P.city && !P.coast ? `No coast: a ${B.name} needs a coastal city` : B.where === 'city' && !P.city ? `${B.name} needs a city` : B.where === 'front' && P.city ? 'Countryside near the front only: a city has the Hospital' : `Cannot be built here`;
+  { const sw = bldSiteWhy(PLAYER, p, k); if (sw && !(S.bld[p][k] >= B.max)) return sw; }
   const wq = c && c.k !== 'annex' && consMax(PLAYER) > 1;   // a War Cabinet city may queue behind the one building
   if ((wq ? nextLvlQ(p, k) - 1 : lv) >= B.max) return B.max > 1 ? `Already at max level (${ROMAN[B.max]})${wq && lv < B.max ? ' with the queue' : ''}` : wq && !lv ? 'Already queued' : 'Already built';
   if (wq) return consUsed(p) >= consMax(PLAYER) ? `Construction queue full (${consMax(PLAYER)}/${consMax(PLAYER)})` : '';
@@ -15884,10 +15921,10 @@ function csHTML(p){ const P = G.P[p], o = S.owner[p], mine = o === PLAYER, N = S
   // the capital's card: its headquarters (one regional building, no level); a city has no card of its own (no city level)
   const hqCard = () => { const A = hqArt(o); return `<button class="cs-c cs-hq" data-act="cs-card" data-k="city" title="${hqTip(o)}&#10;Province details"><span class="cs-ci${A.art ? ' ba' : ' gl'}"${A.u ? ` style="background-image:url(${A.u})"` : ''}></span><span class="cs-cn">Capital</span></button>`; };
   const card = (k, l, o0 = {}) => { const A = csArt(k, l || 1), nm = BUILD[k].name, tag = o0.btn ? 'button' : 'span', need = mine && k === 'fac' && !l && P.city;
-    const busy = c && c.k === k, ttl = `${nm}${l ? (BUILD[k].max > 1 ? ' · level ' + ROMAN[l] + ' of ' + ROMAN[BUILD[k].max] : ' · built') : ' · not built'}${busy ? ` · building level ${ROMAN[c.lvl]}, ${csTime(c.h)} left` : ''}${bdis(p, k) ? ' · knocked out' : ''}${mine && k === 'rec' ? '\n' + recTip(p) : mine && k === 'fac' ? '\n' + facTip(p) : mine && (k === 'air' || k === 'yard') ? '\n' + baseTip(p, k) : mine && k === 'arms' ? '\n' + armsTip(p) : mine && k === 'fort' ? '\n' + bunkerTip(p) : ''}${o0.btn && k !== 'city' ? '\nTap to build or upgrade' : ''}`;
+    const busy = c && c.k === k, ttl = `${nm}${l ? (BUILD[k].max > 1 ? ' · level ' + ROMAN[l] + ' of ' + ROMAN[BUILD[k].max] : ' · built') : ' · not built'}${busy ? ` · building level ${ROMAN[c.lvl]}, ${csTime(c.h)} left` : ''}${bdis(p, k) ? ' · knocked out' : ''}${mine && k === 'rec' ? '\n' + recTip(p) : mine && k === 'fac' ? '\n' + facTip(p) : mine && (k === 'air' || k === 'yard') ? '\n' + baseTip(p, k) : mine && k === 'arms' ? '\n' + armsTip(p) : mine && k === 'fort' ? '\n' + bunkerTip(p) : mine && (k === 'hosp' || k === 'fhosp') ? '\n' + hospTip(p, k) : ''}${o0.btn && k !== 'city' ? '\nTap to build or upgrade' : ''}`;
     return `<${tag} class="cs-c${l ? '' : ' add'}${need ? ' need' : ''}${busy ? ' busy' : ''}${bdis(p, k) ? ' ko' : ''}"${o0.btn ? ` data-act="cs-card" data-k="${k}"` : ''} title="${ttl}"><span class="cs-ci${A.art ? '' : ' gl'}${A.ba ? ' ba' : ''}"${A.u ? ` style="background-image:url(${A.u})"` : ''}></span>
       ${l ? `<span class="cs-lvb" aria-label="Level ${l}"><b>${l}</b></span>` : '<span class="cs-plus" aria-hidden="true">+</span>'}<span class="cs-cn">${nm}</span>${busy ? `<span class="cs-cb"><i style="width:${Math.round(csBldF(p, c)*100)}%"></i></span><span class="cs-ct">${csTime(c.h)}</span>` : ''}</${tag}>`; };
-  const B = bldSeen(p, PLAYER), built = BK.filter(k => B[k]), can = mine ? BK.filter(k => !S.bld[p][k] && canBuildHere(p, k) && (k !== 'merc' || !mercSiteWhy(PLAYER, p))) : [], first = P.city && can[0] === 'fac' ? can.shift() : null;   // (no Army Base yet: its card comes first; a foreign Bunker is hidden)
+  const B = bldSeen(p, PLAYER), built = BK.filter(k => B[k]), can = mine ? BK.filter(k => !S.bld[p][k] && canBuildHere(p, k) && !bldSiteWhy(PLAYER, p, k)) : [], first = P.city && can[0] === 'fac' ? can.shift() : null;   // (no Army Base yet: its card comes first; a foreign Bunker is hidden)
   const cards = (mine && axShow(p) ? axCard(p) : '') + (isCapital(p) && o >= 0 ? hqCard() : '') + (first ? card(first, 0, {btn:true}) : '') + built.map(k => card(k, B[k], {btn:mine})).join('') + can.map(k => card(k, 0, {btn:true})).join('');
   const rl = mine && P.city ? (rallyOf(p) != null ? `<div class="cs-rl"><span class="cs-rt" title="New units from ${name} walk to ${rallyName(rallyOf(p))}">${CS_ICO.flag}<span>Rally point: <b>${rallyName(rallyOf(p))}</b></span></span><button data-act="rally" data-id="${p}">Change</button><button data-act="rally-clear" data-id="${p}">Clear</button></div>` : `<div class="cs-rl"><button class="cs-rb" data-act="rally" data-id="${p}" title="New units from ${name} will walk to a spot you pick on the map">${CS_ICO.flag}<span>Rally point</span></button><span class="cs-rn">New units stay in the city</span></div>`) : '';
   const rlx = rl ? rl.replace(/<\/div>$/, rxBtn(p) + '</div>') : '';
@@ -15974,13 +16011,21 @@ const bunkerTip = p => { const l = S.bld[p].fort || 0, L = BUNKER_LV[l], M = BUI
 const bunkerLvHTML = p => { const l = S.bld[p].fort || 0, pc = v => Math.round(v*100) + '%', T = bunkerTable(PLAYER), hp = bunkerHp(p);
   return `<span class="bkt-w"><span class="bkt-h">${BUILD.fort.name}: hidden from other nations. Your garrison takes less damage (with dug-in: in the open, in a city); the people of the province are spared as much; the other buildings here take ${pc(BUNKER_LV[BUNKER_SHIELD_LV].red)} less damage at every level.${l ? ` Health now ${Math.round(hp)}/${BUNKER_LV[l].hp}.` : ''}</span>
     <span class="bkt" role="table" aria-label="${BUILD.fort.name} levels"><span class="bkr bkhd" role="row"><b>Lv</b><b>Damage</b><b>Dug in</b><b>Health</b><b>Morale</b><b>Upkeep</b><b>Price</b></span>${T.map(r => `<span class="bkr${r.lv === l ? ' on' : r.lv < l ? ' had' : ''}" role="row"><b>${ROMAN[r.lv]}</b><span>−${pc(r.less)}</span><span>−${pc(r.lessOpen)} / −${pc(r.lessCity)}</span><span>${r.hp}</span><span>+${pc(r.mrl)}</span><span>$${r.upk.toFixed(1)}M</span><span>$${r.cost.cash}M, ${+(r.cost.h/24).toFixed(1)} d</span></span>`).join('')}</span></span>`; };
+// the Hospital's and the Field Hospital's line in the build list (owner 11 Dec 2026, HOSP_LV / FHOSP_LV in rules/data.js): every level's healing
+// (a share of the health a day, and what that is for Motorized Infantry, 10 health), the Hospital's growth, and the price; this level marked
+function hospLvHTML(p, k){ const city = k === 'hosp', T = city ? HOSP_LV : FHOSP_LV, B = BUILD[k], l = S.bld[p][k] || 0, base = city ? 0.25 : 0.10, hp = UNITS.inf.hp;
+  const rows = [{lv:0, r:base}].concat(T.slice(1).map((L, i) => ({lv:i + 1, r:base*L.heal, g:L.grow, c:buildCost(PLAYER, k, i + 1, p)})));
+  return `<span class="bkt-w"><span class="bkt-h">${B.name}: ${city ? 'your ground forces in this city heal faster, and the city grows faster.' : `your ground forces in this province heal faster. Countryside within ${HOSP.front} provinces of a nation you are at war with; it keeps working if the front moves.`} Ships and aircraft are not helped.${l && bdis(p, k) ? ' Knocked out: it does nothing until it works again.' : ''}</span>
+    <span class="bkt ${city ? 'c5' : 'c4'}" role="table" aria-label="${B.name} levels"><span class="bkr bkhd" role="row"><b>Lv</b><b>Healing</b><b>Infantry</b>${city ? '<b>Growth</b>' : ''}<b>Price</b></span>${rows.map(r => `<span class="bkr${r.lv === l ? ' on' : r.lv < l ? ' had' : ''}" role="row"><b>${r.lv ? ROMAN[r.lv] : '–'}</b><span>${Math.round(r.r*100)}% a day</span><span>${+(r.r*hp).toFixed(1)} health</span>${city ? `<span>${r.lv ? '+' + +(r.g*100).toFixed(2) + ' pt' : '1% a day'}</span>` : ''}<span>${r.c ? `$${r.c.cash}M, ${+(r.c.h/24).toFixed(1)} d` : 'none'}</span></span>`).join('')}</span></span>`; }
+const hospTip = (p, k) => { const l = S.bld[p][k] || 0, city = k === 'hosp', base = city ? 0.25 : 0.10, f = l ? (city ? HOSP_LV : FHOSP_LV)[l].heal : 1;
+  return `Ground forces here heal ${Math.round(base*f*100)}% of their health a day (${+(base*f*UNITS.inf.hp).toFixed(1)} for Motorized Infantry)${city && l ? `; the city grows ${+(1 + HOSP_LV[l].grow*100).toFixed(2)}% a day` : ''}${l < BUILD[k].max ? `. Level ${ROMAN[l + 1]}: ${Math.round(base*(city ? HOSP_LV : FHOSP_LV)[l + 1].heal*100)}%` : ''}.`; };
 // the Mercenary Outpost's line in the build list and its card: this level's cap and upkeep, the next level's, its health (MERCENARIES 2.2, question 12)
 const mercLvHTML = p => { const l = mercLv(p), B = BUILD.merc, M = B.max, nx = Math.min(M, l + 1), L = MERC_LV[nx];
   const units = lv => MERC_T.filter(t => UNITS[t].req.l === lv).map(t => UNITS[t].name).join(' and ');
   return (l ? `${B.name} ${ROMAN[l]}${bdis(p, 'merc') ? ' (knocked out: no hiring until it works again)' : ''}: up to ${mercCap(l)} mercenaries, upkeep ${mercUpk(l)}k manpower a day, health ${Math.round(mercHp(p))}/${mercHpMax(l)}. ` : '')
     + (l < M ? `Level ${ROMAN[nx]}: ${units(nx)}${nx === 3 ? ', training 20% faster' : ''}; cap ${L.cap}; upkeep ${L.upkMp}k manpower a day (paid whether or not mercenaries are alive). ` : 'Highest level. ')
     + `No research needed; mercenaries cost manpower, join at morale 90 and are never improved by research. Countryside of your own homeland only, one a nation, not next to another nation’s land. Wrecked if the province changes hands.`; };
-const bldDesc = (p, k) => k === 'rec' ? recTip(p) : k === 'fort' ? bunkerLvHTML(p) : k === 'merc' ? mercLvHTML(p) : BASE_LV[k] ? baseLvHTML(p, k) : BUILD[k].desc;
+const bldDesc = (p, k) => k === 'rec' ? recTip(p) : k === 'fort' ? bunkerLvHTML(p) : k === 'merc' ? mercLvHTML(p) : k === 'hosp' || k === 'fhosp' ? hospLvHTML(p, k) : BASE_LV[k] ? baseLvHTML(p, k) : BUILD[k].desc;
 const csPic = (k, lv) => { const A = csArt(k, lv); return `<i class="bi${lv ? '' : ' dim'}${A.art ? '' : ' gl'}${A.ba ? ' ba' : ''}" style="--bi:url(${A.u});--bs:54px" aria-hidden="true"></i>`; };
 const mobHTML = p => `${cmodHead(p, G.P[p].city ? 'Mobilize unit' : 'Hire mercenaries')}<div class="cs-mbody cs-mmod">${cityRecruitHTML(p)}</div>`;
 const cbldHTML = p => `${cmodHead(p, 'Build')}<div class="cs-mbody cs-bmod">${cityConsHTML(p, true)}${cityMslOn(p) ? citySiloHTML(p) : ''}</div>`;
@@ -16055,13 +16100,15 @@ function renderSide(force){
       return `<div class="chip res-${R.k} ${short ? 'short' : ''}">${resIco(R.k)}<span class="cv"><span class="lbl"><span class="lf">${R.name}</span><span class="la">${R.ab}</span></span><span class="vv"><b class="rv"></b><span class="d ${d < 0 ? 'neg' : ''}">${resDay(R.k, d)}</span></span></span></div>`; }).join(''));
   resSync(N, resTips);
   document.documentElement.style.setProperty('--you', N.color);
-  { const mine = landHeld(PLAYER), pl = mine/landNeed(PLAYER), pc = capsHeld(PLAYER)/WIN_CAPS, best = Math.max(pl, pc);
-    const vtip = `Victory points (VP): every land province you hold is 1 VP.&#10;Victory: hold ${landNeed(PLAYER)} provinces or ${WIN_CAPS} starting capitals.&#10;You hold ${mine}/${landNeed(PLAYER)} land provinces and ${capsHeld(PLAYER)}/${WIN_CAPS} capitals. Day ${Math.floor(S.hour/24) + 1} of the war.`;
+  { const mine = winHeld(PLAYER), need = winNeed(PLAYER), pl = mine/need, pc = capsHeld(PLAYER)/WIN_CAPS, best = Math.max(pl, pc);
+    // (the VP win, rules/state.js vpWin: the nations world counts victory points; the classic world still counts land provinces)
+    const vtip = vpWin() ? `Victory points (VP): each city you hold is worth its level (1-7), every other land province 1.&#10;Victory: ${fmt(need)} VP or ${WIN_CAPS} starting capitals. A coalition: ${coalNeedsTxt()}.&#10;You hold ${fmt(mine)}/${fmt(need)} VP and ${capsHeld(PLAYER)}/${WIN_CAPS} capitals. Day ${Math.floor(S.hour/24) + 1} of the war.`
+      : `Victory points (VP): every land province you hold is 1 VP.&#10;Victory: hold ${need} provinces or ${WIN_CAPS} starting capitals.&#10;You hold ${mine}/${need} land provinces and ${capsHeld(PLAYER)}/${WIN_CAPS} capitals. Day ${Math.floor(S.hour/24) + 1} of the war.`;
     // top bar row 1 (CoN layout): boxed day counter, boxed local clock, trophy + boxed victory meter
     const day = Math.floor(S.hour/24) + 1, lc = localClock(S.hour).split(' · ');
     setHTML($('hday'), `${HB_ICO.cal}<b>${day}</b>`); setTip($('hday'), `Day ${day} of the war\nThe war began on day 1; every game day is 24 game hours.`);
     setHTML($('clock'), `${HB_ICO.clk}<b><span class="cd">${lc[0]} </span>${lc[1]}</b>`); setTip($('clock'), `Capital local time\n${lc[0]}, ${lc[1]} in ${G.P[N.capital].cityName || G.P[N.capital].name} · day ${day} of the war`);
-    setHTML($('vbar'), `${HB_ICO.cup}<span class="vm"><i style="width:${Math.min(100, best*100)}%"></i><b>${pl >= pc ? `${mine}/${landNeed(PLAYER)}<small> VP</small>` : `${capsHeld(PLAYER)}/${WIN_CAPS}<small> capitals</small>`}</b></span>`); setTip($('vbar'), vtip.replace(/&#10;/g, '\n'));
+    setHTML($('vbar'), `${HB_ICO.cup}<span class="vm"><i style="width:${Math.min(100, best*100)}%"></i><b>${pl >= pc ? `${mine}/${need}<small> VP</small>` : `${capsHeld(PLAYER)}/${WIN_CAPS}<small> capitals</small>`}</b></span>`); setTip($('vbar'), vtip.replace(/&#10;/g, '\n'));
     $('vbar').setAttribute('aria-label', `Victory ${Math.round(Math.min(1, best)*100)}%`); }
   mslDDSync(N);
   $('seedlbl').textContent = '';
@@ -16069,12 +16116,11 @@ function renderSide(force){
   /*@DEV*/devSync();/*@ENDDEV*/
   const counts = S.nations.map(n => S.owner.filter(o => o === n.id).length);
   const order = S.nations.slice().sort((a, b) => (b.alive - a.alive) || counts[b.id] - counts[a.id]);
-  const need = landNeed(PLAYER);
   const shown = showAllPowers ? order : order.filter((n, i) => i < 6 || n.id === PLAYER);
   const BLm = new Map(); for (const B of blocsView()) for (const m of B.members) BLm.set(m, B);
-  setHTML($('nations'), shown.map(n => `<div class="nat ${n.alive ? '' : 'dead'} ${n.id === PLAYER ? 'you' : ''}" style="--c:${n.color}">${flagHTML(n.id, 15)}<span>${n.name}${n.id === PLAYER ? ' (you)' : ''}${BLm.has(n.id) ? ` <span class="bmark" title="${BLm.get(n.id).name}">${blocEmbHTML(BLm.get(n.id).id, 20)}</span>` : ''}</span><span class="n" title="Provinces">${counts[n.id]}</span><span class="n" title="Progress to the land victory target (${landNeed(n.id)} provinces)">${Math.round(counts[n.id]/landNeed(n.id)*100)}%</span></div>`).join('') +
+  setHTML($('nations'), shown.map(n => `<div class="nat ${n.alive ? '' : 'dead'} ${n.id === PLAYER ? 'you' : ''}" style="--c:${n.color}">${flagHTML(n.id, 15)}<span>${n.name}${n.id === PLAYER ? ' (you)' : ''}${BLm.has(n.id) ? ` <span class="bmark" title="${BLm.get(n.id).name}">${blocEmbHTML(BLm.get(n.id).id, 20)}</span>` : ''}</span><span class="n" title="Provinces">${counts[n.id]}</span><span class="n" title="Progress to the victory target (${winGoalTxt(n.id)})">${Math.round(winHeld(n.id)/winNeed(n.id)*100)}%</span></div>`).join('') +
     `<div class="row">${showAllPowers ? '' : `<button class="btn" data-act="allpow" style="font-size:12px;padding:4px 8px">Show all ${order.length}</button>`}<button class="btn" data-act="stats-open" style="font-size:12px;padding:4px 8px">World statistics (S)</button></div>` +
-    `<div class="muted small">Win: hold ${need} land provinces or ${WIN_CAPS} starting capitals (you hold ${capsHeld(PLAYER)}). Growth since the start: yours ${growth(PLAYER) >= 0 ? '+' : ''}${growth(PLAYER)}, best ${Math.max(...S.nations.filter(n => n.alive).map(n => growth(n.id)))}.</div>`);
+    `<div class="muted small">Win: hold ${winGoalTxt(PLAYER)} or ${WIN_CAPS} starting capitals (you hold ${vpWin() ? `${fmt(winHeld(PLAYER))} VP and ${capsHeld(PLAYER)} capitals` : capsHeld(PLAYER)}). Growth since the start: yours ${growth(PLAYER) >= 0 ? '+' : ''}${growth(PLAYER)}, best ${Math.max(...S.nations.filter(n => n.alive).map(n => growth(n.id)))}.</div>`);
   setHTML($('log'), ((S.papers && S.papers[0]) ? `<button class="ev info" data-act="paper-open" style="grid-template-columns:1fr"><span><b>The Meridian Herald · Day ${S.papers[0].day + 1}</b><br><span class="muted">${S.papers[0].head}</span></span></button>` : '') + feedList(40).map(e => { const lead = e.kind === 'xp' || e.kind === 'promo' ? xpLead(e) : textFlag(e.text, 11) + textUnit(e.text), txt = e.kind === 'promo' ? `<b>${e.text}</b>` : /^(Battle (won|lost|ended) in|Force lost in) /.test(e.text) ? e.text.replace(/^(Battle (won|lost|ended) in|Force lost in) [^:]*?(?= after|:)/, '<b>$&</b>') : e.text; return e.p != null ? `<button class="ev ${e.kind || 'info'}" data-act="${e.rep ? 'report' : 'goto'}" data-id="${e.rep || e.p}" title="${e.rep ? 'Open battle report' : 'Show on map'}"><time>D${dayOf(e.h)}</time><span>${lead}${txt}</span></button>` : `<div class="ev ${e.kind || 'info'}"><time>D${dayOf(e.h)}</time><span>${lead}${txt}</span></div>`; }).join(''));
   setHTML($('ctx'), ctxHTML()); abPaintSwords();
   { const key = sel.army !== null ? 'a' + sel.army : sel.foe !== null ? 'f' + sel.foe : sel.prov !== null ? 'p' + sel.prov : 'o';   // a new selection: the command panel slides in (from the right; back to the overview from the left)
@@ -17036,7 +17082,7 @@ function abTickPatch(){ const els = document.querySelectorAll('.ab-tick'); if (!
 // the crossed swords of the map (battleBadge: the one function) on the small canvases of the army bar
 function abPaintSwords(){ for (const c of document.querySelectorAll('canvas.ab-sw')){ const d = Math.min(3, window.devicePixelRatio || 1), W = 24; if (c.width !== W*d){ c.width = c.height = W*d; } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, W); battleBadge(W/2, W/2, W/2 - 1.5, g); } }
 function abHeal(a){ const h = healInfo(a), pc = Math.round(h.rate*100);
-  return h.kind === 'fight' ? ['No healing while it fights', 'dim'] : h.kind === 'cut' ? [`Cut off from supply: −${pc}% health a day`, 'bad'] : h.kind === 'haz' ? [`No healing in the ${h.z === 'gas' ? 'gas' : 'radiation'}`, 'bad'] : h.kind === 'heal' ? [`Healing +${pc}% a day${h.city ? ' (own city)' : ' in the field'}${hospitalF(a.at) > 1 ? ' · hospital' : ''}`, 'ok'] : ['', ''];
+  return h.kind === 'fight' ? ['No healing while it fights', 'dim'] : h.kind === 'cut' ? [`Cut off from supply: −${pc}% health a day`, 'bad'] : h.kind === 'haz' ? [`No healing in the ${h.z === 'gas' ? 'gas' : 'radiation'}`, 'bad'] : h.kind === 'heal' ? [`Healing +${pc}% a day${h.city ? ' (own city)' : ' in the field'}${h.hosp ? ` · ${BUILD[h.hosp.k].name} ${ROMAN[h.hosp.l]}` : ''}`, 'ok'] : ['', ''];
 }
 function diaHTML(a, t, ro){ const U = UNITS[t], n = a.u[t], mk = unitMark(a.owner, t);
   return `<button class="dia" data-act="unit-detail" data-t="${t}" aria-pressed="${!!(abUnit && abUnit.id === a.id && abUnit.t === t)}" style="--dc:${mapCol(a.owner)}" title="${n} × ${U.name}${ro ? '' : ` · Mark ${ROMAN[mk]}`}. Tap for details."><span class="dsq"></span><span class="dg">${uiconSVG(t, 26)}</span><b class="dn">${n}</b>${U.merc ? '<i class="dl dmc" title="Contract unit (mercenary)">C</i>' : ro ? '' : `<i class="dl" title="Mark ${ROMAN[mk]}">${ROMAN[mk]}</i>`}</button>`; }
@@ -17392,7 +17438,7 @@ function cityConsHTML(p, big = false){ const N = S.nations[PLAYER]; let html = '
     if (c) html += `<div class="queue"><div class="qi"><span>${consImg(c, 22)}${consB(c.k).name}${consB(c.k).max > 1 ? ' ' + ROMAN[c.lvl] : ''}</span><span class="muted">${c.k === 'annex' ? csTime(c.h) : hoursTxt(c.h)} left</span></div><div class="bar"><i style="width:${Math.round((1 - c.h/c.h0)*100)}%"></i></div>${cq.map((it, i) => `<div class="qi wcq"><span>${BUILD[it.k].name}${BUILD[it.k].max > 1 ? ' ' + ROMAN[it.lvl] : ''}</span><span class="muted">waiting · ${hoursTxt(it.h)} <button class="btn" data-act="cons-cancel" data-i="${i}" title="Take it off the queue: full refund">Cancel</button></span></div>`).join('')}</div>`;
     if (c && c.k !== 'annex' && cm < 2) html += `<div class="wcnote" data-act="wc-shop" id="wcConsLock">${wcLock()}<span>Queue up to ${CONS_WC} buildings in each city</span></div>`;
     html += `<div>${axShow(p) ? axBldRow(p) : ''}${BK.filter(k => canBuildHere(p, k)).map(k => { const B = BUILD[k], lv = S.bld[p][k], nl = qOn ? nextLvlQ(p, k) : lv + 1, cc = buildCost(PLAYER, k, Math.min(B.max, nl), p);
-      const sw = k === 'merc' ? mercSiteWhy(PLAYER, p) : '', maxed = (qOn ? nl - 1 : lv) >= B.max, ok = !maxed && (!c || qOn) && !sw && hasC(N, cc), need = k === 'fac' && !lv && G.P[p].city;   // (sw: where a Mercenary Outpost may not stand, MERCENARIES 2.1)
+      const sw = bldSiteWhy(PLAYER, p, k), maxed = (qOn ? nl - 1 : lv) >= B.max, ok = !maxed && (!c || qOn) && !sw && hasC(N, cc), need = k === 'fac' && !lv && G.P[p].city;   // (sw: where a Mercenary Outpost may not stand, MERCENARIES 2.1)
       return `<div class="bld${need ? ' need' : ''}" data-bk="${k}"><span class="bh">${big ? csPic(k, lv) : bimg(k, Math.max(1, lv), 34, !lv)}<span><span class="nm">${B.name}</span> <span class="lv">${lv ? (B.max > 1 ? 'Level ' + ROMAN[lv] + '/' + ROMAN[B.max] : 'Built') : ''}</span></span></span>
         ${maxed ? '<span class="lv">Max</span>' : `<button class="btn${ok ? ' can' : ''}" data-act="build" data-k="${k}" ${ok ? '' : 'disabled'} title="${ok ? (c ? 'Queue it: it starts when the one before is finished. Paid now; a waiting one cancels for a full refund.' : '') : sw ? sw : c && !qOn ? buildWhy(p, k) : !hasC(N, cc) ? 'Needs ' + missTxt(N, cc) : ''}"><span class="bt">${c && qOn ? 'Queue ' + (B.max > 1 ? ROMAN[nl] : '') : lv ? 'Upgrade' : 'Build'} · ${cc.h < 1 ? csTime(cc.h) : Math.round(cc.h/2.4)/10 + ' d'}</span>${costHTML(cc, N)}</button>`}
         <span class="ds">${need ? `<span class="needt">${c && c.k === 'fac' ? `Going up: ready in ${csTime(c.h)}.` : 'Start here: infantry and every other ground unit train only in a city with an Army Base.'}</span>` : ''}${k === 'arms' ? armsHere(p, lv) + ' Level I is half price. Each Arms Industry you already own in another province makes the next one cost 40% more.' : bldDesc(p, k)}${sw && !maxed ? `<span class="needt">${sw}.</span>` : ''}</span></div>`; }).join('')}</div>`;
@@ -17910,12 +17956,16 @@ const TIP_ICO = {
 const tipIco = k => `<svg class="tico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TIP_ICO[k]}</svg>`;
 // the three briefing tips (6 words at most each). The win line follows the real rule: land provinces OR starting capitals.
 // (win false: the Continue panel, shown before the save is loaded, when WIN_CAPS and landNeed still describe this build's default game, not the save's)
-const briefTips = (win = true) => [['recruit', 'Recruit and research in your cities'], ['move', 'Tap a force, press Move, tap a destination'], ...(win ? [['win', `Win: ${WIN_CAPS} capitals or ${landNeed(PLAYER)} provinces`]] : [])];
+const briefTips = (win = true) => [['recruit', 'Recruit and research in your cities'], ['move', 'Tap a force, press Move, tap a destination'], ...(win ? [['win', `Win: ${WIN_CAPS} capitals or ${vpWin() ? fmt(winNeed(PLAYER)) + ' VP' : landNeed(PLAYER) + ' provinces'}`]] : [])];
+// the win in words (rules/state.js vpWin: victory points in the nations world, land provinces in the classic world): nation n's own target, and
+// the coalition targets by number of members (coalNeed: the solo limit times COAL_VP_F)
+const winGoalTxt = n => vpWin() ? `${fmt(winNeed(n))} victory points` : `${landNeed(n)} land provinces`;
+const coalNeedsTxt = () => [2, 3, 4, 5].map(k => `${fmt(coalNeed(PLAYER, k))} VP with ${k}${k === 5 ? ' or more' : ''} members`).join(', ');
 // keys, for the small Controls link on the briefing (desktop only) and the manual
 const KEYS_TXT = 'Space pauses, 1–3 set speed (8× from the bar), P production, R research, D diplomacy, T market, A army, S statistics, N newspaper, O settings, V map mode, M sound, H home, ? field manual.';
 // the full text of the old briefing, kept in the Field Manual ("Getting started")
 const startHTML = () => { const me = S && S.nations ? S.nations[PLAYER] : null; return `<ul class="qs">
-  <li><b>Your goal</b>: ${me ? `you command <b style="color:${me.color}">${me.name}</b>, one of ${NUMW[S.nations.length] || S.nations.length} powers${!SCENARIOS[SCN].box ? ' in a world at war' : ` in the ${SCENARIOS[SCN].name}`}. ` : ''}Take independent land, out-produce your rivals and hold ${me ? landNeed(PLAYER) : 'a quarter of the world’s'} land provinces or ${WIN_CAPS} starting capitals.</li>
+  <li><b>Your goal</b>: ${me ? `you command <b style="color:${me.color}">${me.name}</b>, one of ${NUMW[S.nations.length] || S.nations.length} powers${!SCENARIOS[SCN].box ? ' in a world at war' : ` in the ${SCENARIOS[SCN].name}`}. ` : ''}Take independent land, out-produce your rivals and hold ${me ? winGoalTxt(PLAYER) : 'a quarter of the world’s land provinces'} or ${WIN_CAPS} starting capitals.${me && vpWin() ? ` Victory points (VP): each city is worth its level (1-7), every other land province 1. A coalition wins with its members' VP together: ${coalNeedsTxt()}.` : ''}</li>
   <li><b>Recruit</b> in your cities and <b>research</b> new arms; every unit costs money and manpower plus, by type, oil, materials, iron (armor, guns, ships), electronics (aircraft, drones, air defence) and rare materials (advanced arms); research costs money, materials and rare materials, and two projects run at the same time.</li>
   <li><b>Move</b>: tap a force to select it (a tap never moves it), press <b>Move</b> in its bar, then tap a destination. Troops cross water by boarding ships at a naval city (the anchor beside a coastal city's name) of yours: about ${durTxt(EMBARK_H)} to embark, ${durTxt(LAND_H)} to come ashore, again only at a naval city (yours, a friend's, or an enemy's you assault); Marines board and land on any coast. Roads and railways speed them up.</li>
   <li><b>Capture</b>: a province becomes yours the moment your ground troops reach its centre point (the city, where its roads meet) with no defenders left: no timer. Terrain, rivers, supply and morale decide battles.</li>
@@ -18009,7 +18059,7 @@ const HELP_SEC = [
     <li><b>Strategic missiles</b>: research Cruise Missiles (Strategic Weapons), build a Missile Silo, produce cruise, ballistic, chemical and nuclear missiles and launch them at any province in range (cruise 2,880 km, ballistic 4,680 km, more with research). Every missile has HP in flight (cruise 12, ballistic 16): in its last hour SAMs, Cruisers and Frigates in or next to the target, and fighters patrolling over it, shoot at it; at 0 HP it falls. Its launch card shows its chance to get through.</li></ul>`],
 ];
 function helpHTML(){ const me = S && S.nations ? S.nations[PLAYER] : null;
-  return `<div class="hhead"><div><div class="eyebrow">Field manual</div><h1>How to play</h1></div>${me ? `<span class="small muted">${flagHTML(me.name, 16)} ${me.name} · win with ${landNeed(PLAYER)} land provinces or ${WIN_CAPS} starting capitals</span>` : ''}</div>
+  return `<div class="hhead"><div><div class="eyebrow">Field manual</div><h1>How to play</h1></div>${me ? `<span class="small muted">${flagHTML(me.name, 16)} ${me.name} · win with ${winGoalTxt(PLAYER)} or ${WIN_CAPS} starting capitals</span>` : ''}</div>
     <nav class="hnav" aria-label="Manual sections">${HELP_SEC.map(([k, t], i) => `<button class="btn" data-act="help-sec" data-k="${k}"><i>${String(i + 1).padStart(2, '0')}</i>${t}</button>`).join('')}</nav>
     <div class="hgrid">${HELP_SEC.map(([k, t, body], i) => `<section class="hsec" id="h-${k}"><h3><i>${String(i + 1).padStart(2, '0')}</i>${t}</h3>${typeof body === 'function' ? body() : body}</section>`).join('')}</div>
     <div class="row"><button class="btn primary" data-act="resume">Back to the map</button><button class="btn" data-act="airguide">Air &amp; drone guide</button><button class="btn" data-act="start-tut-again">Replay the tutorial</button><button class="btn" data-act="lb-menu">Main menu</button></div>`; }
@@ -18045,7 +18095,7 @@ function showPicker(){
   const nW = NUMW[L.length] || String(L.length), capW = NUMW[caps] || String(caps);
   openModal(`<div class="hband"><span class="eyebrow">New campaign</span><span class="hb-n">AI <b>${(DIFFS.find(d => d.k === pickDiff) || DIFFS[1]).name}</b> · no time limit</span></div>${LOGO}<h1>Choose your nation</h1>
     ${pickClassic && SCENARIOS.world64 ? `<div class="row wsel" role="group" aria-label="World"><button class="btn ${nat ? 'primary' : ''}" data-act="pickscn" data-k="world64" aria-pressed="${nat}">Nations of the world<small>${SCENARIOS.world64.powers.length} nations · new rules</small></button><button class="btn ${!nat ? 'primary' : ''}" data-act="pickscn" data-k="world" aria-pressed="${!nat}">Classic<small>15 powers · old rules</small></button></div>` : ''}
-    ${nat ? `<p class="pickintro">${cap1(nW)} nations fight for the world. Win by holding ${shareW} of the world's land${share <= 0.1 ? ' (more for a big country)' : ''} or ${capW} starting capitals; there is no time limit. Nations start close to equal: a big country has more land and cities, not much more money. Every other country is independent and can be taken.</p>`
+    ${nat ? `<p class="pickintro">${cap1(nW)} nations fight for the world. ${WIN_VP != null ? `Win with ${fmt(WIN_VP)} victory points (a city is worth its level, 1-7; any other province 1) or ${capW} starting capitals` : `Win by holding ${shareW} of the world's land${share <= 0.1 ? ' (more for a big country)' : ''} or ${capW} starting capitals`}; there is no time limit. Nations start close to equal: a big country has more land and cities, not much more money. Every other country is independent and can be taken.</p>`
     : `<p class="pickintro">${cap1(nW)} powers fight for the world. Win by holding a quarter of the world's land or five starting capitals; there is no time limit. Big nations start with more land and cities; small ones must expand fast. Every other country is independent and can be taken.</p>`}
     <div class="eyebrow">AI difficulty</div><div class="row">${DIFFS.map(d => `<button class="btn ${pickDiff === d.k ? 'primary' : ''}" data-act="pickdiff" data-k="${d.k}">${d.name}</button>`).join('')}</div>
     <div class="pickq"><input id="pickq" type="search" value="${pickQ.replace(/"/g, '&quot;')}" placeholder="Search ${L.length} nations" aria-label="Search nations" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></div>
@@ -18109,7 +18159,7 @@ function gOver(){ return !!S && !!S.over; }
 function endOnLoad(){ if (S && S.over === 'lose' && S.started !== false) showEnd(true); }
 // how the game ended, in a sentence (with its figures): shown on World statistics once the game is decided (it was the Defeat and Victory screens' first line)
 function endNote(){ if (!S || !S.over) return ''; const win = S.over === 'win', mine = S.owner.filter(o => o === PLAYER).length;
-  return `${S.overReason === 'time' ? `Day ${DAY_LIMIT} has ended. ${win ? `${S.nations[PLAYER].name} grew the most (+${growth(PLAYER)} score).` : `${S.nations[PLAYER].name} grew ${growth(PLAYER) >= 0 ? '+' : ''}${growth(PLAYER)}, behind the leader.`}` : ''} ${S.overReason === 'coalition' ? `Your coalition${blocOfView(PLAYER) ? `, the ${blocOfView(PLAYER).name},` : ''} dominates the world together.` : S.overReason && S.overReason !== 'time' ? `${S.overReason} has achieved world dominance.` : ''} ${!S.overReason ? (win ? `${S.nations[PLAYER].name} controls ${mine} of ${G.landCount} land provinces and ${capsHeld(PLAYER)} capitals. The world is yours.` : `${S.nations[PLAYER].name} has lost its last city.`) : ''}${!win && S.nations[PLAYER].cash > 200 ? (N0 => { const short = [['mp', 20, 'manpower'], ['metal', 15, 'materials'], ['iron', 15, 'iron'], ['oil', 10, 'oil'], ['elec', 10, 'electronics'], ['rare', 10, 'rare materials']].find(([k, lim]) => N0[k] < lim); return short ? ` You had $${fmt(N0.cash)}M but ran out of ${short[2]}: ${short[0] === 'mp' ? 'build Recruiting Offices early and capture populous provinces' : `build an Arms Industry in ${/^[aeio]/.test(MAIN_NAME[short[0]]) ? 'an' : 'a'} ${MAIN_NAME[short[0]]} city early, capture such a city, or buy it on the Market`}.` : ` You had $${fmt(N0.cash)}M unspent: next time, turn money into troops and research early.`; })(S.nations[PLAYER]) : ''}`.replace(/\s+/g, ' ').trim(); }
+  return `${S.overReason === 'time' ? `Day ${DAY_LIMIT} has ended. ${win ? `${S.nations[PLAYER].name} grew the most (+${growth(PLAYER)} score).` : `${S.nations[PLAYER].name} grew ${growth(PLAYER) >= 0 ? '+' : ''}${growth(PLAYER)}, behind the leader.`}` : ''} ${S.overReason === 'coalition' ? `Your coalition${blocOfView(PLAYER) ? `, the ${blocOfView(PLAYER).name},` : ''} dominates the world together.` : S.overReason && S.overReason !== 'time' ? `${S.overReason} has achieved world dominance.` : ''} ${!S.overReason ? (win ? `${S.nations[PLAYER].name} ${vpWin() ? `holds ${fmt(winHeld(PLAYER))} victory points (${fmt(winNeed(PLAYER))} to win)` : `controls ${mine} of ${G.landCount} land provinces`} and ${capsHeld(PLAYER)} capital${capsHeld(PLAYER) === 1 ? '' : 's'}. The world is yours.` : `${S.nations[PLAYER].name} has lost its last city.`) : ''}${!win && S.nations[PLAYER].cash > 200 ? (N0 => { const short = [['mp', 20, 'manpower'], ['metal', 15, 'materials'], ['iron', 15, 'iron'], ['oil', 10, 'oil'], ['elec', 10, 'electronics'], ['rare', 10, 'rare materials']].find(([k, lim]) => N0[k] < lim); return short ? ` You had $${fmt(N0.cash)}M but ran out of ${short[2]}: ${short[0] === 'mp' ? 'build Recruiting Offices early and capture populous provinces' : `build an Arms Industry in ${/^[aeio]/.test(MAIN_NAME[short[0]]) ? 'an' : 'a'} ${MAIN_NAME[short[0]]} city early, capture such a city, or buy it on the Market`}.` : ` You had $${fmt(N0.cash)}M unspent: next time, turn money into troops and research early.`; })(S.nations[PLAYER]) : ''}`.replace(/\s+/g, ' ').trim(); }
 function showEnd(quiet){
   const win = S.over === 'win';
   openModal(`<div class="mo mo-end ${win ? 'mo-win' : 'mo-lose'}"><i class="mo-pic" aria-hidden="true"></i><div class="mo-hd endhead">${flagHTML(PLAYER, 72, 'big')}<div class="mo-tt"><div class="eyebrow mo-lb">Iron Meridian: World War III</div><h1>${win ? 'Victory' : 'Defeat'}</h1><div class="mo-nat">${S.nations[PLAYER].name}</div></div></div></div>
@@ -19040,9 +19090,9 @@ function lbLater(){ if (lbLater.t || !LB.on) return; lbLater.t = setTimeout(() =
 ['wallet', 'games', 'profile'].forEach(ev => LOBBY.on(ev, lbLater));
 LOBBY.on('wallet', () => wcSync()); setInterval(() => { if (S && S.started) wcSync(); }, 30000);
 // the page's hooks into the data layer (docs/LOBBY.md 9.3)
-function lbSaved(ok){ try { if (!LOBBY.local || !S) return; const c = lbCur(), m = LOBBY.gameMeta(S, landNeed(PLAYER)); LOBBY.local.saved(c.id, c.key, m, ok); } catch (e) {} }
+function lbSaved(ok){ try { if (!LOBBY.local || !S) return; const c = lbCur(), m = LOBBY.gameMeta(S, winNeed(PLAYER), winHeld(PLAYER)); LOBBY.local.saved(c.id, c.key, m, ok); } catch (e) {} }
 function lbEnded(){ try { if (!LOBBY.local || !S) return; const c = lbCur();
-  const x = xpRec(), rec = LOBBY.recordOf(S, c.id, {vpNeed:landNeed(PLAYER), keptSave:c.key, xp:x && !x.dev ? x.xp : null, win:x ? x.winKind : null}); if (rec) LOBBY.local.ended(c.id, rec); } catch (e) {} }
+  const x = xpRec(), rec = LOBBY.recordOf(S, c.id, {vpNeed:winNeed(PLAYER), vp:winHeld(PLAYER), keptSave:c.key, xp:x && !x.dev ? x.xp : null, win:x ? x.winKind : null}); if (rec) LOBBY.local.ended(c.id, rec); } catch (e) {} }
 // ---- REPLAYS IN ARCHIVES (docs/LOBBY.md 10.8): the replay record is kept with the finished game; every Archives entry with one gets a Replay button
 // (on its row and in its sheet) that plays it over the lobby, without loading the game. Kept apart from the Archives rows' own markup: the rows get
 // their button after each render (lbRpRows), the sheet asks lbRpBtn.
