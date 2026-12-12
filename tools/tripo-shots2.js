@@ -41,7 +41,7 @@ else if (RT) GROUND.splice(0, GROUND.length, { at: 1160, u: { [RT]: 1 }, tri: fa
 const AIR3 = !!process.env.AIR3; let JETS = AIR3 ? [[1213, 'gem'], [1109, 'tripo'], [1161, 'hd']] : [[1109, 'tripo'], [1161, 'today']];
 // (round 7, AIRR=<type> (jet, asf, heli): five wings of that type, one per doctrine, each drawn with its doctrine's own Tripo sheet; files air-<type>-...)
 const AIRT = process.env.AIRR || 'jet', AP = process.env.AIRR ? 'air-' + AIRT : 'air';
-if (process.env.AIRR) JETS = [[1109, 'nato'], [1161, 'china'], [1213, 'export'], [1215, 'east'], [1048, 'europe']];
+if (process.env.AIRR) JETS = [[1109, 'nato'], [1161, 'china'], [1213, 'export'], [1215, 'east'], [1048, 'europe'], ...(process.env.AIRTODAY ? [[1078, 'today']] : [])];   // (AIRTODAY=1, part C: a sixth wing in today's look, for old next to new)
 const SHIPS = [{ at: SEA, u: { frig: 1 }, tri: true, label: 'Tripo frigate' }, { at: 3450, u: { frig: 1 }, tri: false, label: "Today's frigate" }];   // (two zones: two frigates in one zone show as one counter)
 // (round 7, SEAR=<type> (frig, sub): that type for each doctrine in its own sea zone near Turkey, today's in a sixth; each shot in turn; files sea-<type>-...)
 const ST = process.env.SEAR, SNAME = { frig: 'frigate', sub: 'submarine', crui: 'cruiser', carr: 'carrier' }[ST] || ST;
@@ -105,8 +105,12 @@ const shot = async (p, n, list) => { await p.screenshot({ path: path.join(SH, n)
         { const L = await p.evaluate(() => { const v = window.__labs || []; window.__labs = []; return v; }), fj = path.join(SH, 'labels.json'), J = fs.existsSync(fj) ? JSON.parse(fs.readFileSync(fj, 'utf8')) : {}; J[sn] = L; fs.writeFileSync(fj, JSON.stringify(J)); } }   // (where each force's label was drawn, css px: for cropping round it)
       await mode(p, ids.ground, null); await nolab(p); }
     // (PERFORCE=1, part C: each force in turn, centred, at hexPx 192, standing, moving and firing: <type>-<device>-f<i>[-move|-fire].jpg, i as in GROUND)
-    if (want('ground') && process.env.PERFORCE && !process.env.SPEED_ONLY) { for (let i = 0; i < GROUND.length; i++) { const [fx, fy] = await pos(p, ids.ground[i]);
-        for (const m of [null, 'move', 'fire']) { await cam(p, fx, fy - 2, 16, cxG, 0.55); await settle(p); await mode(p, ids.ground, m); await labels(p, GROUND, ids.ground, 16); await p.waitForTimeout(300);
+    if (want('ground') && process.env.PERFORCE && !process.env.SPEED_ONLY) { for (let i = 0; i < GROUND.length; i++) { const [fx, fy] = await P(p, GROUND[i].at);   // (the force's province: it stands at its centre)
+        // (then onto the force as drawn: in a city the forces stand round its centre; the page's test hook __im.TM.dbg has each figure's box)
+        await cam(p, fx, fy, 16, cxG, 0.55); await settle(p);
+        const [gx, gy] = await p.evaluate(([id, fx, fy, cx]) => { const im = window.__im, v = im.view, r = document.getElementById('map').getBoundingClientRect(); im.redraw(); const e = (im.TM && im.TM.dbg ? im.TM.dbg : []).find(q => q.ids.includes(id));
+          return e ? [fx + ((e.box[0] + e.box[2])/2 - r.width*cx)/v.s, fy + ((e.box[1] + e.box[3])/2 - r.height*0.55)/v.s] : [fx, fy]; }, [ids.ground[i], fx, fy, cxG]);
+        for (const m of [null, 'move', 'fire']) { await cam(p, gx, gy, 16, cxG, 0.55); await settle(p); await mode(p, ids.ground, m); await labels(p, GROUND, ids.ground, 16); await p.waitForTimeout(300);
           await shot(p, `${RT || 'ground'}-${dk}-f${i}${m ? '-' + m : ''}.jpg`, list); } }
       await mode(p, ids.ground, null); await nolab(p); }
     // THE TRANSPORT (owner 2026-12-09: "the 3 soldiers ride in it while moving, get out when stopped or fighting, and the vehicle stays parked behind
