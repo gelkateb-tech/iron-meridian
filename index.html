@@ -18010,17 +18010,17 @@ function devPanelHTML(){ const al = S.nations.filter(N => N.alive), U = UNITS[DE
   <div class="dv-s"><div class="dv-l">Effects test</div>${DEV_CFX.map(r => `<div class="dv-r">${r.map(([k, t]) => `<button class="dv-b" data-dev="cfx" data-k="${k}">${t}</button>`).join('')}</div>`).join('')}<div class="dv-r">${[['hit', 'Hit'], ['miss', 'Miss'], ['kill', 'Kill']].map(([k, t]) => `<button class="dv-b" data-dev="cfxv" data-k="${k}" aria-pressed="${(DEVUI.fxv || 'hit') === k}">${t}</button>`).join('')}</div><div class="dv-n">Each button places a real shooter of that type beside the selected province (or the middle of the view) and an enemy target force there (a frigate at sea for the warship), then fires: Hit flashes and shakes the target, Kill destroys it.</div></div>
   <div class="dv-s"><div class="dv-l">Strike effects</div>${DEV_FX.map(r => `<div class="dv-r">${r.map(([k, t]) => `<button class="dv-b" data-dev="wfx" data-k="${k}">${t}</button>`).join('')}</div>`).join('')}
     <div class="dv-n">At the selected province, else the map centre.</div></div>
-  <div class="dv-s"><div class="dv-l">Explosion examples</div><div class="dv-r"><button class="dv-t" data-dev="xb" aria-pressed="${FXW.xbOn()}"><i></i><span>New looks on real strikes and battles<small>Examples to choose from, this browser tab only (docs/EXPLOSIONS-EXAMPLES-1211.md)</small></span></button></div>
+  <div class="dv-s"><div class="dv-l">Explosions</div><div class="dv-r"><button class="dv-t" data-dev="xb" aria-pressed="${FXW.xbOn()}"><i></i><span>New explosion looks (the game's default)<small>Off: the earlier looks, to compare (this browser tab only; or open the page with ?fxb=0)</small></span></button></div>
     ${DEV_XB.map(r => `<div class="dv-r">${r.map(([k, t]) => `<button class="dv-b" data-dev="xbk" data-k="${k}">${t}</button>`).join('')}</div>`).join('')}
     <div class="dv-n">The new looks, at the selected province, else the map centre (switch on or not). Battle blasts fire from the left of the spot. Globe: the 10 December mock-up.</div></div>`; }
 // the explosion examples' buttons (docs/EXPLOSIONS-EXAMPLES-1211.md): each missile body and warhead, the battle blasts by the firing unit's kind, the globe mock-up
 const DEV_XB = [[['cm', 'Cruise'], ['ccm', 'Cruise chem.'], ['ncm', 'Cruise nuclear']], [['bm', 'Ballistic'], ['chem', 'Ballistic chem.'], ['nuc', 'Ballistic nuclear']],
-  [['icbm', 'ICBM (nuclear)'], ['globe', 'Globe']], [['exT', 'Tank cannon'], ['exI', 'Infantry fire'], ['exA', 'Artillery']], [['exN', 'Naval fire'], ['exF', 'Aircraft']]];
+  [['icbm', 'ICBM (nuclear)'], ['globe', 'Globe']], [['exT', 'Tank cannon'], ['exI', 'Infantry fire'], ['exA', 'Artillery']], [['exR', 'Rockets'], ['exH', 'Helicopter'], ['exB', 'Bombs']], [['exN', 'Naval fire'], ['exF', 'Aircraft hit']]];
 function devXb(k){ if (!S || !S.started) return; const p = sel.prov != null && sel.prov >= 0 && G.P[sel.prov] ? sel.prov : -1, [wx, wy] = p >= 0 ? [G.P[p].x, G.P[p].y] : screenToWorld(cw/2, ch/2);
   if (k === 'globe'){ if (!GLOBE || !GLOBE.ok()) return; if (!GLOBE.on()) GLOBE.enter('button'); setTimeout(() => { const c = GLOBE.xbLL();
       FXW.xbGlobe($('globe'), (lon, lat, alt) => GLOBE.xbProj(lon, lat, alt), [{k:'conv', lon:c.lon - 7, lat:c.lat + 4, at:0}, {k:'chem', lon:c.lon - 1, lat:c.lat - 5, at:900}, {k:'nuc', lon:c.lon + 8, lat:c.lat + 1, at:1800}]); }, 900); return; }
   const c = worldToCell(wx, wy), q = c >= 0 ? G.prov[c] : -1;
-  if (k[0] === 'e') FXW.xbStart(k, wx, wy, {force:true, sea:q >= 0 && G.P[q].sea, dir:0}); else FXW.xbStrike(k, wx, wy, {force:true, p:q >= 0 ? q : undefined}); }
+  if (k[0] === 'e') FXW.xbStart(k, wx, wy, {force:true, sea:q >= 0 && G.P[q].sea, dir:0}); else FXW.xbStrike({k}, wx, wy, {force:true, p:q >= 0 ? q : undefined}); }
 // the strike-effect test buttons: each fires one effect where the developer looks (the selected province, else the middle of the map)
 const DEV_CFX = [[['tank', 'Tank'], ['art', 'Artillery'], ['mlrs', 'Rockets']], [['inf', 'Infantry'], ['ship', 'Warship'], ['cruise', 'Cruise']], [['ballistic', 'Ballistic'], ['icbm', 'ICBM'], ['fighter', 'Fighter']],
   [['bomber', 'Bomber'], ['drone', 'Strike drone'], ['swarm', 'Swarm']], [['sam', 'Air defence: missile'], ['samd', 'Air defence: drone'], ['samw', 'Anti-drone: swarm']], [['recon', 'Recon (no fire)'], ['all', 'All in turn']]];
@@ -19488,8 +19488,7 @@ IM.on('fxMissile', E => { const m = E.m, P = G.P[m.to]; if (!booted || !(m.owner
   if (!E.hit){ const ia = E.by != null ? armyById(E.by) : null, seeI = ia && (ia.owner === PLAYER || armyVisible(ia, visibleSet(PLAYER))), F = G.P[m.from];   // (fx.js: the interceptor's streak meets the missile over its target; both burst)
     intercept(seeI ? dispPos(ia) : [P.x + 4, P.y + 3], [P.x, P.y], {kind:mslCar(m.k), from:!!seeI, aid:seeI ? ia.id : null, dir:Math.atan2(F.y - P.y, wdx(P.x, F.x))}); return; }
   const dealt = E.dealt, [ex, ey] = fxOff(P.x + (Math.random() - 0.5)*6, P.y + (Math.random() - 0.5)*4, 6);
-  /*@TEST*/if (FXW.xbOn()){ const F0 = G.P[m.from]; FXW.xbStrike(m.k, ex, ey, {p:m.to, from:F0 ? [F0.x, F0.y] : null}); } else/*@ENDTEST*/
-  wfxStrike({bm:'bm', ccm:'chem', chem:'chem', ncm:'ncm', nuc:'nuc'}[m.k] || 'cm', ex, ey, {p:m.to});   // the blast, its crater, the burning city, the shake and the boom (fx.js: chemical, nuclear; the Nuclear Cruise Missile's smaller)
+  const F0 = G.P[m.from]; FXW.strikeOf(m, ex, ey, {p:m.to, from:F0 ? [F0.x, F0.y] : null});   // the blast (its body and warhead: fx.js fxWarheadOf), its crater, the burning city, the shake and the boom
   if (dealt > 0) fx('dmg', m.to, {text:`−${dealt}`, color:'#ffb27a', wx:ex, wy:ey, dy:-20});   // (the number over the blast itself; no wreck fire: the burning city's smoke is enough)
   if (E.nb){ const vis = visibleSet(PLAYER); for (const [q, d] of E.nb) if (d >= 0.5 && (vis.has(q) || S.owner[q] === PLAYER || stationaryAt(q).some(b => b.owner === PLAYER))) fx('dmg', q, {text:`−${Math.round(d)}`, color:'#ffc98a', dy:-14}); } });   // (a nuclear strike: the number over each neighbouring province hit)
 IM.on('fxHaz', E => { if (!booted || !G.P[E.p] || !(S.owner[E.p] === PLAYER || stationaryAt(E.p).some(b => b.owner === PLAYER) || visibleSet(PLAYER).has(E.p))) return;   // each hour of a zone: the damage over the forces in it
@@ -19498,33 +19497,36 @@ IM.on('mslHit', E => { const m = E.m; if (!booted || !m || !(m.owner === PLAYER 
 IM.on('mslGone', E => { const m = E.m, P = G.P[m.to]; if (!booted || !P || !(m.owner === PLAYER || m.all || visibleSet(PLAYER).has(m.to))) return; FXM.airBurst(P.x, P.y - 9, 1.2); });   // (a chemical or nuclear missile that self-destructs: a small burst high over its target)
 // warheads the rules do not have yet (the ICBM) and cruise or ballistic ones by kind: IM.emit('fxWarhead', {kind, p, by})
 // shows the strike at province p (or at E.x, E.y) where the player struck or can see; IM.emit('fxBlast', {size:'S'|'M'|'L', p}) a combat blast
-IM.on('fxWarhead', E => { const P = G.P[E.p]; if (!booted || !P || !FXW_K[E.kind] || !(E.by === PLAYER || S.owner[E.p] === PLAYER || visibleSet(PLAYER).has(E.p))) return; FXW[FXW_K[E.kind]](E.x ?? P.x, E.y ?? P.y, {p:E.p}); });
+IM.on('fxWarhead', E => { const P = G.P[E.p]; if (!booted || !P || !FXW_K[E.kind] || !(E.by === PLAYER || S.owner[E.p] === PLAYER || visibleSet(PLAYER).has(E.p))) return; FXW.strikeOf({k:E.kind}, E.x ?? P.x, E.y ?? P.y, {p:E.p}); });
 IM.on('fxBlast', E => { const P = G.P[E.p]; if (!booted || !P || !visibleSet(PLAYER).has(E.p)) return; FXW.blast(E.size || 'M', ...fxOff(E.x ?? P.x, E.y ?? P.y, 4), {sea:P.sea}); });
 // the hourly step (rules/tick.js): battle numbers, hits, blasts, craters and shore fire where the player fights or can see; the wreck of a destroyed force
 // combat blasts, sized by class (small for infantry and drones, medium for vehicles, guns and aircraft, large for ships): each side of a battle
 // the player can see takes hits every hour, by its counter on the side that faces the enemy: one or two blasts of the size of what it mostly
 // fields as it loses strength, plus one for each kind of unit it lost (S.bt's running losses, read only, against what was already shown);
-// spread over the game hour (at most about 3.5 s), at most 6 a battle an hour (3 on Low or with the Battery saver)
-/*@TEST*/const XBM = new Map();   // (the explosion examples: each side's main kind of weapon, this hour)/*@ENDTEST*/
+// spread over the game hour (at most about 3.5 s), at most 6 a battle an hour (3 on Low or with the Battery saver). With the new looks (fx.js, on
+// unless ?fxb=0) each blast on a side shows the weapon of a side firing at it (fx.js xbBlastK), picked by firepower (count times attack, so a
+// mixed force shows each of its weapons in its share), fired from that side's direction (visual only: Math.random, never the rules' dice)
+const XBW = new Map();   // (each side's firepower by weapon, this hour)
 const BLOSS = new Map(), FXW_K = {cm:'cruise', bm:'ballistic', chem:'chemical', nuc:'nuclear', ncm:'nuclearCruise', icbm:'icbm'};
 const mainT = a => { let b = null, bv = 0; for (const t in a.u) if (a.u[t] > 0 && UNITS[t] && a.u[t]*UNITS[t].hp > bv){ bv = a.u[t]*UNITS[t].hp; b = t; } return b; };   // a force's main unit type (by hit points)
-const blastSize = t => { /*@TEST*/if (FXW.xbOn()) return FXW.xbBlastK(t, UNITS[t]);/*@ENDTEST*/ const U = UNITS[t]; return !U ? 'S' : U.cls === 'naval' ? 'L' : U.dr ? 'S' : U.cls === 'air' || U.cls === 'armored' || t === 'art' || t === 'sam' || t === 'maa' || t === 'jam' ? 'M' : 'S'; };
+const blastSize = t => { const U = UNITS[t]; return !U ? 'S' : U.cls === 'naval' ? 'L' : U.dr ? 'S' : U.cls === 'air' || U.cls === 'armored' || t === 'art' || t === 'sam' || t === 'maa' || t === 'jam' ? 'M' : 'S'; };
 function battleBlasts(p, owners, sides, lostBy){ const B = S.bt && S.bt[p], P = G.P[p]; if (!P) return; if (BLOSS.size > 600) BLOSS.clear();
   const cap = SET.fx !== 'high' || saverOn() ? 3 : 6, span = Math.min(3500, 850/(HOURS_PER_SEC[S.speed] || HOURS_PER_SEC[1])), jobs = [];
   owners.forEach((o, oi) => { const sz = [], bs = B && B.s[o], key = p + ':' + o;
-    if (bs && bs.lost){ const seen = BLOSS.get(key), same = seen && seen.h0 === B.h0, got = {L:0, M:0, S:0/*@TEST*/, I:0, A:0, T:0, F:0, N:0/*@ENDTEST*/};
+    if (bs && bs.lost){ const seen = BLOSS.get(key), same = seen && seen.h0 === B.h0, got = {L:0, M:0, S:0};
       for (const t in bs.lost){ const d = bs.lost[t] - (same ? seen.l[t] || 0 : 0); if (d > 0.2) got[blastSize(t)] += d; } BLOSS.set(key, {h0:B.h0, l:{...bs.lost}});
       for (const z in got) for (let i = 0; i < Math.min(2, Math.ceil(got[z] - 0.2)); i++) sz.push(z); }
-    const lost = lostBy ? lostBy[oi] || 0 : 0, W = {S:0, M:0, L:0/*@TEST*/, I:0, A:0, T:0, F:0, N:0/*@ENDTEST*/}; for (const a of sides.get(o) || []) for (const t in a.u) if (a.u[t] > 0 && UNITS[t]) W[blastSize(t)] += a.u[t]*UNITS[t].hp;
-    let main = W.L > 0 && W.L >= W.M*0.5 ? 'L' : W.M > W.S*0.6 ? 'M' : 'S';
-    /*@TEST*/if (FXW.xbOn()) main = W.N > 0 && W.N >= (W.T + W.A)*0.5 ? 'N' : ['T', 'A', 'F', 'I'].reduce((b, z) => W[z] > W[b] ? z : b, 'I'); XBM.set(o, main);/*@ENDTEST*/
+    const lost = lostBy ? lostBy[oi] || 0 : 0, W = {S:0, M:0, L:0}, XW = {}; for (const a of sides.get(o) || []) for (const t in a.u) if (a.u[t] > 0 && UNITS[t]){ W[blastSize(t)] += a.u[t]*UNITS[t].hp; const z = FXW.xbBlastK(t, UNITS[t]); XW[z] = (XW[z] || 0) + a.u[t]*(UNITS[t].atk || 0); }
+    const main = W.L > 0 && W.L >= W.M*0.5 ? 'L' : W.M > W.S*0.6 ? 'M' : 'S'; XBW.set(o, XW);
     for (let i = 0, n = lost >= 0.3 ? (lost >= 4 ? 2 : 1) : 0; i < n; i++) sz.push(main);   // the hits it takes
     const c = CLPOS.get(key) || [P.x, P.y], fo = owners.find(q => q !== o && CLPOS.has(p + ':' + q)), f = fo != null ? CLPOS.get(p + ':' + fo) : null;
     const at = f ? [c[0] + (f[0] - c[0])*0.3, c[1] + (f[1] - c[1])*0.3] : c;   // (a third of the way towards the enemy's counter)
-    sz.forEach(z => jobs.push([z, at/*@TEST*/, o, f ? Math.atan2(at[1] - f[1], wdx(f[0], at[0])) : null/*@ENDTEST*/])); });
-  /*@TEST*/if (FXW.xbOn()) for (const J of jobs){ const fo = owners.find(q => q !== J[2] && XBM.has(q)); if (fo != null){ const z = XBM.get(fo); J[0] = z === 'F' ? 'A' : z; } } XBM.clear();   // (the examples: the blasts on a side show the weapon of the side firing at it, from its direction; aircraft and drones: their bombs and rockets burst like shells)/*@ENDTEST*/
+    sz.forEach(z => jobs.push([z, at, o, f ? Math.atan2(at[1] - f[1], wdx(f[0], at[0])) : null])); });
+  if (FXW.xbOn()) for (const J of jobs){ const foes = owners.filter(q => q !== J[2] && XBW.has(q)), XW = foes.length ? XBW.get(foes[Math.floor(Math.random()*foes.length)]) : null;   // (a side firing at this one; its weapon by firepower)
+    let tot = 0; for (const z in XW || {}) tot += XW[z]; if (!(tot > 0)) continue; let u = Math.random()*tot; for (const z in XW){ u -= XW[z]; if (u <= 0){ J[0] = z; break; } } }
+  XBW.clear();
   for (let i = jobs.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i + 1)); [jobs[i], jobs[j]] = [jobs[j], jobs[i]]; }   // (both sides' blasts mixed through the hour)
-  jobs.slice(0, cap).forEach(([z, at, , dir], i, J) => fxLater(i*span/J.length + Math.random()*span*0.25/J.length, () => FXW.blast(z, ...fxOff(at[0] + (Math.random() - 0.5)*5, at[1] + (Math.random() - 0.5)*3, 2), {sea:P.sea/*@TEST*/, dir:dir ?? undefined/*@ENDTEST*/}))); }
+  jobs.slice(0, cap).forEach(([z, at, , dir], i, J) => fxLater(i*span/J.length + Math.random()*span*0.25/J.length, () => FXW.blast(z, ...fxOff(at[0] + (Math.random() - 0.5)*5, at[1] + (Math.random() - 0.5)*3, 2), {sea:P.sea, dir:dir ?? undefined}))); }
 IM.on('fxBattle', (p, owners, sides, list) => { const showFx = owners.includes(PLAYER) || visibleSet(PLAYER).has(p), lostBy = []; fpBattle(p, owners, sides, showFx);
   if (showFx) owners.forEach((o, i) => { lostBy[i] = sides.get(o).reduce((s0, a) => s0 + Math.max(0, (a._h || 0) - effHP(a)), 0); });   // (the round's losses: each side's own fight label shows them, fightPills; the floating "−N" by the counters is gone)
   if (showFx && booted){ battleBlasts(p, owners, sides, lostBy); for (const a of list) if ((a._h || 0) - effHP(a) > 0.2) unitHit(a.id); }   // (fx.js: a hit force flashes red; no shake)   // the hour's hits: a blast for each kind of unit lost, sized by its class (the only blasts of the hour: no drawn discs or sprite pops beside them)
