@@ -1,0 +1,1 @@
+Change: start the social pictures and clips NOW, alongside the merge, don't wait for it. Use the newest look you already have (v85 textured cities, new 3D units, the explosion examples). Anything that changes after the merge can be redone later.
