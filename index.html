@@ -4486,12 +4486,57 @@ const BADGE_INF = new Set(['inf', 'para', 'spec', 'at', 'mar']);   // owner, 202
 const AIR_ICON = new Set(['jet', 'asf']), AIRIMG = [new Image(), new Image()]; let airOk = false;
 AIRIMG[0].src = 'assets/art/ic-air.webp'; AIRIMG[1].src = 'assets/art/ic-air@2x.webp';
 Promise.all(AIRIMG.map(im => im.decode ? im.decode().then(() => 1, () => 0) : 0)).then(r => { if (r[0] && r[1]){ airOk = true; UICONN.clear(); try { UCC.clear(); redraw(); } catch (e) {} } });
-function uiconNavy(t, W){ const k = BADGE_INF.has(t) ? 'inf' : t === 'reb' ? 'reb' : uiconKey(t), key = k + '|' + W; let c = UICONN.get(key); if (c) return c; if (UICONN.size > 300) UICONN.clear();
+// ---- unit family tag symbols (owner 2026-12-11, map markers): one symbol per family on the badge's white tag. Today's look stays the default; ?tags=A|B|C shows
+// that option for every family below, ?tags=inf:A,armour:C,heavy:B picks per family. Fighters (jet, asf: the picture ic-air) and ships (the Tripo session) are not touched.
+// The options are code drawings in a 100 x 100 box (navy on the white tag), for the owner to choose from; nothing here is final.
+const TAG_FAM = {inf:'inf', para:'inf', spec:'inf', at:'inf', mar:'inf', mrif:'inf', tank:'armour', ifv:'armour', mgrd:'armour', art:'art', mlrs:'art', sam:'ad', maa:'ad', mmad:'ad', jam:'ew', heli:'heli',
+  bomb:'heavy', bomb2:'heavy', stealth:'heavy', awacs:'heavy', mpa:'heavy', drone:'drone', drone4:'drone', sdrone:'drone', swarm:'drone', mdrn:'drone'};
+const TAG_NAMES = {inf:'Infantry', armour:'Armour', art:'Artillery', ad:'Air defence', ew:'Electronic warfare', heli:'Helicopters', heavy:'Heavies (bombers, stealth, AWACS, naval patrol)', drone:'Drones'};
+const TAGS = (() => { const P = s => new Path2D(s), NV = NAVY;
+  const fill = (g, d) => { g.fillStyle = NV; g.fill(P(d)); }, line = (g, w, d, cap = 'round') => { g.lineWidth = w; g.lineCap = cap; g.lineJoin = 'round'; g.strokeStyle = NV; g.stroke(P(d)); };
+  const circ = (g, x, y, r, col = NV) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill(); }, ring = (g, x, y, r, w, col = NV) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.stroke(); };
+  const rect = (g, x, y, w, h, col = NV) => { g.fillStyle = col; g.fillRect(x, y, w, h); }, rrect = (g, x, y, w, h, r, col = NV) => { g.fillStyle = col; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+  const rot = (g, x, y, a, f) => { g.save(); g.translate(x, y); g.rotate(a*Math.PI/180); f(); g.restore(); };
+  const star = (g, x, y, R, r, col) => { g.fillStyle = col; g.beginPath(); for (let i = 0; i < 10; i++){ const a = -Math.PI/2 + i*Math.PI/5, q = i % 2 ? r : R; g.lineTo(x + Math.cos(a)*q, y + Math.sin(a)*q); } g.closePath(); g.fill(); };
+  const WH = '#ffffff';
+  return {
+  inf:{ A:g => { fill(g, 'M31 36 C31 12 69 12 69 36 L78 41 L22 41Z'); g.fillStyle = NV; g.beginPath(); g.ellipse(50, 50, 11, 9, 0, 0, Math.PI*2); g.fill(); fill(g, 'M16 92 C16 66 32 58 50 58 C68 58 84 66 84 92Z'); line(g, 4, 'M30 66 L50 80 L70 66', 'butt'); },   // a soldier: helmet, face, shoulders
+        B:g => { line(g, 14, 'M14 50 L50 22 L86 50', 'butt'); line(g, 14, 'M14 80 L50 52 L86 80', 'butt'); },   // two rank chevrons
+        C:g => { ring(g, 50, 50, 40, 7); star(g, 50, 52, 27, 11, NV); } },   // a star in a ring
+  armour:{ A:g => { rrect(g, 8, 58, 84, 24, 10); [22, 36, 50, 64, 78].forEach(x => circ(g, x, 70, 4.6, WH)); fill(g, 'M30 58 L36 38 L64 38 L72 58Z'); rect(g, 64, 43, 30, 7); },   // a tank from the side
+           B:g => { rrect(g, 12, 20, 17, 72, 6); rrect(g, 71, 20, 17, 72, 6); rrect(g, 31, 30, 38, 56, 5); circ(g, 50, 60, 17, WH); circ(g, 50, 60, 13.5); circ(g, 50, 60, 4, WH); rect(g, 46.5, 4, 7, 48); },   // from above: tracks, hull, turret and a long barrel
+           C:g => { g.lineWidth = 8; g.lineJoin = 'round'; g.strokeStyle = NV; g.beginPath(); for (let i = 0; i < 6; i++){ const a = Math.PI/6 + i*Math.PI/3; g.lineTo(50 + Math.cos(a)*40, 50 + Math.sin(a)*40); } g.closePath(); g.stroke(); circ(g, 50, 62, 15); rect(g, 44, 14, 12, 50); } },   // an armour plate (hexagon) with a gun
+  art:{ A:g => { rot(g, 0, 0, 0, () => { g.lineWidth = 11; g.lineCap = 'round'; g.strokeStyle = NV; g.beginPath(); g.moveTo(26, 58); g.lineTo(88, 20); g.stroke(); });
+          fill(g, 'M14 50 L40 50 L46 76 L12 76Z'); circ(g, 40, 78, 15); circ(g, 40, 78, 5.5, WH); line(g, 7, 'M40 78 L8 90'); },   // a howitzer: raised barrel, shield, wheel, trail
+        B:g => { fill(g, 'M50 6 C63 22 66 34 66 46 L66 82 L34 82 L34 46 C34 34 37 22 50 6Z'); rect(g, 34, 54, 32, 5, WH); rect(g, 34, 66, 32, 5, WH); rrect(g, 28, 84, 44, 10, 3); },   // a shell
+        C:g => { rot(g, 50, 50, 40, () => { rrect(g, -6, -42, 12, 84, 5); rect(g, -9, 18, 18, 8, WH); }); rot(g, 50, 50, -40, () => { rrect(g, -6, -42, 12, 84, 5); rect(g, -9, 18, 18, 8, WH); }); circ(g, 50, 54, 14, WH); circ(g, 50, 54, 9); } },   // crossed cannon
+  ad:{ A:g => { rot(g, 46, 52, -35, () => { g.fillStyle = NV; g.beginPath(); g.arc(0, 0, 30, 0, Math.PI); g.closePath(); g.fill(); rect(g, -2.5, -26, 5, 26); circ(g, 0, -28, 5.5); });
+          line(g, 9, 'M46 62 L46 84'); rrect(g, 26, 84, 40, 9, 3); line(g, 5, 'M72 22 A24 24 0 0 1 84 46'); line(g, 5, 'M68 8 A40 40 0 0 1 90 44'); },   // a radar dish with its beam
+        B:g => { line(g, 8, 'M10 84 A40 40 0 0 1 90 84'); fill(g, 'M50 18 L59 36 L59 70 L41 70 L41 36Z'); fill(g, 'M41 52 L28 72 L41 68Z'); fill(g, 'M59 52 L72 72 L59 68Z'); },   // a missile under a dome
+        C:g => { ring(g, 50, 50, 30, 7); [0, 90, 180, 270].forEach(a => rot(g, 50, 50, a, () => rect(g, -3.5, -46, 7, 22))); circ(g, 50, 50, 8); } },   // a gun-sight
+  ew:{ A:g => { line(g, 8, 'M50 38 L50 90'); circ(g, 50, 30, 8); [20, 34].forEach(r => { line(g, 5, `M${50 - r*0.87} ${30 - r*0.5} A${r} ${r} 0 0 0 ${50 - r*0.87} ${30 + r*0.5}`); line(g, 5, `M${50 + r*0.87} ${30 - r*0.5} A${r} ${r} 0 0 1 ${50 + r*0.87} ${30 + r*0.5}`); }); rrect(g, 30, 88, 40, 6, 2); },   // a mast sending out waves
+        B:g => { line(g, 9, 'M6 50 C16 14 30 14 38 50 C46 86 60 86 68 50 C73 28 83 22 94 36'); line(g, 4, 'M6 50 L94 50'); },   // a jagged signal wave
+        C:g => { ring(g, 50, 50, 36, 7); ring(g, 50, 50, 20, 5); circ(g, 50, 50, 7); rot(g, 50, 50, -45, () => { rect(g, -50, -4.5, 100, 9, WH); rect(g, -42, -3.2, 84, 6.4); }); } },   // waves struck through
+  heli:{ A:g => { g.fillStyle = NV; g.beginPath(); g.ellipse(42, 56, 25, 17, 0, 0, Math.PI*2); g.fill(); fill(g, 'M58 50 L92 44 L92 54 L60 64Z'); fill(g, 'M84 30 L94 30 L94 52 L86 52Z'); rect(g, 8, 26, 78, 5); rect(g, 39, 28, 5, 14); line(g, 5, 'M20 82 L66 82'); line(g, 4, 'M32 68 L30 82'); line(g, 4, 'M54 70 L56 82'); },   // a helicopter from the side
+        B:g => { ring(g, 50, 50, 40, 4); rot(g, 50, 50, 30, () => rrect(g, -42, -5, 84, 10, 5)); rot(g, 50, 50, 120, () => rrect(g, -42, -5, 84, 10, 5)); circ(g, 50, 50, 11); circ(g, 50, 50, 4, WH); },   // the rotor from above
+        C:g => { rect(g, 6, 22, 88, 6); rect(g, 47, 26, 6, 14); rrect(g, 28, 38, 44, 36, 17); rrect(g, 37, 45, 26, 14, 6, WH); rect(g, 18, 82, 64, 5); rect(g, 30, 72, 5, 12); rect(g, 65, 72, 5, 12); } },   // a helicopter nose-on
+  heavy:{ A:g => { fill(g, 'M50 5 C56 14 57 28 57 46 L57 78 L68 90 L32 90 L43 78 L43 46 C43 28 44 14 50 5Z'); fill(g, 'M43 38 L4 47 L4 56 L43 54Z'); fill(g, 'M57 38 L96 47 L96 56 L57 54Z'); [14, 26, 74, 86].forEach(x => rrect(g, x - 4, 34, 8, 22, 3)); },   // a four-engined bomber from above
+          B:g => { fill(g, 'M50 14 L97 66 L97 74 L76 66 L63 78 L50 70 L37 78 L24 66 L3 74 L3 66Z'); rect(g, 47, 34, 6, 20, WH); },   // a flying wing
+          C:g => { fill(g, 'M50 22 L58 6 L65 6 L58 32Z'); g.fillStyle = NV; g.beginPath(); g.ellipse(50, 52, 13, 19, 0, 0, Math.PI*2); g.fill(); rrect(g, 4, 46, 92, 9, 4); [19, 33, 67, 81].forEach(x => rrect(g, x - 5, 52, 10, 22, 4)); rrect(g, 44, 36, 12, 8, 4, WH); } },   // a heavy seen head-on: wing, four engines, tail
+  drone:{ A:g => { line(g, 6, 'M24 24 L76 76'); line(g, 6, 'M76 24 L24 76'); [[22, 22], [78, 22], [22, 78], [78, 78]].forEach(([x, y]) => { ring(g, x, y, 14, 5); circ(g, x, y, 3.5); }); rrect(g, 36, 36, 28, 28, 9); circ(g, 50, 50, 5, WH); },   // a quadcopter
+          B:g => { fill(g, 'M50 10 C54 20 55 34 55 52 L55 72 L72 92 L67 95 L50 84 L33 95 L28 92 L45 72 L45 52 C45 34 46 20 50 10Z'); fill(g, 'M45 38 L2 46 L2 52 L45 50Z'); fill(g, 'M55 38 L98 46 L98 52 L55 50Z'); circ(g, 50, 20, 7.5); },   // a slim long-winged drone with a V tail
+          C:g => { g.lineWidth = 7; g.strokeStyle = NV; g.stroke(P('M5 50 Q50 6 95 50 Q50 94 5 50Z')); circ(g, 50, 50, 17); circ(g, 50, 50, 6.5, WH); } },   // a watching eye
+  }; })();
+const TAGSEL = (() => { const m = typeof location !== 'undefined' && /[?&]tags=([^&#]*)/i.exec(location.search); if (!m) return null; const v = decodeURIComponent(m[1]), o = {};
+  if (/^[abc]$/i.test(v)){ for (const f of Object.keys(TAGS)) o[f] = v.toUpperCase(); } else for (const q of v.split(',')){ const [f, l] = q.split(':'); if (TAGS[f] && /^[abc]$/i.test(l || '')) o[f] = l.toUpperCase(); }
+  return Object.keys(o).length ? o : null; })();
+function uiconNavy(t, W, opt){ const k = BADGE_INF.has(t) ? 'inf' : t === 'reb' ? 'reb' : uiconKey(t), fam = TAG_FAM[t], op = opt === undefined ? (fam && TAGSEL && TAGSEL[fam]) || null : opt, tg = fam && op && TAGS[fam] && TAGS[fam][op], key = k + '|' + W + (tg ? '|' + fam + op : ''); let c = UICONN.get(key); if (c) return c; if (UICONN.size > 300) UICONN.clear();
   c = document.createElement('canvas'); c.width = c.height = Math.max(1, W); const g = c.getContext('2d');
   const helmet = () => { g.fillStyle = NAVY; g.fill(new Path2D('M12 62 C12 35 31 17 55 17 C78 17 91 35 91 56 L96 66 L80 66 C70 61 32 61 12 62 Z'));
     g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke(new Path2D('M20 57 C40 53 64 53 84 59'));
     g.strokeStyle = NAVY; g.lineWidth = 6; g.stroke(new Path2D('M33 64 C33 80 47 87 59 81 L66 66')); };
-  if (k === 'inf'){ g.scale(W/100, W/100); helmet(); }
+  if (tg){ g.scale(W/100, W/100); tg(g); }   // (a family tag option: ?tags=, owner 2026-12-11)
+  else if (k === 'inf'){ g.scale(W/100, W/100); helmet(); }
   else if (t === 'reb'){ g.scale(W/100, W/100); rifleX(g, NAVY, '#ffffff'); }   // rebels: the crossed rifles (rebBadgeBand has the same emblem in white)
   else if (airOk && AIR_ICON.has(k)){ const im = AIRIMG[W > 64 ? 1 : 0]; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, W, W); }
   else { const B = uiconBox(t), bw = Math.max(1, B[2] - B[0]), bh = Math.max(1, B[3] - B[1]), f = W/Math.max(bw, bh); g.scale(f, f); g.translate(-B[0] + (Math.max(bw, bh) - bw)/2, -B[1] + (Math.max(bw, bh) - bh)/2); g.fillStyle = NAVY; g.fill(uiconPath(t)); }
@@ -4597,10 +4642,10 @@ HOURS_PER_SEC.push(16/15, 50/15, 100/15);
 // Battery saver: on by default on phones and tablets (a coarse pointer or a small screen), off on desktops; saved settings without it get the default
 const SAVER_DEF = (() => { try { return matchMedia('(pointer: coarse)').matches || Math.max(screen.width, screen.height) <= 1024; } catch (e) { return false; } })();
 const FX_DEF = (() => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600 ? 'low' : 'high'; } catch (e) { return 'high'; } })();   // Effects: Low on a phone, High elsewhere
-const SET = {vol:0.35, toasts:'all', fx:FX_DEF, mslQuick:false, shake:true, fxSnd:true, paper:true, cb:false, ui:100, motion:'full', music:true, cityLights:true, provLines:true, models:true, shipRoutes:true, mapMode:'political', ovlRel:false, ovlSup:false, saver:SAVER_DEF, tipsOff:false, tipSeen:{}};
+const SET = {vol:0.35, toasts:'all', fx:FX_DEF, mslQuick:false, shake:true, fxSnd:true, paper:true, cb:false, ui:100, motion:'full', music:true, cityLights:true, provLines:true, models:true, mapMode:'political', ovlRel:false, ovlSup:false, saver:SAVER_DEF, tipsOff:false, tipSeen:{}};
 try { Object.assign(SET, JSON.parse(localStorage.getItem('iron-meridian-settings') || '{}')); } catch (e) {}
 if (!SET.tipSeen || typeof SET.tipSeen !== 'object') SET.tipSeen = {};
-if (!SET.shipPick) SET.shipRoutes = true;   // Shipping routes on by default (owner 2026-12-10): a stored Off from before is the old default (any setting changed stored it), so it turns on once; an On or Off tapped since is kept (shipPick)
+delete SET.shipRoutes; delete SET.shipPick;   // (cargo ships are always on, owner 2026-12-11: the old Shipping routes setting, on or off, is dropped from old saved settings)
 if (!SET.fxPick){ let had = false; try { had = 'fx' in (JSON.parse(localStorage.getItem('iron-meridian-settings') || '{}') || {}); } catch (e) {} if (had) SET.fxPick = true; else SET.fx = FX_DEF; }   // (a stored Effects setting is the player's choice; none stored: the device's default)
 // the map's own detail (terrain detail, coast, sea, weather, the figures' budget) is lightened only by an Effects setting chosen by hand: a phone's
 // default Low thins the effects, not the map
@@ -7089,7 +7134,7 @@ function drawConvoys(now, vis){ if (!S.convoys || !S.convoys.length || view.s*HS
     const g = cvGeo(c), sg = tt*g.L, al = Math.min(1, tt/0.06, (1 - tt)/0.06)*trDryFade(g, sg); if (al <= 0.02) continue;
     const [wx, wy, ang] = trAt(g, sg), hexPx = view.s*HS0, Lh = trLen(hexPx)/view.s*0.5, hx = Math.cos(ang)*Lh, hy = Math.sin(ang)*Lh;
     if (!isWet(wx, wy, 96) || !isWet(wx + hx, wy + hy) || !isWet(wx - hx, wy - hy)) continue; const [x, y] = toScreen(wx, wy); if (S.speed && !gOver()) animAmb();
-    if (x < -80 || y < -80 || x > cw + 80 || y > ch + 80) continue; if (tradeOn()) tradeShip(x, y, ang, mapCol(c.owner), al, hexPx, trKind(c.t0*7 + c.owner*3 + c.route[0])); } }
+    if (x < -80 || y < -80 || x > cw + 80 || y > ch + 80) continue; const tf = tradeOn(); if (tf > 0.01) tradeShip(x, y, ang, mapCol(c.owner), al*tf, hexPx, trKind(c.t0*7 + c.owner*3 + c.route[0])); } }
 /* ---- drawing: dashed lanes over the sea (along the roads for land routes) and cargo convoys moving on them ---- */
 var TRD = {ver:-1, S:null, sea:null, mine:null, cut:null, land:null, geo:new Map()};
 function trGeo(r){ const D = r.kind === 'sea' && r.bs0 === 'det' ? trDetour(r) : null, dt = D && D.det ? D.track : null;
@@ -7189,12 +7234,12 @@ function drawTradeLanes(now){ if (!S.trade || !S.trade.routes.length) return; co
         if (r.bs0 === 'cut') trPathAddSea(blk, g);
         trPathAddRange(feed, g, Math.max(0, g.s0 - 12), g.s0); trPathAddRange(feed, g, g.s1, Math.min(g.L, g.s1 + 12)); } }   // (feed: a faint spur on toward each port)
     Object.assign(TRD, {sea, mine, cut, land, feed, det, paused, blk, nblk:T.routes.some(r => r.bs0 === 'cut')}); }
-  const z = Math.max(0.75, Math.min(1.5, hexPx/12)), a0 = Math.max(0.5, Math.min(1, hexPx/8));
-  if (!tradeOn()){ ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'butt';   // routes hidden: only the blockaded ones (red, cut; orange, the detours)
+  const z = Math.max(0.75, Math.min(1.5, hexPx/12)), a0 = Math.max(0.5, Math.min(1, hexPx/8)), tf = tradeOn(); if (tf <= 0.01) return;   // (fully zoomed out: no lane lines at all)
+  if (!lanesOn()){ ctx.save(); ctx.globalAlpha = tf; ctx.lineJoin = 'round'; ctx.lineCap = 'butt';   // routes hidden: only the blockaded ones (red, cut; orange, the detours)
     ctx.setLineDash([11*z*px, 5*z*px]); ctx.lineWidth = 2.1*z*px; ctx.strokeStyle = `rgba(255,164,64,${0.88*a0})`; ctx.stroke(TRD.det);
     if (TRD.nblk){ animAmb(); ctx.setLineDash([4*z*px, 5*z*px]); ctx.lineDashOffset = -((now/90) % 9)*z*px; ctx.lineWidth = 1.8*z*px; ctx.strokeStyle = `rgba(236,96,80,${0.75*a0})`; ctx.stroke(TRD.blk); }
     ctx.restore(); return; }
-  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
+  ctx.save(); ctx.globalAlpha = tf; ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
   ctx.setLineDash([3*z*px, 4*z*px]); ctx.lineWidth = 1.2*z*px; ctx.strokeStyle = `rgba(206,226,234,${0.15*a0})`; ctx.stroke(TRD.feed);
   ctx.setLineDash([6*z*px, 6*z*px]); ctx.lineWidth = 1.3*z*px; ctx.strokeStyle = `rgba(196,222,232,${0.34*a0})`; ctx.stroke(TRD.sea);
   ctx.strokeStyle = `rgba(214,190,120,${0.5*a0})`; ctx.stroke(TRD.land);
@@ -7214,7 +7259,10 @@ const trLen = hexPx => Math.max(Math.min(30, Math.max(14, hexPx*1.6)), hexPx*0.4
 // picture at 0.68), 2 small (the picture at 0.55), then a code-drawn coaster and a tanker
 const TRKIND = [['big', 1], ['big', 1], ['big', 1], ['big', 1], ['mid', 0.68], ['mid', 0.68], ['small', 0.55], ['small', 0.55], ['coaster', 0.6], ['tanker', 0.82]];
 const trKind = n => TRKIND[(Math.imul((n | 0) + 1, 2654435761) >>> 16) % 10];
-const TRSH = {n:0, ask:0, kinds:{}}, TRSHCAP = 36;   // (ask: the ships asked for this frame, the cap's cut included: the tests' count)
+// The ships a frame: TRSHCAP is the most tradeShip draws, trBudget(hexPx) the number drawTrade aims for: 36 close in, up to 110 zoomed out, where the lanes are many and short on the
+// screen and 36 left most of them empty. They are spread over the lanes (each lane keeps its first ship, then an even share, evenly spaced along it), from last frame's count of the ships
+// that could be drawn (TRSH.candP) and of the lanes they sail on (lanesP), so a ship stays where it is as you zoom and does not jump.
+const TRSH = {n:0, ask:0, kinds:{}, cand:0, lanes:0, candP:0, lanesP:0}, TRSHCAP = 120, trBudget = hexPx => Math.round(36 + 74*Math.max(0, Math.min(1, (18 - hexPx)/9)));   // (ask: the ships asked for this frame, the cap's cut included: the tests' count)
 function tradeShip(x, y, ang, col, al, hexPx, kd){ TRSH.ask++; if (TRSH.n >= TRSHCAP) return 0; kd = kd || TRKIND[0]; const L = trLen(hexPx)*kd[1], fa = Math.min(1, (hexPx - 5.5)/3.5)*al; if (fa <= 0.02) return 0; TRSH.n++; TRSH.kinds[kd[0]] = (TRSH.kinds[kd[0]] || 0) + 1;
   ctx.save(); ctx.globalAlpha *= fa; const drawn = kd[0] === 'coaster' || kd[0] === 'tanker';
   if (drawn || !airPic('cargo', x, y, L/1.536, ang, [L*0.05, L*0.09])){ const ic = trShipIcon(col, drawn ? kd[0] : 'cargo'), L2 = L*0.8, w2 = L2*(kd[0] === 'tanker' ? 0.36 : kd[0] === 'coaster' ? 0.44 : 0.4); ctx.translate(x, y); ctx.rotate(ang + Math.PI/2); ctx.drawImage(ic, -w2/2, -L2/2, w2, L2); }
@@ -7241,9 +7289,9 @@ function blkIcon(x, y, k, cut, lab){ if (x < -30 || y < -30 || x > cw + 30 || y 
 // the reach of every blockading fleet you can see (world space): a dashed circle, red for a foe's, amber for yours and your allies'
 // the sea lanes (MAP-3, rules/map.js netOf): the network warships sail on, shown faintly while a force with ships, or one at sea, is selected
 // (its route line then runs along them, legGeom); hidden otherwise, so the sea stays clean
-function drawSeaLanes(){ const a = sel.army !== null ? armyById(sel.army) : null; if (!a || a.air || a.fly || a.owner !== PLAYER) return;
+function drawSeaLanes(){ const a = sel.army !== null ? armyById(sel.army) : null; if (!a || a.air || a.fly || a.owner !== PLAYER) return; const tf = tradeOn(); if (tf <= 0.01) return;   // (not fully zoomed out)
   if (!(shipsN(a) > 0 || G.P[a.at].sea || (a.to !== null && G.P[a.to].sea))) return; const ND = netDraw(); if (!ND) return; const px = 1/view.s, hexPx = view.s*HS0;
-  const L = ND.lanesAll(), w = hexPx < 10 ? 1.1 : 1.4; ctx.save(); ctx.strokeStyle = 'rgba(3,10,14,.32)'; ctx.lineWidth = (w + 2)*px; ctx.stroke(L);
+  const L = ND.lanesAll(), w = hexPx < 10 ? 1.1 : 1.4; ctx.save(); ctx.globalAlpha *= tf; ctx.strokeStyle = 'rgba(3,10,14,.32)'; ctx.lineWidth = (w + 2)*px; ctx.stroke(L);
   ctx.strokeStyle = 'rgba(160,222,240,.6)'; ctx.lineWidth = w*px; ctx.setLineDash([6*px, 4*px]); ctx.stroke(L); ctx.setLineDash([]); ctx.restore(); }
 function drawBlockZones(now){ if (!S.armies.some(a => a.blk)) return; const vis = visibleSet(PLAYER), px = 1/view.s;
   for (const a of S.armies){ if (!a.blk || a.to !== null || a.sail || a.air || a.fly || !G.P[a.at].sea || !count(a)) continue; const km = fleetKm(a); if (!km || !(a.owner === PLAYER || friendly(PLAYER, a.owner) || knowA(a, vis))) continue;
@@ -7336,7 +7384,7 @@ var CHKD = {ver:-1, S:null, m:new Map()};
 function drawChokes(now){ const hexPx = view.s*HS0; if (hexPx < 8 || !G) return; const T = S.trade;
   if (T && (CHKD.ver !== T.ver || CHKD.S !== S)){ CHKD = {ver:T.ver, S, m:new Map()}; const bl = trBlks(); if (bl.length) for (const q of chokes()) if (bl.some(b => Math.hypot(b.x - q.x, b.y - q.y)/KM_W <= CHOKE_KM) && chokeClosed(q, bl)) CHKD.m.set(q.k, 1); }
   const a = Math.min(1, (hexPx - 8)/4), f = Math.round(10.5*Math.max(1, Math.min(1.35, hexPx/16))); ctx.save(); ctx.font = `italic 600 ${f}px ${BODY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const on = tradeOn(); for (const q of chokes()){ const [x, y] = toScreen(q.x, q.y); if (x < -120 || y < -20 || x > cw + 120 || y > ch + 20) continue; const shut = CHKD.m.has(q.k); if (!on && !shut) continue;   // (names while routes show; a closed one always)
+  const on = lanesOn() > 0.5; for (const q of chokes()){ const [x, y] = toScreen(q.x, q.y); if (x < -120 || y < -20 || x > cw + 120 || y > ch + 20) continue; const shut = CHKD.m.has(q.k); if (!on && !shut) continue;   // (names while routes show; a closed one always)
     const t = shut ? `${q.name} · closed` : q.name, ty = y + 24;
     ctx.globalAlpha = a; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(4,10,16,.75)'; ctx.strokeText(t, x, ty); ctx.fillStyle = shut ? '#ff9c8c' : 'rgba(186,220,236,.92)'; ctx.fillText(t, x, ty);
     ctx.globalAlpha = a*0.9; ctx.beginPath(); ctx.arc(x, y, 2.4, 0, Math.PI*2); ctx.fillStyle = shut ? '#ff6b5a' : 'rgba(186,220,236,.9)'; ctx.fill(); }
@@ -7344,7 +7392,8 @@ function drawChokes(now){ const hexPx = view.s*HS0; if (hexPx < 8 || !G) return;
 // screen-space convoys: small ship icons at mid zoom, the cargo-ship picture at close zoom, dots at world zoom
 function drawTrade(now, vis){ if (!S.trade || !S.trade.routes.length) return; const T = S.trade, hexPx = view.s*HS0, live = S.speed && !gOver() ? acc : 0, t = S.hour + live;
   const vx0 = -view.x/view.s - 40, vy0 = -view.y/view.s - 40, vx1 = (cw - view.x)/view.s + 40, vy1 = (ch - view.y)/view.s + 40;
-  const close = hexPx >= 26, mid = hexPx >= 5.5, k = Math.max(0.8, Math.min(1.6, hexPx/16)), on = tradeOn(), seen = visibleSet(PLAYER), Ls = trLen(hexPx); TRSH.n = TRSH.ask = 0; TRSH.kinds = {};
+  const close = hexPx >= 26, mid = hexPx >= 5.5, k = Math.max(0.8, Math.min(1.6, hexPx/16)), on = lanesOn() > 0.5, tf = tradeOn(), seen = visibleSet(PLAYER), Ls = trLen(hexPx); TRSH.n = TRSH.ask = 0; TRSH.kinds = {};
+  const bud = trBudget(hexPx), free = TRSH.lanesP <= bud ? TRSH.lanesP : 0, keep = TRSH.candP > free ? Math.min(1, (bud - free)/(TRSH.candP - free)) : 1; TRSH.cand = TRSH.lanes = 0;   // (the ships to draw this frame, spread over the lanes: see trBudget)
   for (const r of T.routes){ const g = trGeo(r), b = g.box; if (b[3] < vy0 || b[1] > vy1 || !wrapHit(b[0], b[2], vx0, vx1)) continue;   // (any copy of the route on screen)
     // blockade marker at the blocking zone / port, and a burning wreck where today's convoy was sunk
     if (r.bk >= 0 && r.f0 < 1 && mid && r.why !== 'paused'){ const f = armyById(r.bk), D = f ? trDetour(r) : null; if (f && D && (on || r.f0 === 0)){ const own = f.owner === PLAYER || friendly(PLAYER, f.owner) || knowA(f, seen);
@@ -7354,12 +7403,14 @@ function drawTrade(now, vis){ if (!S.trade || !S.trade.routes.length) return; co
       if (hexPx >= 12){ ctx.font = `700 ${Math.round(9.5*Math.min(1.3, k))}px ${BODY}`; ctx.fillStyle = 'rgba(255,170,150,.92)'; ctx.textAlign = 'center'; ctx.fillText(r.why === 'contested' ? 'CONTESTED' : 'BLOCKADE', x, y - 15*k); } ctx.restore(); }
     if (r.raidZ >= 0 && S.hour - r.raid < 12 && mid && on){ const P = G.P[r.raidZ], [x, y] = toScreen(P.x, P.y), fl = 0.6 + 0.4*Math.sin(now/120); if (x > -20 && y > -20 && x < cw + 20 && y < ch + 20) animFast();   // (the flickering wreck asks for frames only on screen)
       ctx.save(); ctx.fillStyle = `rgba(255,${120 + 60*fl},60,${0.7*fl})`; ctx.beginPath(); ctx.arc(x, y, 4.5*k, 0, Math.PI*2); ctx.fill(); ctx.fillStyle = 'rgba(40,40,40,.5)'; ctx.beginPath(); ctx.arc(x + 3*k, y - 6*k, 5*k, 0, Math.PI*2); ctx.fill(); ctx.restore(); }
-    if (r.f <= 0 || g.L < 1 || !on) continue;   // (the lanes, dots, trucks and cargo ships only while Shipping routes is on; the blockade markers above always)
+    if (r.f <= 0 || g.L < 1 || tf <= 0.01) continue;   // (the dots, trucks and cargo ships: not fully zoomed out; the blockade markers above always)
+    TRSH.lanes++; const ga = ctx.globalAlpha, lu = (r.id*0.754877666) % 1; ctx.globalAlpha = ga*tf;
     const n = Math.max(1, Math.min(6, Math.round(g.L/260))), per = 2*g.L/TR_SPD, ph = ((t/per) % 1 + (r.id*0.137) % 1) % 1;
     for (let i = 0; i < n*2; i++){ const back = i % 2 === 1, sea = r.kind === 'sea'; let f = (ph + Math.floor(i/2)/n) % 1; if (back) f = 1 - f;
       // sea lanes: ships sail the wet span only (they turn back at the coast, fading in and out there), not the run inland to the port city
-      const s = sea ? g.s0 + f*(g.s1 - g.s0) : f*g.L, al = sea ? Math.min(1, f/0.06, (1 - f)/0.06)*trDryFade(g, s) : 1; if (al <= 0.02) continue;
+      let s = sea ? g.s0 + f*(g.s1 - g.s0) : f*g.L, al = sea ? Math.min(1, f/0.06, (1 - f)/0.06)*trDryFade(g, s) : 1; if (al <= 0.02) continue;
       const [wx, wy, ang0] = trAt(g, s), ang = back ? ang0 + Math.PI : ang0; if (wy < vy0 || wy > vy1 || !wrapHit(wx, wx, vx0, vx1)) continue;
+      if (mid && sea){ TRSH.cand++; const rk = i === 0 && free ? -1 : (lu + i*0.618034) % 1; if (rk >= keep) continue; if (keep < 1) al *= Math.min(1, (keep - rk)/0.05); }   // (the ships kept: the lane's first, then every lane's share by a low-discrepancy order, so they sit evenly along it)
       const [x0, y0] = toScreen(wx, wy), off = (back ? -1 : 1)*(mid ? Ls*0.3 : 3), x = x0 - Math.sin(ang0)*off, y = y0 + Math.cos(ang0)*off;
       if (sea){ const cx = wx - Math.sin(ang0)*off/view.s, cy = wy + Math.cos(ang0)*off/view.s, h = (mid ? Ls*0.5 : 1.5)/view.s, hx = Math.cos(ang)*h, hy = Math.sin(ang)*h;   // centre, bow and stern on the water, or not drawn
         if (!isWet(cx, cy, 96) || !isWet(cx + hx, cy + hy) || !isWet(cx - hx, cy - hy)) continue; }
@@ -7367,7 +7418,9 @@ function drawTrade(now, vis){ if (!S.trade || !S.trade.routes.length) return; co
       const own = back ? r.b : r.a, col = own >= 0 ? mapCol(own) : '#b8b4a6';
       if (!mid){ ctx.fillStyle = r.kind === 'land' ? 'rgba(214,190,120,.8)' : `rgba(220,232,236,${0.75*al})`; ctx.fillRect(x - 1.2, y - 1.2, 2.4, 2.4); continue; }
       if (r.kind === 'land'){ ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.fillStyle = '#5e5a4e'; ctx.strokeStyle = '#0d1214'; ctx.lineWidth = 1; ctx.fillRect(-5*k, -2*k, 10*k, 4*k); ctx.strokeRect(-5*k, -2*k, 10*k, 4*k); ctx.fillStyle = col; ctx.fillRect(2.5*k, -2*k, 2.5*k, 4*k); ctx.restore(); continue; }
-      tradeShip(x, y, ang, col, al, hexPx, trKind(r.id*7 + i*13 + (back ? 5 : 0))); } } }
+      tradeShip(x, y, ang, col, al, hexPx, trKind(r.id*7 + i*13 + (back ? 5 : 0))); }
+    ctx.globalAlpha = ga; }
+  if (TRSH.cand > 0){ TRSH.candP = TRSH.cand; TRSH.lanesP = TRSH.lanes; } }
 function escortRowHTML(a){ const rs = routesOf(PLAYER).filter(r => r.kind === 'sea'); const r0 = a.escort != null ? routeById(a.escort) : null;
   return `<div class="row" style="align-items:center"><span class="small muted" title="The fleet sails to the route's most threatened sea zone (else its middle) and guards the convoys: raids there are less likely to succeed and the raiders take damage. On station it is resupplied at sea by the convoys, so it does not suffer supply attrition even far from port.">Escort route</span>
     <select data-act="escort-set" style="max-width:240px"><option value="">${rs.length ? '— none —' : 'No sea trade routes'}</option>${rs.map(r => `<option value="${r.id}" ${a.escort === r.id ? 'selected' : ''}>${trName(r, PLAYER)} · ${pName(r.a === PLAYER ? r.pa : r.pb)} → ${pName(r.a === PLAYER ? r.pb : r.pa)}${r.f < 1 ? ' (under threat)' : ''}</option>`).join('')}</select>${r0 ? (escortSup(a) || supplied(a) ? `<span class="small" style="color:var(--ok-t)" title="Resupplied at sea by the convoys while on (or next to) the route">escorting · resupplied by its convoys</span>` : `<span class="small" style="color:var(--danger-t)" title="Out of supply until it reaches the route; on the route the convoys resupply it">escorting · no supply until it reaches the route</span>`) : ''}</div>${(fs => fs.length ? `<div class="row" style="align-items:center"><span class="small muted" title="The fleet sails to the nearest point of that route's lane and attacks its convoys">Raid route</span><select data-act="raid-set" style="max-width:240px"><option value="">— none —</option>${fs.map(({r, d}) => `<option value="${r.id}" ${a.raid && a.raid.r === r.id ? 'selected' : ''}>${S.nations[r.a].name}–${trName(r, r.a)} · ${fmt(Math.round(d/10)*10)} km away</option>`).join('')}</select></div>` : '')(raidTargets(a))}`; }
@@ -8264,9 +8317,14 @@ const MODES = [['political', 'Political'], ['terrain', 'Terrain']], OVLS = [['re
 const mapOvl = {rel:SET.ovlRel === true, sup:SET.ovlSup === true};
 const polMode = () => mapMode === 'political';
 const ovlOn = k => mapOvl[k] && polMode();
-// trade routes (the lanes, their dots, the land trucks) and the cargo ships on them show only with Settings > Map > 'Shipping routes' on (default on from the first frame); blockaded
-// routes always (red, with the blockade icon). Selecting a fleet no longer shows them.
-const tradeOn = () => SET.shipRoutes === true;
+// Cargo ships (and the land trucks) are always on (owner 2026-12-11; no setting): tradeOn() is how much of them shows, 0 fully zoomed out (the minimum zoom, or the globe),
+// fading in over the first stretch of zoom. The lane lines (lanesOn(): the same fade) stay hidden unless a warship or a fleet is selected (the Escort, Raid and Blockade
+// buttons are on its army bar); blockaded routes always show (red where cut, orange for a detour) except fully zoomed out. ?lanes=on keeps the lines always showing, for comparison.
+const LANES_ALWAYS = /[?&]lanes=on\b/.test(location.search);
+const tradeOn = () => { if (GLOBE && GLOBE.on()) return 0; const m = minScale(), f = Math.max(0, Math.min(1, (view.s/m - 1.04)/0.26)); return f*f*(3 - 2*f); };
+const shipSel = a => !!a && !a.air && !a.fly && shipsN(a) > 0;
+const lanesWanted = () => LANES_ALWAYS || shipSel(sel.army !== null ? armyById(sel.army) : null) || sel.group.some(id => shipSel(armyById(id))) || (sel.foe !== null && (a => shipSel(a) && knowA(a))(armyById(sel.foe)));
+const lanesOn = () => lanesWanted() ? tradeOn() : 0;
 const sel = {army:null, prov:null, target:null, group:[], foe:null, atk:null};   // foe: a foreign force you tapped (its read-only army bar); atk: the enemy force an ASF Attack is aimed at (rules/air.js HARASSMENT)
 const LASTU = {id:null, S:null};   // the last force tapped (the button lastu)
 let boxSel = null, rallyFor = null, rallyPick = null, aimMsl = null;   // rallyFor: the city whose rally point is being set; rallyPick: the spot tapped but not yet confirmed {p}
@@ -9053,7 +9111,7 @@ function layoutCompute(p, roles){
   const P = G.P[p], cap = isCapital(p), city = !P.sea && (P.city || cap), tier = lookPop(P) >= 8 ? 2 : lookPop(P) >= 2.5 ? 1 : 0, obs = [];
   const cityObs = (q, own) => { const Q = G.P[q], cq = isCapital(q), tq = lookPop(Q) >= 8 ? 2 : lookPop(Q) >= 2.5 ? 1 : 0, r = (cq ? 8.7 + tq : [2.8, 3.6, 4.6][tq] + 1.8)*2 + 2;
     obs.push({wx:Q.x, wy:Q.y, b:[-r, -r, r, r], k:own ? 'mk' : 'omk'});
-    const f = cq ? 12.5 : 10.5 + tq*0.6; ctx.font = `${cq || tq === 2 ? 600 : 500} ${f}px ${BODY}`; const w = ctx.measureText(Q.cityName || Q.name).width + 8;
+    const f = cq ? 12.5 : 10.5 + tq*0.6; ctx.font = `${cq || tq === 2 ? 600 : 500} ${f}px ${BODY}`; const w = ctx.measureText(cityLbl(Q)).width + 8;
     obs.push({wx:Q.x, wy:Q.y, b:[-w/2, 20, w/2, 25 + f], k:own ? 'nm' : 'onm'});
     obs.push({wx:Q.x, wy:Q.y, b:[-w/2, -r - f - 6, w/2, -r + 1], k:'nm2'}); };   // (where the name goes when something sits under the city's point)
   // a countryside province's own name (at its centre, from the zoom it shows at)
@@ -9066,7 +9124,7 @@ function layoutCompute(p, roles){
   // (its marker, its tag standing just above the ring, and its city's name, which stands beside the ring while a force holds the point (the label
   // pass): its pictures keep clear of all three, and hug the point below or beside it; h 1: for the force on the point only, h 2: the tag and the
   // name are kept clear by every other force of the province too, so no picture reads as under the city's counter)
-  if (hRole0){ const TD = plateDims(9, 1, false, true), tw = (TD.w + TD.ox)/2 + 5, f = cap ? 12.5 : 10.5 + tier*0.6; ctx.font = `${cap || tier === 2 ? 600 : 500} ${f}px ${BODY}`; const w = ctx.measureText(P.cityName || P.name).width + 8;
+  if (hRole0){ const TD = plateDims(9, 1, false, true), tw = (TD.w + TD.ox)/2 + 5, f = cap ? 12.5 : 10.5 + tier*0.6; ctx.font = `${cap || tier === 2 ? 600 : 500} ${f}px ${BODY}`; const w = ctx.measureText(cityLbl(P)).width + 8;
     obs.push({wx:P.x, wy:P.y, b:[-13, -13, 13, 13], k:'mkh', h:1}, {wx:P.x, wy:P.y, b:[-tw, -(HEART_TAGR + 4 + TD.h + TD.up + 6), tw, -(HEART_TAGR + 2)], k:'tgh', h:2}, {wx:P.x, wy:P.y, b:[HEART_TAGR + 3, -f/2 - 2, HEART_TAGR + 5 + w, f/2 + 3], k:'nm', h:2}, {wx:P.x, wy:P.y, b:[-w/2, 20, w/2, 25 + f], k:'nmh', h:1}); }   // (nmh: the name's own spot below the point, where it stays when the ring's side has no room: kept clear more lightly)
   // the forces of the nearby provinces with a lower id, laid out first (whatever order the frames visit them in, so a fresh load on any screen, or a
   // view that shows other provinces first, gives the same spots); the higher ones keep clear of this one in turn
@@ -10227,7 +10285,7 @@ function* cityLotsGen(p, P){ const {r, E} = cityR(p), nd = bnNear(p), cw = nd*2.
 // hexPx BN_HMIN (bnL now scales exactly with the map, so it stays 1)
 // the box of a city's name (world px from its point) as the map draws it at hexPx BN_NAMEH (labs: 21 to 37 css px below the point, the name's
 // width), which the pictures keep clear of; null where no name is drawn
-const bnNameBox = p => { const P = G.P[p]; if (!P.city && bnHqAt(p) < 0) return null; const k = HS0/BN_NAMEH, hw = ((P.cityName || P.name || '').length*6.2 + 6)/2*k; return [-hw, 21*k, hw, 37*k]; };
+const bnNameBox = p => { const P = G.P[p]; if (!P.city && bnHqAt(p) < 0) return null; const k = HS0/BN_NAMEH, hw = (((P.cityName || P.name || '').length + (P.city ? 3 : 0))*6.2 + 6)/2*k; return [-hw, 21*k, hw, 37*k]; };
 const BN_NAMEH = 100, BN_DIRS = [180, 0, 150, 30, 120, 60, 90, 205, -25, 235, -55, -90].map(d => d*Math.PI/180);
 const bnGz = h => bnL(h)/(BN_K0*Math.min(h, BN_HMAX)), BN_GROW0 = bnGz(BN_IN0), BN_GROW1 = bnGz(BN_ALL0);   // (how much bigger than laid out a picture is drawn at hexPx h)
 function bnLayout(p, its, cheap){ if (BNL_G !== G) bnReset(); const mb = G.P[p].city ? null : mercLayBox(p), sig = its.map(e => e.nm + (e.site ? 's' : '')).join(',') + (mb ? '|m' + mb[0].toFixed(3) : ''); let L = BNL.get(p); if (L && L.sig === sig && !(L.prov && (!cheap || CLOTS.get(p) !== undefined))) return L;
@@ -10357,6 +10415,113 @@ function bnCrane(q, e, w, h, T, q0, now, ga){ const M = BNMETA['bn-crane'], hc =
   const wc = hc*M.w/M.h, fx = q.x + (q.mir ? -1 : 1)*w*0.2, fy = q.y - h*0.16; ctx.globalAlpha = ga*q.a; ctx.drawImage(c, fx - M.ax*wc, fy - M.ay*hc, wc, hc); ctx.globalAlpha = ga;
   const pf = bnProg(e), r = bnStageAt(q.p + ':' + e.k, pf < 1/3 ? 0 : pf < 2/3 ? 1 : 2, now);
   if (!saverOn() && !afxReduced() && now - r.t < BN_PUFF){ bnPuff(q.x, q.y, w*0.3, (now - r.t)/BN_PUFF, ga*q.a, q.p % 7); animFast(); } }
+/* ---- CONSTRUCTION, the new options (owner 10 Dec 17:10 point 10; to match the v85 code-built towns, owner 11 Dec 01:06 point 5). Behind
+   ?cons=1|2|3|g, off by default (today's three construction pictures and the progress ring stay until the owner picks). With it on: no yellow
+   progress ring (the time left stays in the building's panel), and a new building's site is built in code, in the towns' own light (from the
+   upper left, lit faces lighter): the dug plot, a concrete frame going up floor by floor with the progress (its lower floors walled, the top
+   ones open), scaffolding with green netting round its working floors, rising with it, one or two trucks (a tipper going to and fro, a mixer
+   with its drum turning), puffs of dust, and a crane:
+     1: a tower crane, yellow lattice, its jib slewing slowly and its trolley running in and out, a load on the hook
+     2: a luffing-jib crane, red and white, its jib rising and falling as it slews
+     3: a mobile crane truck at the plot's edge, its boom lifting
+     g: the Gemini crane picture (assets/art/c85-atlas.webp, c85crane-tower, mirrored by the site), the hook's cable and load in code
+   A level going up: the same crane behind the building (in place of today's picture crane). Everything stands still with the Battery saver or
+   reduced motion (and asks for no frames); while moving it asks only for ambient frames (animAmb: 10 fps with the saver's rules, rests when idle).
+   A Naval Yard's site stays today's (its pictures stand half on the water). */
+const CONS = {v:(typeof location !== 'undefined' && (location.search.match(/[?&]cons=([123g])\b/) || [])[1]) || '', pic:null};
+function consPicLoad(){ if (CONS.pic !== null) return CONS.pic; CONS.pic = false; const im = new Image();
+  im.onload = () => { const r = C85_ATLAS['crane-tower']; if (!r) return; const c = document.createElement('canvas'); c.width = r[2]; c.height = r[3]; c.getContext('2d').drawImage(im, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+    let bx = 0, by = 0; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;   // (the mast's foot: the lowest opaque row's middle)
+    for (let y = c.height - 1; y >= 0 && !by; y--){ let n = 0, s = 0; for (let x = 0; x < c.width; x++) if (d[(y*c.width + x)*4 + 3] > 128){ n++; s += x; } if (n > 3){ by = y; bx = s/n; } }
+    CONS.pic = {c, fx:bx/c.width, fy:by/c.height}; redraw(); };
+  im.src = 'assets/art/c85-atlas.webp'; return false; }
+const consMoving = () => !saverOn() && !afxReduced();
+// iso on the map at (x, y), a unit of U px: ground (u, v), height z px
+const consIso = (x, y, U) => (u, v, z = 0) => [x + (u - v)*U, y + (u + v)*U*0.5 - z];
+function consPoly(P, col){ ctx.fillStyle = col; ctx.beginPath(); P.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); }
+// a crane of kind k ('1' tower, '2' luffing, '3' mobile, 'g' picture) with its foot at (fx, fy), unit U px, mast Hc px, the hook down to hz px
+// above the foot; t: the animation clock (ms); C: colour maker
+function consCrane(k, fx, fy, U, Hc, hz, t, C, mir){ const I = consIso(fx, fy, U), lw = Math.max(0.6, U*0.035), sl = (mir ? Math.PI : 0) + 2.4 + 0.55*Math.sin(t/7300);
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const lat = (a, b, n, col, w) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    if (n){ ctx.lineWidth = w*0.5; ctx.beginPath(); for (let i = 0; i < n; i++){ const f0 = i/n, f1 = (i + 0.5)/n; ctx.moveTo(a[0] + (b[0] - a[0])*f0 - w*1.2, a[1] + (b[1] - a[1])*f0); ctx.lineTo(a[0] + (b[0] - a[0])*f1 + w*1.2, a[1] + (b[1] - a[1])*f1); } ctx.stroke(); } };
+  const hook = (tip, len, load) => { const sw = Math.sin(t/1300)*U*0.04, e = [tip[0] + sw, tip[1] + len]; ctx.strokeStyle = C(40, 40, 40); ctx.lineWidth = Math.max(0.5, lw*0.45); ctx.beginPath(); ctx.moveTo(tip[0], tip[1]); ctx.lineTo(e[0], e[1]); ctx.stroke();
+    consPoly([[e[0] - U*0.05, e[1]], [e[0] + U*0.05, e[1]], [e[0] + U*0.04, e[1] + U*0.07], [e[0] - U*0.04, e[1] + U*0.07]], C(60, 60, 60));
+    if (load){ const lx = e[0], ly = e[1] + U*0.07; consPoly([[lx - U*0.3, ly + U*0.02], [lx + U*0.3, ly + U*0.02], [lx + U*0.3, ly + U*0.09], [lx - U*0.3, ly + U*0.09]], C(150, 120, 80)); consPoly([[lx - U*0.3, ly + U*0.02], [lx + U*0.3, ly + U*0.02], [lx + U*0.26, ly - U*0.01], [lx - U*0.26, ly - U*0.01]], C(190, 160, 110)); } };
+  if (k === 'g'){ const P = consPicLoad(); if (P){ const h = Hc*1.05, w = h*P.c.width/P.c.height; ctx.translate(fx, fy); if (mir) ctx.scale(-1, 1); ctx.drawImage(P.c, -P.fx*w, -P.fy*h, w, h); ctx.restore(); return; }
+    k = '1'; }   // (until the picture is here: the code crane)
+  if (k === '3'){   // a mobile crane truck: its body along u, the boom from its back rising toward the plot
+    const b = (u0, v0, u1, v1, z0, z1, top, side, front) => { consPoly([I(u0, v1, z0), I(u1, v1, z0), I(u1, v1, z1), I(u0, v1, z1)], side); consPoly([I(u1, v0, z0), I(u1, v1, z0), I(u1, v1, z1), I(u1, v0, z1)], front); consPoly([I(u0, v0, z1), I(u1, v0, z1), I(u1, v1, z1), I(u0, v1, z1)], top); };
+    const zH = U*0.22; b(-0.7, -0.18, 0.5, 0.18, U*0.05, zH, C(232, 186, 52), C(205, 158, 38), C(170, 130, 30)); b(0.5, -0.18, 0.85, 0.18, U*0.05, zH*1.55, C(236, 192, 60), C(208, 162, 42), C(120, 140, 150));
+    for (const u of [-0.55, -0.2, 0.62]){ const p = I(u, 0.19, U*0.05); ctx.fillStyle = C(30, 30, 30); ctx.beginPath(); ctx.ellipse(p[0], p[1], U*0.09, U*0.07, 0, 0, Math.PI*2); ctx.fill(); }
+    const el = 0.75 + 0.18*Math.sin(t/5200), L0 = 1.7, base = I(-0.45, 0, zH*1.1), az = (mir ? -1 : 1)*0.6, tip = [base[0] + Math.cos(el)*L0*U*Math.cos(az)*(mir ? -1 : 1), base[1] - Math.sin(el)*L0*U*1.25 + Math.cos(el)*L0*U*0.3];
+    lat(base, tip, 0, C(226, 180, 48), lw*3.2); lat(base, [base[0] + (tip[0] - base[0])*0.55, base[1] + (tip[1] - base[1])*0.55], 0, C(250, 214, 90), lw*1.6);
+    hook(tip, Math.max(U*0.3, tip[1] < fy - hz ? fy - hz - tip[1] : U*0.3), true); ctx.restore(); return; }
+  // the mast: a lattice, from the foot to Hc
+  const top = [fx, fy - Hc], mw = Math.max(1.2, U*0.07);
+  consPoly([[fx - U*0.2, fy], [fx, fy - U*0.1], [fx + U*0.2, fy], [fx, fy + U*0.1]], C(150, 148, 140));   // (its concrete base)
+  const mc = k === '2' ? C(214, 66, 52) : C(236, 190, 46), mc2 = k === '2' ? C(238, 236, 230) : C(196, 152, 30);
+  ctx.fillStyle = mc2; ctx.fillRect(fx - mw/2, fy - Hc, mw, Hc); ctx.fillStyle = mc; ctx.fillRect(fx - mw/2, fy - Hc, mw*0.55, Hc);
+  if (k === '2') for (let i = 0; i < 7; i += 2){ ctx.fillStyle = C(238, 236, 230); ctx.fillRect(fx - mw/2, fy - Hc*(i + 1)/7, mw, Hc/7); }
+  ctx.strokeStyle = C(120, 96, 30); ctx.lineWidth = Math.max(0.4, lw*0.45); ctx.beginPath(); const nz = Math.max(4, Math.round(Hc/(mw*1.6))); for (let i = 0; i < nz; i++){ const y0 = fy - Hc*i/nz, y1 = fy - Hc*(i + 1)/nz; ctx.moveTo(fx - mw/2, y0); ctx.lineTo(fx + mw/2, y1); } ctx.stroke();
+  const dir = [Math.cos(sl), Math.sin(sl)*0.5], cab = [fx, fy - Hc];
+  if (k === '1'){ const Lj = 2.6*U, Lc = 0.85*U, tip = [cab[0] + dir[0]*Lj, cab[1] + dir[1]*Lj], cj = [cab[0] - dir[0]*Lc, cab[1] - dir[1]*Lc];
+    lat([cab[0], cab[1] - U*0.35], tip, 0, C(110, 110, 110), Math.max(0.4, lw*0.4)); lat([cab[0], cab[1] - U*0.35], cj, 0, C(110, 110, 110), Math.max(0.4, lw*0.4));   // (the pendant lines from the top)
+    lat(cab, tip, Math.max(3, Math.round(Lj/(mw*2))), C(236, 190, 46), lw*1.5); lat(cab, cj, 2, C(236, 190, 46), lw*1.5);
+    consPoly([[cj[0] - U*0.13, cj[1] - U*0.02], [cj[0] + U*0.13, cj[1] - U*0.02], [cj[0] + U*0.13, cj[1] + U*0.14], [cj[0] - U*0.13, cj[1] + U*0.14]], C(140, 138, 132));   // (the counterweight)
+    consPoly([[cab[0] - mw*0.9, cab[1] - mw*0.2], [cab[0] + mw*0.9, cab[1] - mw*0.2], [cab[0] + mw*0.9, cab[1] + mw*1.3], [cab[0] - mw*0.9, cab[1] + mw*1.3]], C(225, 226, 222));   // (the cab)
+    const r = 0.45 + 0.33*Math.sin(t/4300), tr = [cab[0] + dir[0]*Lj*r, cab[1] + dir[1]*Lj*r]; hook(tr, Math.max(U*0.2, fy - hz - tr[1] - U*0.3 + U*0.25*Math.sin(t/3100)), true); }
+  else { const el = 0.95 + 0.22*Math.sin(t/6100), Lj = 2.5*U, tip = [cab[0] + Math.cos(el)*dir[0]/Math.hypot(dir[0], dir[1] || 1e-9)*Lj*Math.hypot(dir[0], dir[1]), cab[1] + dir[1]*Lj*Math.cos(el) - Math.sin(el)*Lj];
+    const back = [cab[0] - dir[0]*U*0.5, cab[1] - dir[1]*U*0.5]; consPoly([[back[0] - U*0.18, back[1] - U*0.05], [cab[0] + U*0.12, cab[1] - U*0.05], [cab[0] + U*0.12, cab[1] + U*0.16], [back[0] - U*0.18, back[1] + U*0.16]], C(150, 150, 146));
+    lat([cab[0], cab[1] - U*0.55], tip, 0, C(110, 110, 110), Math.max(0.4, lw*0.4)); lat(cab, [cab[0], cab[1] - U*0.55], 0, C(214, 66, 52), lw*1.4);
+    lat(cab, tip, Math.max(3, Math.round(Lj/(mw*2))), C(214, 66, 52), lw*1.5); hook(tip, Math.max(U*0.2, fy - hz - tip[1] - U*0.3), true); }
+  ctx.restore(); }
+// a truck at ground (u, v), facing along u (s: +1 / -1), kind 0 a tipper, 1 a mixer (its drum turning with t)
+function consTruck(I, U, u, v, s, kind, t, C){ const z0 = U*0.04, box = (u0, u1, w, z1, top, side, end) => { const a = u + s*u0, b = u + s*u1, lo = Math.min(a, b), hi = Math.max(a, b);
+    consPoly([I(lo, v + w, z0), I(hi, v + w, z0), I(hi, v + w, z1), I(lo, v + w, z1)], side); consPoly([I(hi, v - w, z0), I(hi, v + w, z0), I(hi, v + w, z1), I(hi, v - w, z1)], end); consPoly([I(lo, v - w, z1), I(hi, v - w, z1), I(hi, v + w, z1), I(lo, v + w, z1)], top); };
+  for (const du of [-0.18, 0.12, 0.3]){ const p = I(u + s*du, v + 0.13, z0); ctx.fillStyle = C(28, 28, 28); ctx.beginPath(); ctx.ellipse(p[0], p[1], U*0.055, U*0.045, 0, 0, Math.PI*2); ctx.fill(); }
+  if (kind){ box(-0.32, 0.18, 0.11, U*0.08, C(120, 120, 118), C(96, 96, 94), C(80, 80, 78)); const c = I(u + s*-0.07, v, U*0.2), ph = (t/600) % 1;
+    ctx.fillStyle = C(214, 216, 212); ctx.beginPath(); ctx.ellipse(c[0], c[1], U*0.24, U*0.12, s > 0 ? 0.42 : -0.42, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = C(210, 120, 40); ctx.lineWidth = Math.max(0.6, U*0.035); ctx.beginPath(); for (let i = 0; i < 3; i++){ const f = ((i/3 + ph) % 1) - 0.5; ctx.moveTo(c[0] + f*U*0.4 - U*0.03, c[1] - U*0.1 + f*U*0.16*s); ctx.lineTo(c[0] + f*U*0.4 + U*0.03, c[1] + U*0.1 + f*U*0.16*s); } ctx.stroke(); }
+  else box(-0.32, 0.18, 0.12, U*0.16, C(190, 150, 70), C(214, 128, 40), C(180, 104, 30));
+  box(0.2, 0.4, 0.12, U*0.2, C(236, 236, 230), C(222, 140, 44), C(150, 170, 180)); }
+// a new building's site in code (CONS on): as bnSite returns ({pf, b, c, M, nm}); q the drawn item, e its building
+function consSite(q, e, T, q0, now, ga){ const pf = bnProg(e), x = q.x, y = q.y, L = q.L, U = L*0.3, I = consIso(x, y, U), C = (r, g, b) => bnToneRGB(T, r, g, b), mv = consMoving(), t = mv ? now : 0, sd = q.p % 7;
+  bnSiteGround(x, y, L, T, ga*q.a); ctx.save(); ctx.globalAlpha = ga*q.a;
+  const s = 0.6, Hm = L*0.36, nF = 5, fh = Hm/nF, ez = pf < 0.12 ? 0 : (pf - 0.12)/0.88, H = Math.max(U*0.06, Hm*ez), wallTo = Math.max(0, H - 2*fh);
+  consPoly([I(-s - 0.08, -s - 0.08, 0), I(s + 0.08, -s - 0.08, 0), I(s + 0.08, s + 0.08, 0), I(-s - 0.08, s + 0.08, 0)], C(176, 172, 162));   // (the foundation slab)
+  // the crane behind the building (its foot at the back corner), drawn first
+  const k = CONS.v, back = k === '3' ? null : I(-0.95, -0.55, 0); if (back) consCrane(k, back[0], back[1], U, Hm*2.1, H + fh, t, C, !!(sd & 1));
+  // the frame: two faces toward the eye (v = s: lit, u = s: shaded), walled up to wallTo, open above (dark inside, columns, slabs)
+  const face = (A, B, lit) => { const pz = (p, z) => [p[0], p[1] - z]; const shade = lit ? [198, 194, 184] : [150, 147, 140];
+    if (wallTo > 0) consPoly([pz(A, 0), pz(B, 0), pz(B, wallTo), pz(A, wallTo)], C(...shade));
+    if (H > wallTo) consPoly([pz(A, wallTo), pz(B, wallTo), pz(B, H), pz(A, H)], C(70, 72, 74));
+    ctx.strokeStyle = C(...shade.map(v => v + 18)); ctx.lineWidth = Math.max(0.6, U*0.05); ctx.beginPath();
+    for (let z = 0; z <= H + 0.1; z += fh){ ctx.moveTo(A[0], A[1] - z); ctx.lineTo(B[0], B[1] - z); }
+    for (let i = 0; i <= 4; i++){ const f = i/4, p = [A[0] + (B[0] - A[0])*f, A[1] + (B[1] - A[1])*f]; ctx.moveTo(p[0], p[1] - wallTo); ctx.lineTo(p[0], p[1] - H); } ctx.stroke();
+    if (wallTo > 0){ ctx.fillStyle = C(92, 100, 110); for (let z = fh*0.3; z < wallTo - fh*0.2; z += fh) for (let i = 0; i < 4; i++){ const f0 = (i + 0.25)/4, f1 = (i + 0.75)/4, p0 = [A[0] + (B[0] - A[0])*f0, A[1] + (B[1] - A[1])*f0], p1 = [A[0] + (B[0] - A[0])*f1, A[1] + (B[1] - A[1])*f1];
+        consPoly([[p0[0], p0[1] - z], [p1[0], p1[1] - z], [p1[0], p1[1] - z - fh*0.45], [p0[0], p0[1] - z - fh*0.45]], C(92, 100, 110)); } } };
+  face(I(-s, s), I(s, s), true); face(I(s, s), I(s, -s), false);
+  consPoly([I(-s, -s, H), I(s, -s, H), I(s, s, H), I(-s, s, H)], C(206, 202, 194));   // (the top slab)
+  // scaffolding with green netting on the two front faces, round the working floors (from two floors under the top to one over it)
+  if (pf > 0.08 && pf < 0.97){ const o = s + 0.1, z0 = Math.max(0, H - 2.2*fh), z1 = H + fh*0.7, net = (A, B) => consPoly([[A[0], A[1] - z0], [B[0], B[1] - z0], [B[0], B[1] - z1], [A[0], A[1] - z1]], 'rgba(70,128,74,.42)');
+    const A1 = I(-o, o), B1 = I(o, o), B2 = I(o, -o); net(A1, B1); net(B1, B2);
+    ctx.strokeStyle = C(170, 160, 140); ctx.lineWidth = Math.max(0.5, U*0.025); ctx.beginPath();
+    for (const [A, B] of [[A1, B1], [B1, B2]]){ for (let i = 0; i <= 5; i++){ const f = i/5, p = [A[0] + (B[0] - A[0])*f, A[1] + (B[1] - A[1])*f]; ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0], p[1] - z1); }
+      for (let z = fh*0.5; z <= z1; z += fh*0.5){ ctx.moveTo(A[0], A[1] - z); ctx.lineTo(B[0], B[1] - z); } } ctx.stroke(); }
+  // trucks: a tipper to and fro along the front, a mixer by the side
+  { const ph = (t/9000 + sd*0.13) % 2, f = ph < 1 ? ph : 2 - ph, sgn = ph < 1 ? 1 : -1; consTruck(I, U, -1 + 2*f, s + 0.55, sgn, 0, t, C); }
+  if (pf < 0.85) consTruck(I, U, s + 0.6, -0.2, -1, 1, t, C);
+  if (k === '3'){ const p = I(s + 0.75, s - 0.2, 0); consCrane('3', p[0], p[1], U, Hm*2, H + fh, t, C, false); }
+  ctx.restore();
+  // dust: a puff now and then at the foot of the work
+  if (mv){ const P = 2600, f = (now % P)/P, n = Math.floor(now/P), r = (n*0.618 + sd*0.31) % 1, p = I(-s + 2*s*r, s + 0.1, 0); bnPuff(p[0], p[1], U*1.2, f, ga*q.a*0.8, n % 7); animAmb(); }
+  const b = [x - 1.15*U - (s + 0.2)*U, y - Hm*2.1 - U, x + (s + 1.6)*U, y + (s + 0.9)*U];
+  return {pf, b, c:{width:0}, M:null, nm:'bn-build-1'}; }
+// a level going up (CONS on): the crane behind the building as it is, and dust
+function consLevel(q, e, w, h, T, q0, now, ga){ const C = (r, g, b) => bnToneRGB(T, r, g, b), mv = consMoving(), t = mv ? now : 0, U = w*0.16, fx = q.x + (q.mir ? -1 : 1)*w*0.22, fy = q.y - h*0.18;
+  ctx.save(); ctx.globalAlpha = ga*q.a; consCrane(CONS.v, fx, fy, U, h*1.05, h*0.5, t, C, !!q.mir); ctx.restore();
+  if (mv) animAmb(); }
 // the small progress ring of a construction (amber arc on a dark disc) at (x, y)
 function bnRing(x, y, R, pf, a){ ctx.save(); ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x, y, R + 1.4, 0, Math.PI*2); ctx.fillStyle = 'rgba(8,12,14,.85)'; ctx.fill();
   ctx.lineWidth = Math.max(1.6, R*0.36); ctx.strokeStyle = 'rgba(241,233,210,.25)'; ctx.beginPath(); ctx.arc(x, y, R - 0.4, 0, Math.PI*2); ctx.stroke();
@@ -10496,7 +10661,7 @@ function bnFrontMake(I, q, nm, M, mir, wx0, wy0, Ww, Hw, pkW, N, ki, kf){ const 
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), sx = W/(bx1 - bx0), sy = H/(by1 - by0), px = v => v/sx;
   g.setTransform(sx, 0, 0, sy, -bx0*sx, -by0*sy); g.lineJoin = 'miter';
   const kR = Math.max(0, Math.min(1, (pkc - 1.1)/0.6)), kW = Math.max(0, Math.min(1, (pkc - 1.8)/0.8)), kD = Math.max(0, Math.min(1, (pkc - 2.2)/0.6)), kO = Math.max(0, Math.min(1, (1.3 - pkc)/0.5)), OL = kO > 0 && pkc >= 0.5 ? new Path2D() : null, C = cityPal(I);
-  C.cb = cbFor(I); C.lv = cbLvOf(I);
+  C.cb = cbFor(I); C.lv = cbLvOf(I); C.tx = CTEX.on && CTEX.ready; C.sty = I.sty || cityStyle(G.P[I.p]);
   if (TF.length){ const TR = [new Path2D(), new Path2D(), new Path2D()], TH = new Path2D(); for (const t of TF){ const [x, y, r] = t; TR[t[5] || 0].moveTo(x + r, y); TR[t[5] || 0].arc(x, y, r, 0, Math.PI*2); const r2 = r*0.62, hx = x - r*0.28, hy = y - r*0.3; TH.moveTo(hx + r2, hy); TH.arc(hx, hy, r2, 0, Math.PI*2); }
     for (let k = 0; k < 3; k++){ g.fillStyle = C.tree[k]; g.fill(TR[k]); } g.fillStyle = C.treeHi; g.globalAlpha = 0.8; g.fill(TH); g.globalAlpha = 1; }   // (as cityPlanDraw draws them, under the buildings)
   for (const b of B) c3Bld(g, b, C, kR, kW, kD, px, OL);
@@ -10540,7 +10705,7 @@ function drawMercMarks(hexPx, now){ if (!S || !S.mc) return; const a = bnA(hexPx
     const T = lk ? bnTone(p, hexPx) : null, pic = M ? bnPic(nm, L*dpr*q0, T) : null;
     if (pic){ const Lm = Math.max(M.w, M.h), w = L*M.w/Lm, h = L*M.h/Lm, X = x - M.ax*w, Y = y - h - MERC_LIFT, b = [X, Y + M.top*h, X + w, Y + h];   // (it stands just above the province's name, which is drawn on the point, as the countryside's other buildings do: bnLayout)
       ctx.globalAlpha = ga*a*(site ? 0.45 : 1); bnBlit(pic, X, Y, w, h, false); ctx.globalAlpha = ga;
-      if (c0){ const Rr = Math.max(5, Math.min(9, w*0.09)); bnRing(b[0] + Rr*1.4, b[1] + Rr*1.4, Rr, bnProg({c:c0}), a); ctx.globalAlpha = ga; }
+      if (c0 && !CONS.v){ const Rr = Math.max(5, Math.min(9, w*0.09)); bnRing(b[0] + Rr*1.4, b[1] + Rr*1.4, Rr, bnProg({c:c0}), a); ctx.globalAlpha = ga; }
       if (a > 0.3) BNHIT.push({p, b, hq:false});
       /*@TEST*/BNDBG.push({p, k:'merc', nm, lv, site:site ? 1 : 0, cons:c0 ? 1 : 0, x:+x.toFixed(3), y:+y.toFixed(3), a:+a.toFixed(3), box:b.map(v => +v.toFixed(1)), L:+L.toFixed(2), px:pic.width, pic:nm});/*@ENDTEST*/
       continue; }
@@ -10577,15 +10742,15 @@ function drawBuildings(hexPx, now, kl, boxes0){ BNHIT = []; /*@TEST*/BNDBG.lengt
   for (const q of list) q.T = lk ? bnTone(q.p, hexPx) : null;   // (each picture's night tone: its town's blocks')
   for (const q of list) if (q.basin) bnBasinDraw(q, q.T, ga0);   // (the river ports' harbour basins, under every picture)
   for (const q of list){ const {e, p} = q; let c = null, M = null, b = null, pf = -1, w = 0;
-    if (e.site){ const r = bnSite(q, e, q.T, q0, now, ga0); if (!r) continue; ({pf, b, c, M} = r); w = b[2] - b[0]; q.pic = r.nm; if (fr && (q.lot || q.town) && e.k !== 'yard'){ const hh = w*M.h/M.w; bnFront(q, r.nm, M, b[0], b[3] - hh, w, hh, false, lk, hexPx); ctx.globalAlpha = ga0; } }   // a new building: its construction picture (and the town's buildings in front of it)
+    if (e.site){ const r = CONS.v && e.k !== 'yard' ? consSite(q, e, q.T, q0, now, ga0) : bnSite(q, e, q.T, q0, now, ga0); if (!r) continue; ({pf, b, c, M} = r); w = b[2] - b[0]; q.pic = r.nm; if (fr && (q.lot || q.town) && e.k !== 'yard' && M){ const hh = w*M.h/M.w; bnFront(q, r.nm, M, b[0], b[3] - hh, w, hh, false, lk, hexPx); ctx.globalAlpha = ga0; } }   // a new building: its construction picture (and the town's buildings in front of it)
     else { M = BNMETA[q.nm]; c = bnPic(q.nm, q.L*dpr*q0, q.T); if (!c || !M) continue; if (q.nm !== e.nm) q.pic = q.nm;   // (q0: the battery saver's smaller size; q.nm: the turned Naval Yard's picture where it is drawn)
       const Lm = Math.max(M.w, M.h), h = q.L*M.h/Lm, ax = q.mir ? 1 - M.ax : M.ax; w = q.L*M.w/Lm; let X = q.x - ax*w, Y = q.y - M.ay*h;
       b = [X, Y + M.top*h, X + w, Y + h];
-      if (e.c){ bnCrane(q, e, w, h, q.T, q0, now, ga0); pf = bnProg(e); }   // a level going up: the crane behind it
+      if (e.c){ if (CONS.v) consLevel(q, e, w, h, q.T, q0, now, ga0); else bnCrane(q, e, w, h, q.T, q0, now, ga0); pf = bnProg(e); }   // a level going up: the crane behind it
       ctx.globalAlpha = ga0*q.a; bnBlit(c, X, Y, w, h, q.mir); ctx.globalAlpha = ga0;
       if (e.k === 'hq' && M.flags){ bnFlags(q, M, X, Y, w, h, q.T, now, ga0); ctx.globalAlpha = ga0; }   // the holder's flags on its flagpoles
       if (fr && (q.lot || q.town)){ bnFront(q, q.nm, M, X, Y, w, h, q.mir, lk, hexPx); ctx.globalAlpha = ga0; } }   // the town's buildings in front of it
-    if (e.c){ const R = Math.max(5, Math.min(9, w*0.09)); bnRing(b[0] + R*1.4, b[1] + R*1.4, R, pf, q.a); }   // its progress ring at the upper left corner (a little bigger against the picture since the pictures are 17% smaller: owner 2026-11-18, "a building under construction" must show)
+    if (e.c && !CONS.v){ const R = Math.max(5, Math.min(9, w*0.09)); bnRing(b[0] + R*1.4, b[1] + R*1.4, R, pf, q.a); }   // its progress ring at the upper left corner (a little bigger against the picture since the pictures are 17% smaller: owner 2026-11-18, "a building under construction" must show)
     { const lr = bLevel(p + ':bn:' + e.k, e.lv, now); let f = lr.t0 ? (now - lr.t0)/TRAY_ANIM : -1; if (f >= 1){ lr.t0 = 0; f = -1; }
       if (f >= 0 && !saverOn()){ animFast(); const cx = (b[0] + b[2])/2, cy = (b[1] + b[3])/2, R0 = Math.max(10, w*0.5), E0 = easeOut(f); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = q.a*0.7*(1 - f); ctx.drawImage(GLOW(), cx - R0*1.3, cy - R0*1.3, R0*2.6, R0*2.6);
         ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = q.a*(1 - f)*(1 - f); ctx.lineWidth = 1.2 + 1.6*(1 - f); ctx.strokeStyle = '#ffe6a6'; ctx.beginPath(); ctx.arc(cx, cy, R0*(0.5 + 0.8*E0), 0, Math.PI*2); ctx.stroke(); ctx.restore(); } }
@@ -10702,12 +10867,18 @@ function cityInfo(p, lo = false){ let I = CINFO.get(p); if (I){ CINFO.delete(p);
 // a town's radius r and the half side E of its square (world px): game scale, two to three times the real urban radius, with a floor, so even a
 // small town reads at play zoom; a big city may spread past its small province. From the first draw of cityInfoGen's own sequence, so the
 // building lots (cityLots) know it without the town's masks
+// CITIES v85 (owner 11 Dec 01:06, docs/CITIES-V85-1211.md): the towns look as on master v85 again: the code-built buildings (no pictures, CB off),
+// each town's size, height and density from its game population (P.pop0) as then, not from its level; the rules (levels, VP by level, growth,
+// AI by level) are not touched. ?city=v88 (or the older ?cb=all / ?cb=ankara): today's picture cities with their sizes by level, for the
+// side-by-side sheets; ?citylv=1: the v85 buildings with v88's sizes by level (CLV_LOOK, the floor and the growth by water below; an owner question)
+const CITYQ = typeof location === 'undefined' ? '' : location.search;
+const CITY_V88 = /[?&](city=v88|cb=(all|ankara))\b/.test(CITYQ), CITY_LVSIZE = CITY_V88 || /[?&]citylv=1\b/.test(CITYQ);
 // a town may spread past its province's own size up to this (km): 40, more for the big levels (a level 7 city on a small coastal province, Istanbul)
-const cityFloorKm = pop => Math.max(40, 12*Math.pow(pop, 0.8));
+const cityFloorKm = pop => CITY_LVSIZE ? Math.max(40, 12*Math.pow(pop, 0.8)) : 40;
 // a town on a narrow neck of land (Istanbul between two seas) builds on its land only: so its radius grows by the water inside its circle, up to
 // 1.45 times, for about the built land of an inland town of its level (the share of land read off the province cells, 97 points in the disc)
 const CLAND = new Map();
-function cityLandK(P, r){ const key = P.id + ':' + Math.round(r); let k = CLAND.get(key); if (k != null) return k; let n = 0, l = 0;
+function cityLandK(P, r){ if (!CITY_LVSIZE) return 1; const key = P.id + ':' + Math.round(r); let k = CLAND.get(key); if (k != null) return k; let n = 0, l = 0;
   for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++){ if (i*i + j*j > 30) continue; n++; const c = worldToCell(P.x + i/5.5*r, P.y + j/5.5*r); const q = c >= 0 ? G.P[G.prov[c]] : null; if (q && !q.sea) l++; }
   k = Math.min(1.45, 1/Math.sqrt(Math.max(0.35, l/n))); CLAND.set(key, k); return k; }
 function cityR(p){ const P = G.P[p], u = ((Math.imul((Math.imul(p + 1, 2654435761) ^ 0x5bd1e995) >>> 0, 1664525) + 1013904223) >>> 0)/4294967296;
@@ -11482,6 +11653,7 @@ const C3_WARM = ['#ffd9a0', '#ffc77e', '#ffe4bc', '#ffcf94'];
 function* cityPlanDraw(g, I, S, X0, Y0, night){ const P = yield* cityPlanWait(I); if (!P) return;
   const Ek = I.E/KM_W, pk = S/(2*Ek), pkc = pk/cityOver(), W = g.canvas.width, H = g.canvas.height, C = cityPal(I), px = v => v/pk;
   C.cb = cbFor(I); C.lv = cbLvOf(I); if (!CB.ready) cbLoad();   // (the city look's pictures: cbDraw)
+  C.tx = CTEX.on && CTEX.ready; C.sty = I.sty || cityStyle(G.P[I.p]);   // (the surfaces' textures: CTEX)
   const x0 = X0/pk - Ek, y0 = Y0/pk - Ek, x1 = (X0 + W)/pk - Ek, y1 = (Y0 + H)/pk - Ek, m = 4/pk;   // the canvas in city km (and a few px round it)
   const T0 = () => g.setTransform(pk, 0, 0, pk, Ek*pk - X0, Ek*pk - Y0);
   const inB = bb => bb[0] < x1 + m && bb[2] > x0 - m && bb[1] < y1 + m && bb[3] > y0 - m;
@@ -11644,7 +11816,7 @@ function cityLotDraw(g, I, LT, S, X0, Y0, W, H, pk, pkc, C, WY, hk){ const Ek = 
 const CB_META = {"cb-apartments":{"ax":0.4411,"ay":0.6233,"h":256,"l":0.0465,"r":0.8372,"w":246},"cb-block12":{"ax":0.3713,"ay":0.7063,"h":256,"l":0.0068,"r":0.7462,"w":218},"cb-bungalow":{"ax":0.4416,"ay":0.6489,"h":183,"l":0.0147,"r":0.869,"w":256},"cb-carpark":{"ax":0.4879,"ay":0.6607,"h":229,"l":0.0847,"r":0.884,"w":256},"cb-college":{"ax":0.4605,"ay":0.6033,"h":254,"l":0.006,"r":0.916,"w":256},"cb-cornershop":{"ax":0.4101,"ay":0.6811,"h":255,"l":0.0181,"r":0.7974,"w":256},"cb-courtyard":{"ax":0.4745,"ay":0.6598,"h":227,"l":0.0459,"r":0.914,"w":256},"cb-deptstore":{"ax":0.4435,"ay":0.6283,"h":256,"l":0.006,"r":0.8892,"w":249},"cb-factory":{"ax":0.4582,"ay":0.6682,"h":220,"l":0.0058,"r":0.9192,"w":256},"cb-hotel":{"ax":0.3359,"ay":0.7192,"h":256,"l":0.04,"r":0.6071,"w":202},"cb-house":{"ax":0.4156,"ay":0.6743,"h":222,"l":0.0167,"r":0.8406,"w":256},"cb-mall":{"ax":0.4774,"ay":0.488,"h":219,"l":0.0041,"r":0.9265,"w":256},"cb-mill":{"ax":0.4445,"ay":0.6663,"h":202,"l":0.0057,"r":0.8685,"w":256},"cb-mixed35":{"ax":0.3613,"ay":0.7411,"h":256,"l":0.0069,"r":0.7115,"w":212},"cb-office":{"ax":0.3058,"ay":0.7178,"h":256,"l":0.0075,"r":0.6048,"w":202},"cb-office4":{"ax":0.3863,"ay":0.6693,"h":254,"l":0.0068,"r":0.7589,"w":256},"cb-office8":{"ax":0.3472,"ay":0.6825,"h":256,"l":0.0028,"r":0.6852,"w":226},"cb-res18":{"ax":0.3345,"ay":0.7154,"h":256,"l":0.0043,"r":0.6614,"w":207},"cb-res25":{"ax":0.2756,"ay":0.7252,"h":256,"l":0.0079,"r":0.5456,"w":197},"cb-res35":{"ax":0.2117,"ay":0.7307,"h":256,"l":0.0034,"r":0.4218,"w":170},"cb-school":{"ax":0.4594,"ay":0.6058,"h":256,"l":0.0071,"r":0.923,"w":246},"cb-semi":{"ax":0.4489,"ay":0.6321,"h":233,"l":0.0148,"r":0.9123,"w":256},"cb-shops":{"ax":0.4854,"ay":0.6365,"h":251,"l":0.1016,"r":0.9074,"w":256},"cb-slab":{"ax":0.4626,"ay":0.6563,"h":239,"l":0.0035,"r":0.9208,"w":256},"cb-supermarket":{"ax":0.4981,"ay":0.5309,"h":219,"l":0.0703,"r":0.9286,"w":256},"cb-terrace":{"ax":0.4644,"ay":0.6572,"h":214,"l":0.0061,"r":0.9382,"w":256},"cb-tower25":{"ax":0.3285,"ay":0.6993,"h":256,"l":0.0073,"r":0.6471,"w":193},"cb-tower40":{"ax":0.4315,"ay":0.6728,"h":256,"l":0.2104,"r":0.6498,"w":219},"cb-tower55":{"ax":0.1919,"ay":0.7593,"h":256,"l":0.007,"r":0.3798,"w":170},"cb-tower70":{"ax":0.1588,"ay":0.7942,"h":256,"l":0.0036,"r":0.3127,"w":168},"cb-twin":{"ax":0.404,"ay":0.7036,"h":256,"l":0.0065,"r":0.7935,"w":229},"cb-unit":{"ax":0.4485,"ay":0.6595,"h":193,"l":0.0113,"r":0.8789,"w":256},"cb-villa":{"ax":0.5374,"ay":0.5605,"h":247,"l":0.1859,"r":0.8857,"w":256},"cb-walkup":{"ax":0.5263,"ay":0.6201,"h":256,"l":0.2143,"r":0.8398,"w":255},"cb-warehouse":{"ax":0.46,"ay":0.6197,"h":199,"l":0.0058,"r":0.921,"w":256},"cb-workshops":{"ax":0.4808,"ay":0.6266,"h":256,"l":0.031,"r":0.9218,"w":238}};
 const CB_TINT = [[1, 1, 1], [1, 0.93, 0.83], [0.9, 0.94, 1], [0.84, 0.84, 0.84], [1, 0.88, 0.84]];
 const CB = {im:{}, mip:new Map(), ready:false, towns:new Set(['Ankara']),
-  on:typeof location === 'undefined' || !/[?&]cb=0\b/.test(location.search), all:typeof location === 'undefined' || !/[?&]cb=ankara\b/.test(location.search)};
+  on:CITY_V88 && (typeof location === 'undefined' || !/[?&]cb=0\b/.test(location.search)), all:typeof location === 'undefined' || !/[?&]cb=ankara\b/.test(location.search)};
 // the 36 pictures come packed in one lossless sheet (tools/cb-atlas.py: the Dev Build's file limit), each cut out once into its own canvas
 const CB_ATLAS = {"apartments":[0,0,246,256],"block12":[258,0,218,256],"bungalow":[516,0,256,183],"carpark":[774,0,256,229],"college":[1032,0,256,254],"cornershop":[1290,0,256,255],"courtyard":[0,258,256,227],"deptstore":[258,258,249,256],"factory":[516,258,256,220],"hotel":[774,258,202,256],"house":[1032,258,256,222],"mall":[1290,258,256,219],"mill":[0,516,256,202],"mixed35":[258,516,212,256],"office":[516,516,202,256],"office4":[774,516,256,254],"office8":[1032,516,226,256],"res18":[1290,516,207,256],"res25":[0,774,197,256],"res35":[258,774,170,256],"school":[516,774,246,256],"semi":[774,774,256,233],"shops":[1032,774,256,251],"slab":[1290,774,256,239],"supermarket":[0,1032,256,219],"terrace":[258,1032,256,214],"tower25":[516,1032,193,256],"tower40":[774,1032,219,256],"tower55":[1032,1032,170,256],"tower70":[1290,1032,168,256],"twin":[0,1290,229,256],"unit":[258,1290,256,193],"villa":[516,1290,256,247],"walkup":[774,1290,255,256],"warehouse":[1032,1290,256,199],"workshops":[1290,1290,238,256]};
 function cbLoad(){ const K = Object.keys(CB_META); if (!CB.on || !K.length || CB.started) return; CB.started = true; const im = new Image();
@@ -11697,13 +11869,118 @@ CB.k = 1.9; CB.cap = 1.71;   // (owner 04:55: "make them fuller on their lots, s
 // CITY LEVELS (owner 10 Dec 05:55): a town's size, height and density follow its level (1-7, rules/economy.js cityLv) live, as a population
 // on the scale the city plan was tuned to (its game population: under 1 a small town with no towers, over 4 a big one); before a game, its game population
 const CLV_LOOK = [0.2, 0.2, 0.55, 1.2, 2.7, 5.2, 9, 16];
-const lookPop = P => P.city && S && S.owner && typeof cityLv === 'function' ? CLV_LOOK[cityLv(P.id)] : (P.pop0 || 0.3);
+const lookPop = P => CITY_LVSIZE && P.city && S && S.owner && typeof cityLv === 'function' ? CLV_LOOK[cityLv(P.id)] : (P.pop0 || 0.3);
 // a level changed: the towns are planned again (rarely: a few a game day), at most once every 2 seconds
-let CLV_T = 0; IM.on('clv', () => { if (CLV_T) return; CLV_T = setTimeout(() => { CLV_T = 0; cityLotsRedo(); CNR.r = null; redraw(); }, 2000); });
+let CLV_T = 0; IM.on('clv', () => { if (CLV_T || !CITY_LVSIZE) return; CLV_T = setTimeout(() => { CLV_T = 0; cityLotsRedo(); CNR.r = null; redraw(); }, 2000); });
+// CITY TEXTURES (owner 11 Dec 01:06, point 2: Gemini textures on the v85 buildings, walls, roofs and windows; docs/CITY-TEXTURES-V85.md). The
+// shapes, sizes and layout stay v85's; only the surfaces change. Each wall takes a wall tile of its town's region and its kind (house, shop,
+// low, mid, high; the shared glass, office, industrial ones), repeated by its storeys (1.7 of height each) and bays (1.5 of length), as the drawn
+// windows were; each roof a roof tile (6 of length a tile; a pitched roof's rows along its eaves). A tile is laid with 'multiply' over the
+// wall's own colour and light, so a town keeps its colours, its grade and the sun (each tile brought to one brightness first, its own hue
+// kept); from the zoom the roof rims show (kR), and in place of the drawn windows. The Gemini sheet (assets/art/c85-atlas.webp, fetched at
+// start) is used whole where a tile repeats as it is; where it does not (a ground floor, a door, a shop front, a cut balcony), only its clean
+// part: whole storeys between its rows (C85_CUT), the ground floor drawn once at the foot of a wall (tools/c85-tile-cuts.py's sheet shows
+// each). Default on the v85 look; ?ctex=0 off (the plain v85 boxes), ?ctex=mock: the earlier code-drawn tiles (a mock, not Gemini).
+// Not with ?city=v88 (today's picture cities stay as they are).
+const CTEX = {mock:/[?&]ctex=mock\b/.test(CITYQ), on:!CITY_V88 && !/[?&]ctex=0\b/.test(CITYQ), ready:false, tile:{}, pat:new WeakMap(), T:64, G:{}};
+CTEX.ready = CTEX.mock;
+// the Gemini sheet's pictures (assets/art/c85-atlas.json): name -> [x, y, w, h]
+const C85_ATLAS = {"crane-luff":[117,1792,277,512],"crane-mobile":[512,1798,512,499],"crane-tower":[1100,1792,360,512],"f-africa-high":[0,0,256,256],"f-africa-house":[256,0,256,256],"f-africa-low":[512,0,256,256],"f-africa-mid":[768,0,256,256],"f-africa-shop":[1024,0,256,256],"f-all-glass":[1280,0,256,256],"f-all-glass2":[0,256,256,256],"f-all-metal":[256,256,256,256],"f-all-oldbrick":[512,256,256,256],"f-all-ribbon":[768,256,256,256],"f-all-stone":[1024,256,256,256],"f-asia-high":[1280,256,256,256],"f-asia-house":[0,512,256,256],"f-asia-low":[256,512,256,256],"f-asia-mid":[512,512,256,256],"f-asia-shop":[768,512,256,256],"f-east-high":[1024,512,256,256],"f-east-house":[1280,512,256,256],"f-east-low":[0,768,256,256],"f-east-mid":[256,768,256,256],"f-east-shop":[512,768,256,256],"f-mena-high":[768,768,256,256],"f-mena-house":[1024,768,256,256],"f-mena-low":[1280,768,256,256],"f-mena-mid":[0,1024,256,256],"f-mena-shop":[256,1024,256,256],"f-warm-high":[512,1024,256,256],"f-warm-house":[768,1024,256,256],"f-warm-low":[1024,1024,256,256],"f-warm-mid":[1280,1024,256,256],"f-warm-shop":[0,1280,256,256],"f-west-high":[256,1280,256,256],"f-west-house":[512,1280,256,256],"f-west-low":[768,1280,256,256],"f-west-mid":[1024,1280,256,256],"f-west-shop":[1280,1280,256,256],"r-africa-flat":[0,1536,128,128],"r-africa-pitched":[128,1536,128,128],"r-all-metalroof":[256,1536,128,128],"r-all-plant":[384,1536,128,128],"r-all-skylight":[512,1536,128,128],"r-asia-flat":[640,1536,128,128],"r-asia-pitched":[768,1536,128,128],"r-east-flat":[896,1536,128,128],"r-east-pitched":[1024,1536,128,128],"r-mena-flat":[1152,1536,128,128],"r-mena-pitched":[1280,1536,128,128],"r-warm-flat":[1408,1536,128,128],"r-warm-pitched":[0,1664,128,128],"r-west-flat":[128,1664,128,128],"r-west-pitched":[256,1664,128,128]};
+// the town styles (C3_STY) in the textures' six regions
+const C85_REG = {euro:'west', na:'west', aus:'west', soviet:'east', plan:'east', old:'mena', gulf:'mena', asia:'asia', latin:'warm', tropic:'warm', africa:'africa'};
+// each wall tile's repeating part (tile px of 256): [bays across, band top, band bottom, storeys in the band, ground floor's top (0: none;
+// the ground floor runs from there to the tile's foot, drawn once as a wall's bottom storey)]; read off each picture (owner may redo the weak ones)
+const C85_CUT = {'f-africa-high':[4, 0, 256, 4, 0], 'f-africa-house':[2, 0, 128, 1, 128], 'f-africa-low':[4, 0, 256, 4, 0], 'f-africa-mid':[4, 0, 256, 4, 0], 'f-africa-shop':[4, 0, 128, 1, 128],
+  'f-all-glass':[4, 0, 256, 4, 0], 'f-all-glass2':[4, 0, 256, 4, 0], 'f-all-metal':[4, 0, 256, 2, 0], 'f-all-oldbrick':[4, 0, 256, 4, 0], 'f-all-ribbon':[4, 0, 256, 4, 0], 'f-all-stone':[4, 0, 256, 4, 0],
+  'f-asia-high':[4, 0, 256, 8, 0], 'f-asia-house':[2, 0, 124, 1, 124], 'f-asia-low':[4, 0, 256, 4, 0], 'f-asia-mid':[4, 0, 256, 6, 0], 'f-asia-shop':[4, 0, 125, 1, 125],
+  'f-east-high':[4, 0, 256, 4, 0], 'f-east-house':[2, 0, 128, 1, 128], 'f-east-low':[4, 0, 256, 4, 0], 'f-east-mid':[4, 0, 256, 6, 0], 'f-east-shop':[4, 0, 170, 2, 170],
+  'f-mena-high':[4, 0, 256, 4, 0], 'f-mena-house':[2, 0, 128, 1, 128], 'f-mena-low':[4, 0, 256, 4, 0], 'f-mena-mid':[4, 0, 256, 4, 0], 'f-mena-shop':[4, 0, 120, 1, 120],
+  'f-warm-high':[4, 0, 256, 4, 0], 'f-warm-house':[2, 0, 128, 1, 128], 'f-warm-low':[4, 0, 256, 4, 0], 'f-warm-mid':[4, 0, 256, 6, 0], 'f-warm-shop':[4, 0, 130, 2, 130],
+  'f-west-high':[4, 0, 256, 4, 0], 'f-west-house':[2, 0, 128, 1, 128], 'f-west-low':[4, 0, 256, 4, 0], 'f-west-mid':[4, 0, 256, 4, 0], 'f-west-shop':[4, 0, 120, 2, 125]};
+// a building's [wall, roof] tiles (Gemini): its roof kind, height, lot kind, seed and its town's region
+function ctexFamG(b, st){ const h = b.h, sd = (b.sd || ((b.c + 7)*131 + Math.round(b.h*10))) >>> 0, k = b.sp && b.sp.k, R = C85_REG[st] || 'west';
+  if (b.t === 3) return [(sd & 6) === 0 ? 'f-all-oldbrick' : 'f-all-metal', 'r-all-metalroof'];
+  if (b.t === 2) return [h >= 15 && (sd & 2) ? 'f-all-glass2' : 'f-all-glass', 'r-all-plant'];
+  if (b.t === 1 || k === 'h') return [h < 2.2 ? 'f-' + R + '-house' : 'f-' + R + '-low', b.t === 1 ? 'r-' + R + '-pitched' : 'r-' + R + '-flat'];
+  if (h < 2.2) return ['f-' + R + '-shop', 'r-' + R + '-flat'];
+  if (h < 5.5) return ['f-' + R + '-low', (sd & 4) ? 'r-all-plant' : 'r-' + R + '-flat'];
+  if (h < 9) return [sd % 5 === 0 ? 'f-all-ribbon' : 'f-' + R + '-mid', 'r-' + R + '-flat'];
+  return [(sd & 3) === 0 ? 'f-all-stone' : 'f-' + R + '-high', 'r-all-plant']; }
+// the sheet, cut into its parts once it has loaded: each wall's band and ground floor, each roof, brought to one brightness (the brightest
+// channel of its middle colour to 248 of 255: its hue kept, nothing clipped there), with smaller copies (halved, each its own canvas) for the far tiers: no shimmer where a tile is small
+function ctexLoad(){ if (CTEX.started) return; CTEX.started = true; const im = new Image();
+  im.onload = () => { try { const part = (x, y, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, x, y, w, h, 0, 0, w, h); return c; };
+      for (const [nm, r] of Object.entries(C85_ATLAS)){ if (nm[0] !== 'f' && nm[0] !== 'r') continue; const t = part(r[0], r[1], r[2], r[3]), g = t.getContext('2d'), d = g.getImageData(0, 0, t.width, t.height), a = d.data, L = [[], [], []];
+        for (let i = 0; i < a.length; i += 16) for (let j = 0; j < 3; j++) L[j].push(a[i + j]); const md = L.map(l => l.sort((u, v) => u - v)[l.length >> 1]), k = 248/Math.max(40, ...md);
+        for (let i = 0; i < a.length; i += 4){ a[i] = Math.min(255, a[i]*k); a[i + 1] = Math.min(255, a[i + 1]*k); a[i + 2] = Math.min(255, a[i + 2]*k); } g.putImageData(d, 0, 0);
+        const cu = C85_CUT[nm], s = t.width/256; if (cu){ CTEX.G[nm] = {b:[part0(t, 0, cu[1]*s, t.width, (cu[2] - cu[1])*s)], gr:cu[4] ? [part0(t, 0, cu[4]*s, t.width, t.height - cu[4]*s)] : null, cu}; }
+        else CTEX.G[nm] = {b:[t], gr:null, cu:null}; }
+      CTEX.ready = true; try { if (CBAKE.size || CLOW.size) cityLotsRedo(); } catch (e) {} redraw(); } catch (e) { console.warn('city textures', e); CTEX.on = false; } };
+  im.onerror = () => { CTEX.on = false; }; im.src = 'assets/art/c85-atlas.webp'; }
+function part0(t, x, y, w, h){ const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); c.getContext('2d').drawImage(t, x, y, w, h, 0, 0, c.width, c.height); return c; }
+// copy n of a list of halvings (L[0] the full part): made when first asked for
+function ctexMip(L, n){ while (L.length <= n){ const s = L[L.length - 1]; if (s.width <= 4 || s.height <= 4) return s; const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(s.width/2)); c.height = Math.max(1, Math.round(s.height/2));
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(s, 0, 0, c.width, c.height); L.push(c); } return L[n]; }
+// fill parallelogram (ox, oy) + u*(ux, uy) + v*(vx, vy), u and v in 0..1, with part list L laid nu by nv times over it (v up: the part's foot at
+// v = 0, for walls; down, for roofs), at alpha a; the copy whose size is nearest above its size here (pk: bake px a km)
+function ctexQuad(g, L, key, ox, oy, ux, uy, vx, vy, nu, nv, a, up, pk){ if (nu <= 0 || nv <= 0) return; const want = Math.hypot(ux, uy)/nu*pk; let n = 0;
+  while (n < 5 && L[0].width/(1 << (n + 1)) >= want) n++; const c = ctexMip(L, n), K = key + '|' + n;
+  let M = CTEX.pat.get(g); if (!M) CTEX.pat.set(g, M = new Map()); let p = M.get(K); if (!p){ p = g.createPattern(c, 'repeat'); M.set(K, p); }
+  p.setTransform(new DOMMatrix([ux, uy, vx, vy, ox, oy]).multiply(new DOMMatrix([1/(nu*c.width), 0, 0, (up ? -1 : 1)/(nv*c.height), 0, 0])));
+  g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ux, oy + uy); g.lineTo(ox + ux + vx, oy + uy + vy); g.lineTo(ox + vx, oy + vy); g.closePath();
+  const op = g.globalCompositeOperation, ga = g.globalAlpha; g.globalCompositeOperation = 'multiply'; g.globalAlpha = ga*a; g.fillStyle = p; g.fill(); g.globalCompositeOperation = op; g.globalAlpha = ga; }
+// a wall (its foot from (ox, oy) along (ux, uy), up (vx, vy)) of nb bays and ns storeys in tile nm: its ground floor once, the band above it
+function ctexWall(g, nm, ox, oy, ux, uy, vx, vy, nb, ns, a, pk){ const T = CTEX.G[nm]; if (!T) return; const cu = T.cu || [4, 0, 256, 4, 0], nu = nb/cu[0];
+  if (T.gr){ const f = 1/ns; ctexQuad(g, T.gr, nm + 'g', ox, oy, ux, uy, vx*f, vy*f, nu, 1, a, true, pk); if (ns > 1) ctexQuad(g, T.b, nm, ox + vx*f, oy + vy*f, ux, uy, vx*(1 - f), vy*(1 - f), nu, (ns - 1)/cu[3], a, true, pk); }
+  else ctexQuad(g, T.b, nm, ox, oy, ux, uy, vx, vy, nu, ns/cu[3], a, true, pk); }
+const CTEX_SB = {house:[2, 2], shop:[2, 2]};   // a wall tile's storeys and bays (others 4 by 4)
+function ctexFam(b, st){ if (!CTEX.mock) return ctexFamG(b, st); const h = b.h, sd = (b.sd || ((b.c + 7)*131 + Math.round(b.h*10))) >>> 0, k = b.sp && b.sp.k, cold = st === 'soviet' || st === 'na' || st === 'asia' || (st === 'euro' && (sd & 8)), panel = st === 'soviet' || st === 'plan';
+  if (b.t === 3) return [(sd & 6) === 0 ? 'oldbrick' : 'metal', 'r-metal'];
+  if (b.t === 2) return [h >= 15 && (sd & 2) ? 'glass2' : 'glass', 'r-plant'];
+  if (b.t === 1 || k === 'h') return [h < 2.2 ? 'house' : 'brick', b.t === 1 ? (cold ? 'r-slate' : 'r-tiles') : 'r-gravel'];
+  if (h < 2.2) return ['shop', 'r-gravel'];
+  if (h < 5.5) return [panel ? 'panel' : (sd & 2) ? 'brick' : 'render', (sd & 4) ? 'r-plant' : 'r-gravel'];
+  if (h < 9) return [panel || k === 's' ? 'panel' : (sd & 2) ? 'render' : 'ribbon', 'r-gravel'];
+  return [(sd & 3) === 0 ? 'stone' : panel ? 'panel' : 'balcony', 'r-plant']; }
+// the mock tiles (code, not Gemini): near-white where the wall keeps its own colour, darker for windows, joints and courses
+function ctexMock(nm){ const T = CTEX.T, c = document.createElement('canvas'); c.width = c.height = T; const g = c.getContext('2d'); let s = nm.length*977 + nm.charCodeAt(0)*31;
+  const R = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0)/4294967296), F = (col, x, y, w, h) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  const win = (ns, nb, fx, fy, fw, fh, glass, frame) => { const sh = T/ns, bw = T/nb; for (let i = 0; i < ns; i++) for (let j = 0; j < nb; j++){ const x = j*bw + bw*fx, y = i*sh + sh*fy, w = bw*fw, h = sh*fh;
+      if (frame) F(frame, x - 1, y - 1, w + 2, h + 2); F(glass, x, y, w, h); F('rgba(255,255,255,.22)', x, y, w, Math.max(1, h*0.18)); } };
+  const wall = { brick:() => { F('#ece2d9', 0, 0, T, T); for (let y = 0; y < T; y += 3){ F('#d6c9bd', 0, y, T, 1); for (let x = (y/3 & 1)*3; x < T; x += 6) F('#d6c9bd', x, y, 1, 3); } win(4, 4, 0.28, 0.22, 0.44, 0.52, '#5b6470', '#fbfaf6'); },
+    render:() => { F('#f4f1ea', 0, 0, T, T); win(4, 4, 0.22, 0.25, 0.56, 0.46, '#5d6874', '#d9d4ca'); for (let i = 0; i < 4; i += 2) for (let j = 0; j < 4; j += 2) F('#b9b4ab', j*T/4 + T/32, i*T/4 + T*0.17, T/4*0.8, 2); },
+    panel:() => { F('#ebebe8', 0, 0, T, T); for (let i = 0; i <= 4; i++) F('#c9c9c4', 0, i*T/4, T, 1); for (let j = 0; j <= 2; j++) F('#c9c9c4', j*T/2, 0, 1, T); win(4, 4, 0.15, 0.3, 0.7, 0.38, '#56606a', null); },
+    balcony:() => { F('#f1f0ec', 0, 0, T, T); win(4, 4, 0.06, 0.12, 0.88, 0.6, '#5a6672', null); for (let i = 0; i < 4; i++) F('#fbfbf8', 0, (i + 0.72)*T/4, T, T/16); for (let i = 0; i < 4; i++) F('#9ea4a8', 0, (i + 0.72)*T/4 + T/16, T, 1); },
+    glass:() => { F('#d2dbe0', 0, 0, T, T); for (let i = 0; i < 4; i++) F('#a9b4bb', 0, i*T/4, T, T/16); for (let j = 0; j < 8; j++) F('#eef2f4', j*T/8, 0, 1, T); for (let k = 0; k < 6; k++) F('rgba(255,255,255,.35)', R()*T, R()*T, T/6, 1); },
+    glass2:() => { F('#d6e0dc', 0, 0, T, T); for (let j = 0; j < 16; j++) F(j & 1 ? '#f0f4f2' : '#b4c0bc', j*T/16, 0, 1, T); for (let i = 0; i < 4; i++) F('#bcc6c2', 0, i*T/4, T, 1); },
+    ribbon:() => { F('#f0eee8', 0, 0, T, T); for (let i = 0; i < 4; i++){ F('#5e6873', 0, (i + 0.3)*T/4, T, T/4*0.42); for (let j = 0; j < 8; j++) F('#d8d6cf', j*T/8, (i + 0.3)*T/4, 1, T/4*0.42); } },
+    stone:() => { F('#efe7d8', 0, 0, T, T); for (let i = 0; i <= 4; i++) F('#d9cfbe', 0, i*T/4, T, 1); win(4, 4, 0.3, 0.12, 0.4, 0.76, '#59636e', null); },
+    metal:() => { F('#e9eaea', 0, 0, T, T); for (let x = 0; x < T; x += 3) F('#cfd2d3', x, 0, 1, T); F('#9aa7ae', 0, T*0.08, T, T*0.07); },
+    oldbrick:() => { F('#e6d2c6', 0, 0, T, T); for (let y = 0; y < T; y += 3) F('#cdb3a5', 0, y, T, 1); for (let j = 0; j < 4; j++) F('#d9c1b2', j*T/4, 0, T/20, T); win(4, 4, 0.3, 0.2, 0.4, 0.6, '#4f5660', '#c9b8ae'); },
+    house:() => { F('#f4efe6', 0, 0, T, T); F('#cfc6b8', 0, T*0.86, T, T*0.14); win(2, 2, 0.28, 0.24, 0.44, 0.46, '#5e6873', '#ffffff'); F('#7a6a5a', T*0.08, T*0.62, T*0.12, T*0.38); },
+    shop:() => { F('#f3efe7', 0, 0, T, T); win(1, 4, 0.2, 0.3, 0.6, 0.45, '#5e6873', '#ffffff'); for (let j = 0; j < 2; j++){ F('#4f5a63', j*T/2 + T*0.05, T*0.56, T*0.4, T*0.4); F(j ? '#b9c7b5' : '#d6aaa2', j*T/2 + T*0.03, T*0.5, T*0.44, T*0.07); } } };
+  const roof = { gravel:() => { F('#ebe9e5', 0, 0, T, T); for (let k = 0; k < 420; k++) F(R() < 0.5 ? '#d3d0ca' : '#f7f6f3', R()*T, R()*T, 1, 1); F('#d8d5cf', 0, T/2, T, 1); },
+    plant:() => { F('#eceae6', 0, 0, T, T); for (let k = 0; k < 5; k++){ const x = R()*T*0.8, y = R()*T*0.8, w = T*(0.08 + R()*0.1); F('#bdbab4', x, y, w, w*0.8); F('#a3a09a', x + w*0.2, y + w*0.2, w*0.5, w*0.4); } },
+    tiles:() => { F('#f0e2d9', 0, 0, T, T); for (let y = 0; y < T; y += 4){ F('#d8bfb1', 0, y + 3, T, 1); for (let x = (y/4 & 1)*3; x < T; x += 6) F('#e2cdc1', x, y, 1, 3); } },
+    slate:() => { F('#e6e7e9', 0, 0, T, T); for (let y = 0; y < T; y += 4){ F('#c7c9cd', 0, y + 3, T, 1); for (let x = (y/4 & 1)*4; x < T; x += 8) F('#d3d5d8', x, y, 1, 3); } },
+    metal:() => { F('#ececec', 0, 0, T, T); for (let x = 0; x < T; x += 4) F('#cfd1d2', x, 0, 1, T); } };
+  (wall[nm] || roof[nm.slice(2)] || wall.render)(); return c; }
+const ctexTile = nm => CTEX.tile[nm] || (CTEX.tile[nm] = ctexMock(nm));
+function ctexPat(g, nm){ let M = CTEX.pat.get(g); if (!M) CTEX.pat.set(g, M = new Map()); let p = M.get(nm); if (!p){ p = g.createPattern(ctexTile(nm), 'repeat'); M.set(nm, p); } return p; }
+// fill the path just built in g with tile nm laid on the frame (ox, oy) + u*(ux, uy) + v*(vx, vy), nu by nv tiles over it (v: from the tile's
+// bottom row up, for walls; down, for roofs)
+function ctexFill(g, nm, ox, oy, ux, uy, vx, vy, nu, nv, a, up){ const p = ctexPat(g, nm), T = ctexTile(nm).width;
+  p.setTransform(new DOMMatrix([ux, uy, vx, vy, ox, oy]).multiply(new DOMMatrix([1/(nu*T), 0, 0, (up ? -1 : 1)/(nv*T), 0, 0])));
+  const op = g.globalCompositeOperation, ga = g.globalAlpha; g.globalCompositeOperation = 'multiply'; g.globalAlpha = ga*a; g.fillStyle = p; g.fill(); g.globalCompositeOperation = op; g.globalAlpha = ga; }
+// a roof part: the mock's tile, or the Gemini roof (its path built here)
+function ctexRoof(g, nm, ox, oy, ux, uy, vx, vy, nu, nv, a, pk){ if (CTEX.mock){ g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ux, oy + uy); g.lineTo(ox + ux + vx, oy + uy + vy); g.lineTo(ox + vx, oy + vy); g.closePath(); ctexFill(g, nm, ox, oy, ux, uy, vx, vy, nu, nv, a, false); return; }
+  const T = CTEX.G[nm]; if (T) ctexQuad(g, T.b, nm, ox, oy, ux, uy, vx, vy, nu, nv, a, false, pk); }
+if (typeof document !== 'undefined' && CTEX.on && !CTEX.mock) ctexLoad();   // (fetched at start: ready before the first town is drawn)
 // a building of the plan drawn in g (city km): its walls that face the eye shaded by how they face the light, then its lit roof, close in its
 // windows and roof plant (cityPlanDraw; bnFront draws the same buildings over a picture standing behind them); OL: the outline gathered
 // for the smallest tiers
 function c3Bld(g, b, C, kR, kW, kD, px, OL){ if (C.cb && cbDraw(g, b, px, C.lv)) return; const q = b.q, o = c3O(q), z0 = b.z0, H0 = z0 + b.h, tn = b.tn || 0, pal = b.t === 2 ? C.glass[tn][b.c % 3] : b.t === 1 ? C.pitch[tn][b.c % 6] : C.roof[tn][b.c % 6];
+    const fam = C.tx && kR > 0 && b.t !== 4 && b.t !== 5 ? ctexFam(b, C.sty) : null;   // (its textures: CTEX)
     const bx = C3_LEAN*z0, byy = -z0, tx = C3_LEAN*H0, ty = -H0;
     if (OL && !b.on && b.z0 + b.h >= 4){ const hl = c3HullB(b); hl.forEach((p, i) => i ? OL.lineTo(p[0], p[1]) : OL.moveTo(p[0], p[1])); OL.closePath(); }
     if (b.t === 5){ // a stadium: its oval stands round a green pitch
@@ -11713,7 +11990,10 @@ function c3Bld(g, b, C, kR, kW, kD, px, OL){ if (C.cb && cbDraw(g, b, px, C.lv))
     for (let k = 0; k < 4; k++){ const ax = q[2*k], ay = q[2*k + 1], cx = q[(2*k + 2) % 8], cy = q[(2*k + 3) % 8], n = c3Wall(cx - ax, cy - ay, o); if (n[1] - C3_LEAN*n[0] <= 0) continue;
       const a8 = ((Math.round(Math.atan2(n[1], n[0])/(Math.PI/4)) % 8) + 8) % 8; g.fillStyle = pal.w[a8];
       g.beginPath(); g.moveTo(ax + bx, ay + byy); g.lineTo(cx + bx, cy + byy); g.lineTo(cx + tx, cy + ty); g.lineTo(ax + tx, ay + ty); g.fill();
-      if (kW > 0 && b.h >= 2.2 && b.t !== 3){ const L = Math.hypot(cx - ax, cy - ay), nf = Math.max(1, Math.min(22, Math.floor(b.h/1.7))), nb = Math.max(1, Math.min(18, Math.floor(L/1.5))), sd0 = b.sd | 0;   // the windows: dark glass in rows (a band now and then left plain)
+      if (fam){ const nb = Math.max(1, Math.round(Math.hypot(cx - ax, cy - ay)/1.5)), ns = Math.max(1, Math.round(b.h/1.7));
+        if (CTEX.mock){ const sb = CTEX_SB[fam[0]] || [4, 4]; ctexFill(g, fam[0], ax + bx, ay + byy, cx - ax, cy - ay, C3_LEAN*b.h, -b.h, nb/sb[1], ns/sb[0], kR, true); }
+        else ctexWall(g, fam[0], ax + bx, ay + byy, cx - ax, cy - ay, C3_LEAN*b.h, -b.h, nb, ns, kR, 1/px(1)); }
+      else if (kW > 0 && b.h >= 2.2 && b.t !== 3){ const L = Math.hypot(cx - ax, cy - ay), nf = Math.max(1, Math.min(22, Math.floor(b.h/1.7))), nb = Math.max(1, Math.min(18, Math.floor(L/1.5))), sd0 = b.sd | 0;   // the windows: dark glass in rows (a band now and then left plain)
         g.save(); g.transform(cx - ax, cy - ay, C3_LEAN*b.h, -b.h, ax + bx, ay + byy); g.beginPath(); if (b.t === 2) for (let f = 0; f < nf; f++) g.rect(0.04, (f + 0.25)/nf, 0.92, 0.45/nf); else for (let f = 0; f < nf; f++){ if (c3H(sd0, f, k) < 0.1) continue; for (let c = 0; c < nb; c++) g.rect((c + 0.3)/nb, (f + 0.3)/nf, 0.4/nb, 0.42/nf); }
         g.fillStyle = pal.win; g.globalAlpha = 0.55*kW; g.fill(); g.restore(); g.globalAlpha = 1; } }
     // the roof
@@ -11726,10 +12006,13 @@ function c3Bld(g, b, C, kR, kW, kD, px, OL){ if (C.cb && cbDraw(g, b, px, C.lv))
       const hA = lg ? [rq[0], rq[1], rq[2], rq[3]] : [rq[0], rq[1], rq[6], rq[7]], hB = lg ? [rq[6], rq[7], rq[4], rq[5]] : [rq[2], rq[3], rq[4], rq[5]];
       const lA = (hA[0] + hA[2])/2 - m1[0]*0.5 - m2[0]*0.5, lAy = (hA[1] + hA[3])/2 - m1[1]*0.5 - m2[1]*0.5, litA = lA*C3_LIGHT[0] + lAy*C3_LIGHT[1] < 0;
       g.fillStyle = litA ? pal.hi : pal.rd; g.beginPath(); g.moveTo(hA[0], hA[1]); g.lineTo(hA[2], hA[3]); g.lineTo(m2[0], m2[1]); g.lineTo(m1[0], m1[1]); g.fill();
+      if (fam) ctexRoof(g, fam[1], hA[0], hA[1], hA[2] - hA[0], hA[3] - hA[1], m1[0] - hA[0], m1[1] - hA[1], Math.max(1, Math.hypot(hA[2] - hA[0], hA[3] - hA[1])/4), Math.max(0.5, Math.hypot(m1[0] - hA[0], m1[1] - hA[1])/1.5), kR, 1/px(1));
       g.fillStyle = litA ? pal.rd : pal.hi; g.beginPath(); g.moveTo(hB[0], hB[1]); g.lineTo(hB[2], hB[3]); g.lineTo(m2[0], m2[1]); g.lineTo(m1[0], m1[1]); g.fill();
+      if (fam) ctexRoof(g, fam[1], hB[0], hB[1], hB[2] - hB[0], hB[3] - hB[1], m1[0] - hB[0], m1[1] - hB[1], Math.max(1, Math.hypot(hB[2] - hB[0], hB[3] - hB[1])/4), Math.max(0.5, Math.hypot(m1[0] - hB[0], m1[1] - hB[1])/1.5), kR, 1/px(1));
       if (kR > 0){ g.strokeStyle = pal.w[0]; g.globalAlpha = 0.6*kR; g.lineWidth = Math.max(0.12, px(0.6)); g.beginPath(); g.moveTo(m1[0], m1[1]); g.lineTo(m2[0], m2[1]); g.stroke(); g.globalAlpha = 1; }
       return; }
     g.fillStyle = pal.r; g.beginPath(); for (let k = 0; k < 4; k++) k ? g.lineTo(rq[2*k], rq[2*k + 1]) : g.moveTo(rq[0], rq[1]); g.closePath(); g.fill();
+    if (fam) ctexRoof(g, fam[1], rq[0], rq[1], rq[2] - rq[0], rq[3] - rq[1], rq[6] - rq[0], rq[7] - rq[1], Math.max(0.5, Math.hypot(q[2] - q[0], q[3] - q[1])/6), Math.max(0.5, Math.hypot(q[6] - q[0], q[7] - q[1])/6), kR, 1/px(1));
     if (b.cy){ const yq = c3Sub(rq, 0.3, 0.3, 0.7, 0.7); g.fillStyle = pal.cy; g.beginPath(); for (let k = 0; k < 4; k++) k ? g.lineTo(yq[2*k], yq[2*k + 1]) : g.moveTo(yq[0], yq[1]); g.fill(); }   // a courtyard house: its yard, in the shade of its walls
     if (kR > 0){ g.strokeStyle = pal.hi; g.globalAlpha = kR; g.lineWidth = Math.max(0.15, px(0.8)); g.beginPath();   // a light rim on the roof's edges that face the light
       for (let k = 0; k < 4; k++){ const ax = rq[2*k], ay = rq[2*k + 1], cx = rq[(2*k + 2) % 8], cy = rq[(2*k + 3) % 8], n = c3Wall(cx - ax, cy - ay, o); if (n[0]*C3_LIGHT[0] + n[1]*C3_LIGHT[1] > 0.2){ g.moveTo(ax, ay); g.lineTo(cx, cy); } }
@@ -12480,7 +12763,7 @@ function heartGndBox(p, x, y, w2, h2){ const g = heartGnd(p, x, y); if (g === 2)
 // zoom until the hour turns (a pan asks the same question every frame)
 function heartNames(p, hexPx){ const M = HEARTF.nm; if (M.S !== S || M.h !== S.hour || M.G !== G || M.size > 400){ M.clear(); M.S = S; M.h = S.hour; M.G = G; }
   const key = p + '|' + hexPx.toFixed(3); let R = M.get(key); if (R) return R; const P = G.P[p], s = view.s, kl = Math.min(zoomK(hexPx), 2), f0 = ctx.font; R = {own:null, near:[], mk:[]};
-  const box = Q => { const cap = isCapital(Q.id), tier = lookPop(Q) >= 8 ? 2 : lookPop(Q) >= 2.5 ? 1 : 0, t = cap && hexPx >= 4 ? Q.cityName : Q.city && cityNameIn(Q.id, false, hexPx) > 0.02 ? Q.cityName : hexPx >= 9 && Math.sqrt(Q.cells.length)*HS*s >= 16 ? Q.name : ''; if (!t) return null;
+  const box = Q => { const cap = isCapital(Q.id), tier = lookPop(Q) >= 8 ? 2 : lookPop(Q) >= 2.5 ? 1 : 0, t = cap && hexPx >= 4 ? cityLbl(Q) : Q.city && cityNameIn(Q.id, false, hexPx) > 0.02 ? cityLbl(Q) : hexPx >= 9 && Math.sqrt(Q.cells.length)*HS*s >= 16 ? Q.name : ''; if (!t) return null;
     let x = (Q.x - P.x)*s, y = (Q.y - P.y)*s; if (t === Q.name && !Q.city && !cap && G.lakeLab && G.lakeLab.has(Q.id)){ const z = G.lakeLab.get(Q.id); x = (z[0] - P.x)*s; y = (z[1] - P.y)*s; }
     const f = cap ? 12.5 : Q.city ? 10.5 + tier*0.6 : 10, fnt = `${cap || tier === 2 ? 600 : Q.city ? 500 : 400} ${f}px ${BODY}`; ctx.font = fnt; const w = mtw(t, fnt) + 6, y0 = Q.city ? y + 11*kl : y - f/2;
     return [x - w/2, y0 - 1, x + w/2, y0 + f + 2]; };
@@ -12644,12 +12927,17 @@ const BUB_SIDE = typeof location !== 'undefined' && /[?&]bub=side\b/.test(locati
 const bubK = p => { const P = G.P[p]; if (P.city) return cityMain(p) || 'cash'; if (P.oil) return 'oil';
   const ir = (P.ore ? ECO_RUR.ironOre : 0) + (P.iron ? ECO_RUR.iron : 0), mt = P.ore ? ECO_RUR.metal : 0; return ir > mt ? 'iron' : mt > 0 ? 'metal' : 'mp'; };
 // the zoom bands (hex px): [start, end] of each kind's fade in
-const BUB_BAND = {big:[9, 13], mid:[15, 22], small:[19, 26], land:[22, 30]};
+// owner 2026-12-11 (map markers): the bubbles come in much closer than before and a bit ahead of the dug-in shield (DUG_HEX, where the 3D units come in): the
+// first fully in 2 hexPx before the shield starts, the last band by the same, in the old order (big cities first, the countryside last). ?bubz=old: the old far bands
+const BUB_OLD = typeof location !== 'undefined' && /[?&]bubz=old\b/.test(location.search);
+const BUB_BAND = BUB_OLD ? {big:[9, 13], mid:[15, 22], small:[19, 26], land:[22, 30]} : {big:[DUG_HEX - 46, DUG_HEX - 30], mid:[DUG_HEX - 40, DUG_HEX - 24], small:[DUG_HEX - 34, DUG_HEX - 18], land:[DUG_HEX - 28, DUG_HEX - 12]};
 const bubKind = (p, cap) => !G.P[p].city && !cap ? 'land' : cap || cityLv(p) >= 5 ? 'big' : cityLv(p) >= 3 ? 'mid' : 'small';
 const bubIn = (kind, hexPx) => { const b = BUB_BAND[kind]; return smooth01((hexPx - b[0])/(b[1] - b[0])); };
 // a city's name by zoom (owner 12:32: "only capitals and big cities show names. Small city names fade in as you zoom closer"): capitals and
 // cities of level 5-7 from hex 8 (CN_HEX) as before, level 3-4 fading in over hex 14-22, level 1-2 over 20-28
 const CNAME_BAND = {mid:[14, 22], small:[20, 28]};
+// a city's name on the map with its level in brackets, no space, as Conflict of Nations does it (owner 2026-12-11: "Kunduz(7)"); a capital that is not a city keeps its plain name
+function cityLbl(P){ const n = P.cityName || P.name; return P.city && !P.sea ? n + '(' + cityLv(P.id) + ')' : n; }
 const cityNameIn = (p, cap, hexPx) => { if (hexPx < CN_HEX) return 0; if (cap || cityLv(p) >= 5) return 1; const b = CNAME_BAND[cityLv(p) >= 3 ? 'mid' : 'small']; return smooth01((hexPx - b[0])/(b[1] - b[0])); };
 // the naval cities' anchors (owner 12:32 and 10 Dec 04:55: "only appearing much closer in than now"): fading in over hex 40-55 (was: with the names, from hex 8)
 const NC_BAND = [40, 55], ncIn = hexPx => smooth01((hexPx - NC_BAND[0])/(NC_BAND[1] - NC_BAND[0]));
@@ -12660,19 +12948,21 @@ function bubImg(k){ let im = BUBI[k]; if (!im){ im = BUBI[k] = new Image(); im.o
   return im.complete && im.naturalWidth ? im : null; }
 // one bubble painted: D its head's diameter (whole css px), rim '' (a quiet dark edge) or a colour. {c, W, H, tx, ty}: its canvas, css size, the tip in it
 function bubSprite(k, D, rim){ const key = k + '|' + D + '|' + rim + '|' + dpr; let c = BUBC.get(key); if (c) return c; const im = bubImg(k); if (!im) return null; if (BUBC.size > 200) BUBC.clear();
-  const r = D/2, tl = D*0.36, pd = 4, W = D + 2*pd, H = D + tl + 2*pd, cx = W/2, cy = pd + r, ty = cy + r + tl, ph = Math.acos(r/(r + tl));   // (ph: where the tip's lines meet the head, tangent)
+  const r = D/2, tl = D*0.42, pd = Math.ceil(D*0.45), W = D + 2*pd, H = D + tl + 2*pd, cx = W/2, cy = pd + r, ty = cy + r + tl, ph = Math.acos(r/(r + tl));   // (ph: where the tip's lines meet the head, tangent; pd: room for the glow)
   c = document.createElement('canvas'); c.width = Math.ceil(W*dpr); c.height = Math.ceil(H*dpr); const g = c.getContext('2d'); g.scale(c.width/W, c.height/H);
   const pin = () => { g.beginPath(); g.moveTo(cx, ty); g.arc(cx, cy, r, Math.PI/2 + ph, Math.PI/2 - ph); g.closePath(); };
-  g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 3*dpr; g.shadowOffsetY = 1*dpr; pin(); g.fillStyle = 'rgba(10,13,15,.9)'; g.fill(); g.restore();   // a soft shadow under it
-  pin(); const gr = g.createLinearGradient(0, cy - r, 0, ty); gr.addColorStop(0, '#fbf8ef'); gr.addColorStop(0.62, '#e2dccb'); gr.addColorStop(1, '#c9c0a8'); g.fillStyle = gr; g.fill();   // the pale glassy body
-  g.lineJoin = 'round'; g.lineWidth = 1.1; g.strokeStyle = 'rgba(10,13,15,.85)'; g.stroke();   // a thin dark edge: it reads on bright desert and snow too
+  // (owner 2026-12-11, as Conflict of Nations' resource pins but our own drawing: a teardrop with the picture in it and a soft light glow, no hard outline; the same neutral
+  // look on any land. A very faint dark halo only keeps it readable on bright desert and snow)
+  g.save(); g.shadowColor = 'rgba(0,0,0,.30)'; g.shadowBlur = 5*dpr; g.shadowOffsetY = 1.5*dpr; pin(); g.fillStyle = 'rgba(0,0,0,.30)'; g.fill(); g.restore();
+  g.save(); g.shadowColor = 'rgba(255,250,226,.95)'; g.shadowBlur = D*0.5*dpr; pin(); g.fillStyle = 'rgba(255,250,232,.9)'; g.fill(); g.fill(); g.restore();   // the soft light glow (twice: stronger)
+  pin(); const gr = g.createLinearGradient(0, cy - r, 0, ty); gr.addColorStop(0, '#fdfbf4'); gr.addColorStop(0.6, '#eceadd'); gr.addColorStop(1, '#d9d6c4'); g.fillStyle = gr; g.fill();   // the pale glassy body
   if (rim){ g.beginPath(); g.arc(cx, cy, r - 1.5, 0, Math.PI*2); g.lineWidth = Math.max(1.6, D*0.1); g.strokeStyle = rim; g.stroke(); }
-  { const hg = g.createRadialGradient(cx - r*0.25, cy - r*0.55, 0, cx - r*0.25, cy - r*0.55, r*0.9); hg.addColorStop(0, 'rgba(255,255,255,.75)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
-    g.save(); g.beginPath(); g.arc(cx, cy, r - 1, 0, Math.PI*2); g.clip(); g.fillStyle = hg; g.fillRect(cx - r, cy - r, D, D); g.restore(); }   // the gloss
+  { const hg = g.createRadialGradient(cx - r*0.25, cy - r*0.55, 0, cx - r*0.25, cy - r*0.55, r*0.9); hg.addColorStop(0, 'rgba(255,255,255,.8)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.save(); pin(); g.clip(); g.fillStyle = hg; g.fillRect(cx - r, cy - r, D, D); g.restore(); }   // the gloss
   { const ar = im.naturalWidth/im.naturalHeight, bw = D*(rim ? 0.72 : 0.8), bh = D*(rim ? 0.66 : 0.72), h = Math.min(bh, bw/ar), w = h*ar; g.imageSmoothingQuality = 'high'; g.drawImage(im, cx - w/2, cy - h/2 + D*0.01, w, h); }   // the resource picture
   c = {c, W, H, tx:cx, ty}; BUBC.set(key, c); return c; }
 // this frame's bubbles. L: [{p, x, y (the point on screen), a (its zoom fade times its fog dim), pri}]; held: the held points (no bubble there)
-function drawBubbles(L, hexPx, held){ if (!L.length) return; const D = bubD(hexPx), Di = Math.ceil(D), k = D/Di, r = D/2, lift = D*0.36 + r;   // (lift: the tip to the head's middle)
+function drawBubbles(L, hexPx, held){ if (!L.length) return; const D = bubD(hexPx), Di = Math.ceil(D), k = D/Di, r = D/2, lift = D*0.42 + r;   // (lift: the tip to the head's middle)
   L.sort((a, b) => b.pri - a.pri); const GC = 48, grid = new Map(), ga = ctx.globalAlpha, need = D*1.04;   // (heads closer than this overlap)
   for (const B of L){ if (held.has(B.p)) continue; const hx = B.x, hy = B.y - lift; let f = 1;
     for (let gx = Math.floor((hx - need)/GC), g1 = Math.floor((hx + need)/GC); gx <= g1 && f > 0; gx++) for (let gy = Math.floor((hy - need)/GC), h1 = Math.floor((hy + need)/GC); gy <= h1 && f > 0; gy++){ const Q = grid.get(gx*8192 + gy); if (Q) for (const q of Q){ const d = Math.hypot(q[0] - hx, q[1] - hy); if (d < need*1.5) f = Math.min(f, 1 - q[2]*(1 - smooth01((d - need*0.7)/(need*0.8)))); } }   // (fully in from 1.5 heads apart, gone under 0.7 of one, weighed by the other's own fade)
@@ -12713,7 +13003,7 @@ function heartMarks(clusters, unkA, hexPx, vis, names){ HTAG.clear(); if (!S || 
     if (held){ const rs = heartRing(R, L.map(q => q.s === 'unk' ? '#b9c3c8' : sideHi(q.s))), RW = rs.W; ctx.drawImage(rs, x - RW/2, y - RW/2, RW, RW); }   // (the ring: one picture per size and sides, made once)
     // (no diamond in the ring any more (owner 2026-12-09 12:32: "City diamonds: remove them"): the force's own dot stands in its middle, posDots)
     if (held && hexPx >= 8){ const nb = own && own.city ? own : null, f = 10, nearOwn = nb && Math.hypot(Math.max(nb[0] - x, 0, x - nb[2]), Math.max(nb[1] - y, 0, y - nb[3])) <= R + 1.5*(nb[3] - nb[1]);
-      if (!nearOwn){ const t = P.cityName || P.name, fnt = `600 ${f}px ${BODY}`; ctx.font = fnt; const w = mtw(t, fnt) + 4;
+      if (!nearOwn){ const t = cityLbl(P), fnt = `600 ${f}px ${BODY}`; ctx.font = fnt; const w = mtw(t, fnt) + 4;
         const C = [[x + R + 3, y - f/2 - 1], [x - R - 3 - w, y - f/2 - 1], [x - w/2, y + R + 2], [x + R + 1, y + R - 2], [x - R - 1 - w, y + R - 2]];
         let tb = null; for (const [tx, ty] of C){ const b = [tx, ty, tx + w, ty + f + 2]; if (!onName(b) && !clusters.some(c => c.pv && c.hp === p && Math.abs(c.x - (tx + w/2)) < w/2 + 10 && Math.abs(c.y - (ty + f/2)) < f/2 + 12)){ tb = b; break; } }
         if (!tb) tb = [C[0][0], C[0][1], C[0][0] + w, C[0][1] + f + 2];
@@ -14218,9 +14508,9 @@ function draw(now){ draw.now = now;
     // (the tapped one goes in right after the capitals' names, before the other cities' (which step aside for it), with spots round its middle to try:
     // a name the player asked for is not left out for a crowd of town names and markers at mid zoom; a small one too. The one under the mouse as before)
     // (a city's name by zoom, cityNameIn: capitals and big cities from hex 8, the smaller ones fading in closer; owner 2026-12-09 12:32, declutter)
-    { const Rpx = Math.sqrt(P.cells.length)*HS*view.s, pSel = p === sel.prov && !P.city && !cap, nIn = P.city || cap ? cityNameIn(p, cap, hexPx) : 0, label = (cap || P.city) && nIn > 0.02 ? P.cityName : hexPx >= 9 && (pSel || (Rpx >= 16 && p === hoverProv)) ? P.name : '';
+    { const Rpx = Math.sqrt(P.cells.length)*HS*view.s, pSel = p === sel.prov && !P.city && !cap, nIn = P.city || cap ? cityNameIn(p, cap, hexPx) : 0, label = (cap || P.city) && nIn > 0.02 ? cityLbl(P) : hexPx >= 9 && (pSel || (Rpx >= 16 && p === hoverProv)) ? P.name : '';
       if (label && label === P.name && !P.city && !cap && G.lakeLab && G.lakeLab.has(p)){ const q = G.lakeLab.get(p), [lx, ly] = toScreen(q[0], q[1]); labs.push({t:label, x:lx, y:ly, pri:P.cells.length + (vis.has(p) ? 1e5 : 0), cap, city:P.city, tier, a:dim, p, my:ly + CITY_DY*kl, mr:[4.6, 5.4, 6.4][tier]*kl}); }
-      else if (label) labs.push({t:label, x, y:y + (P.city ? (CITY_DY + 11)*kl : 0), pri:(cap ? 3e6 : pSel ? 2.9e6 : P.city ? 2e6 + tier*2e5 : 0) + P.cells.length + (vis.has(p) ? 1e5 : 0), cap, city:P.city, tier, a:dim*(label === P.cityName && (P.city || cap) ? nIn : 1), p, sel:pSel, my:y + CITY_DY*kl, mr:cap ? (8.7 + tier)*kl : [4.6, 5.4, 6.4][tier]*kl}); }
+      else if (label) labs.push({t:label, x, y:y + (P.city ? (CITY_DY + 11)*kl : 0), pri:(cap ? 3e6 : pSel ? 2.9e6 : P.city ? 2e6 + tier*2e5 : 0) + P.cells.length + (vis.has(p) ? 1e5 : 0), cap, city:P.city, tier, a:dim*(label === cityLbl(P) && (P.city || cap) ? nIn : 1), p, sel:pSel, my:y + CITY_DY*kl, mr:cap ? (8.7 + tier)*kl : [4.6, 5.4, 6.4][tier]*kl}); }
     ctx.globalAlpha = 1;
   }
   { const held = new Set(); for (const c of clusters) if (c.hp != null && !c.moving) held.add(c.hp); for (const a of unkA) if (!a.air && heartCity(a.at) && heartOn(a)) held.add(a.at);   // (the held points: heartMarks' ring and the counter stand there)
@@ -14471,7 +14761,7 @@ function draw(now){ draw.now = now;
   FXM.PLATECLIP = null; FXM.PLATEBOX = plateBoxes(hits);   // (this frame's plates; the aircraft below are not in it)
   drawIntelLegend(vis, unkA.length);
   // aircraft in flight: formation of jets with contrails
-  const dtV = Math.min(0.1, (now - (draw.lastT || now))/1000), airLbl = []; draw.lastT = now; WBADGE.clear(); airBoxes.clear(); TRIBOX.clear();
+  const dtV = Math.min(0.1, (now - (draw.lastT || now))/1000), airLbl = [], BQ = []; draw.lastT = now; WBADGE.clear(); airBoxes.clear(); TRIBOX.clear();   // (BQ: the wings' badges, drawn after every aircraft: no plane, an ally's or an enemy's too, ever lies under another wing's badge; owner 2026-12-11)
   for (const a of S.armies){ if (!a.air || !count(a)) continue; const v = wingVis(a, now, dtV); if (!v) continue; animFast();
     const pU = a.owner !== PLAYER && loWing(a) ? (c0 => c0 >= 0 ? G.prov[c0] : -1)(worldToCell(v.x, v.y)) : -1, lo = a.owner !== PLAYER && loHidden(a, PLAYER, pU), spot = pU >= 0 && !!a.fly && !lo;   // a foreign Stealth Bomber wing no SAM or jammer of yours is close to (spot: one is)
     if ((!armyVisible(a, vis) && !visAt(vis, v.x, v.y) && !spot) || (a.owner !== PLAYER && a.u.drone && uavLv(a.owner) >= 3 && !uavSpotted(v)) || lo){   // stealthy UAVs (III+) only show near your air defence or under your AWACS; stealth bombers only near your SAMs and jammers
@@ -14518,7 +14808,7 @@ function draw(now){ draw.now = now;
     // proportions over the side-colour bar with the count and the type's tag, pinned PLATE_GAP px above the plane as a ground force's badge is above
     // its pictures; zoomed out the far marker (the side-colour square with the white diamond) just above it, the two cross-fading over the same band
     // of zoom as the ground badges (tmU). Badges of wings flying close together are stacked apart (never one over the other)
-    { const wsel = a.id === sel.army || sel.group.includes(a.id), minor = a.owner !== PLAYER && (a.owner === NEUTRAL || !atWar(PLAYER, a.owner)), n = count(a), tk = forceSide(a), ic = ucIcon(wingT(a), a.owner);
+    BQ.push(() => { const wsel = a.id === sel.army || sel.group.includes(a.id), minor = a.owner !== PLAYER && (a.owner === NEUTRAL || !atWar(PLAYER, a.owner)), n = count(a), tk = forceSide(a), ic = ucIcon(wingT(a), a.owner);
       const U = tmOn() ? tmU(hexPx) : 0, ta = ucTagA(U), da = ucDiaA(U), near = ta >= 0.5, D = plateDims(n, 1, minor, near), top = Math.min(y + bob - Lf*0.5, (airBoxes.get(a.id) || [0, 1e9])[1] - 3);
       let by = top - (near ? PLATE_GAP + D.h/2 + 3 : 2 + D.h/2), bx = x; const bw = D.w + D.ox + 4, bh0 = D.h + 4;
       for (let t = 0; t < 4; t++){ const q = airLbl.find(r => Math.abs(r[0] - bx) < (r[2] + bw)/2 && Math.abs(r[1] - by) < (r[3] + bh0)/2); if (!q) break; by = q[1] - (q[3] + bh0)/2 - 1; }
@@ -14528,7 +14818,8 @@ function draw(now){ draw.now = now;
       ctx.globalAlpha = ga; counter.ang = kA; counter.dug = kD; const r0 = rc[rc.length - 1] || {x:x - 15, y:top - 30, w:30, h:30};
       WBADGE.set(a.id, r0); /*@TEST*/(window.__wingBadge || (window.__wingBadge = {}))[a.id] = {x:+r0.x.toFixed(1), y:+r0.y.toFixed(1), w:+r0.w.toFixed(1), h:+r0.h.toFixed(1), px:+x.toFixed(1), py:+(y + bob).toFixed(1), near, da:+da.toFixed(2), ta:+ta.toFixed(2)};/*@ENDTEST*/
       if (a.owner === PLAYER){ const x0 = Math.min(x - 22, r0.x), y0 = Math.min(y - 22, r0.y), x1 = Math.max(x + 22, r0.x + r0.w), y1 = Math.max(y + 22, r0.y + r0.h);
-        hits.push({x:x0, y:y0, w:x1 - x0, h:y1 - y0, ids:[a.id], cx:x, cy:y, spread:false, wing:true}); } } }   // (a finger-sized box over the plane and its badge; a tap also finds it along its recent track and on its badge: flyingWingAt)
+        hits.push({x:x0, y:y0, w:x1 - x0, h:y1 - y0, ids:[a.id], cx:x, cy:y, spread:false, wing:true}); } }); }   // (a finger-sized box over the plane and its badge; a tap also finds it along its recent track and on its badge: flyingWingAt)
+  for (const f of BQ) f();   // (the badges, over every aircraft)
   for (const a of S.armies){ if (!a.fly || a.fly.kind !== 'drop' || (!armyVisible(a, vis) && a.owner !== PLAYER)) continue;
     if (!knowA(a, vis)){ const [ux, uy] = toScreen(...armyPos(a)); const r = unkPlate(ux, uy, k*0.8, now); hits.push({...r, ids:[a.id], cx:ux, cy:uy, spread:false, unk:true}); continue; }   // an air drop spotted, not identified: a '?' plate
     const [wx, wy] = armyPos(a), [x, y] = toScreen(wx, wy), B = G.P[a.fly.tgt], A = G.P[a.fly.from], ang = Math.atan2(B.y - A.y, B.x - A.x), sc = Math.max(0.9, Math.min(k, 1.25));
@@ -15944,7 +16235,6 @@ function settingsHTML(){
     <div class="seth" id="set-map">Map</div>
     ${row('Map style', `<div class="seg2">${MODES.map(([k, nm]) => `<button class="sg ${mapMode === k ? 'on' : ''}" aria-pressed="${mapMode === k}" data-act="mode" data-k="${k}" title="${k === 'terrain' ? 'The ground by terrain type, with its legend' : 'Every nation in its colour'}">${nm}</button>`).join('')}</div>`, 'V switches it')}
     ${OVLS.map(([k, nm]) => row(nm + ' overlay', `<div class="seg2"><button class="sg ${ovlOn(k) ? 'on' : ''}" aria-pressed="${ovlOn(k)}" data-act="ovl" data-k="${k}" data-v="true" title="${k === 'rel' ? 'Your land, allies, enemies and everyone else by relation' : 'Your land in supply green, cut off red'}">On</button><button class="sg ${ovlOn(k) ? '' : 'on'}" aria-pressed="${!ovlOn(k)}" data-act="ovl" data-k="${k}" data-v="false">Off</button></div>`, 'Over the Political map' + (polMode() ? '' : ': On switches to it'))).join('')}
-    ${row('Shipping routes', `<div class="seg2">${opt('shipRoutes', true, 'On', 'Show the trade routes and the cargo ships sailing on them')}${opt('shipRoutes', false, 'Off', 'No trade routes or cargo ships on the map')}</div>`, 'Trade routes and the cargo ships on them')}
     ${row('Troop models', `<div class="seg2">${opt('models', true, 'On')}${opt('models', false, 'Off', 'Close in, only the counters show (no unit models on the map)')}</div>`)}
     ${row('Province outlines', `<div class="seg2">${opt('provLines', true, 'On')}${opt('provLines', false, 'Off', 'Hides the thin lines between provinces; country borders stay')}</div>`)}
     ${row('City lights at night', `<div class="seg2">${opt('cityLights', true, 'On')}${opt('cityLights', false, 'Off', 'Night still darkens the map, without the glow of cities and towns')}</div>`)}
@@ -17331,7 +17621,7 @@ document.addEventListener('click', e => {
     case 'rename': { renaming = +b.dataset.id; renderSide(true); const el = document.querySelector('input.rn'); if (el){ el.focus(); el.select(); } break; }
     case 'stats-open': openModal(statsHTML(), 'stats'); break;
     case 'settings-open': openModal(settingsHTML(), 'settings'); break;
-    case 'set': { const k = b.dataset.k, v = b.dataset.v === 'true' ? true : b.dataset.v === 'false' ? false : b.dataset.v; SET[k] = v; if (k === 'fx') SET.fxPick = true; if (k === 'shipRoutes') SET.shipPick = true; saveSet(); if (k === 'cityLights' || k === 'fx' || k === 'saver' || k === 'provLines') layerKey = ''; if (k === 'shipRoutes') redraw(400); openModal(settingsHTML(), 'settings'); break; }
+    case 'set': { const k = b.dataset.k, v = b.dataset.v === 'true' ? true : b.dataset.v === 'false' ? false : b.dataset.v; SET[k] = v; if (k === 'fx') SET.fxPick = true; saveSet(); if (k === 'cityLights' || k === 'fx' || k === 'saver' || k === 'provLines') layerKey = ''; openModal(settingsHTML(), 'settings'); break; }
     case 'diff': S.diff = b.dataset.k; openModal(settingsHTML(), 'settings'); break;
     case 'paper-open': showPaper(true); break;
     case 'report': { const R = (S.reports || []).find(r => r.id === +b.dataset.id); if (R) openModal(reportHTML(R), 'report'); break; }
@@ -17703,7 +17993,7 @@ const HELP_SEC = [
     <li><b>Speeds at sea</b>: carriers about 900 km a day, submarines 970, cruisers 1,040, frigates 1,080 (infantry marches about 720 on land). Major sea lanes add 12%. Every force panel shows its land and water speed.</li>
     <li>Warships bombard coastal battles and blockade enemy ports.</li></ul>`],
   ['trade', 'Trade, blockades, raids and escorts', `<ul>
-    <li><b>Trade routes</b> link you with powers at peace and with independent ports: mostly sea lanes, some land routes. Each pays both partners every day (money plus some of the partner's goods). Open, close, <b>pause</b> and resume them in Diplomacy. The map shows the lanes and their cargo ships (Settings &gt; Map &gt; <b>Shipping routes</b>, on by default); blockaded routes always show.</li>
+    <li><b>Trade routes</b> link you with powers at peace and with independent ports: mostly sea lanes, some land routes. Each pays both partners every day (money plus some of the partner's goods). Open, close, <b>pause</b> and resume them in Diplomacy. The map always shows their cargo ships (not when fully zoomed out). The lane lines stay hidden until you select a warship or a fleet; a blockaded route always shows, red where it is cut.</li>
     <li><b>Fleet orders</b>: select a fleet and use the big <b>Escort</b>, <b>Raid</b> and <b>Blockade</b> buttons in its army bar. A fleet works around where it actually stands, within its reach: frigates 80 km, cruisers 150 km, carriers 120 km, submarines 40 km.</li>
     <li><b>Blockades</b> are ordered, never automatic: a blockading fleet stops the convoys of the powers it is at war with within its reach. In open water they sail around it (a longer route pays less, by the extra distance; the detour is dashed on the map); where there is no way around (a strait such as Hormuz, Malacca, Gibraltar, Suez, Bab-el-Mandeb, the Bosporus, Panama or the Danish straits, or a port's approach) the route is cut and drawn red with a blockade icon. One or two ships close a strait; the open ocean needs a screen of several. Your own warships inside the circle contest it (half income).</li>
     <li><b>Raids</b>: once a day each convoy runs the gauntlet along its lane: enemy warships within their reach of it (full strength with the Raid order, half without) and patrol or strike aircraft over its zones may sink it, and that day's income is lost. Ships that sink it capture 25–50% of its cargo. A paused route sends no convoys: nothing to lose, nothing earned.</li>
@@ -18888,7 +19178,7 @@ if (location.protocol === 'file:' && window.__im) window.__im.cityDbg.hNorm = p 
   const pic = k => { const nm = bnName(k, 5), M = BNMETA[nm]; return BN_WPX*bnF(k, 5)*M.h*(1 - M.top)/Math.max(M.w, M.h)/KM_W; };
   return {h, bx, tier:bnTierOf(G.P[p]), tk:bnTk(p), pic:BN_K.map(pic), hq:BN_WPX*bnF('hq', 1)*BNMETA['bn-hq-western'].h/256/KM_W, km:BN_WPX/KM_W}; };
 if (location.protocol === 'file:' && window.__im) window.__im.dock = {isWet:(x, y) => isWet(x, y), cands:p => dockCands(p), fkey:(a, p) => fkey(a, p)};   // ships-never-on-land display check (.test/ships-dock.js)
-if (location.protocol === 'file:' && window.__im) window.__im.uicon = {D:UICON_D, key:t => uiconKey(t), navy:(t, W) => uiconNavy(t, W), rband:(w, h) => rebBadgeBand(w, h), svg:(t, px) => uiconSVG(t, px), c:(t, W, col, sh) => uiconC(t, W, col, sh), path:t => uiconPath(t), pic:(t, sz) => unitPic(t, sz), dia:(t, side, n, mixed) => diaBody(side, t, n, !!mixed, false, false, false), tag:(t, side, n, o) => tagBody(side, t, n, flagBand(o, plateDims(n, 1, false, true).w, plateDims(n, 1, false, true).fh), false, false, false), badge:(t, side, n, o, mixed, minor, fighting) => badgeBody(side, t, n, flagBand(o, plateDims(n, 1, !!minor, true).w, plateDims(n, 1, !!minor, true).fh), !!mixed, false, !!fighting, !!minor), sandbag:(W, H) => sbmPaint(W, H), dims:(n, minor, far) => plateDims(n, 1, !!minor, !far), get dughit(){ return DUGHIT; }, get dpr(){ return dpr; }, get tradeDrawn(){ return TRSH.n; }, get tradeAsk(){ return TRSH.ask; }, get tradeKinds(){ return TRSH.kinds; }, trKind:n => trKind(n)[0], tradeOn:() => tradeOn(), tradeCap:TRSHCAP};   // the unit icons (icon sheet, checks; dia/tag: the map's own counters)
+if (location.protocol === 'file:' && window.__im) window.__im.uicon = {tags:{TAGS, TAG_FAM, TAG_NAMES}, D:UICON_D, key:t => uiconKey(t), navy:(t, W, o) => uiconNavy(t, W, o), rband:(w, h) => rebBadgeBand(w, h), svg:(t, px) => uiconSVG(t, px), c:(t, W, col, sh) => uiconC(t, W, col, sh), path:t => uiconPath(t), pic:(t, sz) => unitPic(t, sz), dia:(t, side, n, mixed) => diaBody(side, t, n, !!mixed, false, false, false), tag:(t, side, n, o) => tagBody(side, t, n, flagBand(o, plateDims(n, 1, false, true).w, plateDims(n, 1, false, true).fh), false, false, false), badge:(t, side, n, o, mixed, minor, fighting) => badgeBody(side, t, n, flagBand(o, plateDims(n, 1, !!minor, true).w, plateDims(n, 1, !!minor, true).fh), !!mixed, false, !!fighting, !!minor), sandbag:(W, H) => sbmPaint(W, H), dims:(n, minor, far) => plateDims(n, 1, !!minor, !far), get dughit(){ return DUGHIT; }, get dpr(){ return dpr; }, get tradeDrawn(){ return TRSH.n; }, get tradeAsk(){ return TRSH.ask; }, get tradeKinds(){ return TRSH.kinds; }, trKind:n => trKind(n)[0], tradeOn:() => tradeOn(), tradeCap:TRSHCAP};   // the unit icons (icon sheet, checks; dia/tag: the map's own counters)
 if (location.protocol === 'file:' && window.__im) window.__im.hitOf = id => { const h = tapList().find(q => q.ids.includes(id) && !q.unk); return h ? [h.x + h.w/2, h.y + h.h/2] : null; };   // (the attack range test: where a force's counter is tapped)
 if (location.protocol === 'file:' && window.__im) Object.assign(window.__im, {cp:{get CP(){ return CP; }, plan:(kind, k, ids) => cpPlan(kind, k, ids), buildWhy:(p, k) => buildWhy(p, k), trainWhy:(p, t) => trainWhy(p, t), buildCost:(k, p) => buildCost(PLAYER, k, nextLvl(p, k), p), ucost:t => ucost(PLAYER, t), cities:() => cpCities().map(P => P.id), units:() => UT.slice(), render:() => renderSide(true)}});
 if (location.protocol === 'file:' && window.__im) Object.defineProperties(window.__im, {BV:{get:() => BV}, GEO:{get:() => GEO}, lodBand:{value:h => lodBand(h)}, provAtV:{value:(x, y) => provAt(x, y)}, provAtW:{value:(x, y, b) => provAtW(x, y, b)}, provAtCell:{value:(x, y) => { const c = worldToCell(...screenToWorld(x, y)); return c >= 0 ? G.prov[c] : -1; }}, PLAY:{get:() => PLAY}, provFill:{value:(p, b) => provFill(p, b)}, bvWantHi:{value:() => bvWantHi()}, bvHiWanted:{value:() => !GEO || !GEO.bv || view.s*HS0 < 36 || !!BV.f2}, coastSets:{value:() => ({L:COASTR, B0:COASTR_B0, H1:COASTR_HI1, H2:COASTR_HI, MID:COASTR_MID})}});   // real borders (.test/borders-real.js)
@@ -19017,7 +19307,7 @@ IM.on('hour', fpHour); for (const t of ['reset', 'newGame', 'restored']) IM.on(t
 IM.on('paper', (me, paper) => { if (me === PLAYER && SET.paper && paper.big >= 8 && booted && $('modal').hidden && S.started) setTimeout(() => { if ($('modal').hidden) showPaper(false); }, 50); });
 IM.on('statsDay', () => achDaily());
 IM.on('day', () => save());
-IM.on('reset', () => { seenHour = -1; FX.length = 0; lastRes = null; if (TRD) TRD.ver = -1; MOV.clear(); cityLotsRedo(); CNR.r = null; });   // (another game: its towns at their levels, CLV_LOOK)
+IM.on('reset', () => { seenHour = -1; FX.length = 0; lastRes = null; if (TRD) TRD.ver = -1; MOV.clear(); if (CITY_LVSIZE){ cityLotsRedo(); CNR.r = null; } });   // (another game: its towns at their levels, CLV_LOOK)
 IM.on('newGame', () => { acc = 0; if (SET.cb) applyPalette(); buildGeometry(); });
 IM.on('restored', () => { acc = ((S && S.q) || 0)/BATTLE_Q; if (SET.cb || S.nations.some(N => N.color0 && N.color0 !== N.color)) applyPalette(); buildGeometry(); });
 /* ---------------- XP AND RANKS (docs/XP-RANKS-PROPOSAL.md, approved 2026-12-04; xp.js does the counting) ----------------

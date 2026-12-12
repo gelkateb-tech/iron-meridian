@@ -1,0 +1,2 @@
+FLAG
+- Point 2: Visible vertical splice seams and tiling artifacts appear across the surface.

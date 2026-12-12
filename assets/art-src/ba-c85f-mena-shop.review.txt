@@ -1,0 +1,3 @@
+FLAG
+- Point 3: Noticeable cast shadows beneath window sills, lintels, and shutter overhangs.
+- Point 2: An uneven horizontal seam line runs across the upper wall, disrupting vertical tiling.

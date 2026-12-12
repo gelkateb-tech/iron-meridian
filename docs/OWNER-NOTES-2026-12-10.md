@@ -297,6 +297,13 @@ MAIN SESSION, 11 DECEMBER 02:02: MY ANSWERS FROM TONIGHT, PART 2. It includes my
 - City names show the city's level in brackets, like CoN: "Kunduz(7)".
 - Plane tags: one tag symbol per unit family. Fighters keep the new one they have now. All the heavies (heavy bombers, stealth bombers, AWACS, naval patrol) share one new symbol. Infantry share one, artillery share one, and so on for every family. Show me the options for the new ones.
 
+How it was applied (branch markers-1211, 2026-12-12):
+- Planes on top: every wing's aircraft (the player's, an ally's, an enemy's) is drawn first, then every wing's badge, so no plane ever lies under another wing's badge; the aircraft pass was already after all ground counters and markers.
+- Dug-in icon: unchanged, it already shows only from DUG_HEX (hexPx 122, fading in over 14), where the 3D units come in (TM_F0).
+- Resource bubbles: now a teardrop pin with the C14 picture, a soft light glow and a faint dark halo, no outline, the same on any land. Bands (BUB_BAND) end just before the dug-in icon: big cities fade in over DUG_HEX-46..-30, the countryside over DUG_HEX-28..-12. ?bubz=old brings back the old far bands.
+- City names: "Name(level)" with no space (cityLbl), on every name drawn on the map. A capital that is not a city keeps its plain name.
+- Tag symbols: today's look stays; ?tags=A|B|C (or ?tags=inf:A,armour:C,heavy:B) shows the new options for eight families (infantry, armour, artillery, air defence, electronic warfare, helicopters, heavies, drones). Fighters and rebels untouched, ships skipped. Sheet: node tools/markers-tags-sheet.js out.jpg. Nothing is picked.
+
 4. CARGO SHIPS (Sonnet, medium):
 - No setting anymore: cargo ships are always on.
 - Zoomed out, spread the ships across the lanes, so the lanes don't look empty.
@@ -351,3 +358,11 @@ MAIN SESSION, 11 DECEMBER 03:45: MY ANSWERS, PART 1. I wrote this at 01:25, but 
 - Every nation uses the 3D units: yes.
 - Units without a 3D model yet keep their old look until their batch arrives: OK.
 - Loading: start downloading all the 3D units in the background as soon as the game opens (menu, lobby, picking a nation), with a small progress bar. Units for the player's area come first. Keep them saved on the device, so it only happens once. Don't ask on mobile data, it's part of the game. If one still isn't ready in a match, fade it in softly instead of popping from the old look.
+
+How it was applied (point 4, CARGO SHIPS, branch cargo-1211, 2026-12-12):
+- No setting: the Shipping routes row is gone from Settings; an old saved value (on or off) is dropped at load. Ships are always on.
+- Fully zoomed out (view.s at the minimum zoom, or the globe): no ships, trucks or dots, and no lane lines at all (also the blockade and detour lines and the warship's sea lanes). They fade in over the first 26% of zoom above the minimum (hex 4.7 on a 1600x900 desktop, 3.2 on the phone at the minimum).
+- Spread: a frame aims for 36 ships close in, up to 110 zoomed out (trBudget, hex 18 down to 9), shared out over the lanes: each lane keeps its first ship, then an even share, evenly spaced along it (low-discrepancy order per lane), from last frame's count of ships and lanes, so ships do not jump while zooming. Before, the first lanes in the list took all 36 and the rest stayed empty (549 asked, 36 drawn over the Mediterranean on the desktop at hex 7). TRSHCAP (the hard ceiling in tradeShip) is 120.
+- Lane lines are hidden by default. They show (as before, all trade lanes plus the warship's sea lanes) while a warship or fleet is selected (the Escort, Raid and Blockade buttons are on its army bar, so picking them is covered), also for a known foreign fleet you tapped. Blockaded routes keep showing without selection (red where cut, orange detours). ?lanes=on keeps the lines always showing (the old look).
+- The Trade map mode does not exist in the game (the map styles are Political and Terrain), so nothing to keep or remove.
+- Not touched: tradeShip and trKind (the 3D ship models come from the Tripo session); only the TRSH constant line above tradeShip changed (TRSHCAP, trBudget, the counters).

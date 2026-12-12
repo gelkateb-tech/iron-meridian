@@ -1,0 +1,3 @@
+FLAG
+- Point 2: Balcony brackets are cut off at the bottom edge without matching elements at the top, preventing seamless tiling.
+- Point 3: Visible cast shadows appear beneath the balconies, sills, and lintels.

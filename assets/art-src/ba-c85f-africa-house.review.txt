@@ -1,0 +1,2 @@
+FLAG
+- Point 2: Bottom plinth and door prevent seamless vertical repeating against the top wall edge.

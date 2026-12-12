@@ -1,0 +1,2 @@
+FLAG
+- 2. TILEABLE: Truncated vent caps along the right edge do not match the left edge, preventing seamless repetition.

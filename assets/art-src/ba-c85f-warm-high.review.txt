@@ -1,0 +1,2 @@
+FLAG
+- Point 3: Directional light causes visible cast shadows from railings inside balcony recesses.

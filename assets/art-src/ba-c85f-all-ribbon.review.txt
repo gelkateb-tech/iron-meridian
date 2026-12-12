@@ -1,0 +1,3 @@
+FLAG
+- Point 1: Middle window storeys lack separating concrete bands of equal height.
+- Point 2: Irregular vertical spacing disrupts seamless vertical tiling.
