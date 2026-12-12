@@ -55,4 +55,17 @@ switched on until the owner says yes.
 
 ## 3. Videos and checks
 
-See the job report (videos in `shots-recoil-1212/`, not committed; recorded with `.test/recoil-rec.js`, the real game on a fixed time step).
+Videos (MP4, H.264, 30 fps; not committed): `shots-recoil-1212/<clip>-<desktop|phone>-<today|new|compare>.mp4`, recorded from the real
+game on a fixed time step with `.test/recoil-rec.js` (each clip twice, same seed and clock; `compare` puts the middle of both side by side).
+The game's closest zoom is 240 px a hex; the close-ups are at 480 (a 2x magnification, so the movement shows), the play clip at 180;
+the phone at half those, the action left of centre.
+- `art-close`: a battle (Polish guns against German infantry, Dresden): today (`?recoil=0`) and new.
+- `art-ranged-close`: a gun shooting at a force out of the battle (the rules' own ranged-fire event): today and new.
+- `art-play`: an artillery battle at a normal play zoom: today and new.
+- `tank-close` (`?mv=tank`), `mlrs-close` and `sam-close` (`?mv=rock`): the prototypes, today and new.
+
+Checks: `node tools/split-golden.js 10 12345` GOLDEN same; `node tools/build.js --cloudflare --quiet` exits 0; no page errors in any run.
+Phone frame time (iPhone 13 emulation, 4x CPU slow-down, draw plus a 1-pixel read, three artillery battles on screen at game speed 3, 8 s,
+two runs in each order), median / p95 ms: recoil on 84.5 / 115.5 and 92.6 / 120.8; `?recoil=0` 83.6 / 112.4 and 86.6 / 117.8. The run that
+went second was slower in one order and not the other; the difference is within the noise of the shared machine (the extra work is one
+offset and, per shot, one flash and two puffs).

@@ -86,7 +86,8 @@ async function scene(E, C){
   if (C.ranged){ await E.p.evaluate(() => window.__fire()); await step(E, 75); }   // (a first shot before the clip: the gun has turned to its target)
   // the camera follows the Polish figure until it stands still (its spot glides in once the forces are placed)
   for (let k = 0; k < 4; k++){ await step(E, 12);
-    await E.p.evaluate(({ C }) => { const im = window.__im, v = im.view, L = window.__fig.TMDBG.filter(q => q.owner === window.__PL && !q.air); if (!L.length) return;
+    await E.p.evaluate(({ C }) => { const im = window.__im, v = im.view, R0 = document.getElementById('map').getBoundingClientRect(), t0 = Object.keys(C.pl)[0], L = window.__fig.TMDBG.filter(q => q.owner === window.__PL && !q.air && q.t === t0)
+        .sort((a, b) => Math.hypot(a.x - R0.width/2, a.y - R0.height*0.55) - Math.hypot(b.x - R0.width/2, b.y - R0.height*0.55)); if (!L.length) return;   // (the clip's own figure: its type, the nearest to the middle)
       const q = L[0], R = document.getElementById('map').getBoundingClientRect(), ph = innerWidth < 700, tx = R.width*(ph ? 0.4 : 0.5), ty = R.height*(ph ? 0.5 : 0.55);
       v.x += tx - (q.box[0] + q.box[2])/2; v.y += ty - (q.box[1] + q.box[3])/2; im.redraw(0); }, { C }); }
   return r; }
@@ -114,7 +115,7 @@ function compare(a, b, out, dev, C){ const ph = dev === 'phone', lab = (t) => `d
 async function speed(b){ const res = [], order = A.includes('--rev') ? ['', 'recoil=0'] : ['recoil=0', ''];
   for (const qs of order){ const E = await openPage(b, 'phone', qs), p = E.p;
     if (CPU > 1){ const cdp = await E.ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU }); }
-    await scene(E, { pl: { art: 12, tank: 4 }, de: { art: 10, inf: 8 }, hex: 260, speed: 3 });
+    await scene(E, { pl: { art: 12, tank: 4 }, de: { art: 10, inf: 8 }, hex: 360, speed: 3 });   // (the phone at 180 px a hex: the figures show)
     await p.evaluate(() => { const im = window.__im, S = im.S, G = im.G, c = G.P.find(P => P.cityName === 'Dresden').id, P = G.P[c];
       const nb = G.P.filter(Q => Q.id !== c && !Q.sea && S.owner[Q.id] === window.__DE).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y)).slice(0, 2);
       for (const Q of nb){ addArmy(window.__PL, Q.id, { art: 10 }); addArmy(window.__DE, Q.id, { art: 8, inf: 6 }); } if (typeof visCache !== 'undefined') visCache = null; im.tick(); acc = 0.05; S.speed = 3; });
