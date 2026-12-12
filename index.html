@@ -3910,6 +3910,7 @@ html.lb-phtag .lb-art.ph::after{content:"placeholder"; position:absolute; right:
 .lb-tabs.lb-stabs button .ti{flex:none; width:clamp(34px, 9vw, 44px); height:clamp(34px, 9vw, 44px); object-fit:contain; filter:drop-shadow(0 2px 2px rgba(0,0,0,.6)) saturate(.75) brightness(.85); transition:filter .15s, transform .15s}
 .lb-tabs.lb-stabs button.on{background:linear-gradient(180deg, #5f8c9b 0%, #3f6a78 48%, #335966 52%, #2b4d59 100%); color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.6); box-shadow:inset 0 3px 0 #f3c64a, inset 0 1px 12px rgba(160,235,245,.18), inset 0 -1px 0 rgba(0,0,0,.5)}
 .lb-tabs.lb-stabs button > svg{flex:none; width:clamp(34px, 9vw, 44px); height:clamp(28px, 7vw, 34px); filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.lb-tabs.lb-stabs button > svg.wcph{height:clamp(32px, 8.4vw, 40px)}
 .lb-tabs.lb-stabs button.on .ti{filter:drop-shadow(0 2px 3px rgba(0,0,0,.6)); transform:scale(1.06)}
 .lb-offers{display:flex; align-items:center; gap:12px; width:100%; margin-top:14px; min-height:54px; padding:0 16px 0 12px; border:0; border-radius:8px; position:relative; overflow:visible; background:linear-gradient(100deg, #4b0f0c 0%, #9b2119 42%, #d1461d 100%); box-shadow:inset 0 1px 0 rgba(255,210,160,.45), inset 0 0 0 1px rgba(255,190,90,.55), 0 0 0 1px #1d0705, 0 4px 12px rgba(0,0,0,.55); color:#fff; font:900 clamp(17px, 4.6vw, 21px)/1 var(--display)!important; letter-spacing:.14em; text-transform:uppercase; text-shadow:0 2px 2px rgba(0,0,0,.55)}
 .lb-offers::before{content:""; flex:none; width:32px; height:32px; background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff6c8'/%3E%3Cstop offset='.5' stop-color='%23f3c64a'/%3E%3Cstop offset='1' stop-color='%23b97a12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 2l4.1 8.6 9.4 1.2-6.9 6.5 1.8 9.3L16 23l-8.4 4.6 1.8-9.3-6.9-6.5 9.4-1.2z' fill='url(%23g)' stroke='%233a1a02' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E")}
@@ -3929,7 +3930,7 @@ html.lb-phtag .lb-art.ph::after{content:"placeholder"; position:absolute; right:
 .lb-pack .amt small{display:block; margin-top:3px; font:700 10.5px/1.2 var(--body); letter-spacing:.14em; text-align:center; -webkit-text-fill-color:#d6e4e8}
 .lb-pack .pic{width:88%; aspect-ratio:1/1; margin:-2px 0}
 .lb-pack .pic .lb-art{width:100%; height:100%; background:none; filter:drop-shadow(0 6px 8px rgba(0,0,0,.55))}
-#lbSub .lb-pack .pic{width:80%} @media (min-width:761px){ #lbSub .lb-pack .pic{width:62%} }
+#lbSub .lb-pack .pic{width:80%} 
 .lb-price{position:relative; display:inline-flex; align-items:center; justify-content:center; min-width:62%; padding:8px 14px 8px 26px; border-radius:9px; background:linear-gradient(180deg, #ffffff 0%, #dfe6e9 30%, #aebac0 52%, #c9d3d7 70%, #eef2f3 100%); color:#0d1a24; font:900 clamp(17px, 4.6vw, 21px)/1 var(--display); letter-spacing:.03em; text-shadow:0 1px 0 rgba(255,255,255,.7); box-shadow:inset 0 1px 0 #fff, inset 0 -2px 0 rgba(0,0,0,.22), inset 0 0 0 1px rgba(0,0,0,.18), 0 0 0 1.5px #0b151c, 0 3px 6px rgba(0,0,0,.6)}
 .lb-price::before{content:""; position:absolute; left:9px; top:50%; width:8px; height:8px; margin-top:-4px; border-radius:50%; background:radial-gradient(circle at 50% 35%, #05090c 55%, #33434b); box-shadow:0 0 0 1.5px #8d9aa1, 0 1px 0 1.5px rgba(255,255,255,.85)}
 .lb-best{position:absolute; z-index:2; top:-13px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:5px; padding:6px 12px; border-radius:3px; background:linear-gradient(180deg, #ffd36a 0%, #f39a23 45%, #d4610f 100%); color:#fff; font:900 12px/1 var(--display); letter-spacing:.12em; text-transform:uppercase; white-space:nowrap; text-shadow:0 1px 1px rgba(80,20,0,.8); box-shadow:inset 0 1px 0 rgba(255,255,255,.6), inset 0 0 0 1px rgba(120,40,0,.5), 0 3px 6px rgba(0,0,0,.6)}
@@ -4027,7 +4028,9 @@ html.lb-phtag .lb-pay .it .lb-art.ph::after{display:none}   /* (the test builds'
   .lb-right h2{margin-top:2px}
   #lobby .lb-globe{left:auto; right:max(20px, calc((100vw - 1120px)/2 + 40px)); bottom:calc(var(--lbbar) + 20px); width:min(40vw, 420px); transform:none}
   .lb-list{grid-template-columns:1fr 1fr}
-  .lb-grid{grid-template-columns:repeat(3, 1fr)} #lbGold{grid-template-columns:repeat(6, 1fr)} #lbSub{grid-template-columns:repeat(4, 1fr)}   /* (the six packs on one row, the four lengths on one row) */
+  .lb-grid{grid-template-columns:repeat(3, 1fr)}   /* (the gold packs: 2 rows of 3. The four War Cabinet lengths: the same card size, 3 on the first row and the 4th centred on the second: a 6-column grid, each card spans 2 columns, the 4th starts at column 3) */
+  #lbSub{grid-template-columns:repeat(6, 1fr)} #lbSub .lb-pack{grid-column:span 2} #lbSub .lb-pack:nth-child(4){grid-column:3 / span 2}
+  .lb-pack .pic{width:auto; height:clamp(110px, 17vh, 170px); max-width:88%} #lbSub .lb-pack .pic{width:auto} #lbGold .lb-pack .pic{height:clamp(130px, 21vh, 190px); max-width:92%}
   .lb-findcols{display:grid; grid-template-columns:220px 1fr; gap:0 20px; align-items:start}
   .lb-findcols .lb-filt{position:sticky; top:60px}
   .lb-findcols .lb-filt .fr > span{width:100%; margin-top:6px}
@@ -17416,9 +17419,9 @@ function armyInfoHTML(a){
 // fcOf, queueMax, consMax, spawn's rally extras: the player's seat with N.member); the page sets the flag from the account's War Cabinet (wcSync)
 // and draws a locked control with a lock and "War Cabinet": a tap opens the Shop on its War Cabinet tab
 const WC_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true" class="wcl"><defs><linearGradient id="wclG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b4"/><stop offset=".5" stop-color="#f0b02c"/><stop offset="1" stop-color="#a8680c"/></linearGradient><linearGradient id="wclN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f5f9a"/><stop offset="1" stop-color="#14254a"/></linearGradient></defs><path d="M7.5 11V8a4.5 4.5 0 019 0v3" fill="none" stroke="#0b1320" stroke-width="4.6" stroke-linecap="round"/><path d="M7.5 11V8a4.5 4.5 0 019 0v3" fill="none" stroke="url(#wclG)" stroke-width="2.6" stroke-linecap="round"/><rect x="4.2" y="10.2" width="15.6" height="11.6" rx="2.6" fill="url(#wclN)" stroke="#0b1320" stroke-width="1.4"/><rect x="5.3" y="11.3" width="13.4" height="9.4" rx="1.8" fill="none" stroke="url(#wclG)" stroke-width="1.3"/><circle cx="12" cy="15.4" r="1.7" fill="#f3c64a"/><path d="M11.3 16.3h1.4l.4 2.6h-2.2z" fill="#f3c64a"/></svg>';
-// the War Cabinet emblem, small and sharp (tools/rk-shrink.py: 24 px and 48 px for 2x screens)
-const WC_EMB = '<img class="wce" src="assets/art/wc-emblem-24.webp" srcset="assets/art/wc-emblem-48.webp 2x" alt="" draggable="false">';
-const wcLock = (t = 'War Cabinet') => `<span class="wc-lk">${t ? WC_EMB : WC_LOCK}${t}</span>`;
+// the War Cabinet emblem by the label (today the neutral placeholder; the Blender emblem: docs/MAC-BLENDER-QUEUE.md row 10a)
+const WC_EMB = () => wcPhSVG().replace('<svg ', '<svg class="wce" ');   // (the neutral placeholder shield, drawn in code: wcPhSVG below)
+const wcLock = (t = 'War Cabinet') => `<span class="wc-lk">${t ? WC_EMB() : WC_LOCK}${t}</span>`;
 const wcHas = () => !!S && isMember(PLAYER);
 // queue slot boxes: used filled, the rest open, and the War Cabinet's extra slots locked (dashed) for a player without it
 const wcSlots = (used, max, wcMax) => `<span class="wcslots" aria-hidden="true">${Array.from({length:Math.max(max, wcMax)}, (_, i) => `<i class="${i < used ? 'f' : i >= max ? 'l' : ''}"></i>`).join('')}</span>`;
@@ -18952,12 +18955,13 @@ const LB_ICO = {
   doc:'<path d="M6 2h9l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 11h7M9 15h7M9 7h3" stroke="currentColor" stroke-width="1.8"/>',
   out:'<path d="M14 4h5v16h-5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 8l-4 4 4 4M7 12h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   chev:'<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  sub:'<path d="M12 2.5l8 2.7V12c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V5.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 7l1.6 3.3 3.6.4-2.7 2.5.7 3.6-3.2-1.8-3.2 1.8.7-3.6-2.7-2.5 3.6-.4z" fill="currentColor"/>',
   looks:'<path d="M5 3h14v12l-7 6-7-6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 9.5l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
 };
 const lbIco = (k, cls = '') => LB_GIC.has(k) && !cls ? lbGic(k) : `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${LB_ICO[k] || ''}</svg>`;
 // the 12 menu icons (Gemini, Style 2: assets/art/lb-ic-*.webp, 128 px and @2x 256 px). The code-drawn LB_ICO stays as the fallback (an icon whose
 // picture does not load shows the code one) and for every other icon. 'sub' is the War Cabinet tab
-const LB_GIC = new Set(['profile', 'games', 'shop', 'pass', 'more', 'stats', 'ranking', 'social', 'news', 'missions', 'sub', 'looks']);
+const LB_GIC = new Set(['profile', 'games', 'shop', 'pass', 'more', 'stats', 'ranking', 'social', 'news', 'missions', 'looks']);
 const lbGic = k => `<img class="lb-gic" src="assets/art/lb-ic-${k}.webp" srcset="assets/art/lb-ic-${k}@2x.webp 2x" alt="" draggable="false" data-ico="${k}" onerror="lbIcoFb(this)">`;
 window.lbIcoFb = el => { el.outerHTML = lbIco(el.dataset.ico, 'fb'); };   // (a menu icon picture that does not load: the code-drawn one)
 // ---- the picture table (docs/LOBBY.md 11): every picture slot of these screens goes through LOBBY_ART and lobbyArt(id). file: the Gemini
@@ -18967,13 +18971,16 @@ window.lbIcoFb = el => { el.outerHTML = lbIco(el.dataset.ico, 'fb'); };   // (a 
 const LB_GOLD = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 10l6-8h24l6 8-6 4H6z" fill="#e9b53a"/><path d="M6 2h24l-3 5H9z" fill="#ffe08a"/><path d="M0 10l6 4h24l6-4" fill="none" stroke="#8a5a10" stroke-width="1"/><path d="M8 3.5h8" stroke="#fff6d0" stroke-width="1.2" opacity=".8"/></g>`;
 const LB_CRATE = (x, y, n) => `<g transform="translate(${x} ${y})"><path d="M0 18h56v30H0z" fill="#46524a" stroke="#1c2420" stroke-width="1.5"/><path d="M0 18l6-6h44l6 6" fill="#56645a"/>${[0, 1, 2].map(i => LB_GOLD(4 + i*16, 4 - (i % 2)*2, .45)).join('')}${n > 1 ? LB_GOLD(14, -4, .45) + LB_GOLD(30, -5, .45) : ''}<path d="M4 26h48M4 40h48" stroke="#2a332d" stroke-width="2"/><rect x="24" y="30" width="8" height="6" fill="#8a7a3a"/></g>`;
 const lbGlobeSVG = t => `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><rect width="100" height="100" fill="#0c1c2b"/><circle cx="50" cy="46" r="30" fill="#123a4a" stroke="#4fd0de" stroke-width="1.6"/><path d="M20 46h60M50 16v60M26 32c16 6 32 6 48 0M26 60c16-6 32-6 48 0" stroke="#4fd0de" stroke-opacity=".55" fill="none"/><ellipse cx="50" cy="46" rx="13" ry="30" fill="none" stroke="#4fd0de" stroke-opacity=".55"/><path d="M36 34c5-3 10 2 14-1s6 4 10 3M33 50c4 2 9-1 12 3s9 1 12 4" stroke="#7fe0a0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/><text x="50" y="92" fill="#dff7fb" font-family="Arial Narrow, Arial" font-weight="700" font-size="11" text-anchor="middle" letter-spacing="1">${t}</text></svg>`;
-const lbBadgeSVG = () => `<svg viewBox="0 0 64 64"><path d="M32 3l24 8v18c0 16-11 26-24 32C19 55 8 45 8 29V11z" fill="#16294a" stroke="#e9b53a" stroke-width="3"/><circle cx="32" cy="30" r="13" fill="none" stroke="#e9b53a" stroke-width="2.4"/><path d="M19 30h26M32 17v26" stroke="#e9b53a" stroke-width="1.8"/><ellipse cx="32" cy="30" rx="6" ry="13" fill="none" stroke="#e9b53a" stroke-width="1.6"/><path d="M14 44c4 6 10 9 18 10M50 44c-4 6-10 9-18 10" stroke="#ffe08a" stroke-width="2" fill="none"/></svg>`;
+// neutral placeholder until the Mac Blender emblem (docs/MAC-BLENDER-QUEUE.md row 10a), owner 12 Dec: today's emblem is too close to CoN's.
+// A straight-on shield: navy/steel body, gold rim (light at the top, darker at the bottom), a thin inner highlight, one plain five-point gold star.
+// The gradient ids are the same in every copy, so several copies on one page are harmless.
+const wcPhSVG = () => `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="wcphB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46698a"/><stop offset="1" stop-color="#14263d"/></linearGradient><linearGradient id="wcphR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".5" stop-color="#e9b53a"/><stop offset="1" stop-color="#a8721a"/></linearGradient><linearGradient id="wcphS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c0"/><stop offset="1" stop-color="#e9b53a"/></linearGradient></defs><path d="M32 2.5L57 10.5V30C57 45 46 55 32 61.5C18 55 7 45 7 30V10.5Z" fill="url(#wcphB)" stroke="url(#wcphR)" stroke-width="4" stroke-linejoin="round"/><path d="M32 7.5L52 14V30C52 42.5 43 51 32 56.5C21 51 12 42.5 12 30V14Z" fill="none" stroke="#bcd3e6" stroke-opacity=".4" stroke-width="1"/><path d="M32 17.5l4.4 9.6 10.4 1.2-7.7 7.1 2.1 10.3L32 40.4l-9.2 5.3 2.1-10.3-7.7-7.1 10.4-1.2z" fill="url(#wcphS)" stroke="#8a5a10" stroke-width=".8" stroke-linejoin="round"/></svg>`;
 const lbBgArt = (pos, tint) => `background-image:linear-gradient(${tint}), url(assets/art/menu-background.webp); background-position:${pos}; background-size:cover`;
 const LOBBY_ART = {
   'menu-banner':{file:'assets/art/lb-menu-banner.webp', fit:'cover', ph:() => ['bg', lbBgArt('center 38%', 'rgba(6,12,16,.25), rgba(6,12,16,.55)')]},
   'game-card':{file:'assets/art/lb-game-card.webp', fit:'cover', ph:() => ['svg', lbGlobeSVG('WWIII')]},
   'map-world64':{file:'assets/art/lb-map-world64.webp', fit:'cover', ph:() => ['svg', lbGlobeSVG('WWIII')]},
-  'sub-badge':{file:'assets/art/lb-sub-badge.webp', fit:'contain', ph:() => ['svg', lbBadgeSVG()]},
+  'sub-badge':{file:null, fit:'contain', ph:() => ['svg', wcPhSVG()]},
   'pass-banner':{file:'assets/art/lb-pass-banner.webp', fit:'cover', ph:() => ['bg', lbBgArt('center 60%', 'rgba(20,90,100,.45), rgba(8,30,36,.7)')]},
   'season-emblem':{file:'assets/art/lb-season-emblem.webp', fit:'contain', ph:() => ['svg', '<svg viewBox="0 0 64 64"><path d="M32 4l24 14v28L32 60 8 46V18z" fill="#3a1f2c" stroke="#c94f6a" stroke-width="3"/><text x="32" y="40" fill="#ffd1dc" font-family="Arial Narrow, Arial" font-weight="700" font-size="20" text-anchor="middle">S1</text></svg>']},
   'shop-header':{file:'assets/art/lb-shop-header.webp', fit:'cover', ph:() => ['bg', lbBgArt('center 45%', 'rgba(120,80,10,.35), rgba(20,14,4,.7)')]},
@@ -19134,8 +19141,8 @@ async function lbGamesHTML(st, games){
 }
 
 // ---- the Shop (docs/LOBBY.md 6; like pictures 3, 4 and 5)
-// the shop tabs' icons: the code-drawn gold icon and the War Cabinet badge (new pictures for both: docs/MAC-BLENDER-QUEUE.md rows 10a and 10c)
-const SHOP_TI = {gold:lbGoldIco(), sub:'assets/art/lb-sub-badge.webp'};
+// the shop tabs' icons: the code-drawn gold icon and the neutral War Cabinet placeholder (new pictures for both: docs/MAC-BLENDER-QUEUE.md rows 10a and 10c)
+const SHOP_TI = {gold:lbGoldIco(), sub:wcPhSVG().replace('<svg ', '<svg class="wcph" ')};
 async function lbShopHTML(st, wal){
   // the shop's placeholder sections (Command Pass; looks, flags, frames and badges) are hidden until they are built (owner 2026-12-09 part 5: "they look like a checklist from notes"); their code stays
   const SHOP_PH = new Set(['pass', 'looks']), [C, deals] = await Promise.all([LOBBY.shopCatalogue(), LOBBY.deals('shop')]), tab = SHOP_PH.has(LB.shop) ? 'gold' : LB.shop;
