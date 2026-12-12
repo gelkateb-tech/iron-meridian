@@ -1,0 +1,1 @@
+Push the 10 shop pictures you made last night (sh2-wc-a, sh2-wc-b, sh2-wc-c, sh2-lock, sh2-gold-1 to sh2-gold-6) to the shots branch as one sheet under shots/<date>/shop-art/, next to today's shop pictures, and show me. Look only: nothing goes into the game, and no new Gemini.
