@@ -12089,9 +12089,10 @@ let CLV_T = 0; IM.on('clv', () => { if (CLV_T || !CITY_LVSIZE) return; CLV_T = s
 // CITY TEXTURES (owner 11 Dec 01:06, point 2: Gemini textures on the v85 buildings, walls, roofs and windows; docs/CITY-TEXTURES-V85.md). The
 // shapes, sizes and layout stay v85's; only the surfaces change. Each wall takes a wall tile of its town's region and its kind (house, shop,
 // low, mid, high; the shared glass, office, industrial ones), repeated by its storeys (1.7 of height each) and bays (1.5 of length), as the drawn
-// windows were; each roof a roof tile (6 of length a tile; a pitched roof's rows along its eaves). A tile is laid with 'multiply' over the
-// wall's own colour and light, so a town keeps its colours, its grade and the sun (each tile brought to one brightness first, its own hue
-// kept); from the zoom the roof rims show (kR), and in place of the drawn windows. The Gemini sheet (assets/art/c85-atlas.webp, fetched at
+// windows were; each roof a roof tile (6 of length a tile; a pitched roof's rows along its eaves, 4 a tile). A tile is laid with 'hard-light'
+// over the wall's own colour and light (round 2, owner 12 Dec: bolder, readable at the play zooms, never darker than plain v85: ctexTone), so a
+// town keeps its colours, its grade and the sun while the tile's windows, frames and regional hue show; from the zoom the roof rims show (kR),
+// and in place of the drawn windows. The Gemini sheet (assets/art/c85-atlas.webp, fetched at
 // start) is used whole where a tile repeats as it is; where it does not (a ground floor, a door, a shop front, a cut balcony), only its clean
 // part: whole storeys between its rows (C85_CUT), the ground floor drawn once at the foot of a wall (tools/c85-tile-cuts.py's sheet shows
 // each). Default on the v85 look; ?ctex=0 off (the plain v85 boxes), ?ctex=mock: the earlier code-drawn tiles (a mock, not Gemini).
@@ -12103,14 +12104,9 @@ const C85_ATLAS = {"crane-luff":[117,1792,277,512],"crane-mobile":[512,1798,512,
 // the town styles (C3_STY) in the textures' six regions
 const C85_REG = {euro:'west', na:'west', aus:'west', soviet:'east', plan:'east', old:'mena', gulf:'mena', asia:'asia', latin:'warm', tropic:'warm', africa:'africa'};
 // each wall tile's repeating part (tile px of 256): [bays across, band top, band bottom, storeys in the band, ground floor's top (0: none;
-// the ground floor runs from there to the tile's foot, drawn once as a wall's bottom storey)]; read off each picture (owner may redo the weak ones)
-const C85_CUT = {'f-africa-high':[4, 0, 256, 4, 0], 'f-africa-house':[2, 0, 128, 1, 128], 'f-africa-low':[4, 0, 256, 4, 0], 'f-africa-mid':[4, 0, 256, 4, 0], 'f-africa-shop':[4, 0, 128, 1, 128],
-  'f-all-glass':[4, 0, 256, 4, 0], 'f-all-glass2':[4, 0, 256, 4, 0], 'f-all-metal':[4, 0, 256, 2, 0], 'f-all-oldbrick':[4, 0, 256, 4, 0], 'f-all-ribbon':[4, 0, 256, 4, 0], 'f-all-stone':[4, 0, 256, 4, 0],
-  'f-asia-high':[4, 0, 256, 8, 0], 'f-asia-house':[2, 0, 124, 1, 124], 'f-asia-low':[4, 0, 256, 4, 0], 'f-asia-mid':[4, 0, 256, 6, 0], 'f-asia-shop':[4, 0, 125, 1, 125],
-  'f-east-high':[4, 0, 256, 4, 0], 'f-east-house':[2, 0, 128, 1, 128], 'f-east-low':[4, 0, 256, 4, 0], 'f-east-mid':[4, 0, 256, 6, 0], 'f-east-shop':[4, 0, 170, 2, 170],
-  'f-mena-high':[4, 0, 256, 4, 0], 'f-mena-house':[2, 0, 128, 1, 128], 'f-mena-low':[4, 0, 256, 4, 0], 'f-mena-mid':[4, 0, 256, 4, 0], 'f-mena-shop':[4, 0, 120, 1, 120],
-  'f-warm-high':[4, 0, 256, 4, 0], 'f-warm-house':[2, 0, 128, 1, 128], 'f-warm-low':[4, 0, 256, 4, 0], 'f-warm-mid':[4, 0, 256, 6, 0], 'f-warm-shop':[4, 0, 130, 2, 130],
-  'f-west-high':[4, 0, 256, 4, 0], 'f-west-house':[2, 0, 128, 1, 128], 'f-west-low':[4, 0, 256, 4, 0], 'f-west-mid':[4, 0, 256, 4, 0], 'f-west-shop':[4, 0, 120, 2, 125]};
+// the ground floor runs from there to the tile's foot, drawn once as a wall's bottom storey)]; round 2: each tile cut to its exact repeat and its cut
+// measured in the picture by tools/c85-prep.py (tools/build-c85-atlas.py prints this table)
+const C85_CUT = {'f-africa-high':[2, 0, 256, 2, 0], 'f-africa-house':[2, 0, 128, 1, 128], 'f-africa-low':[2, 0, 256, 2, 0], 'f-africa-mid':[2, 0, 256, 2, 0], 'f-africa-shop':[4, 0, 128, 1, 128], 'f-all-glass':[2, 0, 256, 2, 0], 'f-all-glass2':[2, 0, 256, 2, 0], 'f-all-metal':[4, 0, 256, 2, 0], 'f-all-oldbrick':[2, 0, 256, 2, 0], 'f-all-ribbon':[2, 0, 256, 2, 0], 'f-all-stone':[2, 0, 256, 2, 0], 'f-asia-high':[2, 0, 256, 2, 0], 'f-asia-house':[2, 0, 128, 1, 128], 'f-asia-low':[2, 0, 256, 2, 0], 'f-asia-mid':[2, 0, 256, 2, 0], 'f-asia-shop':[4, 0, 128, 1, 128], 'f-east-high':[2, 0, 256, 2, 0], 'f-east-house':[2, 0, 128, 1, 128], 'f-east-low':[2, 0, 256, 2, 0], 'f-east-mid':[2, 0, 256, 2, 0], 'f-east-shop':[4, 0, 128, 1, 128], 'f-mena-high':[2, 0, 256, 2, 0], 'f-mena-house':[2, 0, 128, 1, 128], 'f-mena-low':[2, 0, 256, 2, 0], 'f-mena-mid':[2, 0, 256, 2, 0], 'f-mena-shop':[4, 0, 128, 1, 128], 'f-warm-high':[2, 0, 256, 2, 0], 'f-warm-house':[2, 0, 128, 1, 128], 'f-warm-low':[2, 0, 256, 2, 0], 'f-warm-mid':[2, 0, 256, 2, 0], 'f-warm-shop':[4, 0, 128, 1, 128], 'f-west-high':[2, 0, 256, 2, 0], 'f-west-house':[2, 0, 128, 1, 128], 'f-west-low':[2, 0, 256, 2, 0], 'f-west-mid':[2, 0, 256, 2, 0], 'f-west-shop':[4, 0, 128, 1, 128]};
 // a building's [wall, roof] tiles (Gemini): its roof kind, height, lot kind, seed and its town's region
 function ctexFamG(b, st){ const h = b.h, sd = (b.sd || ((b.c + 7)*131 + Math.round(b.h*10))) >>> 0, k = b.sp && b.sp.k, R = C85_REG[st] || 'west';
   if (b.t === 3) return [(sd & 6) === 0 ? 'f-all-oldbrick' : 'f-all-metal', 'r-all-metalroof'];
@@ -12120,31 +12116,56 @@ function ctexFamG(b, st){ const h = b.h, sd = (b.sd || ((b.c + 7)*131 + Math.rou
   if (h < 5.5) return ['f-' + R + '-low', (sd & 4) ? 'r-all-plant' : 'r-' + R + '-flat'];
   if (h < 9) return [sd % 5 === 0 ? 'f-all-ribbon' : 'f-' + R + '-mid', 'r-' + R + '-flat'];
   return [(sd & 3) === 0 ? 'f-all-stone' : 'f-' + R + '-high', 'r-all-plant']; }
-// the sheet, cut into its parts once it has loaded: each wall's band and ground floor, each roof, brought to one brightness (the brightest
-// channel of its middle colour to 248 of 255: its hue kept, nothing clipped there), with smaller copies (halved, each its own canvas) for the far tiers: no shimmer where a tile is small
+// the sheet, cut into its parts once it has loaded (round 2, owner 12 Dec: "bolder ... so they show at normal zoom, not only zoomed right in", and
+// not darker than plain v85; docs/CITY-TEXTURES-V85.md "Round 2"): each tile is made a detail layer laid with 'hard-light' (CTEX_OP) over the
+// wall's or roof's own colour and light. Its middle tone is brought to the neutral 0.5, where 'hard-light' leaves the surface as it is (the town
+// keeps its colours, its grade and the sun), so its dark glass and joints darken, its frames, sills and slabs lighten and its own regional hue
+// tints the surface, kept moderate (CTEX_SAT; its lights toned down more than its darks, CTEX_AMP: the windows read, the town's own colour and
+// the light on each face stay). Each copy (the full part and its halvings for the far tiers, each its own canvas: no shimmer)
+// has its contrast raised by how far it is shrunk (walls only, CTEX_BOOST: what averaging takes out of a window grid; roofs stay calm) and is then lifted until a mid-tone wall
+// comes out CTEX_LIFT times as light as without the tile: a textured town is never darker than plain v85.
+const CTEX_OP = 'hard-light', CTEX_SAT = {f:0.6, r:0.5}, CTEX_AMP = {f:[1, 0.55], r:[0.5, 0.3]}, CTEX_BOOST = [1, 1.2, 1.4, 1.55, 1.65, 1.7], CTEX_LIFT = 1.015;
+const ctexHL = (s, b) => s <= 0.5 ? 2*s*b : 1 - 2*(1 - s)*(1 - b);
+function ctexClone(s){ const c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; }
+// canvas c (a part's copy n), in place: its contrast round its mean colour raised by CTEX_BOOST[n], then the lift t (the same on every channel,
+// the hue kept) found by halving so the mean of 'hard-light' over a mid-tone wall (b 0.45 and 0.65) is CTEX_LIFT times b
+function ctexTone(c, n, roof){ const g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height), a = d.data, N = a.length >> 2, m = [0, 0, 0];
+  for (let i = 0; i < a.length; i += 4){ m[0] += a[i]; m[1] += a[i + 1]; m[2] += a[i + 2]; } for (let q = 0; q < 3; q++) m[q] /= N*255;
+  const k = roof ? 1 : CTEX_BOOST[Math.min(n, CTEX_BOOST.length - 1)], F = new Float32Array(N*3);
+  for (let i = 0, j = 0; i < a.length; i += 4, j += 3) for (let q = 0; q < 3; q++) F[j + q] = m[q] + (a[i + q]/255 - m[q])*k;
+  const st = Math.max(1, Math.floor(N/3000)), err = t => { let e = 0; for (const b of [0.45, 0.65]){ let s = 0, c2 = 0; for (let p = 0; p < N; p += st) for (let q = 0; q < 3; q++){ s += ctexHL(Math.min(1, Math.max(0, F[p*3 + q] + t)), b); c2++; } e += s/c2 - b*CTEX_LIFT; } return e; };
+  let lo = -0.5, hi = 0.5; for (let it = 0; it < 16; it++){ const md = (lo + hi)/2; if (err(md) < 0) lo = md; else hi = md; } const t = (lo + hi)/2;
+  for (let i = 0, j = 0; i < a.length; i += 4, j += 3) for (let q = 0; q < 3; q++) a[i + q] = Math.round(255*Math.min(1, Math.max(0, F[j + q] + t)));
+  g.putImageData(d, 0, 0); return c; }
+// a part list: L[n] the toned copy n, L.raw[n] its untoned halving (each halving made from the untoned one above it)
+function ctexList(c, roof){ const L = [ctexTone(ctexClone(c), 0, roof)]; L.raw = [c]; L.roof = roof; return L; }
 function ctexLoad(){ if (CTEX.started) return; CTEX.started = true; const im = new Image();
   im.onload = () => { try { const part = (x, y, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, x, y, w, h, 0, 0, w, h); return c; };
-      for (const [nm, r] of Object.entries(C85_ATLAS)){ if (nm[0] !== 'f' && nm[0] !== 'r') continue; const t = part(r[0], r[1], r[2], r[3]), g = t.getContext('2d'), d = g.getImageData(0, 0, t.width, t.height), a = d.data, L = [[], [], []];
-        for (let i = 0; i < a.length; i += 16) for (let j = 0; j < 3; j++) L[j].push(a[i + j]); const md = L.map(l => l.sort((u, v) => u - v)[l.length >> 1]), k = 248/Math.max(40, ...md);
-        for (let i = 0; i < a.length; i += 4){ a[i] = Math.min(255, a[i]*k); a[i + 1] = Math.min(255, a[i + 1]*k); a[i + 2] = Math.min(255, a[i + 2]*k); } g.putImageData(d, 0, 0);
-        const cu = C85_CUT[nm], s = t.width/256; if (cu){ CTEX.G[nm] = {b:[part0(t, 0, cu[1]*s, t.width, (cu[2] - cu[1])*s)], gr:cu[4] ? [part0(t, 0, cu[4]*s, t.width, t.height - cu[4]*s)] : null, cu}; }
-        else CTEX.G[nm] = {b:[t], gr:null, cu:null}; }
+      for (const [nm, r] of Object.entries(C85_ATLAS)){ if (nm[0] !== 'f' && nm[0] !== 'r') continue; const t = part(r[0], r[1], r[2], r[3]), g = t.getContext('2d'), d = g.getImageData(0, 0, t.width, t.height), a = d.data, Y = [], sat = CTEX_SAT[nm[0]];
+        for (let i = 0; i < a.length; i += 16) Y.push(0.2126*a[i] + 0.7152*a[i + 1] + 0.0722*a[i + 2]); const k = 127.5/Math.max(20, Y.sort((u, v) => u - v)[Y.length >> 1]), [aD, aL] = CTEX_AMP[nm[0]];   // (its middle tone to 0.5)
+        for (let i = 0; i < a.length; i += 4){ const y0 = 0.2126*a[i] + 0.7152*a[i + 1] + 0.0722*a[i + 2], y = y0*k, y2 = 127.5 + (y - 127.5)*(y < 127.5 ? aD : aL); for (let q = 0; q < 3; q++) a[i + q] = Math.max(0, Math.min(255, y2 + (a[i + q] - y0)*sat)); } g.putImageData(d, 0, 0);
+        const cu = C85_CUT[nm], s = t.width/256; if (cu){ CTEX.G[nm] = {b:ctexList(part0(t, 0, cu[1]*s, t.width, (cu[2] - cu[1])*s)), gr:cu[4] ? ctexList(part0(t, 0, cu[4]*s, t.width, t.height - cu[4]*s)) : null, cu}; }
+        else CTEX.G[nm] = {b:ctexList(t, true), gr:null, cu:null}; }
       CTEX.ready = true; try { if (CBAKE.size || CLOW.size) cityLotsRedo(); } catch (e) {} redraw(); } catch (e) { console.warn('city textures', e); CTEX.on = false; } };
   im.onerror = () => { CTEX.on = false; }; im.src = 'assets/art/c85-atlas.webp'; }
 function part0(t, x, y, w, h){ const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); c.getContext('2d').drawImage(t, x, y, w, h, 0, 0, c.width, c.height); return c; }
-// copy n of a list of halvings (L[0] the full part): made when first asked for
-function ctexMip(L, n){ while (L.length <= n){ const s = L[L.length - 1]; if (s.width <= 4 || s.height <= 4) return s; const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(s.width/2)); c.height = Math.max(1, Math.round(s.height/2));
-    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(s, 0, 0, c.width, c.height); L.push(c); } return L[n]; }
+// copy n of a part list (L[0] the full part): made when first asked for
+function ctexMip(L, n){ while (L.length <= n){ const s = L.raw[L.length - 1]; if (s.width <= 4 || s.height <= 4) return L[L.length - 1]; const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(s.width/2)); c.height = Math.max(1, Math.round(s.height/2));
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(s, 0, 0, c.width, c.height); L.raw.push(c); L.push(ctexTone(ctexClone(c), L.length, L.roof)); } return L[n]; }
 // fill parallelogram (ox, oy) + u*(ux, uy) + v*(vx, vy), u and v in 0..1, with part list L laid nu by nv times over it (v up: the part's foot at
 // v = 0, for walls; down, for roofs), at alpha a; the copy whose size is nearest above its size here (pk: bake px a km)
 function ctexQuad(g, L, key, ox, oy, ux, uy, vx, vy, nu, nv, a, up, pk){ if (nu <= 0 || nv <= 0) return; const want = Math.hypot(ux, uy)/nu*pk; let n = 0;
-  while (n < 5 && L[0].width/(1 << (n + 1)) >= want) n++; const c = ctexMip(L, n), K = key + '|' + n;
+  while (n < 5 && L.raw[0].width/(1 << (n + 1)) >= want) n++; const c = ctexMip(L, n), K = key + '|' + n;
   let M = CTEX.pat.get(g); if (!M) CTEX.pat.set(g, M = new Map()); let p = M.get(K); if (!p){ p = g.createPattern(c, 'repeat'); M.set(K, p); }
   p.setTransform(new DOMMatrix([ux, uy, vx, vy, ox, oy]).multiply(new DOMMatrix([1/(nu*c.width), 0, 0, (up ? -1 : 1)/(nv*c.height), 0, 0])));
   g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ux, oy + uy); g.lineTo(ox + ux + vx, oy + uy + vy); g.lineTo(ox + vx, oy + vy); g.closePath();
-  const op = g.globalCompositeOperation, ga = g.globalAlpha; g.globalCompositeOperation = 'multiply'; g.globalAlpha = ga*a; g.fillStyle = p; g.fill(); g.globalCompositeOperation = op; g.globalAlpha = ga; }
+  const op = g.globalCompositeOperation, ga = g.globalAlpha; g.globalCompositeOperation = CTEX_OP; g.globalAlpha = ga*a; g.fillStyle = p; g.fill(); g.globalCompositeOperation = op; g.globalAlpha = ga; }
+// the smallest a storey (bake px) and a roof tile (bake px, its shorter side) are laid: below that the pattern is laid twice (four times) as big,
+// so its windows and pitched roofs' rows stay a few px and read at the play zooms instead of greying out (flat roofs keep their size: calm) (round 2: "show at normal zoom")
+const CTEX_SMIN = 4.5, CTEX_RMIN = 22;
 // a wall (its foot from (ox, oy) along (ux, uy), up (vx, vy)) of nb bays and ns storeys in tile nm: its ground floor once, the band above it
-function ctexWall(g, nm, ox, oy, ux, uy, vx, vy, nb, ns, a, pk){ const T = CTEX.G[nm]; if (!T) return; const cu = T.cu || [4, 0, 256, 4, 0], nu = nb/cu[0];
+function ctexWall(g, nm, ox, oy, ux, uy, vx, vy, nb, ns, a, pk){ const T = CTEX.G[nm]; if (!T) return; const sp = Math.hypot(vx, vy)*pk/ns; let m = 1; while (m < 4 && sp*m < CTEX_SMIN && ns/m >= 2) m *= 2;
+  nb /= m; ns /= m; const cu = T.cu || [4, 0, 256, 4, 0], nu = nb/cu[0];
   if (T.gr){ const f = 1/ns; ctexQuad(g, T.gr, nm + 'g', ox, oy, ux, uy, vx*f, vy*f, nu, 1, a, true, pk); if (ns > 1) ctexQuad(g, T.b, nm, ox + vx*f, oy + vy*f, ux, uy, vx*(1 - f), vy*(1 - f), nu, (ns - 1)/cu[3], a, true, pk); }
   else ctexQuad(g, T.b, nm, ox, oy, ux, uy, vx, vy, nu, ns/cu[3], a, true, pk); }
 const CTEX_SB = {house:[2, 2], shop:[2, 2]};   // a wall tile's storeys and bays (others 4 by 4)
@@ -12188,7 +12209,8 @@ function ctexFill(g, nm, ox, oy, ux, uy, vx, vy, nu, nv, a, up){ const p = ctexP
   const op = g.globalCompositeOperation, ga = g.globalAlpha; g.globalCompositeOperation = 'multiply'; g.globalAlpha = ga*a; g.fillStyle = p; g.fill(); g.globalCompositeOperation = op; g.globalAlpha = ga; }
 // a roof part: the mock's tile, or the Gemini roof (its path built here)
 function ctexRoof(g, nm, ox, oy, ux, uy, vx, vy, nu, nv, a, pk){ if (CTEX.mock){ g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ux, oy + uy); g.lineTo(ox + ux + vx, oy + uy + vy); g.lineTo(ox + vx, oy + vy); g.closePath(); ctexFill(g, nm, ox, oy, ux, uy, vx, vy, nu, nv, a, false); return; }
-  const T = CTEX.G[nm]; if (T) ctexQuad(g, T.b, nm, ox, oy, ux, uy, vx, vy, nu, nv, a, false, pk); }
+  const T = CTEX.G[nm]; if (!T) return; const tu = Math.hypot(ux, uy)*pk/nu, tv = Math.hypot(vx, vy)*pk/nv; let m = 1; while (m < 4 && /pitched/.test(nm) && Math.min(tu, tv)*m < CTEX_RMIN) m *= 2;
+  ctexQuad(g, T.b, nm, ox, oy, ux, uy, vx, vy, nu/m, nv/m, a, false, pk); }
 if (typeof document !== 'undefined' && CTEX.on && !CTEX.mock) ctexLoad();   // (fetched at start: ready before the first town is drawn)
 // a building of the plan drawn in g (city km): its walls that face the eye shaded by how they face the light, then its lit roof, close in its
 // windows and roof plant (cityPlanDraw; bnFront draws the same buildings over a picture standing behind them); OL: the outline gathered
@@ -12220,9 +12242,9 @@ function c3Bld(g, b, C, kR, kW, kD, px, OL){ if (C.cb && cbDraw(g, b, px, C.lv))
       const hA = lg ? [rq[0], rq[1], rq[2], rq[3]] : [rq[0], rq[1], rq[6], rq[7]], hB = lg ? [rq[6], rq[7], rq[4], rq[5]] : [rq[2], rq[3], rq[4], rq[5]];
       const lA = (hA[0] + hA[2])/2 - m1[0]*0.5 - m2[0]*0.5, lAy = (hA[1] + hA[3])/2 - m1[1]*0.5 - m2[1]*0.5, litA = lA*C3_LIGHT[0] + lAy*C3_LIGHT[1] < 0;
       g.fillStyle = litA ? pal.hi : pal.rd; g.beginPath(); g.moveTo(hA[0], hA[1]); g.lineTo(hA[2], hA[3]); g.lineTo(m2[0], m2[1]); g.lineTo(m1[0], m1[1]); g.fill();
-      if (fam) ctexRoof(g, fam[1], hA[0], hA[1], hA[2] - hA[0], hA[3] - hA[1], m1[0] - hA[0], m1[1] - hA[1], Math.max(1, Math.hypot(hA[2] - hA[0], hA[3] - hA[1])/4), Math.max(0.5, Math.hypot(m1[0] - hA[0], m1[1] - hA[1])/1.5), kR, 1/px(1));
+      if (fam) ctexRoof(g, fam[1], hA[0], hA[1], hA[2] - hA[0], hA[3] - hA[1], m1[0] - hA[0], m1[1] - hA[1], Math.max(1, Math.hypot(hA[2] - hA[0], hA[3] - hA[1])/4), Math.max(0.25, Math.hypot(m1[0] - hA[0], m1[1] - hA[1])/4), kR, 1/px(1));
       g.fillStyle = litA ? pal.rd : pal.hi; g.beginPath(); g.moveTo(hB[0], hB[1]); g.lineTo(hB[2], hB[3]); g.lineTo(m2[0], m2[1]); g.lineTo(m1[0], m1[1]); g.fill();
-      if (fam) ctexRoof(g, fam[1], hB[0], hB[1], hB[2] - hB[0], hB[3] - hB[1], m1[0] - hB[0], m1[1] - hB[1], Math.max(1, Math.hypot(hB[2] - hB[0], hB[3] - hB[1])/4), Math.max(0.5, Math.hypot(m1[0] - hB[0], m1[1] - hB[1])/1.5), kR, 1/px(1));
+      if (fam) ctexRoof(g, fam[1], hB[0], hB[1], hB[2] - hB[0], hB[3] - hB[1], m1[0] - hB[0], m1[1] - hB[1], Math.max(1, Math.hypot(hB[2] - hB[0], hB[3] - hB[1])/4), Math.max(0.25, Math.hypot(m1[0] - hB[0], m1[1] - hB[1])/4), kR, 1/px(1));
       if (kR > 0){ g.strokeStyle = pal.w[0]; g.globalAlpha = 0.6*kR; g.lineWidth = Math.max(0.12, px(0.6)); g.beginPath(); g.moveTo(m1[0], m1[1]); g.lineTo(m2[0], m2[1]); g.stroke(); g.globalAlpha = 1; }
       return; }
     g.fillStyle = pal.r; g.beginPath(); for (let k = 0; k < 4; k++) k ? g.lineTo(rq[2*k], rq[2*k + 1]) : g.moveTo(rq[0], rq[1]); g.closePath(); g.fill();

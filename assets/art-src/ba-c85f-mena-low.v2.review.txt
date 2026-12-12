@@ -1,0 +1,2 @@
+FLAG
+- Point 2: Asymmetrical vertical margins prevent seamless tiling up-down; bottom edge is cut too close to sills.

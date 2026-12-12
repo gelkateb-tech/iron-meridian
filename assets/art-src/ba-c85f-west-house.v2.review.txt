@@ -1,0 +1,2 @@
+FLAG
+- Point 1: Ground floor wall render color differs distinctly from the upper storey color instead of matching.

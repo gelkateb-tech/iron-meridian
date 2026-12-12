@@ -1,0 +1,961 @@
+{
+ "c85f-africa-high": {
+  "bay_px": 256.1,
+  "cut": [
+   254.8,
+   255.0,
+   512.2,
+   512.0
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   0.95,
+   1.0
+  ],
+  "src": "ba-c85f-africa-high.v2.png",
+  "storey_px": 256.0
+ },
+ "c85f-africa-house": {
+  "band_top": 0,
+  "lay": [
+   2,
+   0,
+   128,
+   1,
+   128
+  ],
+  "src": "ba-c85f-africa-house.v2.png",
+  "storey_line": 511
+ },
+ "c85f-africa-low": {
+  "bay_px": 256.0,
+  "cut": [
+   221.1,
+   282.0,
+   511.9,
+   512.0
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   0.97,
+   1.0
+  ],
+  "src": "ba-c85f-africa-low.v2.png",
+  "storey_px": 256.0
+ },
+ "c85f-africa-mid": {
+  "bay_px": 256.0,
+  "cut": [
+   216.0,
+   214.9,
+   512.0,
+   512.1
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   0.97,
+   0.97
+  ],
+  "src": "ba-c85f-africa-mid.v2.png",
+  "storey_px": 256.0
+ },
+ "c85f-africa-shop": {
+  "band_top": 0,
+  "lay": [
+   4,
+   0,
+   128,
+   1,
+   128
+  ],
+  "src": "ba-c85f-africa-shop.v2.png",
+  "storey_line": 508
+ },
+ "c85f-all-glass": {
+  "bay_px": 256.0,
+  "cut": [
+   243.0,
+   271.0,
+   512.0,
+   512.0
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   0.95,
+   0.97
+  ],
+  "src": "ba-c85f-all-glass.v2.png",
+  "storey_px": 256.0
+ },
+ "c85f-all-glass2": {
+  "bay_px": 256.0,
+  "cut": [
+   252.0,
+   214.0,
+   512.0,
+   512.0
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   0.95,
+   0.97
+  ],
+  "src": "ba-c85f-all-glass2.v2.png",
+  "storey_px": 256.0
+ },
+ "c85f-all-metal": {
+  "cut": "whole, edges blended",
+  "lay": [
+   4,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   0,
+   0.74
+  ],
+  "src": "ba-c85f-all-metal.v2.png"
+ },
+ "c85f-all-oldbrick": {
+  "bay_px": 262.1,
+  "cut": [
+   159.9,
+   252.8,
+   524.2,
+   510.5
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   0.94,
+   0.62
+  ],
+  "src": "ba-c85f-all-oldbrick.v2.png",
+  "storey_px": 255.2
+ },
+ "c85f-all-ribbon": {
+  "bay_px": 152.7,
+  "cut": [
+   354.3,
+   283.9,
+   305.3,
+   341.6
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   1.0,
+   0.85
+  ],
+  "src": "ba-c85f-all-ribbon.v2.png",
+  "storey_px": 170.8
+ },
+ "c85f-all-stone": {
+  "bay_px": 250.4,
+  "cut": [
+   216.6,
+   283.2,
+   500.8,
+   511.8
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   0.95,
+   0.91
+  ],
+  "src": "ba-c85f-all-stone.v2.png",
+  "storey_px": 255.9
+ },
+ "c85f-asia-high": {
+  "bay_px": 256.0,
+  "cut": [
+   283.0,
+   154.0,
+   512.0,
+   512.0
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   1.01,
+   0.87
+  ],
+  "src": "ba-c85f-asia-high.v2.png",
+  "storey_px": 256.0
+ },
+ "c85f-asia-house": {
+  "band_top": 0,
+  "lay": [
+   2,
+   0,
+   128,
+   1,
+   128
+  ],
+  "src": "ba-c85f-asia-house.v2.png",
+  "storey_line": 536
+ },
+ "c85f-asia-low": {
+  "bay_px": 256.0,
+  "cut": [
+   238.0,
+   282.0,
+   512.0,
+   512.0
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   0.99,
+   0.97
+  ],
+  "src": "ba-c85f-asia-low.v2.png",
+  "storey_px": 256.0
+ },
+ "c85f-asia-mid": {
+  "bay_px": 256.0,
+  "cut": [
+   226.0,
+   206.4,
+   512.0,
+   511.6
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   1.01,
+   1.0
+  ],
+  "src": "ba-c85f-asia-mid.v2.png",
+  "storey_px": 255.8
+ },
+ "c85f-asia-shop": {
+  "band_top": 0,
+  "lay": [
+   4,
+   0,
+   128,
+   1,
+   128
+  ],
+  "src": "ba-c85f-asia-shop.v2.png",
+  "storey_line": 436
+ },
+ "c85f-east-high": {
+  "bay_px": 256.0,
+  "cut": [
+   290.0,
+   235.0,
+   512.0,
+   512.0
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   1.0,
+   0.99
+  ],
+  "src": "ba-c85f-east-high.v2.png",
+  "storey_px": 256.0
+ },
+ "c85f-east-house": {
+  "band_top": 0,
+  "lay": [
+   2,
+   0,
+   128,
+   1,
+   128
+  ],
+  "src": "ba-c85f-east-house.v2.png",
+  "storey_line": 526
+ },
+ "c85f-east-low": {
+  "bay_px": 246.4,
+  "cut": [
+   233.0,
+   284.0,
+   492.8,
+   511.9
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   0.95,
+   0.7
+  ],
+  "src": "ba-c85f-east-low.v2.png",
+  "storey_px": 256.0
+ },
+ "c85f-east-mid": {
+  "bay_px": 256.0,
+  "cut": [
+   215.0,
+   297.0,
+   512.0,
+   511.7
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   1.0,
+   0.99
+  ],
+  "src": "ba-c85f-east-mid.v2.png",
+  "storey_px": 255.9
+ },
+ "c85f-east-shop": {
+  "band_top": 0,
+  "lay": [
+   4,
+   0,
+   128,
+   1,
+   128
+  ],
+  "src": "ba-c85f-east-shop.v2.png",
+  "storey_line": 512
+ },
+ "c85f-mena-high": {
+  "bay_px": 256.0,
+  "cut": [
+   212.0,
+   283.0,
+   512.0,
+   511.9
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   0.96,
+   0.99
+  ],
+  "src": "ba-c85f-mena-high.v2.png",
+  "storey_px": 256.0
+ },
+ "c85f-mena-house": {
+  "band_top": 0,
+  "lay": [
+   2,
+   0,
+   128,
+   1,
+   128
+  ],
+  "src": "ba-c85f-mena-house.v2.png",
+  "storey_line": 514
+ },
+ "c85f-mena-low": {
+  "bay_px": 256.0,
+  "cut": [
+   299.0,
+   287.0,
+   512.0,
+   512.0
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   0.96,
+   0.97
+  ],
+  "src": "ba-c85f-mena-low.v2.png",
+  "storey_px": 256.0
+ },
+ "c85f-mena-mid": {
+  "bay_px": 256.0,
+  "cut": [
+   209.1,
+   208.0,
+   511.9,
+   511.9
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   0.98,
+   0.88
+  ],
+  "src": "ba-c85f-mena-mid.v2.png",
+  "storey_px": 256.0
+ },
+ "c85f-mena-shop": {
+  "band_top": 0,
+  "lay": [
+   4,
+   0,
+   128,
+   1,
+   128
+  ],
+  "src": "ba-c85f-mena-shop.v2.png",
+  "storey_line": 525
+ },
+ "c85f-warm-high": {
+  "bay_px": 256.0,
+  "cut": [
+   251.0,
+   250.0,
+   512.0,
+   511.5
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   1.0,
+   0.99
+  ],
+  "src": "ba-c85f-warm-high.v2.png",
+  "storey_px": 255.7
+ },
+ "c85f-warm-house": {
+  "band_top": 0,
+  "lay": [
+   2,
+   0,
+   128,
+   1,
+   128
+  ],
+  "src": "ba-c85f-warm-house.v2.png",
+  "storey_line": 533
+ },
+ "c85f-warm-low": {
+  "bay_px": 256.0,
+  "cut": [
+   272.0,
+   277.0,
+   512.0,
+   512.1
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   0.95,
+   0.98
+  ],
+  "src": "ba-c85f-warm-low.v2.png",
+  "storey_px": 256.0
+ },
+ "c85f-warm-mid": {
+  "bay_px": 255.9,
+  "cut": [
+   263.1,
+   239.0,
+   511.9,
+   512.1
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   0.99,
+   0.87
+  ],
+  "src": "ba-c85f-warm-mid.v2.png",
+  "storey_px": 256.1
+ },
+ "c85f-warm-shop": {
+  "band_top": 0,
+  "lay": [
+   4,
+   0,
+   128,
+   1,
+   128
+  ],
+  "src": "ba-c85f-warm-shop.v2.png",
+  "storey_line": 511
+ },
+ "c85f-west-high": {
+  "bay_px": 256.1,
+  "cut": [
+   251.0,
+   259.9,
+   512.1,
+   512.1
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   0.98,
+   0.97
+  ],
+  "src": "ba-c85f-west-high.v2.png",
+  "storey_px": 256.0
+ },
+ "c85f-west-house": {
+  "band_top": 0,
+  "lay": [
+   2,
+   0,
+   128,
+   1,
+   128
+  ],
+  "src": "ba-c85f-west-house.v2.png",
+  "storey_line": 600
+ },
+ "c85f-west-low": {
+  "bay_px": 239.9,
+  "cut": [
+   200.2,
+   284.3,
+   479.9,
+   511.7
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   0.9,
+   0.7
+  ],
+  "src": "ba-c85f-west-low.v2.png",
+  "storey_px": 255.8
+ },
+ "c85f-west-mid": {
+  "bay_px": 252.6,
+  "cut": [
+   262.4,
+   249.0,
+   505.1,
+   511.5
+  ],
+  "lay": [
+   2,
+   0,
+   256,
+   2,
+   0
+  ],
+  "rhythm": [
+   0.92,
+   0.77
+  ],
+  "src": "ba-c85f-west-mid.v2.png",
+  "storey_px": 255.7
+ },
+ "c85f-west-shop": {
+  "band_top": 274,
+  "lay": [
+   4,
+   0,
+   128,
+   1,
+   128
+  ],
+  "src": "ba-c85f-west-shop.v2.png",
+  "storey_line": 531
+ },
+ "c85r-africa-flat": {
+  "cut": [
+   102.4,
+   51.5,
+   819.2,
+   921.0
+  ],
+  "period": [
+   102.4,
+   102.3
+  ],
+  "repeats": [
+   8,
+   9
+  ],
+  "rhythm": [
+   0.92,
+   0.89
+  ],
+  "src": "ba-c85r-africa-flat.v2.png"
+ },
+ "c85r-africa-pitched": {
+  "cut": [
+   51.5,
+   90.4,
+   921.1,
+   843.1
+  ],
+  "period": [
+   31.8,
+   421.6
+  ],
+  "repeats": [
+   29,
+   2
+  ],
+  "rhythm": [
+   0.67,
+   0.63
+  ],
+  "src": "ba-c85r-africa-pitched.v2.png"
+ },
+ "c85r-all-metalroof": {
+  "cut": [
+   86.2,
+   80.2,
+   851.5,
+   863.6
+  ],
+  "period": [
+   85.2,
+   172.7
+  ],
+  "repeats": [
+   10,
+   5
+  ],
+  "rhythm": [
+   0.45,
+   0.64
+  ],
+  "src": "ba-c85r-all-metalroof.v2.png"
+ },
+ "c85r-all-plant": {
+  "cut": [
+   0,
+   127.5,
+   1024,
+   769.0
+  ],
+  "period": [
+   197.7,
+   256.3
+  ],
+  "repeats": [
+   0,
+   3
+  ],
+  "rhythm": [
+   0.68,
+   0.23
+  ],
+  "src": "ba-c85r-all-plant.v2.png"
+ },
+ "c85r-asia-flat": {
+  "cut": [
+   128.1,
+   128.1,
+   767.9,
+   767.9
+  ],
+  "period": [
+   256.0,
+   256.0
+  ],
+  "repeats": [
+   3,
+   3
+  ],
+  "rhythm": [
+   0.95,
+   0.95
+  ],
+  "src": "ba-c85r-asia-flat.v2.png"
+ },
+ "c85r-asia-pitched": {
+  "cut": [
+   51.4,
+   116.5,
+   921.1,
+   791.0
+  ],
+  "period": [
+   102.3,
+   131.8
+  ],
+  "repeats": [
+   9,
+   6
+  ],
+  "rhythm": [
+   0.54,
+   0.99
+  ],
+  "src": "ba-c85r-asia-pitched.v2.png"
+ },
+ "c85r-east-flat": {
+  "cut": [
+   128.0,
+   85.2,
+   768.0,
+   853.7
+  ],
+  "period": [
+   256.0,
+   170.7
+  ],
+  "repeats": [
+   3,
+   5
+  ],
+  "rhythm": [
+   0.83,
+   0.84
+  ],
+  "src": "ba-c85r-east-flat.v2.png"
+ },
+ "c85r-east-pitched": {
+  "cut": [
+   86.1,
+   68.1,
+   851.8,
+   887.9
+  ],
+  "period": [
+   85.2,
+   38.6
+  ],
+  "repeats": [
+   10,
+   23
+  ],
+  "rhythm": [
+   0.68,
+   0.88
+  ],
+  "src": "ba-c85r-east-pitched.v2.png"
+ },
+ "c85r-mena-flat": {
+  "cut": [
+   61.9,
+   63.8,
+   900.1,
+   896.3
+  ],
+  "period": [
+   128.6,
+   128.0
+  ],
+  "repeats": [
+   7,
+   7
+  ],
+  "rhythm": [
+   0.77,
+   0.9
+  ],
+  "src": "ba-c85r-mena-flat.v2.png"
+ },
+ "c85r-mena-pitched": {
+  "cut": [
+   86.1,
+   63.9,
+   851.9,
+   896.2
+  ],
+  "period": [
+   85.2,
+   128.0
+  ],
+  "repeats": [
+   10,
+   7
+  ],
+  "rhythm": [
+   1.0,
+   0.99
+  ],
+  "src": "ba-c85r-mena-pitched.v2.png"
+ },
+ "c85r-warm-flat": {
+  "cut": [
+   86.0,
+   85.8,
+   852.0,
+   852.4
+  ],
+  "period": [
+   170.4,
+   170.5
+  ],
+  "repeats": [
+   5,
+   5
+  ],
+  "rhythm": [
+   0.58,
+   0.56
+  ],
+  "src": "ba-c85r-warm-flat.v2.png"
+ },
+ "c85r-warm-pitched": {
+  "cut": [
+   58.9,
+   64.4,
+   906.1,
+   895.1
+  ],
+  "period": [
+   64.7,
+   127.9
+  ],
+  "repeats": [
+   14,
+   7
+  ],
+  "rhythm": [
+   1.0,
+   0.97
+  ],
+  "src": "ba-c85r-warm-pitched.v2.png"
+ },
+ "c85r-west-flat": {
+  "cut": [
+   62.5,
+   66.1,
+   899.1,
+   891.7
+  ],
+  "period": [
+   99.9,
+   99.1
+  ],
+  "repeats": [
+   9,
+   9
+  ],
+  "rhythm": [
+   0.87,
+   0.87
+  ],
+  "src": "ba-c85r-west-flat.v2.png"
+ },
+ "c85r-west-pitched": {
+  "cut": [
+   51.3,
+   83.8,
+   921.4,
+   856.5
+  ],
+  "period": [
+   51.2,
+   85.6
+  ],
+  "repeats": [
+   18,
+   10
+  ],
+  "rhythm": [
+   0.85,
+   0.9
+  ],
+  "src": "ba-c85r-west-pitched.v2.png"
+ }
+}

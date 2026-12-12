@@ -1,0 +1,2 @@
+FLAG
+- 3. Cast shadows beneath window sills and shading gradients inside window recesses violate the flat lighting requirement.

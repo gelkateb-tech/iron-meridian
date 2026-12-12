@@ -1,0 +1,2 @@
+FLAG
+- 2. Outer edges lack panel joints, breaking the regular pattern and seamless repetition when tiled.
