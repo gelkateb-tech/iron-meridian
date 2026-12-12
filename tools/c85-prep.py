@@ -123,10 +123,10 @@ def prep_roof(name, a):
     if not nv and not nh: b = half_blend(b)
     elif not nv: b = wrap_blend(b, 0, H // 10)
     elif not nh: b = wrap_blend(b, 1, W // 10)
-    info.update(cut=[round(x0, 1), round(y0, 1), round(wid, 1), round(hgt, 1)], repeats=[nh, nv])
     if not nv or not nh:   # (a blended axis keeps its whole length)
-        if not nv: y0, hgt = 0, H
-        if not nh: x0, wid = 0, W
+        if not nv: y0, hgt = 0, b.shape[0]
+        if not nh: x0, wid = 0, b.shape[1]
+    info.update(cut=[round(x0, 1), round(y0, 1), round(wid, 1), round(hgt, 1)], repeats=[nh, nv])
     return crop(b, x0, y0, wid, hgt, (128, 128)), info
 
 
