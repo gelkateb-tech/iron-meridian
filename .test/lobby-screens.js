@@ -77,7 +77,7 @@ function oldBuild(){
       overflowAll.menu = await noOverflow(p); await shot(p, '02-main-menu-empty');
       await tapSel(p, '#lbf-ranking'); ok(`${TAG} a greyed tile says why when tapped`, /Needs the server/.test(await toastText(p)));
       await tapSel(p, '#lbf-stats'); ok(`${TAG} Stats opens this device's record`, await p.evaluate(() => !document.getElementById('lbSheet').hidden && /Your record on this device/.test(document.getElementById('lbSheet').textContent))); await shot(p, '03-stats'); await tapSel(p, '#lbSheet [data-lb="sheet-x"]');
-      await tapSel(p, '#lbf-news'); ok(`${TAG} News opens the news list`, await p.evaluate(() => document.querySelectorAll('#lbSheet .lb-post').length === 3)); await tapSel(p, '#lbSheet [data-lb="sheet-x"]');
+      await tapSel(p, '#lbf-news'); ok(`${TAG} News opens the news list (the Command Pass post hidden with the pass: LB_HIDE.pass)`, await p.evaluate(() => document.querySelectorAll('#lbSheet .lb-post').length === 2 && !/Seasons are coming/.test(document.getElementById('lbSheet').textContent))); await tapSel(p, '#lbSheet [data-lb="sheet-x"]');
       // ---- Find New Games: the samples, the note, Join, the filters, Create game
       await tapSel(p, '#lbFind'); s = await lb(p); ok(`${TAG} Find New Games opens the Games tab's second segment`, s.tab === 'games' && s.seg === 'find', s);
       const og = () => p.evaluate(() => [...document.querySelectorAll('#lbOpen [data-og]')].map(e => ({ id: e.dataset.og, off: e.querySelector('[data-lb]').getAttribute('aria-disabled') === 'true', t: e.textContent })));
