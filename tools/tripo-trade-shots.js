@@ -23,6 +23,8 @@ const DEV = { desk: { viewport: { width: 1440, height: 900 }, deviceScaleFactor:
     for (const [id, x, y] of cand) { const n = await p.evaluate(([x, y]) => new Promise(res => { const im = window.__im, v = im.view, r = document.getElementById('map').getBoundingClientRect(); v.s = 12; v.x = r.width/2 - x*12; v.y = r.height/2 - y*12; im.redraw();
         requestAnimationFrame(() => requestAnimationFrame(() => res(im.uicon.tradeDrawn))); }), [x, y]); if (!best || n > best.n) best = { n, x, y, id }; }
     console.log(dk, 'best sea zone', JSON.stringify(best));
+    console.log(dk, 'sea routes', await p.evaluate(() => { const R = (window.__im.S.trade || { routes: [] }).routes.filter(r => r.kind === 'sea'), oil = d => R.filter(r => d(r) && d(r).k === 'oil').length;
+      return JSON.stringify({ sea: R.length, oil_to_a: oil(r => r.va), oil_to_b: oil(r => r.vb), goods: R.map(r => (r.va || {}).k + '/' + (r.vb || {}).k) }); }));   // (how many lanes carry oil: their ships are tankers)
     // the convoys drawn there (tradeShip wrapped to note each one's spot), and the camera on one of them: a tanker if one is drawn, else the biggest
     const ship = await p.evaluate(([x, y]) => new Promise(res => { const im = window.__im, v = im.view, r = document.getElementById('map').getBoundingClientRect(), seen = [];
       window.__trPos = [];   // (the page's test hook: each convoy drawn, [screen x, y, kind])
