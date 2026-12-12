@@ -80,14 +80,14 @@ const keep = (p, ids) => p.evaluate(ids => { const S = window.__im.S; S.hour = 2
 const settle = async p => { for (let i = 0, ok = 0; i < 200 && ok < 3; i++) { await p.waitForTimeout(150); ok = await p.evaluate(() => { window.__im.redraw(); return !window.__im.mapBusy(); }) ? ok + 1 : 0; } };
 // the camera: world point (x, y) at view scale s, at the share cx of the map's width and cy of its height
 const cam = (p, x, y, s, cx = 0.5, cy = 0.5) => p.evaluate(([x, y, s, cx, cy]) => { const im = window.__im, v = im.view, r = document.getElementById('map').getBoundingClientRect(); v.s = s; v.x = r.width * cx - x * s; v.y = r.height * cy - y * s; im.redraw(); }, [x, y, s, cx, cy]);
-const labels = (p, list, ids, s) => p.evaluate(([F, ids, s]) => { const im = window.__im, r = document.getElementById('map').getBoundingClientRect(); document.querySelectorAll('.trilab').forEach(e => e.remove()); if (s < 4) return;
+const labels = (p, list, ids, s) => p.evaluate(([F, ids, s]) => { const im = window.__im, r = document.getElementById('map').getBoundingClientRect(); document.querySelectorAll('.trilab').forEach(e => e.remove()); window.__labs = []; if (s < 4) return;
   // (under the force's drawn picture, from the page's test hook __im.TM.dbg (one entry per figure drawn, with its box); else under its rules position)
   im.redraw(); const drawn = (im.TM && im.TM.dbg ? im.TM.dbg : []).slice();
   F.forEach((f, i) => { const a = im.S.armies.find(a => a.id === ids[i]); if (!a) return; const e = drawn.find(q => q.ids.includes(ids[i])), wp = im.armyPos(a);
     let [x, y] = im.toScreen(wp[0] ?? wp.x, wp[1] ?? wp.y), dy = Math.max(14, 26 * s / 20); if (e) { x = (e.box[0] + e.box[2]) / 2; y = e.box[3]; dy = 4; }
     const d = document.createElement('div'); d.className = 'trilab'; d.textContent = f.label;
     d.style.cssText = `position:fixed;left:${r.left + x}px;top:${r.top + y + dy}px;transform:translateX(-50%);z-index:99999;pointer-events:none;font:600 ${s >= 12 ? 13 : 11}px system-ui,sans-serif;color:#fff;background:${f.tri ? 'rgba(170,60,20,.85)' : 'rgba(20,40,70,.85)'};padding:2px 6px;border-radius:3px;white-space:nowrap`;
-    document.body.appendChild(d); }); }, [list, ids, s]);
+    document.body.appendChild(d); (window.__labs = window.__labs || []).push({ l: f.label, x: r.left + x, y: r.top + y }); }); }, [list, ids, s]);
 const nolab = p => p.evaluate(() => document.querySelectorAll('.trilab').forEach(e => e.remove()));
 const mode = (p, ids, m) => p.evaluate(([ids, m]) => { ids.forEach(id => { const a = window.__im.S.armies.find(q => q.id === id); TRIPO_FORCE[id] = m ? (m === 'move' ? (a.u.inf ? 'walk' : 'drive') : 'fire') : undefined; }); window.__im.redraw(); }, [ids, m]);
 const pos = (p, id) => p.evaluate(id => { const im = window.__im, a = im.S.armies.find(q => q.id === id), v = im.VW.get(id); if (v) return [v.x, v.y]; const w = im.armyPos(a); return [w[0] ?? w.x, w[1] ?? w.y]; }, id);
@@ -101,7 +101,8 @@ const shot = async (p, n, list) => { await p.screenshot({ path: path.join(SH, n)
     if (want('ground') && !process.env.SPEED_ONLY) { const [ax, ay] = await P(p, 1110);
       for (const [zn, s] of [['play', 5], ['near', 12], ['close', 20]]) for (const m of zn === 'play' ? [null] : [null, 'move', 'fire']) {
         await cam(p, ax - 4, ay - (s >= 20 ? 10 : 3), s, cxG); await settle(p); await mode(p, ids.ground, m); await labels(p, GROUND, ids.ground, s); await p.waitForTimeout(300);
-        await shot(p, `${RT || 'ground'}-${dk}-${zn}${m ? '-' + m : ''}.jpg`, list); }
+        const sn = `${RT || 'ground'}-${dk}-${zn}${m ? '-' + m : ''}.jpg`; await shot(p, sn, list);
+        { const L = await p.evaluate(() => { const v = window.__labs || []; window.__labs = []; return v; }), fj = path.join(SH, 'labels.json'), J = fs.existsSync(fj) ? JSON.parse(fs.readFileSync(fj, 'utf8')) : {}; J[sn] = L; fs.writeFileSync(fj, JSON.stringify(J)); } }   // (where each force's label was drawn, css px: for cropping round it)
       await mode(p, ids.ground, null); await nolab(p); }
     // THE TRANSPORT (owner 2026-12-09: "the 3 soldiers ride in it while moving, get out when stopped or fighting, and the vehicle stays parked behind
     // them"): the Tripo squad at Karabuk, close in: riding (inside), getting out, out and standing, firing

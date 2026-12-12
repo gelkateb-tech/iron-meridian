@@ -223,3 +223,10 @@ Part C (owner 2026-12-11 16:48 local, 21:48 UTC; saved on shots as messages/2026
 - C4 ships: a bit bigger near the closest zoom (index.html seaK: 1x up to 170 hex px, 1.35x at the closest, the fleet layout keyed on it) and a sharper top rung for every ship (rendered at 1.5x px a metre, full size only; tripo-pack.py SEA_HI).
 - C5 ship tag symbol: three options (A long and low side-on, B from above, C side-on on a wave), sheet 16; nothing changes until the owner picks.
 - Trade lanes: the four civil ships close in, by the convoys' existing kinds (big: the container ship; mid, small, coaster: the general cargo ship; tanker: the oil or the gas tanker). Parked for the owner: which lanes count as oil and gas routes (the routes carry no goods in the rules), so the tankers keep today's share until then.
+
+Part C status, 2026-12-12 03:45 UTC: all 49 models built (balance 370), rendered (headings checked on each: the anti-air guns, several aircraft, a jammer and the
+Marines' rig came out turned and were set in r7-fit.json / tools/tripo-render.js; the Paratroopers' gun found at dark 24) and packed (576 sheets in tri.js, 1,153 files,
+621 MB, largest file 4.5 MB). Ships: a new top rung at 1.5x for every ship, with its half sheet (units3d.js loads the half before the full one). Batch 1 sent
+(messages/2026-12-12/03-38-reply-tripo.md, pictures 16-23: ship tags, rocket artillery options, swarm, ships before/after, civil ships on the lanes).
+Batches 2 (soldiers, transports, anti-air guns, jammers, Export SAM) and 3 (heavy aircraft): shots running into shots9/.
+Parked for the owner: ship tag A/B/C; rocket artillery option per doctrine; swarm OK; ships' 1.35x; which routes are oil and gas routes.
