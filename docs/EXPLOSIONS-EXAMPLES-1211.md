@@ -163,3 +163,21 @@ Each is a look I picked by the obvious reading of the owner's words; the example
    progress `m.t` between the rules' hours; when one lands, the globe blast from these looks (flash, ring, rising plume, gas patch for
    chemical) as camera-facing sprites lying on the globe.
 5. **City hits** (burning, damage stages 1 and 2, rubble) stay one job after the owner's OK on the restored v85 cities, as he said.
+
+## 9. Texture memory (job fx-mem-1211)
+
+The tinted copies are now a small cache (fx.js, `XT`): a copy not drawn from for 25 s of the wall clock (not the game's) is dropped (its canvases emptied at
+once) and re-made when needed again. The tint is a fixed function of the sheet, so a re-made copy is pixel for pixel the same (checked on all 56 tone, night and
+size combinations: the same hash as before the change, and again after dropping and re-making). To keep a re-make from showing: each kind of effect remembers
+which copies it drew; starting one (and, for strikes, every frame its missile is in flight) re-makes the missing ones one at a time ahead of the draw and keeps
+the present ones alive; a draw that still finds one missing makes it on the spot (never a frame without the effect, never the code-drawn fallback). A re-make
+is also about 2.5x cheaper (the sheet's shading range is found once, one 32-bit write a pixel). Switching the examples off lets go of the copies and the
+decoded sheet. The decoded sheet (16 MiB) is kept while the examples are on: re-decoding is asynchronous, so the first blast after a release would be drawn
+with the code-drawn sprites, a visible change. Phone memory (iPhone 13 emulation, canvas bytes: sheet plus copies, MiB):
+| | Before | After |
+|---|---|---|
+| Sheet loaded, 3 s | 37.3 | 37.3 |
+| Nuclear strike: peak / end | 49.8 / 49.8 | 49.8 / 40.5 |
+| Nuclear + battle: peak / end | 71.0 / 71.0 | 62.0 / 62.0 |
+| After 30 s idle / 60 s idle | 71.0 / 71.0 | 16.0 / 16.0 |
+`node .test/fx-examples-rec.js <page> <out> phone --mem`; frame times with `--speed --again --cpu 4`.

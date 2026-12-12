@@ -451,7 +451,7 @@ function wfxStart(k, wx, wy, o = {}){ if (!PG.booted || !S || !WFX_R[k] || !fxLv
   for (let i = 0; i <= live.length - cap; i++) live[i].die = now + 350;   // over the cap: the oldest fade out over 0.35 s
   const c = worldToCell(wx, wy), p = c >= 0 ? G.prov[c] : -1, e = {k, wx, wy, R, t0:now, id:++WFX.id, seed:(Math.random()*2**31) | 0, low:PG.SET.fx !== 'high', red:PG.afxReduced(), sea:o.sea ?? (p >= 0 && G.P[p].sea), night:fxNight(wx, wy), els:[]};
   /*@TEST*/if (o.dir != null) e.dir = o.dir;/*@ENDTEST*/
-  wfxBuild(e); WFX.list.push(e); wfxTrim(e);
+  wfxBuild(e); WFX.list.push(e); wfxTrim(e); /*@TEST*/if (FXB) xtWarm(k);/*@ENDTEST*/
   if (k === 'icbm' || k === 'nuc' || k === 'ncm'){ const a = (k === 'icbm' ? 1 : k === 'ncm' ? 0.3 : 0.42)*(e.red ? 0.3 : 1);   // the flash: the whole map whitens (an ICBM) or a strong white veil (nuclear)
     if (!WFX.flash || a > WFX.flash.a*(1 - (now - WFX.flash.t0)/WFX.flash.d)){ WFX.flash = {t0:now, d:k === 'icbm' ? (e.low ? 650 : 950) : 450, a}; wfxVeil(k === 'icbm' ? a*0.85 : 0, WFX.flash.d*0.8); } }
   if ((k === 'icbm' || k === 'nuc' || k === 'ncm') && !e.sea){ WFX.burn.push({wx, wy, r:R*(k === 'icbm' ? 1.5 : 1.1), h0:S.hour + (S.speed && !PG.gOver() ? PG.acc : 0), life:10, seed:e.seed}); if (WFX.burn.length > 6) WFX.burn.shift(); }   // burning ground: ten game hours (an ICBM's, a nuclear missile's: docs/MISSILES.md 11)
@@ -502,22 +502,43 @@ const XGL = () => softSprite('xgl', 'rgba(244,255,200,1)', 'rgba(200,236,90,.45)
 // ---- the Blender textures: one sheet, rows of 8 frames of 256 px; each flipbook two rows (16 frames). Fetched once, the first time the
 // examples are on. Smoke is rendered neutral grey and tinted here per tone (each tone's two rows baked once: a full copy and a quarter one
 // for small draws); fire and gas keep their rendered colours (darkened at night, as the map is)
-const XT = {im:null, ok:false, C:new Map(), lum:null, px:256, row:{fire:0, smoke:2, gas:4, cap:6}, fill:{fire:1.3, smoke:1.25, gas:1.25, cap:1.2}};
+const XT = {im:null, ok:false, C:new Map(), T:new Map(), prof:{}, lh:{}, le:new Uint8Array(new Uint32Array([1]).buffer)[0] === 1, cur:null, tm:0, ttl:25000, peak:0, lum:null, px:256, row:{fire:0, smoke:2, gas:4, cap:6}, fill:{fire:1.3, smoke:1.25, gas:1.25, cap:1.2}};
 function xtLoad(){ if (XT.im || typeof Image === 'undefined') return; const im = XT.im = new Image(); im.decoding = 'async';
   im.onload = () => { XT.ok = im.naturalWidth >= XT.px*8; if (!XT.ok) return; PG.redraw();
     const pre = [['fire'], ['smoke', 'dark'], ['smoke', 'dust'], ['gas', 'gasv'], ['cap']]; let i = 0;   // the most used tones made ahead, one at a time between frames (no hitch on the first blast)
     const next = () => { if (i >= pre.length) return; const [k, t] = pre[i++]; xtRows(k, t, false, false); xtRows(k, t, false, true); setTimeout(next, 60); }; setTimeout(next, 200); };
   im.onerror = () => {}; im.src = 'assets/art/fxb-sheet.webp'; }
-XT.mem = () => { let n = 0; for (const F of XT.C.values()) for (const c of F) n += c.width*c.height*4; return n; };   // (the tinted copies' memory, bytes: the speed check reports it)
+XT.mem = () => { let n = 0; for (const F of XT.C.values()) for (const c of F) n += c.width*c.height*4; return n; };
+// ---- the tinted copies are a small cache (25 s of the wall clock, not the game's): a copy not drawn from for XT.ttl ms is dropped (its canvases emptied at once),
+// and re-made the same way when needed again (the tint is a fixed function of the sheet, so a re-made copy is pixel for pixel the same). Each kind of effect
+// remembers which copies it drew (XT.prof); starting one of that kind re-makes the missing ones one at a time, in the order it first needs them, before the
+// draw asks (xtWarm); a draw that still finds one missing makes it on the spot, so a frame never lacks the effect. The sheet itself stays (see the notes)
+XT.rows = (...a) => xtRows(...a);
+XT.base = () => XT.im && XT.im.naturalWidth ? XT.im.naturalWidth*XT.im.naturalHeight*4 : 0;
+XT.note = () => { const n = XT.base() + XT.mem(); if (n > XT.peak) XT.peak = n; };
+XT.drop = key => { const F = XT.C.get(key); if (F) for (const c of F){ c.width = c.height = 0; } XT.C.delete(key); XT.T.delete(key); };
+XT.sweep = () => { const now = performance.now(); for (const [key, t] of [...XT.T]) if (now - t > XT.ttl) XT.drop(key);
+  if (!XT.C.size && XT.tm){ clearInterval(XT.tm); XT.tm = 0; } };
+XT.free = () => { for (const key of [...XT.C.keys()]) XT.drop(key); if (XT.tm){ clearInterval(XT.tm); XT.tm = 0; } XT.wq = []; XT.wb = false; };   // (the examples switched off: everything let go)
+function xtWarm(k, lead){ const L = XT.prof[k]; if (!XT.ok || !L) return; const now = performance.now(), Q = XT.wq || (XT.wq = []);
+  for (const key of L){ if (XT.C.has(key)) XT.T.set(key, now); else if (!Q.includes(key)) Q.push(key); }   // (copies still there are kept alive while the effect, or its missile in flight, may need them)
+  if (!Q.length || XT.wb) return; XT.wb = true;
+  const step = () => { if (!XT.ok){ XT.wq = []; XT.wb = false; return; } while (Q.length){ const key = Q.shift(); if (XT.C.has(key)) continue; const [kind, tone, night, small] = key.split('|'); xtRows(kind, tone || null, night === '1', small === '1'); setTimeout(step, 16); return; } XT.wb = false; };
+  if (lead) setTimeout(step, 0); else step(); }   // (the tinted copies' memory, bytes: the speed check reports it)
+function xtFree(){ XT.free(); XT.ok = false; const im = XT.im; XT.im = null; if (im){ im.onload = im.onerror = null; im.src = ''; } }   // (switched off: the copies and the decoded sheet let go; switching on loads it again)
 if (FXB) xtLoad();
 // one flipbook (kind) in a tone (smoke only; null: as rendered), night or day, full (256 px frames) or small (64 px): its 16 frames
-function xtRows(kind, tone, night, small){ const key = kind + ':' + (tone || '') + (night ? 'n' : '') + (small ? 's' : ''); let c = XT.C.get(key); if (c) return c;
+function xtRows(kind, tone, night, small){ const key = kind + '|' + (tone || '') + '|' + (night ? 1 : 0) + '|' + (small ? 1 : 0), now = performance.now(); let c = XT.C.get(key);
+  if (XT.cur){ const L = XT.prof[XT.cur] || (XT.prof[XT.cur] = []); if (!L.includes(key)) L.push(key); }   // (what this kind of effect draws, in the order it first needs it)
+  if (c){ XT.T.set(key, now); return c; }
   const P = XT.px, s = small ? 0.25 : 1, w = P*8*s, h = P*2*s; c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', {willReadFrequently:true});   // (CPU-side: read once to tint, then drawn from many times)
   g.imageSmoothingQuality = 'high'; g.drawImage(XT.im, 0, XT.row[kind]*P, P*8, P*2, 0, 0, w, h);
   if (tone || night) try { const im = g.getImageData(0, 0, w, h), d = im.data;   // (tone: the render's shading graded into the tone's shadow-to-lit colours; else darkened for the night)
-    if (tone){ const T = WFX_TONE[tone] || WFX_TONE.dark; let lo = 255, hi = 0; for (let i = 1; i < d.length; i += 4) if (d[i + 2] > 160){ lo = Math.min(lo, d[i]); hi = Math.max(hi, d[i]); }   // (its shading: the green channel)
-      lo = Math.min(lo + 6, 120); hi = Math.max(hi - 6, lo + 40); const L = []; for (let v = 0; v < 256; v++) L.push(wfxTone(T, Math.max(0, Math.min(1, (v - lo)/(hi - lo))), night));
-      for (let i = 0; i < d.length; i += 4){ const q = L[d[i + 1]]; d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; } }
+    if (tone){ const T = WFX_TONE[tone] || WFX_TONE.dark, lk = kind + (small ? 's' : ''); let lh = XT.lh[lk];   // (its shading: the green channel; the range is the sheet's own, found once per flipbook and size, so a re-made copy is not slower for it)
+      if (!lh){ let lo = 255, hi = 0; for (let i = 1; i < d.length; i += 4) if (d[i + 2] > 160){ lo = Math.min(lo, d[i]); hi = Math.max(hi, d[i]); } lh = XT.lh[lk] = [lo, hi]; }
+      const lo = Math.min(lh[0] + 6, 120), hi = Math.max(lh[1] - 6, lo + 40), L = new Uint8ClampedArray(1024); for (let v = 0; v < 256; v++){ const q = wfxTone(T, Math.max(0, Math.min(1, (v - lo)/(hi - lo))), night); L[v*4] = q[0]; L[v*4 + 1] = q[1]; L[v*4 + 2] = q[2]; }
+      if (XT.le){ const u = new Uint32Array(d.buffer), L32 = new Uint32Array(L.buffer); for (let i = 0; i < u.length; i++){ const p = u[i]; u[i] = L32[(p >>> 8) & 255] | (p & 0xff000000); } }   // (one 32-bit write a pixel: its new colour, its alpha kept)
+      else for (let i = 0; i < d.length; i += 4){ const v = d[i + 1]*4; d[i] = L[v]; d[i + 1] = L[v + 1]; d[i + 2] = L[v + 2]; } }
     else for (let i = 0; i < d.length; i += 4){ d[i] *= 0.5; d[i + 1] *= 0.5; d[i + 2] *= 0.55; }
     g.putImageData(im, 0, 0); }
   catch (er){ const T = tone && (WFX_TONE[tone] || WFX_TONE.dark), c = T ? wfxTone(T, 0.85, night) : [128, 128, 140];   // (pixels not readable: a plain multiply by the tone's lit colour, the alpha kept)
@@ -525,7 +546,7 @@ function xtRows(kind, tone, night, small){ const key = kind + ':' + (tone || '')
     g.globalCompositeOperation = 'destination-in'; g.drawImage(XT.im, 0, XT.row[kind]*P, P*8, P*2, 0, 0, w, h); g.globalCompositeOperation = 'source-over'; }
   const cs = P*s, F = [];   // (cut into its 16 frames: each draw then resamples one 256 px frame, not the whole strip; much faster on phones)
   for (let i = 0; i < 16; i++){ const f = document.createElement('canvas'); f.width = f.height = cs; f.getContext('2d').drawImage(c, (i & 7)*cs, (i >> 3)*cs, cs, cs, 0, 0, cs, cs); F.push(f); }
-  XT.C.set(key, F); return F; }
+  XT.C.set(key, F); XT.T.set(key, now); XT.note(); if (!XT.tm) XT.tm = setInterval(XT.sweep, 5000); return F; }
 // one textured sprite: frame fr (0..15, fractional: cross-faded when xf), else as wfxSpr. Returns false without the sheet (the caller falls back)
 function xtSpr(kind, tone, night, fr, x, y, rx, ry, a, op, budget, xf){ if (!XT.ok) return false;
   const k = XT.fill[kind]; rx *= k; ry *= k; if (a < 0.004 || rx < 0.3 || x + rx < 0 || x - rx > PG.cw || y + ry < 0 || y - ry > PG.ch) return true;
@@ -747,7 +768,7 @@ function xbGlobe(host, proj, list){ let cv = host.querySelector('canvas.xbg'); i
         spr(g, wfxFire(1), x + U[0]*H, y + U[1]*H, cap*0.9, cap*0.8, fade*heat, 'source-over'); spr(g, GLOW(), x + U[0]*H, y + U[1]*H, cap*1.6, cap*1.6, fade*heat*0.8, 'lighter'); } }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; if (live) requestAnimationFrame(frame); else cv.remove(); };
   requestAnimationFrame(frame); }
-Object.assign(FXW, {xbOn:() => FXB, xbSet:on => { FXB = !!on; if (FXB) xtLoad(); try { sessionStorage.setItem('imFxb', FXB ? '1' : '0'); } catch (e) {} }, xbStrike, xbBlastK, xbGlobe, xbStart:(k, x, y, o) => { xtLoad(); return wfxStart(k, x, y, o); }, xt:XT});
+Object.assign(FXW, {xbOn:() => FXB, xbSet:on => { FXB = !!on; if (FXB) xtLoad(); else xtFree(); try { sessionStorage.setItem('imFxb', FXB ? '1' : '0'); } catch (e) {} }, xbStrike, xbBlastK, xbGlobe, xbStart:(k, x, y, o) => { xtLoad(); return wfxStart(k, x, y, o); }, xt:XT});
 /*@ENDTEST*/
 // ---- drawing (under the counters, after the small particles); the flash over everything at the end of the frame
 // one sprite at (x, y) css px, radii rx, ry, alpha a, blend op; culled off screen; smoke (budget) is charged to the frame's fill budget
@@ -869,7 +890,7 @@ function drawWFX(now){ wfxSync(); if (!WFX.list.length && !WFX.burn.length) retu
   const burn = WFX.burn.length ? wfxDrawBurn() : false, occ = []; let run = false;
   for (let i = 0; i < WFX.list.length; i++){ const e = WFX.list[i], tau = Math.max(0, t0 - e.t0); if (tau >= e.d || (e.die != null && now >= e.die)){ WFX.list.splice(i--, 1); continue; }
     const [x, y] = PG.toScreen(e.wx, e.wy), kr = wfxKr(e), ex = e.ext*kr, up = e.top*kr; if (x + ex < 0 || x - ex > PG.cw || y + ex*0.6 < 0 || y - up > PG.ch) continue;   // off screen: not drawn (its clock runs on)
-    run = true; wfxDrawOne(e, tau, now); if (WFX.og.o.length) occ.push(WFX.og); }
+    run = true; /*@TEST*/XT.cur = e.k;/*@ENDTEST*/ wfxDrawOne(e, tau, now); /*@TEST*/XT.cur = null;/*@ENDTEST*/ if (WFX.og.o.length) occ.push(WFX.og); }
   WFX.occ = occ; WFX.og = null;   // (what this frame's effects hide: the next frame's names fade under it)
   PG.ctx.restore(); if (run) PG.animFast(); else if (burn && S.speed && !PG.gOver()) PG.animAmb(); }
 // (the veil fades on its own clock, so it can never stay up when the map stops drawing: a menu, the globe, the tab hidden)
@@ -1454,7 +1475,7 @@ function mslHitFx(E){ const m = E.m; if (!m || !G.P[m.to]) return; MSL.hit.set(m
 const mslTapAt = (x, y) => { let best = null, bd = Infinity; for (const T of MSL.taps){ if (x < T.x - T.r || x > T.x + T.r || y < T.y - T.r || y > T.y + T.r) continue; const d = Math.hypot(x - T.x, y - T.y); if (d < bd){ bd = d; best = T.m; } } return best; };
 function drawMissiles(now, vis){ MSL.on = 0; MSL.taps = []; const L = S.inflight; if (!L || !L.length){ if (MSL.seen.size) MSL.seen.clear(); return; } const g = PG.ctx, s = PG.view.s, lv = fxLv();
   const phone = PG.cw <= 600, zoomed = s*HS0 >= 16;
-  for (const m of L){ const B = G.P[m.to], mine = S.owner[m.to] === PG.PLAYER || stationaryAt(m.to).some(b => b.owner === PG.PLAYER), Lk = mslLook(m.k), M = MISSILES[m.k] || MISSILES.bm, cm = M.car === 'cm';
+  for (const m of L){ /*@TEST*/if (FXB && XB_MK[m.k]) xtWarm(XB_MK[m.k], true);/*@ENDTEST*/ const B = G.P[m.to], mine = S.owner[m.to] === PG.PLAYER || stationaryAt(m.to).some(b => b.owner === PG.PLAYER), Lk = mslLook(m.k), M = MISSILES[m.k] || MISSILES.bm, cm = M.car === 'cm';
     if (!(m.owner === PG.PLAYER || mine || m.all || vis.has(m.to) || vis.has(m.from))) continue;   // (m.all: a nuclear missile, seen by every nation)
     const q0 = PG.missilePos(m), A = q0.A, first = !MSL.seen.has(m.id); if (first){ MSL.seen.set(m.id, now); if (MSL.seen.size > 200) MSL.seen.delete(MSL.seen.keys().next().value);
       if (lv && q0.t < 0.15 && (m.owner === PG.PLAYER || m.all || vis.has(m.from))){ for (let i = 0; i < (lv < 2 ? Lk.n/2 : Lk.n); i++) bsmPuff(A.x + (Math.random() - 0.5)*0.8*(Lk.n/4), A.y, {delay:i*150, r0:0.6, r1:Lk.puff, dur:m.k === 'nuc' ? 5200 : 4000, vy:-(0.8 + i*0.5), tone:'grey', a:0.8}); snd('fire', Lk.sfx, A.x, A.y, M.wmd === 'nuc'); }
