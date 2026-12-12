@@ -158,10 +158,10 @@ Blender: icon studio scene (shield frame in the rail's style, painted picture in
 
 | Picture | Files | Code (index.html) | Size drawn | Source | gen-art.py |
 |---|---|---|---|---|---|
-| Menu icons (12): profile, games, shop, pass, more, stats, ranking, social, news, missions, sub, looks | 24 (lb-ic-<name>.webp 128 px and @2x 256) | lbGic / lbIco, line 18923 to 18927 | 26 px; 30 px in tabs; 80 percent of the feature-button square. "pass" and "looks" only in tabs that are hidden today | 883 px square | LOBBY_PICS lb-ic-* (line 777 on), log lb-ic-* |
+| Menu icons (12): profile, games, shop, pass, more, stats, ranking, social, news, missions, sub, looks | 24 (lb-ic-<name>.webp 128 px and @2x 256) | lbGic / lbIco, line 18923 to 18927 | 26 px; 30 px in tabs; 80 percent of the feature-button square. "pass" and "looks" only in tabs that are hidden today | 883 px square | LOBBY_PICS lb-ic-* (line 777 on), log lb-ic-* (the "sub" War Cabinet icon is no longer shown since shop-look-1212; the code-drawn placeholder is used) |
 | Main menu banner (lb-menu-banner, 1680 x 560) | 1 | LOBBY_ART menu-banner, line 18939; lbBanner at line 19052 | full width x about 10 percent of the screen | 3168 x 1344 | log lb-menu-banner |
 | Map thumbnail (lb-map-world64, 512 sq) | 1 | map-world64, lines 19047, 19090 | about 17 percent of the width, square | 1024 sq | log lb-map-world64 |
-| War Cabinet badge (lb-sub-badge, 256 sq) | 1 | sub-badge, lines 19054 to 19116 | 48 to 160 px | 866 sq | log lb-sub-badge |
+| War Cabinet badge (lb-sub-badge, 256 sq) | 1 | sub-badge, lines 19054 to 19116 | 48 to 160 px | 866 sq | log lb-sub-badge (NOT SHOWN since shop-look-1212: replaced by a code-drawn neutral shield with a star, owner 12 Dec 07:20; file kept) |
 | Shop banner (lb-shop-header, 1680 x 560) | 1 | shop-header, line 19107 | full width x 64 px | 3168 x 1344 | log lb-shop-header |
 | News pictures 1-3 (lb-news-1..3, 800 x 450) | 3 | news-1..3, line 18950, lbPostHTML line 19069 | full width, 16:9 | 1376 x 768 | log lb-news-1..3 |
 | Subscription deal popup (lb-deal-sub, 480 x 720) | 1 | deal-sub, line 18948; dealShow line 19230 | the whole deal card | 848 x 1264 | log lb-deal-sub |
