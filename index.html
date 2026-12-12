@@ -4642,10 +4642,10 @@ HOURS_PER_SEC.push(16/15, 50/15, 100/15);
 // Battery saver: on by default on phones and tablets (a coarse pointer or a small screen), off on desktops; saved settings without it get the default
 const SAVER_DEF = (() => { try { return matchMedia('(pointer: coarse)').matches || Math.max(screen.width, screen.height) <= 1024; } catch (e) { return false; } })();
 const FX_DEF = (() => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600 ? 'low' : 'high'; } catch (e) { return 'high'; } })();   // Effects: Low on a phone, High elsewhere
-const SET = {vol:0.35, toasts:'all', fx:FX_DEF, mslQuick:false, shake:true, fxSnd:true, paper:true, cb:false, ui:100, motion:'full', music:true, cityLights:true, provLines:true, models:true, shipRoutes:true, mapMode:'political', ovlRel:false, ovlSup:false, saver:SAVER_DEF, tipsOff:false, tipSeen:{}};
+const SET = {vol:0.35, toasts:'all', fx:FX_DEF, mslQuick:false, shake:true, fxSnd:true, paper:true, cb:false, ui:100, motion:'full', music:true, cityLights:true, provLines:true, models:true, mapMode:'political', ovlRel:false, ovlSup:false, saver:SAVER_DEF, tipsOff:false, tipSeen:{}};
 try { Object.assign(SET, JSON.parse(localStorage.getItem('iron-meridian-settings') || '{}')); } catch (e) {}
 if (!SET.tipSeen || typeof SET.tipSeen !== 'object') SET.tipSeen = {};
-if (!SET.shipPick) SET.shipRoutes = true;   // Shipping routes on by default (owner 2026-12-10): a stored Off from before is the old default (any setting changed stored it), so it turns on once; an On or Off tapped since is kept (shipPick)
+delete SET.shipRoutes; delete SET.shipPick;   // (cargo ships are always on, owner 2026-12-11: the old Shipping routes setting, on or off, is dropped from old saved settings)
 if (!SET.fxPick){ let had = false; try { had = 'fx' in (JSON.parse(localStorage.getItem('iron-meridian-settings') || '{}') || {}); } catch (e) {} if (had) SET.fxPick = true; else SET.fx = FX_DEF; }   // (a stored Effects setting is the player's choice; none stored: the device's default)
 // the map's own detail (terrain detail, coast, sea, weather, the figures' budget) is lightened only by an Effects setting chosen by hand: a phone's
 // default Low thins the effects, not the map
@@ -7134,7 +7134,7 @@ function drawConvoys(now, vis){ if (!S.convoys || !S.convoys.length || view.s*HS
     const g = cvGeo(c), sg = tt*g.L, al = Math.min(1, tt/0.06, (1 - tt)/0.06)*trDryFade(g, sg); if (al <= 0.02) continue;
     const [wx, wy, ang] = trAt(g, sg), hexPx = view.s*HS0, Lh = trLen(hexPx)/view.s*0.5, hx = Math.cos(ang)*Lh, hy = Math.sin(ang)*Lh;
     if (!isWet(wx, wy, 96) || !isWet(wx + hx, wy + hy) || !isWet(wx - hx, wy - hy)) continue; const [x, y] = toScreen(wx, wy); if (S.speed && !gOver()) animAmb();
-    if (x < -80 || y < -80 || x > cw + 80 || y > ch + 80) continue; if (tradeOn()) tradeShip(x, y, ang, mapCol(c.owner), al, hexPx, trKind(c.t0*7 + c.owner*3 + c.route[0])); } }
+    if (x < -80 || y < -80 || x > cw + 80 || y > ch + 80) continue; const tf = tradeOn(); if (tf > 0.01) tradeShip(x, y, ang, mapCol(c.owner), al*tf, hexPx, trKind(c.t0*7 + c.owner*3 + c.route[0])); } }
 /* ---- drawing: dashed lanes over the sea (along the roads for land routes) and cargo convoys moving on them ---- */
 var TRD = {ver:-1, S:null, sea:null, mine:null, cut:null, land:null, geo:new Map()};
 function trGeo(r){ const D = r.kind === 'sea' && r.bs0 === 'det' ? trDetour(r) : null, dt = D && D.det ? D.track : null;
@@ -7234,12 +7234,12 @@ function drawTradeLanes(now){ if (!S.trade || !S.trade.routes.length) return; co
         if (r.bs0 === 'cut') trPathAddSea(blk, g);
         trPathAddRange(feed, g, Math.max(0, g.s0 - 12), g.s0); trPathAddRange(feed, g, g.s1, Math.min(g.L, g.s1 + 12)); } }   // (feed: a faint spur on toward each port)
     Object.assign(TRD, {sea, mine, cut, land, feed, det, paused, blk, nblk:T.routes.some(r => r.bs0 === 'cut')}); }
-  const z = Math.max(0.75, Math.min(1.5, hexPx/12)), a0 = Math.max(0.5, Math.min(1, hexPx/8));
-  if (!tradeOn()){ ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'butt';   // routes hidden: only the blockaded ones (red, cut; orange, the detours)
+  const z = Math.max(0.75, Math.min(1.5, hexPx/12)), a0 = Math.max(0.5, Math.min(1, hexPx/8)), tf = tradeOn(); if (tf <= 0.01) return;   // (fully zoomed out: no lane lines at all)
+  if (!lanesOn()){ ctx.save(); ctx.globalAlpha = tf; ctx.lineJoin = 'round'; ctx.lineCap = 'butt';   // routes hidden: only the blockaded ones (red, cut; orange, the detours)
     ctx.setLineDash([11*z*px, 5*z*px]); ctx.lineWidth = 2.1*z*px; ctx.strokeStyle = `rgba(255,164,64,${0.88*a0})`; ctx.stroke(TRD.det);
     if (TRD.nblk){ animAmb(); ctx.setLineDash([4*z*px, 5*z*px]); ctx.lineDashOffset = -((now/90) % 9)*z*px; ctx.lineWidth = 1.8*z*px; ctx.strokeStyle = `rgba(236,96,80,${0.75*a0})`; ctx.stroke(TRD.blk); }
     ctx.restore(); return; }
-  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
+  ctx.save(); ctx.globalAlpha = tf; ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
   ctx.setLineDash([3*z*px, 4*z*px]); ctx.lineWidth = 1.2*z*px; ctx.strokeStyle = `rgba(206,226,234,${0.15*a0})`; ctx.stroke(TRD.feed);
   ctx.setLineDash([6*z*px, 6*z*px]); ctx.lineWidth = 1.3*z*px; ctx.strokeStyle = `rgba(196,222,232,${0.34*a0})`; ctx.stroke(TRD.sea);
   ctx.strokeStyle = `rgba(214,190,120,${0.5*a0})`; ctx.stroke(TRD.land);
@@ -7259,7 +7259,10 @@ const trLen = hexPx => Math.max(Math.min(30, Math.max(14, hexPx*1.6)), hexPx*0.4
 // picture at 0.68), 2 small (the picture at 0.55), then a code-drawn coaster and a tanker
 const TRKIND = [['big', 1], ['big', 1], ['big', 1], ['big', 1], ['mid', 0.68], ['mid', 0.68], ['small', 0.55], ['small', 0.55], ['coaster', 0.6], ['tanker', 0.82]];
 const trKind = n => TRKIND[(Math.imul((n | 0) + 1, 2654435761) >>> 16) % 10];
-const TRSH = {n:0, ask:0, kinds:{}}, TRSHCAP = 36;   // (ask: the ships asked for this frame, the cap's cut included: the tests' count)
+// The ships a frame: TRSHCAP is the most tradeShip draws, trBudget(hexPx) the number drawTrade aims for: 36 close in, up to 110 zoomed out, where the lanes are many and short on the
+// screen and 36 left most of them empty. They are spread over the lanes (each lane keeps its first ship, then an even share, evenly spaced along it), from last frame's count of the ships
+// that could be drawn (TRSH.candP) and of the lanes they sail on (lanesP), so a ship stays where it is as you zoom and does not jump.
+const TRSH = {n:0, ask:0, kinds:{}, cand:0, lanes:0, candP:0, lanesP:0}, TRSHCAP = 120, trBudget = hexPx => Math.round(36 + 74*Math.max(0, Math.min(1, (18 - hexPx)/9)));   // (ask: the ships asked for this frame, the cap's cut included: the tests' count)
 function tradeShip(x, y, ang, col, al, hexPx, kd){ TRSH.ask++; if (TRSH.n >= TRSHCAP) return 0; kd = kd || TRKIND[0]; const L = trLen(hexPx)*kd[1], fa = Math.min(1, (hexPx - 5.5)/3.5)*al; if (fa <= 0.02) return 0; TRSH.n++; TRSH.kinds[kd[0]] = (TRSH.kinds[kd[0]] || 0) + 1;
   ctx.save(); ctx.globalAlpha *= fa; const drawn = kd[0] === 'coaster' || kd[0] === 'tanker';
   if (drawn || !airPic('cargo', x, y, L/1.536, ang, [L*0.05, L*0.09])){ const ic = trShipIcon(col, drawn ? kd[0] : 'cargo'), L2 = L*0.8, w2 = L2*(kd[0] === 'tanker' ? 0.36 : kd[0] === 'coaster' ? 0.44 : 0.4); ctx.translate(x, y); ctx.rotate(ang + Math.PI/2); ctx.drawImage(ic, -w2/2, -L2/2, w2, L2); }
@@ -7286,9 +7289,9 @@ function blkIcon(x, y, k, cut, lab){ if (x < -30 || y < -30 || x > cw + 30 || y 
 // the reach of every blockading fleet you can see (world space): a dashed circle, red for a foe's, amber for yours and your allies'
 // the sea lanes (MAP-3, rules/map.js netOf): the network warships sail on, shown faintly while a force with ships, or one at sea, is selected
 // (its route line then runs along them, legGeom); hidden otherwise, so the sea stays clean
-function drawSeaLanes(){ const a = sel.army !== null ? armyById(sel.army) : null; if (!a || a.air || a.fly || a.owner !== PLAYER) return;
+function drawSeaLanes(){ const a = sel.army !== null ? armyById(sel.army) : null; if (!a || a.air || a.fly || a.owner !== PLAYER) return; const tf = tradeOn(); if (tf <= 0.01) return;   // (not fully zoomed out)
   if (!(shipsN(a) > 0 || G.P[a.at].sea || (a.to !== null && G.P[a.to].sea))) return; const ND = netDraw(); if (!ND) return; const px = 1/view.s, hexPx = view.s*HS0;
-  const L = ND.lanesAll(), w = hexPx < 10 ? 1.1 : 1.4; ctx.save(); ctx.strokeStyle = 'rgba(3,10,14,.32)'; ctx.lineWidth = (w + 2)*px; ctx.stroke(L);
+  const L = ND.lanesAll(), w = hexPx < 10 ? 1.1 : 1.4; ctx.save(); ctx.globalAlpha *= tf; ctx.strokeStyle = 'rgba(3,10,14,.32)'; ctx.lineWidth = (w + 2)*px; ctx.stroke(L);
   ctx.strokeStyle = 'rgba(160,222,240,.6)'; ctx.lineWidth = w*px; ctx.setLineDash([6*px, 4*px]); ctx.stroke(L); ctx.setLineDash([]); ctx.restore(); }
 function drawBlockZones(now){ if (!S.armies.some(a => a.blk)) return; const vis = visibleSet(PLAYER), px = 1/view.s;
   for (const a of S.armies){ if (!a.blk || a.to !== null || a.sail || a.air || a.fly || !G.P[a.at].sea || !count(a)) continue; const km = fleetKm(a); if (!km || !(a.owner === PLAYER || friendly(PLAYER, a.owner) || knowA(a, vis))) continue;
@@ -7381,7 +7384,7 @@ var CHKD = {ver:-1, S:null, m:new Map()};
 function drawChokes(now){ const hexPx = view.s*HS0; if (hexPx < 8 || !G) return; const T = S.trade;
   if (T && (CHKD.ver !== T.ver || CHKD.S !== S)){ CHKD = {ver:T.ver, S, m:new Map()}; const bl = trBlks(); if (bl.length) for (const q of chokes()) if (bl.some(b => Math.hypot(b.x - q.x, b.y - q.y)/KM_W <= CHOKE_KM) && chokeClosed(q, bl)) CHKD.m.set(q.k, 1); }
   const a = Math.min(1, (hexPx - 8)/4), f = Math.round(10.5*Math.max(1, Math.min(1.35, hexPx/16))); ctx.save(); ctx.font = `italic 600 ${f}px ${BODY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const on = tradeOn(); for (const q of chokes()){ const [x, y] = toScreen(q.x, q.y); if (x < -120 || y < -20 || x > cw + 120 || y > ch + 20) continue; const shut = CHKD.m.has(q.k); if (!on && !shut) continue;   // (names while routes show; a closed one always)
+  const on = lanesOn() > 0.5; for (const q of chokes()){ const [x, y] = toScreen(q.x, q.y); if (x < -120 || y < -20 || x > cw + 120 || y > ch + 20) continue; const shut = CHKD.m.has(q.k); if (!on && !shut) continue;   // (names while routes show; a closed one always)
     const t = shut ? `${q.name} · closed` : q.name, ty = y + 24;
     ctx.globalAlpha = a; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(4,10,16,.75)'; ctx.strokeText(t, x, ty); ctx.fillStyle = shut ? '#ff9c8c' : 'rgba(186,220,236,.92)'; ctx.fillText(t, x, ty);
     ctx.globalAlpha = a*0.9; ctx.beginPath(); ctx.arc(x, y, 2.4, 0, Math.PI*2); ctx.fillStyle = shut ? '#ff6b5a' : 'rgba(186,220,236,.9)'; ctx.fill(); }
@@ -7389,7 +7392,8 @@ function drawChokes(now){ const hexPx = view.s*HS0; if (hexPx < 8 || !G) return;
 // screen-space convoys: small ship icons at mid zoom, the cargo-ship picture at close zoom, dots at world zoom
 function drawTrade(now, vis){ if (!S.trade || !S.trade.routes.length) return; const T = S.trade, hexPx = view.s*HS0, live = S.speed && !gOver() ? acc : 0, t = S.hour + live;
   const vx0 = -view.x/view.s - 40, vy0 = -view.y/view.s - 40, vx1 = (cw - view.x)/view.s + 40, vy1 = (ch - view.y)/view.s + 40;
-  const close = hexPx >= 26, mid = hexPx >= 5.5, k = Math.max(0.8, Math.min(1.6, hexPx/16)), on = tradeOn(), seen = visibleSet(PLAYER), Ls = trLen(hexPx); TRSH.n = TRSH.ask = 0; TRSH.kinds = {};
+  const close = hexPx >= 26, mid = hexPx >= 5.5, k = Math.max(0.8, Math.min(1.6, hexPx/16)), on = lanesOn() > 0.5, tf = tradeOn(), seen = visibleSet(PLAYER), Ls = trLen(hexPx); TRSH.n = TRSH.ask = 0; TRSH.kinds = {};
+  const bud = trBudget(hexPx), free = TRSH.lanesP <= bud ? TRSH.lanesP : 0, keep = TRSH.candP > free ? Math.min(1, (bud - free)/(TRSH.candP - free)) : 1; TRSH.cand = TRSH.lanes = 0;   // (the ships to draw this frame, spread over the lanes: see trBudget)
   for (const r of T.routes){ const g = trGeo(r), b = g.box; if (b[3] < vy0 || b[1] > vy1 || !wrapHit(b[0], b[2], vx0, vx1)) continue;   // (any copy of the route on screen)
     // blockade marker at the blocking zone / port, and a burning wreck where today's convoy was sunk
     if (r.bk >= 0 && r.f0 < 1 && mid && r.why !== 'paused'){ const f = armyById(r.bk), D = f ? trDetour(r) : null; if (f && D && (on || r.f0 === 0)){ const own = f.owner === PLAYER || friendly(PLAYER, f.owner) || knowA(f, seen);
@@ -7399,12 +7403,14 @@ function drawTrade(now, vis){ if (!S.trade || !S.trade.routes.length) return; co
       if (hexPx >= 12){ ctx.font = `700 ${Math.round(9.5*Math.min(1.3, k))}px ${BODY}`; ctx.fillStyle = 'rgba(255,170,150,.92)'; ctx.textAlign = 'center'; ctx.fillText(r.why === 'contested' ? 'CONTESTED' : 'BLOCKADE', x, y - 15*k); } ctx.restore(); }
     if (r.raidZ >= 0 && S.hour - r.raid < 12 && mid && on){ const P = G.P[r.raidZ], [x, y] = toScreen(P.x, P.y), fl = 0.6 + 0.4*Math.sin(now/120); if (x > -20 && y > -20 && x < cw + 20 && y < ch + 20) animFast();   // (the flickering wreck asks for frames only on screen)
       ctx.save(); ctx.fillStyle = `rgba(255,${120 + 60*fl},60,${0.7*fl})`; ctx.beginPath(); ctx.arc(x, y, 4.5*k, 0, Math.PI*2); ctx.fill(); ctx.fillStyle = 'rgba(40,40,40,.5)'; ctx.beginPath(); ctx.arc(x + 3*k, y - 6*k, 5*k, 0, Math.PI*2); ctx.fill(); ctx.restore(); }
-    if (r.f <= 0 || g.L < 1 || !on) continue;   // (the lanes, dots, trucks and cargo ships only while Shipping routes is on; the blockade markers above always)
+    if (r.f <= 0 || g.L < 1 || tf <= 0.01) continue;   // (the dots, trucks and cargo ships: not fully zoomed out; the blockade markers above always)
+    TRSH.lanes++; const ga = ctx.globalAlpha, lu = (r.id*0.754877666) % 1; ctx.globalAlpha = ga*tf;
     const n = Math.max(1, Math.min(6, Math.round(g.L/260))), per = 2*g.L/TR_SPD, ph = ((t/per) % 1 + (r.id*0.137) % 1) % 1;
     for (let i = 0; i < n*2; i++){ const back = i % 2 === 1, sea = r.kind === 'sea'; let f = (ph + Math.floor(i/2)/n) % 1; if (back) f = 1 - f;
       // sea lanes: ships sail the wet span only (they turn back at the coast, fading in and out there), not the run inland to the port city
-      const s = sea ? g.s0 + f*(g.s1 - g.s0) : f*g.L, al = sea ? Math.min(1, f/0.06, (1 - f)/0.06)*trDryFade(g, s) : 1; if (al <= 0.02) continue;
+      let s = sea ? g.s0 + f*(g.s1 - g.s0) : f*g.L, al = sea ? Math.min(1, f/0.06, (1 - f)/0.06)*trDryFade(g, s) : 1; if (al <= 0.02) continue;
       const [wx, wy, ang0] = trAt(g, s), ang = back ? ang0 + Math.PI : ang0; if (wy < vy0 || wy > vy1 || !wrapHit(wx, wx, vx0, vx1)) continue;
+      if (mid && sea){ TRSH.cand++; const rk = i === 0 && free ? -1 : (lu + i*0.618034) % 1; if (rk >= keep) continue; if (keep < 1) al *= Math.min(1, (keep - rk)/0.05); }   // (the ships kept: the lane's first, then every lane's share by a low-discrepancy order, so they sit evenly along it)
       const [x0, y0] = toScreen(wx, wy), off = (back ? -1 : 1)*(mid ? Ls*0.3 : 3), x = x0 - Math.sin(ang0)*off, y = y0 + Math.cos(ang0)*off;
       if (sea){ const cx = wx - Math.sin(ang0)*off/view.s, cy = wy + Math.cos(ang0)*off/view.s, h = (mid ? Ls*0.5 : 1.5)/view.s, hx = Math.cos(ang)*h, hy = Math.sin(ang)*h;   // centre, bow and stern on the water, or not drawn
         if (!isWet(cx, cy, 96) || !isWet(cx + hx, cy + hy) || !isWet(cx - hx, cy - hy)) continue; }
@@ -7412,7 +7418,9 @@ function drawTrade(now, vis){ if (!S.trade || !S.trade.routes.length) return; co
       const own = back ? r.b : r.a, col = own >= 0 ? mapCol(own) : '#b8b4a6';
       if (!mid){ ctx.fillStyle = r.kind === 'land' ? 'rgba(214,190,120,.8)' : `rgba(220,232,236,${0.75*al})`; ctx.fillRect(x - 1.2, y - 1.2, 2.4, 2.4); continue; }
       if (r.kind === 'land'){ ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.fillStyle = '#5e5a4e'; ctx.strokeStyle = '#0d1214'; ctx.lineWidth = 1; ctx.fillRect(-5*k, -2*k, 10*k, 4*k); ctx.strokeRect(-5*k, -2*k, 10*k, 4*k); ctx.fillStyle = col; ctx.fillRect(2.5*k, -2*k, 2.5*k, 4*k); ctx.restore(); continue; }
-      tradeShip(x, y, ang, col, al, hexPx, trKind(r.id*7 + i*13 + (back ? 5 : 0))); } } }
+      tradeShip(x, y, ang, col, al, hexPx, trKind(r.id*7 + i*13 + (back ? 5 : 0))); }
+    ctx.globalAlpha = ga; }
+  if (TRSH.cand > 0){ TRSH.candP = TRSH.cand; TRSH.lanesP = TRSH.lanes; } }
 function escortRowHTML(a){ const rs = routesOf(PLAYER).filter(r => r.kind === 'sea'); const r0 = a.escort != null ? routeById(a.escort) : null;
   return `<div class="row" style="align-items:center"><span class="small muted" title="The fleet sails to the route's most threatened sea zone (else its middle) and guards the convoys: raids there are less likely to succeed and the raiders take damage. On station it is resupplied at sea by the convoys, so it does not suffer supply attrition even far from port.">Escort route</span>
     <select data-act="escort-set" style="max-width:240px"><option value="">${rs.length ? '— none —' : 'No sea trade routes'}</option>${rs.map(r => `<option value="${r.id}" ${a.escort === r.id ? 'selected' : ''}>${trName(r, PLAYER)} · ${pName(r.a === PLAYER ? r.pa : r.pb)} → ${pName(r.a === PLAYER ? r.pb : r.pa)}${r.f < 1 ? ' (under threat)' : ''}</option>`).join('')}</select>${r0 ? (escortSup(a) || supplied(a) ? `<span class="small" style="color:var(--ok-t)" title="Resupplied at sea by the convoys while on (or next to) the route">escorting · resupplied by its convoys</span>` : `<span class="small" style="color:var(--danger-t)" title="Out of supply until it reaches the route; on the route the convoys resupply it">escorting · no supply until it reaches the route</span>`) : ''}</div>${(fs => fs.length ? `<div class="row" style="align-items:center"><span class="small muted" title="The fleet sails to the nearest point of that route's lane and attacks its convoys">Raid route</span><select data-act="raid-set" style="max-width:240px"><option value="">— none —</option>${fs.map(({r, d}) => `<option value="${r.id}" ${a.raid && a.raid.r === r.id ? 'selected' : ''}>${S.nations[r.a].name}–${trName(r, r.a)} · ${fmt(Math.round(d/10)*10)} km away</option>`).join('')}</select></div>` : '')(raidTargets(a))}`; }
@@ -8309,9 +8317,14 @@ const MODES = [['political', 'Political'], ['terrain', 'Terrain']], OVLS = [['re
 const mapOvl = {rel:SET.ovlRel === true, sup:SET.ovlSup === true};
 const polMode = () => mapMode === 'political';
 const ovlOn = k => mapOvl[k] && polMode();
-// trade routes (the lanes, their dots, the land trucks) and the cargo ships on them show only with Settings > Map > 'Shipping routes' on (default on from the first frame); blockaded
-// routes always (red, with the blockade icon). Selecting a fleet no longer shows them.
-const tradeOn = () => SET.shipRoutes === true;
+// Cargo ships (and the land trucks) are always on (owner 2026-12-11; no setting): tradeOn() is how much of them shows, 0 fully zoomed out (the minimum zoom, or the globe),
+// fading in over the first stretch of zoom. The lane lines (lanesOn(): the same fade) stay hidden unless a warship or a fleet is selected (the Escort, Raid and Blockade
+// buttons are on its army bar); blockaded routes always show (red where cut, orange for a detour) except fully zoomed out. ?lanes=on keeps the lines always showing, for comparison.
+const LANES_ALWAYS = /[?&]lanes=on\b/.test(location.search);
+const tradeOn = () => { if (GLOBE && GLOBE.on()) return 0; const m = minScale(), f = Math.max(0, Math.min(1, (view.s/m - 1.04)/0.26)); return f*f*(3 - 2*f); };
+const shipSel = a => !!a && !a.air && !a.fly && shipsN(a) > 0;
+const lanesWanted = () => LANES_ALWAYS || shipSel(sel.army !== null ? armyById(sel.army) : null) || sel.group.some(id => shipSel(armyById(id))) || (sel.foe !== null && (a => shipSel(a) && knowA(a))(armyById(sel.foe)));
+const lanesOn = () => lanesWanted() ? tradeOn() : 0;
 const sel = {army:null, prov:null, target:null, group:[], foe:null, atk:null};   // foe: a foreign force you tapped (its read-only army bar); atk: the enemy force an ASF Attack is aimed at (rules/air.js HARASSMENT)
 const LASTU = {id:null, S:null};   // the last force tapped (the button lastu)
 let boxSel = null, rallyFor = null, rallyPick = null, aimMsl = null;   // rallyFor: the city whose rally point is being set; rallyPick: the spot tapped but not yet confirmed {p}
@@ -16222,7 +16235,6 @@ function settingsHTML(){
     <div class="seth" id="set-map">Map</div>
     ${row('Map style', `<div class="seg2">${MODES.map(([k, nm]) => `<button class="sg ${mapMode === k ? 'on' : ''}" aria-pressed="${mapMode === k}" data-act="mode" data-k="${k}" title="${k === 'terrain' ? 'The ground by terrain type, with its legend' : 'Every nation in its colour'}">${nm}</button>`).join('')}</div>`, 'V switches it')}
     ${OVLS.map(([k, nm]) => row(nm + ' overlay', `<div class="seg2"><button class="sg ${ovlOn(k) ? 'on' : ''}" aria-pressed="${ovlOn(k)}" data-act="ovl" data-k="${k}" data-v="true" title="${k === 'rel' ? 'Your land, allies, enemies and everyone else by relation' : 'Your land in supply green, cut off red'}">On</button><button class="sg ${ovlOn(k) ? '' : 'on'}" aria-pressed="${!ovlOn(k)}" data-act="ovl" data-k="${k}" data-v="false">Off</button></div>`, 'Over the Political map' + (polMode() ? '' : ': On switches to it'))).join('')}
-    ${row('Shipping routes', `<div class="seg2">${opt('shipRoutes', true, 'On', 'Show the trade routes and the cargo ships sailing on them')}${opt('shipRoutes', false, 'Off', 'No trade routes or cargo ships on the map')}</div>`, 'Trade routes and the cargo ships on them')}
     ${row('Troop models', `<div class="seg2">${opt('models', true, 'On')}${opt('models', false, 'Off', 'Close in, only the counters show (no unit models on the map)')}</div>`)}
     ${row('Province outlines', `<div class="seg2">${opt('provLines', true, 'On')}${opt('provLines', false, 'Off', 'Hides the thin lines between provinces; country borders stay')}</div>`)}
     ${row('City lights at night', `<div class="seg2">${opt('cityLights', true, 'On')}${opt('cityLights', false, 'Off', 'Night still darkens the map, without the glow of cities and towns')}</div>`)}
@@ -17609,7 +17621,7 @@ document.addEventListener('click', e => {
     case 'rename': { renaming = +b.dataset.id; renderSide(true); const el = document.querySelector('input.rn'); if (el){ el.focus(); el.select(); } break; }
     case 'stats-open': openModal(statsHTML(), 'stats'); break;
     case 'settings-open': openModal(settingsHTML(), 'settings'); break;
-    case 'set': { const k = b.dataset.k, v = b.dataset.v === 'true' ? true : b.dataset.v === 'false' ? false : b.dataset.v; SET[k] = v; if (k === 'fx') SET.fxPick = true; if (k === 'shipRoutes') SET.shipPick = true; saveSet(); if (k === 'cityLights' || k === 'fx' || k === 'saver' || k === 'provLines') layerKey = ''; if (k === 'shipRoutes') redraw(400); openModal(settingsHTML(), 'settings'); break; }
+    case 'set': { const k = b.dataset.k, v = b.dataset.v === 'true' ? true : b.dataset.v === 'false' ? false : b.dataset.v; SET[k] = v; if (k === 'fx') SET.fxPick = true; saveSet(); if (k === 'cityLights' || k === 'fx' || k === 'saver' || k === 'provLines') layerKey = ''; openModal(settingsHTML(), 'settings'); break; }
     case 'diff': S.diff = b.dataset.k; openModal(settingsHTML(), 'settings'); break;
     case 'paper-open': showPaper(true); break;
     case 'report': { const R = (S.reports || []).find(r => r.id === +b.dataset.id); if (R) openModal(reportHTML(R), 'report'); break; }
@@ -17981,7 +17993,7 @@ const HELP_SEC = [
     <li><b>Speeds at sea</b>: carriers about 900 km a day, submarines 970, cruisers 1,040, frigates 1,080 (infantry marches about 720 on land). Major sea lanes add 12%. Every force panel shows its land and water speed.</li>
     <li>Warships bombard coastal battles and blockade enemy ports.</li></ul>`],
   ['trade', 'Trade, blockades, raids and escorts', `<ul>
-    <li><b>Trade routes</b> link you with powers at peace and with independent ports: mostly sea lanes, some land routes. Each pays both partners every day (money plus some of the partner's goods). Open, close, <b>pause</b> and resume them in Diplomacy. The map shows the lanes and their cargo ships (Settings &gt; Map &gt; <b>Shipping routes</b>, on by default); blockaded routes always show.</li>
+    <li><b>Trade routes</b> link you with powers at peace and with independent ports: mostly sea lanes, some land routes. Each pays both partners every day (money plus some of the partner's goods). Open, close, <b>pause</b> and resume them in Diplomacy. The map always shows their cargo ships (not when fully zoomed out). The lane lines stay hidden until you select a warship or a fleet; a blockaded route always shows, red where it is cut.</li>
     <li><b>Fleet orders</b>: select a fleet and use the big <b>Escort</b>, <b>Raid</b> and <b>Blockade</b> buttons in its army bar. A fleet works around where it actually stands, within its reach: frigates 80 km, cruisers 150 km, carriers 120 km, submarines 40 km.</li>
     <li><b>Blockades</b> are ordered, never automatic: a blockading fleet stops the convoys of the powers it is at war with within its reach. In open water they sail around it (a longer route pays less, by the extra distance; the detour is dashed on the map); where there is no way around (a strait such as Hormuz, Malacca, Gibraltar, Suez, Bab-el-Mandeb, the Bosporus, Panama or the Danish straits, or a port's approach) the route is cut and drawn red with a blockade icon. One or two ships close a strait; the open ocean needs a screen of several. Your own warships inside the circle contest it (half income).</li>
     <li><b>Raids</b>: once a day each convoy runs the gauntlet along its lane: enemy warships within their reach of it (full strength with the Raid order, half without) and patrol or strike aircraft over its zones may sink it, and that day's income is lost. Ships that sink it capture 25–50% of its cargo. A paused route sends no convoys: nothing to lose, nothing earned.</li>

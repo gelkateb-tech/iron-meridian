@@ -358,3 +358,11 @@ MAIN SESSION, 11 DECEMBER 03:45: MY ANSWERS, PART 1. I wrote this at 01:25, but 
 - Every nation uses the 3D units: yes.
 - Units without a 3D model yet keep their old look until their batch arrives: OK.
 - Loading: start downloading all the 3D units in the background as soon as the game opens (menu, lobby, picking a nation), with a small progress bar. Units for the player's area come first. Keep them saved on the device, so it only happens once. Don't ask on mobile data, it's part of the game. If one still isn't ready in a match, fade it in softly instead of popping from the old look.
+
+How it was applied (point 4, CARGO SHIPS, branch cargo-1211, 2026-12-12):
+- No setting: the Shipping routes row is gone from Settings; an old saved value (on or off) is dropped at load. Ships are always on.
+- Fully zoomed out (view.s at the minimum zoom, or the globe): no ships, trucks or dots, and no lane lines at all (also the blockade and detour lines and the warship's sea lanes). They fade in over the first 26% of zoom above the minimum (hex 4.7 on a 1600x900 desktop, 3.2 on the phone at the minimum).
+- Spread: a frame aims for 36 ships close in, up to 110 zoomed out (trBudget, hex 18 down to 9), shared out over the lanes: each lane keeps its first ship, then an even share, evenly spaced along it (low-discrepancy order per lane), from last frame's count of ships and lanes, so ships do not jump while zooming. Before, the first lanes in the list took all 36 and the rest stayed empty (549 asked, 36 drawn over the Mediterranean on the desktop at hex 7). TRSHCAP (the hard ceiling in tradeShip) is 120.
+- Lane lines are hidden by default. They show (as before, all trade lanes plus the warship's sea lanes) while a warship or fleet is selected (the Escort, Raid and Blockade buttons are on its army bar, so picking them is covered), also for a known foreign fleet you tapped. Blockaded routes keep showing without selection (red where cut, orange detours). ?lanes=on keeps the lines always showing (the old look).
+- The Trade map mode does not exist in the game (the map styles are Political and Terrain), so nothing to keep or remove.
+- Not touched: tradeShip and trKind (the 3D ship models come from the Tripo session); only the TRSH constant line above tradeShip changed (TRSHCAP, trBudget, the counters).
