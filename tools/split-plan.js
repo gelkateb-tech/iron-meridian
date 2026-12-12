@@ -16,7 +16,7 @@ const PLAN = {
     'UT', 'MAINT_F', 'TERRAIN', 'TERR_KEYS', 'terr', 'RIVER_X', 'riverX', 'FOOT_U', 'tuf', 'ARC', 'arctic', 'fitW', 'fitOf', 'terrFit', 'rough', 'SEA_SPEED', 'LANE_F', 'KM_HEX', 'BUILD', 'BK', 'ROMAN',
     'TECH', 'techCost', 'TECH_BY', 'DOCTRINES', 'docOf', 'MARK_F', 'markOf', 'markCost', 'NUMW', 'cap1', 'NEUTRAL', 'W', 'K', 'DIFFS', 'diffOf', 'GRACE_H', 'WIN_SHARE', 'WIN_CAPS', 'DAY_LIMIT', 'CAP_MIN',
     'OX', 'WORLD_W', 'mulberry', 'rng', 'idx', 'NB_EVEN', 'NB_ODD', 'nbr', 'cube', 'hexDist', 'cellCenter', 'worldToCell', 'miller', 'invMiller', 'YMAX', 'cellLat', 'fmt', 'YK', 'yieldStr', 'fmt1', 'ord'],
-  map: ['loadWorld', 'LANE_ROUTES', 'LANES', 'laneSet', 'isLane', 'NEARC', 'nearList', 'MONTHS', 'calDate', 'SZC', 'season', 'season0', 'SEASON_FX', 'stormAt', 'weatherSpd', 'weatherHour', 'capLon', 'sunOffFor'],
+  map: ['loadWorld', 'LANE_ROUTES', 'LANES', 'laneSet', 'isLane', 'NEARC', 'nearList', 'MONTHS', 'calDate', 'SZC', 'season', 'season0', 'SEASON_FX', 'weatherSpd', 'capLon', 'sunOffFor'],
   state: ['WORLD_POWERS', 'OLD_COLORS', 'PW', 'SCENARIOS', 'POWERS', 'useScenario', 'scnLandCache', 'inScn', 'landHeld', 'scnLand', 'G', 'powerCountry', 'resetCaches', 'newGame', 'startRecs', 'mobMigrate', 'newBld',
     'serialize', 'saveJSON', 'restore', 'resMigrate', 'addArmy', 'has', 'KIND_NAME', 'armyName', 'armyLabel', 'STC', 'st', 'unlocked', 'bdisOf', 'bdis', 'bdisH', 'knockOut',
     'count', 'GROUND_T', 'groundN', 'shipsN', 'shipsOnly', 'portOk', 'ground', 'armyHP', 'healthFrac', 'strengthFrac', 'power', 'landSpeed', 'armyById', 'nationName', 'placeOwner', 'isCapital', 'dayOf',

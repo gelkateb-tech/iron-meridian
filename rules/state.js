@@ -449,6 +449,7 @@ function restore(data){
   yardMigrate();   // the Naval Yard's new levels: ships queued in a yard now too low finish as queued (the seat is told)
   rqueueMigrate();   // after researchMigrate: a queued project of the old tree is read in the new one
   moraleMigrate();   // (after the other migrations)
+  delete S.storms;   // saves from when storm systems drifted over the map (rain storms and blizzards): gone, the weather has no rules effect now (the snow clouds in the far north are drawn from the map only)
   // saves from when boarding and landing took whole hours (6 h, 12 h): the time left is cut to the force's new full time (rules/movement.js)
   for (const a of S.armies){ if (a.emb != null) a.emb = Math.min(+a.emb || 0, embarkH(a)); if (a.land > 0) a.land = Math.min(a.land, landH(a, a.at)); }
   // saves from before NAVAL CITIES (S.nc unset): ships standing on land that is no naval city (they docked on any coast then) put out to sea: to the first sea zone next to

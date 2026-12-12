@@ -162,7 +162,6 @@ function airMissionKind(a, p, want = null){
 // order, allowed only to a place where the wing may land (AIR LANDING: landWhy). A wing on the ground with no airfield under it (its Airbase
 // wrecked, no other airbase or carrier of its nation anywhere) may only rebase
 function airCheck(a, p, surprise = null, want = null, foe = null){
-  { const w = stormAt(p) || stormAt(a.air.base); if (w && !a.fly) return {ok:false, why:`Grounded: ${w.kind === 'blizzard' ? 'a blizzard' : 'a storm'} over ${stormAt(p) ? (G.P[p].cityName || G.P[p].name) : 'the airbase'}. Wait for it to pass.`}; }
   const d = Math.max(p === a.air.base ? 0 : 1, hexDist(G.P[a.air.base].cc, G.P[p].cc)), r = wingRange(a);
   if (a.fly) return {ok:false, why:'This wing is already on a mission.'};
   if ((a.air.cd || 0) > 0) return {ok:false, why:`Rearming: ready in ${a.air.cd} h.`};
@@ -187,7 +186,7 @@ function orderAir(a, p, want = null, foe = null){
   const c = airCheck(a, p, null, want, foe); if (!c.ok){ refuse(a.owner, c.why); return false; }
   a.fly = {tgt:p, kind:c.kind, ph:'out', t:0, hrs:0}; if (foe != null && c.kind === 'strike' && asfStrike(a)) a.fly.foe = foe; return true;   // (foe: the force an ASF Attack was sent at, HARASSMENT)
 }
-// Return to base: a wing flying out turns back from where it is (as a storm abort does), one on station (patrol, orbit, watch, hunt, its hour over
+// Return to base: a wing flying out turns back from where it is, one on station (patrol, orbit, watch, hunt, its hour over
 // a strike) heads home now; then it lands and rearms as after any mission (airTick 'back'). A wing already on its way back is left as it is
 function recallAir(a){ const f = a && a.air ? a.fly : null; if (!f || f.kind === 'drop' || f.ph === 'back') return false;
   f.t = f.ph === 'out' ? Math.max(0, 1 - f.t) : 0; f.ph = 'back'; visCache = null; return true; }
@@ -222,7 +221,6 @@ function canDrop(a, p){ if (!paraOnly(a) || a.to !== null || a.fly) return {ok:f
   if (G.P[p].sea) return {ok:false, why:'Cannot drop into the sea.'};
   const d = hexDist(G.P[a.at].cc, G.P[p].cc); if (d > dropRange(a)) return {ok:false, why:`Out of range: ${Math.round(d*KM_HEX/10)*10} km, drops reach ${dropRange(a)*KM_HEX} km.`};
   if (S.owner[p] >= 0 && S.owner[p] !== a.owner && !atWar(a.owner, S.owner[p])) return {ok:false, why:`You are not at war with ${nationName(S.owner[p])}.`};
-  if (stormAt(p) || stormAt(a.at)) return {ok:false, why:'Grounded by a storm.'};
   return {ok:true, d, hours:Math.max(1, Math.ceil(d/AIR_SPEED))}; }
 function orderDrop(a, p){ const c = canDrop(a, p); if (!c.ok){ refuse(a.owner, c.why); return false; } a.fly = {kind:'drop', from:a.at, tgt:p, t:0, dt:AIR_SPEED/Math.max(1, c.d)}; a.path = []; cue(a.owner, 'order'); return true; }
 function dropTick(){ for (const a of S.armies){ const f = a.fly; if (!f || f.kind !== 'drop') continue; f.t += f.dt; if (f.t < 1) continue;
@@ -415,7 +413,6 @@ function airTick(){
       continue; }
     if (a.fly.ph === 'out' && a.fly.foe != null) asfHome(a);   // (an ASF Attack on a force follows it while it flies out: HARASSMENT)
     const f = a.fly, B = G.P[a.air.base], T = G.P[f.tgt], dist = Math.max(1, hexDist(B.cc, T.cc)), dt = wingSpd(a)/dist;
-    if (f.ph === 'out' && f.kind === 'strike' && stormAt(f.tgt)){ f.ph = 'back'; f.t = Math.max(0, 1 - f.t); if (isSeat(a.owner)) tell(a.owner, `Strike on ${G.P[f.tgt].cityName || G.P[f.tgt].name} aborted: a storm closed in over the target.`, 'info', f.tgt); continue; }
     if (f.ph === 'out'){ f.t += dt; if (f.t >= 1){
         wearWing(a, f.kind, dist, f.kind === 'patrol' || f.kind === 'hunt' ? 12 : f.kind === 'orbit' ? 16 : f.kind === 'recon' ? uavOf(a.owner).loiter : 0);
         if (f.kind === 'rebase'){ const cv = G.P[f.tgt].sea ? carrierAt(a.owner, f.tgt) : null; if (G.P[f.tgt].sea && !cv){ f.ph = 'back'; f.t = 0; continue; }

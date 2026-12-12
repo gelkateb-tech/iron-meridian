@@ -21,7 +21,7 @@ const FILES = [...html.matchAll(/<script\s[^>]*\bsrc\s*=\s*"(rules\/[^"]+\.js)"/
 const SRC0 = "'use strict';\n" + FILES.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n') + RET;
 let SRC = "'use strict';\n" + FILES.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
 // the phases: hourly and daily steps, the AI's turns, and the helpers that show up in a profile
-const NAMES = ['tickHour', 'battleStep', 'rangedStep', 'prodHour', 'consHour', 'researchHour', 'diploHour', 'terrHour', 'reqHour', 'weatherHour', 'dropTick', 'linkHour', 'strandedHour', 'escortHour',
+const NAMES = ['tickHour', 'battleStep', 'rangedStep', 'prodHour', 'consHour', 'researchHour', 'diploHour', 'terrHour', 'reqHour', 'dropTick', 'linkHour', 'strandedHour', 'escortHour',
   'airTick', 'missileTick', 'spyHour', 'rebelHour', 'stanceHour', 'chaseHour', 'joinHour', 'computeSupply', 'computeBlockade', 'armyUpkeep', 'capture', 'diploDay', 'daily',
   'aiLinks', 'aiTrade', 'aiTurn', 'aiAir', 'aiMissiles', 'aiSpies', 'aiResearch', 'aiPickUnit', 'aiOperate', 'aiGuns', 'aiFleet', 'aiPlan', 'aiSplitToLimit',
   'findPath', 'pathFor', 'removeEmpty', 'visibleSet', 'income0', 'tradeDay', 'convoyDay', 'marketDay', 'bookDay', 'terrDay', 'moraleDay', 'recordStats', 'checkEnd', 'tradeGen', 'trDetour', 'trAstar',
