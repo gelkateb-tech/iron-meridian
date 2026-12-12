@@ -9039,7 +9039,7 @@ function tripoFig(t, ci, x, y, s, lut, now, alpha, rot){ const R = tripoRung(t, 
 // the Swarm Drones as a group of three (owner 2026-12-11 16:48, to the Tripo session: "show a group of 3: one bigger lead drone in the middle and two
 // small ones on its sides, so it reads as one clean unit, not busy"): with its Tripo sheet, the lead at full size and two at SWARM3_SMALL a little behind it
 // on either side (back, across); one badge for the group, a thin contrail each
-const SWARM3_OFF = [[0, 0], [-0.3, 0.75], [-0.3, -0.75]], SWARM3_SMALL = 0.62;   // (offsets in the lead drone's drawn length; owner 2026-12-12 01:02: "a bit closer together", from 0.95 to 0.75 to the side)
+const SWARM3_OFF = [[0, 0], [-0.35, 0.95], [-0.35, -0.95]], SWARM3_SMALL = 0.62;   // (offsets in the lead drone's drawn length: the two just clear of it. Owner 2026-12-12 01:02: "a bit closer together. Show me again before it merges": the closer spacing [[0,0],[-0.3,0.75],[-0.3,-0.75]] (tripo-test a461016f) waits for his OK on picture 40)
 const SWARM3 = (a, hexPx) => hexPx >= 14 && wingT(a) === 'swarm' && !!tripoJet(a);
 const TRIPO_FLY = new Set(['jet', 'asf', 'heli', 'drone', 'sdrone', 'swarm', 'bomb', 'stealth', 'mpa', 'awacs']);   // (part C added the heavies)   // (the wing types with Tripo flying sheets; part B1 added the three drones)
 const TRIPO_HEAVY = {bomb:[46, 1.45], awacs:[46, 1.4], mpa:[36, 1.2], stealth:[21, 0.62]};   // (TMG's [length m, share of a tank]: the heavies' flying size, part C)
