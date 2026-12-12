@@ -51,6 +51,9 @@ How it is applied:
 
 How to keep it: a session never ends its turn idle while decided work is queued, and never waits on a background job when something else can run. Open questions go in one list (docs/MORNING-REPLY-*.md or the next reply).
 
+## The owner's rule of 12 December 2026 (verbatim; for every session)
+"NEW STANDING RULE (add it to STANDING-RULES and tell the Tripo and store sessions): nothing in my game may look retro or low budget. Every screen, panel, icon and effect must look modern, premium and polished, like a top mobile strategy game (Conflict of Nations is the bar). Judge every job against this before you show it to me."
+
 ## Older standing rules that still hold
 
 **Messages and pictures (shots branch)**
