@@ -9,7 +9,7 @@ const pickNation = require('./pick-nation.js'); const { chromium } = require('pl
 const log = [], errors = []; let bad = 0; const ok = (k, v, info) => { if (!v) bad++; log.push(`${v ? 'PASS' : 'FAIL'}  ${k}${v ? '' : '  ' + JSON.stringify(info ?? null)}`); };
 (async () => {
   // the public build: no Dev toggle, no dev gold amount, no test hooks
-  const ROOT = path.join(__dirname, '..'); execFileSync('node', [path.join(ROOT, 'tools/build.js')], { cwd: ROOT, stdio: 'ignore' });
+  const ROOT = path.join(__dirname, '..'); execFileSync('node', [path.join(ROOT, 'tools/build.js'), '--cloudflare'], { cwd: ROOT, stdio: 'ignore' });
   const pub = fs.readFileSync(path.join(ROOT, 'dist/public/index.html'), 'utf8'), tst = fs.readFileSync(path.join(ROOT, 'dist/test/index.html'), 'utf8');
   ok('the public build has no gold-reel or insignia Dev toggle, no placeholder amount', !/dev-flag|im-dev-goldreel|im-dev-rkart|Victory gold reel|Rank insignia, new art|g = 14600/.test(pub), (pub.match(/dev-flag|im-dev-goldreel|im-dev-rkart|Victory gold reel|g = 14600/g) || []).slice(0, 4));
   ok('the test build has them', /im-dev-goldreel/.test(tst) && /dev-flag/.test(tst) && /g = 14600/.test(tst));
