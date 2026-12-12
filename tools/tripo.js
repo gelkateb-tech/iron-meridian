@@ -119,6 +119,9 @@ const PLAN = [
   // picture for all 39 redrawn units ... The 10 green ones as they are. Build them all."; "SAMs: keep today's ... except Export: use its NEW SAM".
   ...SOLB(), ...CIVIL(), { id: 'sam2-export-hd', type: 'image_to_model', input: '../assets/art-src/opt1-sam-export.webp', cost: 40, note: 'Mobile SAM, export, new picture, HD', hd: true },
   ...RC(),
+  // part C, the owner's picks (2026-12-12 01:02): "ROCKET ARTILLERY: option 3 (armoured 6-wheeler, two honeycomb pods) for all five doctrines.
+  // Build all five, HD."
+  ...R7_DOCS.map(g => ({ id: `mlrs3-${g}-hd`, type: 'image_to_model', input: `../assets/art-src/ra3-mlrs-${g}.webp`, cost: 40, note: `Rocket Artillery, ${g}, option 3, HD`, hd: true })),
 ];
 
 

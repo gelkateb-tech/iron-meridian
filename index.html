@@ -4418,9 +4418,13 @@ Object.assign(UICON_D, {
   mgrd:'M1.5 22.5L1.5 15L6.5 14L9.5 8.5L22 8.5L25 14L30.5 15.2L30.5 22.5L27 22.5A3.6 3.6 0 0 0 19.8 22.5L12.2 22.5A3.6 3.6 0 0 0 5 22.5Z M11.6 10.4L11 14L15 14L15 10.4Z M17 10.4L17 14L22.4 14L21 10.4Z M6 22.5a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0Z M20.8 22.5a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0Z',
   mmad:'M1.5 23L1.5 17.5L8 17.5L10.5 13L17 13L18 17.5L30.5 17.5L30.5 23L27 23A3.4 3.4 0 0 0 20.2 23L11.8 23A3.4 3.4 0 0 0 5 23Z M18.6 14.8L28 5.4L30.4 7.8L21 17.2Z M6 23a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0Z M21.2 23a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0Z',
   mdrn:'M2.1 4.5a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0Z M23.1 4.5a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0Z M2.1 17.5a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0Z M23.1 17.5a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0Z M5 5.8L6.6 4.2L16 9.8L25.4 4.2L27 5.8L18.4 11L27 16.2L25.4 17.8L16 12.2L6.6 17.8L5 16.2L13.6 11Z M13.4 8.6L18.6 8.6L18.6 13.4L13.4 13.4Z M2 30L2 24.5L5 22.5L27 22.5L30 24.5L30 30Z'});
+// SHIP TAGS (owner, 2026-12-12 01:02: "one icon per tree. All surface ships (Frigate, Cruiser, Aircraft Carrier, and the troop convoy) use option A's
+// Aircraft Carrier symbol. Submarines use option A's Attack Submarine symbol"): option A of the tag sheet, long and low, side-on (the convoy: UICON_OF below)
+const UICON_SHIP = 'M1 16.5L31 15.2L31 17.2L1 18.3ZM3 18.2L30 17.1L27 23.5L5.5 23.5ZM19 15.6L19.6 9.5L24 9.5L24.4 15.4ZM21.3 5.2L22.2 5.2L22.2 9.6L21.3 9.6Z';
+Object.assign(UICON_D, {frig:UICON_SHIP, crui:UICON_SHIP, carr:UICON_SHIP, sub:'M2 20.5L4 18.4L8 17.6L27 17.6L30 18.6L31 20.5L30 22.4L27 23.4L8 23.4L4 22.6ZM13 17.8L13.8 12.2L18.6 12.2L19.4 17.8ZM15.6 9.6L16.4 9.6L16.4 12.4L15.6 12.4ZM1 17.5L2.6 17.5L3.4 20.5L1 20.5Z'});
 // which icon a type uses ('inf' is named Motorized Infantry in the game; it and the Paratroopers show the plain helmet: owner, 2026-11-18, no wheel and no parachute icon anywhere)
 const UICON_INF = 'inf';   // owner, 2026-11-18 (final): no wheel; every infantry type shows the owner's plain helmet
-const UICON_OF = {inf:UICON_INF, para:'inf', mar:'inf', maa:'sam', convoy:'cargo', cargo:'cargo', bomb2:'bomb', drone4:'drone4'};
+const UICON_OF = {inf:UICON_INF, para:'inf', mar:'inf', maa:'sam', convoy:'carr', cargo:'cargo', bomb2:'bomb', drone4:'drone4'};
 const uiconKey = t => UICON_OF[t] || (UICON_D[t] ? t : 'stack');
 const UICONP = new Map();
 function uiconPath(t){ const k = uiconKey(t); let p = UICONP.get(k); if (!p){ p = new Path2D(UICON_D[k]); UICONP.set(k, p); } return p; }
@@ -7067,16 +7071,18 @@ const trLen = hexPx => Math.max(Math.min(30, Math.max(14, hexPx*1.6)), hexPx*0.4
 // picture at 0.68), 2 small (the picture at 0.55), then a code-drawn coaster and a tanker
 const TRKIND = [['big', 1], ['big', 1], ['big', 1], ['big', 1], ['mid', 0.68], ['mid', 0.68], ['small', 0.55], ['small', 0.55], ['coaster', 0.6], ['tanker', 0.82]];
 const trKind = n => TRKIND[(Math.imul((n | 0) + 1, 2654435761) >>> 16) % 10];
-// a trade route's ship (owner, 11 Dec: the tankers on the oil routes): a ship carrying oil (r.va: what side a receives, so the ships sailing back from b; r.vb the other way) is a tanker,
-// every other ship is a cargo ship of the usual mix (its tanker share becomes a container ship)
-const trCargoKind = (r, back, n) => { const v = back ? r.va : r.vb; if (v && v.k === 'oil') return TRKIND[9]; const d = trKind(n); return d[0] === 'tanker' ? TRKIND[0] : d; };
+// a trade route's ship (owner, 2026-12-12 01:02: "the different looks are just for looks. Don't tie the tankers to oil or gas routes. Mix all four ship types
+// at random on every lane, an even mix"): with the Tripo ships on, each ship is one of the four at random (by its seed), a quarter each, at that ship's own length;
+// today's flat ships keep their mix
+const TRMIX = [['big', 1, 'tri-cargo-a'], ['mid', 0.68, 'tri-cargo-b'], ['tanker', 0.82, 'tri-tanker-a'], ['tanker', 0.82, 'tri-tanker-b']];
+const trCargoKind = (r, back, n) => TRIPO_ON ? TRMIX[(Math.imul((n | 0) + 7, 2654435761) >>> 16) % 4] : trKind(n);
 const TRSH = {n:0, kinds:{}}, TRSHCAP = 36;
 // the civil ships (part C, owner 2026-12-11 16:48: "build ALL FOUR from sheet 13 ... Mix them on the trade lanes so they look real"): close in, where the
 // troop models show (tmFade), a convoy is its Tripo ship: the big ones the container ship, the mid-size, the small ones and the coasters the general cargo
 // ship, the tankers the oil or the gas tanker (by the convoy's own number); at the convoy's own length, with the ships' close-zoom boost (seaK); it
 // cross-fades with the flat ship. (Which lanes carry oil or gas is the owner's to say: until then the tankers keep today's share of the convoys.)
 const TRCIV = {big:['tri-cargo-a'], mid:['tri-cargo-b'], small:['tri-cargo-b'], coaster:['tri-cargo-b'], tanker:['tri-tanker-a', 'tri-tanker-b']};
-function tradeShip3D(x, y, ang, L, kd, sd, hexPx){ const f = TRIPO_ON && tmOn() ? tmFade(hexPx) : 0; if (f <= 0) return 0; const ls = TRCIV[kd[0]] || TRCIV.big, t = ls[(sd >>> 0) % ls.length], MT = U3D.mapMeta(t);
+function tradeShip3D(x, y, ang, L, kd, sd, hexPx){ const f = TRIPO_ON && tmOn() ? tmFade(hexPx) : 0; if (f <= 0) return 0; const ls = TRCIV[kd[0]] || TRCIV.big, t = kd[2] || ls[(sd >>> 0) % ls.length], MT = U3D.mapMeta(t);
   if (!MT || !tripoReady(t)) return 0; const s = L*seaK(hexPx)/12, R = tripoRung(t, s*dpr); if (!R) return 0;   // (s: css px a metre of the 12 m model)
   const [tt, M] = R, [d, rr] = figCell(tt, ang), g = (MT.groups && MT.groups.drive) || [0, 1], now = performance.now(), fr = g[0] + (Math.floor(now/700) + (sd | 0)) % g[1], E = tmCell(tt, M, d*M.frames + fr, tmLut(viewLight()), now), k = s/E.L.ppm;
   const ga = ctx.globalAlpha, q0 = ctx.imageSmoothingQuality; ctx.globalAlpha = ga*f; ctx.imageSmoothingQuality = 'high';
@@ -8664,7 +8670,7 @@ function tripoFig(t, ci, x, y, s, lut, now, alpha, rot){ const R = tripoRung(t, 
 // the Swarm Drones as a group of three (owner 2026-12-11 16:48, to the Tripo session: "show a group of 3: one bigger lead drone in the middle and two
 // small ones on its sides, so it reads as one clean unit, not busy"): with its Tripo sheet, the lead at full size and two at SWARM3_SMALL a little behind it
 // on either side (back, across); one badge for the group, a thin contrail each
-const SWARM3_OFF = [[0, 0], [-0.35, 0.95], [-0.35, -0.95]], SWARM3_SMALL = 0.62;   // (offsets in the lead drone's drawn length: the two just clear of it)
+const SWARM3_OFF = [[0, 0], [-0.3, 0.75], [-0.3, -0.75]], SWARM3_SMALL = 0.62;   // (offsets in the lead drone's drawn length; owner 2026-12-12 01:02: "a bit closer together", from 0.95 to 0.75 to the side)
 const SWARM3 = (a, hexPx) => hexPx >= 14 && wingT(a) === 'swarm' && !!tripoJet(a);
 const TRIPO_FLY = new Set(['jet', 'asf', 'heli', 'drone', 'sdrone', 'swarm', 'bomb', 'stealth', 'mpa', 'awacs']);   // (part C added the heavies)   // (the wing types with Tripo flying sheets; part B1 added the three drones)
 const TRIPO_HEAVY = {bomb:[46, 1.45], awacs:[46, 1.4], mpa:[36, 1.2], stealth:[21, 0.62]};   // (TMG's [length m, share of a tank]: the heavies' flying size, part C)
