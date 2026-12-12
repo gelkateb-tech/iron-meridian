@@ -46,7 +46,13 @@ function oldBuild(){
       // a toast lasts 4.5 s and on a phone it can lie over a button at the bottom of a sheet (Help's Main menu after the War Cabinet toasts): wait until
       // it has gone, as a player would, instead of tapping the toast (that tap used to land on the toast when the steps before ran fast enough)
       await p.waitForFunction(s0 => { const e = document.querySelector(s0); if (!e) return true; const r = e.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width/2, r.top + r.height/2); return !at || !at.closest('#toasts'); }, sel, { timeout: 8000 }).catch(() => {});
-      await l.click({ force: true }); await p.waitForTimeout(250); };   // (force: a greyed button is aria-disabled, which Playwright counts as not clickable; a player can still tap it and read why)
+      // the lobby redraws the open screen 60 ms after a data-layer event (lbLater; e.g. the LOBBY.use calls below), putting new buttons in place of the old:
+      // when that lands between Playwright finding the button and clicking it, the forced click on the old, now detached, button fails as "Element is
+      // not visible" (seen at the fake-server step on master too). Only in that case: find the button again and tap it once more. A button that is still
+      // in the page and cannot be clicked, or a hidden lobby, still fails.
+      const h = await l.elementHandle();
+      try { await l.click({ force: true }); } catch (e) { if (await h.evaluate(n => n.isConnected).catch(() => true)) throw e; await l.waitFor({ state: 'visible', timeout: 15000 }); await l.click({ force: true }); }
+      await p.waitForTimeout(250); };   // (force: a greyed button is aria-disabled, which Playwright counts as not clickable; a player can still tap it and read why)
     const settle = (p, ms = 350) => p.waitForTimeout(ms);
     const noOverflow = p => p.evaluate(() => { const vw = innerWidth, bad = []; const m = document.getElementById('lbMain');
       if (document.documentElement.scrollWidth > vw + 1) bad.push('page ' + document.documentElement.scrollWidth);
