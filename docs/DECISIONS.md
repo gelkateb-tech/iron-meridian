@@ -349,3 +349,22 @@ work of LATER.md is settled as a plan (build nothing of it in this session); see
 | ID | Decision | Where | Source |
 |---|---|---|---|
 | BR-1 | The full name for the App Store and Google Play listings is **"Iron Meridian: World War 3"**. The logo itself says **Iron Meridian**. (The Victory/Defeat screens' small line, UI-12, still reads "Iron Meridian: World War III" until the logo job swaps the name in.) | store listings; the logo (lobby, loading screen, browser tab, Victory and Defeat screens) | owner, 2026-12-12: "\"Iron Meridian: World War 3\" is the full name for the App Store and Google Play listings. The logo itself says Iron Meridian. Record it in DECISIONS." |
+
+## 24. Look picks of 12 December (owner: "Take the option you'd recommend for each one, and where there's no clear pick, go with the closest to Conflict of Nations")
+
+Branch `picks-1212`. Each pick can be switched back for comparison with the flag in the "Where" column.
+
+| # | Question | Pick | Where |
+|---|---|---|---|
+| PK-1 | Unit tag symbols, 8 families (markers M1) | Option A for every family (main session's pick) | `index.html` `TAGSEL`; `?tags=old` today's, `?tags=B`, `?tags=inf:C` |
+| PK-2 | Score bar (W2) | Always the VP toward the limit; capitals in its tooltip | `index.html` `#vbar` |
+| PK-3 | 3D units pill (P1) | Same look; on the nation picker the sheet ends above it; in a match under every open panel, and above the Paused tab when they meet | `#triBar`, `#modal.menu.trip`, `triBar()` |
+| PK-4 | Snow clouds (weather 1-5) | Kept as built: north of 62N, today's density, no drift (a slow sway close in), no wind sound until the sounds hand-over, neutral grey at night | `snowSys`, `drawWeather` |
+| PK-5 | Casualty display (quick a) | Built with the newspaper (Step 3); the counting runs now | `rules/casualties.js` |
+| PK-6 | Golden (quick b) | Re-recorded at the merge (bf664b31) | `tools/golden-12345.txt` |
+| PK-7 | Achievements (quick c) | Hidden on World statistics and no toasts while LB_HIDE.ach is on; still recorded | `achHTML`, `unlock` |
+| PK-8 | "Seasons are coming" news post (quick d) | Hidden while the Command Pass is hidden | `lobby-data.js` `NEWS` (`pass`), `lbNews` |
+| PK-9 | Map texture smoothing (maptex 1-3) | As built: phones one halving of the r20 pages (two is mushier); not on desktop (no squares at its closest zoom); not on r10 | `MTX.soft`; `?soft=0/1/2` |
+| PK-10 | Doctrine emblems | US/NATO A (chevrons), Eastern B (massed dots), China B (gear), Europe C (dish), Export B (tower); the shield replaces the diamond in the research banner and the card's stripe | `rkEmb`, `assets/art/emb-*.webp`; `?emb=old` |
+| PK-11 | Diplomacy relation icons | Nation page (56 px): the framed shield, glowing in the relation's colour; lists (36 px): the bold unframed picture on today's coloured diamond (colour coding kept, as CoN colours relations). Trade chips keep the small code glyphs | `dpDm`, `assets/art/dp-*-f/b.webp`; `?dpicons=old` |
+| PK-12 | "Five doctrines" | Read as the five nation groups (one doctrine each: Quality, Mass, Production, Technology, Home Guard) | `rules/data.js` `NGROUPS` |

@@ -2275,6 +2275,9 @@ details.more[open] summary.btn{border-color:var(--cn-teal); box-shadow:inset 0 0
 .dp-dm{position:relative; flex:none; display:inline-grid; place-items:center; width:var(--d); height:var(--d); color:#fff}
 .dp-dm::before{content:''; position:absolute; inset:14.6%; transform:rotate(45deg); background:linear-gradient(135deg, rgba(255,255,255,.18), rgba(0,0,0,.14)), var(--dc); border-radius:1px; box-shadow:0 0 0 1px rgba(4,10,13,.9), inset 0 0 0 1.5px rgba(255,255,255,.28), 0 2px 4px rgba(0,0,0,.45)}
 .dp-dm > .dpi{position:relative} .dpi-pe{display:block; object-fit:contain; filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+/* the painted relation icons (12 Dec): the big framed shield stands alone with a glow in the relation's colour; the small bold picture sits on today's diamond */
+.dp-dm.pf::before{display:none} .dp-dm.pf > .dpi-f, .dp-rs .dp-dm.pf > .dpi-f{display:block; filter:drop-shadow(0 0 3px var(--dc)) drop-shadow(0 0 6px var(--dc)) drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.dp-dm > .dpi-b{display:block; filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
 .dp-rs .dp-dm > .dpi{filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}   /* (the big diamonds only: 136 filtered icons would slow the list) */
 .dp-dm.want::after{content:''; position:absolute; inset:5%; transform:rotate(45deg); border:2px dashed #ffd27a; border-radius:2px}
 .dp-emb{position:absolute; right:-4px; bottom:-4px; display:grid; place-items:center; width:52%; height:52%; border-radius:50%; background:#18232a; box-shadow:0 0 0 1.5px #fff, 0 1px 3px rgba(0,0,0,.6)}
@@ -3304,8 +3307,9 @@ kbd{background:rgba(0,0,0,.28); border-color:rgba(143,163,170,.45); border-radiu
 #triBar b{display:block; height:100%; width:0; background:var(--accent); border-radius:2px; transition:width .4s}
 #triBar em{font-style:normal; color:#f2f6f7; min-width:4ch; text-align:right}
 #triBar.lb, #triBar.pk{left:50%; transform:translateX(-50%); bottom:calc(58px + 12px + env(safe-area-inset-bottom, 0px))}
-#triBar.pk{bottom:calc(3px + env(safe-area-inset-bottom, 0px))}
-#triBar.gm{bottom:calc(var(--dockb, 58px) + 10px)}
+#triBar.pk{bottom:calc(5px + env(safe-area-inset-bottom, 0px))}
+#modal.menu.trip{padding-bottom:calc(30px + env(safe-area-inset-bottom, 0px))}   /* (12 Dec, P1: while the pill shows, the picker's sheet ends above it, so it never covers the sheet) */
+#triBar.gm{z-index:5; bottom:calc(var(--dockb, 58px) + 10px)}   /* (in a match under every open panel and window: #modal 20, the dock 6) */
 #triBar.out{opacity:0}
 @media (min-width:700px) and (max-height:500px){ #triBar.lb{bottom:calc(12px + env(safe-area-inset-bottom, 0px))} }
 .rw[data-light="1"] .rw-reel.spin b{filter:none}
@@ -4505,9 +4509,9 @@ const BADGE_INF = new Set(['inf', 'para', 'spec', 'at', 'mar']);   // owner, 202
 const AIR_ICON = new Set(['jet', 'asf']), AIRIMG = [new Image(), new Image()]; let airOk = false;
 AIRIMG[0].src = 'assets/art/ic-air.webp'; AIRIMG[1].src = 'assets/art/ic-air@2x.webp';
 Promise.all(AIRIMG.map(im => im.decode ? im.decode().then(() => 1, () => 0) : 0)).then(r => { if (r[0] && r[1]){ airOk = true; UICONN.clear(); try { UCC.clear(); redraw(); } catch (e) {} } });
-// ---- unit family tag symbols (owner 2026-12-11, map markers): one symbol per family on the badge's white tag. Today's look stays the default; ?tags=A|B|C shows
-// that option for every family below, ?tags=inf:A,armour:C,heavy:B picks per family. Fighters (jet, asf: the picture ic-air) and ships (the Tripo session) are not touched.
-// The options are code drawings in a 100 x 100 box (navy on the white tag), for the owner to choose from; nothing here is final.
+// ---- unit family tag symbols (owner 2026-12-11, map markers): one symbol per family on the badge's white tag. Option A is the default (12 Dec); ?tags=A|B|C shows
+// that option for every family below, ?tags=inf:A,armour:C,heavy:B picks per family, ?tags=old today's look. Fighters (jet, asf: the picture ic-air) and ships (the Tripo session) are not touched.
+// The options are code drawings in a 100 x 100 box (navy on the white tag).
 const TAG_FAM = {inf:'inf', para:'inf', spec:'inf', at:'inf', mar:'inf', mrif:'inf', tank:'armour', ifv:'armour', mgrd:'armour', art:'art', mlrs:'art', sam:'ad', maa:'ad', mmad:'ad', jam:'ew', heli:'heli',
   bomb:'heavy', bomb2:'heavy', stealth:'heavy', awacs:'heavy', mpa:'heavy', drone:'drone', drone4:'drone', sdrone:'drone', swarm:'drone', mdrn:'drone'};
 const TAG_NAMES = {inf:'Infantry', armour:'Armour', art:'Artillery', ad:'Air defence', ew:'Electronic warfare', heli:'Helicopters', heavy:'Heavies (bombers, stealth, AWACS, naval patrol)', drone:'Drones'};
@@ -4546,9 +4550,12 @@ const TAGS = (() => { const P = s => new Path2D(s), NV = NAVY;
           B:g => { fill(g, 'M50 10 C54 20 55 34 55 52 L55 72 L72 92 L67 95 L50 84 L33 95 L28 92 L45 72 L45 52 C45 34 46 20 50 10Z'); fill(g, 'M45 38 L2 46 L2 52 L45 50Z'); fill(g, 'M55 38 L98 46 L98 52 L55 50Z'); circ(g, 50, 20, 7.5); },   // a slim long-winged drone with a V tail
           C:g => { g.lineWidth = 7; g.strokeStyle = NV; g.stroke(P('M5 50 Q50 6 95 50 Q50 94 5 50Z')); circ(g, 50, 50, 17); circ(g, 50, 50, 6.5, WH); } },   // a watching eye
   }; })();
-const TAGSEL = (() => { const m = typeof location !== 'undefined' && /[?&]tags=([^&#]*)/i.exec(location.search); if (!m) return null; const v = decodeURIComponent(m[1]), o = {};
+// Option A for all eight families is the default (picked 12 Dec on the owner's 'take your recommended option'); ?tags=old brings back today's symbols,
+// ?tags=B / ?tags=C / ?tags=inf:B,heavy:C still show the other options for comparison (families not named stay on A).
+const TAGSEL = (() => { const o = {}; for (const f of Object.keys(TAGS)) o[f] = 'A'; const m = typeof location !== 'undefined' && /[?&]tags=([^&#]*)/i.exec(location.search); if (!m) return o;
+  const v = decodeURIComponent(m[1]); if (/^old$/i.test(v)) return null;
   if (/^[abc]$/i.test(v)){ for (const f of Object.keys(TAGS)) o[f] = v.toUpperCase(); } else for (const q of v.split(',')){ const [f, l] = q.split(':'); if (TAGS[f] && /^[abc]$/i.test(l || '')) o[f] = l.toUpperCase(); }
-  return Object.keys(o).length ? o : null; })();
+  return o; })();
 function uiconNavy(t, W, opt){ const k = BADGE_INF.has(t) ? 'inf' : t === 'reb' ? 'reb' : uiconKey(t), fam = TAG_FAM[t], op = opt === undefined ? (fam && TAGSEL && TAGSEL[fam]) || null : opt, tg = fam && op && TAGS[fam] && TAGS[fam][op], key = k + '|' + W + (tg ? '|' + fam + op : ''); let c = UICONN.get(key); if (c) return c; if (UICONN.size > 300) UICONN.clear();
   c = document.createElement('canvas'); c.width = c.height = Math.max(1, W); const g = c.getContext('2d');
   const helmet = () => { g.fillStyle = NAVY; g.fill(new Path2D('M12 62 C12 35 31 17 55 17 C78 17 91 35 91 56 L96 66 L80 66 C70 61 32 61 12 62 Z'));
@@ -7721,8 +7728,16 @@ const dpEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&am
 const dpNorm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 // a relation diamond: a turned square in the relation's colour with its white icon; emb: the embargo crate of the side that set it; want: a pending
 // proposal (dashed ring)
+// THE PAINTED RELATION ICONS (owner 10 Dec 01:41, point 7: the dove for peace, a bolder version without the frame for the small list size, the other
+// five redone to match; pictures icons-1211, wired 12 Dec on the owner's 'take your recommended option'): the big diamonds (56 px, the nation page)
+// show the framed picture (dp-<rel>-f: the side buttons' shield, blue like the dove) with a soft glow in the relation's colour; the list's small
+// ones (36 px) the bold unframed picture (dp-<rel>-b) on today's diamond in the relation's colour (the colour coding kept, as CoN colours its
+// relations). ?dpicons=old: today's code glyphs.
+const DP_PIC = typeof location === 'undefined' || !/[?&]dpicons=old\b/.test(location.search), DP_RELS = new Set(['war', 'truce', 'peace', 'nap', 'pass', 'ally']);
 function dpDm(st, sz, who, o = {}){ const w = o.want && o.want.length ? o.want.map(k => TRE_WORD[k] || k).join(', ') : '';
-  return `<span class="dp-dm${w ? ' want' : ''}" style="--d:${sz}px;--dc:${DM_COL[st] || '#56656b'}" role="img" aria-label="${who} relation: ${REL_WORD[st] || st}${o.emb ? ', embargo' : ''}${w ? ', wants ' + w : ''}" title="${who} relation: ${REL_WORD[st] || st}${o.emb ? ' · embargo' : ''}${w ? ' · wants ' + w : ''}">${dpI(st, Math.round(sz*0.5))}${o.emb ? `<i class="dp-emb">${dpI('emb', Math.round(sz*0.3), 'none')}</i>` : ''}</span>`; }
+  const pic = DP_PIC && DP_RELS.has(st), big = pic && sz >= 48, ic = !pic ? dpI(st, Math.round(sz*0.5)) : big ? `<img class="dpi dpi-f" src="assets/art/dp-${st}-f.webp" alt="" width="${Math.round(sz*0.92*52/58)}" height="${Math.round(sz*0.92)}" draggable="false">`
+    : `<img class="dpi dpi-b" src="assets/art/dp-${st}-b.webp" alt="" width="${Math.round(sz*0.66)}" height="${Math.round(sz*0.66)}" draggable="false">`;
+  return `<span class="dp-dm${w ? ' want' : ''}${big ? ' pf' : pic ? ' pb' : ''}" style="--d:${sz}px;--dc:${DM_COL[st] || '#56656b'}" role="img" aria-label="${who} relation: ${REL_WORD[st] || st}${o.emb ? ', embargo' : ''}${w ? ', wants ' + w : ''}" title="${who} relation: ${REL_WORD[st] || st}${o.emb ? ' · embargo' : ''}${w ? ' · wants ' + w : ''}">${ic}${o.emb ? `<i class="dp-emb">${dpI('emb', Math.round(sz*0.3), 'none')}</i>` : ''}</span>`; }
 const dpWhen = h => `Day ${dayOf(h)} · ${localClock(h).split(' · ')[1] || ''}`;
 const dpEmb = (B, px) => { const fb = `<i class="dp-embf" style="--es:${px}px">${dpI('shield', Math.round(px*0.8))}</i>`; return B && B.id ? blocEmbHTML(B.id, px, B.name, fb) || fb : fb; };
 // who a nation is to the screen: the person playing it, else its (invented) leader
@@ -8934,9 +8949,13 @@ function triBar(){ if (TRIC.barF) return; TRIC.barF = requestAnimationFrame(() =
     B.innerHTML = '<span>3D units</span><i><b></b></i><em>0%</em>'; document.body.appendChild(B); }
   const f = TRIC.wt ? Math.min(1, TRIC.got/TRIC.wt) : 1, pc = Math.floor(f*100); B.querySelector('b').style.width = (f*100).toFixed(1) + '%'; B.querySelector('em').textContent = pc + '%'; B.setAttribute('aria-valuenow', String(pc));
   const lb = $('lobby'), md = $('modal'), inLb = lb && !lb.hidden, inPick = md && !md.hidden && !(S && S.started), z = $('zin');
-  B.className = (inPick ? 'pk' : inLb ? 'lb' : 'gm') + (B.classList.contains('out') ? ' out' : '');
-  if (!inPick && !inLb){ const zr = z && z.offsetParent ? z.getBoundingClientRect() : null; B.style.left = (zr && zr.bottom > innerHeight*0.5 ? Math.round(zr.right + 10) : 10) + 'px'; } else B.style.left = '';
-  if (TRIC.done && !TRIC.rm) TRIC.rm = setTimeout(() => { B.classList.add('out'); setTimeout(() => { B.remove(); if (TRIC.bar === B) TRIC.bar = null; }, 700); }, 800); }); }   // (100% for a moment, then it fades)
+  B.className = (inPick ? 'pk' : inLb ? 'lb' : 'gm') + (B.classList.contains('out') ? ' out' : ''); if (md) md.classList.toggle('trip', inPick && !TRIC.done);
+  if (!inPick && !inLb){ const zr = z && z.offsetParent ? z.getBoundingClientRect() : null; B.style.left = (zr && zr.bottom > innerHeight*0.5 ? Math.round(zr.right + 10) : 10) + 'px';
+    // (12 Dec: the map's bottom hint, the Paused tab on a phone, sits in the same corner: the pill stands just above it instead of under it)
+    B.style.bottom = ''; const hn = $('hint'), hr = hn && hn.getClientRects().length && hn.textContent.trim() ? (hn.querySelector(':scope > .pz') || hn).getBoundingClientRect() : null, br = B.getBoundingClientRect();
+    if (hr && hr.width && hr.left < br.right && hr.right > br.left && hr.top < br.bottom && hr.bottom > br.top) B.style.bottom = Math.round(innerHeight - hr.top + 6) + 'px'; }
+  else { B.style.left = ''; B.style.bottom = ''; }
+  if (TRIC.done && !TRIC.rm) TRIC.rm = setTimeout(() => { B.classList.add('out'); setTimeout(() => { B.remove(); if (TRIC.bar === B) TRIC.bar = null; const m = $('modal'); if (m) m.classList.remove('trip'); }, 700); }, 800); }); }   // (100% for a moment, then it fades)
 // a Tripo type is ready when the size of its ladder it is drawn at (dp: device px a metre, tripoRung's pick) is loaded; once a type has shown in
 // 3D, any loaded size will do (another zoom's size stands in while the right one loads: tripoRung). Without dp: when any size is loaded, and asking
 // starts the smallest one's download (the right size follows). Until then its units keep their old look, and then fade in (TRIFD, tripoK).
@@ -16283,7 +16302,7 @@ function renderSide(force){
       return `<div class="chip res-${R.k} ${short ? 'short' : ''}">${resIco(R.k)}<span class="cv"><span class="lbl"><span class="lf">${R.name}</span><span class="la">${R.ab}</span></span><span class="vv"><b class="rv"></b><span class="d ${d < 0 ? 'neg' : ''}">${resDay(R.k, d)}</span></span></span></div>`; }).join(''));
   resSync(N, resTips);
   document.documentElement.style.setProperty('--you', N.color);
-  { const mine = winHeld(PLAYER), need = winNeed(PLAYER), pl = mine/need, pc = capsHeld(PLAYER)/WIN_CAPS, best = Math.max(pl, pc);
+  { const mine = winHeld(PLAYER), need = winNeed(PLAYER), pl = mine/need;
     // (the VP win, rules/state.js vpWin: the nations world counts victory points; the classic world still counts land provinces)
     const vtip = vpWin() ? `Victory points (VP): each city you hold is worth its level (1-7), every other land province 1.&#10;Victory: ${fmt(need)} VP or ${WIN_CAPS} starting capitals. A coalition: ${coalNeedsTxt()}.&#10;You hold ${fmt(mine)}/${fmt(need)} VP and ${capsHeld(PLAYER)}/${WIN_CAPS} capitals. Day ${Math.floor(S.hour/24) + 1} of the war.`
       : `Victory points (VP): every land province you hold is 1 VP.&#10;Victory: hold ${need} provinces or ${WIN_CAPS} starting capitals.&#10;You hold ${mine}/${need} land provinces and ${capsHeld(PLAYER)}/${WIN_CAPS} capitals. Day ${Math.floor(S.hour/24) + 1} of the war.`;
@@ -16291,8 +16310,9 @@ function renderSide(force){
     const day = Math.floor(S.hour/24) + 1, lc = localClock(S.hour).split(' · ');
     setHTML($('hday'), `${HB_ICO.cal}<b>${day}</b>`); setTip($('hday'), `Day ${day} of the war\nThe war began on day 1; every game day is 24 game hours.`);
     setHTML($('clock'), `${HB_ICO.clk}<b><span class="cd">${lc[0]} </span>${lc[1]}</b>`); setTip($('clock'), `Capital local time\n${lc[0]}, ${lc[1]} in ${G.P[N.capital].cityName || G.P[N.capital].name} · day ${day} of the war`);
-    setHTML($('vbar'), `${HB_ICO.cup}<span class="vm"><i style="width:${Math.min(100, best*100)}%"></i><b>${pl >= pc ? `${mine}/${need}<small> VP</small>` : `${capsHeld(PLAYER)}/${WIN_CAPS}<small> capitals</small>`}</b></span>`); setTip($('vbar'), vtip.replace(/&#10;/g, '\n'));
-    $('vbar').setAttribute('aria-label', `Victory ${Math.round(Math.min(1, best)*100)}%`); }
+    // (12 Dec, W2: the bar always shows the VP toward the limit, as CoN does; the capitals are in its tooltip)
+    setHTML($('vbar'), `${HB_ICO.cup}<span class="vm"><i style="width:${Math.min(100, pl*100)}%"></i><b>${mine}/${need}<small> VP</small></b></span>`); setTip($('vbar'), vtip.replace(/&#10;/g, '\n'));
+    $('vbar').setAttribute('aria-label', `Victory points ${mine} of ${need}; capitals ${capsHeld(PLAYER)} of ${WIN_CAPS}`); }
   mslDDSync(N);
   $('seedlbl').textContent = '';
   for (let i = 0; i < 5; i++) $('sp' + i).setAttribute('aria-pressed', String(S.speed === i));
@@ -16703,7 +16723,7 @@ const RK_UI = {
 const rkUi = (k, px = 20) => `<svg class="rk-ui" width="${px}" height="${px}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${RK_UI[k]}</svg>`;
 // rank chevrons (1 to 3): gold, outlined
 const rkRank = (n, px = 26) => `<svg class="rk-rank" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true">${[0, 1, 2].slice(0, n).map(i => `<path d="M3 ${13 - i*5 + (n - 1)*2.5}l9-7 9 7v4l-9-7-9 7z" fill="#f2a71b" stroke="#1d2a30" stroke-width="1.3" stroke-linejoin="round"/>`).join('')}</svg>`;
-// group emblems: a white diamond with the group's sign in its colour
+// group emblems (?emb=old): a white diamond with the group's sign in its colour
 const RK_EMB = {
   chevron:c => `<path d="M12 6.6l6.4 5.2v3.2L12 9.8l-6.4 5.2v-3.2z" fill="${c}"/><path d="M12 11l6.4 5.2v3.2L12 14.2 5.6 19.4v-3.2z" fill="${c}"/>`,
   shield:c => `<path d="M12 5.4l6.2 2.4v5.4c0 3.6-2.6 6.2-6.2 7.6-3.6-1.4-6.2-4-6.2-7.6V7.8z" fill="${c}"/><path d="M12 8.2l3.6 1.4v3.6c0 2-1.4 3.6-3.6 4.6-2.2-1-3.6-2.6-3.6-4.6V9.6z" fill="#fff"/><path d="M12 9.8l2 .8v2.4c0 1.2-.8 2.2-2 2.8-1.2-.6-2-1.6-2-2.8v-2.4z" fill="${c}"/>`,
@@ -16712,7 +16732,12 @@ const RK_EMB = {
   globe:c => `<circle cx="12" cy="12.4" r="6.4" fill="none" stroke="${c}" stroke-width="1.8"/><ellipse cx="12" cy="12.4" rx="2.8" ry="6.4" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M5.6 12.4h12.8M6.6 9h10.8M6.6 15.8h10.8" fill="none" stroke="${c}" stroke-width="1.4"/>`,
 };
 const RK_INK = {nato:'#2c66c9', east:'#a3283f', china:'#a51f24', europe:'#18848f', export:'#86683a'};
-const rkEmb = (g, px = 40) => { const G = NGROUP_BY[g] || NGROUP_BY.export; return `<svg class="rk-emb" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .6 23.4 12 12 23.4.6 12z" fill="#f4f7f8" stroke="rgba(0,0,0,.35)" stroke-width=".6"/><path d="M12 2.6 21.4 12 12 21.4 2.6 12z" fill="none" stroke="${RK_INK[g]}" stroke-opacity=".35" stroke-width=".8"/>${RK_EMB[G.emb](RK_INK[g])}</svg>`; };
+// THE PAINTED DOCTRINE EMBLEMS (owner 10 Dec 01:41, point 6: in the side buttons' style, used everywhere the emblems appear; pictures icons-1211,
+// picked 12 Dec on the owner's 'take your recommended option'): a shield in the group's colour with its sign: US/NATO the chevrons (A), Eastern the
+// massed dots (B), China the gear (B), Europe the dish (C), Export the tower (B). px is the old diamond's size: the shield stands px tall.
+// ?emb=old: today's white diamonds drawn in code.
+const RK_EMBPIC = typeof location === 'undefined' || !/[?&]emb=old\b/.test(location.search);
+const rkEmb = (g, px = 40) => { const G = NGROUP_BY[g] || NGROUP_BY.export; if (RK_EMBPIC) return `<img class="rk-emb rk-embp" src="assets/art/emb-${NGROUP_BY[g] ? g : 'export'}.webp" alt="" width="${Math.round(px*52/58)}" height="${px}" draggable="false">`; return `<svg class="rk-emb" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .6 23.4 12 12 23.4.6 12z" fill="#f4f7f8" stroke="rgba(0,0,0,.35)" stroke-width=".6"/><path d="M12 2.6 21.4 12 12 21.4 2.6 12z" fill="none" stroke="${RK_INK[g]}" stroke-opacity=".35" stroke-width=".8"/>${RK_EMB[G.emb](RK_INK[g])}</svg>`; };
 // the symbol of an upgrade node: a few by name, the rest by what they improve (an attack, a defence, speed, range)
 const RK_SYM_ID = {inf_terr:'terrain', spec_terr:'terrain', tank_terr:'terrain', ifv_terr:'amphib', at_eye:'vision', spec_eye:'vision', drone_sens:'vision', awacs_radar:'vision',
   mpa_sonar:'vision', frig_sonar:'vision', spec_airlift:'airlift', para_airlift:'airlift', jam_band:'jam', bomb_ecm:'jam', jet_lo:'stealth', sub_quiet:'stealth', awacs_link:'link',
@@ -17009,12 +17034,14 @@ const ACH = {
 };
 let ACHS = (() => { try { return JSON.parse(localStorage.getItem('iron-meridian-ach') || '{}'); } catch (e) { return {}; } })();
 // once the game is decided an achievement is still recorded (World statistics lists it) but no toast pops up over the Victory or Defeat screen (owner, 2026-12-02)
-function unlock(k){ if (ACHS[k] || !ACH[k]) return; ACHS[k] = Date.now(); try { localStorage.setItem('iron-meridian-ach', JSON.stringify(ACHS)); } catch (e) {} if (booted && !gOver()){ toast(`Achievement unlocked: ${ACH[k][0]}. ${ACH[k][1]}`, 'good', null); sfx('research'); } }
+// while the Achievements are hidden (LB_HIDE.ach, owner 11 Dec) they are still recorded, with no toast (12 Dec)
+function unlock(k){ if (ACHS[k] || !ACH[k]) return; ACHS[k] = Date.now(); try { localStorage.setItem('iron-meridian-ach', JSON.stringify(ACHS)); } catch (e) {} if (booted && !gOver() && !LB_HIDE.ach){ toast(`Achievement unlocked: ${ACH[k][0]}. ${ACH[k][1]}`, 'good', null); sfx('research'); } }
 function achLog(text){ if (/^Battle won in |^Battle of .* won/.test(text)) unlock('firstblood'); if (/promoted to Marshal/.test(text) && text.length) unlock('marshal'); if (/Paratroopers landed/.test(text)) unlock('airborne'); if (/^UAV over/.test(text)) unlock('eyes');
   if (/landed on .*Carrier|landed on .*: it now strikes/.test(text)) unlock('carrier'); if (/^Peace conference.* to you/.test(text)) unlock('peace'); if (/^You captured .*, capital of/.test(text)) unlock('capital'); if (/Missile hit/.test(text)) unlock('missile'); if (/^Research complete: (Firepower|Protection) 3 /.test(text)) unlock('mark4'); }
 function achDaily(){ if (!S.nations[PLAYER].alive) return; if (S.nations[PLAYER].cash >= 3000) unlock('tycoon'); if (typeof blocOfView === 'function' && blocOfView(PLAYER)) unlock('coalition');
   const st0 = S.stats || {}, tk = st0.taken || 0; if (tk - (S.achTaken ?? tk) >= 5) unlock('blitz'); S.achTaken = tk; if (Math.floor(S.hour/24) >= SURVIVOR_DAY - 1) unlock('survivor'); }
-function achHTML(){ const keys = Object.keys(ACH), got = keys.filter(k => ACHS[k]).length;
+function achHTML(){ if (LB_HIDE.ach) return '';   // (hidden with the Achievements screen until after the store: owner 11 Dec, LATER.md; 12 Dec also on World statistics)
+  const keys = Object.keys(ACH), got = keys.filter(k => ACHS[k]).length;
   return `<div class="eyebrow" style="margin-top:12px">Achievements · ${got} of ${keys.length}</div><div class="achs">${keys.map(k => `<div class="ach ${ACHS[k] ? 'on' : ''}" title="${ACH[k][1]}"><b>${ACHS[k] ? '★' : '☆'} ${ACH[k][0]}</b><span class="small muted">${ACH[k][1]}</span></div>`).join('')}</div>`; }
 function statusText(a){
   const P = G.P;
@@ -18995,7 +19022,7 @@ function lbBarHTML(unread){
 // ---- the main menu / Profile (docs/LOBBY.md 2; like picture 1)
 const lbNextDay = g => { const h = g.hour || 0, min = Math.ceil((24 - h % 24)*15/60); return `Next day in ${min} min of play`; };
 async function lbProfileHTML(st, prof, wal, games){
-  const [sea, news] = await Promise.all([LOBBY.seasons(), LOBBY.news()]), r = prof.rank, g = games.find(x => !x.bad) || null;
+  const [sea, news] = await Promise.all([LOBBY.seasons(), lbNews()]), r = prof.rank, g = games.find(x => !x.bad) || null;
   const ft = [['stats', 'Stats', null], ['ranking', 'Ranking', 'server'], ['social', 'Social', 'server'], ['news', 'News', null], ['missions', 'Missions', 'server']];
   const card = g ? `<section class="lb-card" id="lbCard"><div class="th">${lobbyArt('map-world64')}${g.unread ? `<i class="lb-badge">${g.unread}</i>` : ''}</div>
       <div class="tx"><b>${lbEsc(g.map.name)}</b><span class="ln">${flagHTML(g.nation.name, 12)} ${lbEsc(g.nation.name)} · ${g.local ? 'Offline game vs computer' : 'Game ' + lbEsc(g.id)}</span>
@@ -19096,7 +19123,9 @@ function lbSheet(html){ const el = $('lbSheet'); if (!el) return; if (!html){ el
 async function lbStatsSheet(){ const p = await LOBBY.profile(), R = p.record;
   lbSheet(`<h1>Stats</h1><div class="lb-stats">${[['Games', R.games], ['Won', R.won], ['Solo wins', R.solo || 0], ['Coalition wins', R.coalition || 0], ['Lost', R.lost], ['Defeated', R.defeated], ['Best placing', R.best ? lbOrd(R.best) : '—'], ['Provinces taken', R.taken], ['Enemy units destroyed', R.killed], ['Longest game', R.longest ? R.longest + ' days' : '—']].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
     <p class="small muted">${p.rank.insignia(20)} ${lbEsc(p.rank.name)} · Level ${p.rank.level} · ${fmt(p.rank.xp)} XP (kills ${fmt(p.rank.mil)}, buildings ${fmt(p.rank.eco)}). Units lost: ${R.lostUnits}. Your record on this device. With an account it follows you.</p>`); }
-async function lbNewsSheet(id){ const N = await LOBBY.news(), one = id ? N.find(n => n.id === id) : null;
+// the lobby's news, without the posts about a hidden feature (n.pass: the Command Pass, hidden with LB_HIDE.pass; 12 Dec)
+const lbNews = async () => (await LOBBY.news()).filter(n => !(n.pass && LB_HIDE.pass));
+async function lbNewsSheet(id){ const N = await lbNews(), one = id ? N.find(n => n.id === id) : null;
   lbSheet(one ? `<h1>${lbEsc(one.title)}</h1><div class="lb-pban" style="height:140px">${lobbyArt(one.image)}</div><p class="small muted">${lbDate(Date.parse(one.date))}</p><p>${lbEsc(one.text)}</p>` : `<h1>News</h1><div class="lb-news">${N.map(lbPostHTML).join('')}</div>`); }
 async function lbArchSheet(id){ const r = await LOBBY.archive(id); if (!r.ok){ lbToast(r.text); return; }
   const win = r.result === 'won', [rt] = LB_RES[r.result] || ['—'], T = r.tiles;
