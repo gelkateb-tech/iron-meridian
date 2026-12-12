@@ -297,6 +297,13 @@ MAIN SESSION, 11 DECEMBER 02:02: MY ANSWERS FROM TONIGHT, PART 2. It includes my
 - City names show the city's level in brackets, like CoN: "Kunduz(7)".
 - Plane tags: one tag symbol per unit family. Fighters keep the new one they have now. All the heavies (heavy bombers, stealth bombers, AWACS, naval patrol) share one new symbol. Infantry share one, artillery share one, and so on for every family. Show me the options for the new ones.
 
+How it was applied (branch markers-1211, 2026-12-12):
+- Planes on top: every wing's aircraft (the player's, an ally's, an enemy's) is drawn first, then every wing's badge, so no plane ever lies under another wing's badge; the aircraft pass was already after all ground counters and markers.
+- Dug-in icon: unchanged, it already shows only from DUG_HEX (hexPx 122, fading in over 14), where the 3D units come in (TM_F0).
+- Resource bubbles: now a teardrop pin with the C14 picture, a soft light glow and a faint dark halo, no outline, the same on any land. Bands (BUB_BAND) end just before the dug-in icon: big cities fade in over DUG_HEX-46..-30, the countryside over DUG_HEX-28..-12. ?bubz=old brings back the old far bands.
+- City names: "Name(level)" with no space (cityLbl), on every name drawn on the map. A capital that is not a city keeps its plain name.
+- Tag symbols: today's look stays; ?tags=A|B|C (or ?tags=inf:A,armour:C,heavy:B) shows the new options for eight families (infantry, armour, artillery, air defence, electronic warfare, helicopters, heavies, drones). Fighters and rebels untouched, ships skipped. Sheet: node tools/markers-tags-sheet.js out.jpg. Nothing is picked.
+
 4. CARGO SHIPS (Sonnet, medium):
 - No setting anymore: cargo ships are always on.
 - Zoomed out, spread the ships across the lanes, so the lanes don't look empty.
