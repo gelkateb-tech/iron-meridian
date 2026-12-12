@@ -2171,6 +2171,12 @@
       "file": "glb/stealth-export-hd.glb",
       "render": "glb/stealth-export-hd-render.img",
       "balance_after": 370
+    },
+    "mlrs3-nato-hd": {
+      "task_id": "e42bfe68-1337-41a3-8c99-56fb1dddcbc2",
+      "expected_cost": 40,
+      "status": "running",
+      "created": "2026-12-12T06:35:14.809Z"
     }
   },
   "balance_checks": [
@@ -2352,6 +2358,22 @@
     },
     {
       "at": "2026-12-12T03:23:41.543Z",
+      "balance": 370
+    },
+    {
+      "at": "2026-12-12T06:34:12.862Z",
+      "balance": 370
+    },
+    {
+      "at": "2026-12-12T06:34:30.145Z",
+      "balance": 370
+    },
+    {
+      "at": "2026-12-12T06:35:07.303Z",
+      "balance": 370
+    },
+    {
+      "at": "2026-12-12T06:35:11.767Z",
       "balance": 370
     }
   ],
