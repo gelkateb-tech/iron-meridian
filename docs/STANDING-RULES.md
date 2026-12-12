@@ -59,6 +59,12 @@ How to keep it: a session never ends its turn idle while decided work is queued,
 
 How to keep it: no cloud session or agent runs Blender (the pip `bpy` module included). A job that needs a render is parked as an entry in docs/MAC-BLENDER-QUEUE.md (what to render, sizes, frame counts, file names, where the code loads them); the code works without the files and picks them up once they exist.
 
+## The owner's rule of 12 December 2026, 07:04 (verbatim; for every session)
+"NEW STANDING RULE (add it to STANDING-RULES and tell the Tripo and store sessions): no new Gemini art from now on: no card scenes, no Anti-Air Gun card pictures, no shop or War Cabinet pictures, no newspaper photos, no icons. Anything that needs a picture goes on the list for the Blender session on my Mac. Park it with a note and keep working on everything else.
+Gemini art already in the game stays until its Blender version replaces it. Delete nothing."
+
+How to keep it: no session or agent calls tools/gen-art.py (or any image model) for new art. A job that needs a picture draws it in code where that is good enough, or keeps today's look and adds a row to docs/MAC-BLENDER-QUEUE.md. The inventory of Gemini art still in the game is docs/GEMINI-ART-INVENTORY.md.
+
 ## Older standing rules that still hold
 
 **Messages and pictures (shots branch)**
