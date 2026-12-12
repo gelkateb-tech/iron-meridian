@@ -366,3 +366,27 @@ How it was applied (point 4, CARGO SHIPS, branch cargo-1211, 2026-12-12):
 - Lane lines are hidden by default. They show (as before, all trade lanes plus the warship's sea lanes) while a warship or fleet is selected (the Escort, Raid and Blockade buttons are on its army bar, so picking them is covered), also for a known foreign fleet you tapped. Blockaded routes keep showing without selection (red where cut, orange detours). ?lanes=on keeps the lines always showing (the old look).
 - The Trade map mode does not exist in the game (the map styles are Political and Terrain), so nothing to keep or remove.
 - Not touched: tradeShip and trKind (the 3D ship models come from the Tripo session); only the TRSH constant line above tradeShip changed (TRSHCAP, trBudget, the counters).
+MAIN SESSION, 12 DECEMBER 01:46: MERGE EVERYTHING, PLUS MY CITY ANSWERS. This replaces my "don't merge anything" note. Opus, high for the merges and for judging the textures; Sonnet, medium is fine for the plain code jobs.
+
+1. MERGE EVERYTHING NOW, with your recommended choices. Don't send me the ~70 look questions. Take the option you'd recommend for each one, and where there's no clear pick, go with the closest to Conflict of Nations. I'll check it all in the game and tell you what bugs me.
+- Merge in your rehearsal order into master, and update the Dev Build: cities-v85, markers, cargo, win limits + hospitals, weather, quick fixes, the old-save fix, the emblems + diplomacy icons (wire in your recommended picks), the map texture smoothing, the explosions + memory fix, and the 3D unit preload.
+- Explosions: turn them on in the real game, not only as examples, so I see them in play. Battle blasts follow the shooter's weapon.
+- Missile warheads: build the plan with your recommended answers, CoN style: research conventional, chemical and nuclear warheads, show how many you have, and a ballistic missile uses more of them per shot.
+- Tripo: merge tripo-test (all the models I OK'd tonight) using your merge notes. The Tripo session is still working on batches 2-3, the rocket artillery (option 3) and the swarm spacing. Merge those too when it reports them done.
+- Sounds: when you're ready for the Sonniss sounds, send me the exact steps to do on my Mac.
+- Run your usual checks before each merge (game results, Cloudflare build, phone speed). If something truly needs me, park it and keep going.
+
+2. VIDEOS, NOT FRAME-BY-FRAME: from now on, show me anything that moves as a short video (MP4), not as frame-by-frame sheets. Start with the explosions: one short clip each for the ballistic missile (conventional, chemical, nuclear), the cruise missile, the ICBM and the battle blasts (tank, infantry, artillery, naval), desktop and phone, on the shots branch. Same for the construction animation and anything else that moves.
+
+3. CITIES, C1 TO C5 (follow-up jobs after the merge; merge them too when your checks pass, no need to show me first):
+- C5: textured v85 wins. Make the textures stronger: bolder, more detailed walls and roofs, clearer windows, roof tiles and regional colours, so they show at normal zoom, not only zoomed right in. This covers C3 and C4: redo every weak tile, and don't let them come out darker than plain v85. The Gemini cost is fine, don't stop to ask.
+- C1: build the buildings next to the coast shorter in code, so their tops stay over land and nothing gets cut off (Istanbul, Tunis, everywhere).
+- C2, construction: keep today's stages (dirt pad, then the concrete frame going up, with today's crane), but sharper, with more pixels. Take out the yellow ring. Drop options 1, 2, 3 and g.
+
+4. WHEN IT'S ALL IN: send me one short list of every choice you made, grouped by feature, and the Dev Build link, so I know what to look for.
+
+MAIN SESSION, ADD-ON TO MY 01:50 BLOCK: SMALL MOVEMENTS IN CODE (Opus, medium). Do this after the merges.
+
+1. ARTILLERY RECOIL: when artillery fires, the unit gives a small recoil (a quick kick back, then settles), with a muzzle flash. Done in code on the existing 3D unit pictures, no new Tripo models or rigging.
+2. Tell me what other small movements you can do the same way in code, without new Tripo credits. For example: tanks recoiling when they fire, the turret turning toward the target, rocket pods tilting up before a launch, SAM launchers raising. Say which ones need the 3D models split into parts in Blender, and which can be done on today's pictures.
+3. Show me all of it as short videos (MP4), desktop and phone, next to today's look. Nothing from point 2 goes in until I OK it; the artillery recoil can go in when your checks pass.
