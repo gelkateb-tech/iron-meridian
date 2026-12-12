@@ -258,3 +258,6 @@ ballistic-chemical, ballistic-nuclear, cruise, icbm, battle-tank, battle-infantr
 Poland and Germany at war, a real missile launched by the rules from a Polish silo at Dresden, flying its hours and landing near noon (the clip
 starts on its last stretch of flight); the ICBM through the warhead event; real battles between Polish and German forces of one kind each
 (naval: frigates and cruisers off Gdańsk), at game speed 3. `node .test/fx-live-rec.js .test/page.html <out> [desktop|phone|both] [--only a,b] [--fxb 0]`.
+The phone clips are framed at about half the desktop zoom (a battle a little left of centre, so both forces show beside the map buttons) and
+play at the phone's default Effects Low. All 18 clips: no page errors. The three new battle looks (rockets, helicopter, bombs, on land and at
+sea), which the clips do not show, were checked the same way through the developer entry (`--extra`): no page errors, desktop and phone.
