@@ -1083,6 +1083,66 @@ def lb_review_text(name, refs):
               '2:3': 'a tall card picture; the subject in the lower middle, the top third calm and dark enough for a white headline.'}.get(P['aspect'],
               'the subject is whole, clear and well placed in the frame.'))
     return LB_REVIEW.format(refs=rt, what=P['text'], style=style, frame=frame)
+# ---- SHOP ART, 12 DECEMBER (sh2-*): the War Cabinet emblem options A-C, the locked-feature padlock and the six gold packs, redone.
+# A self-contained block: its names are LOBBY_PICS entries of kind 'cut' (grey #D9D9D9 source assets/art-src/<name>.grey.png plus the cut-out
+# <name>.png) that carry their complete prompt in 'full', so lb_text() and lb_review_text() are wrapped here instead of edited. The emblems and the
+# padlock are seen straight on (SH2_FLAT), the gold packs in three-quarter view (SH2_PACK); the finish references are the two front-on rank
+# insignia (assets/art-src/sh2-ref-rk2-14.webp and -30.webp, flattened onto the grey), the gold packs also get their old picture lb-gold-N first.
+#   python3 -I tools/gen-art.py --batch --review sh2-wc-a sh2-wc-b sh2-wc-c sh2-lock sh2-gold-1 ... sh2-gold-6
+# tools/rk-shrink.py makes the small sizes; assets/art-src/sh2/ keeps the ones the designer will wire.
+SH2_FLAT = ("Camera and finish: the emblem is seen EXACTLY STRAIGHT ON, lying flat and facing the viewer like a badge scanned on a flatbed: perfectly "
+            "upright and centred, its left and right halves mirror images, no tilt, no rotation, no perspective, no three-quarter view, no visible "
+            "side or thickness except a thin bevel along the edges. The finish of the attached insignia (copy only their finish and quality, not "
+            "their shapes): glossy enamel and polished metal, a bright soft shine on the upper left of each part, a deeper tone toward the lower "
+            "right, a thin bright light rim just inside a crisp, even, dark navy outline around every part. Crisp, hard, clean edges everywhere: "
+            "no blur, no soft focus, no glow, no bloom, no sparkle stars, no light streaks outside the emblem. Bold, chunky shapes with clear gaps "
+            "between them, so it reads at 20 pixels. The emblem fills about 85 percent of the frame, centred, with a small even margin, nothing "
+            "cut off. Background: a plain, flat, uniform light grey (#D9D9D9) everywhere, with no cast shadow, no shadow plate, no ground, no "
+            "gradient. No text, no letters, no numbers, no flags, no national emblems, no logos, no watermark. Square 1:1 image.")
+SH2_PACK = ("Style: a premium, polished 3D game-shop render, sharper and more detailed than the first attached picture (an older version of this "
+            "same pack: keep its idea, its number of bars and its layout, but make it richer and crisper). Finish like the other attached pictures "
+            "(copy only their finish and quality): glossy polished metal with a bright soft shine on the upper left, a deeper warm tone toward the "
+            "lower right, a thin bright light rim just inside a crisp, even, dark navy outline around every bar and object. The bars are polished "
+            "yellow gold with smooth bevelled edges and a small blank recessed panel on top (no mark, no text, no numbers, no symbol). "
+            "Three-quarter view from slightly above, soft studio light from the upper left. Crisp, hard, clean edges: no blur, no glow, no bloom, "
+            "no sparkle stars or star-shaped glints, no light streaks. One group, centred, filling about 85 percent of the frame with a small even "
+            "margin, nothing cut off. Background: a plain, flat, uniform light grey (#D9D9D9) with no cast shadow, no shadow plate, no ground. No "
+            "text, no letters, no numbers, no flags, no emblems, no logos, no watermark. Square 1:1 image.")
+SH2_REFS = ['assets/art-src/sh2-ref-rk2-14.webp', 'assets/art-src/sh2-ref-rk2-30.webp']
+_WC = "The emblem of the War Cabinet, a premium membership in a strategy game. "
+SH2_SUBJECTS = {
+    'sh2-wc-a': _WC + "Option A, the Meridian Shield: an upright heraldic shield (a flat top with two small notched corners, curved sides meeting in a point at the bottom) of deep navy-blue glossy enamel inside a thick polished yellow-gold rim. On the shield, one big polished gold globe drawn as a circle with exactly three curved meridian lines and two straight parallel lines, filling most of the shield. One small cut teal gem set in the rim at the top centre. Nothing else: no laurels, no wreath, no ribbon, no wings.",
+    'sh2-wc-b': _WC + "Option B, the Star Seal: a round medal. A thick polished platinum ring with a finely notched coin edge surrounds a deep navy-blue glossy enamel disc. On the disc, a polished gold globe drawn as a circle with exactly three curved meridian lines and two straight parallel lines, and in front of the globe's centre one big faceted platinum five-pointed star whose points reach the globe's edge. Nothing else: no laurels, no wreath, no ribbon.",
+    'sh2-wc-c': _WC + "Option C, the Cabinet Key: an upright square badge turned 45 degrees (a diamond, a rhombus standing on one point) with softly rounded corners: a thick polished gold frame around a deep navy-blue glossy enamel field. In the middle, a polished gold globe drawn as a circle with exactly three curved meridian lines and two straight parallel lines. Behind the globe, one big polished platinum key lies diagonally across the whole badge, its round open bow sticking out past the upper right edge of the frame and its toothed bit sticking out past the lower left edge. Nothing else.",
+    'sh2-lock': "A small closed padlock icon for a locked premium feature in a strategy game: a thick rounded polished yellow-gold shackle above a chunky rounded-rectangle body of deep navy-blue glossy enamel with a polished gold rim, and one small simple gold keyhole in the middle of the body.",
+}
+SH2_GOLD = {
+    1: "Shop gold pack 1 of 6 (the pictures grow with the amount): one single gold bar lying at a slight angle.",
+    2: "Shop gold pack 2 of 6: two gold bars, one leaning on the other.",
+    3: "Shop gold pack 3 of 6: a small stack of gold bars: four bars in a 2x2 layer with two more on top, all parallel.",
+    4: "Shop gold pack 4 of 6: a big stack of gold bars: a stepped pyramid of about ten parallel bars in three layers.",
+    5: "Shop gold pack 5 of 6: an open dark olive-green steel ammunition crate with chunky handles and riveted corners, its lid raised, packed full of neatly stacked gold bars.",
+    6: "Shop gold pack 6 of 6, the biggest: two open dark olive-green steel ammunition crates side by side, overflowing with stacked gold bars, a few loose gold bars lying in front of them.",
+}
+for _n, _t in SH2_SUBJECTS.items():
+    LOBBY_PICS[_n] = _lb('cut', '1:1', '1K', list(SH2_REFS), _t)
+    LOBBY_PICS[_n]['full'] = _t + '\n\n' + (SH2_FLAT.replace('the emblem', 'the padlock') if _n == 'sh2-lock' else SH2_FLAT)
+for _i, _t in SH2_GOLD.items():
+    LOBBY_PICS[f'sh2-gold-{_i}'] = _lb('cut', '1:1', '1K', [f'assets/art-src/lb-gold-{_i}.grey.png'] + SH2_REFS, _t)
+    LOBBY_PICS[f'sh2-gold-{_i}']['full'] = _t + '\n\n' + SH2_PACK
+_lb_text_before_sh2, _lb_review_before_sh2 = lb_text, lb_review_text
+def lb_text(name):
+    return LOBBY_PICS[name]['full'] if name.startswith('sh2-') else _lb_text_before_sh2(name)
+def lb_review_text(name, refs):
+    if not name.startswith('sh2-'): return _lb_review_before_sh2(name, refs)
+    gold = name.startswith('sh2-gold')
+    rt = ('Picture 2 is the older version of this pack (the new one keeps its idea, bar count and layout but is richer and crisper); the other attached pictures are finish references (front-on rank insignia): compare the finish only, not the shapes.' if gold else
+          'The other attached pictures are finish references (front-on rank insignia): compare the finish and quality only, not the shapes.')
+    style = ('a premium, polished 3D shop render: glossy polished yellow-gold bars with bevelled edges, a bright shine on the upper left, a thin bright rim, a crisp even dark navy outline, three-quarter view from slightly above; crisp hard edges, no blur, no glow, no sparkle stars or light streaks.' if gold else
+             'seen EXACTLY STRAIGHT ON and flat (symmetrical left and right, no tilt, no perspective, no visible side), glossy enamel and polished metal, a bright shine on the upper left, a thin bright rim just inside a crisp even dark navy outline; crisp hard edges, no blur, no glow, no sparkle stars or light streaks; bold shapes that read at 20 pixels.')
+    frame = 'the one object or group, whole, centred, filling about 85 percent of the frame, on a plain flat light grey background with no shadow plate, ground or gradient.'
+    return LB_REVIEW.format(refs=rt, what=LOBBY_PICS[name]['text'], style=style, frame=frame).replace(
+        'emblems, logos, trademarks, real insignia or recognisable real person', 'national emblems, logos or trademarks (the made-up emblem or padlock asked for is fine)')
 def prep_lobby(names):
     """lobby pictures into assets/art/: scenes cropped (a 21:9 picture to its middle 3:1 strip) and shrunk to LB_OUT as webp (light grain);
     cut-outs (the transparent <name>.png) trimmed and shrunk to 256 px with alpha (the menu icons 128 px and an @2x of 256 px)"""
